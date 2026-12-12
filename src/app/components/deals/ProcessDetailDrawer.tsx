@@ -1055,7 +1055,7 @@ export default function ProcessDetailDrawer({
     <>
       {/* Backdrop with smooth blur */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-300"
+        className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity duration-300"
         style={{ zIndex: 500 }}
         onClick={onClose}
       />
@@ -1069,7 +1069,7 @@ export default function ProcessDetailDrawer({
         }}
       >
         <div
-          className="flex flex-col bg-[#F8FAFC] text-slate-800 shadow-2xl h-screen transition-all duration-300 relative border-l border-slate-200/80"
+          className="flex flex-col bg-surface-subtle text-fg-soft shadow-2xl h-screen transition-all duration-300 relative border-l border-line/80"
           style={{
             width: "68vw",
             minWidth: "780px",
@@ -1083,7 +1083,7 @@ export default function ProcessDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -1111,22 +1111,22 @@ export default function ProcessDetailDrawer({
           `}</style>
 
           {/* Pearl-White Top Header */}
-          <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+          <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
             <div className="min-w-0">
               <h1
-                className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
+                className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {isAdminPreview ? "Process Template Preview" : ((log as any).title || (log as any).dealName || `${clientName}_${log.process || "Process"}` || clientName)}
               </h1>
-              <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {isAdminPreview ? "Template Preview" : [log.process, `#${(log.id || clientId || "PROC-1").replace(/^#/, "")}`].filter(Boolean).join(" · ")}
               </p>
             </div>
           </div>
 
           {/* 3. Stage Pipeline - Chevron Stage Ribbon (identical to Process Tab) */}
-          <div className="flex-shrink-0 px-7 py-2 bg-[#FCFCFD]">
+          <div className="flex-shrink-0 px-7 py-2 bg-surface-subtle-alt">
             <ChevronStageRibbon
               stages={drawerStages}
               activeStageId={currentStageObj?.id}
@@ -1142,7 +1142,7 @@ export default function ProcessDetailDrawer({
           </div>
 
           {/* 4. Clean SaaS Tabs Bar (Overview, History, Documents) */}
-          <div className="flex-shrink-0 bg-[#FCFCFD] px-7 flex border-b border-slate-100 gap-7">
+          <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
             {(["general", "history", "documents"] as const).map((tab) => {
               const isSelected = activeTab === tab;
               return (
@@ -1151,8 +1151,8 @@ export default function ProcessDetailDrawer({
                   onClick={() => onTabChange(tab as any)}
                   className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
                     isSelected
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                   }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -1165,7 +1165,7 @@ export default function ProcessDetailDrawer({
                   {tab === "documents" && docCount > 0 && (
                     <span
                       className={`text-[11px] font-semibold ${
-                        isSelected ? "text-[#1456f0]" : "text-slate-400"
+                        isSelected ? "text-brand-fg" : "text-fg-subtle"
                       }`}
                     >
                       ({docCount})
@@ -1174,7 +1174,7 @@ export default function ProcessDetailDrawer({
 
                   {/* Active Indicator Underline */}
                   {isSelected && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-600 rounded-full" />
                   )}
                 </button>
               );
@@ -1182,7 +1182,7 @@ export default function ProcessDetailDrawer({
           </div>
 
           {/* 5. Scrollable Tab Content */}
-          <div className="flex-1 overflow-y-auto bg-[#F8FAFC]">
+          <div className="flex-1 overflow-y-auto bg-surface-subtle">
             {/* ─────────────────────────────────────────────────────────────
                 TAB 1: GENERAL (Animated Collapsible Activity Shutter)
                ───────────────────────────────────────────────────────────── */}
@@ -1229,19 +1229,19 @@ export default function ProcessDetailDrawer({
                     motionKeyPrefix="process"
                   >
                     {isAdminPreview ? (
-                      <div className="w-full min-w-[360px] bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center shadow-xs">
-                        <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 shadow-2xs">
+                      <div className="w-full min-w-[360px] bg-surface rounded-xl border border-dashed border-line-strong p-10 text-center shadow-xs">
+                        <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center mx-auto mb-3 shadow-2xs">
                           <Activity className="w-6 h-6" />
                         </div>
-                        <h3 className="text-sm font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h3 className="text-sm font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Client Activity & Timeline
                         </h3>
-                        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto leading-relaxed">
                           Respective activity and timeline data of the client will be shown here.
                         </p>
                       </div>
                     ) : (
-                      <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                      <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs">
                         <ActivityTab
                           activity={activity}
                           onOpenActivity={onOpenActivity}
@@ -1308,27 +1308,27 @@ export default function ProcessDetailDrawer({
             {activeTab === "history" && (
               <div className="p-6">
                 {isAdminPreview ? (
-                  <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center shadow-xs">
-                    <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 shadow-2xs">
+                  <div className="bg-surface rounded-xl border border-dashed border-line-strong p-10 text-center shadow-xs">
+                    <div className="w-12 h-12 rounded-xl bg-surface-muted text-fg-tertiary flex items-center justify-center mx-auto mb-3 shadow-2xs">
                       <Clock className="w-6 h-6" />
                     </div>
-                    <h3 className="text-sm font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-sm font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                       History & Audit Log
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                    <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto leading-relaxed">
                       Respective history and audit trail data of the client will be shown here.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {/* Search and Filters Toolbar */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs flex items-center gap-3">
+                    <div className="bg-surface rounded-xl border border-line p-3 shadow-xs flex items-center gap-3">
                       <div className="flex-1 relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle" />
                         <input
                           type="text"
                           placeholder="Search audit trail & history logs..."
-                          className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
+                          className="w-full pl-9 pr-3 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-soft placeholder-fg-subtle focus:outline-none focus:bg-surface focus:border-primary-500"
                         />
                       </div>
 
@@ -1337,14 +1337,14 @@ export default function ProcessDetailDrawer({
                           onHistoryFiltersChange({ showPopup: !historyFilters.showPopup })
                         }
                         className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${historyFilters.filtersActive
-                            ? "bg-blue-50 border-blue-200 text-blue-700"
-                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                            ? "bg-primary-50 border-primary-200 text-primary-fg-700"
+                            : "bg-surface border-line text-fg-tertiary hover:bg-surface-subtle"
                           }`}
                       >
                         <Filter className="w-3.5 h-3.5" />
                         <span>Filter</span>
                         {historyFilters.filtersActive && (
-                          <span className="w-2 h-2 rounded-full bg-blue-600" />
+                          <span className="w-2 h-2 rounded-full bg-primary-600" />
                         )}
                       </button>
                     </div>
@@ -1358,7 +1358,7 @@ export default function ProcessDetailDrawer({
                           header: "Date & Time",
                           accessorKey: "date",
                           render: (h) => (
-                            <span className="font-medium text-slate-500 whitespace-nowrap text-xs">
+                            <span className="font-medium text-fg-muted whitespace-nowrap text-xs">
                               {h.date}
                             </span>
                           ),
@@ -1370,10 +1370,10 @@ export default function ProcessDetailDrawer({
                           accessorKey: "createdBy",
                           render: (h) => (
                             <div className="flex items-center gap-2">
-                              <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px]">
+                              <div className="w-5 h-5 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[10px]">
                                 {h.createdBy.charAt(0)}
                               </div>
-                              <span className="font-semibold text-slate-800 text-xs">{h.createdBy}</span>
+                              <span className="font-semibold text-fg-soft text-xs">{h.createdBy}</span>
                             </div>
                           ),
                         },
@@ -1386,10 +1386,10 @@ export default function ProcessDetailDrawer({
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                 h.eventType === "Stage changed"
-                                  ? "bg-blue-100 text-blue-700"
+                                  ? "bg-primary-100 text-primary-fg-700"
                                   : h.eventType === "Activity created"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : "bg-slate-100 text-slate-600"
+                                  ? "bg-success-100 text-success-fg-700"
+                                  : "bg-surface-muted text-fg-tertiary"
                               }`}
                             >
                               {h.eventType}
@@ -1402,7 +1402,7 @@ export default function ProcessDetailDrawer({
                           header: "Description",
                           accessorKey: "description",
                           render: (h) => (
-                            <span className="font-medium text-slate-800 text-xs">{h.description}</span>
+                            <span className="font-medium text-fg-soft text-xs">{h.description}</span>
                           ),
                         },
                       ]}
@@ -1426,19 +1426,19 @@ export default function ProcessDetailDrawer({
             {activeTab === "documents" && (
               <div className="p-6">
                 {isAdminPreview ? (
-                  <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center shadow-xs">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 shadow-2xs">
+                  <div className="bg-surface rounded-xl border border-dashed border-line-strong p-10 text-center shadow-xs">
+                    <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center mx-auto mb-3 shadow-2xs">
                       <FileCheck className="w-6 h-6" />
                     </div>
-                    <h3 className="text-sm font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-sm font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Client Documents
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                    <p className="text-xs text-fg-muted mt-1 max-w-sm mx-auto leading-relaxed">
                       Respective document data of the client will be shown here.
                     </p>
                   </div>
                 ) : (
-                  <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                  <div className="bg-surface rounded-xl border border-line p-5 shadow-xs">
                     <DocumentsTab
                       client={{
                         id: clientId,

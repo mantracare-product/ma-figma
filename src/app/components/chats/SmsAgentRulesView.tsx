@@ -54,7 +54,7 @@ export default function SmsAgentRulesView({
         <button
           type="button"
           onClick={() => onEditRule?.(row)}
-          className="text-xs font-bold text-[#1E293B] hover:text-[#1456f0] transition-colors text-left cursor-pointer"
+          className="text-xs font-bold text-fg-soft-alt hover:text-brand-fg transition-colors text-left cursor-pointer"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {row.name}
@@ -68,14 +68,14 @@ export default function SmsAgentRulesView({
       render: (row) => {
         if (row.trigger_type === "new_message") {
           return (
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-fg-tertiary">
               New SMS{row.trigger_prompt ? ` · ${row.trigger_prompt}` : ""}
             </span>
           );
         }
         const names = row.templateNames || [];
         return (
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-fg-tertiary">
             {names.length > 0 ? names[0] : "Template reply"}
             {names.length > 1 ? ` +${names.length - 1} more` : ""}
           </span>
@@ -88,9 +88,9 @@ export default function SmsAgentRulesView({
       align: "left",
       width: "140px",
       render: (row) => (
-        <span className="text-xs font-medium text-slate-600">
+        <span className="text-xs font-medium text-fg-tertiary">
           {row.reply_mode === "template" ? "SMS Template" : "AI Prompt"}{" "}
-          <span className="text-slate-400">({row.send_mode === "auto" ? "Auto" : "Draft"})</span>
+          <span className="text-fg-subtle">({row.send_mode === "auto" ? "Auto" : "Draft"})</span>
         </span>
       ),
     },
@@ -105,11 +105,11 @@ export default function SmsAgentRulesView({
             ? row.handoff_conditions.length
             : 0;
         return count > 0 ? (
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-medium text-fg-tertiary">
             {count} {count === 1 ? "condition" : "conditions"}
           </span>
         ) : (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-fg-subtle">—</span>
         );
       },
     },
@@ -121,7 +121,7 @@ export default function SmsAgentRulesView({
       render: (row) => {
         const isActive = row.is_active !== undefined ? row.is_active : row.enabled;
         return (
-          <span className={`text-xs font-medium ${isActive ? "text-slate-600" : "text-slate-400"}`}>
+          <span className={`text-xs font-medium ${isActive ? "text-fg-tertiary" : "text-fg-subtle"}`}>
             {isActive ? "Active" : "Inactive"}
           </span>
         );
@@ -132,12 +132,12 @@ export default function SmsAgentRulesView({
   const rowActions: TableRowAction<SmsAgentRule>[] = [
     {
       label: "Edit Rule",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (row) => onEditRule?.(row),
     },
     {
       label: "Duplicate",
-      icon: <Copy className="w-3.5 h-3.5 text-slate-500" />,
+      icon: <Copy className="w-3.5 h-3.5 text-fg-muted" />,
       onClick: (row) => {
         duplicateRule(row.id);
         toast.success(`Duplicated "${row.name}"`);
@@ -145,12 +145,12 @@ export default function SmsAgentRulesView({
     },
     {
       label: "Toggle Status",
-      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />,
+      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-fg-muted" />,
       onClick: (row) => handleToggleStatus(row.id),
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (row) => {
         deleteRule(row.id);
@@ -161,7 +161,7 @@ export default function SmsAgentRulesView({
 
   return (
     <TableComponent<SmsAgentRule>
-      className="rounded-2xl border-gray-200/90 shadow-xs"
+      className="rounded-2xl border-line-alt/90 shadow-xs"
       data={filteredRules}
       columns={columns}
       getRowId={(r) => r.id}

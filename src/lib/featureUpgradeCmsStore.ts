@@ -41,6 +41,7 @@ export interface FeatureUpgradeCmsEntry {
   featureName: string;
   headerTitle?: string;
   headerDescription?: string;
+  headerImageUrl?: string;
   rating?: string;
   isRecommended?: boolean;
   includedInPlan?: boolean;
@@ -1394,7 +1395,7 @@ export const SAMPLE_SECTIONS_CSV = [
   '"Ambient Clinical Documentation","Capture every consultation hands-free and generate structured SOAP notes automatically.","Preview generated SOAP note","Review Subjective, Objective, Assessment, and Plan sections before signing.",image,https://placehold.co/800x450/f8fafc/043670?text=SOAP+Note+Preview,',
   '"Ambient Clinical Documentation","Capture every consultation hands-free and generate structured SOAP notes automatically.","One-click EHR chart sync","Push finalized notes directly into the patient encounter.",none,,',
   '"Coding & Compliance","Reduce manual billing review with automated code suggestions and audit-ready logs.","ICD-10 & CPT code suggestions","Surface relevant diagnostic codes from the consultation transcript.",url,https://www.cms.gov/medicare/coding-billing,',
-  '"Coding & Compliance","Reduce manual billing review with automated code suggestions and audit-ready logs.","HIPAA-aligned audit summary","Every note includes timestamped speaker attribution.",html,"<div class=""text-xs text-slate-700""><strong>Compliance Note:</strong> All transcripts are encrypted in transit and at rest.</div>",',
+  '"Coding & Compliance","Reduce manual billing review with automated code suggestions and audit-ready logs.","HIPAA-aligned audit summary","Every note includes timestamped speaker attribution.",html,"<div class=""text-xs text-fg-secondary""><strong>Compliance Note:</strong> All transcripts are encrypted in transit and at rest.</div>",',
 ].join("\n");
 
 export const SAMPLE_FEATURE_UPGRADES_CSV = [
@@ -1403,7 +1404,7 @@ export const SAMPLE_FEATURE_UPGRADES_CSV = [
   'scribe,"AI Scribe",true,"What AI Scribe does for clinicians","Convert ambient patient dialogue into structured SOAP notes and diagnostic suggestions.","Structured SOAP note preview","Edit and approve notes before saving to the patient record.",image,https://placehold.co/800x450/f8fafc/043670?text=AI+Scribe+Preview,',
   'scribe,"AI Scribe",true,"Coding & Review","Speed up post-visit billing and documentation review.","Diagnostic code suggestions","Automatic ICD-10 suggestions from visit context.",url,https://www.cms.gov/medicare/coding-billing,',
   'telephony,"Call Logs & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","24/7 AI receptionist answering","Answer and triage patient calls after hours.",none,,',
-  'telephony,"Call Logs & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","Call transcript & summary","Review searchable transcripts for every call.",html,"<div class=""text-xs text-slate-700""><strong>Tip:</strong> Filter call logs by outcome and duration.</div>",',
+  'telephony,"Call Logs & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","Call transcript & summary","Review searchable transcripts for every call.",html,"<div class=""text-xs text-fg-secondary""><strong>Tip:</strong> Filter call logs by outcome and duration.</div>",',
 ].join("\n");
 
 export function parseSectionsFromCsv(csvText: string): FeatureUpgradeSection[] {

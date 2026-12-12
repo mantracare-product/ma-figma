@@ -61,8 +61,8 @@ function DirectionBadge({ direction }: { direction: "inbound" | "outbound" }) {
       title={isInbound ? "Inbound" : "Outbound"}
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium ${
         isInbound
-          ? "bg-green-50 text-green-600"
-          : "bg-blue-50 text-blue-600"
+          ? "bg-accent-green-50 text-accent-green-fg-600"
+          : "bg-primary-50 text-primary-fg-600"
       }`}
     >
       {isInbound
@@ -84,11 +84,11 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none ${
-        checked ? "bg-[#2563EB]" : "bg-gray-200"
+        checked ? "bg-primary-600-alt" : "bg-surface-strong-alt"
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition-transform ${
           checked ? "translate-x-4" : "translate-x-0"
         }`}
       />
@@ -108,18 +108,18 @@ function TrunkCard({
   onDelete: (id: string) => void;
 }) {
   return (
-    <div className="relative bg-white border border-[#E5E7EB] rounded-xl p-4 hover:border-blue-200 transition-colors flex flex-col gap-2">
+    <div className="relative bg-surface border border-line-alt rounded-xl p-4 hover:border-primary-200 transition-colors flex flex-col gap-2">
       {/* Top row: name + toggle */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#111827] truncate">{trunk.provider}</p>
-          <p className="text-xs text-[#9CA3AF] font-mono truncate">{trunk.label}</p>
+          <p className="text-sm font-semibold text-fg-alt truncate">{trunk.provider}</p>
+          <p className="text-xs text-fg-subtle-alt3 font-mono truncate">{trunk.label}</p>
         </div>
         <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
           <Toggle checked={trunk.active} onChange={(v) => onToggle(trunk.id, v)} />
           <span
             className={`text-[10px] font-semibold tracking-wide ${
-              trunk.active ? "text-[#2563EB]" : "text-[#9CA3AF]"
+              trunk.active ? "text-primary-fg-600-alt" : "text-fg-subtle-alt3"
             }`}
           >
             {trunk.active ? "ACTIVE" : "INACTIVE"}
@@ -129,12 +129,12 @@ function TrunkCard({
 
       {/* Country + number + direction badge */}
       <div className="mt-1">
-        <span className="inline-flex items-center gap-1.5 text-xs text-[#374151]">
+        <span className="inline-flex items-center gap-1.5 text-xs text-fg-secondary-alt2">
           {getFlag(trunk.countryCode)}
           <span className="font-medium">{trunk.countryCode}</span>
         </span>
         <div className="flex items-center gap-1.5 mt-0.5">
-          <p className="text-sm text-[#111827] font-medium font-mono">{trunk.phoneNumber}</p>
+          <p className="text-sm text-fg-alt font-medium font-mono">{trunk.phoneNumber}</p>
         </div>
         <div className="mt-1.5">
           <DirectionBadge direction={trunk.callDirection} />
@@ -148,7 +148,7 @@ function TrunkCard({
             onDelete(trunk.id);
           }
         }}
-        className="absolute bottom-3 right-3 p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+        className="absolute bottom-3 right-3 p-1.5 rounded-lg text-danger-fg-500 hover:bg-danger-50 transition-colors"
         title="Delete trunk"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -207,8 +207,8 @@ function AddSipTrunkView({
     }
   };
 
-  const inputCls = "w-full px-4 py-2 bg-gray-50 border border-[#E5E7EB] rounded-xl text-sm focus:outline-none focus:border-blue-400 transition-colors";
-  const labelCls = "block text-sm font-medium text-[#374151]";
+  const inputCls = "w-full px-4 py-2 bg-surface-subtle border border-line-alt rounded-xl text-sm focus:outline-none focus:border-primary-400 transition-colors";
+  const labelCls = "block text-sm font-medium text-fg-secondary-alt2";
   const tutorialUrl = TUTORIAL_URLS[selectedProvider] ?? "";
 
   return (
@@ -216,7 +216,7 @@ function AddSipTrunkView({
 
       {/* ── Column 1: Provider sidebar ── */}
       <div>
-        <p className="text-xs font-semibold text-[#9CA3AF] tracking-wide mb-3 uppercase">
+        <p className="text-xs font-semibold text-fg-subtle-alt3 tracking-wide mb-3 uppercase">
           Phone Number Options
         </p>
         <div className="flex flex-col gap-1">
@@ -226,8 +226,8 @@ function AddSipTrunkView({
               onClick={() => setSelectedProvider(p)}
               className={`w-full text-left px-4 py-2.5 rounded-lg text-sm transition-colors ${
                 selectedProvider === p
-                  ? "bg-[#111827] text-white font-medium"
-                  : "text-[#374151] hover:bg-[#F3F4F6]"
+                  ? "bg-emphasis-alt text-fg-on-emphasis font-medium"
+                  : "text-fg-secondary-alt2 hover:bg-surface-muted-alt"
               }`}
             >
               {p}
@@ -245,7 +245,7 @@ function AddSipTrunkView({
               <div className="flex items-center gap-1.5 mb-1.5">
                 <label className={labelCls}>Trunk Name</label>
                 <Tooltip text="A friendly internal name to identify this inbound trunk.">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
+                  <HelpCircle className="w-3.5 h-3.5 text-fg-subtle-alt cursor-help" />
                 </Tooltip>
               </div>
               <input
@@ -262,14 +262,14 @@ function AddSipTrunkView({
               <div className="flex items-center gap-1.5 mb-1.5">
                 <label className={labelCls}>Number</label>
                 <Tooltip text="The phone number that will receive inbound calls on this trunk.">
-                  <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
+                  <HelpCircle className="w-3.5 h-3.5 text-fg-subtle-alt cursor-help" />
                 </Tooltip>
               </div>
               <div className="flex gap-2">
                 <select
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
-                  className="w-24 px-2 py-2 bg-gray-50 border border-[#E5E7EB] rounded-xl text-sm focus:outline-none focus:border-blue-400"
+                  className="w-24 px-2 py-2 bg-surface-subtle border border-line-alt rounded-xl text-sm focus:outline-none focus:border-primary-400"
                 >
                   {Object.entries(COUNTRY_FLAGS).map(([code, flag]) => (
                     <option key={code} value={code}>{flag} {code}</option>
@@ -318,7 +318,7 @@ function AddSipTrunkView({
                 <select
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
-                  className="w-24 px-2 py-2 bg-gray-50 border border-[#E5E7EB] rounded-xl text-sm focus:outline-none focus:border-blue-400"
+                  className="w-24 px-2 py-2 bg-surface-subtle border border-line-alt rounded-xl text-sm focus:outline-none focus:border-primary-400"
                 >
                   {Object.entries(COUNTRY_FLAGS).map(([code, flag]) => (
                     <option key={code} value={code}>{flag} {code}</option>
@@ -360,7 +360,7 @@ function AddSipTrunkView({
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle-alt hover:text-fg-tertiary-alt transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -373,14 +373,14 @@ function AddSipTrunkView({
           <button
             type="button"
             onClick={onBack}
-            className="px-5 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#374151] hover:bg-gray-50 transition-colors"
+            className="px-5 py-2.5 border border-line-alt rounded-xl text-sm font-medium text-fg-secondary-alt2 hover:bg-surface-subtle transition-colors"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleCreate}
-            className="px-5 py-2.5 bg-[#111827] hover:bg-[#1f2937] text-white rounded-xl text-sm font-medium transition-colors"
+            className="px-5 py-2.5 bg-emphasis-alt hover:bg-emphasis-soft-alt text-fg-on-emphasis rounded-xl text-sm font-medium transition-colors"
           >
             Create
           </button>
@@ -390,17 +390,17 @@ function AddSipTrunkView({
       {/* ── Column 3: Tutorial ── */}
       <div>
         <div className="flex items-center gap-2 mb-1">
-          <div className="w-7 h-7 rounded-full border-2 border-[#374151] flex items-center justify-center flex-shrink-0">
-            <Play className="w-3 h-3 text-[#374151] fill-[#374151]" />
+          <div className="w-7 h-7 rounded-full border-2 border-emphasis-muted-alt flex items-center justify-center flex-shrink-0">
+            <Play className="w-3 h-3 text-fg-secondary-alt2 fill-fg-secondary-alt2" />
           </div>
-          <span className="text-sm font-semibold text-[#111827]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <span className="text-sm font-semibold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
             Tutorial Video
           </span>
         </div>
-        <p className="text-xs text-[#6B7280] mt-1 leading-relaxed mb-4">
+        <p className="text-xs text-fg-muted-alt4 mt-1 leading-relaxed mb-4">
           Learn how to properly configure your telephony integration and sip trunking settings.
         </p>
-        <div className="bg-[#F3F4F6] border border-[#E5E7EB] rounded-xl flex flex-col items-center justify-center gap-3 py-10 px-4 text-center">
+        <div className="bg-surface-muted-alt border border-line-alt rounded-xl flex flex-col items-center justify-center gap-3 py-10 px-4 text-center">
           {tutorialUrl ? (
             <iframe
               src={tutorialUrl}
@@ -410,10 +410,10 @@ function AddSipTrunkView({
             />
           ) : (
             <>
-              <div className="w-12 h-12 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center shadow-sm">
-                <Play className="w-5 h-5 text-[#9CA3AF] fill-[#9CA3AF]" />
+              <div className="w-12 h-12 rounded-full bg-surface border border-line-alt flex items-center justify-center shadow-sm">
+                <Play className="w-5 h-5 text-fg-subtle-alt3 fill-fg-subtle-alt3" />
               </div>
-              <p className="text-xs text-[#9CA3AF] leading-snug max-w-[200px]">
+              <p className="text-xs text-fg-subtle-alt3 leading-snug max-w-[200px]">
                 No tutorial video available for this provider yet
               </p>
             </>
@@ -457,7 +457,7 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
   return (
     <div className="space-y-6">
       {/* ── Main white card ── */}
-      <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
+      <div className="bg-surface border border-line-alt rounded-xl p-6">
 
         {/* Header row */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -468,35 +468,35 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                   setMode("list");
                   setAddDirection(null);
                 }}
-                className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-[#374151]"
+                className="p-1.5 rounded-lg hover:bg-surface-muted-alt transition-colors text-fg-secondary-alt2"
                 title="Back to list"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
             )}
-            <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
-              <Server className="w-5 h-5 text-[#2563EB]" />
+            <div className="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center flex-shrink-0">
+              <Server className="w-5 h-5 text-primary-fg-600-alt" />
             </div>
             <div>
               <h2
-                className="text-lg font-bold text-[#111827] leading-tight"
+                className="text-lg font-bold text-fg-alt leading-tight"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 Telephony Provider
               </h2>
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-sm text-[#6B7280]">
+                <p className="text-sm text-fg-muted-alt4">
                   Configure your SIP trunks and voice provider credentials
                 </p>
                 {mode === "add" && addDirection && (
                   <div className="flex items-center gap-1.5 ml-2">
                     {addDirection === "inbound" ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-green-50 text-green-600 border border-green-200">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-accent-green-50 text-accent-green-fg-600 border border-accent-green-200">
                         <PhoneIncoming className="w-3 h-3" />
                         Inbound Number
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-600 border border-blue-200">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-primary-50 text-primary-fg-600 border border-primary-200">
                         <PhoneOutgoing className="w-3 h-3" />
                         Outbound Number
                       </span>
@@ -513,7 +513,7 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                 <button
                   type="button"
                   onClick={onBuyNumber}
-                  className="inline-flex items-center gap-1.5 bg-[#1456f0] hover:bg-[#1046c8] text-white rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer shadow-xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Buy a New Number
@@ -522,7 +522,7 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
               <div className="relative">
                 <button
                   onClick={() => setShowDirectionPopover(!showDirectionPopover)}
-                  className="inline-flex items-center gap-1.5 bg-[#111827] hover:bg-[#1f2937] text-white rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-emphasis-alt hover:bg-emphasis-soft-alt text-fg-on-emphasis rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add SIP Trunk
@@ -532,21 +532,21 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
               {showDirectionPopover && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDirectionPopover(false)} />
-                  <div className="absolute right-0 top-11 bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-50 p-2 min-w-[240px] flex flex-col gap-1">
+                  <div className="absolute right-0 top-11 bg-surface border border-line-alt rounded-lg shadow-lg z-50 p-2 min-w-[240px] flex flex-col gap-1">
                     <button
                       onClick={() => {
                         setAddDirection("inbound");
                         setShowDirectionPopover(false);
                         setMode("add");
                       }}
-                      className="w-full text-left p-2.5 rounded-md hover:bg-gray-50 transition-colors flex items-start gap-2.5"
+                      className="w-full text-left p-2.5 rounded-md hover:bg-surface-subtle transition-colors flex items-start gap-2.5"
                     >
-                      <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-accent-green-50 flex items-center justify-center text-accent-green-fg-600 flex-shrink-0">
                         <PhoneIncoming className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-[#111827]">Inbound Number</p>
-                        <p className="text-xs text-gray-500">Receive calls on this trunk</p>
+                        <p className="text-sm font-semibold text-fg-alt">Inbound Number</p>
+                        <p className="text-xs text-fg-muted-alt">Receive calls on this trunk</p>
                       </div>
                     </button>
                     <button
@@ -555,14 +555,14 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                         setShowDirectionPopover(false);
                         setMode("add");
                       }}
-                      className="w-full text-left p-2.5 rounded-md hover:bg-gray-50 transition-colors flex items-start gap-2.5"
+                      className="w-full text-left p-2.5 rounded-md hover:bg-surface-subtle transition-colors flex items-start gap-2.5"
                     >
-                      <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-primary-50 flex items-center justify-center text-primary-fg-600 flex-shrink-0">
                         <PhoneOutgoing className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-[#111827]">Outbound Number</p>
-                        <p className="text-xs text-gray-500">Make calls from this trunk</p>
+                        <p className="text-sm font-semibold text-fg-alt">Outbound Number</p>
+                        <p className="text-xs text-fg-muted-alt">Make calls from this trunk</p>
                       </div>
                     </button>
                   </div>
@@ -586,17 +586,17 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                 outbound: `Outbound (${outboundCount})`,
               };
               return (
-                <div className="mt-5 flex items-center border border-[#E5E7EB] rounded-lg overflow-hidden w-fit">
+                <div className="mt-5 flex items-center border border-line-alt rounded-lg overflow-hidden w-fit">
                   {(["all", "inbound", "outbound"] as const).map((dir, i) => (
                     <button
                       key={dir}
                       onClick={() => setDirectionFilter(dir)}
                       className={`px-4 py-1.5 text-sm font-medium transition-colors ${
-                        i > 0 ? "border-l border-[#E5E7EB]" : ""
+                        i > 0 ? "border-l border-line-alt" : ""
                       } ${
                         directionFilter === dir
-                          ? "bg-[#111827] text-white"
-                          : "bg-white text-[#6B7280] hover:text-[#111827]"
+                          ? "bg-emphasis-alt text-fg-on-emphasis"
+                          : "bg-surface text-fg-muted-alt4 hover:text-fg-alt"
                       }`}
                     >
                       {labels[dir]}
@@ -608,17 +608,17 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
 
             {/* Trunk grid */}
             {filteredTrunks.length === 0 ? (
-              <div className="mt-6 border-2 border-dashed border-[#E5E7EB] rounded-xl p-10 flex flex-col items-center gap-3 text-center">
+              <div className="mt-6 border-2 border-dashed border-line-alt rounded-xl p-10 flex flex-col items-center gap-3 text-center">
                 {directionFilter === "inbound" && (
-                  <PhoneIncoming className="w-9 h-9 text-green-300" />
+                  <PhoneIncoming className="w-9 h-9 text-accent-green-fg-300" />
                 )}
                 {directionFilter === "outbound" && (
-                  <PhoneOutgoing className="w-9 h-9 text-blue-300" />
+                  <PhoneOutgoing className="w-9 h-9 text-primary-fg-300" />
                 )}
                 {directionFilter === "all" && (
-                  <Server className="w-9 h-9 text-[#D1D5DB]" />
+                  <Server className="w-9 h-9 text-fg-faint-alt" />
                 )}
-                <p className="text-sm font-medium text-[#6B7280]">
+                <p className="text-sm font-medium text-fg-muted-alt4">
                   {directionFilter === "all"
                     ? "No SIP trunks configured yet"
                     : `No ${directionFilter} numbers yet`}
@@ -626,7 +626,7 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                 <div className="relative">
                   <button
                     onClick={() => setShowDirectionPopover(!showDirectionPopover)}
-                    className="inline-flex items-center gap-1.5 bg-[#111827] text-white rounded-full px-4 py-2 text-sm font-medium hover:bg-[#1f2937] transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-emphasis-alt text-fg-on-emphasis rounded-full px-4 py-2 text-sm font-medium hover:bg-emphasis-soft-alt transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add SIP Trunk
@@ -636,21 +636,21 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                   {showDirectionPopover && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowDirectionPopover(false)} />
-                      <div className="absolute left-1/2 -translate-x-1/2 top-11 bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-50 p-2 min-w-[240px] flex flex-col gap-1 text-left">
+                      <div className="absolute left-1/2 -translate-x-1/2 top-11 bg-surface border border-line-alt rounded-lg shadow-lg z-50 p-2 min-w-[240px] flex flex-col gap-1 text-left">
                         <button
                           onClick={() => {
                             setAddDirection("inbound");
                             setShowDirectionPopover(false);
                             setMode("add");
                           }}
-                          className="w-full text-left p-2.5 rounded-md hover:bg-gray-50 transition-colors flex items-start gap-2.5"
+                          className="w-full text-left p-2.5 rounded-md hover:bg-surface-subtle transition-colors flex items-start gap-2.5"
                         >
-                          <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-accent-green-50 flex items-center justify-center text-accent-green-fg-600 flex-shrink-0">
                             <PhoneIncoming className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-[#111827]">Inbound Number</p>
-                            <p className="text-xs text-gray-500">Receive calls on this trunk</p>
+                            <p className="text-sm font-semibold text-fg-alt">Inbound Number</p>
+                            <p className="text-xs text-fg-muted-alt">Receive calls on this trunk</p>
                           </div>
                         </button>
                         <button
@@ -659,14 +659,14 @@ export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () =>
                             setShowDirectionPopover(false);
                             setMode("add");
                           }}
-                          className="w-full text-left p-2.5 rounded-md hover:bg-gray-50 transition-colors flex items-start gap-2.5"
+                          className="w-full text-left p-2.5 rounded-md hover:bg-surface-subtle transition-colors flex items-start gap-2.5"
                         >
-                          <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-primary-50 flex items-center justify-center text-primary-fg-600 flex-shrink-0">
                             <PhoneOutgoing className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-[#111827]">Outbound Number</p>
-                            <p className="text-xs text-gray-500">Make calls from this trunk</p>
+                            <p className="text-sm font-semibold text-fg-alt">Outbound Number</p>
+                            <p className="text-xs text-fg-muted-alt">Make calls from this trunk</p>
                           </div>
                         </button>
                       </div>

@@ -399,8 +399,8 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
         className={`relative flex items-center h-10 select-none cursor-pointer transition-all ${
           isFlexible ? "w-full min-w-0" : "flex-shrink-0"
         } ${isFirst ? "rounded-l-lg" : ""} ${isDragging ? "opacity-35 scale-95" : "opacity-100"} ${
-          isOver ? "ring-2 ring-white scale-105 z-20" : ""
-        } ${isSelected ? "brightness-110 shadow-md ring-2 ring-white/80 z-20" : "hover:brightness-105 hover:z-10"}`}
+          isOver ? "ring-2 ring-line-surface scale-105 z-20" : ""
+        } ${isSelected ? "brightness-110 shadow-md ring-2 ring-line-on-emphasis/80 z-20" : "hover:brightness-105 hover:z-10"}`}
         style={{
           backgroundColor: color || stage.color || CHEVRON_PALETTE[index % CHEVRON_PALETTE.length],
           clipPath: chevronClip,
@@ -434,14 +434,14 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
         {!isCompact && (
           <>
             <div
-              className="cursor-grab active:cursor-grabbing p-0.5 -ml-1 mr-1 shrink-0 transition-colors text-white/70 group-hover:text-white"
+              className="cursor-grab active:cursor-grabbing p-0.5 -ml-1 mr-1 shrink-0 transition-colors text-fg-on-emphasis/70 group-hover:text-fg-on-emphasis"
               title="Drag to reorder"
             >
               <GripVertical className="w-3.5 h-3.5" />
             </div>
 
             <span
-              className={`${isLostStage ? "text-[10px]" : "text-xs"} font-semibold tracking-wide truncate flex-1 text-center pr-1 flex items-center justify-center gap-1 text-white`}
+              className={`${isLostStage ? "text-[10px]" : "text-xs"} font-semibold tracking-wide truncate flex-1 text-center pr-1 flex items-center justify-center gap-1 text-fg-on-emphasis`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span className="truncate">{stage.name}</span>
@@ -455,7 +455,7 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
                   e.stopPropagation();
                   onEdit(stage);
                 }}
-                className="p-1 rounded-md transition-all text-white/80 hover:text-white hover:bg-black/25 cursor-pointer"
+                className="p-1 rounded-md transition-all text-fg-on-emphasis/80 hover:text-fg-on-emphasis hover:bg-scrim/25 cursor-pointer"
                 title="Edit stage"
               >
                 <Edit className="w-3 h-3" />
@@ -467,7 +467,7 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
                     e.stopPropagation();
                     onRemove(stage.id);
                   }}
-                  className="p-1 rounded-md transition-all text-white/80 hover:text-rose-200 hover:bg-rose-500/30 cursor-pointer"
+                  className="p-1 rounded-md transition-all text-fg-on-emphasis/80 hover:text-accent-rose-fg-200 hover:bg-accent-rose-500/30 cursor-pointer"
                   title="Delete stage"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -486,7 +486,7 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
             e.stopPropagation();
             onAddAfter();
           }}
-          className="absolute -right-2.5 top-1/2 -translate-y-1/2 z-30 w-5 h-5 rounded-full bg-white text-gray-700 shadow-md border border-gray-200 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:scale-120 hover:bg-blue-600 hover:text-white hover:border-blue-600 cursor-pointer pointer-events-none group-hover:pointer-events-auto"
+          className="absolute -right-2.5 top-1/2 -translate-y-1/2 z-30 w-5 h-5 rounded-full bg-surface text-fg-secondary-alt shadow-md border border-line-alt flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:scale-120 hover:bg-primary-600 hover:text-fg-on-emphasis hover:border-primary-600 cursor-pointer pointer-events-none group-hover:pointer-events-auto"
           title="Add stage"
         >
           <Plus className="w-3 h-3 stroke-[2.5]" />
@@ -548,7 +548,7 @@ const DraggableStage = ({ stage, index, totalStages = 1, moveStage, onRemove, on
     <div className="relative flex-shrink-0 group">
       <div
         ref={ref}
-        className={`relative flex items-center gap-2 px-4 py-3 cursor-grab active:cursor-grabbing transition-all shadow-md hover:shadow-lg select-none ${isOver ? "ring-2 ring-white scale-105" : ""
+        className={`relative flex items-center gap-2 px-4 py-3 cursor-grab active:cursor-grabbing transition-all shadow-md hover:shadow-lg select-none ${isOver ? "ring-2 ring-line-surface scale-105" : ""
           }`}
         style={{
           backgroundColor: stage.color || (isFinal ? "#EC4899" : "#22D3EE"),
@@ -559,12 +559,12 @@ const DraggableStage = ({ stage, index, totalStages = 1, moveStage, onRemove, on
         onDoubleClick={() => onEdit(stage)}
         title={isFinal ? "Final Stage (Completion Point) - Double click to edit" : "Drag to reorder stage, or click edit"}
       >
-        <GripVertical className="w-3.5 h-3.5 text-white/70 group-hover:text-white shrink-0" />
-        <span className="text-sm font-semibold text-white pr-1.5 flex-1 truncate" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+        <GripVertical className="w-3.5 h-3.5 text-fg-on-emphasis/70 group-hover:text-fg-on-emphasis shrink-0" />
+        <span className="text-sm font-semibold text-fg-on-emphasis pr-1.5 flex-1 truncate" style={{ fontFamily: 'DM Sans, sans-serif' }}>
           {stage.name}
         </span>
         {isFinal && (
-          <span className="text-[10px] font-bold bg-black/35 text-white px-1.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs whitespace-nowrap">
+          <span className="text-[10px] font-bold bg-scrim/35 text-fg-on-emphasis px-1.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs whitespace-nowrap">
             🏁 Final
           </span>
         )}
@@ -574,7 +574,7 @@ const DraggableStage = ({ stage, index, totalStages = 1, moveStage, onRemove, on
             e.stopPropagation();
             onEdit(stage);
           }}
-          className="text-white/90 hover:text-white transition-colors hover:scale-110 p-0.5"
+          className="text-fg-on-emphasis/90 hover:text-fg-on-emphasis transition-colors hover:scale-110 p-0.5"
           title="Edit Stage"
         >
           <Edit className="w-3.5 h-3.5" />
@@ -666,14 +666,14 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
         onSelect();
       }}
       className={`group/stage w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition-all cursor-grab active:cursor-grabbing select-none ${isOver
-        ? "bg-blue-100 ring-2 ring-blue-400 scale-[1.02]"
+        ? "bg-primary-100 ring-2 ring-primary-400 scale-[1.02]"
         : isSelected
-          ? "bg-blue-50 text-blue-700 font-semibold border border-blue-200 shadow-xs"
-          : "text-gray-700 hover:bg-gray-50 border border-transparent"
+          ? "bg-primary-50 text-primary-fg-700 font-semibold border border-primary-200 shadow-xs"
+          : "text-fg-secondary-alt hover:bg-surface-subtle border border-transparent"
         } ${isDragging ? "opacity-30 scale-95" : ""}`}
       title="Drag to reorder stage or click to view details"
     >
-      <GripVertical className="w-3.5 h-3.5 text-gray-400 group-hover/stage:text-gray-600 transition-colors shrink-0 cursor-grab" />
+      <GripVertical className="w-3.5 h-3.5 text-fg-subtle-alt group-hover/stage:text-fg-tertiary-alt transition-colors shrink-0 cursor-grab" />
       <span
         className="w-2 h-2 rounded-full flex-shrink-0"
         style={{ backgroundColor: stage.color || (isFinal ? "#EC4899" : "#22D3EE") }}
@@ -716,14 +716,14 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
 
         if (isSuccess) {
           return (
-            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-emerald-50 text-emerald-600 border border-emerald-200/60 shrink-0">
+            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-success-50 text-success-fg-600 border border-success-200/60 shrink-0">
               Won
             </span>
           );
         }
         if (isLost) {
           return (
-            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-rose-50 text-rose-600 border border-rose-200/60 shrink-0">
+            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-accent-rose-50 text-accent-rose-fg-600 border border-accent-rose-200/60 shrink-0">
               Lost
             </span>
           );
@@ -738,7 +738,7 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
               e.stopPropagation();
               onAddAfter(stage);
             }}
-            className="p-1 text-gray-400 hover:text-blue-600 rounded hover:bg-blue-50 transition-all cursor-pointer"
+            className="p-1 text-fg-subtle-alt hover:text-primary-fg-600 rounded hover:bg-primary-50 transition-all cursor-pointer"
             title="Add stage"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -751,7 +751,7 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
               e.stopPropagation();
               onEdit(stage);
             }}
-            className="p-1 text-gray-400 hover:text-gray-700 rounded hover:bg-gray-100 transition-all cursor-pointer"
+            className="p-1 text-fg-subtle-alt hover:text-fg-secondary-alt rounded hover:bg-surface-muted-alt transition-all cursor-pointer"
             title="Edit stage"
           >
             <Edit className="w-3.5 h-3.5" />
@@ -764,7 +764,7 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
               e.stopPropagation();
               onRemove(stage.id);
             }}
-            className="p-1 text-gray-400 hover:text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
+            className="p-1 text-fg-subtle-alt hover:text-danger-fg-500 rounded hover:bg-danger-50 transition-all cursor-pointer"
             title="Delete stage"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -842,7 +842,7 @@ const DraggableWorkflowStep: React.FC<DraggableWorkflowStepProps> = ({
   return (
     <div
       ref={ref}
-      className="flex items-center gap-3 p-3 rounded-lg border border-border bg-white cursor-pointer hover:bg-muted/10 transition-colors"
+      className="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface cursor-pointer hover:bg-muted/10 transition-colors"
       style={{ opacity: isDragging ? 0.5 : 1 }}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('button')) {
@@ -852,12 +852,12 @@ const DraggableWorkflowStep: React.FC<DraggableWorkflowStepProps> = ({
       }}
     >
       <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab flex-shrink-0" />
-      <div className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#2563EB' }}>
+      <div className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'var(--primary-600-alt)' }}>
         <StepIcon iconKey={step.iconKey} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>{step.name}</p>
-        <p className="text-xs" style={{ color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>
+        <p className="text-sm font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>{step.name}</p>
+        <p className="text-xs" style={{ color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>
           {step.trigger === "incall"
             ? "→ Event Driven"
             : step.trigger === "postcall"
@@ -894,14 +894,14 @@ const DraggableWorkflowStep: React.FC<DraggableWorkflowStepProps> = ({
           <Pencil className="w-4 h-4 text-muted-foreground" />
         </button>
         <button
-          className="p-1.5 rounded hover:bg-red-50 transition-colors"
+          className="p-1.5 rounded hover:bg-danger-50 transition-colors"
           title="Delete"
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
         >
-          <Trash2 className="w-4 h-4 text-red-500" />
+          <Trash2 className="w-4 h-4 text-danger-fg-500" />
         </button>
       </div>
     </div>
@@ -3563,13 +3563,13 @@ export default function Process() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Workflow"
           subtitle="Design how your AI receptionist behaves at every step, from greeting to hand-off"
           badge={
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Workflow Architect
             </span>
           }
@@ -3587,18 +3587,18 @@ export default function Process() {
               <button
                 type="button"
                 onClick={() => setShowEntityDropdown(!showEntityDropdown)}
-                className="h-[36px] px-3.5 bg-white hover:bg-gray-50 border border-border/80 rounded-lg text-xs font-semibold flex items-center gap-2 text-gray-800 transition-all shadow-2xs cursor-pointer"
+                className="h-[36px] px-3.5 bg-surface hover:bg-surface-subtle border border-border/80 rounded-lg text-xs font-semibold flex items-center gap-2 text-fg-soft-alt2 transition-all shadow-2xs cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
                 title="Select Entity"
               >
                 <span>{ENTITY_TABS.find((t) => t.id === selectedEntity)?.label || "Processes"}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-blue-50 text-blue-600 border border-blue-200">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-primary-50 text-primary-fg-600 border border-primary-200">
                   {processes.filter((p) => (p.entityType || "client") === selectedEntity).length}
                 </span>
-                <ChevronDown className={`w-3.5 h-3.5 text-gray-500 transition-transform ${showEntityDropdown ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-fg-muted-alt transition-transform ${showEntityDropdown ? "rotate-180" : ""}`} />
               </button>
               {showEntityDropdown && (
-                <div className="absolute left-0 top-full mt-1 w-52 bg-white border border-border rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute left-0 top-full mt-1 w-52 bg-surface border border-border rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                   {ENTITY_TABS.map((tab) => {
                     const count = processes.filter((p) => (p.entityType || "client") === tab.id).length;
                     const isSelected = selectedEntity === tab.id;
@@ -3612,16 +3612,16 @@ export default function Process() {
                           setShowEntityDropdown(false);
                         }}
                         className={`w-full px-3 py-2 text-left text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                          isSelected ? "bg-blue-50 text-blue-600 font-bold" : "text-gray-700 hover:bg-gray-50"
+                          isSelected ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <div className="flex items-center gap-2">
-                          <Icon className="w-3.5 h-3.5 text-gray-500" />
+                          <Icon className="w-3.5 h-3.5 text-fg-muted-alt" />
                           <span>{tab.label}</span>
-                          <span className="text-[10px] text-gray-400 font-normal">({count})</span>
+                          <span className="text-[10px] text-fg-subtle-alt font-normal">({count})</span>
                         </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                       </button>
                     );
                   })}
@@ -3723,14 +3723,14 @@ export default function Process() {
           {/* Left Panel - Process List */}
           <div className="w-80 h-[calc(100vh-270px)] overflow-y-auto flex-shrink-0 space-y-3 pr-1">
             {filteredProcesses.length === 0 ? (
-              <div className="p-4 text-center rounded-xl bg-white border border-dashed border-gray-200">
-                <p className="text-xs text-gray-500 font-medium">
+              <div className="p-4 text-center rounded-xl bg-surface border border-dashed border-line-alt">
+                <p className="text-xs text-fg-muted-alt font-medium">
                   {searchQuery ? "No processes match your search" : "No processes configured for your organization scope"}
                 </p>
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="mt-2 text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                    className="mt-2 text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
                   >
                     Clear Search
                   </button>
@@ -3752,11 +3752,11 @@ export default function Process() {
                         setExpandedProcesses((prev) => [...prev, process.id]);
                       }
                     }}
-                    className={`bg-white rounded-2xl p-4 border transition-all duration-200 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md cursor-pointer ${isProcessSelected && viewMode === "process"
-                      ? "border-blue-400 ring-2 ring-blue-500/20 shadow-md"
+                    className={`bg-surface rounded-2xl p-4 border transition-all duration-200 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md cursor-pointer ${isProcessSelected && viewMode === "process"
+                      ? "border-primary-400 ring-2 ring-primary-500/20 shadow-md"
                       : isProcessSelected
-                        ? "border-blue-200 bg-blue-50/20 shadow-sm"
-                        : "border-gray-200/80 hover:border-gray-300"
+                        ? "border-primary-200 bg-primary-50/20 shadow-sm"
+                        : "border-line-alt/80 hover:border-line-strong-alt"
                       }`}
                   >
                     {/* Process Header Row */}
@@ -3772,7 +3772,7 @@ export default function Process() {
                                 : [...prev, process.id]
                             );
                           }}
-                          className="p-1 -ml-1 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
+                          className="p-1 -ml-1 text-fg-tertiary-alt hover:text-fg-alt rounded-lg hover:bg-surface-muted-alt transition-colors shrink-0 cursor-pointer"
                           aria-label="Toggle stages"
                         >
                           <ChevronRight
@@ -3781,7 +3781,7 @@ export default function Process() {
                           />
                         </button>
                         <span
-                          className="font-bold text-sm text-gray-900 truncate"
+                          className="font-bold text-sm text-fg-alt truncate"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {process.name}
@@ -3792,7 +3792,7 @@ export default function Process() {
                     {/* Process Description */}
                     {process.description && (
                       <p
-                        className="text-xs text-gray-500 font-normal leading-relaxed line-clamp-2 mt-2 pl-6"
+                        className="text-xs text-fg-muted-alt font-normal leading-relaxed line-clamp-2 mt-2 pl-6"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {process.description}
@@ -3801,10 +3801,10 @@ export default function Process() {
 
                     {/* Stages (when expanded) */}
                     {isExpanded && (
-                      <div className="mt-3 pt-3 border-t border-gray-100 pl-6 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <div className="mt-3 pt-3 border-t border-line-subtle-alt pl-6 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
                         {process.stages.length === 0 ? (
                           <div
-                            className="px-3 py-2 text-xs italic text-gray-400 bg-gray-50 rounded-lg flex items-center justify-between"
+                            className="px-3 py-2 text-xs italic text-fg-subtle-alt bg-surface-subtle rounded-lg flex items-center justify-between"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             <span>No stages yet</span>
@@ -3817,7 +3817,7 @@ export default function Process() {
                                 setNewStageOutcome("won");
                                 setShowAddStageModal(true);
                               }}
-                              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                              className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Add</span>
@@ -3891,19 +3891,19 @@ export default function Process() {
           </div>
 
           {/* Right Panel - Process or Stage Settings */}
-          <div className="flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="flex-1 bg-surface rounded-2xl border border-line-alt shadow-sm overflow-hidden">
             {selectedProcessData && viewMode === "process" ? (
               /* Process Settings View */
               <div className="h-full flex flex-col">
                 {/* Process Header */}
-                <div className="p-8 border-b border-gray-200 bg-gradient-to-r from-blue-50/30 to-white">
+                <div className="p-8 border-b border-line-alt bg-gradient-to-r from-primary-50/30 to-surface">
                   <div className="flex items-start justify-between gap-6">
                     <div className="flex-1 min-w-0">
                       {!isEditingProcessInfo ? (
                         /* VIEW MODE */
                         <>
                           <div className="flex items-center gap-3 mb-2 flex-wrap">
-                            <h1 className="text-3xl font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <h1 className="text-3xl font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               {selectedProcessData.name}
                             </h1>
                             <button
@@ -3912,7 +3912,7 @@ export default function Process() {
                                 setDraftProcessDescription(selectedProcessData.description);
                                 setIsEditingProcessInfo(true);
                               }}
-                              className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                              className="text-fg-subtle-alt hover:text-fg-tertiary-alt hover:bg-surface-muted-alt p-1.5 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
                               title="Edit Process Details"
                             >
                               <Edit className="w-4.5 h-4.5" />
@@ -3920,7 +3920,7 @@ export default function Process() {
                           </div>
                           <p
                             className="text-base whitespace-pre-wrap mt-1"
-                            style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}
+                            style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}
                           >
                             {selectedProcessData.description || "Add a description for this process..."}
                           </p>
@@ -3933,8 +3933,8 @@ export default function Process() {
                               type="text"
                               value={draftProcessName}
                               onChange={(e) => setDraftProcessName(e.target.value)}
-                              className="w-full text-3xl font-bold border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-1 outline-none transition-all"
-                              style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}
+                              className="w-full text-3xl font-bold border border-line-strong-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 rounded-lg px-3 py-1 outline-none transition-all"
+                              style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}
                               placeholder="Process Name"
                             />
                           </div>
@@ -3942,8 +3942,8 @@ export default function Process() {
                             <textarea
                               value={draftProcessDescription}
                               onChange={(e) => setDraftProcessDescription(e.target.value)}
-                              className="w-full text-base border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-2 outline-none transition-all resize-y min-h-[100px]"
-                              style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}
+                              className="w-full text-base border border-line-strong-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 rounded-lg px-3 py-2 outline-none transition-all resize-y min-h-[100px]"
+                              style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}
                               rows={4}
                               placeholder="Add a description for this process..."
                             />
@@ -3958,14 +3958,14 @@ export default function Process() {
                                 setIsEditingProcessInfo(false);
                                 toast.success("Process details updated");
                               }}
-                              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
+                              className="px-4 py-2 bg-primary-600 text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-primary-700 transition-colors cursor-pointer"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               Save
                             </button>
                             <button
                               onClick={() => setIsEditingProcessInfo(false)}
-                              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+                              className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-lg text-sm font-semibold hover:bg-surface-subtle transition-colors cursor-pointer"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               Cancel
@@ -3986,7 +3986,7 @@ export default function Process() {
                               toast.success(e.target.checked ? "Temporary disable enabled" : "Temporary disable disabled");
                             }}
                           />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                          <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                       </Tooltip>
                     </div>
@@ -3996,17 +3996,17 @@ export default function Process() {
                 <div className="flex-1 overflow-y-auto">
                   <div className="p-8 space-y-6">
                     {/* Clean Pipeline Stages Ribbon & Last Stage Options */}
-                    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-2xs space-y-4">
+                    <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-line-alt/90 shadow-2xs space-y-4">
                       {/* Main Horizontal Stages Strip */}
                       {(() => {
                         const allStages = selectedProcessData.stages || [];
                         if (allStages.length === 0) {
                           return (
-                            <div className="py-8 px-4 flex flex-col items-center justify-center text-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/60">
-                              <p className="text-sm font-semibold text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <div className="py-8 px-4 flex flex-col items-center justify-center text-center border-2 border-dashed border-line-alt rounded-xl bg-surface-subtle/60">
+                              <p className="text-sm font-semibold text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 No stages defined for this process yet
                               </p>
-                              <p className="text-xs text-gray-500 mt-1 mb-4 max-w-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <p className="text-xs text-fg-muted-alt mt-1 mb-4 max-w-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 Define your workflow by adding sequential stages or final outcome stages (Won / Lost).
                               </p>
                               <div className="flex items-center gap-2.5">
@@ -4017,7 +4017,7 @@ export default function Process() {
                                     setNewStageOutcome("won");
                                     setShowAddStageModal(true);
                                   }}
-                                  className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs hover:shadow-sm transition-all cursor-pointer"
+                                  className="flex items-center gap-1.5 px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-xs hover:shadow-sm transition-all cursor-pointer"
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -4030,7 +4030,7 @@ export default function Process() {
                                     setNewStageOutcome("lost");
                                     setShowAddStageModal(true);
                                   }}
-                                  className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer"
+                                  className="flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-muted-alt text-fg-secondary-alt border border-line-strong-alt rounded-lg text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer"
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -4101,7 +4101,7 @@ export default function Process() {
                             {/* 1. In Progress Category - FULL LENGTH */}
                             <div className="flex-[3] min-w-0 space-y-1.5 flex flex-col justify-between">
                               <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-semibold tracking-wider text-fg-subtle-alt uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   In Progress
                                 </span>
                               </div>
@@ -4148,7 +4148,7 @@ export default function Process() {
                                         setNewStageOutcome("won");
                                         setShowAddStageModal(true);
                                       }}
-                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-blue-600 border border-dashed border-gray-200 hover:border-blue-300 rounded-md bg-gray-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-fg-subtle-alt hover:text-primary-fg-600 border border-dashed border-line-alt hover:border-primary-300 rounded-md bg-surface-subtle/50 hover:bg-primary-50/30 transition-colors cursor-pointer"
                                     >
                                       <Plus className="w-3.5 h-3.5" />
                                       <span>Add in-progress stage</span>
@@ -4161,7 +4161,7 @@ export default function Process() {
                             {/* 2. Won Category (Supports Multiple Won Stages) */}
                             <div className="flex-shrink-0 space-y-1.5 flex flex-col justify-between" style={{ minWidth: "120px" }}>
                               <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-semibold tracking-wider text-fg-subtle-alt uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Won
                                 </span>
                               </div>
@@ -4211,7 +4211,7 @@ export default function Process() {
                                           setNewStage((prev) => ({ ...prev, color: "#10B981" }));
                                           setShowAddStageModal(true);
                                         }}
-                                        className="h-10 px-2 flex items-center justify-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 border border-dashed border-emerald-300 hover:border-emerald-400 rounded-md bg-emerald-50/40 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0 ml-1"
+                                        className="h-10 px-2 flex items-center justify-center gap-1 text-xs text-success-fg-600 hover:text-success-fg-700 border border-dashed border-success-300 hover:border-success-400 rounded-md bg-success-50/40 hover:bg-success-50 transition-colors cursor-pointer shrink-0 ml-1"
                                         title="Add another won stage"
                                       >
                                         <Plus className="w-3.5 h-3.5" />
@@ -4226,7 +4226,7 @@ export default function Process() {
                                         setNewStageOutcome("won");
                                         setShowAddStageModal(true);
                                       }}
-                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 border border-dashed border-gray-200 hover:border-gray-300 rounded-md bg-gray-50/40 hover:bg-gray-100 transition-colors cursor-pointer"
+                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-fg-muted-alt hover:text-fg-secondary-alt border border-dashed border-line-alt hover:border-line-strong-alt rounded-md bg-surface-subtle/40 hover:bg-surface-muted-alt transition-colors cursor-pointer"
                                     >
                                       <Plus className="w-3.5 h-3.5" />
                                       <span>Add won stage</span>
@@ -4239,7 +4239,7 @@ export default function Process() {
                             {/* 3. Lost Category - SQUEEZED SIZE */}
                             <div className="flex-shrink-0 space-y-1.5 flex flex-col justify-between">
                               <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-semibold tracking-wider text-fg-subtle-alt uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Lost
                                 </span>
                               </div>
@@ -4288,7 +4288,7 @@ export default function Process() {
                                         setNewStageOutcome("lost");
                                         setShowAddStageModal(true);
                                       }}
-                                      className="h-10 px-3 flex items-center justify-center gap-1.5 text-xs text-rose-500 hover:text-rose-600 border border-dashed border-rose-200 hover:border-rose-300 rounded-md bg-rose-50/40 hover:bg-rose-50 transition-colors cursor-pointer"
+                                      className="h-10 px-3 flex items-center justify-center gap-1.5 text-xs text-accent-rose-fg-500 hover:text-accent-rose-fg-600 border border-dashed border-accent-rose-200 hover:border-accent-rose-300 rounded-md bg-accent-rose-50/40 hover:bg-accent-rose-50 transition-colors cursor-pointer"
                                     >
                                       <Plus className="w-3.5 h-3.5" />
                                       <span>Add lost stage</span>
@@ -4317,13 +4317,13 @@ export default function Process() {
 
                     {/* Knowledge Base Section */}
                     <div className="space-y-3">
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                      <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0 border border-violet-100">
+                          <div className="w-10 h-10 rounded-xl bg-accent-violet-50 text-accent-violet-fg-600 flex items-center justify-center shrink-0 border border-accent-violet-100">
                             <BookOpen className="w-5 h-5" />
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               Knowledge Base
                             </span>
                             <InfoTooltip text={`Add reference documents, URLs, or FAQs tailored specifically to "${selectedProcessData.name}".`} size="sm" />
@@ -4346,7 +4346,7 @@ export default function Process() {
                                 },
                               });
                             }}
-                            className="flex items-center gap-1.5 text-xs font-semibold hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-colors"
+                            className="flex items-center gap-1.5 text-xs font-semibold hover:bg-accent-violet-50 hover:text-accent-violet-fg-700 hover:border-accent-violet-200 transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add Knowledge Base</span>
@@ -4359,11 +4359,11 @@ export default function Process() {
                     {/* Process-Level Calling & Chatbot Configuration */}
                     <div className="space-y-3">
                       {/* Enable Calling Card */}
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
                         <div className="flex items-center gap-3.5">
-                          <PhoneCall className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <PhoneCall className="w-5 h-5 text-success-fg-600 shrink-0" />
                           <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               Enable Calling
                             </span>
                             <InfoTooltip text="Allow the AI agent to initiate or receive calls for leads in this workflow." size="sm" />
@@ -4391,17 +4391,17 @@ export default function Process() {
                                 toast.success(val ? "Calling enabled for this process" : "Calling disabled for this process");
                               }}
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            <div className="w-11 h-6 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success-600"></div>
                           </label>
                         </div>
                       </div>
 
                       {/* Enable Chatbot Card */}
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
                         <div className="flex items-center gap-3.5">
-                          <Bot className="w-5 h-5 text-blue-600 shrink-0" />
+                          <Bot className="w-5 h-5 text-primary-fg-600 shrink-0" />
                           <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               Enable Chatbot
                             </span>
                             <InfoTooltip text="Configure omnichannel conversational AI across WhatsApp, SMS, and Website." size="sm" />
@@ -4429,7 +4429,7 @@ export default function Process() {
                                 toast.success(val ? "Chatbot enabled for this process" : "Chatbot disabled for this process");
                               }}
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            <div className="w-11 h-6 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                           </label>
                         </div>
                       </div>
@@ -4437,13 +4437,13 @@ export default function Process() {
 
                     {/* Client Portal & AI Receptionist Connection Section */}
                     <div className="space-y-3">
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                      <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
+                          <div className="w-10 h-10 rounded-xl bg-accent-indigo-50 text-accent-indigo-fg-600 flex items-center justify-center shrink-0 border border-accent-indigo-100">
                             <Radio className="w-5 h-5" />
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               Client Portal & AI Receptionist
                             </span>
                             <InfoTooltip text="Enable this pipeline for self-booking in Client Portal and real-time call triage in AI Receptionist." size="sm" />
@@ -4488,7 +4488,7 @@ export default function Process() {
                                 toast.success(val ? "Connected pipeline to Client Portal & AI Receptionist" : "Disconnected pipeline from Client Portal & AI Receptionist");
                               }}
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <div className="w-11 h-6 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-indigo-600"></div>
                           </label>
                         </div>
                       </div>
@@ -4504,16 +4504,16 @@ export default function Process() {
                 return (
                   <div className="h-full flex flex-col">
                     {/* Stage Header: Tabs + Corner Automations Button */}
-                    <div className="px-6 py-3.5 border-b border-border bg-white flex items-center justify-between">
+                    <div className="px-6 py-3.5 border-b border-border bg-surface flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200">
+                        <div className="flex items-center bg-surface-muted-alt p-0.5 rounded-lg border border-line-alt">
                           <button
                             type="button"
                             onClick={() => setStageConfigTab("general")}
                             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                               stageConfigTab === "general"
-                                ? "bg-white text-gray-900 shadow-2xs"
-                                : "text-gray-500 hover:text-gray-900"
+                                ? "bg-surface text-fg-alt shadow-2xs"
+                                : "text-fg-muted-alt hover:text-fg-alt"
                             }`}
                           >
                             General
@@ -4523,14 +4523,14 @@ export default function Process() {
                             onClick={() => setStageConfigTab("automations")}
                             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                               stageConfigTab === "automations"
-                                ? "bg-white text-gray-900 shadow-2xs"
-                                : "text-gray-500 hover:text-gray-900"
+                                ? "bg-surface text-fg-alt shadow-2xs"
+                                : "text-fg-muted-alt hover:text-fg-alt"
                             }`}
                           >
-                            <Zap className="w-3.5 h-3.5 text-blue-600" />
+                            <Zap className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>Automations</span>
                             {stageRules.length > 0 && (
-                              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
+                              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primary-100 text-primary-fg-700">
                                 {stageRules.length}
                               </span>
                             )}
@@ -4554,7 +4554,7 @@ export default function Process() {
                               setAutomationDrawerView("flowbuilder");
                               setWorkflowStepsDrawerOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 shadow-2xs transition-all cursor-pointer"
                             style={{ fontFamily: 'DM Sans, sans-serif' }}
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -4568,9 +4568,9 @@ export default function Process() {
                               variant="outline"
                               size="sm"
                               disabled
-                              className="opacity-50 cursor-not-allowed text-gray-400 h-9 w-9 p-0"
+                              className="opacity-50 cursor-not-allowed text-fg-subtle-alt h-9 w-9 p-0"
                             >
-                              <Lock className="w-4 h-4 text-gray-400" />
+                              <Lock className="w-4 h-4 text-fg-subtle-alt" />
                             </Button>
                           </Tooltip>
                         ) : (
@@ -4578,7 +4578,7 @@ export default function Process() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-9 w-9 p-0 hover:bg-red-50 hover:border-red-200"
+                              className="h-9 w-9 p-0 hover:bg-danger-50 hover:border-danger-200"
                               onClick={() => {
                                 setStageToDelete(stage);
                                 const others = selectedProcessData?.stages.filter((s) => s.id !== stage.id) || [];
@@ -4634,7 +4634,7 @@ export default function Process() {
                               {/* Type Dropdown */}
                               <div className="flex flex-col w-full">
                                 <div className="flex items-center gap-1.5 mb-2">
-                                  <label className="block text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                  <label className="block text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                     Action
                                   </label>
                                   <InfoTooltip text="Controls how this stage handles communication — whether the AI answers inbound calls, makes outbound calls, or hands off to a person." />
@@ -4655,7 +4655,7 @@ export default function Process() {
                               {/* Responsible Person - Only show when Type is "Transfer to Human" */}
                               {stageType === "Transfer to Human" && (
                                 <div className="flex flex-col">
-                                  <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                  <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                     Responsible Person
                                   </label>
                                   <Select value={responsiblePerson} onValueChange={setResponsiblePerson}>
@@ -4677,7 +4677,7 @@ export default function Process() {
                               {stageType === "AI Makes Calls" && (
                                 <div className="flex flex-col">
                                   <div className="flex items-center gap-1.5 mb-2">
-                                    <label className="block text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                    <label className="block text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                       Outbound Source
                                     </label>
                                     <InfoTooltip text="Select the integrated phone number/source used by AI when making outbound calls or sending messages to the client." />
@@ -4715,12 +4715,12 @@ export default function Process() {
                               >
                                 <div className="flex flex-col items-start gap-1">
                                   <div className="flex items-center gap-1.5">
-                                    <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                    <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                       When to move to this stage
                                     </span>
                                     <InfoTooltip text="Describe the trigger condition in plain English — the AI uses this to decide when to move a contact here." />
                                   </div>
-                                  <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                  <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                     Define the conditions or criteria for moving to this stage.
                                   </span>
                                 </div>
@@ -4743,11 +4743,11 @@ export default function Process() {
                             {/* Call Action - Hidden when Action is Handle By Human (Transfer to Human) or No Action (No Call Activity) */}
                             {stageType !== "Transfer to Human" && stageType !== "No Call Activity" && (
                               <div className="space-y-3 pt-2">
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+                                <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
                                   <div className="flex items-center gap-3.5">
-                                    <PhoneCall className="w-5 h-5 text-emerald-600 shrink-0" />
+                                    <PhoneCall className="w-5 h-5 text-success-fg-600 shrink-0" />
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                      <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                         Enable Calling
                                       </span>
                                       <InfoTooltip text="Allow the AI agent to initiate or receive calls for leads in this stage." size="sm" />
@@ -4790,17 +4790,17 @@ export default function Process() {
                                           }
                                         }}
                                       />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                      <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                                     </label>
                                   </div>
                                 </div>
 
                                 {/* Enable Chatbot Card */}
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+                                <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
                                   <div className="flex items-center gap-3.5">
-                                    <MessageSquare className="w-5 h-5 text-blue-600 shrink-0" />
+                                    <MessageSquare className="w-5 h-5 text-primary-fg-600 shrink-0" />
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                      <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                         Enable Chatbot
                                       </span>
                                       <InfoTooltip text="Configure omnichannel conversational AI across WhatsApp, SMS, and Website." size="sm" />
@@ -4843,17 +4843,17 @@ export default function Process() {
                                           }
                                         }}
                                       />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                      <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                                     </label>
                                   </div>
                                 </div>
 
                                 {/* Stage Client Portal & AI Receptionist Card */}
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
+                                <div className="p-4 sm:p-5 bg-surface dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
                                   <div className="flex items-center gap-3.5">
-                                    <Radio className="w-5 h-5 text-indigo-600 shrink-0" />
+                                    <Radio className="w-5 h-5 text-accent-indigo-fg-600 shrink-0" />
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                      <span className="text-sm font-bold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                         Client Portal & AI Receptionist
                                       </span>
                                       <InfoTooltip text="Enable this stage in the Client Portal and AI Receptionist, with custom guidance, video, links, and media." size="sm" />
@@ -4911,7 +4911,7 @@ export default function Process() {
                                           }
                                         }}
                                       />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                      <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-indigo-600"></div>
                                     </label>
                                   </div>
                                 </div>
@@ -4921,22 +4921,22 @@ export default function Process() {
                             </div>
 
                           {/* AI Prompt Card */}
-                          <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs">
+                          <div className="rounded-2xl border border-line-alt bg-surface overflow-hidden shadow-xs">
                             {/* Collapsible Header */}
                             <button
                               type="button"
                               onClick={() => setCallerPitchExpanded(!callerPitchExpanded)}
-                              className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50/70 transition-colors"
+                              className="w-full flex items-center justify-between px-5 py-4 hover:bg-surface-subtle/70 transition-colors"
                             >
                               <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 text-emerald-600">
+                                <div className="w-9 h-9 rounded-full bg-success-100 flex items-center justify-center flex-shrink-0 text-success-fg-600">
                                   <Sparkles className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col items-start text-left">
-                                  <span className="text-base font-semibold text-gray-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                  <span className="text-base font-semibold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                     AI Prompt
                                   </span>
-                                  <span className="text-xs text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                  <span className="text-xs text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     Script or instructions used by the AI agent when conversing on calls or chat in this stage.
                                   </span>
                                 </div>
@@ -4946,16 +4946,16 @@ export default function Process() {
 
                             {/* Expanded Content */}
                             {callerPitchExpanded && (
-                              <div className="p-6 border-t border-gray-100 space-y-6">
+                              <div className="p-6 border-t border-line-subtle-alt space-y-6">
                                 {/* Mode Toggle */}
                                 <div className="flex items-center gap-3">
-                                  <div className="flex gap-1.5 bg-gray-100 p-1 rounded-xl w-fit">
+                                  <div className="flex gap-1.5 bg-surface-muted-alt p-1 rounded-xl w-fit">
                                     <button
                                       type="button"
                                       onClick={() => setCallerPitchMode("single")}
                                       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${callerPitchMode === "single"
-                                        ? "bg-primary text-white shadow-xs"
-                                        : "text-gray-600 hover:text-gray-900"
+                                        ? "bg-primary text-fg-on-emphasis shadow-xs"
+                                        : "text-fg-tertiary-alt hover:text-fg-alt"
                                         }`}
                                       style={{ fontFamily: 'Outfit, sans-serif' }}
                                     >
@@ -4965,8 +4965,8 @@ export default function Process() {
                                       type="button"
                                       onClick={() => setCallerPitchMode("comprehensive")}
                                       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${callerPitchMode === "comprehensive"
-                                        ? "bg-primary text-white shadow-xs"
-                                        : "text-gray-600 hover:text-gray-900"
+                                        ? "bg-primary text-fg-on-emphasis shadow-xs"
+                                        : "text-fg-tertiary-alt hover:text-fg-alt"
                                         }`}
                                       style={{ fontFamily: 'Outfit, sans-serif' }}
                                     >
@@ -4984,7 +4984,7 @@ export default function Process() {
                                 {callerPitchMode === "single" && (
                                   <div className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                      <label className="text-xs font-bold text-slate-800" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                      <label className="text-xs font-bold text-fg-soft" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                         Pitch Script / Prompt
                                       </label>
                                       <button
@@ -5002,7 +5002,7 @@ export default function Process() {
                                       ref={callerPitchRef}
                                       value={callerPitch}
                                       onChange={(e) => setCallerPitch(e.target.value)}
-                                      className="w-full p-4 bg-gray-50/50 border border-input rounded-xl resize-none text-sm text-gray-900 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-colors leading-relaxed"
+                                      className="w-full p-4 bg-surface-subtle/50 border border-input rounded-xl resize-none text-sm text-fg-alt focus:bg-surface focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none transition-colors leading-relaxed"
                                       style={{ fontFamily: 'Outfit, sans-serif', minHeight: '140px' }}
                                       placeholder="Write your caller script or instructions here... Use Select Field in the top right to insert dynamic variables."
                                     />
@@ -5016,7 +5016,7 @@ export default function Process() {
                                         className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
                                         style={{ fontFamily: 'Outfit, sans-serif' }}
                                       >
-                                        <Zap className="w-4 h-4 text-amber-500" />
+                                        <Zap className="w-4 h-4 text-warning-fg-500" />
                                         Generate with AI
                                       </button>
                                     </div>
@@ -5034,16 +5034,16 @@ export default function Process() {
                                         className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
                                       >
                                         <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                          <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                             Greeting / Intro Message
                                           </span>
                                           {!greetingIntroExpanded && greetingIntroMessage && (
-                                            <span className="text-xs truncate max-w-md" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs truncate max-w-md" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                               {greetingIntroMessage.slice(0, 80)}...
                                             </span>
                                           )}
                                           {!greetingIntroExpanded && !greetingIntroMessage && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif' }}>
                                               Not configured
                                             </span>
                                           )}
@@ -5054,7 +5054,7 @@ export default function Process() {
                                       {greetingIntroExpanded && (
                                         <div className="p-4 border-t border-border space-y-2">
                                           <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                            <span className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                               Greeting Text
                                             </span>
                                             <button
@@ -5087,16 +5087,16 @@ export default function Process() {
                                         className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
                                       >
                                         <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                          <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                             Objective
                                           </span>
                                           {!objectiveExpanded && objectiveText && (
-                                            <span className="text-xs truncate max-w-md" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs truncate max-w-md" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                               {objectiveText.slice(0, 80)}...
                                             </span>
                                           )}
                                           {!objectiveExpanded && !objectiveText && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif' }}>
                                               Not configured
                                             </span>
                                           )}
@@ -5107,7 +5107,7 @@ export default function Process() {
                                       {objectiveExpanded && (
                                         <div className="p-4 border-t border-border space-y-2">
                                           <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                            <span className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                               Objective Instructions
                                             </span>
                                             <button
@@ -5140,16 +5140,16 @@ export default function Process() {
                                         className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
                                       >
                                         <div className="flex items-center gap-2">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                          <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                             Business Information
                                           </span>
                                           {!businessInfoExpanded && businessInfoItems.length > 0 && (
-                                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-200 text-gray-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-surface-strong-alt text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                               {businessInfoItems.length} {businessInfoItems.length === 1 ? 'item' : 'items'}
                                             </span>
                                           )}
                                           {!businessInfoExpanded && businessInfoItems.length === 0 && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif' }}>
                                               No data added
                                             </span>
                                           )}
@@ -5159,7 +5159,7 @@ export default function Process() {
 
                                       {businessInfoExpanded && (
                                         <div className="p-4 border-t border-border space-y-3">
-                                          <p className="text-sm mb-3" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                          <p className="text-sm mb-3" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                             Add business information that the AI should know while speaking with callers.
                                           </p>
 
@@ -5168,11 +5168,11 @@ export default function Process() {
                                             <div key={item.id} className="p-3 border border-border rounded-lg bg-muted/20">
                                               <div className="flex items-start justify-between mb-2">
                                                 <div className="flex items-center gap-2">
-                                                  <span className="text-sm font-bold" style={{ color: '#111827', fontFamily: 'DM Sans, sans-serif' }}>
+                                                  <span className="text-sm font-bold" style={{ color: 'var(--fg-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                                     {item.title}
                                                   </span>
                                                   {item.active && (
-                                                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-accent-green-100 text-accent-green-fg-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                                       Active
                                                     </span>
                                                   )}
@@ -5189,7 +5189,7 @@ export default function Process() {
                                                       });
                                                       setShowBusinessInfoForm(true);
                                                     }}
-                                                    className="text-blue-600 hover:text-blue-700"
+                                                    className="text-primary-fg-600 hover:text-primary-fg-700"
                                                   >
                                                     <Edit className="w-4 h-4" />
                                                   </button>
@@ -5199,13 +5199,13 @@ export default function Process() {
                                                       setBusinessInfoItems(businessInfoItems.filter(i => i.id !== item.id));
                                                       toast.success("Information deleted");
                                                     }}
-                                                    className="text-red-600 hover:text-red-700"
+                                                    className="text-danger-fg-600 hover:text-danger-fg-700"
                                                   >
                                                     <Trash2 className="w-4 h-4" />
                                                   </button>
                                                 </div>
                                               </div>
-                                              <p className="text-xs" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                                              <p className="text-xs" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                                                 {item.information}
                                               </p>
                                             </div>
@@ -5213,9 +5213,9 @@ export default function Process() {
 
                                           {/* Inline Add/Edit Form */}
                                           {showBusinessInfoForm && (
-                                            <div className="p-4 border border-primary/30 rounded-lg bg-blue-50/30 space-y-3">
+                                            <div className="p-4 border border-primary/30 rounded-lg bg-primary-50/30 space-y-3">
                                               <div>
-                                                <label className="block text-xs font-medium mb-1" style={{ color: '#374151', fontFamily: 'DM Sans, sans-serif' }}>
+                                                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--fg-secondary-alt2)', fontFamily: 'DM Sans, sans-serif' }}>
                                                   Title
                                                 </label>
                                                 <input
@@ -5223,25 +5223,25 @@ export default function Process() {
                                                   value={businessInfoFormData.title}
                                                   onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, title: e.target.value })}
                                                   placeholder="Example: Clinic Timings"
-                                                  className="w-full p-2 bg-white border border-input rounded-lg text-sm"
+                                                  className="w-full p-2 bg-surface border border-input rounded-lg text-sm"
                                                   style={{ fontFamily: 'Outfit, sans-serif' }}
                                                 />
                                               </div>
                                               <div>
-                                                <label className="block text-xs font-medium mb-1" style={{ color: '#374151', fontFamily: 'DM Sans, sans-serif' }}>
+                                                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--fg-secondary-alt2)', fontFamily: 'DM Sans, sans-serif' }}>
                                                   Information
                                                 </label>
                                                 <textarea
                                                   value={businessInfoFormData.information}
                                                   onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, information: e.target.value })}
                                                   placeholder="Example: Our clinic is open Monday to Saturday from 9 AM to 7 PM."
-                                                  className="w-full p-2 bg-white border border-input rounded-lg resize-none text-sm"
+                                                  className="w-full p-2 bg-surface border border-input rounded-lg resize-none text-sm"
                                                   style={{ fontFamily: 'Outfit, sans-serif', minHeight: '80px' }}
                                                 />
                                               </div>
                                               <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                  <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                                  <label className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                                     Active
                                                   </label>
                                                   <label className="relative inline-flex items-center cursor-pointer">
@@ -5251,7 +5251,7 @@ export default function Process() {
                                                       checked={businessInfoFormData.active}
                                                       onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, active: e.target.checked })}
                                                     />
-                                                    <div className="w-11 h-6 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-switch-background after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                                    <div className="w-11 h-6 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-switch-background after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                                                   </label>
                                                 </div>
                                                 <div className="flex gap-2">
@@ -5262,7 +5262,7 @@ export default function Process() {
                                                       setEditingBusinessInfoId(null);
                                                       setBusinessInfoFormData({ title: "", information: "", active: true });
                                                     }}
-                                                    className="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                                                    className="px-3 py-1.5 text-sm border border-line-strong-alt text-fg-secondary-alt rounded-lg hover:bg-surface-subtle"
                                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                                   >
                                                     Cancel
@@ -5290,7 +5290,7 @@ export default function Process() {
                                                         setBusinessInfoFormData({ title: "", information: "", active: true });
                                                       }
                                                     }}
-                                                    className="px-4 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover"
+                                                    className="px-4 py-1.5 text-sm bg-primary text-fg-on-emphasis rounded-lg hover:bg-primary-hover"
                                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                                   >
                                                     Done
@@ -5305,7 +5305,7 @@ export default function Process() {
                                             <button
                                               type="button"
                                               onClick={() => setShowBusinessInfoForm(true)}
-                                              className="w-full px-4 py-2 border border-dashed border-gray-400 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 text-sm font-medium"
+                                              className="w-full px-4 py-2 border border-dashed border-line-stronger-alt text-fg-secondary-alt rounded-lg hover:bg-surface-subtle flex items-center justify-center gap-2 text-sm font-medium"
                                               style={{ fontFamily: 'Outfit, sans-serif' }}
                                             >
                                               <Plus className="w-4 h-4" />
@@ -5324,18 +5324,18 @@ export default function Process() {
                                         className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
                                       >
                                         <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                          <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                             Languages
                                           </span>
                                           {!languagesExpanded && (primaryLanguage || secondaryLanguages.length > 0) && (
-                                            <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                               {primaryLanguage && `Primary: ${primaryLanguage}`}
                                               {primaryLanguage && secondaryLanguages.length > 0 && ' · '}
                                               {secondaryLanguages.length > 0 && `Secondary: ${secondaryLanguages.join(', ')}`}
                                             </span>
                                           )}
                                           {!languagesExpanded && !primaryLanguage && secondaryLanguages.length === 0 && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
+                                            <span className="text-xs" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif' }}>
                                               Not configured
                                             </span>
                                           )}
@@ -5348,7 +5348,7 @@ export default function Process() {
                                           {/* Primary Language */}
                                           <div>
                                             <div className="flex items-center gap-2 mb-2">
-                                              <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                              <label className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                                 Primary Language *
                                               </label>
                                               <Tooltip text="The default language your AI Receptionist will speak on all calls for this stage.">
@@ -5377,7 +5377,7 @@ export default function Process() {
                                           {/* Secondary Languages */}
                                           <div>
                                             <div className="flex items-center gap-2 mb-2">
-                                              <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                              <label className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                                 Secondary Languages
                                               </label>
                                               <Tooltip text="Fallback language(s) the AI can switch to if the caller requests it or if their language differs from the primary. You can add multiple.">
@@ -5408,7 +5408,7 @@ export default function Process() {
                                                 disabled={!secondaryLanguageDraft}
                                                 className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
                                               >
-                                                <Plus className="w-4 h-4 text-white" />
+                                                <Plus className="w-4 h-4 text-fg-on-emphasis" />
                                               </button>
                                             </div>
                                             {secondaryLanguages.length > 0 && (
@@ -5737,10 +5737,10 @@ export default function Process() {
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center p-8">
                 <div className="w-24 h-24 bg-muted/30 rounded-full flex items-center justify-center mb-6">
-                  <ChevronRight className="w-12 h-12" style={{ color: '#64748B' }} />
+                  <ChevronRight className="w-12 h-12" style={{ color: 'var(--fg-muted-alt2)' }} />
                 </div>
-                <h3 className="text-xl font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Select a process or stage to begin</h3>
-                <p className="max-w-md" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Select a process or stage to begin</h3>
+                <p className="max-w-md" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                   Choose a process to configure its settings, or select a stage to edit its configuration
                 </p>
               </div>
@@ -5851,7 +5851,7 @@ export default function Process() {
               <button
                 type="button"
                 onClick={handleAddStage}
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis rounded-xl text-sm font-semibold transition-colors cursor-pointer"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               >
                 Create Stage
@@ -5860,17 +5860,17 @@ export default function Process() {
           }
         >
           <div className="space-y-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
-            <p className="text-xs text-slate-500 -mt-2">Add a new stage to this template.</p>
+            <p className="text-xs text-fg-muted -mt-2">Add a new stage to this template.</p>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Stage Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
+                Stage Name <span className="text-danger-fg-500">*</span>
               </label>
               <input
                 type="text"
                 value={newStage.name}
                 onChange={(e) => setNewStage({ ...newStage, name: e.target.value })}
                 placeholder="e.g. Initial Outreach"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all placeholder:text-slate-400 text-slate-900 font-medium"
+                className="w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-surface focus:outline-none focus:border-line-stronger focus:ring-2 focus:ring-line-subtle transition-all placeholder:text-fg-subtle text-fg font-medium"
                 autoFocus
               />
             </div>
@@ -5878,7 +5878,7 @@ export default function Process() {
 
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
                 Description
               </label>
               <textarea
@@ -5886,13 +5886,13 @@ export default function Process() {
                 onChange={(e) => setNewStage({ ...newStage, description: e.target.value })}
                 placeholder="Describe what happens in this stage..."
                 rows={3}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all placeholder:text-slate-400 text-slate-900 resize-none"
+                className="w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-surface focus:outline-none focus:border-line-stronger focus:ring-2 focus:ring-line-subtle transition-all placeholder:text-fg-subtle text-fg resize-none"
               />
             </div>
 
             {/* Stage Color Picker */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
+              <label className="block text-xs font-semibold text-fg-secondary mb-2">
                 Stage Color
               </label>
               <div className="flex flex-wrap gap-2.5 items-center">
@@ -5903,12 +5903,12 @@ export default function Process() {
                       key={color}
                       type="button"
                       onClick={() => setNewStage({ ...newStage, color })}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:scale-110 ${isSelected ? "ring-2 ring-offset-2 ring-slate-400 scale-105" : ""
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:scale-110 ${isSelected ? "ring-2 ring-offset-2 ring-line-stronger scale-105" : ""
                         }`}
                       style={{ backgroundColor: color }}
                       title={color}
                     >
-                      {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[3]" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[3]" />}
                     </button>
                   );
                 })}
@@ -5960,18 +5960,18 @@ export default function Process() {
           {stageToDelete && (stageToDelete.isSystemCategoryRequired || isRequiredSystemCategory(selectedProcessData?.entityType, stageToDelete.systemCategory) || isPredefinedStage(stageToDelete, selectedProcessData?.entityType)) ? (
             <div className="space-y-4 text-center py-2">
               <div className="flex items-center justify-center">
-                <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center border border-amber-200">
-                  <Lock className="w-8 h-8 text-amber-600" />
+                <div className="w-16 h-16 bg-warning-50 rounded-full flex items-center justify-center border border-warning-200">
+                  <Lock className="w-8 h-8 text-warning-fg-600" />
                 </div>
               </div>
               <div className="space-y-2">
-                <h4 className="text-base font-bold text-gray-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <h4 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   Predefined Workflow Stage
                 </h4>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                  The stage <span className="font-semibold text-gray-800">"{stageToDelete.name}"</span> is a predefined system stage for {selectedProcessData?.entityType || "this"} workflows and cannot be deleted.
+                <p className="text-xs text-fg-muted-alt max-w-sm mx-auto leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  The stage <span className="font-semibold text-fg-soft-alt2">"{stageToDelete.name}"</span> is a predefined system stage for {selectedProcessData?.entityType || "this"} workflows and cannot be deleted.
                 </p>
-                <p className="text-[11px] text-gray-400">
+                <p className="text-[11px] text-fg-subtle-alt">
                   You can rename, recolor, or reorder this stage at any time.
                 </p>
               </div>
@@ -5987,7 +5987,7 @@ export default function Process() {
 
               {/* Main Message */}
               <div className="text-center space-y-2">
-                <p className="text-base" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <p className="text-base" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                   Are you sure you want to delete this stage?
                 </p>
                 <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4">
@@ -6000,13 +6000,13 @@ export default function Process() {
               {/* Replacement Stage Selection */}
               {selectedProcessData && (
                 <div className="space-y-1.5 pt-1 text-left">
-                  <label className="text-xs font-semibold text-gray-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <label className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     Replacement stage for existing records:
                   </label>
                   <select
                     value={replacementStageId || (selectedProcessData.stages.find(s => s.id !== stageToDelete?.id)?.id || "")}
                     onChange={(e) => setReplacementStageId(e.target.value)}
-                    className="w-full text-xs border border-gray-300 rounded-lg p-2 bg-white text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full text-xs border border-line-strong-alt rounded-lg p-2 bg-surface text-fg-soft-alt2 focus:outline-none focus:ring-1 focus:ring-primary-500"
                   >
                     {selectedProcessData.stages
                       .filter((s) => s.id !== stageToDelete?.id)
@@ -6016,7 +6016,7 @@ export default function Process() {
                         </option>
                       ))}
                   </select>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-fg-muted-alt">
                     Active records in this stage will be transitioned to the replacement stage automatically.
                   </p>
                 </div>
@@ -6027,10 +6027,10 @@ export default function Process() {
                 <div className="flex gap-3">
                   <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <p className="text-sm font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       This action cannot be undone
                     </p>
-                    <p className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Deleting this stage will remove it from the workflow pipeline.
                     </p>
                   </div>
@@ -6132,7 +6132,7 @@ export default function Process() {
                 type="text"
                 value={editingStage?.name || ""}
                 onChange={(e) => setEditingStage(editingStage ? { ...editingStage, name: e.target.value } : null)}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
                 placeholder="Enter stage name"
               />
@@ -6147,14 +6147,14 @@ export default function Process() {
               <div className="space-y-3">
                 {/* Color Grid - First row or full grid */}
                 <div className="flex items-start gap-2">
-                  <div className={`flex-1 border border-gray-200 rounded-lg overflow-hidden ${isEditColorGridExpanded ? 'grid grid-cols-10 gap-0' : 'flex gap-0'}`}>
+                  <div className={`flex-1 border border-line-alt rounded-lg overflow-hidden ${isEditColorGridExpanded ? 'grid grid-cols-10 gap-0' : 'flex gap-0'}`}>
                     {(isEditColorGridExpanded ? COLOR_PALETTE : COLOR_PALETTE.slice(0, 10)).map((color) => (
                       <button
                         key={color}
                         type="button"
                         onClick={() => setEditingStage(editingStage ? { ...editingStage, color: color } : null)}
                         className={`w-full aspect-square transition-all hover:scale-110 hover:z-10 ${editingStage?.color === color
-                          ? "ring-2 ring-white ring-inset z-20"
+                          ? "ring-2 ring-line-surface ring-inset z-20"
                           : ""
                           }`}
                         style={{ backgroundColor: color }}
@@ -6165,16 +6165,16 @@ export default function Process() {
                   <button
                     type="button"
                     onClick={() => setIsEditColorGridExpanded(!isEditColorGridExpanded)}
-                    className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded hover:bg-gray-100 transition-colors mt-0"
+                    className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded hover:bg-surface-muted-alt transition-colors mt-0"
                   >
-                    <Plus className={`w-4 h-4 text-gray-600 transition-transform ${isEditColorGridExpanded ? 'rotate-45' : ''}`} />
+                    <Plus className={`w-4 h-4 text-fg-tertiary-alt transition-transform ${isEditColorGridExpanded ? 'rotate-45' : ''}`} />
                   </button>
                 </div>
 
                 {/* Selected Color Bar */}
                 <div className="flex items-center gap-2">
                   <div
-                    className="flex-1 h-10 rounded-lg border-2 border-gray-300"
+                    className="flex-1 h-10 rounded-lg border-2 border-line-strong-alt"
                     style={{ backgroundColor: editingStage?.color || "#22D3EE" }}
                   />
                   <button
@@ -6185,7 +6185,7 @@ export default function Process() {
                         setEditingStage(editingStage ? { ...editingStage, color: hexInput } : null);
                       }
                     }}
-                    className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
+                    className="text-sm text-fg-muted-alt hover:text-fg-secondary-alt transition-colors"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   >
                     Custom color
@@ -6196,7 +6196,7 @@ export default function Process() {
 
             <div className="flex items-center justify-between pt-4">
               {editingStage && (editingStage.isSystemCategoryRequired || isRequiredSystemCategory(selectedProcessData?.entityType, editingStage.systemCategory)) ? (
-                <div className="flex items-center gap-1.5 text-xs text-amber-600 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200" title="Required system stage cannot be deleted">
+                <div className="flex items-center gap-1.5 text-xs text-warning-fg-600 bg-warning-50 px-2.5 py-1.5 rounded-lg border border-warning-200" title="Required system stage cannot be deleted">
                   <Lock className="w-3.5 h-3.5" />
                   <span>Required Stage</span>
                 </div>
@@ -6210,7 +6210,7 @@ export default function Process() {
                       setEditingStage(null);
                     }
                   }}
-                  className="border-red-500 text-red-500 hover:bg-red-50"
+                  className="border-danger-500 text-danger-fg-500 hover:bg-danger-50"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Delete
@@ -6244,15 +6244,15 @@ export default function Process() {
           title="Connect Next Process Stage"
         >
           <div className="space-y-4">
-            <p className="text-sm text-slate-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm text-fg-tertiary" style={{ fontFamily: 'Outfit, sans-serif' }}>
               Define where leads should move when they complete this stage. This connects this process to other workflows in your workspace.
             </p>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-slate-700">Destination Process</label>
+                <label className="block text-sm font-medium mb-1.5 text-fg-secondary">Destination Process</label>
                 <select
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-lg text-sm"
                   value={handoffTargetProcessId || (processes.find((p) => p.id !== selectedProcess)?.id || "")}
                   onChange={(e) => {
                     setHandoffTargetProcessId(e.target.value);
@@ -6273,9 +6273,9 @@ export default function Process() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-slate-700">Destination Stage</label>
+                <label className="block text-sm font-medium mb-1.5 text-fg-secondary">Destination Stage</label>
                 <select
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-lg text-sm"
                   value={handoffTargetStageName}
                   onChange={(e) => setHandoffTargetStageName(e.target.value)}
                 >
@@ -6292,19 +6292,19 @@ export default function Process() {
               </div>
             </div>
 
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <div className="bg-surface-subtle p-3 rounded-lg border border-line">
+              <label className="flex items-center gap-2 text-sm text-fg-secondary cursor-pointer">
                 <input
                   type="checkbox"
                   checked={handoffAutoMove}
                   onChange={(e) => setHandoffAutoMove(e.target.checked)}
-                  className="rounded text-purple-600"
+                  className="rounded text-accent-purple-fg-600"
                 />
                 <span className="font-medium">Automatically advance client to this stage upon reaching final stage</span>
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
               <Button
                 variant="outline"
                 onClick={() => {
@@ -6316,7 +6316,7 @@ export default function Process() {
               </Button>
               <Button
                 variant="primary"
-                className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
+                className="bg-accent-purple-600 hover:bg-accent-purple-700 text-fg-on-emphasis cursor-pointer"
                 onClick={handleSaveQuickTransition}
               >
                 Save & Connect Stage
@@ -6333,14 +6333,14 @@ export default function Process() {
           maxWidth="2xl"
         >
           <div className="space-y-5">
-            <p className="text-xs text-gray-500 -mt-1 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-xs text-fg-muted-alt -mt-1 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
               Define a concluding outcome for this pipeline. When the conversation intent matches, this stage is assigned, this pipeline is ended, and the lead is automatically transferred to the next process.
             </p>
 
             {/* 1. Stage Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1.5" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   Stage Name
                 </label>
                 <input
@@ -6348,23 +6348,23 @@ export default function Process() {
                   value={lastStageForm.name}
                   onChange={(e) => setLastStageForm({ ...lastStageForm, name: e.target.value })}
                   placeholder="e.g., Interested, Not Interested, Call Back Later"
-                  className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold focus:border-blue-500 focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-surface border border-line-alt rounded-xl text-sm font-semibold focus:border-primary-500 focus:outline-none transition-colors"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1.5" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   Stage Color Tag
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 flex items-center gap-1.5 p-1.5 border border-gray-200 rounded-xl bg-gray-50 overflow-x-auto">
+                  <div className="flex-1 flex items-center gap-1.5 p-1.5 border border-line-alt rounded-xl bg-surface-subtle overflow-x-auto">
                     {["#22C55E", "#EF4444", "#F59E0B", "#3B82F6", "#8B5CF6", "#EC4899", "#06B6D4"].map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setLastStageForm({ ...lastStageForm, color: c })}
-                        className={`w-6 h-6 rounded-full flex-shrink-0 transition-transform hover:scale-110 ${lastStageForm.color === c ? 'ring-2 ring-blue-600 ring-offset-1 scale-105' : ''}`}
+                        className={`w-6 h-6 rounded-full flex-shrink-0 transition-transform hover:scale-110 ${lastStageForm.color === c ? 'ring-2 ring-primary-600 ring-offset-1 scale-105' : ''}`}
                         style={{ backgroundColor: c }}
                       />
                     ))}
@@ -6373,7 +6373,7 @@ export default function Process() {
                     type="color"
                     value={lastStageForm.color}
                     onChange={(e) => setLastStageForm({ ...lastStageForm, color: e.target.value })}
-                    className="w-10 h-10 rounded-xl border border-gray-200 cursor-pointer p-0.5"
+                    className="w-10 h-10 rounded-xl border border-line-alt cursor-pointer p-0.5"
                     title="Choose custom color"
                   />
                 </div>
@@ -6381,15 +6381,15 @@ export default function Process() {
             </div>
 
             {/* 2. Intent Trigger Mapping */}
-            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+            <div className="bg-surface-subtle border border-line/80 rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600" />
-                  <label className="text-xs font-bold text-gray-900 uppercase tracking-wider" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                  <Sparkles className="w-4 h-4 text-accent-purple-fg-600" />
+                  <label className="text-xs font-bold text-fg-alt uppercase tracking-wider" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                     Map Caller Intent
                   </label>
                 </div>
-                <span className="text-[11px] text-purple-700 font-semibold bg-purple-100/70 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] text-accent-purple-fg-700 font-semibold bg-accent-purple-100/70 px-2 py-0.5 rounded-full">
                   AI Intent Resolution
                 </span>
               </div>
@@ -6418,22 +6418,22 @@ export default function Process() {
                         })
                       }
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${isSelected
-                        ? "bg-white border-purple-500 ring-2 ring-purple-500/20 shadow-xs"
-                        : "bg-white/60 border-gray-200 hover:border-gray-300 hover:bg-white"
+                        ? "bg-surface border-accent-purple-500 ring-2 ring-accent-purple-500/20 shadow-xs"
+                        : "bg-surface/60 border-line-alt hover:border-line-strong-alt hover:bg-surface"
                         }`}
                     >
-                      <div className="flex items-center gap-1.5 font-bold text-xs text-gray-900 mb-0.5">
+                      <div className="flex items-center gap-1.5 font-bold text-xs text-fg-alt mb-0.5">
                         <span>{intent.icon}</span>
                         <span>{intent.label}</span>
                       </div>
-                      <p className="text-[10px] text-gray-500 leading-tight line-clamp-1">{intent.desc}</p>
+                      <p className="text-[10px] text-fg-muted-alt leading-tight line-clamp-1">{intent.desc}</p>
                     </button>
                   );
                 })}
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-600 mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <label className="block text-[11px] font-medium text-fg-tertiary-alt mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   AI Detection Guidance / Condition Prompt (Optional)
                 </label>
                 <input
@@ -6441,33 +6441,33 @@ export default function Process() {
                   value={lastStageForm.intentDescription}
                   onChange={(e) => setLastStageForm({ ...lastStageForm, intentDescription: e.target.value })}
                   placeholder="e.g., Trigger when caller explicitly states they want to book or ask for pricing"
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:border-purple-500 focus:outline-none"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-lg text-xs focus:border-accent-purple-500 focus:outline-none"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 />
               </div>
             </div>
 
             {/* 3. Next Pipeline Routing (System Setting) */}
-            <div className="bg-purple-50/50 border border-purple-200/80 rounded-2xl p-4 space-y-3.5">
+            <div className="bg-accent-purple-50/50 border border-accent-purple-200/80 rounded-2xl p-4 space-y-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="w-4 h-4 text-purple-700" />
-                  <span className="text-xs font-bold text-purple-950 uppercase tracking-wider" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                  <GitBranch className="w-4 h-4 text-accent-purple-fg-700" />
+                  <span className="text-xs font-bold text-accent-purple-fg-950 uppercase tracking-wider" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                     Next Pipeline System Setting
                   </span>
                 </div>
-                <span className="text-[11px] font-semibold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold text-accent-purple-fg-700 bg-accent-purple-100 px-2 py-0.5 rounded-full">
                   Workflow Handoff
                 </span>
               </div>
 
               {/* End pipeline toggle */}
-              <div className="flex items-center justify-between p-3 bg-white border border-purple-100 rounded-xl">
+              <div className="flex items-center justify-between p-3 bg-surface border border-accent-purple-100 rounded-xl">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-bold text-gray-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                  <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                     End Current Pipeline &amp; Move to Next
                   </span>
-                  <span className="text-[11px] text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-[11px] text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     Upon reaching this stage, conclude "{selectedProcessData?.name}" and assign the lead to the chosen destination pipeline.
                   </span>
                 </div>
@@ -6478,7 +6478,7 @@ export default function Process() {
                     checked={lastStageForm.endPipelineOnReach}
                     onChange={(e) => setLastStageForm({ ...lastStageForm, endPipelineOnReach: e.target.checked })}
                   />
-                  <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600" />
+                  <div className="w-10 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent-purple-600" />
                 </label>
               </div>
 
@@ -6486,7 +6486,7 @@ export default function Process() {
               {lastStageForm.endPipelineOnReach && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                    <label className="block text-xs font-bold text-fg-secondary-alt mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                       Destination Process / Pipeline
                     </label>
                     <select
@@ -6500,7 +6500,7 @@ export default function Process() {
                           targetStageName: targetP?.stages[0]?.name || "",
                         });
                       }}
-                      className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-purple-500"
+                      className="w-full px-3 py-2 bg-surface border border-accent-purple-200 rounded-xl text-xs font-semibold text-fg-alt focus:outline-none focus:border-accent-purple-500"
                     >
                       {processes
                         .filter((p) => p.id !== selectedProcess)
@@ -6513,13 +6513,13 @@ export default function Process() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                    <label className="block text-xs font-bold text-fg-secondary-alt mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                       Destination Stage
                     </label>
                     <select
                       value={lastStageForm.targetStageName}
                       onChange={(e) => setLastStageForm({ ...lastStageForm, targetStageName: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-purple-500"
+                      className="w-full px-3 py-2 bg-surface border border-accent-purple-200 rounded-xl text-xs font-semibold text-fg-alt focus:outline-none focus:border-accent-purple-500"
                     >
                       {(
                         processes.find(
@@ -6534,12 +6534,12 @@ export default function Process() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-fg-secondary-alt cursor-pointer">
                       <input
                         type="checkbox"
                         checked={lastStageForm.autoMove}
                         onChange={(e) => setLastStageForm({ ...lastStageForm, autoMove: e.target.checked })}
-                        className="rounded text-purple-600"
+                        className="rounded text-accent-purple-fg-600"
                       />
                       <span className="font-semibold">Automatically enroll contact into destination process immediately</span>
                     </label>
@@ -6549,23 +6549,23 @@ export default function Process() {
             </div>
 
             {/* Live Flow Breadcrumb Preview */}
-            <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Visual Flow Preview</div>
-              <div className="flex items-center gap-2 text-xs flex-wrap font-medium text-gray-700">
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-md font-bold">
+            <div className="p-3 bg-surface-subtle border border-line-alt rounded-xl">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle-alt mb-1.5">Visual Flow Preview</div>
+              <div className="flex items-center gap-2 text-xs flex-wrap font-medium text-fg-secondary-alt">
+                <span className="px-2 py-1 bg-primary-100 text-primary-fg-800 rounded-md font-bold">
                   {selectedProcessData?.stages.filter((s) => !s.isFinalStage && !s.isFinal).slice(-1)[0]?.name || "Contacted"}
                 </span>
-                <span className="text-purple-600 font-bold">──(Intent: {lastStageForm.intentLabel || "Interested"})──►</span>
+                <span className="text-accent-purple-fg-600 font-bold">──(Intent: {lastStageForm.intentLabel || "Interested"})──►</span>
                 <span
-                  className="px-2 py-1 text-white rounded-md font-bold shadow-2xs"
+                  className="px-2 py-1 text-fg-on-emphasis rounded-md font-bold shadow-2xs"
                   style={{ backgroundColor: lastStageForm.color || "#22C55E" }}
                 >
                   {lastStageForm.name || "Outcome Stage"}
                 </span>
                 {lastStageForm.endPipelineOnReach && (
                   <>
-                    <span className="text-gray-400 font-bold">──(End Pipeline)──►</span>
-                    <span className="px-2 py-1 bg-purple-100 text-purple-900 rounded-md font-bold flex items-center gap-1">
+                    <span className="text-fg-subtle-alt font-bold">──(End Pipeline)──►</span>
+                    <span className="px-2 py-1 bg-accent-purple-100 text-accent-purple-fg-900 rounded-md font-bold flex items-center gap-1">
                       <span>🚀</span>
                       <span>{processes.find((p) => p.id === lastStageForm.targetProcessId)?.name || "Next Process"}:</span>
                       <span className="underline">{lastStageForm.targetStageName || "Stage"}</span>
@@ -6576,7 +6576,7 @@ export default function Process() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-200">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-line-alt">
               <Button
                 variant="outline"
                 onClick={() => setShowLastStageModal(false)}
@@ -6585,7 +6585,7 @@ export default function Process() {
               </Button>
               <Button
                 variant="primary"
-                className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer px-6"
+                className="bg-accent-purple-600 hover:bg-accent-purple-700 text-fg-on-emphasis cursor-pointer px-6"
                 onClick={handleSaveLastStageModal}
               >
                 {lastStageForm.isEditing ? "Save Outcome Stage" : "Add Outcome Stage"}
@@ -6602,20 +6602,20 @@ export default function Process() {
           maxWidth="2xl"
         >
           <div className="space-y-5">
-            <p className="text-xs text-gray-500 -mt-1 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-xs text-fg-muted-alt -mt-1 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
               Simulate how customer conversation in a stage is analyzed by AI to map intent, select the appropriate concluding stage, and route the customer to the next pipeline.
             </p>
 
             {/* Step 1: Select Source Stage */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   1. Conversation Stage
                 </label>
                 <select
                   value={simSourceStageId}
                   onChange={(e) => setSimSourceStageId(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-alt focus:outline-none focus:border-primary-500"
                 >
                   {(selectedProcessData?.stages || []).map((s) => (
                     <option key={s.id} value={s.id}>
@@ -6626,7 +6626,7 @@ export default function Process() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   2. Preset Intent Scenario
                 </label>
                 <select
@@ -6643,7 +6643,7 @@ export default function Process() {
                     }
                     setSimResolvedData(null);
                   }}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-alt focus:outline-none focus:border-primary-500"
                 >
                   <option value="interested">🟢 Caller is Interested</option>
                   <option value="not_interested">🔴 Caller is Not Interested</option>
@@ -6655,7 +6655,7 @@ export default function Process() {
 
             {/* Caller sample utterance */}
             <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+              <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                 Customer Reply / Transcribed Speech
               </label>
               <textarea
@@ -6665,7 +6665,7 @@ export default function Process() {
                   setSimResolvedData(null);
                 }}
                 rows={2}
-                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full px-3 py-2 bg-surface-subtle border border-line-alt rounded-xl text-xs focus:bg-surface focus:outline-none focus:border-accent-indigo-500 transition-colors"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
                 placeholder="Type customer reply..."
               />
@@ -6676,7 +6676,7 @@ export default function Process() {
                 variant="primary"
                 onClick={handleRunIntentSimulation}
                 disabled={simIsRunning}
-                className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white px-7 py-2.5 rounded-xl font-bold shadow-sm"
+                className="bg-gradient-to-r from-accent-violet-600 to-accent-indigo-600 hover:from-accent-violet-700 hover:to-accent-indigo-700 text-fg-on-emphasis px-7 py-2.5 rounded-xl font-bold shadow-sm"
               >
                 {simIsRunning ? (
                   <span className="flex items-center gap-2">
@@ -6692,62 +6692,62 @@ export default function Process() {
 
             {/* Simulation Result Box */}
             {simResolvedData && (
-              <div className="bg-gradient-to-br from-emerald-50/70 via-white to-purple-50/50 border border-emerald-200 rounded-2xl p-5 space-y-4 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <div className="bg-gradient-to-br from-success-50/70 via-surface to-accent-purple-50/50 border border-success-200 rounded-2xl p-5 space-y-4 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
+                <div className="flex items-center justify-between pb-2 border-b border-line-subtle-alt">
+                  <span className="text-xs font-bold text-success-fg-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-success-fg-600" />
                     Simulation Execution Succeeded
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-bold text-success-fg-700 bg-success-100 px-2 py-0.5 rounded-full">
                     Confidence: 98.4%
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* Card 1 */}
-                  <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">1. Detected Intent</div>
-                    <div className="flex items-center gap-1.5 text-sm font-bold text-gray-900">
+                  <div className="bg-surface p-3 rounded-xl border border-line-alt shadow-2xs">
+                    <div className="text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">1. Detected Intent</div>
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-fg-alt">
                       <span>🎯</span>
                       <span>{simResolvedData.detectedIntent}</span>
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">Classified from conversation speech</p>
+                    <p className="text-[10px] text-fg-muted-alt mt-1">Classified from conversation speech</p>
                   </div>
 
                   {/* Card 2 */}
-                  <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">2. Assigned Last Stage</div>
+                  <div className="bg-surface p-3 rounded-xl border border-line-alt shadow-2xs">
+                    <div className="text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">2. Assigned Last Stage</div>
                     <div
-                      className="inline-flex items-center px-2.5 py-1 rounded-lg text-white font-bold text-xs shadow-2xs"
+                      className="inline-flex items-center px-2.5 py-1 rounded-lg text-fg-on-emphasis font-bold text-xs shadow-2xs"
                       style={{ backgroundColor: simResolvedData.assignedStageColor }}
                     >
                       <span>🏁 {simResolvedData.assignedStageName}</span>
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">Target outcome assigned to lead</p>
+                    <p className="text-[10px] text-fg-muted-alt mt-1">Target outcome assigned to lead</p>
                   </div>
 
                   {/* Card 3 */}
-                  <div className="bg-white p-3 rounded-xl border border-purple-200 shadow-2xs">
-                    <div className="text-[10px] font-bold text-purple-500 uppercase tracking-wider mb-1">3. Next Pipeline Routing</div>
+                  <div className="bg-surface p-3 rounded-xl border border-accent-purple-200 shadow-2xs">
+                    <div className="text-[10px] font-bold text-accent-purple-fg-500 uppercase tracking-wider mb-1">3. Next Pipeline Routing</div>
                     {simResolvedData.targetProcessName ? (
                       <div>
-                        <div className="text-xs font-bold text-purple-900 truncate">
+                        <div className="text-xs font-bold text-accent-purple-fg-900 truncate">
                           ➡️ {simResolvedData.targetProcessName}
                         </div>
-                        <div className="text-[11px] text-purple-700 truncate">
+                        <div className="text-[11px] text-accent-purple-fg-700 truncate">
                           Stage: {simResolvedData.targetStageName}
                         </div>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-500 italic">No next pipeline configured</span>
+                      <span className="text-xs text-fg-muted-alt italic">No next pipeline configured</span>
                     )}
-                    <p className="text-[10px] text-purple-600 mt-1 font-semibold">
+                    <p className="text-[10px] text-accent-purple-fg-600 mt-1 font-semibold">
                       {simResolvedData.endPipeline ? "✓ Current pipeline ended" : ""}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-3 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-900 font-medium">
+                <div className="p-3 bg-accent-purple-50 border border-accent-purple-200 rounded-xl text-xs text-accent-purple-fg-900 font-medium">
                   <strong>Pipeline Execution Log:</strong> Lead in stage <span className="font-bold underline">{selectedProcessData?.stages.find(s => s.id === simSourceStageId)?.name || "Contacted"}</span> was evaluated with intent <span className="font-bold">"{simResolvedData.detectedIntent}"</span>. Concluded current workflow and auto-enrolled lead into <span className="font-bold underline">{simResolvedData.targetProcessName || "Next Process"}</span> at stage <span className="font-bold underline">{simResolvedData.targetStageName || "Stage"}</span>.
                 </div>
               </div>
@@ -6782,7 +6782,7 @@ export default function Process() {
               <select
                 value={selectedCountryCode}
                 onChange={(e) => setSelectedCountryCode(e.target.value)}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               >
                 <option value="+1">+1 (United States/Canada)</option>
@@ -6811,7 +6811,7 @@ export default function Process() {
                 type="text"
                 value={newNumber}
                 onChange={(e) => setNewNumber(e.target.value)}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
                 placeholder="Enter phone number (e.g., (555) 123-4567)"
               />
@@ -6872,19 +6872,19 @@ export default function Process() {
                   checked={temporaryDisableEnabled}
                   onChange={(e) => setTemporaryDisableEnabled(e.target.checked)}
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
               </label>
             </div>
 
-            <p className="text-sm leading-relaxed -mt-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm leading-relaxed -mt-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               Temporarily disable your Receptionist by either setting a default hangup message or specifying a number to automatically forward calls to.
             </p>
 
             {/* Warning Box - Only show when enabled */}
             {temporaryDisableEnabled && (
-              <div className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: '#FEF9C3' }}>
-                <Info className="w-5 h-5 flex-shrink-0" style={{ color: '#854D0E' }} />
-                <p className="text-sm" style={{ color: '#854D0E', fontFamily: 'Outfit, sans-serif' }}>
+              <div className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: 'var(--accent-yellow-100)' }}>
+                <Info className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--accent-yellow-fg-800-alt)' }} />
+                <p className="text-sm" style={{ color: 'var(--accent-yellow-fg-800-alt)', fontFamily: 'Outfit, sans-serif' }}>
                   Your receptionist will be disabled. Please select from below, what will happen if your customer calls this receptionist number
                 </p>
               </div>
@@ -6894,7 +6894,7 @@ export default function Process() {
             {temporaryDisableEnabled && (
               <>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                     Forward all incoming calls to another number
                   </span>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -6904,14 +6904,14 @@ export default function Process() {
                       checked={forwardCallsEnabled}
                       onChange={(e) => setForwardCallsEnabled(e.target.checked)}
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
                 {/* Phone Number Input - Only show when forward is enabled */}
                 {forwardCallsEnabled && (
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 px-3 py-2 bg-white border border-border rounded-lg">
+                    <div className="flex items-center gap-2 px-3 py-2 bg-surface border border-border rounded-lg">
                       <span className="text-xl">🇺🇸</span>
                       <select
                         value={forwardCountryCode}
@@ -6928,7 +6928,7 @@ export default function Process() {
                       type="tel"
                       value={forwardPhoneNumber}
                       onChange={(e) => setForwardPhoneNumber(e.target.value)}
-                      className="flex-1 px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                      className="flex-1 px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
@@ -6936,7 +6936,7 @@ export default function Process() {
 
                 {/* Custom Message Option */}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                     Say a custom message and automatically hang up
                   </span>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -6946,7 +6946,7 @@ export default function Process() {
                       checked={customMessageEnabled}
                       onChange={(e) => setCustomMessageEnabled(e.target.checked)}
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
@@ -6957,7 +6957,7 @@ export default function Process() {
                     value={customMessageText}
                     onChange={(e) => setCustomMessageText(e.target.value)}
                     placeholder="Enter custom message"
-                    className="w-full px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 )}
@@ -6989,58 +6989,58 @@ export default function Process() {
           <div className="space-y-4">
             {/* What do you want to track? */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                <span className="text-red-500">*</span> What do you want to track?
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-danger-fg-500">*</span> What do you want to track?
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <input
                 type="text"
                 value={analysisScenarioData.trackWhat}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, trackWhat: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             </div>
 
             {/* Field Name */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                <span className="text-red-500">*</span> Field Name
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-danger-fg-500">*</span> Field Name
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <input
                 type="text"
                 value={analysisScenarioData.fieldName}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, fieldName: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             </div>
 
             {/* What the AI will capture during calls */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                <span className="text-red-500">*</span> What the AI will capture during calls
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-danger-fg-500">*</span> What the AI will capture during calls
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <textarea
                 value={analysisScenarioData.captureDescription}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, captureDescription: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg resize-none h-20"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg resize-none h-20"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             </div>
 
             {/* Format of data */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                <span className="text-red-500">*</span> Format of data
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-danger-fg-500">*</span> Format of data
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <select
                 value={analysisScenarioData.dataFormat}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, dataFormat: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               >
                 <option>Text - Simple text responses like summaries or comments</option>
@@ -7052,28 +7052,28 @@ export default function Process() {
 
             {/* Output Format Example */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#64748B', fontFamily: 'DM Sans, sans-serif' }}>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'DM Sans, sans-serif' }}>
                 Output Format Example
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <textarea
                 value={analysisScenarioData.outputExample}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, outputExample: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg resize-none h-20"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg resize-none h-20"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             </div>
 
             {/* Expected Output Format */}
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                <span className="text-red-500">*</span> Expected Output Format
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-danger-fg-500">*</span> Expected Output Format
                 <Info className="w-4 h-4 inline-block ml-1 text-muted-foreground" />
               </label>
               <textarea
                 value={analysisScenarioData.expectedFormat}
                 onChange={(e) => setAnalysisScenarioData({ ...analysisScenarioData, expectedFormat: e.target.value })}
-                className="w-full px-4 py-2 bg-white border border-border rounded-lg resize-none h-20"
+                className="w-full px-4 py-2 bg-surface border border-border rounded-lg resize-none h-20"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             </div>
@@ -7126,14 +7126,14 @@ export default function Process() {
         >
           <div className="space-y-4 max-h-[60vh] overflow-y-auto px-1">
             {transferScenarios.map((scenario, index) => (
-              <div key={scenario.id} className="p-5 border border-gray-200 rounded-lg">
+              <div key={scenario.id} className="p-5 border border-line-alt rounded-lg">
                 {/* Scenario Header */}
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-bold text-gray-900">Scenario {index + 1}</h3>
+                  <h3 className="text-sm font-bold text-fg-alt">Scenario {index + 1}</h3>
                   {index > 0 && (
                     <button
                       onClick={() => setTransferScenarios(transferScenarios.filter(s => s.id !== scenario.id))}
-                      className="px-3.5 py-1.5 bg-blue-600 text-white rounded-md flex items-center gap-1.5 text-[13px] hover:bg-blue-700"
+                      className="px-3.5 py-1.5 bg-primary-600 text-fg-on-emphasis rounded-md flex items-center gap-1.5 text-[13px] hover:bg-primary-700"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -7144,8 +7144,8 @@ export default function Process() {
                 {/* Scenario Description */}
                 <div className="mb-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Scenario Description</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Scenario Description</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <input
                     type="text"
@@ -7157,21 +7157,21 @@ export default function Process() {
                       setTransferScenarios(updated);
                     }}
                     placeholder="e.g. Transfer the caller to the billing department. Execute whenever caller asks fo..."
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-[13px] text-gray-400 placeholder:text-gray-400"
+                    className="w-full px-3 py-2.5 border border-line-alt rounded-lg text-[13px] text-fg-subtle-alt placeholder:text-fg-subtle-alt"
                   />
                 </div>
 
                 {/* Phone Number - Stacked Layout */}
                 <div className="mb-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Phone Number</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Phone Number</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
 
                   {/* Number Field */}
                   <div className="mb-3">
-                    <label className="block text-xs text-gray-500 mb-1">Number:</label>
-                    <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden h-10">
+                    <label className="block text-xs text-fg-muted-alt mb-1">Number:</label>
+                    <div className="flex items-center border border-line-strong-alt rounded-lg overflow-hidden h-10">
                       <select
                         value={scenario.countryCode}
                         onChange={(e) => {
@@ -7180,7 +7180,7 @@ export default function Process() {
                           );
                           setTransferScenarios(updated);
                         }}
-                        className="px-2 py-2 border-r border-gray-300 text-sm bg-white"
+                        className="px-2 py-2 border-r border-line-strong-alt text-sm bg-surface"
                       >
                         <option value="+1">🇺🇸 US +1</option>
                         <option value="+44">🇬🇧 UK +44</option>
@@ -7202,7 +7202,7 @@ export default function Process() {
 
                   {/* Extension Digits */}
                   <div>
-                    <label className="block text-xs font-semibold text-blue-600 mb-1">Extension (optional):</label>
+                    <label className="block text-xs font-semibold text-primary-fg-600 mb-1">Extension (optional):</label>
                     <input
                       type="text"
                       value={scenario.extensionDigits || ""}
@@ -7213,7 +7213,7 @@ export default function Process() {
                         setTransferScenarios(updated);
                       }}
                       placeholder="e.g. 1234"
-                      className="w-full px-3 py-2 border-2 border-blue-500 rounded-lg text-sm focus:border-blue-600 focus:outline-none"
+                      className="w-full px-3 py-2 border-2 border-primary-500 rounded-lg text-sm focus:border-primary-600 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -7221,8 +7221,8 @@ export default function Process() {
                 {/* Voice Response */}
                 <div className="mb-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Voice Response</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Voice Response</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <input
                     type="text"
@@ -7233,12 +7233,12 @@ export default function Process() {
                       );
                       setTransferScenarios(updated);
                     }}
-                    className="w-full px-3 py-2.5 border-2 border-blue-600 rounded-lg text-sm"
+                    className="w-full px-3 py-2.5 border-2 border-primary-600 rounded-lg text-sm"
                   />
                 </div>
 
                 {/* Advanced Settings - Expandable */}
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-4 border-t border-line-alt">
                   <button
                     onClick={() => {
                       const updated = transferScenarios.map(s =>
@@ -7246,7 +7246,7 @@ export default function Process() {
                       );
                       setTransferScenarios(updated);
                     }}
-                    className="flex items-center justify-between w-full text-[13px] font-semibold text-blue-600"
+                    className="flex items-center justify-between w-full text-[13px] font-semibold text-primary-fg-600"
                   >
                     <span>Advanced Settings</span>
                     <ChevronDown className={`w-4 h-4 transition-transform ${scenario.advancedExpanded ? 'rotate-180' : ''}`} />
@@ -7255,7 +7255,7 @@ export default function Process() {
                   {/* Expanded Content */}
                   {scenario.advancedExpanded && (
                     <div className="mt-4 pl-4">
-                      <label className="block text-xs text-gray-400 uppercase mb-3">Call Transfer Type</label>
+                      <label className="block text-xs text-fg-subtle-alt uppercase mb-3">Call Transfer Type</label>
                       <div className="flex items-center gap-6">
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -7268,10 +7268,10 @@ export default function Process() {
                               );
                               setTransferScenarios(updated);
                             }}
-                            className="w-4 h-4 text-blue-600"
+                            className="w-4 h-4 text-primary-fg-600"
                           />
-                          <span className="text-[13px] text-gray-700">Cold Transfer</span>
-                          <Info className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="text-[13px] text-fg-secondary-alt">Cold Transfer</span>
+                          <Info className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input
@@ -7284,10 +7284,10 @@ export default function Process() {
                               );
                               setTransferScenarios(updated);
                             }}
-                            className="w-4 h-4 text-blue-600"
+                            className="w-4 h-4 text-primary-fg-600"
                           />
-                          <span className="text-[13px] text-gray-700">Hot Transfer</span>
-                          <Info className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="text-[13px] text-fg-secondary-alt">Hot Transfer</span>
+                          <Info className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         </label>
                       </div>
                     </div>
@@ -7311,13 +7311,13 @@ export default function Process() {
                   advancedExpanded: false
                 }]);
               }}
-              className="w-full py-3 text-[13px] text-blue-600 font-medium border-2 border-dashed border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-300"
+              className="w-full py-3 text-[13px] text-primary-fg-600 font-medium border-2 border-dashed border-line-strong-alt rounded-lg hover:bg-primary-50 hover:border-primary-300"
             >
               + Add Call Transferring Workflow
             </button>
           </div>
 
-          <div className="flex justify-end pt-4 border-t border-gray-200 mt-4">
+          <div className="flex justify-end pt-4 border-t border-line-alt mt-4">
             <Button
               variant="primary"
               onClick={() => {
@@ -7365,13 +7365,13 @@ export default function Process() {
           title=""
         >
           <div className="text-center py-2">
-            <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="w-7 h-7 text-red-500" />
+            <div className="w-14 h-14 rounded-full bg-danger-100 flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-7 h-7 text-danger-fg-500" />
             </div>
-            <h3 className="text-base font-bold text-gray-900 mb-2">
+            <h3 className="text-base font-bold text-fg-alt mb-2">
               Are you sure you want to delete this scenario?
             </h3>
-            <p className="text-[13px] text-gray-500 mb-6">
+            <p className="text-[13px] text-fg-muted-alt mb-6">
               Scenario {savedTransferScenarios.findIndex(s => s.id === transferToDelete) + 1} will be permanently deleted.
             </p>
             <div className="flex items-center justify-end gap-3">
@@ -7392,7 +7392,7 @@ export default function Process() {
                   setTransferToDelete(null);
                   toast.success("Scenario deleted successfully");
                 }}
-                className="px-5 py-2 bg-red-500 hover:bg-red-600"
+                className="px-5 py-2 bg-danger-500 hover:bg-danger-600"
               >
                 Delete
               </Button>
@@ -7421,16 +7421,16 @@ export default function Process() {
         >
           <div className="max-h-[80vh] overflow-y-auto">
             {textMessageScenarios.map((scenario, index) => (
-              <div key={scenario.id} className="border border-gray-200 rounded-lg p-5 mb-4">
-                <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
-                  <h3 className="text-sm font-bold text-gray-900">Scenario {index + 1}</h3>
+              <div key={scenario.id} className="border border-line-alt rounded-lg p-5 mb-4">
+                <div className="flex items-center justify-between mb-4 pb-4 border-b border-line-subtle-alt">
+                  <h3 className="text-sm font-bold text-fg-alt">Scenario {index + 1}</h3>
                 </div>
 
                 {/* Enable Short URLs */}
-                <div className="mb-4 pb-4 border-b border-gray-100">
+                <div className="mb-4 pb-4 border-b border-line-subtle-alt">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Enable Short URLs</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Enable Short URLs</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -7444,15 +7444,15 @@ export default function Process() {
                         setTextMessageScenarios(updated);
                       }}
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-blue-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
 
                 {/* Scenario Description */}
-                <div className="mb-4 pb-4 border-b border-gray-100">
+                <div className="mb-4 pb-4 border-b border-line-subtle-alt">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Scenario Description</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Scenario Description</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <textarea
                     value={scenario.description}
@@ -7463,15 +7463,15 @@ export default function Process() {
                       setTextMessageScenarios(updated);
                     }}
                     placeholder="e.g. Send the caller a copy of the menu. Execute whenever caller asks for menu or prices."
-                    className="w-full min-h-[72px] px-3 py-2.5 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-none"
+                    className="w-full min-h-[72px] px-3 py-2.5 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 resize-none"
                   />
                 </div>
 
                 {/* Text Message */}
-                <div className="mb-4 pb-4 border-b border-gray-100">
+                <div className="mb-4 pb-4 border-b border-line-subtle-alt">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Text Message</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Text Message</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <textarea
                     value={scenario.textMessage}
@@ -7484,16 +7484,16 @@ export default function Process() {
                       }
                     }}
                     placeholder="e.g. Here is our menu: www.restaurant.com/menu"
-                    className="w-full min-h-[72px] px-3 py-2.5 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-none"
+                    className="w-full min-h-[72px] px-3 py-2.5 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 resize-none"
                   />
-                  <p className="text-xs text-blue-600 mt-1">* Max 1000 characters allowed</p>
+                  <p className="text-xs text-primary-fg-600 mt-1">* Max 1000 characters allowed</p>
                 </div>
 
                 {/* What should the AI do next? */}
-                <div className="mb-4 pb-4 border-b border-gray-100">
+                <div className="mb-4 pb-4 border-b border-line-subtle-alt">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">What should the AI do next?</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">What should the AI do next?</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <textarea
                     value={scenario.nextAction}
@@ -7504,15 +7504,15 @@ export default function Process() {
                       setTextMessageScenarios(updated);
                     }}
                     placeholder="e.g., Tell the caller you've sent them a text message, and then trigger the intake form defined earlier to collect their information."
-                    className="w-full min-h-[72px] px-3 py-2.5 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-none"
+                    className="w-full min-h-[72px] px-3 py-2.5 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 resize-none"
                   />
                 </div>
 
                 {/* Ask before sending Text SMS */}
-                <div className="mb-4 pb-4 border-b border-gray-100">
+                <div className="mb-4 pb-4 border-b border-line-subtle-alt">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Ask before sending Text SMS</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Ask before sending Text SMS</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -7526,16 +7526,16 @@ export default function Process() {
                         setTextMessageScenarios(updated);
                       }}
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-blue-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-surface-strong-alt peer-focus:ring-2 peer-focus:ring-primary-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
 
                 {/* Attach Image */}
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">Image Upload</p>
+                  <p className="text-xs font-medium text-fg-muted-alt mb-1">Image Upload</p>
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-semibold text-blue-600">Attach Image (Optional)</label>
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                    <label className="text-sm font-semibold text-primary-fg-600">Attach Image (Optional)</label>
+                    <Info className="w-3.5 h-3.5 text-primary-fg-600" />
                   </div>
 
                   {!scenario.attachedImageUrl ? (
@@ -7566,19 +7566,19 @@ export default function Process() {
                         }}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                       />
-                      <div className="border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 p-8 text-center">
+                      <div className="border-2 border-dashed border-primary-300 rounded-lg bg-primary-50 p-8 text-center">
                         <div className="flex flex-col items-center">
-                          <Inbox className="w-9 h-9 text-blue-600 mb-3" />
-                          <p className="text-sm text-gray-700 mb-1">Click or drag file to this area to upload</p>
-                          <p className="text-xs text-gray-400">Must be JPEG/JPG/PNG image (Max. 1 MB)</p>
+                          <Inbox className="w-9 h-9 text-primary-fg-600 mb-3" />
+                          <p className="text-sm text-fg-secondary-alt mb-1">Click or drag file to this area to upload</p>
+                          <p className="text-xs text-fg-subtle-alt">Must be JPEG/JPG/PNG image (Max. 1 MB)</p>
                         </div>
                       </div>
                     </div>
                   ) : (
                     <div>
-                      <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg mb-2">
-                        <Paperclip className="w-4 h-4 text-gray-700" />
-                        <span className="text-[13px] text-gray-700 flex-1">{scenario.attachedImage?.name}</span>
+                      <div className="flex items-center gap-2 p-2 bg-surface-subtle rounded-lg mb-2">
+                        <Paperclip className="w-4 h-4 text-fg-secondary-alt" />
+                        <span className="text-[13px] text-fg-secondary-alt flex-1">{scenario.attachedImage?.name}</span>
                         <button
                           onClick={() => {
                             const updated = textMessageScenarios.map(s =>
@@ -7590,7 +7590,7 @@ export default function Process() {
                             );
                             setTextMessageScenarios(updated);
                           }}
-                          className="text-red-500 hover:text-red-700"
+                          className="text-danger-fg-500 hover:text-danger-fg-700"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -7598,7 +7598,7 @@ export default function Process() {
                       <img
                         src={scenario.attachedImageUrl}
                         alt="Attached preview"
-                        className="w-full max-h-40 rounded-lg border border-gray-200 object-cover"
+                        className="w-full max-h-40 rounded-lg border border-line-alt object-cover"
                       />
                     </div>
                   )}
@@ -7621,13 +7621,13 @@ export default function Process() {
                   attachedImageUrl: null
                 }]);
               }}
-              className="w-full py-3 text-[13px] text-blue-600 font-medium border-2 border-dashed border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-300"
+              className="w-full py-3 text-[13px] text-primary-fg-600 font-medium border-2 border-dashed border-line-strong-alt rounded-lg hover:bg-primary-50 hover:border-primary-300"
             >
               + Add Texting Workflow
             </button>
           </div>
 
-          <div className="flex justify-end pt-4 border-t border-gray-200 mt-4">
+          <div className="flex justify-end pt-4 border-t border-line-alt mt-4">
             <Button
               variant="primary"
               onClick={() => {
@@ -7678,13 +7678,13 @@ export default function Process() {
           title=""
         >
           <div className="text-center py-2">
-            <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="w-7 h-7 text-red-500" />
+            <div className="w-14 h-14 rounded-full bg-danger-100 flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-7 h-7 text-danger-fg-500" />
             </div>
-            <h3 className="text-base font-bold text-gray-900 mb-2">
+            <h3 className="text-base font-bold text-fg-alt mb-2">
               Are you sure you want to delete this scenario?
             </h3>
-            <p className="text-[13px] text-gray-500 mb-6">
+            <p className="text-[13px] text-fg-muted-alt mb-6">
               Scenario {savedTextMessageScenarios.findIndex(s => s.id === textMessageToDelete) + 1} will be permanently deleted.
             </p>
             <div className="flex items-center justify-end gap-3">
@@ -7705,7 +7705,7 @@ export default function Process() {
                   setTextMessageToDelete(null);
                   toast.success("Scenario deleted successfully");
                 }}
-                className="px-5 py-2 bg-red-500 hover:bg-red-600"
+                className="px-5 py-2 bg-danger-500 hover:bg-danger-600"
               >
                 Delete
               </Button>
@@ -7716,7 +7716,7 @@ export default function Process() {
         {/* Template Selection Modal */}
         {showTemplateModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.35)] p-4">
-            <div className="bg-white rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.14)] w-full max-w-[400px]">
+            <div className="bg-surface rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.14)] w-full max-w-[400px]">
               {/* Modal Header */}
               <div className="px-6 py-5">
                 <button
@@ -7724,15 +7724,15 @@ export default function Process() {
                     setShowTemplateModal(false);
                     setSelectedTemplate(null);
                   }}
-                  className="float-right text-[#9CA3AF] hover:text-gray-900"
+                  className="float-right text-fg-subtle-alt3 hover:text-fg-alt"
                 >
                   <X className="w-4 h-4" />
                 </button>
-                <h2 className="text-base font-bold text-[#111827]">Choose a form</h2>
+                <h2 className="text-base font-bold text-fg-alt">Choose a form</h2>
               </div>
 
               {/* Separator */}
-              <div className="h-px bg-[#F3F4F6]"></div>
+              <div className="h-px bg-surface-muted-alt"></div>
 
               {/* Form List */}
               <div className="px-6 py-3">
@@ -7752,33 +7752,33 @@ export default function Process() {
                         toast.success(`${template.name} template added successfully!`);
                       }}
                       className={`group w-full h-[44px] flex items-center justify-between px-1 transition-all ${selectedTemplate === template.id
-                        ? 'bg-[#EFF6FF] border-l-[3px] border-[#2563EB]'
-                        : 'hover:bg-[#F9FAFB]'
+                        ? 'bg-primary-50 border-l-[3px] border-primary-600-alt'
+                        : 'hover:bg-surface-subtle'
                         }`}
                     >
-                      <span className={`text-sm font-medium pl-1 ${selectedTemplate === template.id ? 'text-[#2563EB]' : 'text-[#111827]'
+                      <span className={`text-sm font-medium pl-1 ${selectedTemplate === template.id ? 'text-primary-fg-600-alt' : 'text-fg-alt'
                         }`}>
                         {template.name}
                       </span>
                       <div className="flex items-center">
                         {selectedTemplate === template.id ? (
-                          <svg className="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-primary-fg-600-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                           </svg>
                         ) : (
-                          <svg className="w-4 h-4 text-[#9CA3AF] opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-fg-subtle-alt3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                           </svg>
                         )}
                       </div>
                     </button>
-                    {index < FORM_TEMPLATES.length - 1 && <div className="h-px bg-[#F3F4F6]"></div>}
+                    {index < FORM_TEMPLATES.length - 1 && <div className="h-px bg-surface-muted-alt"></div>}
                   </div>
                 ))}
               </div>
 
               {/* Separator */}
-              <div className="h-px bg-[#F3F4F6]"></div>
+              <div className="h-px bg-surface-muted-alt"></div>
 
               {/* Create New Form Button */}
               <div className="px-6 pb-3">
@@ -7787,10 +7787,10 @@ export default function Process() {
                     setShowTemplateModal(false);
                     toast.info("Redirecting to Web Forms page...");
                   }}
-                  className="w-full h-[44px] flex items-center px-1 hover:bg-[#F0F7FF] transition-colors"
+                  className="w-full h-[44px] flex items-center px-1 hover:bg-primary-50 transition-colors"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#2563EB] ml-1 mr-2" />
-                  <span className="text-sm font-medium text-[#2563EB]">Create New Form</span>
+                  <Plus className="w-3.5 h-3.5 text-primary-fg-600-alt ml-1 mr-2" />
+                  <span className="text-sm font-medium text-primary-fg-600-alt">Create New Form</span>
                 </button>
               </div>
             </div>
@@ -8012,14 +8012,14 @@ export default function Process() {
         {/* Page-relative Stage Hover Tooltip */}
         {hoveredStageTooltip && (
           <div
-            className="fixed z-[9999] pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2 px-2.5 py-1 text-xs font-semibold text-white bg-gray-900 rounded-md shadow-lg whitespace-nowrap"
+            className="fixed z-[9999] pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2 px-2.5 py-1 text-xs font-semibold text-fg-on-emphasis bg-emphasis-alt rounded-md shadow-lg whitespace-nowrap"
             style={{
               left: `${hoveredStageTooltip.x}px`,
               top: `${hoveredStageTooltip.y - 8}px`,
             }}
           >
             {hoveredStageTooltip.name}
-            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
+            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-emphasis-alt" />
           </div>
         )}
 

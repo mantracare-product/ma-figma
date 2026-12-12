@@ -71,7 +71,7 @@ export default function PageHeader({
       {/* Page Heading & Subtext Tooltip */}
       <div className="flex items-center gap-1.5 min-w-0">
         <h1
-          className="text-sm sm:text-[15px] font-bold text-gray-900 tracking-tight shrink-0 whitespace-nowrap"
+          className="text-sm sm:text-[15px] font-bold text-fg-alt tracking-tight shrink-0 whitespace-nowrap"
           style={{ fontFamily: "Outfit, sans-serif" }}
           title={subtitle}
         >

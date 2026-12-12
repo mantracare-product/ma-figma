@@ -65,47 +65,47 @@ export const TokenAndCurrentServingCard: React.FC<TokenAndCurrentServingCardProp
 
   return (
     <div className="flex-1 flex flex-col justify-center items-center py-2 text-center max-w-lg mx-auto w-full animate-in fade-in zoom-in-95 duration-300">
-      <div className="w-full bg-white/95 backdrop-blur-2xl rounded-3xl border-2 border-emerald-300 p-6 lg:p-7 shadow-[0_20px_50px_rgba(16,185,129,0.15)] space-y-5">
+      <div className="w-full bg-surface/95 backdrop-blur-2xl rounded-3xl border-2 border-success-300 p-6 lg:p-7 shadow-[0_20px_50px_rgba(16,185,129,0.15)] space-y-5">
         
         {/* Top Verified Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="w-2.5 h-2.5 rounded-full bg-success-500 animate-pulse" />
+            <span className="text-xs font-bold uppercase tracking-wider text-success-fg-800 bg-success-50 px-3 py-1 rounded-full border border-success-200">
               {currentLanguage === 'hi' ? 'टोकन जारी किया गया' : 'Queue Token Confirmed'}
             </span>
           </div>
           {patient && (
-            <span className="text-xs font-semibold text-slate-500 truncate max-w-[180px]">
+            <span className="text-xs font-semibold text-fg-muted truncate max-w-[180px]">
               {patient.name}
             </span>
           )}
         </div>
 
         {/* PROMINENT SERVING BANNER: "Now serving D-038 — your token is D-042" */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200 shadow-inner">
-          <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-success-50 via-accent-teal-50 to-primary-50 border border-success-200 shadow-inner">
+          <div className="text-xs font-bold uppercase tracking-widest text-fg-muted mb-1">
             {currentLanguage === 'hi' ? 'लाइव कतार स्थिति' : 'Live Station Queue'}
           </div>
-          <div className="text-lg lg:text-xl font-extrabold text-slate-900 font-display">
+          <div className="text-lg lg:text-xl font-extrabold text-fg font-display">
             {currentLanguage === 'hi' ? (
               <>
-                वर्तमान में <span className="text-blue-700 font-mono text-xl">{currentServingToken}</span> सेवा में है — आपका टोकन{' '}
-                <span className="text-emerald-700 font-mono text-2xl">{issuedTicket.tokenLabel}</span> है
+                वर्तमान में <span className="text-primary-fg-700 font-mono text-xl">{currentServingToken}</span> सेवा में है — आपका टोकन{' '}
+                <span className="text-success-fg-700 font-mono text-2xl">{issuedTicket.tokenLabel}</span> है
               </>
             ) : (
               <>
-                Now serving <span className="text-blue-700 font-mono text-xl">{currentServingToken}</span> — your token is{' '}
-                <span className="text-emerald-700 font-mono text-2xl">{issuedTicket.tokenLabel}</span>
+                Now serving <span className="text-primary-fg-700 font-mono text-xl">{currentServingToken}</span> — your token is{' '}
+                <span className="text-success-fg-700 font-mono text-2xl">{issuedTicket.tokenLabel}</span>
               </>
             )}
           </div>
-          <div className="flex items-center justify-center gap-4 mt-2 text-xs font-semibold text-slate-600">
-            <span className="flex items-center gap-1 text-blue-700 bg-blue-100/70 px-2.5 py-0.5 rounded-full">
+          <div className="flex items-center justify-center gap-4 mt-2 text-xs font-semibold text-fg-tertiary">
+            <span className="flex items-center gap-1 text-primary-fg-700 bg-primary-100/70 px-2.5 py-0.5 rounded-full">
               <Users className="w-3.5 h-3.5" />
               {queueAheadCount} {queueAheadCount === 1 ? 'patient ahead' : 'patients ahead'}
             </span>
-            <span className="flex items-center gap-1 text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
+            <span className="flex items-center gap-1 text-success-fg-800 bg-success-100/70 px-2.5 py-0.5 rounded-full">
               <Clock className="w-3.5 h-3.5" />
               ~{estimatedWaitMin} mins wait
             </span>
@@ -113,25 +113,25 @@ export const TokenAndCurrentServingCard: React.FC<TokenAndCurrentServingCardProp
         </div>
 
         {/* Large Token & Station Details */}
-        <div className="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80 space-y-2">
-          <div className="text-4xl lg:text-5xl font-black text-slate-900 font-mono tracking-tight text-emerald-700">
+        <div className="bg-surface-subtle/80 rounded-2xl p-4 border border-line/80 space-y-2">
+          <div className="text-4xl lg:text-5xl font-black text-fg font-mono tracking-tight text-success-fg-700">
             {issuedTicket.tokenLabel}
           </div>
-          <p className="text-base lg:text-lg font-bold text-slate-800 font-display">
+          <p className="text-base lg:text-lg font-bold text-fg-soft font-display">
             {issuedTicket.stationName}
           </p>
           {visitSummary?.room?.floorWing && (
-            <p className="text-xs sm:text-sm text-slate-500 flex items-center justify-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-slate-400" />
+            <p className="text-xs sm:text-sm text-fg-muted flex items-center justify-center gap-1">
+              <Building2 className="w-3.5 h-3.5 text-fg-subtle" />
               <span>{visitSummary.room.floorWing}</span>
             </p>
           )}
         </div>
 
         {/* Next Steps / Walking Instructions */}
-        <div className="p-3.5 bg-blue-50/50 rounded-2xl border border-blue-100 text-xs sm:text-sm text-slate-700 text-left space-y-1.5">
-          <p className="font-bold text-slate-900 flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#1456f0]" />
+        <div className="p-3.5 bg-primary-50/50 rounded-2xl border border-primary-100 text-xs sm:text-sm text-fg-secondary text-left space-y-1.5">
+          <p className="font-bold text-fg flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-brand-fg" />
             <span>{currentLanguage === 'hi' ? 'आगे क्या करें:' : 'What to do next:'}</span>
           </p>
           <p>
@@ -146,25 +146,25 @@ export const TokenAndCurrentServingCard: React.FC<TokenAndCurrentServingCardProp
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <button
             onClick={() => onSendSms(patient?.phone || '+91 91234 56780')}
-            className="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-[#181e25] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
+            className="py-3 px-3 rounded-2xl bg-emphasis hover:bg-brand-navy text-fg-on-emphasis text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
           >
-            <Send className="w-3.5 h-3.5 text-blue-400" />
+            <Send className="w-3.5 h-3.5 text-primary-fg-400" />
             <span>SMS Pass</span>
           </button>
 
           {onViewDirections && (
             <button
               onClick={() => onViewDirections(issuedTicket.stationId)}
-              className="py-3 px-3 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
+              className="py-3 px-3 rounded-2xl bg-primary-50 hover:bg-primary-100 border border-primary-200 text-primary-fg-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
             >
-              <Compass className="w-3.5 h-3.5 text-blue-600" />
+              <Compass className="w-3.5 h-3.5 text-primary-fg-600" />
               <span>Directions</span>
             </button>
           )}
 
           <button
             onClick={onReset}
-            className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
+            className="py-3 px-4 rounded-2xl bg-success-600 hover:bg-success-700 text-fg-on-emphasis text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors min-h-[48px]"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Done</span>

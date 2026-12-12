@@ -150,11 +150,11 @@ function TypewriterStatus({
   }, [text, isDeleting, wordIdx]);
 
   return (
-    <div className="flex items-center justify-center text-sm sm:text-base font-medium text-slate-600 mt-9 tracking-tight select-none">
+    <div className="flex items-center justify-center text-sm sm:text-base font-medium text-fg-tertiary mt-9 tracking-tight select-none">
       <span>Setting up&nbsp;</span>
-      <span className="font-semibold text-slate-900 inline-flex items-center">
+      <span className="font-semibold text-fg inline-flex items-center">
         {text}
-        <span className="inline-block w-[2px] h-4.5 bg-slate-900 ml-1 animate-pulse" />
+        <span className="inline-block w-[2px] h-4.5 bg-emphasis ml-1 animate-pulse" />
       </span>
     </div>
   );
@@ -204,7 +204,7 @@ function ProgressRing({ currentStep, totalSteps = 5 }: { currentStep: number; to
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
           <span
-            className="text-[12px] font-bold text-slate-800 leading-none"
+            className="text-[12px] font-bold text-fg-soft leading-none"
             style={{ fontFamily: "Inter, sans-serif" }}
           >
             {currentStep}/{totalSteps}
@@ -227,22 +227,22 @@ export function WebsiteDetectedCapsule({
 }) {
   return (
     <div
-      className="inline-flex items-center h-7 px-3 rounded-full text-[12px] bg-[#EFF8FF] border border-[#CFE6F7] shadow-2xs max-w-[calc(100vw-32px)] select-none whitespace-nowrap shrink-0"
+      className="inline-flex items-center h-7 px-3 rounded-full text-[12px] bg-info-50 border border-line-alt7 shadow-2xs max-w-[calc(100vw-32px)] select-none whitespace-nowrap shrink-0"
       style={{ height: "28px" }}
     >
       {/* Sparkle icon (14px) + label in brand blue, medium weight, 6px gap */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <Sparkles className="w-3.5 h-3.5 text-[#1456F0] shrink-0" />
-        <span className="font-medium text-[#1456F0]">{label}</span>
+        <Sparkles className="w-3.5 h-3.5 text-brand-fg shrink-0" />
+        <span className="font-medium text-brand-fg">{label}</span>
       </div>
 
       {/* Thin 1px vertical divider with equal spacing on both sides */}
-      <span className="w-px h-3 bg-[#CFE6F7] mx-2.5 shrink-0" aria-hidden="true" />
+      <span className="w-px h-3 bg-surface-strong-alt2 mx-2.5 shrink-0" aria-hidden="true" />
 
       {/* Globe icon (14px) + URL in muted slate gray, regular weight, 6px gap, truncated at ~280px */}
       <div className="flex items-center gap-1.5 min-w-0">
-        <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-        <span className="text-slate-500 font-normal truncate max-w-[140px] xs:max-w-[200px] sm:max-w-[280px]">
+        <Globe className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+        <span className="text-fg-muted font-normal truncate max-w-[140px] xs:max-w-[200px] sm:max-w-[280px]">
           {websiteDisplay}
         </span>
       </div>
@@ -406,16 +406,16 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     <div className="relative" ref={dropdownRef}>
       {label && (
         <label
-          className="block text-[13px] font-semibold text-slate-800 mb-1.5"
+          className="block text-[13px] font-semibold text-fg-soft mb-1.5"
           style={{ fontFamily: "Inter, sans-serif" }}
         >
           {label}
-          {required && <span className="text-slate-400 font-normal ml-0.5">*</span>}
+          {required && <span className="text-fg-subtle font-normal ml-0.5">*</span>}
         </label>
       )}
 
       {helperText && (
-        <p className="text-[12px] text-slate-500 mb-2 leading-relaxed">
+        <p className="text-[12px] text-fg-muted mb-2 leading-relaxed">
           {helperText}
         </p>
       )}
@@ -428,27 +428,27 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
           updatePosition();
           setIsOpen(!isOpen);
         }}
-        className={`w-full min-h-[56px] px-4 py-2 bg-white border rounded-[14px] text-left text-[16px] flex items-center justify-between gap-2 transition-all cursor-pointer ${isOpen
-            ? "border-[#0F172A] ring-2 ring-[#0F172A]"
-            : "border-[#D5DCE6] hover:border-slate-400"
+        className={`w-full min-h-[56px] px-4 py-2 bg-surface border rounded-[14px] text-left text-[16px] flex items-center justify-between gap-2 transition-all cursor-pointer ${isOpen
+            ? "border-emphasis ring-2 ring-emphasis"
+            : "border-line-strong-alt2 hover:border-line-stronger"
           }`}
         style={{ fontFamily: "Inter, sans-serif" }}
       >
         <div className="flex-1 min-w-0">
           {isMulti && Array.isArray(value) ? (
             value.length === 0 ? (
-              <span className="text-slate-400 text-sm">{placeholder}</span>
+              <span className="text-fg-subtle text-sm">{placeholder}</span>
             ) : (
               <div className="flex flex-wrap gap-1.5 py-0.5">
                 {value.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#0F172A] text-white text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-emphasis text-fg-on-emphasis text-xs font-medium"
                   >
                     <span>{item}</span>
                     <span
                       onClick={(e) => handleRemoveChip(e, item)}
-                      className="p-0.5 hover:text-rose-600 rounded cursor-pointer"
+                      className="p-0.5 hover:text-accent-rose-fg-600 rounded cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </span>
@@ -457,16 +457,16 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
               </div>
             )
           ) : typeof value === "string" && value ? (
-            <span className="text-sm font-medium text-slate-900 truncate block">
+            <span className="text-sm font-medium text-fg truncate block">
               {value}
             </span>
           ) : (
-            <span className="text-slate-400 text-sm">{placeholder}</span>
+            <span className="text-fg-subtle text-sm">{placeholder}</span>
           )}
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transform transition-transform duration-200 ${isOpen ? "rotate-180 text-slate-800" : ""
+          className={`w-4 h-4 text-fg-subtle shrink-0 transform transition-transform duration-200 ${isOpen ? "rotate-180 text-fg-soft" : ""
             }`}
         />
       </button>
@@ -476,7 +476,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         createPortal(
           <>
             <div
-              className="fixed inset-0 z-[9998] sm:hidden bg-slate-900/30"
+              className="fixed inset-0 z-[9998] sm:hidden bg-emphasis/30"
               onClick={() => setIsOpen(false)}
             />
             <div
@@ -506,31 +506,31 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 zIndex: 9999,
                 fontFamily: "Inter, sans-serif",
               }}
-              className="bg-white rounded-t-2xl sm:rounded-xl border border-slate-200 shadow-2xl overflow-hidden py-1 max-h-[70vh] sm:max-h-64 flex flex-col"
+              className="bg-surface rounded-t-2xl sm:rounded-xl border border-line shadow-2xl overflow-hidden py-1 max-h-[70vh] sm:max-h-64 flex flex-col"
             >
               {options.length > 7 && (
-                <div className="p-2 border-b border-slate-100 shrink-0">
+                <div className="p-2 border-b border-line-subtle shrink-0">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full px-3 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg focus:outline-none focus:ring-1 focus:ring-emphasis"
                     autoFocus
                   />
                 </div>
               )}
 
-              <div className="overflow-y-auto flex-1 divide-y divide-slate-50">
+              <div className="overflow-y-auto flex-1 divide-y divide-line-faint">
                 {filteredGroupedOptions ? (
                   Object.keys(filteredGroupedOptions).length === 0 ? (
-                    <div className="px-3.5 py-3 text-xs text-slate-400 text-center">
+                    <div className="px-3.5 py-3 text-xs text-fg-subtle text-center">
                       No matching options
                     </div>
                   ) : (
                     Object.entries(filteredGroupedOptions).map(([groupTitle, groupItems]) => (
-                      <div key={groupTitle} className="border-b border-slate-100 last:border-b-0">
-                        <div className="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/90 sticky top-0 select-none border-b border-slate-100">
+                      <div key={groupTitle} className="border-b border-line-subtle last:border-b-0">
+                        <div className="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-fg-muted bg-surface-subtle/90 sticky top-0 select-none border-b border-line-subtle">
                           {groupTitle}
                         </div>
                         {groupItems.map((opt) => {
@@ -540,13 +540,13 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                               key={opt}
                               onClick={() => handleSelectOption(opt)}
                               className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${selected
-                                  ? "bg-slate-100 text-slate-900 font-semibold"
-                                  : "text-slate-700 hover:bg-slate-50"
+                                  ? "bg-surface-muted text-fg font-semibold"
+                                  : "text-fg-secondary hover:bg-surface-subtle"
                                 }`}
                             >
                               <span className="truncate pr-2">{opt}</span>
                               {selected && (
-                                <Check className="w-4 h-4 text-slate-900 shrink-0 stroke-[2.5]" />
+                                <Check className="w-4 h-4 text-fg shrink-0 stroke-[2.5]" />
                               )}
                             </div>
                           );
@@ -555,7 +555,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                     ))
                   )
                 ) : filteredOptions.length === 0 ? (
-                  <div className="px-3.5 py-3 text-xs text-slate-400 text-center">
+                  <div className="px-3.5 py-3 text-xs text-fg-subtle text-center">
                     No matching options
                   </div>
                 ) : (
@@ -566,13 +566,13 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                         key={opt}
                         onClick={() => handleSelectOption(opt)}
                         className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${selected
-                            ? "bg-slate-100 text-slate-900 font-semibold"
-                            : "text-slate-700 hover:bg-slate-50"
+                            ? "bg-surface-muted text-fg font-semibold"
+                            : "text-fg-secondary hover:bg-surface-subtle"
                           }`}
                       >
                         <span className="truncate pr-2">{opt}</span>
                         {selected && (
-                          <Check className="w-4 h-4 text-slate-900 shrink-0 stroke-[2.5]" />
+                          <Check className="w-4 h-4 text-fg shrink-0 stroke-[2.5]" />
                         )}
                       </div>
                     );
@@ -1509,62 +1509,62 @@ export default function Onboarding() {
               {/* Concentric Rotating Precision Rings (Light mode, scaled up) */}
               <div className="relative w-56 h-56 sm:w-68 sm:h-68 md:w-76 md:h-76 flex items-center justify-center">
                 {/* Outer rotating dashed ring */}
-                <div className="absolute inset-0 border border-dashed border-slate-300 rounded-full animate-[spin_24s_linear_infinite]" />
+                <div className="absolute inset-0 border border-dashed border-line-strong rounded-full animate-[spin_24s_linear_infinite]" />
                 {/* Middle counter-rotating dashed ring */}
-                <div className="absolute inset-6 border border-dashed border-slate-200 rounded-full animate-[spin_32s_linear_infinite_reverse]" />
+                <div className="absolute inset-6 border border-dashed border-line rounded-full animate-[spin_32s_linear_infinite_reverse]" />
                 {/* Inner subtle guideline circle */}
-                <div className="absolute inset-13 border border-slate-200/60 rounded-full" />
+                <div className="absolute inset-13 border border-line/60 rounded-full" />
 
                 {/* Center core icon: clean, crisp, executive slate */}
                 <div
-                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] bg-[#182230] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.16)] animate-bounce"
+                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] bg-emphasis-soft-alt5 text-fg-on-emphasis flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.16)] animate-bounce"
                   style={{ animationDuration: "2.6s" }}
                 >
-                  <Building2 className="w-8 h-8 sm:w-9 sm:h-9 text-white stroke-[1.8]" />
+                  <Building2 className="w-8 h-8 sm:w-9 sm:h-9 text-fg-on-emphasis stroke-[1.8]" />
                 </div>
 
                 {/* 4 Orbiting Satellite Nodes: Light mode, crisp SaaS pill styling */}
                 {/* Top: Workspace */}
                 <div
                   className={`absolute -top-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 1
-                      ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                      : "bg-white/70 border-slate-200/80 text-slate-400"
+                      ? "bg-surface border-line-strong text-fg shadow-sm"
+                      : "bg-surface/70 border-line/80 text-fg-subtle"
                     }`}
                 >
-                  <Layers className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 1 ? "text-blue-600" : "text-slate-400"}`} />
+                  <Layers className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 1 ? "text-primary-fg-600" : "text-fg-subtle"}`} />
                   <span>Workspace</span>
                 </div>
 
                 {/* Left: Knowledge */}
                 <div
                   className={`absolute -left-16 sm:-left-20 md:-left-22 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 2
-                      ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                      : "bg-white/70 border-slate-200/80 text-slate-400"
+                      ? "bg-surface border-line-strong text-fg shadow-sm"
+                      : "bg-surface/70 border-line/80 text-fg-subtle"
                     }`}
                 >
-                  <FileCheck2 className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 2 ? "text-emerald-600" : "text-slate-400"}`} />
+                  <FileCheck2 className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 2 ? "text-success-fg-600" : "text-fg-subtle"}`} />
                   <span>Knowledge</span>
                 </div>
 
                 {/* Right: Schedule */}
                 <div
                   className={`absolute -right-14 sm:-right-18 md:-right-20 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 3
-                      ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                      : "bg-white/70 border-slate-200/80 text-slate-400"
+                      ? "bg-surface border-line-strong text-fg shadow-sm"
+                      : "bg-surface/70 border-line/80 text-fg-subtle"
                     }`}
                 >
-                  <Calendar className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 3 ? "text-indigo-600" : "text-slate-400"}`} />
+                  <Calendar className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 3 ? "text-accent-indigo-fg-600" : "text-fg-subtle"}`} />
                   <span>Schedule</span>
                 </div>
 
                 {/* Bottom: AI Reception */}
                 <div
                   className={`absolute -bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 4
-                      ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                      : "bg-white/70 border-slate-200/80 text-slate-400"
+                      ? "bg-surface border-line-strong text-fg shadow-sm"
+                      : "bg-surface/70 border-line/80 text-fg-subtle"
                     }`}
                 >
-                  <Headphones className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 4 ? "text-sky-600" : "text-slate-400"}`} />
+                  <Headphones className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 4 ? "text-info-fg-600" : "text-fg-subtle"}`} />
                   <span>AI Reception</span>
                 </div>
               </div>
@@ -1601,7 +1601,7 @@ export default function Onboarding() {
                 {/* 1. Organization name (Pre-filled) */}
                 <div>
                   <label
-                    className="block text-[13px] font-semibold mb-1.5 text-slate-800"
+                    className="block text-[13px] font-semibold mb-1.5 text-fg-soft"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Organization name *
@@ -1673,22 +1673,22 @@ export default function Onboarding() {
                   {locations.map((loc, idx) => (
                     <div
                       key={loc.id}
-                      className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs transition-all"
+                      className="rounded-2xl border border-line bg-surface overflow-hidden shadow-2xs transition-all"
                     >
                       {/* Card Header (Click to toggle dropdown) */}
                       <div
                         onClick={() => handleToggleLocationExpand(loc.id)}
-                        className="p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer select-none"
+                        className="p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-surface hover:bg-surface-subtle/60 transition-colors cursor-pointer select-none"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 text-slate-700">
+                          <div className="w-8 h-8 rounded-xl bg-surface-muted flex items-center justify-center shrink-0 text-fg-secondary">
                             <Building className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-slate-900 truncate">
+                            <div className="text-sm font-semibold text-fg truncate">
                               {loc.name || `Location ${idx + 1}`}
                             </div>
-                            <div className="text-xs text-slate-400 truncate">
+                            <div className="text-xs text-fg-subtle truncate">
                               {loc.address ? `${loc.address} · ` : ""}
                               {loc.operatingDays.length > 0
                                 ? `${loc.operatingDays.length} days (${loc.opensAt}–${loc.closesAt})`
@@ -1706,7 +1706,7 @@ export default function Onboarding() {
                             <button
                               type="button"
                               onClick={() => handleRemoveLocation(loc.id)}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 rounded-lg hover:bg-accent-rose-50 transition-colors cursor-pointer"
                               title="Delete location"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1716,10 +1716,10 @@ export default function Onboarding() {
                           <button
                             type="button"
                             onClick={() => handleToggleLocationExpand(loc.id)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-fg-subtle hover:text-fg-secondary rounded-lg transition-colors cursor-pointer"
                           >
                             <ChevronDown
-                              className={`w-4 h-4 transform transition-transform duration-200 ${loc.isExpanded ? "rotate-180 text-slate-800" : ""
+                              className={`w-4 h-4 transform transition-transform duration-200 ${loc.isExpanded ? "rotate-180 text-fg-soft" : ""
                                 }`}
                             />
                           </button>
@@ -1728,11 +1728,11 @@ export default function Onboarding() {
 
                       {/* Card Body (When Dropdown is Expanded) */}
                       {loc.isExpanded && (
-                        <div className="p-4 sm:p-5 border-t border-slate-100 space-y-4 bg-slate-50/30 animate-fadeIn">
+                        <div className="p-4 sm:p-5 border-t border-line-subtle space-y-4 bg-surface-subtle/30 animate-fadeIn">
                           {/* Location Name (Pre-filled) */}
                           <div>
                             <label
-                              className="block text-[13px] font-semibold text-slate-800 mb-1.5"
+                              className="block text-[13px] font-semibold text-fg-soft mb-1.5"
                               style={{ fontFamily: "Inter, sans-serif" }}
                             >
                               Location name *
@@ -1744,14 +1744,14 @@ export default function Onboarding() {
                                 handleUpdateLocation(loc.id, { name: e.target.value })
                               }
                               placeholder="e.g. Main Clinic, Downtown Branch"
-                              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                              className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                             />
                           </div>
 
                           {/* Address / City & State (Empty for user to enter) */}
                           <div>
                             <label
-                              className="block text-[13px] font-semibold text-slate-800 mb-1.5"
+                              className="block text-[13px] font-semibold text-fg-soft mb-1.5"
                               style={{ fontFamily: "Inter, sans-serif" }}
                             >
                               Address / City & State
@@ -1763,19 +1763,19 @@ export default function Onboarding() {
                                 handleUpdateLocation(loc.id, { address: e.target.value })
                               }
                               placeholder="e.g. 100 Medical Center Blvd, Suite 250, San Francisco, CA"
-                              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                              className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                             />
                           </div>
 
                           {/* ── IMAGE 2 EXACT OPERATING HOURS COMPONENT (Pre-filled) ── */}
-                          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-4.5 shadow-2xs space-y-3.5">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <div className="rounded-2xl border border-line/90 bg-surface p-4 sm:p-4.5 shadow-2xs space-y-3.5">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                               OPERATING HOURS
                             </div>
 
                             {/* Operating Days: 7 Circular Buttons (Pre-filled MON-FRI) */}
                             <div>
-                              <div className="text-xs font-semibold text-slate-700 mb-2">
+                              <div className="text-xs font-semibold text-fg-secondary mb-2">
                                 Operating Days
                               </div>
                               <div className="flex flex-wrap gap-2">
@@ -1787,8 +1787,8 @@ export default function Onboarding() {
                                       type="button"
                                       onClick={() => handleToggleDay(loc.id, day)}
                                       className={`w-10 h-10 rounded-[12px] text-xs font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 ${isSelected
-                                          ? "bg-[#0F172A] text-white"
-                                          : "bg-white border border-[#D5DCE6] text-[#475569] hover:border-slate-400"
+                                          ? "bg-emphasis text-fg-on-emphasis"
+                                          : "bg-surface border border-line-strong-alt2 text-fg-tertiary-alt2 hover:border-line-stronger"
                                         }`}
                                     >
                                       {day}
@@ -1801,7 +1801,7 @@ export default function Onboarding() {
                             {/* Opens At & Closes At (Pre-filled 09:00 - 17:00) */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                               <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <label className="block text-xs font-semibold text-fg-secondary mb-1">
                                   Opens At
                                 </label>
                                 <div className="relative">
@@ -1811,14 +1811,14 @@ export default function Onboarding() {
                                     onChange={(e) =>
                                       handleUpdateLocation(loc.id, { opensAt: e.target.value })
                                     }
-                                    className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 pr-10"
+                                    className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft pr-10"
                                   />
-                                  <Clock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                  <Clock className="w-4 h-4 text-fg-subtle absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 </div>
                               </div>
 
                               <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <label className="block text-xs font-semibold text-fg-secondary mb-1">
                                   Closes At
                                 </label>
                                 <div className="relative">
@@ -1828,9 +1828,9 @@ export default function Onboarding() {
                                     onChange={(e) =>
                                       handleUpdateLocation(loc.id, { closesAt: e.target.value })
                                     }
-                                    className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 pr-10"
+                                    className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft pr-10"
                                   />
-                                  <Clock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                  <Clock className="w-4 h-4 text-fg-subtle absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 </div>
                               </div>
                             </div>
@@ -1844,9 +1844,9 @@ export default function Onboarding() {
                   <button
                     type="button"
                     onClick={handleAddLocation}
-                    className="w-full py-2.5 px-4 border border-dashed border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100 rounded-xl text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 border border-dashed border-line-strong hover:border-line-stronger bg-surface-subtle/50 hover:bg-surface-muted rounded-xl text-fg-secondary text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-slate-500" />
+                    <Plus className="w-3.5 h-3.5 text-fg-muted" />
                     <span>Add location</span>
                   </button>
                 </div>
@@ -1881,23 +1881,23 @@ export default function Onboarding() {
                   {servicesList.map((srv, idx) => (
                     <div
                       key={srv.id}
-                      className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs transition-all"
+                      className="rounded-2xl border border-line bg-surface overflow-hidden shadow-2xs transition-all"
                     >
                       {/* Card Header (Click to toggle dropdown) */}
                       <div
                         onClick={() => handleToggleServiceExpand(srv.id)}
-                        className="p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer select-none"
+                        className="p-3.5 sm:p-4 flex items-center justify-between gap-3 bg-surface hover:bg-surface-subtle/60 transition-colors cursor-pointer select-none"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 text-slate-700">
+                          <div className="w-8 h-8 rounded-xl bg-surface-muted flex items-center justify-center shrink-0 text-fg-secondary">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-slate-900 truncate">
+                            <div className="text-sm font-semibold text-fg truncate">
                               {srv.name || `Service ${idx + 1}`}
                             </div>
                             {srv.description && (
-                              <div className="text-xs text-slate-400 truncate">
+                              <div className="text-xs text-fg-subtle truncate">
                                 {srv.description}
                               </div>
                             )}
@@ -1913,7 +1913,7 @@ export default function Onboarding() {
                             <button
                               type="button"
                               onClick={() => handleRemoveServiceCard(srv.id)}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 rounded-lg hover:bg-accent-rose-50 transition-colors cursor-pointer"
                               title="Delete service"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1923,10 +1923,10 @@ export default function Onboarding() {
                           <button
                             type="button"
                             onClick={() => handleToggleServiceExpand(srv.id)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                            className="p-1 text-fg-subtle hover:text-fg-secondary rounded-lg transition-colors cursor-pointer"
                           >
                             <ChevronDown
-                              className={`w-4 h-4 transform transition-transform duration-200 ${srv.isExpanded ? "rotate-180 text-slate-800" : ""
+                              className={`w-4 h-4 transform transition-transform duration-200 ${srv.isExpanded ? "rotate-180 text-fg-soft" : ""
                                 }`}
                             />
                           </button>
@@ -1935,10 +1935,10 @@ export default function Onboarding() {
 
                       {/* Card Body (When Dropdown is Expanded) */}
                       {srv.isExpanded && (
-                        <div className="p-4 sm:p-5 border-t border-slate-100 space-y-3.5 bg-slate-50/30 animate-fadeIn">
+                        <div className="p-4 sm:p-5 border-t border-line-subtle space-y-3.5 bg-surface-subtle/30 animate-fadeIn">
                           <div>
                             <label
-                              className="block text-[13px] font-semibold text-slate-800 mb-1.5"
+                              className="block text-[13px] font-semibold text-fg-soft mb-1.5"
                               style={{ fontFamily: "Inter, sans-serif" }}
                             >
                               Service name *
@@ -1950,13 +1950,13 @@ export default function Onboarding() {
                                 handleUpdateService(srv.id, { name: e.target.value })
                               }
                               placeholder="e.g. General Consultation, Follow-up Visit"
-                              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                              className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                             />
                           </div>
 
                           <div>
                             <label
-                              className="block text-[13px] font-semibold text-slate-800 mb-1.5"
+                              className="block text-[13px] font-semibold text-fg-soft mb-1.5"
                               style={{ fontFamily: "Inter, sans-serif" }}
                             >
                               Description / Duration (optional)
@@ -1968,7 +1968,7 @@ export default function Onboarding() {
                                 handleUpdateService(srv.id, { description: e.target.value })
                               }
                               placeholder="e.g. 30 mins, initial diagnostic assessment"
-                              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                              className="w-full h-10 px-3.5 bg-surface border border-line rounded-xl text-sm text-fg focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                             />
                           </div>
                         </div>
@@ -1980,9 +1980,9 @@ export default function Onboarding() {
                   <button
                     type="button"
                     onClick={handleAddServiceCard}
-                    className="w-full py-2.5 px-4 border border-dashed border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100 rounded-xl text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 border border-dashed border-line-strong hover:border-line-stronger bg-surface-subtle/50 hover:bg-surface-muted rounded-xl text-fg-secondary text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-slate-500" />
+                    <Plus className="w-3.5 h-3.5 text-fg-muted" />
                     <span>Add service</span>
                   </button>
                 </div>
@@ -2014,15 +2014,15 @@ export default function Onboarding() {
 
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="p-7 sm:p-8 border-2 border-dashed border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-50 rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
+                    className="p-7 sm:p-8 border-2 border-dashed border-line hover:border-line-stronger bg-surface-subtle/50 hover:bg-surface-subtle rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
                   >
-                    <div className="w-10 h-10 rounded-[12px] bg-slate-100 text-slate-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-[12px] bg-surface-muted text-fg-secondary flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
                       <FileUp className="w-5 h-5" />
                     </div>
-                    <div className="text-[13px] sm:text-sm font-semibold text-slate-800">
+                    <div className="text-[13px] sm:text-sm font-semibold text-fg-soft">
                       Click to upload or drag and drop documents
                     </div>
-                    <div className="text-xs text-slate-400 mt-1">
+                    <div className="text-xs text-fg-subtle mt-1">
                       PDF, DOCX, or TXT up to 25 MB
                     </div>
                   </div>
@@ -2030,26 +2030,26 @@ export default function Onboarding() {
                   {/* Pre-created & Uploaded Documents List */}
                   {uploadedDocs.length > 0 && (
                     <div className="mt-4 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 px-0.5">
+                      <div className="flex items-center justify-between text-xs font-semibold text-fg-secondary px-0.5">
                         <span>Practice documents ({uploadedDocs.length})</span>
-                        <span className="text-[11px] font-normal text-slate-400">
+                        <span className="text-[11px] font-normal text-fg-subtle">
                           From your website
                         </span>
                       </div>
                       {uploadedDocs.map((doc) => (
                         <div
                           key={doc.id}
-                          className="p-3 bg-white border border-[#D5DCE6] rounded-[14px] flex items-center justify-between gap-3 text-xs hover:border-slate-300 transition-colors"
+                          className="p-3 bg-surface border border-line-strong-alt2 rounded-[14px] flex items-center justify-between gap-3 text-xs hover:border-line-strong transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[#EEF4FF] border border-[#D5E3FA] flex items-center justify-center text-[#0B2A5B] shrink-0">
+                            <div className="w-9 h-9 rounded-[10px] bg-accent-indigo-50-alt border border-line-alt2 flex items-center justify-center text-primary-fg-950-alt shrink-0">
                               <FileText className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="font-semibold text-[#0F172A] truncate">
+                              <div className="font-semibold text-fg truncate">
                                 {doc.name}
                               </div>
-                              <div className="text-[11px] text-[#475569] mt-0.5">
+                              <div className="text-[11px] text-fg-tertiary-alt2 mt-0.5">
                                 {doc.sizeLabel}
                               </div>
                             </div>
@@ -2058,7 +2058,7 @@ export default function Onboarding() {
                             <button
                               type="button"
                               onClick={() => setPreviewDoc(doc)}
-                              className="p-2 text-slate-500 hover:text-[#0F172A] rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="p-2 text-fg-muted hover:text-fg rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                               title="Preview document"
                               aria-label={`Preview ${doc.name}`}
                             >
@@ -2067,7 +2067,7 @@ export default function Onboarding() {
                             <button
                               type="button"
                               onClick={() => handleRemoveDoc(doc.id)}
-                              className="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-2 text-fg-subtle hover:text-accent-rose-fg-600 rounded-lg hover:bg-accent-rose-50 transition-colors cursor-pointer"
                               title="Remove document"
                               aria-label={`Remove ${doc.name}`}
                             >
@@ -2085,23 +2085,23 @@ export default function Onboarding() {
             {previewDoc &&
               createPortal(
                 <div
-                  className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+                  className="fixed inset-0 z-50 bg-emphasis/40 backdrop-blur-[2px] flex items-center justify-center p-4"
                   onClick={() => setPreviewDoc(null)}
                 >
                   <div
-                    className="w-full max-w-lg rounded-[16px] bg-white border border-[#D5DCE6] shadow-xl p-6 space-y-4"
+                    className="w-full max-w-lg rounded-[16px] bg-surface border border-line-strong-alt2 shadow-xl p-6 space-y-4"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-[10px] bg-[#EEF4FF] border border-[#D5E3FA] flex items-center justify-center text-[#0B2A5B] shrink-0">
+                        <div className="w-10 h-10 rounded-[10px] bg-accent-indigo-50-alt border border-line-alt2 flex items-center justify-center text-primary-fg-950-alt shrink-0">
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-[15px] font-semibold text-[#0F172A] truncate">
+                          <h3 className="text-[15px] font-semibold text-fg truncate">
                             {previewDoc.name}
                           </h3>
-                          <p className="text-xs text-[#475569] mt-0.5">
+                          <p className="text-xs text-fg-tertiary-alt2 mt-0.5">
                             {previewDoc.sizeLabel} · Ready for AI Knowledge Base
                           </p>
                         </div>
@@ -2109,14 +2109,14 @@ export default function Onboarding() {
                       <button
                         type="button"
                         onClick={() => setPreviewDoc(null)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted cursor-pointer"
                         aria-label="Close preview"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="rounded-[12px] bg-[#F7F9FC] border border-[#D5DCE6] p-4 text-[13px] leading-relaxed text-[#334155] space-y-2 max-h-64 overflow-y-auto">
-                      <p className="font-medium text-[#0F172A]">Document summary</p>
+                    <div className="rounded-[12px] bg-surface-subtle border border-line-strong-alt2 p-4 text-[13px] leading-relaxed text-fg-secondary-alt4 space-y-2 max-h-64 overflow-y-auto">
+                      <p className="font-medium text-fg">Document summary</p>
                       <p>
                         This document ({previewDoc.name}) will be indexed into your workspace Knowledge Base so Mira and your AI Receptionist can answer patient questions accurately.
                       </p>
@@ -2125,7 +2125,7 @@ export default function Onboarding() {
                       <button
                         type="button"
                         onClick={() => setPreviewDoc(null)}
-                        className="h-10 px-5 rounded-[12px] bg-[#0F172A] text-white text-[13px] font-semibold hover:bg-[#1E293B] cursor-pointer"
+                        className="h-10 px-5 rounded-[12px] bg-emphasis text-fg-on-emphasis text-[13px] font-semibold hover:bg-emphasis-soft-alt3 cursor-pointer"
                       >
                         Close
                       </button>

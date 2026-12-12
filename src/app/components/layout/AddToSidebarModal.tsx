@@ -318,26 +318,26 @@ export default function AddToSidebarModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-emphasis/40 backdrop-blur-[2px] animate-in fade-in duration-150"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Add to Sidebar"
-        className="w-full max-w-[430px] max-h-[calc(100vh-32px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/80 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-[430px] max-h-[calc(100vh-32px)] overflow-y-auto bg-surface rounded-2xl shadow-2xl border border-line/80 animate-in zoom-in-95 duration-150"
       >
         {/* Header */}
         <div className="px-6 pt-5 pb-3 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center shrink-0">
               <FolderPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 leading-tight">
+              <h2 className="text-base font-bold text-fg leading-tight">
                 Add to Sidebar
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 Choose a section and name
               </p>
             </div>
@@ -345,7 +345,7 @@ export default function AddToSidebarModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -355,7 +355,7 @@ export default function AddToSidebarModal({
         <form onSubmit={handleSubmit} className="px-6 pb-6 pt-2 space-y-4">
           {/* Item Name */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-fg-secondary">
               Item Name
             </label>
             <input
@@ -363,7 +363,7 @@ export default function AddToSidebarModal({
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
               placeholder="Enter item name"
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/15 transition-all"
+              className="w-full h-10 px-3.5 rounded-xl border border-line bg-surface text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all"
               required
             />
           </div>
@@ -375,7 +375,7 @@ export default function AddToSidebarModal({
           {/* Premium Custom Page & Tab Dropdown (internal pages only) */}
           {linkType === "internal" && (
           <div className="space-y-1.5 relative" ref={pageDropdownRef}>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-fg-secondary">
               Page / Tab
             </label>
             <button
@@ -384,39 +384,39 @@ export default function AddToSidebarModal({
                 setIsPageDropdownOpen((v) => !v);
                 setIsSectionDropdownOpen(false);
               }}
-              className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm text-left flex items-center justify-between transition-all cursor-pointer ${
+              className={`w-full h-11 px-3.5 rounded-xl border bg-surface text-sm text-left flex items-center justify-between transition-all cursor-pointer ${
                 isPageDropdownOpen
-                  ? "border-[#1456f0] ring-2 ring-[#1456f0]/15"
-                  : "border-slate-200 hover:border-slate-300"
+                  ? "border-brand ring-2 ring-brand/15"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <span className={selectedPageOption ? "text-slate-900 font-medium truncate" : "text-slate-400 truncate"}>
+              <span className={selectedPageOption ? "text-fg font-medium truncate" : "text-fg-subtle truncate"}>
                 {selectedPageOption ? selectedPageOption.label : "Select a page or tab..."}
               </span>
               <ChevronDown
-                className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                  isPageDropdownOpen ? "rotate-180 text-[#1456f0]" : ""
+                className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${
+                  isPageDropdownOpen ? "rotate-180 text-brand-fg" : ""
                 }`}
               />
             </button>
 
             {isPageDropdownOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                <div className="p-2 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
-                  <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface rounded-2xl border border-line shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                <div className="p-2 border-b border-line-subtle bg-surface-subtle/70 flex items-center gap-2">
+                  <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0 ml-1" />
                   <input
                     type="text"
                     value={pageSearchQuery}
                     onChange={(e) => setPageSearchQuery(e.target.value)}
                     placeholder="Search pages, categories, tabs..."
                     autoFocus
-                    className="w-full text-xs bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-400 py-1"
+                    className="w-full text-xs bg-transparent border-none outline-none text-fg-soft placeholder:text-fg-subtle py-1"
                   />
                   {pageSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setPageSearchQuery("")}
-                      className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                      className="text-fg-subtle hover:text-fg-tertiary p-0.5 cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -425,14 +425,14 @@ export default function AddToSidebarModal({
 
                 <div className="max-h-60 overflow-y-auto p-1.5 space-y-1 scrollbar-thin-clean">
                   {filteredPageGroups.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-slate-400">
+                    <div className="py-6 text-center text-xs text-fg-subtle">
                       No matching pages or tabs found.
                     </div>
                   ) : (
                     filteredPageGroups.map((grp) => {
                       const isGroupOpen = Boolean(pageSearchQuery.trim()) || expandedGroup === grp.group;
                       return (
-                        <div key={grp.group} className="rounded-xl border border-slate-100 overflow-hidden bg-white">
+                        <div key={grp.group} className="rounded-xl border border-line-subtle overflow-hidden bg-surface">
                           <button
                             type="button"
                             onClick={() =>
@@ -440,25 +440,25 @@ export default function AddToSidebarModal({
                             }
                             className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${
                               isGroupOpen
-                                ? "bg-slate-50 text-slate-900"
-                                : "hover:bg-slate-50/70 text-slate-700"
+                                ? "bg-surface-subtle text-fg"
+                                : "hover:bg-surface-subtle/70 text-fg-secondary"
                             }`}
                           >
                             <span className="text-xs font-semibold flex items-center gap-2">
                               <span>{grp.group}</span>
-                              <span className="text-[10px] font-medium text-slate-400">
+                              <span className="text-[10px] font-medium text-fg-subtle">
                                 ({grp.options.length})
                               </span>
                             </span>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
-                                isGroupOpen ? "rotate-180 text-[#1456f0]" : ""
+                              className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${
+                                isGroupOpen ? "rotate-180 text-brand-fg" : ""
                               }`}
                             />
                           </button>
 
                           {isGroupOpen && (
-                            <div className="p-1 pt-0.5 space-y-0.5 border-t border-slate-100 bg-slate-50/30">
+                            <div className="p-1 pt-0.5 space-y-0.5 border-t border-line-subtle bg-surface-subtle/30">
                               {grp.options.map((opt) => {
                                 const isSelected = selectedPath === opt.path;
                                 const IconMeta =
@@ -472,23 +472,23 @@ export default function AddToSidebarModal({
                                     onClick={() => handleSelectPage(opt)}
                                     className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                       isSelected
-                                        ? "bg-blue-50 text-[#1456f0] font-semibold"
-                                        : "text-slate-700 hover:bg-white font-medium"
+                                        ? "bg-primary-50 text-brand-fg font-semibold"
+                                        : "text-fg-secondary hover:bg-surface font-medium"
                                     }`}
                                   >
                                     <span className="flex items-center gap-2.5 min-w-0">
                                       <span
                                         className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
                                           isSelected
-                                            ? "bg-[#1456f0] text-white"
-                                            : "bg-slate-100 text-slate-500"
+                                            ? "bg-brand text-fg-on-emphasis"
+                                            : "bg-surface-muted text-fg-muted"
                                         }`}
                                       >
                                         <OptIcon className="w-3.5 h-3.5" />
                                       </span>
                                       <span className="truncate">{opt.label}</span>
                                     </span>
-                                    {isSelected && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                                    {isSelected && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
                                   </button>
                                 );
                               })}
@@ -506,7 +506,7 @@ export default function AddToSidebarModal({
 
           {/* Premium Custom Section Dropdown */}
           <div className="space-y-1.5 relative" ref={sectionDropdownRef}>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-fg-secondary">
               Section
             </label>
             <button
@@ -515,24 +515,24 @@ export default function AddToSidebarModal({
                 setIsSectionDropdownOpen((v) => !v);
                 setIsPageDropdownOpen(false);
               }}
-              className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm font-medium text-left flex items-center justify-between transition-all cursor-pointer ${
+              className={`w-full h-11 px-3.5 rounded-xl border bg-surface text-sm font-medium text-left flex items-center justify-between transition-all cursor-pointer ${
                 isSectionDropdownOpen
-                  ? "border-[#1456f0] ring-2 ring-[#1456f0]/15"
-                  : "border-slate-200 hover:border-slate-300"
+                  ? "border-brand ring-2 ring-brand/15"
+                  : "border-line hover:border-line-strong"
               }`}
             >
-              <span className="text-slate-900 truncate">
+              <span className="text-fg truncate">
                 {selectedSectionObj?.title || "WORKSPACE"}
               </span>
               <ChevronDown
-                className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                  isSectionDropdownOpen ? "rotate-180 text-[#1456f0]" : ""
+                className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${
+                  isSectionDropdownOpen ? "rotate-180 text-brand-fg" : ""
                 }`}
               />
             </button>
 
             {isSectionDropdownOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 p-1.5 max-h-48 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface rounded-2xl border border-line shadow-2xl z-50 p-1.5 max-h-48 overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
                 {sections.map((sec) => {
                   const isSelected = sec.id === selectedSectionId;
                   return (
@@ -545,12 +545,12 @@ export default function AddToSidebarModal({
                       }}
                       className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-blue-50 text-[#1456f0] font-bold"
-                          : "text-slate-700 hover:bg-slate-50 font-medium"
+                          ? "bg-primary-50 text-brand-fg font-bold"
+                          : "text-fg-secondary hover:bg-surface-subtle font-medium"
                       }`}
                     >
                       <span className="truncate">{sec.title}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
                     </button>
                   );
                 })}
@@ -565,14 +565,14 @@ export default function AddToSidebarModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg cursor-pointer transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1456f0] hover:bg-[#1046c8] disabled:opacity-45 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand hover:bg-primary-800-alt disabled:opacity-45 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               Add to Sidebar

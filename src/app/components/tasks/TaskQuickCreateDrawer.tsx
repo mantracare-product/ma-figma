@@ -238,39 +238,39 @@ function SearchableMultiSelectPicker({
 
   return (
     <div className="space-y-1.5" ref={dropdownRef}>
-      <label className="text-[13px] font-medium text-slate-700 block">{label}</label>
+      <label className="text-[13px] font-medium text-fg-secondary block">{label}</label>
       <div className="relative">
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+          className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line hover:border-line-strong rounded-lg text-fg-soft flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
         >
-          <span className={selectedIds.length > 0 ? "text-slate-900 font-medium" : "text-slate-400 font-normal truncate"}>
+          <span className={selectedIds.length > 0 ? "text-fg font-medium" : "text-fg-subtle font-normal truncate"}>
             {selectedIds.length > 0
               ? `${selectedIds.length} selected`
               : autoRoleText || placeholder}
           </span>
-          <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 ml-2 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+          <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 ml-2 transition-transform ${isOpen ? "rotate-180" : ""}`} />
         </button>
 
         {isOpen && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-2 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-lg shadow-xl z-50 p-2 space-y-2 animate-in fade-in zoom-in-95 duration-100">
             {/* Search Input */}
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full text-xs pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-slate-400"
+                className="w-full text-xs pl-8 pr-7 py-1.5 bg-surface-subtle border border-line rounded-md text-fg-soft focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary-500 placeholder:text-fg-subtle"
                 autoFocus
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary p-0.5 cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -278,13 +278,13 @@ function SearchableMultiSelectPicker({
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center justify-between text-[11px] px-1 text-slate-500 pt-0.5 border-b border-slate-100 pb-1.5">
+            <div className="flex items-center justify-between text-[11px] px-1 text-fg-muted pt-0.5 border-b border-line-subtle pb-1.5">
               <span>{filteredOptions.length} available</span>
               <div className="flex items-center gap-2 font-semibold">
                 <button
                   type="button"
                   onClick={handleSelectAllFiltered}
-                  className="text-blue-600 hover:underline cursor-pointer"
+                  className="text-primary-fg-600 hover:underline cursor-pointer"
                 >
                   Select all
                 </button>
@@ -292,7 +292,7 @@ function SearchableMultiSelectPicker({
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="text-slate-500 hover:text-rose-600 cursor-pointer"
+                  className="text-fg-muted hover:text-accent-rose-fg-600 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -302,7 +302,7 @@ function SearchableMultiSelectPicker({
             {/* Options List */}
             <div className="max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
               {filteredOptions.length === 0 ? (
-                <div className="py-4 text-center text-xs text-slate-400 italic">
+                <div className="py-4 text-center text-xs text-fg-subtle italic">
                   No matching results found
                 </div>
               ) : (
@@ -312,13 +312,13 @@ function SearchableMultiSelectPicker({
                     <div
                       key={opt.id}
                       onClick={() => handleToggle(opt.id)}
-                      className={`flex items-center gap-2.5 p-2 rounded-md text-xs cursor-pointer transition-colors ${isChecked ? "bg-blue-50/40 text-blue-900 font-medium" : "hover:bg-slate-50 text-slate-700"
+                      className={`flex items-center gap-2.5 p-2 rounded-md text-xs cursor-pointer transition-colors ${isChecked ? "bg-primary-50/40 text-primary-fg-900 font-medium" : "hover:bg-surface-subtle text-fg-secondary"
                         }`}
                     >
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isChecked
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "border-slate-300 bg-white"
+                          ? "bg-primary-600 border-primary-600 text-fg-on-emphasis"
+                          : "border-line-strong bg-surface"
                           }`}
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -326,7 +326,7 @@ function SearchableMultiSelectPicker({
                       <div className="min-w-0 flex-1 truncate">
                         <span className="truncate">{opt.name}</span>
                         {opt.subtitle && (
-                          <span className="text-[11px] text-slate-400 font-normal ml-1.5">
+                          <span className="text-[11px] text-fg-subtle font-normal ml-1.5">
                             ({opt.subtitle})
                           </span>
                         )}
@@ -380,11 +380,11 @@ function StudioItemCard({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 space-y-3 transition-all hover:border-slate-300">
+    <div className="bg-surface rounded-2xl border border-line/90 shadow-xs p-4 space-y-3 transition-all hover:border-line-strong">
       {/* Item Header & Controls */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center font-mono text-[11px] font-bold text-slate-700 shrink-0">
+          <span className="w-6 h-6 rounded-lg bg-surface-muted border border-line/80 flex items-center justify-center font-mono text-[11px] font-bold text-fg-secondary shrink-0">
             {index + 1}
           </span>
           <input
@@ -392,7 +392,7 @@ function StudioItemCard({
             placeholder="Checklist item title (required)..."
             value={item.title}
             onChange={(e) => onUpdate(item.id, { title: e.target.value })}
-            className="text-xs font-bold text-slate-900 w-full p-1.5 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-slate-50 rounded transition-all focus:outline-none"
+            className="text-xs font-bold text-fg w-full p-1.5 bg-transparent border-b border-transparent hover:border-line focus:border-primary-500 focus:bg-surface-subtle rounded transition-all focus:outline-none"
           />
         </div>
 
@@ -402,12 +402,12 @@ function StudioItemCard({
             type="button"
             onClick={() => onUpdate(item.id, { isImportant: !item.isImportant })}
             className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${item.isImportant
-              ? "bg-amber-50 text-amber-500 border-amber-200"
-              : "bg-white text-slate-300 hover:text-amber-500 border-slate-200"
+              ? "bg-warning-50 text-warning-fg-500 border-warning-200"
+              : "bg-surface text-fg-faint hover:text-warning-fg-500 border-line"
               }`}
             title={item.isImportant ? "Important" : "Mark as important"}
           >
-            <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-amber-500" : ""}`} />
+            <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-warning-fg-500" : ""}`} />
           </button>
 
           {/* Reorder Up */}
@@ -415,7 +415,7 @@ function StudioItemCard({
             type="button"
             disabled={index === 0}
             onClick={() => onMove(index, "up")}
-            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-subtle hover:text-fg-secondary disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
             title="Move Up"
           >
             <ChevronUp className="w-3.5 h-3.5" />
@@ -426,7 +426,7 @@ function StudioItemCard({
             type="button"
             disabled={index === totalItems - 1}
             onClick={() => onMove(index, "down")}
-            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-subtle hover:text-fg-secondary disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
             title="Move Down"
           >
             <ChevronDown className="w-3.5 h-3.5" />
@@ -436,7 +436,7 @@ function StudioItemCard({
           <button
             type="button"
             onClick={() => onDelete(item.id)}
-            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-accent-rose-50 text-fg-subtle hover:text-accent-rose-fg-600 transition-colors cursor-pointer"
             title="Delete Item"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -450,12 +450,12 @@ function StudioItemCard({
         placeholder="Short description or instructions (optional)..."
         value={item.description}
         onChange={(e) => onUpdate(item.id, { description: e.target.value })}
-        className="w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-slate-400"
+        className="w-full text-xs p-2 bg-surface-subtle border border-line rounded-xl text-fg-secondary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary-500 placeholder:text-fg-subtle"
       />
 
       {/* Resource Selector Bar */}
       <div className="flex items-center gap-1.5 flex-wrap pt-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle mr-1">
           Resource:
         </span>
         {(["none", "file", "image", "video", "url", "html"] as const).map((rType) => (
@@ -470,8 +470,8 @@ function StudioItemCard({
               });
             }}
             className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${item.resourceType === rType
-              ? "bg-[#1E293B] text-white border-[#1E293B] shadow-2xs"
-              : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              ? "bg-emphasis-soft-alt3 text-fg-on-emphasis border-emphasis-soft-alt3 shadow-2xs"
+              : "bg-surface-subtle text-fg-tertiary border-line hover:bg-surface-muted"
               }`}
           >
             {rType === "none"
@@ -485,11 +485,11 @@ function StudioItemCard({
 
       {/* Resource Input & Preview Area */}
       {item.resourceType !== "none" && (
-        <div className="p-3 bg-slate-50/90 rounded-xl border border-slate-200/90 space-y-2.5 animate-in fade-in duration-100">
+        <div className="p-3 bg-surface-subtle/90 rounded-xl border border-line/90 space-y-2.5 animate-in fade-in duration-100">
           {item.resourceType === "html" ? (
             /* HTML Block Code Editor */
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1">
                 <FileCode className="w-3.5 h-3.5" />
                 <span>Monospace HTML / CSS Block (Sandboxed)</span>
               </label>
@@ -498,20 +498,20 @@ function StudioItemCard({
                 placeholder="<div style='padding: 12px;'>Custom HTML/CSS block...</div>"
                 value={item.resourceValue}
                 onChange={(e) => onUpdate(item.id, { resourceValue: e.target.value })}
-                className="w-full text-xs font-mono p-2.5 bg-slate-900 text-emerald-400 border border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 leading-relaxed"
+                className="w-full text-xs font-mono p-2.5 bg-emphasis text-success-fg-400 border border-emphasis-muted rounded-xl focus:outline-none focus:ring-1 focus:ring-success-500 leading-relaxed"
               />
             </div>
           ) : (
             /* File, Image, Video, URL: Unified Upload Div with Direct Upload vs Online URL Toggle */
             <div className="space-y-2.5">
               {/* Segmented Toggle: Direct Upload vs Online URL */}
-              <div className="flex items-center gap-1 p-0.5 bg-slate-200/70 border border-slate-200 rounded-lg w-fit text-xs font-semibold">
+              <div className="flex items-center gap-1 p-0.5 bg-surface-strong/70 border border-line rounded-lg w-fit text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => onUpdate(item.id, { resourceSource: "upload" })}
                   className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${item.resourceSource === "upload" || !item.resourceSource
-                    ? "bg-white text-slate-900 shadow-2xs font-bold"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-fg shadow-2xs font-bold"
+                    : "text-fg-tertiary hover:text-fg"
                     }`}
                 >
                   Direct Upload
@@ -520,8 +520,8 @@ function StudioItemCard({
                   type="button"
                   onClick={() => onUpdate(item.id, { resourceSource: "url" })}
                   className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${item.resourceSource === "url"
-                    ? "bg-white text-slate-900 shadow-2xs font-bold"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-fg shadow-2xs font-bold"
+                    : "text-fg-tertiary hover:text-fg"
                     }`}
                 >
                   Online URL
@@ -544,18 +544,18 @@ function StudioItemCard({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs hover:border-slate-300"
+                      className="px-3.5 py-1.5 bg-surface border border-line hover:bg-surface-subtle text-fg-secondary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs hover:border-line-strong"
                     >
-                      <Upload className="w-3.5 h-3.5 text-slate-500" />
+                      <Upload className="w-3.5 h-3.5 text-fg-muted" />
                       <span>{item.resourceValue && item.resourceName ? "Replace File" : "Choose File"}</span>
                     </button>
                     {item.resourceName && (
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs">
-                        <span className="font-mono text-slate-600 truncate max-w-[200px]">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-line text-xs">
+                        <span className="font-mono text-fg-tertiary truncate max-w-[200px]">
                           {item.resourceName}
                         </span>
                         {item.resourceSize && (
-                          <span className="text-[10px] text-slate-400">({item.resourceSize})</span>
+                          <span className="text-[10px] text-fg-subtle">({item.resourceSize})</span>
                         )}
                         <button
                           type="button"
@@ -566,7 +566,7 @@ function StudioItemCard({
                               resourceSize: "",
                             })
                           }
-                          className="hover:text-rose-600 transition-colors p-0.5 cursor-pointer ml-0.5 text-slate-400"
+                          className="hover:text-accent-rose-fg-600 transition-colors p-0.5 cursor-pointer ml-0.5 text-fg-subtle"
                           title="Remove file"
                         >
                           <X className="w-3 h-3" />
@@ -583,9 +583,9 @@ function StudioItemCard({
                     placeholder="https://example.com/asset..."
                     value={item.resourceValue}
                     onChange={(e) => onUpdate(item.id, { resourceValue: e.target.value })}
-                    className="w-full text-xs p-2 bg-white border border-slate-200 rounded-xl text-slate-800 font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full text-xs p-2 bg-surface border border-line rounded-xl text-fg-soft font-mono focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
-                  <span className="text-[10px] text-slate-400 block">
+                  <span className="text-[10px] text-fg-subtle block">
                     Must begin with http:// or https:// (strict validation)
                   </span>
                 </div>
@@ -595,13 +595,13 @@ function StudioItemCard({
 
           {/* Studio Resource Mini Preview */}
           {item.resourceValue && (
-            <div className="mt-2 pt-2 border-t border-slate-200/80">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <div className="mt-2 pt-2 border-t border-line/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle block mb-1">
                 Resource Preview
               </span>
 
               {item.resourceType === "image" && (
-                <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-white p-1">
+                <div className="max-w-xs rounded-xl overflow-hidden border border-line bg-surface p-1">
                   <img
                     src={item.resourceValue}
                     alt={item.title}
@@ -616,7 +616,7 @@ function StudioItemCard({
               {item.resourceType === "video" && (() => {
                 const embedUrl = getEmbedVideoUrl(item.resourceValue);
                 return embedUrl ? (
-                  <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-black">
+                  <div className="max-w-xs rounded-xl overflow-hidden border border-line bg-scrim">
                     <iframe
                       src={embedUrl}
                       title={item.title}
@@ -626,7 +626,7 @@ function StudioItemCard({
                     />
                   </div>
                 ) : (
-                  <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-black">
+                  <div className="max-w-xs rounded-xl overflow-hidden border border-line bg-scrim">
                     <video
                       src={item.resourceValue}
                       controls
@@ -641,7 +641,7 @@ function StudioItemCard({
                   href={item.resourceValue}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-[#1456f0] hover:underline font-mono truncate max-w-sm"
+                  className="inline-flex items-center gap-1.5 text-xs text-brand-fg hover:underline font-mono truncate max-w-sm"
                 >
                   <LinkIcon className="w-3 h-3" />
                   <span>{item.resourceValue}</span>
@@ -649,15 +649,15 @@ function StudioItemCard({
               )}
 
               {item.resourceType === "file" && (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700">
-                  <FileText className="w-3.5 h-3.5 text-slate-500" />
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-fg-secondary">
+                  <FileText className="w-3.5 h-3.5 text-fg-muted" />
                   <span className="font-mono">{item.resourceName || "Document"}</span>
-                  <span className="text-slate-400 font-mono text-[10px]">({item.resourceSize})</span>
+                  <span className="text-fg-subtle font-mono text-[10px]">({item.resourceSize})</span>
                 </div>
               )}
 
               {item.resourceType === "html" && (
-                <div className="border border-slate-300 rounded-xl overflow-hidden max-h-40 bg-white">
+                <div className="border border-line-strong rounded-xl overflow-hidden max-h-40 bg-surface">
                   <iframe
                     srcDoc={item.resourceValue}
                     sandbox="allow-same-origin"
@@ -2122,7 +2122,7 @@ export default function TaskQuickCreateDrawer({
           ? "Configure reusable task structure, checklists, resources, and deadline rules"
           : "Configure task details, deadline, category, checklists, and resources"
       }
-      icon={<CheckSquare className="w-5 h-5 text-slate-700" />}
+      icon={<CheckSquare className="w-5 h-5 text-fg-secondary" />}
       width="max-w-[680px]"
       zIndex={650}
       footer={
@@ -2130,7 +2130,7 @@ export default function TaskQuickCreateDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -2141,10 +2141,10 @@ export default function TaskQuickCreateDrawer({
               <button
                 type="button"
                 onClick={handleSaveDrawerTemplate}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-fg-secondary bg-surface border border-line hover:bg-surface-subtle rounded-xl transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <BookmarkPlus className="w-3.5 h-3.5 text-[#1456f0]" />
+                <BookmarkPlus className="w-3.5 h-3.5 text-brand-fg" />
                 <span>Save as Template</span>
               </button>
             )}
@@ -2153,7 +2153,7 @@ export default function TaskQuickCreateDrawer({
               <button
                 type="button"
                 onClick={handleSaveDrawerTemplate}
-                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-fg-on-emphasis bg-brand hover:bg-primary-700 rounded-xl shadow-xs transition-all cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Check className="w-4 h-4" />
@@ -2170,7 +2170,7 @@ export default function TaskQuickCreateDrawer({
                   }
                   handleFinalCreate(effectiveShowAsPopup ? "live" : undefined);
                 }}
-                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-fg-on-emphasis bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Check className="w-4 h-4" />
@@ -2180,23 +2180,23 @@ export default function TaskQuickCreateDrawer({
           </div>
         </div>
       }
-      bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-slate-50/50"
+      bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-surface-subtle/50"
     >
       <div className="space-y-3.5 animate-in fade-in duration-150" style={{ fontFamily: "Outfit, sans-serif" }}>
         {/* 1. Task Title & Description (Required) + Top-right Important Star */}
-        <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4 relative">
+        <div className="border border-line rounded-lg bg-surface p-4 space-y-4 relative">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1">
-              <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+              <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                 <span>{isTemplateMode ? "Template name" : "Task title"}</span>
-                <span className="text-red-500 ml-0.5">*</span>
+                <span className="text-danger-fg-500 ml-0.5">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. Verify Patient Insurance Eligibility for Fasting Labs"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
               />
             </div>
             <button
@@ -2204,16 +2204,16 @@ export default function TaskQuickCreateDrawer({
               onClick={() => setIsImportant((v) => !v)}
               title={isImportant ? "Important task" : "Mark as important"}
               className={`mt-6 p-2 rounded-lg border transition-colors cursor-pointer shrink-0 ${isImportant
-                  ? "bg-amber-50 border-amber-200 text-amber-500"
-                  : "bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+                  ? "bg-warning-50 border-warning-200 text-warning-fg-500"
+                  : "bg-surface border-line text-fg-subtle hover:text-fg-tertiary hover:bg-surface-subtle"
                 }`}
             >
-              <Star className={`w-4 h-4 ${isImportant ? "fill-amber-400 text-amber-500" : ""}`} />
+              <Star className={`w-4 h-4 ${isImportant ? "fill-warning-fg-400 text-warning-fg-500" : ""}`} />
             </button>
           </div>
 
           <div>
-            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+            <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>{effectiveShowAsPopup ? "Description (also shown in popup)" : "Description"}</span>
             </label>
             <textarea
@@ -2221,7 +2221,7 @@ export default function TaskQuickCreateDrawer({
               placeholder="Provide background context, clinical objectives, and deliverables instructions..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+              className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none"
             />
           </div>
         </div>
@@ -2242,10 +2242,10 @@ export default function TaskQuickCreateDrawer({
 
         {/* 3. Assignee (hidden in Template Mode) */}
         {!isTemplateMode && (
-          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
+          <div className="border border-line rounded-lg bg-surface p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-slate-900">
+                <span className="text-sm font-bold text-fg">
                   Assignee
                 </span>
                 <InfoTooltip content="Select who receives this task." />
@@ -2262,7 +2262,7 @@ export default function TaskQuickCreateDrawer({
                       setResponsibleType(val);
                     }
                   }}
-                  className="h-9 px-3 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                  className="h-9 px-3 text-xs font-semibold rounded-lg border border-line bg-surface text-fg-soft focus:outline-none focus:border-primary-500 cursor-pointer"
                 >
                   <option value="">Choose assignee type...</option>
                   <option value="team">Team Members</option>
@@ -2272,7 +2272,7 @@ export default function TaskQuickCreateDrawer({
             </div>
 
             {!isAdmin && !assigneeTypeChosen ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-fg-subtle">
                 Select <strong>Team Members</strong> or <strong>Contacts</strong> above to choose assignees.
               </p>
             ) : null}
@@ -2281,8 +2281,8 @@ export default function TaskQuickCreateDrawer({
             {isAdmin ? (
               <div className="space-y-3">
                 <div>
-                  <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
-                    User type <span className="text-red-500">*</span>
+                  <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
+                    User type <span className="text-danger-fg-500">*</span>
                   </label>
                   <select
                     value={adminUserType}
@@ -2295,7 +2295,7 @@ export default function TaskQuickCreateDrawer({
                         setNurtureTriggerPage("/");
                       }
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                   >
                     <option value="app">App (Team Members)</option>
                     <option value="portal">Client Portal (Patients &amp; Clients)</option>
@@ -2306,11 +2306,11 @@ export default function TaskQuickCreateDrawer({
                   <>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-[13px] font-medium text-slate-700">
+                        <label className="text-[13px] font-medium text-fg-secondary">
                           Departments
                         </label>
                         {adminScopingRules.length > 0 && (
-                          <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                          <span className="text-[11px] font-medium text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-200">
                             Filtered by Scope ({adminScopingRules.map((r) => r.industryCategory || "All").join(", ")})
                           </span>
                         )}
@@ -2327,7 +2327,7 @@ export default function TaskQuickCreateDrawer({
                           e.target.value = "";
                         }}
                         defaultValue=""
-                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                       >
                         <option value="" disabled>
                           Select All Users or a department...
@@ -2345,18 +2345,18 @@ export default function TaskQuickCreateDrawer({
 
                     {!adminAssignAllAppUsers && (
                       <div className="space-y-1.5" ref={adminAssigneePickerRef}>
-                        <label className="text-[13px] font-medium text-slate-700 block">
+                        <label className="text-[13px] font-medium text-fg-secondary block">
                           Choose users
                         </label>
                         <div className="relative">
                           <button
                             type="button"
                             onClick={() => setShowAdminAssigneePicker((v) => !v)}
-                            className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                            className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line hover:border-line-strong rounded-lg text-fg-soft flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                           >
                             <span className="inline-flex items-center gap-2 truncate">
-                              <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                              <span className={selectedAdminMemberIds.length > 0 ? "text-slate-900 font-medium" : "text-slate-400"}>
+                              <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                              <span className={selectedAdminMemberIds.length > 0 ? "text-fg font-medium" : "text-fg-subtle"}>
                                 {selectedAdminMemberIds.length === 0
                                   ? "Select team member"
                                   : selectedAdminMemberIds.length === 1
@@ -2364,7 +2364,7 @@ export default function TaskQuickCreateDrawer({
                                   : `${teamMembers.find((m) => String(m.id) === selectedAdminMemberIds[0])?.name || "Member"} +${selectedAdminMemberIds.length - 1}`}
                               </span>
                             </span>
-                            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAdminAssigneePicker ? "rotate-180" : ""}`} />
+                            <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showAdminAssigneePicker ? "rotate-180" : ""}`} />
                           </button>
 
                           {showAdminAssigneePicker && (
@@ -2401,32 +2401,32 @@ export default function TaskQuickCreateDrawer({
                     {/* Selected Chip(s) */}
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {adminAssignAllAppUsers ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200">
                           <span>All App Users</span>
                           <button
                             type="button"
                             onClick={() => setAdminAssignAllAppUsers(false)}
-                            className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                            className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                             title="Remove All Users"
                           >
                             <X className="w-3 h-3 opacity-60 hover:opacity-100" />
                           </button>
                         </span>
                       ) : selectedAdminRoles.length === 0 && selectedAdminMemberIds.length === 0 ? (
-                        <p className="text-xs text-slate-400">Select All Users, a department, or choose users above.</p>
+                        <p className="text-xs text-fg-subtle">Select All Users, a department, or choose users above.</p>
                       ) : (
                         <>
                           {selectedAdminRoles.map((dept) => (
                             <span
                               key={dept}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                             >
                               <Building2 className="w-3 h-3" />
                               <span>{dept}</span>
                               <button
                                 type="button"
                                 onClick={() => removeAdminRoleChip(dept)}
-                                className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                                 title={`Remove ${dept}`}
                               >
                                 <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -2438,7 +2438,7 @@ export default function TaskQuickCreateDrawer({
                             return (
                               <span
                                 key={id}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                               >
                                 <User className="w-3 h-3" />
                                 <span>{m?.name || "Member"}</span>
@@ -2447,7 +2447,7 @@ export default function TaskQuickCreateDrawer({
                                   onClick={() =>
                                     setSelectedAdminMemberIds((prev) => prev.filter((x) => x !== id))
                                   }
-                                  className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                  className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                                   title="Remove user"
                                 >
                                   <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -2460,7 +2460,7 @@ export default function TaskQuickCreateDrawer({
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+                  <p className="text-xs text-fg-muted bg-surface-subtle border border-line/80 rounded-lg px-3 py-2.5">
                     Assigned to <strong>All Client Portal Users</strong> (patients &amp; clients).
                   </p>
                 )}
@@ -2469,18 +2469,18 @@ export default function TaskQuickCreateDrawer({
               /* Clinic Team Members: Choose users using Activity TaskAssigneePicker */
               <div className="space-y-3">
                 <div className="space-y-1.5" ref={assigneePickerRef}>
-                  <label className="text-[13px] font-medium text-slate-700 block">
+                  <label className="text-[13px] font-medium text-fg-secondary block">
                     Choose users
                   </label>
                   <div className="relative">
                     <button
                       type="button"
                       onClick={() => setShowAssigneePickerDropdown((v) => !v)}
-                      className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line hover:border-line-strong rounded-lg text-fg-soft flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                     >
                       <span className="inline-flex items-center gap-2 truncate">
-                        <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                        <span className={selectedTeamMemberIds.length > 0 || selectedAssigneeDepartment ? "text-slate-900 font-medium" : "text-slate-400"}>
+                        <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                        <span className={selectedTeamMemberIds.length > 0 || selectedAssigneeDepartment ? "text-fg font-medium" : "text-fg-subtle"}>
                           {selectedAssigneeDepartment
                             ? `${selectedAssigneeDepartment} (${selectedTeamMemberIds.length})`
                             : selectedTeamMemberIds.length === 0
@@ -2490,7 +2490,7 @@ export default function TaskQuickCreateDrawer({
                             : `${teamMembers.find((m) => String(m.id) === selectedTeamMemberIds[0])?.name || "Member"} +${selectedTeamMemberIds.length - 1}`}
                         </span>
                       </span>
-                      <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAssigneePickerDropdown ? "rotate-180" : ""}`} />
+                      <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showAssigneePickerDropdown ? "rotate-180" : ""}`} />
                     </button>
 
                     {showAssigneePickerDropdown && (
@@ -2530,13 +2530,13 @@ export default function TaskQuickCreateDrawer({
                       return (
                         <span
                           key={id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                         >
                           <span>{m?.name || "Member"}</span>
                           <button
                             type="button"
                             onClick={() => removeTeamMemberChip(id)}
-                            className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                            className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                             title="Remove person"
                           >
                             <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -2551,14 +2551,14 @@ export default function TaskQuickCreateDrawer({
               /* Clinic Contacts: Vertically aligned Category -> Searchable Multi-select contacts */
               <div className="space-y-3">
                 <div>
-                  <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Category</label>
+                  <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Category</label>
                   <select
                     value={selectedContactCategory}
                     onChange={(e) => {
                       setSelectedContactCategory(e.target.value);
                       setSelectedContactIds([]);
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                   >
                     {CONTACT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -2590,7 +2590,7 @@ export default function TaskQuickCreateDrawer({
 
                 {/* If Category is selected and no individual contacts are picked */}
                 {selectedContactCategory !== "All Categories" && selectedContactIds.length === 0 && (
-                  <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
+                  <div className="p-3 bg-primary-50/60 border border-primary-200 rounded-lg text-xs text-primary-fg-900">
                     Assigned to all <strong>{filteredContacts.length} {selectedContactCategory}</strong> contacts.
                   </div>
                 )}
@@ -2603,13 +2603,13 @@ export default function TaskQuickCreateDrawer({
                       return (
                         <span
                           key={id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                         >
                           <span>{c?.name || "Contact"}</span>
                           <button
                             type="button"
                             onClick={() => removeContactChip(id)}
-                            className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                            className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                             title="Remove contact"
                           >
                             <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -2628,59 +2628,59 @@ export default function TaskQuickCreateDrawer({
         <div className="space-y-3.5">
           {/* Row A: Deadline (Client / Template) */}
           {(!isAdmin || isTemplateMode) && (
-            <div className="border border-slate-200 rounded-lg bg-white">
+            <div className="border border-line rounded-lg bg-surface">
               <button
                 type="button"
                 onClick={() => setOpenSettingsRow(openSettingsRow === "schedule" ? null : "schedule")}
-                className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "schedule" ? "rounded-t-lg" : "rounded-lg"
+                className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${openSettingsRow === "schedule" ? "rounded-t-lg" : "rounded-lg"
                   }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Deadline</span>
+                  <span className="text-sm font-bold text-fg">Deadline</span>
                   <InfoTooltip content="Set the due date, default deadline rules, and time planning." />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-medium text-fg-muted">
                     {isTemplateMode ? "Template Rules" : scheduleChipSummary}
                   </span>
-                  <Settings className="w-3.5 h-3.5 text-slate-400" />
+                  <Settings className="w-3.5 h-3.5 text-fg-subtle" />
                   {openSettingsRow === "schedule" ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                    <ChevronUp className="w-4 h-4 text-fg-subtle" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-fg-subtle" />
                   )}
                 </div>
               </button>
 
               {openSettingsRow === "schedule" && (
-                <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                <div className="px-4 py-4 border-t border-line-subtle space-y-4">
                   {!isTemplateMode && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Deadline date</label>
+                        <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Deadline date</label>
                         <input
                           type="date"
                           value={deadlineDate}
                           onChange={(e) => setDeadlineDate(e.target.value)}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                         />
                       </div>
                       <div>
-                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Target time</label>
+                        <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Target time</label>
                         <input
                           type="time"
                           value={deadlineTime}
                           onChange={(e) => setDeadlineTime(e.target.value)}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                         />
                       </div>
                     </div>
                   )}
 
                   {/* Deadline Preferences */}
-                  <div className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/80 space-y-3 text-xs">
+                  <div className="p-3 rounded-lg bg-surface-subtle/70 border border-line/80 space-y-3 text-xs">
                     <label className="flex items-center justify-between cursor-pointer">
-                      <span className="font-semibold text-slate-800">Set default deadline</span>
+                      <span className="font-semibold text-fg-soft">Set default deadline</span>
                       <input
                         type="checkbox"
                         checked={deadlineSettings.useDefaultDeadline}
@@ -2690,13 +2690,13 @@ export default function TaskQuickCreateDrawer({
                             useDefaultDeadline: e.target.checked,
                           }))
                         }
-                        className="rounded border-slate-300 text-[#1456f0]"
+                        className="rounded border-line-strong text-brand-fg"
                       />
                     </label>
 
-                    <div className="border-t border-slate-200/70 pt-2.5 space-y-2">
+                    <div className="border-t border-line/70 pt-2.5 space-y-2">
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="font-medium text-slate-700">Assignee can change deadline</span>
+                        <span className="font-medium text-fg-secondary">Assignee can change deadline</span>
                         <input
                           type="checkbox"
                           checked={deadlineSettings.assigneeCanChangeDeadline}
@@ -2707,12 +2707,12 @@ export default function TaskQuickCreateDrawer({
                               askReasonForChange: e.target.checked ? prev.askReasonForChange : false,
                             }))
                           }
-                          className="rounded border-slate-300 text-[#1456f0]"
+                          className="rounded border-line-strong text-brand-fg"
                         />
                       </label>
                       {deadlineSettings.assigneeCanChangeDeadline && (
                         <label className="flex items-center justify-between cursor-pointer pl-2">
-                          <span className="text-slate-600">Ask for a reason to change deadline</span>
+                          <span className="text-fg-tertiary">Ask for a reason to change deadline</span>
                           <input
                             type="checkbox"
                             checked={deadlineSettings.askReasonForChange}
@@ -2722,12 +2722,12 @@ export default function TaskQuickCreateDrawer({
                                 askReasonForChange: e.target.checked,
                               }))
                             }
-                            className="rounded border-slate-300 text-[#1456f0]"
+                            className="rounded border-line-strong text-brand-fg"
                           />
                         </label>
                       )}
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="font-medium text-slate-700">Skip off day</span>
+                        <span className="font-medium text-fg-secondary">Skip off day</span>
                         <input
                           type="checkbox"
                           checked={deadlineSettings.skipOffDay}
@@ -2737,16 +2737,16 @@ export default function TaskQuickCreateDrawer({
                               skipOffDay: e.target.checked,
                             }))
                           }
-                          className="rounded border-slate-300 text-[#1456f0]"
+                          className="rounded border-line-strong text-brand-fg"
                         />
                       </label>
                     </div>
 
                     {/* Time planning */}
-                    <div className="border-t border-slate-200/70 pt-2.5 space-y-2">
+                    <div className="border-t border-line/70 pt-2.5 space-y-2">
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#1456f0]" />
+                        <span className="font-semibold text-fg-soft flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-brand-fg" />
                           <span>Time planning</span>
                         </span>
                         <input
@@ -2758,12 +2758,12 @@ export default function TaskQuickCreateDrawer({
                               timePlanningEnabled: e.target.checked,
                             }))
                           }
-                          className="rounded border-slate-300 text-[#1456f0]"
+                          className="rounded border-line-strong text-brand-fg"
                         />
                       </label>
                       {deadlineSettings.timePlanningEnabled && (
-                        <div className="space-y-1.5 bg-white p-2.5 rounded-lg border border-slate-200">
-                          <span className="text-[11px] font-medium text-slate-600 block">
+                        <div className="space-y-1.5 bg-surface p-2.5 rounded-lg border border-line">
+                          <span className="text-[11px] font-medium text-fg-tertiary block">
                             Time taken to complete the task
                           </span>
                           <div className="flex items-center gap-2">
@@ -2777,7 +2777,7 @@ export default function TaskQuickCreateDrawer({
                                   timeTakenValue: Math.max(1, parseInt(e.target.value, 10) || 1),
                                 }))
                               }
-                              className="w-24 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-800"
+                              className="w-24 h-8 px-2.5 rounded-lg border border-line bg-surface text-fg-soft"
                             />
                             <select
                               value={deadlineSettings.timeTakenUnit || "hour"}
@@ -2787,7 +2787,7 @@ export default function TaskQuickCreateDrawer({
                                   timeTakenUnit: e.target.value as "hour" | "day" | "week",
                                 }))
                               }
-                              className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-800"
+                              className="flex-1 h-8 px-2.5 rounded-lg border border-line bg-surface text-fg-soft"
                             >
                               <option value="hour">hour</option>
                               <option value="day">day</option>
@@ -2795,7 +2795,7 @@ export default function TaskQuickCreateDrawer({
                             </select>
                           </div>
                           {isDrawerTimePlanningInvalid && (
-                            <p className="text-[11px] text-rose-600 font-medium">
+                            <p className="text-[11px] text-accent-rose-fg-600 font-medium">
                               Duration exceeds the deadline ({drawerDeadlineHoursRemaining}h remaining).
                             </p>
                           )}
@@ -2810,18 +2810,18 @@ export default function TaskQuickCreateDrawer({
 
           {/* Category (renamed from Stages; placed below Deadline) */}
           {(!isAdmin || isTemplateMode) && (
-            <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-1.5">
+            <div className="border border-line rounded-lg bg-surface p-4 space-y-1.5">
               <div className="flex items-center">
-                <label className="flex items-center text-[13px] font-medium text-slate-700">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary">
                   <span>Category</span>
-                  <span className="text-red-500 ml-0.5">*</span>
+                  <span className="text-danger-fg-500 ml-0.5">*</span>
                 </label>
                 <InfoTooltip content="Choose the category for this task." />
               </div>
               <select
                 value={selectedPipelineId}
                 onChange={(e) => setSelectedPipelineId(e.target.value)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
               >
                 {taskPipelines.map((pipe) => (
                   <option key={pipe.id} value={pipe.id}>
@@ -2834,34 +2834,34 @@ export default function TaskQuickCreateDrawer({
 
           {/* Row B: Repeat task (Inline recurrence settings — Client only; hidden for Admin) */}
           {!isAdmin && (
-            <div className="border border-slate-200 rounded-lg bg-white">
+            <div className="border border-line rounded-lg bg-surface">
               <button
                 type="button"
                 onClick={() => setOpenSettingsRow(openSettingsRow === "repeat" ? null : "repeat")}
-                className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "repeat" ? "rounded-t-lg" : "rounded-lg"
+                className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${openSettingsRow === "repeat" ? "rounded-t-lg" : "rounded-lg"
                   }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Repeat task</span>
+                  <span className="text-sm font-bold text-fg">Repeat task</span>
                   <InfoTooltip content="Automatically creates this task again on a schedule you choose." />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-medium text-fg-muted">
                     {repeatChipSummary}
                   </span>
                   {openSettingsRow === "repeat" ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                    <ChevronUp className="w-4 h-4 text-fg-subtle" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-fg-subtle" />
                   )}
                 </div>
               </button>
 
               {openSettingsRow === "repeat" && (
-                <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                <div className="px-4 py-4 border-t border-line-subtle space-y-4">
                   {/* Enable Repeat Toggle */}
-                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                       <span>Repeat this task</span>
                       <InfoTooltip content="Create new tasks automatically on this schedule." />
                     </label>
@@ -2872,7 +2872,7 @@ export default function TaskQuickCreateDrawer({
                         onChange={(e) => setRepeatEnabled(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
 
@@ -2880,21 +2880,21 @@ export default function TaskQuickCreateDrawer({
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Every</label>
+                          <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Every</label>
                           <input
                             type="number"
                             min={1}
                             value={repeatInterval}
                             onChange={(e) => setRepeatInterval(Math.max(1, parseInt(e.target.value) || 1))}
-                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 tabular-nums"
+                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 tabular-nums"
                           />
                         </div>
                         <div>
-                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Unit</label>
+                          <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Unit</label>
                           <select
                             value={repeatUnit}
                             onChange={(e) => setRepeatUnit(e.target.value as any)}
-                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                           >
                             <option value="days">Days</option>
                             <option value="weeks">Weeks</option>
@@ -2906,7 +2906,7 @@ export default function TaskQuickCreateDrawer({
 
                       {/* Stop Conditions */}
                       <div className="space-y-2">
-                        <label className="text-[13px] font-medium text-slate-700 block">End recurrence</label>
+                        <label className="text-[13px] font-medium text-fg-secondary block">End recurrence</label>
                         <div className="grid grid-cols-3 gap-2">
                           {(["never", "count", "date"] as const).map((r) => (
                             <button
@@ -2914,8 +2914,8 @@ export default function TaskQuickCreateDrawer({
                               type="button"
                               onClick={() => setRepeatStopRule(r)}
                               className={`h-9 rounded-lg text-xs font-semibold capitalize border transition-colors cursor-pointer ${repeatStopRule === r
-                                ? "bg-slate-900 text-white border-slate-900"
-                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                : "bg-surface text-fg-tertiary border-line hover:bg-surface-subtle"
                                 }`}
                             >
                               {r}
@@ -2925,25 +2925,25 @@ export default function TaskQuickCreateDrawer({
 
                         {repeatStopRule === "count" && (
                           <div className="pt-1">
-                            <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop after (occurrences)</label>
+                            <label className="text-[12px] font-medium text-fg-tertiary block mb-1">Stop after (occurrences)</label>
                             <input
                               type="number"
                               min={1}
                               value={repeatStopCount}
                               onChange={(e) => setRepeatStopCount(Math.max(1, parseInt(e.target.value) || 1))}
-                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                             />
                           </div>
                         )}
 
                         {repeatStopRule === "date" && (
                           <div className="pt-1">
-                            <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop on date</label>
+                            <label className="text-[12px] font-medium text-fg-tertiary block mb-1">Stop on date</label>
                             <input
                               type="date"
                               value={repeatStopDate}
                               onChange={(e) => setRepeatStopDate(e.target.value)}
-                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                             />
                           </div>
                         )}
@@ -2957,38 +2957,38 @@ export default function TaskQuickCreateDrawer({
 
           {/* Row C: Observers */}
           {(!isAdmin || adminUserType === "app") && !isTemplateMode && (
-            <div className="border border-slate-200 rounded-lg bg-white">
+            <div className="border border-line rounded-lg bg-surface">
               <button
                 type="button"
                 onClick={() => setOpenSettingsRow(openSettingsRow === "observers" ? null : "observers")}
-                className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "observers" ? "rounded-t-lg" : "rounded-lg"
+                className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${openSettingsRow === "observers" ? "rounded-t-lg" : "rounded-lg"
                   }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Observers</span>
+                  <span className="text-sm font-bold text-fg">Observers</span>
                   <InfoTooltip content="Observers receive notifications and progress updates without direct responsibility. Assigned users cannot be observers." />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-medium text-fg-muted">
                     {computedObservers.length} {computedObservers.length === 1 ? "Observer" : "Observers"}
                   </span>
                   {openSettingsRow === "observers" ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                    <ChevronUp className="w-4 h-4 text-fg-subtle" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-fg-subtle" />
                   )}
                 </div>
               </button>
 
               {openSettingsRow === "observers" && (
-                <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                <div className="px-4 py-4 border-t border-line-subtle space-y-4">
                   <div className="space-y-3">
                     <div className="space-y-1.5" ref={observerPickerRef}>
-                      <label className="text-[13px] font-medium text-slate-700 block">
+                      <label className="text-[13px] font-medium text-fg-secondary block">
                         Choose members
                       </label>
                       {availableObserverMembers.length === 0 ? (
-                        <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+                        <p className="text-xs text-fg-muted bg-surface-subtle border border-line/80 rounded-lg px-3 py-2.5">
                           All team members are already assigned to this task. Assigned users cannot be observers.
                         </p>
                       ) : (
@@ -2996,11 +2996,11 @@ export default function TaskQuickCreateDrawer({
                           <button
                             type="button"
                             onClick={() => setShowObserverPickerDropdown((v) => !v)}
-                            className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                            className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line hover:border-line-strong rounded-lg text-fg-soft flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                           >
                             <span className="inline-flex items-center gap-2 truncate">
-                              <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                              <span className={selectedObserverMemberIds.length > 0 ? "text-slate-900 font-medium" : "text-slate-400"}>
+                              <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                              <span className={selectedObserverMemberIds.length > 0 ? "text-fg font-medium" : "text-fg-subtle"}>
                                 {selectedObserverMemberIds.length === 0
                                   ? "Select observers"
                                   : selectedObserverMemberIds.length === 1
@@ -3008,7 +3008,7 @@ export default function TaskQuickCreateDrawer({
                                   : `${teamMembers.find((m) => String(m.id) === selectedObserverMemberIds[0])?.name || "Member"} +${selectedObserverMemberIds.length - 1}`}
                               </span>
                             </span>
-                            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showObserverPickerDropdown ? "rotate-180" : ""}`} />
+                            <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showObserverPickerDropdown ? "rotate-180" : ""}`} />
                           </button>
 
                           {showObserverPickerDropdown && (
@@ -3053,13 +3053,13 @@ export default function TaskQuickCreateDrawer({
                           return (
                             <span
                               key={id}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                             >
                               <span>{m?.name || "Member"}</span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveObserver(id)}
-                                className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                                 title="Remove observer"
                               >
                                 <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -3078,15 +3078,15 @@ export default function TaskQuickCreateDrawer({
 
         {/* Show as Popup Setting Card (Admin Tasks only, hidden in Template Mode) */}
         {isAdmin && !isTemplateMode && (
-          <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
+          <div className="border border-line rounded-lg bg-surface overflow-hidden">
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${showAsPopup ? "bg-blue-50 text-[#1456f0]" : "bg-slate-100 text-slate-500"}`}>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${showAsPopup ? "bg-primary-50 text-brand-fg" : "bg-surface-muted text-fg-muted"}`}>
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-sm font-bold text-slate-900 block">Show as popup</span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-sm font-bold text-fg block">Show as popup</span>
+                  <span className="text-[11px] text-fg-muted">
                     Present this task as an interactive entry popup to the selected assignees.
                   </span>
                 </div>
@@ -3098,22 +3098,22 @@ export default function TaskQuickCreateDrawer({
                   onChange={(e) => setShowAsPopup(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
               </label>
             </div>
 
             {showAsPopup && (
-              <div className="px-4 py-4 border-t border-slate-100 space-y-4 bg-slate-50/40">
+              <div className="px-4 py-4 border-t border-line-subtle space-y-4 bg-surface-subtle/40">
                 {/* Trigger Event */}
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                    <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                       Trigger event
                     </label>
                     <select
                       value={nurtureTriggerEvent}
                       onChange={(e) => setNurtureTriggerEvent(e.target.value as NurtureTriggerEvent)}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                     >
                       <option value="on_login">When user logs in</option>
                       <option value="on_signup">When user signs up</option>
@@ -3124,13 +3124,13 @@ export default function TaskQuickCreateDrawer({
 
                   {nurtureTriggerEvent === "on_page_visit" && (
                     <div>
-                      <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                      <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                         Page path ({adminUserType === "portal" ? "Client Portal" : "App"})
                       </label>
                       <select
                         value={nurtureTriggerPage}
                         onChange={(e) => setNurtureTriggerPage(e.target.value)}
-                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                       >
                         {adminUserType === "portal" ? (
                           <>
@@ -3181,14 +3181,14 @@ export default function TaskQuickCreateDrawer({
 
                   {nurtureTriggerEvent === "scheduled" && (
                     <div>
-                      <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                      <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                         Show starting at
                       </label>
                       <input
                         type="datetime-local"
                         value={nurtureScheduledAt}
                         onChange={(e) => setNurtureScheduledAt(e.target.value)}
-                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                       />
                     </div>
                   )}
@@ -3198,30 +3198,30 @@ export default function TaskQuickCreateDrawer({
           </div>
         )}
         {/* Resources Accordion Section */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setOpenSettingsRow(openSettingsRow === "resources" ? null : "resources")}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "resources" ? "rounded-t-lg" : "rounded-lg"}`}
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${openSettingsRow === "resources" ? "rounded-t-lg" : "rounded-lg"}`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Resources</span>
+              <span className="text-sm font-bold text-fg">Resources</span>
               <InfoTooltip content="Upload files or attach shared videos, documents, and links from the Resources library." />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {taskAttachments.length} {taskAttachments.length === 1 ? "Resource" : "Resources"}
               </span>
               {openSettingsRow === "resources" ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSettingsRow === "resources" && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
               <input
                 ref={taskAttachmentInputRef}
                 type="file"
@@ -3233,7 +3233,7 @@ export default function TaskQuickCreateDrawer({
                 <button
                   type="button"
                   onClick={() => taskAttachmentInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[#1456f0] hover:bg-blue-100 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-50 text-brand-fg hover:bg-primary-100 text-xs font-semibold cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload file</span>
@@ -3258,7 +3258,7 @@ export default function TaskQuickCreateDrawer({
                         ]);
                       }
                     }}
-                    className="h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
+                    className="h-8 px-2.5 text-xs rounded-lg border border-line bg-surface text-fg-secondary"
                   >
                     <option value="">Attach from Resources library...</option>
                     {libraryResources.map((r) => (
@@ -3275,16 +3275,16 @@ export default function TaskQuickCreateDrawer({
                   {taskAttachments.map((att) => (
                     <span
                       key={att.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface-subtle text-xs text-fg-secondary"
                     >
-                      <Paperclip className="w-3 h-3 text-slate-400" />
+                      <Paperclip className="w-3 h-3 text-fg-subtle" />
                       <span className="truncate max-w-[200px]">{att.name}</span>
                       <button
                         type="button"
                         onClick={() =>
                           setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
                         }
-                        className="text-slate-400 hover:text-red-500 cursor-pointer"
+                        className="text-fg-subtle hover:text-danger-fg-500 cursor-pointer"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -3297,30 +3297,30 @@ export default function TaskQuickCreateDrawer({
         </div>
 
         {/* Checklists Accordion Section (with 3-dots menu per item for Description & Resources) */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setOpenSettingsRow(openSettingsRow === "checklists" ? null : "checklists")}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "checklists" ? "rounded-t-lg" : "rounded-lg"}`}
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${openSettingsRow === "checklists" ? "rounded-t-lg" : "rounded-lg"}`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Checklists</span>
+              <span className="text-sm font-bold text-fg">Checklists</span>
               <InfoTooltip content="Add checklist items. Click the 3-dots menu on any item to attach descriptions or resources." />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {studioItems.length} {studioItems.length === 1 ? "Item" : "Items"}
               </span>
               {openSettingsRow === "checklists" ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSettingsRow === "checklists" && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
               {studioChecklists.map((chk) => {
                 const chkItems = studioItems.filter(
                   (it) => (it.checklistId || studioChecklists[0]?.id) === chk.id
@@ -3328,11 +3328,11 @@ export default function TaskQuickCreateDrawer({
                 return (
                   <div
                     key={chk.id}
-                    className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5"
+                    className="p-3 rounded-xl border border-line bg-surface-subtle/60 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                        <ListTodo className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                        <ListTodo className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                         <input
                           type="text"
                           value={chk.title}
@@ -3343,13 +3343,13 @@ export default function TaskQuickCreateDrawer({
                             );
                           }}
                           placeholder="Checklist name"
-                          className="flex-1 min-w-0 text-xs font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
+                          className="flex-1 min-w-0 text-xs font-semibold text-fg-soft bg-transparent border-b border-transparent focus:border-brand outline-none py-0.5"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteChecklist(chk.id)}
-                        className="text-slate-400 hover:text-red-500 p-1 rounded cursor-pointer"
+                        className="text-fg-subtle hover:text-danger-fg-500 p-1 rounded cursor-pointer"
                         title="Delete checklist"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -3363,16 +3363,16 @@ export default function TaskQuickCreateDrawer({
                           return (
                             <div
                               key={item.id}
-                              className="rounded-lg bg-white border border-slate-200/80 text-xs text-slate-700"
+                              className="rounded-lg bg-surface border border-line/80 text-xs text-fg-secondary"
                             >
                               <div className="flex items-center justify-between px-2.5 py-2 gap-2">
                                 <div className="min-w-0 flex-1">
                                   <span className="truncate block font-medium">{item.title}</span>
                                   {(item.description || item.resourceType !== "none") && (
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                                    <div className="flex items-center gap-2 text-[10px] text-fg-subtle mt-0.5">
                                       {item.description && <span>Has description</span>}
                                       {item.resourceType !== "none" && (
-                                        <span className="text-[#1456f0] truncate">
+                                        <span className="text-brand-fg truncate">
                                           Resource: {item.resourceName || item.resourceType}
                                         </span>
                                       )}
@@ -3386,14 +3386,14 @@ export default function TaskQuickCreateDrawer({
                                       setOpenDrawerItemMenuId(isMenuOpen ? null : item.id)
                                     }
                                     title="Add description or resource"
-                                    className={`p-1 rounded cursor-pointer ${isMenuOpen ? "bg-blue-50 text-[#1456f0]" : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"}`}
+                                    className={`p-1 rounded cursor-pointer ${isMenuOpen ? "bg-primary-50 text-brand-fg" : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted"}`}
                                   >
                                     <MoreVertical className="w-3.5 h-3.5" />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteStudioItem(item.id)}
-                                    className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-danger-fg-500 cursor-pointer"
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>
@@ -3401,9 +3401,9 @@ export default function TaskQuickCreateDrawer({
                               </div>
 
                               {isMenuOpen && (
-                                <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-100 space-y-2 bg-slate-50/50">
+                                <div className="px-2.5 pb-2.5 pt-2 border-t border-line-subtle space-y-2 bg-surface-subtle/50">
                                   <div>
-                                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                                    <label className="text-[11px] font-medium text-fg-tertiary block mb-1">
                                       Description
                                     </label>
                                     <textarea
@@ -3415,11 +3415,11 @@ export default function TaskQuickCreateDrawer({
                                         })
                                       }
                                       placeholder="Add instructions for this checklist item..."
-                                      className="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                                      className="w-full p-2 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand resize-none"
                                     />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <label className="text-[11px] font-medium text-slate-600 block">
+                                    <label className="text-[11px] font-medium text-fg-tertiary block">
                                       Resource
                                     </label>
                                     <div className="flex flex-wrap gap-1">
@@ -3433,7 +3433,7 @@ export default function TaskQuickCreateDrawer({
                                               resourceSource: rType === "url" ? "url" : "upload",
                                             })
                                           }
-                                          className={`px-2 py-1 rounded-md border text-[11px] font-medium capitalize cursor-pointer ${item.resourceType === rType ? "border-blue-300 bg-blue-50 text-[#1456f0]" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+                                          className={`px-2 py-1 rounded-md border text-[11px] font-medium capitalize cursor-pointer ${item.resourceType === rType ? "border-primary-300 bg-primary-50 text-brand-fg" : "border-line bg-surface text-fg-tertiary hover:bg-surface-subtle"}`}
                                         >
                                           {rType}
                                         </button>
@@ -3461,7 +3461,7 @@ export default function TaskQuickCreateDrawer({
                                             resourceSize: res.fileSize || "",
                                           });
                                         }}
-                                        className="w-full h-8 px-2 text-xs rounded-md border border-slate-200 bg-white text-slate-700"
+                                        className="w-full h-8 px-2 text-xs rounded-md border border-line bg-surface text-fg-secondary"
                                       >
                                         <option value="">Attach from Resources library...</option>
                                         {libraryResources.map((r) => (
@@ -3491,7 +3491,7 @@ export default function TaskQuickCreateDrawer({
                                           };
                                           reader.readAsDataURL(f);
                                         }}
-                                        className="w-full text-[11px] text-slate-600"
+                                        className="w-full text-[11px] text-fg-tertiary"
                                       />
                                     )}
 
@@ -3506,7 +3506,7 @@ export default function TaskQuickCreateDrawer({
                                           })
                                         }
                                         placeholder="https://..."
-                                        className="w-full h-8 px-2.5 text-xs rounded-md border border-slate-200 bg-white text-slate-800"
+                                        className="w-full h-8 px-2.5 text-xs rounded-md border border-line bg-surface text-fg-soft"
                                       />
                                     )}
                                   </div>
@@ -3554,7 +3554,7 @@ export default function TaskQuickCreateDrawer({
                           }
                         }}
                         placeholder="Add checklist item..."
-                        className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0]"
+                        className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand"
                       />
                       <button
                         type="button"
@@ -3580,7 +3580,7 @@ export default function TaskQuickCreateDrawer({
                           ]);
                           setNewChecklistItemInputs((prev) => ({ ...prev, [chk.id]: "" }));
                         }}
-                        className="h-8 px-3 rounded-lg bg-[#1456f0] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-3 rounded-lg bg-brand text-fg-on-emphasis text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add</span>
@@ -3593,7 +3593,7 @@ export default function TaskQuickCreateDrawer({
               <button
                 type="button"
                 onClick={handleAddChecklist}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1456f0] hover:text-blue-700 px-1 py-1 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:text-primary-fg-700 px-1 py-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add checklist</span>

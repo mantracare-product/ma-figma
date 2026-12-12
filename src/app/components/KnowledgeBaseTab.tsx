@@ -79,17 +79,17 @@ const SOURCE_TYPE_META: Record<
 > = {
   text: {
     label: "Text",
-    icon: <Type className="w-4 h-4 text-white" />,
+    icon: <Type className="w-4 h-4 text-fg-on-emphasis" />,
     tooltip: "Type or paste raw text for the AI to use as-is.",
   },
   document: {
     label: "Document",
-    icon: <FileText className="w-4 h-4 text-white" />,
+    icon: <FileText className="w-4 h-4 text-fg-on-emphasis" />,
     tooltip: "Upload a PDF, DOCX, TXT, or CSV file for the AI to reference.",
   },
   url: {
     label: "URL",
-    icon: <LinkIcon className="w-4 h-4 text-white" />,
+    icon: <LinkIcon className="w-4 h-4 text-fg-on-emphasis" />,
     tooltip: "AI reads only this exact page — it won't crawl other pages.",
   },
 };
@@ -104,25 +104,25 @@ const KnowledgeBaseCard: React.FC<{
   const urlCount = kb.sources.filter((s) => s.type === "url").length;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 hover:shadow-md transition-shadow">
+    <div className="rounded-xl border border-line-alt bg-surface p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: "#EFF6FF" }}
+            style={{ backgroundColor: "var(--primary-50)" }}
           >
-            <Database className="w-5 h-5" style={{ color: "#2563EB" }} />
+            <Database className="w-5 h-5" style={{ color: "var(--primary-fg-600-alt)" }} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span
                 className="text-sm font-bold truncate"
-                style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
               >
                 {kb.name}
               </span>
               <span
-                className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 font-mono"
+                className="text-[11px] px-2 py-0.5 rounded-full bg-surface-muted-alt text-fg-muted-alt font-mono"
                 title="Knowledge Base ID"
               >
                 {kb.id}
@@ -131,31 +131,31 @@ const KnowledgeBaseCard: React.FC<{
             {kb.description && (
               <p
                 className="text-xs mt-0.5 truncate max-w-md"
-                style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
               >
                 {kb.description}
               </p>
             )}
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               {textCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                <span className="inline-flex items-center gap-1 text-xs text-fg-muted-alt">
                   <Type className="w-3.5 h-3.5" /> {textCount} text
                 </span>
               )}
               {docCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                <span className="inline-flex items-center gap-1 text-xs text-fg-muted-alt">
                   <FileText className="w-3.5 h-3.5" /> {docCount} document
                   {docCount > 1 ? "s" : ""}
                 </span>
               )}
               {urlCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                <span className="inline-flex items-center gap-1 text-xs text-fg-muted-alt">
                   <LinkIcon className="w-3.5 h-3.5" /> {urlCount} URL
                   {urlCount > 1 ? "s" : ""}
                 </span>
               )}
               {kb.sources.length === 0 && (
-                <span className="text-xs italic text-gray-400">
+                <span className="text-xs italic text-fg-subtle-alt">
                   No material added yet
                 </span>
               )}
@@ -166,17 +166,17 @@ const KnowledgeBaseCard: React.FC<{
           <Tooltip text="Edit">
             <button
               onClick={onEdit}
-              className="p-1.5 rounded hover:bg-gray-100 transition-colors"
+              className="p-1.5 rounded hover:bg-surface-muted-alt transition-colors"
             >
-              <Edit className="w-4 h-4 text-gray-500" />
+              <Edit className="w-4 h-4 text-fg-muted-alt" />
             </button>
           </Tooltip>
           <Tooltip text="Delete">
             <button
               onClick={onDelete}
-              className="p-1.5 rounded hover:bg-red-50 transition-colors"
+              className="p-1.5 rounded hover:bg-danger-50 transition-colors"
             >
-              <Trash2 className="w-4 h-4 text-red-500" />
+              <Trash2 className="w-4 h-4 text-danger-fg-500" />
             </button>
           </Tooltip>
         </div>
@@ -359,7 +359,7 @@ const KnowledgeBaseEditor: React.FC<{
             <div className="flex items-center gap-2 mb-2">
               <label
                 className="text-sm font-medium"
-                style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
               >
                 Knowledge Base Name
               </label>
@@ -374,7 +374,7 @@ const KnowledgeBaseEditor: React.FC<{
             <div className="flex items-center gap-2 mb-2">
               <label
                 className="text-sm font-medium"
-                style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
               >
                 Knowledge Base ID
               </label>
@@ -391,7 +391,7 @@ const KnowledgeBaseEditor: React.FC<{
           <div className="flex items-center gap-2 mb-2">
             <label
               className="text-sm font-medium"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
               Description (optional)
             </label>
@@ -405,11 +405,11 @@ const KnowledgeBaseEditor: React.FC<{
           />
         </div>
 
-        <div className="rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+        <div className="rounded-xl border border-line-alt overflow-hidden">
+          <div className="px-4 py-3 bg-surface-subtle border-b border-line-alt">
             <span
               className="text-sm font-semibold"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
               Add Material
             </span>
@@ -425,8 +425,8 @@ const KnowledgeBaseEditor: React.FC<{
                       type="button"
                       onClick={() => setAddSourceType(type)}
                       className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${active
-                          ? "border-blue-600 bg-blue-50 text-blue-700"
-                          : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                          ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                          : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
                         }`}
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
@@ -450,7 +450,7 @@ const KnowledgeBaseEditor: React.FC<{
                     value={textContent}
                     onChange={(e) => setTextContent(e.target.value)}
                     placeholder="Paste or type the reference text here..."
-                    className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg resize-none text-sm"
+                    className="w-full px-3 py-2.5 bg-surface border border-line-alt rounded-lg resize-none text-sm"
                     style={{ fontFamily: "Outfit, sans-serif", minHeight: "90px" }}
                   />
                 </div>
@@ -459,32 +459,32 @@ const KnowledgeBaseEditor: React.FC<{
 
             {addSourceType === "document" && (
               <div className="pt-2">
-                <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                <label className="text-xs font-semibold text-fg-tertiary-alt mb-2 block">
                   Upload document
                 </label>
                 {documentSource ? (
-                  <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
+                  <div className="flex items-center justify-between p-3 rounded-lg border border-line-alt bg-surface">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0"
-                        style={{ backgroundColor: "#2563EB" }}
+                        style={{ backgroundColor: "var(--primary-600-alt)" }}
                       >
-                        <FileText className="w-4 h-4 text-white" />
+                        <FileText className="w-4 h-4 text-fg-on-emphasis" />
                       </div>
                       <div className="min-w-0">
                         <p
                           className="text-sm font-semibold truncate"
-                          style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                          style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                         >
                           {documentSource.fileName}
                         </p>
-                        <p className="text-xs text-gray-500">{documentSource.fileSizeLabel}</p>
+                        <p className="text-xs text-fg-muted-alt">{documentSource.fileSizeLabel}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setDocumentSource(null)}
-                      className="p-1.5 rounded hover:bg-red-50 text-red-500 transition-colors flex-shrink-0"
+                      className="p-1.5 rounded hover:bg-danger-50 text-danger-fg-500 transition-colors flex-shrink-0"
                       title="Remove document"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -500,12 +500,12 @@ const KnowledgeBaseEditor: React.FC<{
                       onChange={(e) => handleFilesSelected(e.target.files)}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                     />
-                    <div className="border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 p-6 text-center">
-                      <Upload className="w-7 h-7 text-blue-600 mx-auto mb-2" />
-                      <p className="text-sm text-gray-700">
+                    <div className="border-2 border-dashed border-primary-300 rounded-lg bg-primary-50 p-6 text-center">
+                      <Upload className="w-7 h-7 text-primary-fg-600 mx-auto mb-2" />
+                      <p className="text-sm text-fg-secondary-alt">
                         Click or drag files here to upload
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-fg-subtle-alt mt-1">
                         PDF, DOCX, TXT, or CSV
                       </p>
                     </div>
@@ -538,20 +538,20 @@ const KnowledgeBaseHowItWorksModal: React.FC<{
     <div className="space-y-4">
       <div className="aspect-video bg-muted rounded-xl flex items-center justify-center">
         <div className="text-center">
-          <Play className="w-16 h-16 mx-auto mb-3" style={{ color: "#64748B" }} />
-          <p style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+          <Play className="w-16 h-16 mx-auto mb-3" style={{ color: "var(--fg-muted-alt2)" }} />
+          <p style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
             Video tutorial placeholder
           </p>
-          <p className="text-sm mt-1" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+          <p className="text-sm mt-1" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
             Embedded video would appear here
           </p>
         </div>
       </div>
       <div className="space-y-2">
-        <h4 className="font-semibold" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
+        <h4 className="font-semibold" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
           Helping the AI answer caller questions
         </h4>
-        <p className="text-sm" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-sm" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
           Anything you attach here — text, documents, or a page URL — becomes
           reference material the AI can pull from only while it's active in
           this stage. Instead of guessing or giving a generic answer, the AI
@@ -607,33 +607,33 @@ const KnowledgeBaseTab: React.FC<KnowledgeBaseTabProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-6">
+      <div className="rounded-2xl border border-line-alt bg-gradient-to-br from-surface-subtle to-surface p-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3 flex-1 min-w-0">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ backgroundColor: "#EFF6FF" }}
+              style={{ backgroundColor: "var(--primary-50)" }}
             >
-              <Database className="w-5 h-5" style={{ color: "#2563EB" }} />
+              <Database className="w-5 h-5" style={{ color: "var(--primary-fg-600-alt)" }} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <h3
                   className="text-lg font-bold"
-                  style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                  style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                 >
                   Knowledge Base
                 </h3>
                 <button
                   onClick={() => setShowHowItWorks(true)}
-                  className="text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline underline-offset-2 transition-colors flex-shrink-0"
+                  className="text-sm font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline underline-offset-2 transition-colors flex-shrink-0"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   How it works
                 </button>
               </div>
               <p
-                className="text-xs text-gray-500 mt-1"
+                className="text-xs text-fg-muted-alt mt-1"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Give the AI reference material to use only in this stage.
@@ -643,34 +643,34 @@ const KnowledgeBaseTab: React.FC<KnowledgeBaseTabProps> = ({
           <Tooltip text="Create a new Knowledge Base">
             <button
               onClick={openCreate}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 transition-all shadow-md hover:shadow-lg flex-shrink-0"
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-primary-600 hover:bg-primary-700 transition-all shadow-md hover:shadow-lg flex-shrink-0"
             >
-              <Plus className="w-5 h-5 text-white" />
+              <Plus className="w-5 h-5 text-fg-on-emphasis" />
             </button>
           </Tooltip>
         </div>
       </div>
 
       {knowledgeBases.length === 0 ? (
-        <div className="text-center py-14 border-2 border-dashed border-gray-200 rounded-2xl">
-          <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <Database className="w-7 h-7 text-gray-400" />
+        <div className="text-center py-14 border-2 border-dashed border-line-alt rounded-2xl">
+          <div className="w-14 h-14 rounded-full bg-surface-muted-alt flex items-center justify-center mx-auto mb-4">
+            <Database className="w-7 h-7 text-fg-subtle-alt" />
           </div>
           <h4
             className="text-base font-semibold mb-1"
-            style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+            style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
           >
             No Knowledge Bases yet
           </h4>
           <p
             className="text-sm max-w-sm mx-auto mb-4"
-            style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+            style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
           >
             Create one to give the AI reference material for this stage.
           </p>
           <button
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-sm font-semibold transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Knowledge Base
@@ -734,7 +734,7 @@ const KnowledgeBaseTab: React.FC<KnowledgeBaseTabProps> = ({
             </div>
           </div>
           <div className="text-center space-y-2">
-            <p className="text-base" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
+            <p className="text-base" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
               Are you sure you want to delete this Knowledge Base?
             </p>
             <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4">
@@ -743,7 +743,7 @@ const KnowledgeBaseTab: React.FC<KnowledgeBaseTabProps> = ({
               </p>
             </div>
           </div>
-          <p className="text-sm text-center" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+          <p className="text-sm text-center" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
             This will permanently remove all attached material, and the AI
             will no longer have access to it for this stage.
           </p>

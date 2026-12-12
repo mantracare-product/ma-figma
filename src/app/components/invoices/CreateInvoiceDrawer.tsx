@@ -401,14 +401,14 @@ export default function CreateInvoiceDrawer({
       title={
         <div className="flex items-center justify-between w-full pr-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+            <div className="w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h3 className="text-xl font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {editingInvoice ? `Edit Invoice ${editingInvoice.id}` : "Create Standalone Invoice"}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-fg-muted">
                 Enter invoice details, client coordinates, and itemized services
               </p>
             </div>
@@ -420,15 +420,15 @@ export default function CreateInvoiceDrawer({
           <div className="flex items-center gap-2.5">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold cursor-pointer"
+              className="px-4 py-2.5 border border-line text-fg-secondary hover:bg-surface-subtle rounded-xl text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={() => handleSave("draft")}
               disabled={!editingInvoice && !hasInvoiceAutomation()}
-              className={`px-4 py-2.5 bg-slate-100 text-slate-800 rounded-xl text-xs font-semibold transition-all ${
-                !editingInvoice && !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-slate-200 cursor-pointer"
+              className={`px-4 py-2.5 bg-surface-muted text-fg-soft rounded-xl text-xs font-semibold transition-all ${
+                !editingInvoice && !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-strong cursor-pointer"
               }`}
               title={!editingInvoice && !hasInvoiceAutomation() ? "Please build the automation first" : undefined}
             >
@@ -437,8 +437,8 @@ export default function CreateInvoiceDrawer({
             <button
               onClick={() => handleSave("sent")}
               disabled={!editingInvoice && !hasInvoiceAutomation()}
-              className={`px-6 py-2.5 bg-blue-600 text-white rounded-xl font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 ${
-                !editingInvoice && !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-700 cursor-pointer"
+              className={`px-6 py-2.5 bg-primary-600 text-fg-on-emphasis rounded-xl font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 ${
+                !editingInvoice && !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-700 cursor-pointer"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
               title={!editingInvoice && !hasInvoiceAutomation() ? "Please build the automation first" : undefined}
@@ -450,12 +450,12 @@ export default function CreateInvoiceDrawer({
       }
     >
       {!editingInvoice && !hasInvoiceAutomation() && (
-        <div className="mb-4 px-4 py-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs font-medium text-amber-800 flex items-center justify-between">
+        <div className="mb-4 px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
             Invoice creation is locked — please build the automation first in the Automation page.
           </span>
-          <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+          <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
             Build automation &rarr;
           </Link>
         </div>
@@ -463,16 +463,16 @@ export default function CreateInvoiceDrawer({
 
       <div className="space-y-5">
         {/* Quick Client Selector */}
-        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-surface-subtle border border-line/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center font-bold text-xs shrink-0">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Select Client
               </span>
-              <p className="text-[11px] text-slate-500">Pick client from live database to auto-fill details</p>
+              <p className="text-[11px] text-fg-muted">Pick client from live database to auto-fill details</p>
             </div>
           </div>
           <select
@@ -490,7 +490,7 @@ export default function CreateInvoiceDrawer({
                 }));
               }
             }}
-            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs cursor-pointer min-w-[240px]"
+            className="px-3 py-2 bg-surface border border-line rounded-lg text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500 shadow-xs cursor-pointer min-w-[240px]"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <option value="">-- Choose Client --</option>

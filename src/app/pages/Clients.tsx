@@ -19,6 +19,8 @@ import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import ImportIntegrationsTab from "../components/common/ImportIntegrationsTab";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
+import DrawerShell from "../components/ui/DrawerShell";
+import UpgradeFeatureDrawer from "../components/billing/UpgradeFeatureDrawer";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import { StageProgressBar } from "../components/StageProgressBar";
 import ProcessStageSelect, { availableProcesses, getStagesForProcess, combinedStages } from "../components/ui/ProcessStageSelect";
@@ -75,7 +77,7 @@ const DraggableColumnHeader: React.FC<DraggableColumnHeaderProps> = ({ columnKey
       ref={ref}
       className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap cursor-move"
       style={{
-        color: '#FFFFFF',
+        color: 'var(--fg-on-emphasis)',
         fontFamily: 'Outfit, sans-serif',
         opacity: isDragging ? 0.5 : 1,
       }}
@@ -176,6 +178,7 @@ export default function Clients() {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showImportHowItWorks, setShowImportHowItWorks] = useState(false);
   const entityType = "clients";
   const entityLabel = "clients";
   const [importMethod, setImportMethod] = useState<"csv" | "webhook" | "integration">("csv");
@@ -734,7 +737,7 @@ export default function Clients() {
                 className="font-medium text-xs hover:underline cursor-pointer text-left"
                 style={{
                   fontFamily: 'DM Sans, sans-serif',
-                  color: '#4F8EF7',
+                  color: 'var(--link-alt)',
                   fontWeight: 500
                 }}
               >
@@ -755,7 +758,7 @@ export default function Clients() {
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             ) : (
-              <span className="text-xs" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>{client.email}</span>
+              <span className="text-xs" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>{client.email}</span>
             )}
           </td>
         );
@@ -771,13 +774,13 @@ export default function Clients() {
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               />
             ) : (
-              <span className="text-xs" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>{client.phone}</span>
+              <span className="text-xs" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>{client.phone}</span>
             )}
           </td>
         );
       case 'source':
         return (
-          <td key="source" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+          <td key="source" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
             {isBulkEditMode && selectedRows.has(client.id) ? (
               <select
                 value={client.source || "Self Gen"}
@@ -801,7 +804,7 @@ export default function Clients() {
         );
       case 'responsible':
         return (
-          <td key="responsible" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+          <td key="responsible" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
             {isBulkEditMode && selectedRows.has(client.id) ? (
               <select
                 value={client.responsible}
@@ -829,7 +832,7 @@ export default function Clients() {
         );
       case 'lastContact':
         return (
-          <td key="lastContact" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+          <td key="lastContact" className="px-3 py-1 text-xs whitespace-nowrap" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
             {isBulkEditMode && selectedRows.has(client.id) ? (
               <input
                 type="date"
@@ -1537,7 +1540,7 @@ export default function Clients() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#fafafa]">
+      <div className="min-h-screen bg-canvas">
         <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
           <PageHeader
             title={
@@ -1547,7 +1550,7 @@ export default function Clients() {
             }
             subtitle="Manage your contact directory, leads, suppliers, vendors, and interactions with precision"
             badge={
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
                 Directory
               </span>
             }
@@ -1564,14 +1567,14 @@ export default function Clients() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="h-[36px] px-3.5 bg-white border border-input hover:border-gray-300 rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[125px]"
+                    className="h-[36px] px-3.5 bg-surface border border-input hover:border-line-strong-alt rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[125px]"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <span>{categoryOptions.find((c) => c.id === activeCategoryMode)?.label || "Leads"}</span>
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-44 bg-white shadow-lg rounded-xl border border-border p-1 z-50">
+                <DropdownMenuContent align="start" className="w-44 bg-surface shadow-lg rounded-xl border border-border p-1 z-50">
                   {categoryOptions.map((opt) => {
                     const isSelected = activeCategoryMode === opt.id;
                     return (
@@ -1602,7 +1605,7 @@ export default function Clients() {
                   <div className="h-px bg-border my-1" />
                   <DropdownMenuItem
                     onClick={() => setIsAddCategoryModalOpen(true)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50/70 rounded-lg cursor-pointer transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50/70 rounded-lg cursor-pointer transition-colors"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1730,7 +1733,7 @@ export default function Clients() {
                                     placeholder="Filter by name..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -1745,7 +1748,7 @@ export default function Clients() {
                                   </div>
                                   <div
                                     onClick={() => setFilterDropdowns(prev => ({ ...prev, responsible: !prev.responsible }))}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-white min-h-[42px] flex items-center flex-wrap gap-1.5"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
                                   >
                                     {selectedResponsible.length === 0 ? (
                                       <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select person(s)...</span>
@@ -1776,8 +1779,8 @@ export default function Clients() {
                                     )}
                                   </div>
                                   {filterDropdowns.responsible && (
-                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
-                                      <div className="p-3 border-b border-border sticky top-0 bg-white">
+                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                                      <div className="p-3 border-b border-border sticky top-0 bg-surface">
                                         <input
                                           type="text"
                                           placeholder="Search..."
@@ -1815,8 +1818,8 @@ export default function Clients() {
                                                 className="w-4 h-4"
                                               />
                                               <div
-                                                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white"
-                                                style={{ backgroundColor: '#4F8EF7' }}
+                                                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
+                                                style={{ backgroundColor: 'var(--link-alt)' }}
                                               >
                                                 {initials}
                                               </div>
@@ -1851,7 +1854,7 @@ export default function Clients() {
                                         setActiveFilters(prev => prev.filter(f => f.field !== 'status'));
                                       }
                                     }}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   >
                                     <option>All</option>
@@ -1868,7 +1871,7 @@ export default function Clients() {
                                   <select
                                     value={selectedCreatedOn}
                                     onChange={(e) => setSelectedCreatedOn(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   >
                                     <option>Any date</option>
@@ -1917,7 +1920,7 @@ export default function Clients() {
                                   </div>
                                   <div
                                     onClick={() => setFilterDropdowns(prev => ({ ...prev, processes: !prev.processes }))}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-white min-h-[42px] flex items-center flex-wrap gap-1.5"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
                                   >
                                     {selectedProcess.length === 0 ? (
                                       <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select processes...</span>
@@ -1948,7 +1951,7 @@ export default function Clients() {
                                     )}
                                   </div>
                                   {filterDropdowns.processes && (
-                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
                                       <div className="p-2">
                                         <label className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
                                           <input
@@ -2008,8 +2011,8 @@ export default function Clients() {
                                   <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground opacity-0">Spacer</label>
                                   <button
                                     onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
-                                    className="w-full h-[42px] px-4 flex items-center gap-2 border border-dashed rounded-lg hover:bg-gray-50 transition-colors add-field-button"
-                                    style={{ borderColor: '#4F8EF7', color: '#4F8EF7', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
+                                    className="w-full h-[42px] px-4 flex items-center gap-2 border border-dashed rounded-lg hover:bg-surface-subtle transition-colors add-field-button"
+                                    style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
                                   >
                                     <Plus className="w-4 h-4" />
                                     Add field
@@ -2018,7 +2021,7 @@ export default function Clients() {
                                   {/* Nested Add Field Popup */}
                                   {showAddFieldPopup && (
                                     <div
-                                      className="absolute top-full left-0 mt-1.5 bg-white border border-border rounded-lg shadow-lg z-50 add-field-popup-container"
+                                      className="absolute top-full left-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 add-field-popup-container"
                                       style={{
                                         width: '320px',
                                         maxHeight: '400px',
@@ -2026,14 +2029,14 @@ export default function Clients() {
                                       }}
                                     >
                                       <div className="p-4">
-                                        <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: '#1F2937' }}>
+                                        <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-soft-alt3)' }}>
                                           Add filter fields
                                         </h3>
                                         <div className="space-y-2 max-h-80 overflow-y-auto">
                                           {['Phone', 'Email', 'Location', 'Company', 'Role', 'Last Contact Date', 'Tags'].map((field) => (
                                             <label
                                               key={field}
-                                              className="flex items-center gap-2 px-2 py-2 hover:bg-blue-50 rounded cursor-pointer"
+                                              className="flex items-center gap-2 px-2 py-2 hover:bg-primary-50 rounded cursor-pointer"
                                             >
                                               <input
                                                 type="checkbox"
@@ -2046,9 +2049,9 @@ export default function Clients() {
                                                   }
                                                 }}
                                                 className="w-4 h-4"
-                                                style={{ accentColor: '#4F8EF7' }}
+                                                style={{ accentColor: 'var(--link-alt)' }}
                                               />
-                                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: '#374151' }}>
+                                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
                                                 {field}
                                               </span>
                                             </label>
@@ -2057,8 +2060,8 @@ export default function Clients() {
                                         <div className="mt-4 pt-3 border-t border-border">
                                           <button
                                             onClick={() => setShowAddFieldPopup(false)}
-                                            className="w-full px-4 py-2 rounded-md text-white text-sm font-medium hover:opacity-90 transition-opacity"
-                                            style={{ backgroundColor: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                                            className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
+                                            style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                                           >
                                             Done
                                           </button>
@@ -2078,7 +2081,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter phone number..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2092,7 +2095,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter email..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2106,7 +2109,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter location..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2120,7 +2123,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter company..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2134,7 +2137,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter role..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2148,7 +2151,7 @@ export default function Clients() {
                                   <select
                                     value={selectedLastContact}
                                     onChange={(e) => setSelectedLastContact(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   >
                                     <option>Any date</option>
@@ -2169,7 +2172,7 @@ export default function Clients() {
                                   <input
                                     type="text"
                                     placeholder="Enter tags..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                                     style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
                                   />
                                 </div>
@@ -2206,9 +2209,9 @@ export default function Clients() {
           {/* Filter Panel */}
           {showFilterPanel && (
             <div
-              className="bg-white border border-t-0 border-border rounded-b-xl shadow-lg p-4 mb-4 filter-panel-container"
+              className="bg-surface border border-t-0 border-border rounded-b-xl shadow-lg p-4 mb-4 filter-panel-container"
               style={{
-                borderColor: '#E2E8F0',
+                borderColor: 'var(--line)',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                 animation: 'slideDown 200ms ease'
               }}
@@ -2218,13 +2221,13 @@ export default function Clients() {
                 {/* Name Filter */}
                 {activeFilterFields.includes("Name") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       NAME
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, name: !filterDropdowns.name })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">
                         {selectedName.length > 0 ? `${selectedName.length} selected` : 'Search by name...'}
@@ -2234,8 +2237,8 @@ export default function Clients() {
 
                     {/* Name Dropdown */}
                     {filterDropdowns.name && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
-                        <div className="p-2 border-b" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
+                        <div className="p-2 border-b" style={{ borderColor: 'var(--line)' }}>
                           <div className="relative">
                             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                             <input
@@ -2244,7 +2247,7 @@ export default function Clients() {
                               value={nameSearch}
                               onChange={(e) => setNameSearch(e.target.value)}
                               className="w-full pl-8 pr-3 py-2 border rounded text-sm"
-                              style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                              style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                             />
                           </div>
                         </div>
@@ -2254,7 +2257,7 @@ export default function Clients() {
                             .filter((name, index, self) => self.indexOf(name) === index)
                             .filter(name => name.toLowerCase().includes(nameSearch.toLowerCase()))
                             .map((name) => (
-                              <label key={name} className="flex items-center gap-2 px-3 py-2 hover:bg-blue-50 rounded cursor-pointer">
+                              <label key={name} className="flex items-center gap-2 px-3 py-2 hover:bg-primary-50 rounded cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={selectedName.includes(name)}
@@ -2278,7 +2281,7 @@ export default function Clients() {
                                     }
                                   }}
                                   className="w-4 h-4"
-                                  style={{ accentColor: '#4F8EF7' }}
+                                  style={{ accentColor: 'var(--link-alt)' }}
                                 />
                                 <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{name}</span>
                               </label>
@@ -2292,13 +2295,13 @@ export default function Clients() {
                 {/* Responsible Person Filter */}
                 {activeFilterFields.includes("Responsible") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       RESPONSIBLE PERSON
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, responsible: !filterDropdowns.responsible })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">
                         {selectedResponsible.length > 0 ? `${selectedResponsible.length} selected` : 'Select responsible person'}
@@ -2308,8 +2311,8 @@ export default function Clients() {
 
                     {/* Responsible Dropdown */}
                     {filterDropdowns.responsible && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
-                        <div className="p-2 border-b" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
+                        <div className="p-2 border-b" style={{ borderColor: 'var(--line)' }}>
                           <div className="relative">
                             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                             <input
@@ -2318,12 +2321,12 @@ export default function Clients() {
                               value={responsibleSearch}
                               onChange={(e) => setResponsibleSearch(e.target.value)}
                               className="w-full pl-8 pr-3 py-2 border rounded text-sm"
-                              style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                              style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                             />
                           </div>
                         </div>
                         <div className="p-2 max-h-48 overflow-y-auto">
-                          <label className="flex items-center gap-2 px-3 py-2 hover:bg-blue-50 rounded cursor-pointer">
+                          <label className="flex items-center gap-2 px-3 py-2 hover:bg-primary-50 rounded cursor-pointer">
                             <input
                               type="checkbox"
                               checked={selectedResponsible.length === teamMembers.length}
@@ -2345,7 +2348,7 @@ export default function Clients() {
                                 }
                               }}
                               className="w-4 h-4"
-                              style={{ accentColor: '#4F8EF7' }}
+                              style={{ accentColor: 'var(--link-alt)' }}
                             />
                             <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
                           </label>
@@ -2354,7 +2357,7 @@ export default function Clients() {
                             .map((member) => {
                               const initials = member.split(' ').map(n => n[0]).join('');
                               return (
-                                <label key={member} className="flex items-center gap-2 px-3 py-2 hover:bg-blue-50 rounded cursor-pointer">
+                                <label key={member} className="flex items-center gap-2 px-3 py-2 hover:bg-primary-50 rounded cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={selectedResponsible.includes(member)}
@@ -2378,12 +2381,12 @@ export default function Clients() {
                                       }
                                     }}
                                     className="w-4 h-4"
-                                    style={{ accentColor: '#4F8EF7' }}
+                                    style={{ accentColor: 'var(--link-alt)' }}
                                   />
                                   <div className="flex items-center gap-2">
                                     <div
-                                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white"
-                                      style={{ backgroundColor: '#4F8EF7' }}
+                                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
+                                      style={{ backgroundColor: 'var(--link-alt)' }}
                                     >
                                       {initials}
                                     </div>
@@ -2404,13 +2407,13 @@ export default function Clients() {
                 {/* Status Filter */}
                 {activeFilterFields.includes("Status") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       STATUS
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, status: !filterDropdowns.status })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">
                         {selectedStatusFilter}
@@ -2420,7 +2423,7 @@ export default function Clients() {
 
                     {/* Status Dropdown */}
                     {filterDropdowns.status && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
                         <div className="p-2">
                           {['All', 'Active', 'Inactive'].map((status) => (
                             <button
@@ -2442,7 +2445,7 @@ export default function Clients() {
                                   setActiveFilters(activeFilters.filter(f => f.field !== 'status'));
                                 }
                               }}
-                              className={`w-full px-3 py-2 text-left hover:bg-blue-50 rounded text-sm ${selectedStatusFilter === status ? 'bg-blue-50' : ''}`}
+                              className={`w-full px-3 py-2 text-left hover:bg-primary-50 rounded text-sm ${selectedStatusFilter === status ? 'bg-primary-50' : ''}`}
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               {status}
@@ -2457,13 +2460,13 @@ export default function Clients() {
                 {/* Created On Filter */}
                 {activeFilterFields.includes("Created on") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       CREATED ON
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, createdOn: !filterDropdowns.createdOn })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">{selectedCreatedOn}</span>
                       <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -2471,7 +2474,7 @@ export default function Clients() {
 
                     {/* Created On Dropdown */}
                     {filterDropdowns.createdOn && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
                         <div className="p-2">
                           {['Any date', 'Today', 'Yesterday', 'This week', 'Last 7 days', 'This month', 'Custom range'].map((option) => (
                             <button
@@ -2492,7 +2495,7 @@ export default function Clients() {
                                   }
                                 }
                               }}
-                              className="w-full px-3 py-2 text-left hover:bg-blue-50 rounded text-sm"
+                              className="w-full px-3 py-2 text-left hover:bg-primary-50 rounded text-sm"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               {option}
@@ -2510,13 +2513,13 @@ export default function Clients() {
                 {/* Processes Filter */}
                 {activeFilterFields.includes("Processes") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       PROCESSES
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, processes: !filterDropdowns.processes })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">
                         {selectedProcess.length > 0 ? `${selectedProcess.length} selected` : 'Select processes'}
@@ -2526,9 +2529,9 @@ export default function Clients() {
 
                     {/* Processes Dropdown */}
                     {filterDropdowns.processes && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
                         <div className="p-2 max-h-64 overflow-y-auto">
-                          <label className="flex items-center gap-2 px-3 py-2 hover:bg-blue-50 rounded cursor-pointer">
+                          <label className="flex items-center gap-2 px-3 py-2 hover:bg-primary-50 rounded cursor-pointer">
                             <input
                               type="checkbox"
                               checked={selectedProcess.length === availableProcesses.length}
@@ -2550,12 +2553,12 @@ export default function Clients() {
                                 }
                               }}
                               className="w-4 h-4"
-                              style={{ accentColor: '#4F8EF7' }}
+                              style={{ accentColor: 'var(--link-alt)' }}
                             />
                             <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
                           </label>
                           {availableProcesses.map((process) => (
-                            <label key={process} className="flex items-center gap-2 px-3 py-2 hover:bg-blue-50 rounded cursor-pointer">
+                            <label key={process} className="flex items-center gap-2 px-3 py-2 hover:bg-primary-50 rounded cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={selectedProcess.includes(process)}
@@ -2579,7 +2582,7 @@ export default function Clients() {
                                   }
                                 }}
                                 className="w-4 h-4"
-                                style={{ accentColor: '#4F8EF7' }}
+                                style={{ accentColor: 'var(--link-alt)' }}
                               />
                               <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{process}</span>
                             </label>
@@ -2595,8 +2598,8 @@ export default function Clients() {
                   <label className="block text-xs uppercase font-semibold mb-1.5 opacity-0">SPACER</label>
                   <button
                     onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
-                    className="h-10 px-4 flex items-center gap-2 border border-dashed rounded-md hover:bg-gray-50 transition-colors add-field-button"
-                    style={{ borderColor: '#4F8EF7', color: '#4F8EF7', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                    className="h-10 px-4 flex items-center gap-2 border border-dashed rounded-md hover:bg-surface-subtle transition-colors add-field-button"
+                    style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                   >
                     <Plus className="w-4 h-4" />
                     Add field
@@ -2605,23 +2608,23 @@ export default function Clients() {
                   {/* Nested Add Field Popup */}
                   {showAddFieldPopup && (
                     <div
-                      className="absolute top-full left-0 mt-1 bg-white border rounded-lg shadow-lg z-50 add-field-popup-container"
+                      className="absolute top-full left-0 mt-1 bg-surface border rounded-lg shadow-lg z-50 add-field-popup-container"
                       style={{
-                        borderColor: '#E2E8F0',
+                        borderColor: 'var(--line)',
                         width: '320px',
                         maxHeight: '400px',
                         boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
                       }}
                     >
                       <div className="p-4">
-                        <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: '#1F2937' }}>
+                        <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-soft-alt3)' }}>
                           Add filter fields
                         </h3>
                         <div className="space-y-2 max-h-80 overflow-y-auto">
                           {['Phone', 'Email', 'Location', 'Company', 'Role', 'Last Contact Date', 'Tags'].map((field) => (
                             <label
                               key={field}
-                              className="flex items-center gap-2 px-2 py-2 hover:bg-blue-50 rounded cursor-pointer"
+                              className="flex items-center gap-2 px-2 py-2 hover:bg-primary-50 rounded cursor-pointer"
                             >
                               <input
                                 type="checkbox"
@@ -2634,19 +2637,19 @@ export default function Clients() {
                                   }
                                 }}
                                 className="w-4 h-4"
-                                style={{ accentColor: '#4F8EF7' }}
+                                style={{ accentColor: 'var(--link-alt)' }}
                               />
-                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: '#374151' }}>
+                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
                                 {field}
                               </span>
                             </label>
                           ))}
                         </div>
-                        <div className="mt-4 pt-3 border-t" style={{ borderColor: '#E2E8F0' }}>
+                        <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--line)' }}>
                           <button
                             onClick={() => setShowAddFieldPopup(false)}
-                            className="w-full px-4 py-2 rounded-md text-white text-sm font-medium hover:opacity-90 transition-opacity"
-                            style={{ backgroundColor: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                            className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
+                            style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                           >
                             Done
                           </button>
@@ -2662,13 +2665,13 @@ export default function Clients() {
                 {/* Last Contact Date Filter */}
                 {activeFilterFields.includes("Last Contact Date") && (
                   <div className="relative">
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       LAST CONTACT DATE
                     </label>
                     <button
                       onClick={() => setFilterDropdowns({ ...filterDropdowns, lastContact: !filterDropdowns.lastContact })}
-                      className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                      className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                     >
                       <span className="text-muted-foreground">{selectedLastContact}</span>
                       <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -2676,7 +2679,7 @@ export default function Clients() {
 
                     {/* Last Contact Dropdown */}
                     {filterDropdowns.lastContact && (
-                      <div className="absolute top-full left-0 mt-1 w-full bg-white border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: '#E2E8F0' }}>
+                      <div className="absolute top-full left-0 mt-1 w-full bg-surface border rounded-lg shadow-lg z-50 filter-dropdown-container" style={{ borderColor: 'var(--line)' }}>
                         <div className="p-2">
                           {['Any date', 'Today', 'Yesterday', 'Last 7 days', 'Last 30 days', 'Custom range'].map((option) => (
                             <button
@@ -2697,28 +2700,28 @@ export default function Clients() {
                                   }
                                 }
                               }}
-                              className="w-full px-3 py-2 text-left hover:bg-blue-50 rounded text-sm"
+                              className="w-full px-3 py-2 text-left hover:bg-primary-50 rounded text-sm"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               {option}
                             </button>
                           ))}
                           {selectedLastContact === 'Custom range' && (
-                            <div className="p-3 border-t" style={{ borderColor: '#E2E8F0' }}>
+                            <div className="p-3 border-t" style={{ borderColor: 'var(--line)' }}>
                               <div className="space-y-2">
                                 <input
                                   type="date"
                                   value={customDateStart}
                                   onChange={(e) => setCustomDateStart(e.target.value)}
                                   className="w-full px-3 py-2 border rounded text-sm"
-                                  style={{ borderColor: '#E2E8F0' }}
+                                  style={{ borderColor: 'var(--line)' }}
                                 />
                                 <input
                                   type="date"
                                   value={customDateEnd}
                                   onChange={(e) => setCustomDateEnd(e.target.value)}
                                   className="w-full px-3 py-2 border rounded text-sm"
-                                  style={{ borderColor: '#E2E8F0' }}
+                                  style={{ borderColor: 'var(--line)' }}
                                 />
                                 <Button
                                   variant="primary"
@@ -2736,7 +2739,7 @@ export default function Clients() {
                                       setActiveFilters([...activeFilters, { field: 'lastContact', label: 'Last Contact', values: [dateRange] }]);
                                     }
                                   }}
-                                  style={{ backgroundColor: '#4F8EF7', fontSize: '13px' }}
+                                  style={{ backgroundColor: 'var(--link-alt)', fontSize: '13px' }}
                                 >
                                   Apply
                                 </Button>
@@ -2752,14 +2755,14 @@ export default function Clients() {
                 {/* Phone Filter */}
                 {activeFilterFields.includes("Phone") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       PHONE
                     </label>
                     <input
                       type="text"
                       placeholder="Enter phone number..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
@@ -2767,14 +2770,14 @@ export default function Clients() {
                 {/* Email Filter */}
                 {activeFilterFields.includes("Email") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       EMAIL
                     </label>
                     <input
                       type="text"
                       placeholder="Enter email..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
@@ -2782,14 +2785,14 @@ export default function Clients() {
                 {/* Location Filter */}
                 {activeFilterFields.includes("Location") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       LOCATION
                     </label>
                     <input
                       type="text"
                       placeholder="Enter location..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
@@ -2797,14 +2800,14 @@ export default function Clients() {
                 {/* Company Filter */}
                 {activeFilterFields.includes("Company") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       COMPANY
                     </label>
                     <input
                       type="text"
                       placeholder="Enter company..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
@@ -2812,14 +2815,14 @@ export default function Clients() {
                 {/* Role Filter */}
                 {activeFilterFields.includes("Role") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       ROLE
                     </label>
                     <input
                       type="text"
                       placeholder="Enter role..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
@@ -2827,21 +2830,21 @@ export default function Clients() {
                 {/* Tags Filter */}
                 {activeFilterFields.includes("Tags") && (
                   <div>
-                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-xs uppercase font-semibold mb-1.5" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                       TAGS
                     </label>
                     <input
                       type="text"
                       placeholder="Enter tags..."
-                      className="w-full h-10 px-3 bg-white border rounded-md text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      className="w-full h-10 px-3 bg-surface border rounded-md text-sm"
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 )}
               </div>
 
               {/* Bottom Action Bar */}
-              <div className="flex items-center justify-between pt-3 border-t" style={{ borderColor: '#E2E8F0' }}>
+              <div className="flex items-center justify-between pt-3 border-t" style={{ borderColor: 'var(--line)' }}>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2855,7 +2858,7 @@ export default function Clients() {
                       }
                     }}
                     className="w-4 h-4"
-                    style={{ accentColor: '#4F8EF7' }}
+                    style={{ accentColor: 'var(--link-alt)' }}
                   />
                   <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>select all</span>
                 </label>
@@ -2867,7 +2870,7 @@ export default function Clients() {
                       setShowFilterPanel(false);
                       toast.success('Filters applied');
                     }}
-                    style={{ backgroundColor: '#4F8EF7', height: '36px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
+                    style={{ backgroundColor: 'var(--link-alt)', height: '36px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
                   >
                     <Search className="w-4 h-4" />
                     Search
@@ -2894,7 +2897,7 @@ export default function Clients() {
 
                   <button
                     className="text-sm hover:underline"
-                    style={{ color: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                    style={{ color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                     onClick={() => toast.info('Save filter feature coming soon')}
                   >
                     Save filter
@@ -2916,7 +2919,7 @@ export default function Clients() {
                     className="font-medium text-xs hover:underline cursor-pointer"
                     style={{
                       fontFamily: "DM Sans, sans-serif",
-                      color: "#4F8EF7",
+                      color: "var(--link-alt)",
                       fontWeight: 500,
                     }}
                   >
@@ -2970,10 +2973,10 @@ export default function Clients() {
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-none text-[11px] font-medium ${
                       client.status === "Active"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                        ? "bg-success-50 text-success-fg-700 border border-success-200/60"
                         : client.status === "Pending"
-                        ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                        : "bg-slate-100 text-slate-600"
+                        ? "bg-warning-50 text-warning-fg-700 border border-warning-200/60"
+                        : "bg-surface-muted text-fg-tertiary"
                     }`}
                   >
                     {client.status}
@@ -2990,7 +2993,7 @@ export default function Clients() {
               },
               {
                 label: "Send Invite",
-                icon: <Send className="w-3.5 h-3.5 text-blue-600" />,
+                icon: <Send className="w-3.5 h-3.5 text-primary-fg-600" />,
                 onClick: (client) => {
                   const origin = typeof window !== "undefined" ? window.location.origin : "";
                   const portalUrl = `${origin}/patient/login?clientId=${encodeURIComponent(client.id)}`;
@@ -3005,7 +3008,7 @@ export default function Clients() {
               },
               {
                 label: "Delete",
-                icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                 isDanger: true,
                 onClick: (client) => handleDeleteClient(client.id),
               },
@@ -3210,7 +3213,7 @@ export default function Clients() {
                   )}
 
                   {/* Dropdown to add stages */}
-                  <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                  <div className="p-4 bg-surface-subtle rounded-xl border border-line-alt">
                     <ProcessStageSelect
                       selectedProcess={modalProcess}
                       selectedStage={modalStage}
@@ -3435,101 +3438,100 @@ export default function Clients() {
             </div>
           </Modal>
 
-          {/* Import Clients Drawer */}
-          {showImportModal && (
-            <>
-              {/* Overlay */}
-              <div
-                className="fixed inset-0 bg-black/30 z-40 animate-fade-in"
-                onClick={() => {
-                  setShowImportModal(false);
-                  setSelectedFile(null);
-                  setImportMethod("csv");
-                }}
+          {/* Import Clients Drawer (DrawerShell with outside semi-capsule close & How It Works) */}
+          <DrawerShell
+            isOpen={showImportModal}
+            onClose={() => {
+              setShowImportModal(false);
+              setSelectedFile(null);
+              setImportMethod("csv");
+            }}
+            title="Import Clients"
+            subtitle="Bulk CSV onboarding, webhooks, or integration sync"
+            icon={<Upload className="w-4 h-4" />}
+            width="max-w-[560px]"
+            headerRight={
+              <HowItWorksButton
+                label="How it works"
+                onClick={() => setShowImportHowItWorks(true)}
               />
-
-              {/* Drawer Container */}
-              <div className="fixed right-0 top-0 h-full w-[540px] bg-white z-50 shadow-2xl flex flex-col animate-slide-in-right">
-                {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                      <Upload className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-bold text-gray-900 leading-tight">Import Clients</h2>
-                      <p className="text-xs text-gray-500 mt-0.5">Bulk CSV onboarding, webhooks, or integration sync</p>
-                    </div>
-                  </div>
-                  <button
+            }
+            tabs={
+              <div className="flex items-center gap-6">
+                {[
+                  { id: "csv" as const, label: "CSV", icon: FileText },
+                  { id: "webhook" as const, label: "Webhook", icon: Webhook },
+                  { id: "integration" as const, label: "Integration", icon: RefreshCw },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = importMethod === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setImportMethod(tab.id)}
+                      className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        active
+                          ? "border-brand text-brand"
+                          : "border-transparent text-fg-muted hover:text-fg"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            }
+            bodyClassName="p-6 space-y-5"
+            footer={
+              <div className="flex items-center justify-end gap-3 w-full">
+                {importMethod === "webhook" || importMethod === "integration" ? (
+                  <Button
+                    variant="outline"
                     onClick={() => {
                       setShowImportModal(false);
                       setSelectedFile(null);
                       setImportMethod("csv");
                     }}
-                    className="w-7 h-7 rounded-full bg-[#EF4444] hover:bg-[#DC2626] flex items-center justify-center text-white transition-colors shadow-xs"
-                    title="Close"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-5">
-                  {/* CSV / Webhook Pill Switcher */}
-                  <div className="inline-flex items-center p-1 bg-slate-100 rounded-full">
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("csv")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "csv"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
+                    Close
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowImportModal(false);
+                        setSelectedFile(null);
+                        setImportMethod("csv");
+                      }}
                     >
-                      <FileText className="w-3.5 h-3.5" />
-                      CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("webhook")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "webhook"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
-                    >
-                      <Webhook className="w-3.5 h-3.5" />
-                      Webhook
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("integration")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "integration"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      Integration
-                    </button>
-                  </div>
-
-                  {/* CSV Content */}
-                  {importMethod === "csv" && (
+                      Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleImport}>
+                      Import
+                    </Button>
+                  </>
+                )}
+              </div>
+            }
+          >
+            {/* CSV Content */}
+            {importMethod === "csv" && (
                     <div className="space-y-4">
-                      <p className="text-xs text-slate-500 leading-relaxed">
+                      <p className="text-xs text-fg-muted leading-relaxed">
                         Upload a CSV file to import {entityLabel}. Make sure your file follows the correct format.
                       </p>
 
                       {/* Template Download Box */}
-                      <div className="p-4 bg-blue-50/50 border border-blue-100 rounded-2xl flex items-center justify-between">
+                      <div className="p-4 bg-primary-50/50 border border-primary-100 rounded-2xl flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">Need a template?</p>
-                          <p className="text-xs text-slate-500 mt-0.5">Download our sample CSV file</p>
+                          <p className="text-sm font-semibold text-fg">Need a template?</p>
+                          <p className="text-xs text-fg-muted mt-0.5">Download our sample CSV file</p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={handleDownloadTemplate} className="gap-1.5 bg-white shadow-xs">
+                        <Button variant="outline" size="sm" onClick={handleDownloadTemplate} className="gap-1.5 bg-surface shadow-xs">
                           <Download className="w-3.5 h-3.5" />
                           Template
                         </Button>
@@ -3537,15 +3539,15 @@ export default function Clients() {
 
                       {/* File Upload - Drag and Drop */}
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Upload CSV File</label>
+                        <label className="block text-xs font-semibold text-fg-secondary uppercase tracking-wider mb-2">Upload CSV File</label>
                         <div
                           onDragOver={handleDragOver}
                           onDragLeave={handleDragLeave}
                           onDrop={handleDrop}
                           className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
                             isDragging
-                              ? "border-blue-500 bg-blue-50/20"
-                              : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                              ? "border-primary-500 bg-primary-50/20"
+                              : "border-line bg-surface-subtle/50 hover:bg-surface-subtle"
                           }`}
                         >
                           <input
@@ -3556,29 +3558,29 @@ export default function Clients() {
                             id="file-upload"
                           />
                           <div className="flex flex-col items-center gap-2">
-                            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                            <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
                               <Upload className="w-5 h-5" />
                             </div>
                             <div>
-                              <p className="text-sm font-medium text-slate-700">
-                                <label htmlFor="file-upload" className="text-blue-600 font-semibold cursor-pointer hover:underline">
+                              <p className="text-sm font-medium text-fg-secondary">
+                                <label htmlFor="file-upload" className="text-primary-fg-600 font-semibold cursor-pointer hover:underline">
                                   Click to upload
                                 </label>
                                 {" "}or drag and drop
                               </p>
-                              <p className="text-xs text-slate-400 mt-1">CSV files only</p>
+                              <p className="text-xs text-fg-subtle mt-1">CSV files only</p>
                             </div>
                           </div>
                         </div>
                         {selectedFile && (
-                          <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                          <div className="mt-3 p-3 bg-surface-subtle border border-line rounded-xl flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-blue-600" />
-                              <span className="text-xs font-medium text-slate-800">{selectedFile.name}</span>
+                              <FileText className="w-4 h-4 text-primary-fg-600" />
+                              <span className="text-xs font-medium text-fg-soft">{selectedFile.name}</span>
                             </div>
                             <button
                               onClick={() => setSelectedFile(null)}
-                              className="text-slate-400 hover:text-red-500 transition-colors p-1"
+                              className="text-fg-subtle hover:text-danger-fg-500 transition-colors p-1"
                               title="Remove file"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -3592,25 +3594,25 @@ export default function Clients() {
                   {/* Webhook Content */}
                   {importMethod === "webhook" && (
                     <div className="space-y-4">
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-xs text-fg-tertiary leading-relaxed">
                         Use a webhook URL to automatically create single clients whenever an external system sends data to it.
                       </p>
 
                       {/* Search Bar */}
                       <div className="relative">
-                        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3 top-2.5 w-4 h-4 text-fg-subtle" />
                         <input
                           type="text"
                           placeholder="Search webhooks..."
                           value={webhookSearchQuery}
                           onChange={(e) => setWebhookSearchQuery(e.target.value)}
-                          className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-2xs"
+                          className="w-full pl-9 pr-8 py-2 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
                         />
                         {webhookSearchQuery && (
                           <button
                             type="button"
                             onClick={() => setWebhookSearchQuery("")}
-                            className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                            className="absolute right-2.5 top-2.5 text-fg-subtle hover:text-fg-tertiary"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -3649,22 +3651,22 @@ export default function Clients() {
                             return (
                               <div
                                 key={config.id}
-                                className="border border-slate-200 rounded-2xl bg-white shadow-xs overflow-hidden"
+                                className="border border-line rounded-2xl bg-surface shadow-xs overflow-hidden"
                               >
                                 {/* Accordion Header */}
                                 <div
                                   onClick={() => updateConfig(config.id, { isExpanded: !config.isExpanded })}
-                                  className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/50 transition-colors"
+                                  className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/50 transition-colors"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                                    <div className="w-8 h-8 rounded-full bg-success-50 text-success-fg-600 border border-success-100 flex items-center justify-center shrink-0">
                                       <Plus className="w-4 h-4 stroke-[2.5]" />
                                     </div>
                                     <div className="min-w-0">
-                                      <h3 className="text-sm font-bold text-slate-800 truncate leading-tight">
+                                      <h3 className="text-sm font-bold text-fg-soft truncate leading-tight">
                                         {config.webhookLabel.trim() || config.title || "Add another webhook"}
                                       </h3>
-                                      <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                                      <span className="text-[10px] font-bold tracking-wider text-fg-subtle uppercase">
                                         CONFIGURE ENDPOINT
                                       </span>
                                     </div>
@@ -3677,14 +3679,14 @@ export default function Clients() {
                                           e.stopPropagation();
                                           setWebhookConfigs(prev => prev.filter(c => c.id !== config.id));
                                         }}
-                                        className="p-1 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                                        className="p-1 rounded text-fg-subtle hover:text-danger-fg-500 hover:bg-danger-50 transition-colors"
                                         title="Delete webhook"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
                                     )}
                                     <ChevronDown
-                                      className={`w-4 h-4 text-slate-400 transition-transform ${
+                                      className={`w-4 h-4 text-fg-subtle transition-transform ${
                                         config.isExpanded ? "rotate-180" : ""
                                       }`}
                                     />
@@ -3693,31 +3695,31 @@ export default function Clients() {
 
                                 {/* Accordion Body */}
                                 {config.isExpanded && (
-                                  <div className="p-5 pt-1 border-t border-slate-100 space-y-4">
+                                  <div className="p-5 pt-1 border-t border-line-subtle space-y-4">
                                     {/* Webhook Label */}
                                     <div className="space-y-1.5">
-                                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                                        WEBHOOK LABEL <span className="text-red-500">*</span>
+                                      <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                        WEBHOOK LABEL <span className="text-danger-fg-500">*</span>
                                       </label>
                                       <input
                                         type="text"
                                         value={config.webhookLabel}
                                         onChange={(e) => updateConfig(config.id, { webhookLabel: e.target.value })}
                                         placeholder="e.g. CRM Sync, Zapier Import"
-                                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-2xs"
+                                        className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
                                       />
                                     </div>
 
                                     {/* Process and Stage Dropdowns */}
                                     <div className="grid grid-cols-2 gap-3">
                                       <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                                          PROCESS <span className="text-[10px] font-normal text-slate-400 lowercase">(optional)</span>
+                                        <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                          PROCESS <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
                                         </label>
                                         <select
                                           value={config.selectedProcess || ""}
                                           onChange={(e) => updateConfig(config.id, { selectedProcess: e.target.value, selectedStage: "" })}
-                                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-2xs"
+                                          className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
                                         >
                                           <option value="">Select a process (optional)</option>
                                           {availableProcesses.map((proc) => (
@@ -3727,14 +3729,14 @@ export default function Clients() {
                                       </div>
 
                                       <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                                          STAGE <span className="text-[10px] font-normal text-slate-400 lowercase">(optional)</span>
+                                        <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                          STAGE <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
                                         </label>
                                         <select
                                           value={config.selectedStage || ""}
                                           onChange={(e) => updateConfig(config.id, { selectedStage: e.target.value })}
                                           disabled={!config.selectedProcess}
-                                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 shadow-2xs disabled:bg-slate-50 disabled:text-slate-400"
+                                          className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs disabled:bg-surface-subtle disabled:text-fg-subtle"
                                         >
                                           {!config.selectedProcess ? (
                                             <option value="">Select a process first</option>
@@ -3752,13 +3754,13 @@ export default function Clients() {
 
                                     {/* Select Accepted Fields Multi-select */}
                                     <div className="space-y-1.5">
-                                      <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                                        SELECT ACCEPTED FIELDS <span className="text-red-500">*</span>
+                                      <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                        SELECT ACCEPTED FIELDS <span className="text-danger-fg-500">*</span>
                                       </label>
                                       <div className={`relative field-dropdown-${config.id}`}>
                                         <div
                                           onClick={() => updateConfig(config.id, { fieldDropdownOpen: !config.fieldDropdownOpen })}
-                                          className="min-h-[42px] px-2.5 py-1.5 bg-white border border-blue-400 rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs"
+                                          className="min-h-[42px] px-2.5 py-1.5 bg-surface border border-primary-400 rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs"
                                         >
                                           <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                                             {config.selectedFields.length > 0 ? (
@@ -3768,7 +3770,7 @@ export default function Clients() {
                                                 return (
                                                   <span
                                                     key={fKey}
-                                                    className="bg-blue-50 text-blue-600 border border-blue-200 rounded-lg px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1.5 shadow-2xs"
+                                                    className="bg-primary-50 text-primary-fg-600 border border-primary-200 rounded-lg px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1.5 shadow-2xs"
                                                   >
                                                     {label}
                                                     <button
@@ -3779,7 +3781,7 @@ export default function Clients() {
                                                           selectedFields: config.selectedFields.filter(k => k !== fKey),
                                                         });
                                                       }}
-                                                      className="hover:bg-blue-100 rounded p-0.5 text-blue-500 hover:text-blue-700"
+                                                      className="hover:bg-primary-100 rounded p-0.5 text-primary-fg-500 hover:text-primary-fg-700"
                                                     >
                                                       <X className="w-3 h-3" />
                                                     </button>
@@ -3787,19 +3789,19 @@ export default function Clients() {
                                                 );
                                               })
                                             ) : (
-                                              <span className="text-slate-400 text-xs">Select fields...</span>
+                                              <span className="text-fg-subtle text-xs">Select fields...</span>
                                             )}
                                           </div>
-                                          <div className="flex items-center text-slate-400 shrink-0">
+                                          <div className="flex items-center text-fg-subtle shrink-0">
                                             <ChevronDown className={`w-4 h-4 transition-transform ${config.fieldDropdownOpen ? "rotate-180" : ""}`} />
                                           </div>
                                         </div>
 
                                         {/* Dropdown Menu */}
                                         {config.fieldDropdownOpen && (
-                                          <div className="absolute top-full left-0 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden flex flex-col max-h-60">
-                                            <div className="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
-                                              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                          <div className="absolute top-full left-0 mt-1 w-full bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden flex flex-col max-h-60">
+                                            <div className="p-2 border-b border-line-subtle bg-surface-subtle flex items-center gap-2">
+                                              <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                                               <input
                                                 type="text"
                                                 placeholder="Search fields..."
@@ -3809,39 +3811,39 @@ export default function Clients() {
                                               />
                                               {config.fieldSearchQuery && (
                                                 <button type="button" onClick={() => updateConfig(config.id, { fieldSearchQuery: "" })}>
-                                                  <X className="w-3 h-3 text-slate-400" />
+                                                  <X className="w-3 h-3 text-fg-subtle" />
                                                 </button>
                                               )}
                                             </div>
-                                            <div className="px-3 py-1.5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs">
-                                              <span className="text-[11px] text-slate-500 font-medium">
+                                            <div className="px-3 py-1.5 border-b border-line-subtle bg-surface-subtle/50 flex items-center justify-between text-xs">
+                                              <span className="text-[11px] text-fg-muted font-medium">
                                                 {filtered.length} fields
                                               </span>
                                               <div className="flex items-center gap-2">
                                                 <button
                                                   type="button"
                                                   onClick={handleSelectAll}
-                                                  className="text-blue-600 hover:underline text-[11px] font-semibold"
+                                                  className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
                                                 >
                                                   Select all
                                                 </button>
-                                                <span className="text-slate-300">|</span>
+                                                <span className="text-fg-faint">|</span>
                                                 <button
                                                   type="button"
                                                   onClick={handleClearAll}
-                                                  className="text-blue-600 hover:underline text-[11px] font-semibold"
+                                                  className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
                                                 >
                                                   Clear all
                                                 </button>
                                               </div>
                                             </div>
-                                            <div className="overflow-y-auto divide-y divide-slate-100 flex-1">
+                                            <div className="overflow-y-auto divide-y divide-line-subtle flex-1">
                                               {filtered.map(f => {
                                                 const isChecked = config.selectedFields.includes(f.key);
                                                 return (
                                                   <label
                                                     key={f.key}
-                                                    className="flex items-center justify-between px-3 py-2 hover:bg-slate-50 cursor-pointer text-xs"
+                                                    className="flex items-center justify-between px-3 py-2 hover:bg-surface-subtle cursor-pointer text-xs"
                                                   >
                                                     <div className="flex items-center gap-2">
                                                       <input
@@ -3854,11 +3856,11 @@ export default function Clients() {
                                                             updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => k !== f.key) });
                                                           }
                                                         }}
-                                                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
+                                                        className="rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 w-3.5 h-3.5"
                                                       />
-                                                      <span className="font-medium text-slate-800">{f.label}</span>
+                                                      <span className="font-medium text-fg-soft">{f.label}</span>
                                                     </div>
-                                                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                                                    <span className="text-[10px] font-mono text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded">
                                                       {f.key}
                                                     </span>
                                                   </label>
@@ -3884,7 +3886,7 @@ export default function Clients() {
                                         });
                                         toast.success("Webhook endpoint generated!");
                                       }}
-                                      className="w-full py-3 bg-[#5F6B7A] hover:bg-[#4D5866] text-white font-medium text-sm rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
+                                      className="w-full py-3 bg-neutral-solid-alt hover:bg-neutral-solid-strong-alt3 text-fg-on-emphasis font-medium text-sm rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
                                     >
                                       Generate Webhook
                                     </button>
@@ -3893,17 +3895,17 @@ export default function Clients() {
                                     {config.generated && (
                                       <div className="space-y-2 pt-2 animate-fade-in">
                                         <div className="flex items-center justify-between">
-                                          <span className="text-xs font-bold tracking-wider text-slate-700 uppercase">
+                                          <span className="text-xs font-bold tracking-wider text-fg-secondary uppercase">
                                             SAMPLE {config.requestMethod || "GET"} REQUEST
                                           </span>
-                                          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                                          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line">
                                             <button
                                               type="button"
                                               onClick={() => updateConfig(config.id, { requestMethod: "POST" })}
                                               className={`px-3 py-1 text-[11px] rounded-md transition-colors ${
                                                 config.requestMethod === "POST"
-                                                  ? "bg-white text-slate-900 shadow-xs border border-slate-200 font-bold"
-                                                  : "text-slate-500 hover:text-slate-800 font-semibold"
+                                                  ? "bg-surface text-fg shadow-xs border border-line font-bold"
+                                                  : "text-fg-muted hover:text-fg-soft font-semibold"
                                               }`}
                                             >
                                               POST
@@ -3913,8 +3915,8 @@ export default function Clients() {
                                               onClick={() => updateConfig(config.id, { requestMethod: "GET" })}
                                               className={`px-3 py-1 text-[11px] rounded-md transition-colors ${
                                                 config.requestMethod === "GET"
-                                                  ? "bg-white text-slate-900 shadow-xs border border-slate-200 font-bold"
-                                                  : "text-slate-500 hover:text-slate-800 font-semibold"
+                                                  ? "bg-surface text-fg shadow-xs border border-line font-bold"
+                                                  : "text-fg-muted hover:text-fg-soft font-semibold"
                                               }`}
                                             >
                                               GET
@@ -3923,7 +3925,7 @@ export default function Clients() {
                                         </div>
 
                                         {/* Code preview & copy */}
-                                        <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 flex items-start justify-between gap-3 font-mono text-xs text-slate-700 break-all shadow-2xs">
+                                        <div className="bg-surface-subtle border border-line rounded-2xl p-4 flex items-start justify-between gap-3 font-mono text-xs text-fg-secondary break-all shadow-2xs">
                                           <div className="flex-1 whitespace-pre-wrap leading-relaxed select-all">
                                             {config.requestMethod === "POST" ? (
                                               JSON.stringify(
@@ -3978,7 +3980,7 @@ export default function Clients() {
                                               navigator.clipboard.writeText(textToCopy);
                                               toast.success("Copied to clipboard");
                                             }}
-                                            className="p-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-700 shadow-xs shrink-0 transition-colors"
+                                            className="p-2.5 bg-surface border border-line rounded-xl hover:bg-surface-subtle text-fg-secondary shadow-xs shrink-0 transition-colors"
                                             title="Copy sample request"
                                           >
                                             <Copy className="w-4 h-4" />
@@ -4016,7 +4018,7 @@ export default function Clients() {
                             },
                           ]);
                         }}
-                        className="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors flex items-center justify-center gap-1.5 bg-slate-50/50"
+                        className="w-full py-2.5 border border-dashed border-line-strong rounded-xl text-xs font-semibold text-fg-tertiary hover:border-primary-500 hover:text-primary-fg-600 transition-colors flex items-center justify-center gap-1.5 bg-surface-subtle/50"
                       >
                         <Plus className="w-4 h-4" />
                         Add another webhook
@@ -4028,42 +4030,31 @@ export default function Clients() {
                   {importMethod === "integration" && (
                     <ImportIntegrationsTab entityType="clients" />
                   )}
-                </div>
+          </DrawerShell>
 
-                {/* Footer */}
-                <div className="border-t border-gray-100 px-6 py-4 bg-slate-50/50 flex items-center justify-end gap-3">
-                  {importMethod === "webhook" || importMethod === "integration" ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowImportModal(false);
-                        setSelectedFile(null);
-                        setImportMethod("csv");
-                      }}
-                    >
-                      Close
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowImportModal(false);
-                          setSelectedFile(null);
-                          setImportMethod("csv");
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button variant="primary" onClick={handleImport}>
-                        Import
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
+          <UpgradeFeatureDrawer
+            gate={
+              showImportHowItWorks
+                ? {
+                    allowed: false,
+                    moduleId: "clients-import",
+                    moduleName: "Import Clients",
+                    targetCategory: "CRM",
+                    targetTier: "Included",
+                  }
+                : null
+            }
+            featureLabel="Import Clients (CSV, Webhook & Sync)"
+            showUpgradeBanner={false}
+            fallbackSummary="Bring contacts into MantraAssist in bulk via CSV upload, automated incoming webhooks, or two-way EHR/CRM integrations."
+            fallbackBullets={[
+              "CSV Import: Download the sample CSV template, map standard or custom fields, and upload up to thousands of contacts in one step.",
+              "Webhook Import: Generate an API-key-protected endpoint and automatically route incoming leads into a chosen Process & Stage.",
+              "Integration Sync: Connect Cliniko, Healthie, HubSpot, or Salesforce to keep contacts synced continuously.",
+            ]}
+            onClose={() => setShowImportHowItWorks(false)}
+            onExplorePlans={() => setShowImportHowItWorks(false)}
+          />
 
           {/* Unified DataExportModal */}
           <DataExportModal
@@ -4095,7 +4086,7 @@ export default function Clients() {
             <>
               {/* Overlay */}
               <div
-                className="fixed inset-0 bg-black/30 z-40"
+                className="fixed inset-0 bg-scrim/30 z-40"
                 onClick={() => {
                   setShowScheduleCallModal(false);
                   setSelectedClientForScheduling(null);
@@ -4105,12 +4096,12 @@ export default function Clients() {
               />
 
               {/* Drawer */}
-              <div className="fixed right-0 top-0 h-full w-[440px] bg-white z-50 shadow-xl flex flex-col animate-slide-in-right">
+              <div className="fixed right-0 top-0 h-full w-[440px] bg-surface z-50 shadow-xl flex flex-col animate-slide-in-right">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3.5 border-b border-gray-200">
+                <div className="flex items-center justify-between px-4 py-3.5 border-b border-line-alt">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-gray-700" />
-                    <h2 className="text-base font-bold text-gray-900">Schedule Call</h2>
+                    <Calendar className="w-4 h-4 text-fg-secondary-alt" />
+                    <h2 className="text-base font-bold text-fg-alt">Schedule Call</h2>
                   </div>
                   <button
                     onClick={() => {
@@ -4119,9 +4110,9 @@ export default function Clients() {
                       setScheduledDate("");
                       setScheduledTime("");
                     }}
-                    className="w-7 h-7 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors"
+                    className="w-7 h-7 rounded-full bg-danger-500 hover:bg-danger-600 flex items-center justify-center transition-colors"
                   >
-                    <X className="w-4 h-4 text-white" />
+                    <X className="w-4 h-4 text-fg-on-emphasis" />
                   </button>
                 </div>
 
@@ -4132,22 +4123,22 @@ export default function Clients() {
                       {/* Section 1: Select Client */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <User className="w-4 h-4 text-gray-500" />
-                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Select Client</h3>
+                          <User className="w-4 h-4 text-fg-muted-alt" />
+                          <h3 className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wide">Select Client</h3>
                         </div>
-                        <div className="relative p-4 bg-gradient-to-br from-blue-700 to-blue-600 rounded-lg">
+                        <div className="relative p-4 bg-gradient-to-br from-primary-700 to-primary-600 rounded-lg">
                           <div className="flex items-start gap-3">
-                            <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
-                              <User className="w-5 h-5 text-white" />
+                            <div className="w-9 h-9 rounded-full bg-primary-600 flex items-center justify-center flex-shrink-0">
+                              <User className="w-5 h-5 text-fg-on-emphasis" />
                             </div>
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1">
-                                <p className="font-bold text-white text-[15px]">{selectedClientForScheduling.name}</p>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/20 text-white font-medium">
+                                <p className="font-bold text-fg-on-emphasis text-[15px]">{selectedClientForScheduling.name}</p>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-fg-on-emphasis/20 text-fg-on-emphasis font-medium">
                                   LEAD
                                 </span>
                               </div>
-                              <p className="text-xs text-blue-100">
+                              <p className="text-xs text-primary-fg-100">
                                 • Since {selectedClientForScheduling.lastContact}
                               </p>
                             </div>
@@ -4156,7 +4147,7 @@ export default function Clients() {
                                 setShowScheduleCallModal(false);
                                 setSelectedClientForScheduling(null);
                               }}
-                              className="text-[13px] text-white hover:underline"
+                              className="text-[13px] text-fg-on-emphasis hover:underline"
                             >
                               Change
                             </button>
@@ -4166,28 +4157,28 @@ export default function Clients() {
 
                       {/* Section 2: Contact Details */}
                       <div>
-                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Contact Details</h3>
+                        <h3 className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wide mb-3">Contact Details</h3>
                         <div className="space-y-2">
-                          <div className="flex items-center gap-3 px-3 py-2.5 border border-gray-200 rounded-lg">
-                            <Phone className="w-4 h-4 text-green-600" />
-                            <span className="text-sm text-gray-900">{selectedClientForScheduling.phone || "Not provided"}</span>
+                          <div className="flex items-center gap-3 px-3 py-2.5 border border-line-alt rounded-lg">
+                            <Phone className="w-4 h-4 text-accent-green-fg-600" />
+                            <span className="text-sm text-fg-alt">{selectedClientForScheduling.phone || "Not provided"}</span>
                           </div>
-                          <div className="flex items-center gap-3 px-3 py-2.5 border border-gray-200 rounded-lg">
-                            <Mail className="w-4 h-4 text-red-500" />
-                            <span className="text-sm text-gray-900">{selectedClientForScheduling.email || "Not provided"}</span>
+                          <div className="flex items-center gap-3 px-3 py-2.5 border border-line-alt rounded-lg">
+                            <Mail className="w-4 h-4 text-danger-fg-500" />
+                            <span className="text-sm text-fg-alt">{selectedClientForScheduling.email || "Not provided"}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* Section 3: Pipeline Info */}
                       <div>
-                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Pipeline Info</h3>
-                        <div className="border border-gray-200 rounded-lg overflow-hidden">
+                        <h3 className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wide mb-3">Pipeline Info</h3>
+                        <div className="border border-line-alt rounded-lg overflow-hidden">
                           <div className="p-3">
-                            <p className="text-[11px] text-gray-500 mb-1">Current Stage</p>
+                            <p className="text-[11px] text-fg-muted-alt mb-1">Current Stage</p>
                             <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-blue-600"></div>
-                              <p className="text-sm font-bold text-gray-900">{selectedClientForScheduling.stage}</p>
+                              <div className="w-2 h-2 rounded-full bg-primary-600"></div>
+                              <p className="text-sm font-bold text-fg-alt">{selectedClientForScheduling.stage}</p>
                             </div>
                           </div>
                         </div>
@@ -4196,30 +4187,30 @@ export default function Clients() {
                       {/* Section 4: Select Date & Time */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <Clock className="w-4 h-4 text-teal-600" />
-                          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Select Date & Time</h3>
+                          <Clock className="w-4 h-4 text-accent-teal-fg-600" />
+                          <h3 className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wide">Select Date & Time</h3>
                         </div>
 
-                        <div className="border border-gray-200 rounded-lg p-4">
+                        <div className="border border-line-alt rounded-lg p-4">
                           {/* Month/Year Selector */}
                           <div className="flex items-center justify-between mb-4">
                             <select
                               value={selectedMonth}
                               onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                              className="text-sm font-bold text-gray-900 border-none bg-transparent focus:outline-none cursor-pointer"
+                              className="text-sm font-bold text-fg-alt border-none bg-transparent focus:outline-none cursor-pointer"
                             >
                               {["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map((month, idx) => (
                                 <option key={idx} value={idx}>{month.substring(0, 3)}</option>
                               ))}
                             </select>
-                            <span className="text-sm font-bold text-gray-900">{selectedYear}</span>
+                            <span className="text-sm font-bold text-fg-alt">{selectedYear}</span>
                           </div>
 
                           {/* Calendar View */}
                           <div className="mb-4">
                             <div className="grid grid-cols-7 gap-1 mb-2">
                               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                                <div key={day} className="text-center text-xs text-gray-500 py-1">
+                                <div key={day} className="text-center text-xs text-fg-muted-alt py-1">
                                   {day}
                                 </div>
                               ))}
@@ -4252,10 +4243,10 @@ export default function Clients() {
                                       onClick={() => !isPast && setScheduledDate(dateString)}
                                       disabled={isPast}
                                       className={`aspect-square flex items-center justify-center text-[13px] transition-colors ${isSelected || isToday
-                                        ? "bg-blue-600 text-white rounded-full font-semibold"
+                                        ? "bg-primary-600 text-fg-on-emphasis rounded-full font-semibold"
                                         : isPast
-                                          ? "text-gray-300 cursor-not-allowed"
-                                          : "text-gray-700 hover:bg-blue-100 rounded-full"
+                                          ? "text-fg-faint-alt cursor-not-allowed"
+                                          : "text-fg-secondary-alt hover:bg-primary-100 rounded-full"
                                         }`}
                                     >
                                       {day}
@@ -4269,8 +4260,8 @@ export default function Clients() {
                           </div>
 
                           {/* Time Picker */}
-                          <div className="border-t border-gray-200 pt-4">
-                            <p className="text-[11px] text-gray-500 text-center font-semibold mb-3 tracking-wide">24H FORMAT</p>
+                          <div className="border-t border-line-alt pt-4">
+                            <p className="text-[11px] text-fg-muted-alt text-center font-semibold mb-3 tracking-wide">24H FORMAT</p>
                             <div className="flex items-center justify-center gap-2 mb-3">
                               <input
                                 type="number"
@@ -4282,9 +4273,9 @@ export default function Clients() {
                                   const minutes = scheduledTime ? scheduledTime.split(":")[1] : "00";
                                   setScheduledTime(`${hours}:${minutes}`);
                                 }}
-                                className="w-14 h-11 text-center text-2xl font-bold text-gray-900 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-14 h-11 text-center text-2xl font-bold text-fg-alt border border-line-alt rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
-                              <span className="text-2xl font-bold text-gray-400">:</span>
+                              <span className="text-2xl font-bold text-fg-subtle-alt">:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -4295,13 +4286,13 @@ export default function Clients() {
                                   const minutes = e.target.value.padStart(2, "0");
                                   setScheduledTime(`${hours}:${minutes}`);
                                 }}
-                                className="w-14 h-11 text-center text-2xl font-bold text-gray-900 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-14 h-11 text-center text-2xl font-bold text-fg-alt border border-line-alt rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                             </div>
 
                             {/* Selected Summary */}
                             {scheduledDate && scheduledTime && (
-                              <p className="text-xs text-blue-600 text-center">
+                              <p className="text-xs text-primary-fg-600 text-center">
                                 {new Date(scheduledDate).toLocaleDateString("en-US", {
                                   month: "short",
                                   day: "numeric",
@@ -4315,9 +4306,9 @@ export default function Clients() {
 
                       {/* No Phone Warning */}
                       {!selectedClientForScheduling.phone && (
-                        <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div className="flex items-start gap-3 p-4 bg-danger-50 border border-danger-200 rounded-lg">
                           <svg
-                            className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
+                            className="w-5 h-5 text-danger-fg-600 flex-shrink-0 mt-0.5"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -4330,8 +4321,8 @@ export default function Clients() {
                             />
                           </svg>
                           <div>
-                            <p className="text-sm font-medium text-red-900">No Phone Number</p>
-                            <p className="text-sm text-gray-600 mt-1">
+                            <p className="text-sm font-medium text-danger-fg-900">No Phone Number</p>
+                            <p className="text-sm text-fg-tertiary-alt mt-1">
                               This client doesn't have a phone number. Please add one before scheduling a call.
                             </p>
                           </div>
@@ -4342,7 +4333,7 @@ export default function Clients() {
                 </div>
 
                 {/* Fixed Footer */}
-                <div className="border-t border-gray-200 px-4 py-3.5 flex items-center justify-end gap-3">
+                <div className="border-t border-line-alt px-4 py-3.5 flex items-center justify-end gap-3">
                   <Button
                     variant="outline"
                     onClick={() => {
@@ -4351,7 +4342,7 @@ export default function Clients() {
                       setScheduledDate("");
                       setScheduledTime("");
                     }}
-                    className="border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg text-sm"
+                    className="border-line-strong-alt text-fg-secondary-alt px-5 py-2.5 rounded-lg text-sm"
                   >
                     Cancel
                   </Button>
@@ -4359,7 +4350,7 @@ export default function Clients() {
                     variant="primary"
                     onClick={handleScheduleCall}
                     disabled={!selectedClientForScheduling?.phone || !scheduledDate || !scheduledTime}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold"
+                    className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis px-6 py-2.5 rounded-lg text-sm font-semibold"
                   >
                     Schedule
                   </Button>
@@ -4694,7 +4685,7 @@ export default function Clients() {
                 </select>
               </div>
               <div className="bg-muted/50 border border-border rounded-lg p-4">
-                <p className="text-sm" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
+                <p className="text-sm" style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                   <strong>Current Stage:</strong> {selectedClientForProfile?.stage}
                 </p>
               </div>
@@ -4704,17 +4695,17 @@ export default function Clients() {
           {/* Filter Field Settings Modal */}
           {showFilterFieldSettings && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
-              <div className="bg-white rounded-xl w-full flex flex-col overflow-hidden" style={{ width: '560px', maxHeight: '70vh', boxShadow: '0 8px 32px rgba(0,0,0,0.16)' }}>
+              <div className="bg-surface rounded-xl w-full flex flex-col overflow-hidden" style={{ width: '560px', maxHeight: '70vh', boxShadow: '0 8px 32px rgba(0,0,0,0.16)' }}>
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b" style={{ borderColor: '#E2E8F0' }}>
-                  <h2 className="font-bold" style={{ color: '#1F2937', fontFamily: 'DM Sans, sans-serif', fontSize: '18px' }}>
+                <div className="flex items-center justify-between p-6 border-b" style={{ borderColor: 'var(--line)' }}>
+                  <h2 className="font-bold" style={{ color: 'var(--fg-soft-alt3)', fontFamily: 'DM Sans, sans-serif', fontSize: '18px' }}>
                     Filter field settings
                   </h2>
                   <button
                     onClick={() => setShowFilterFieldSettings(false)}
-                    className="hover:bg-gray-100 p-1 rounded transition-colors"
+                    className="hover:bg-surface-muted-alt p-1 rounded transition-colors"
                   >
-                    <X className="w-5 h-5" style={{ color: '#6B7280' }} />
+                    <X className="w-5 h-5" style={{ color: 'var(--fg-muted-alt4)' }} />
                   </button>
                 </div>
 
@@ -4728,7 +4719,7 @@ export default function Clients() {
                       value={fieldSearchQuery}
                       onChange={(e) => setFieldSearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 border rounded-lg text-sm"
-                      style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif' }}
+                      style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
                 </div>
@@ -4740,8 +4731,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.client ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.client ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.client ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.client ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.client ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4753,8 +4744,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.process ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.process ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.process ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.process ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.process ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4766,8 +4757,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.activity ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.activity ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.activity ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.activity ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.activity ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4780,7 +4771,7 @@ export default function Clients() {
                 <div className="flex-1 overflow-y-auto px-6 pb-4">
                   {/* CLIENT INFO Section */}
                   <div style={{ marginTop: '16px' }}>
-                    <h3 className="uppercase font-semibold mb-3" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
+                    <h3 className="uppercase font-semibold mb-3" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
                       CLIENT INFO
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
@@ -4789,7 +4780,7 @@ export default function Clients() {
                         .map((field) => (
                           <label
                             key={field}
-                            className="flex items-center p-2 hover:bg-blue-50 rounded cursor-pointer"
+                            className="flex items-center p-2 hover:bg-primary-50 rounded cursor-pointer"
                             style={{ gap: '8px' }}
                           >
                             <input
@@ -4803,9 +4794,9 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
-                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: '#374151' }}>{field}</span>
+                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
                         ))}
                     </div>
@@ -4813,7 +4804,7 @@ export default function Clients() {
 
                   {/* PROCESS & ACTIVITY Section */}
                   <div style={{ marginTop: '16px' }}>
-                    <h3 className="uppercase font-semibold mb-3" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
+                    <h3 className="uppercase font-semibold mb-3" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
                       PROCESS & ACTIVITY
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
@@ -4822,7 +4813,7 @@ export default function Clients() {
                         .map((field) => (
                           <label
                             key={field}
-                            className="flex items-center p-2 hover:bg-blue-50 rounded cursor-pointer"
+                            className="flex items-center p-2 hover:bg-primary-50 rounded cursor-pointer"
                             style={{ gap: '8px' }}
                           >
                             <input
@@ -4836,9 +4827,9 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
-                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: '#374151' }}>{field}</span>
+                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
                         ))}
                     </div>
@@ -4846,7 +4837,7 @@ export default function Clients() {
 
                   {/* SMART TIME FILTERS Section */}
                   <div style={{ marginTop: '16px' }}>
-                    <h3 className="uppercase font-semibold mb-3" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
+                    <h3 className="uppercase font-semibold mb-3" style={{ color: 'var(--fg-subtle-alt3)', fontFamily: 'Outfit, sans-serif', fontSize: '11px', letterSpacing: '0.08em' }}>
                       SMART TIME FILTERS
                     </h3>
                     <div className="flex flex-col">
@@ -4868,7 +4859,7 @@ export default function Clients() {
                         .map((field) => (
                           <label
                             key={field}
-                            className="flex items-center p-2 hover:bg-blue-50 rounded cursor-pointer"
+                            className="flex items-center p-2 hover:bg-primary-50 rounded cursor-pointer"
                             style={{ gap: '8px', height: '36px' }}
                           >
                             <input
@@ -4882,9 +4873,9 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
-                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: '#374151' }}>{field}</span>
+                            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
                         ))}
                     </div>
@@ -4892,7 +4883,7 @@ export default function Clients() {
                 </div>
 
                 {/* Footer Actions - Fixed */}
-                <div className="flex items-center justify-between p-4 border-t" style={{ borderColor: '#E2E8F0' }}>
+                <div className="flex items-center justify-between p-4 border-t" style={{ borderColor: 'var(--line)' }}>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -4905,7 +4896,7 @@ export default function Clients() {
                         }
                       }}
                       className="w-4 h-4"
-                      style={{ accentColor: '#4F8EF7' }}
+                      style={{ accentColor: 'var(--link-alt)' }}
                     />
                     <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>select all</span>
                   </label>
@@ -4918,7 +4909,7 @@ export default function Clients() {
                         toast.info('Reset to default fields');
                       }}
                       className="text-sm hover:underline"
-                      style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}
+                      style={{ color: 'var(--fg-muted-alt4)', fontFamily: 'Outfit, sans-serif' }}
                     >
                       ↺ default
                     </button>
@@ -4959,7 +4950,7 @@ export default function Clients() {
                         setShowFilterFieldSettings(false);
                         toast.success('Filter fields updated');
                       }}
-                      style={{ backgroundColor: '#4F8EF7', height: '40px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
+                      style={{ backgroundColor: 'var(--link-alt)', height: '40px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
                     >
                       APPLY
                     </Button>
@@ -5037,8 +5028,8 @@ export default function Clients() {
 
       {/* ── Add Category Modal ── */}
       {isAddCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-border animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px]">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-border animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-bold text-foreground" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Add Contact Category

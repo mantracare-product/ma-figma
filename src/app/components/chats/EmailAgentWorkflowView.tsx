@@ -273,27 +273,27 @@ export default function EmailAgentWorkflowView({
   const getLabelColorClasses = (color: EmailLabel["color"]) => {
     switch (color) {
       case "blue":
-        return "bg-blue-600 text-white";
+        return "bg-primary-600 text-fg-on-emphasis";
       case "amber":
-        return "bg-amber-400 text-amber-950 font-semibold";
+        return "bg-warning-400 text-warning-fg-950 font-semibold";
       case "purple":
-        return "bg-purple-600 text-white";
+        return "bg-accent-purple-600 text-fg-on-emphasis";
       case "cyan":
-        return "bg-sky-500 text-white";
+        return "bg-info-500 text-fg-on-emphasis";
       case "rose":
-        return "bg-rose-500 text-white";
+        return "bg-accent-rose-500 text-fg-on-emphasis";
       case "orange":
-        return "bg-orange-500 text-white";
+        return "bg-accent-orange-500 text-fg-on-emphasis";
       case "emerald":
-        return "bg-emerald-600 text-white";
+        return "bg-success-600 text-fg-on-emphasis";
       default:
-        return "bg-slate-700 text-white";
+        return "bg-emphasis-muted text-fg-on-emphasis";
     }
   };
 
   return (
     <div
-      className={`w-full mx-auto space-y-6 ${inDrawer ? "pb-8 max-w-full" : "max-w-6xl pb-20"} text-slate-800`}
+      className={`w-full mx-auto space-y-6 ${inDrawer ? "pb-8 max-w-full" : "max-w-6xl pb-20"} text-fg-soft`}
       style={{ fontFamily: "DM Sans, sans-serif" }}
     >
       {/* ── Main Layout: Left Pipeline Steps (70%) + Right Mailbox Card (30%) ── */}
@@ -302,10 +302,10 @@ export default function EmailAgentWorkflowView({
         <div className="lg:col-span-8 space-y-7">
           {/* Header Title */}
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h1 className="text-xl sm:text-2xl font-bold text-fg tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
               How your email agent works
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-fg-muted-alt mt-1">
               Everything that happens to an email, in order. Select a card to edit it.
             </p>
           </div>
@@ -316,20 +316,20 @@ export default function EmailAgentWorkflowView({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
               <div className="flex items-center gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-400 text-[10px]">STEP 1</span>
-                <span className="font-bold text-[#0F172A] text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="font-bold uppercase tracking-wider text-fg-subtle text-[10px]">STEP 1</span>
+                <span className="font-bold text-fg text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                   An email arrives
                 </span>
               </div>
-              <span className="text-gray-400 text-xs italic">How it gets organized</span>
+              <span className="text-fg-subtle-alt text-xs italic">How it gets organized</span>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden border-t-2 border-t-[#1456f0]">
+            <div className="bg-surface rounded-2xl border border-line-alt/90 shadow-2xs overflow-hidden border-t-2 border-t-brand">
               {/* Card Header */}
-              <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/50">
+              <div className="p-4 sm:p-5 border-b border-line-subtle-alt flex items-center justify-between bg-surface-subtle/50">
                 <div className="flex items-center gap-2.5">
-                  <Tag className="w-4 h-4 text-slate-600" />
-                  <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <Tag className="w-4 h-4 text-fg-tertiary" />
+                  <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Labels &amp; categories
                   </span>
                 </div>
@@ -338,14 +338,14 @@ export default function EmailAgentWorkflowView({
               {/* Card Body */}
               <div className="p-5 sm:p-6 space-y-6">
                 {/* 1. Create Label Form */}
-                <div className="p-4 rounded-xl border border-gray-200/90 bg-white space-y-3.5">
-                  <div className="flex items-center gap-2 text-slate-800">
-                    <Plus className="w-4 h-4 text-slate-600" />
+                <div className="p-4 rounded-xl border border-line-alt/90 bg-surface space-y-3.5">
+                  <div className="flex items-center gap-2 text-fg-soft">
+                    <Plus className="w-4 h-4 text-fg-tertiary" />
                     <div>
-                      <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Create Label
                       </h4>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-fg-muted-alt">
                         Add a new label to your connected mailbox
                       </p>
                     </div>
@@ -358,11 +358,11 @@ export default function EmailAgentWorkflowView({
                         value={newLabelName}
                         onChange={(e) => setNewLabelName(e.target.value)}
                         placeholder="Enter label name"
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder:text-gray-400"
+                        className="flex-1 px-3 py-2 border border-line-alt rounded-xl text-xs focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none placeholder:text-fg-subtle-alt"
                       />
                       <button
                         type="submit"
-                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                        className="px-4 py-2 bg-surface-muted hover:bg-surface-strong text-fg-soft font-semibold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -372,8 +372,8 @@ export default function EmailAgentWorkflowView({
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-semibold text-slate-700">
-                          Description <span className="text-red-500">*</span>
+                        <label className="text-[11px] font-semibold text-fg-secondary">
+                          Description <span className="text-danger-fg-500">*</span>
                         </label>
                       </div>
                       <textarea
@@ -381,14 +381,14 @@ export default function EmailAgentWorkflowView({
                         value={newLabelDesc}
                         onChange={(e) => setNewLabelDesc(e.target.value)}
                         placeholder="Describe when this label should be applied — required for AI email classification"
-                        className="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder:text-gray-400 resize-none"
+                        className="w-full px-3 py-2 border border-line-alt rounded-xl text-xs focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none placeholder:text-fg-subtle-alt resize-none"
                       />
                       <div className="flex justify-end mt-1.5">
                         <button
                           type="button"
                           onClick={handleAutoGenerateAiDesc}
                           disabled={isGeneratingAiDesc}
-                          className="text-[11px] font-semibold text-[#1456f0] hover:text-blue-700 flex items-center gap-1 cursor-pointer transition-colors"
+                          className="text-[11px] font-semibold text-brand-fg hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>{isGeneratingAiDesc ? "Generating..." : "Auto-generate with AI"}</span>
@@ -401,20 +401,20 @@ export default function EmailAgentWorkflowView({
                 {/* 2. Custom Labels (if any) */}
                 {config.step1Labels.customLabels.length > 0 && (
                   <div className="space-y-2">
-                    <h5 className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                    <h5 className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider">
                       Custom Mailbox Labels ({config.step1Labels.customLabels.length})
                     </h5>
                     <div className="space-y-1.5">
                       {config.step1Labels.customLabels.map((label) => (
                         <div
                           key={label.id}
-                          className="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 bg-white hover:bg-slate-50 transition-colors"
+                          className="flex items-center justify-between p-2.5 rounded-xl border border-line-subtle-alt bg-surface hover:bg-surface-subtle transition-colors"
                         >
                           <div className="flex items-center gap-2.5">
                             <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${getLabelColorClasses(label.color)}`}>
                               {label.name}
                             </span>
-                            <span className="text-xs text-gray-500 truncate max-w-md">
+                            <span className="text-xs text-fg-muted-alt truncate max-w-md">
                               {label.description}
                             </span>
                           </div>
@@ -426,12 +426,12 @@ export default function EmailAgentWorkflowView({
                                 onChange={() => handleToggleLabel(label.id, false)}
                                 className="sr-only peer"
                               />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                              <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                             </label>
                             <button
                               type="button"
                               onClick={() => handleDeleteLabel(label.id, false)}
-                              className="text-gray-400 hover:text-red-600 transition-colors cursor-pointer"
+                              className="text-fg-subtle-alt hover:text-danger-fg-600 transition-colors cursor-pointer"
                               title="Delete label"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -447,21 +447,21 @@ export default function EmailAgentWorkflowView({
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0 mt-0.5">
+                      <div className="w-6 h-6 rounded-lg bg-surface-muted flex items-center justify-center text-fg-tertiary shrink-0 mt-0.5">
                         <Lock className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Predefined Labels
                         </h4>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-fg-muted-alt">
                           Set up by Frontdesk for AI email classification. Edit a description to fine-tune how each is applied.
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Select
@@ -475,14 +475,14 @@ export default function EmailAgentWorkflowView({
                       return (
                         <div
                           key={lbl.id}
-                          className="rounded-xl border border-gray-100 bg-white hover:border-gray-200 transition-all overflow-hidden"
+                          className="rounded-xl border border-line-subtle-alt bg-surface hover:border-line-alt transition-all overflow-hidden"
                         >
                           <div className="flex items-center justify-between p-2.5 sm:px-3 sm:py-2.5">
                             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                               <button
                                 type="button"
                                 onClick={() => toggleLabelExpand(lbl.id)}
-                                className="text-gray-400 hover:text-slate-700 transition-colors cursor-pointer shrink-0"
+                                className="text-fg-subtle-alt hover:text-fg-secondary transition-colors cursor-pointer shrink-0"
                               >
                                 <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
                               </button>
@@ -493,7 +493,7 @@ export default function EmailAgentWorkflowView({
                                 {lbl.name}
                               </span>
                               {!isExpanded && (
-                                <span className="text-[11px] text-gray-400 truncate hidden sm:inline ml-2">
+                                <span className="text-[11px] text-fg-subtle-alt truncate hidden sm:inline ml-2">
                                   {lbl.description}
                                 </span>
                               )}
@@ -508,14 +508,14 @@ export default function EmailAgentWorkflowView({
                                   onChange={() => handleToggleLabel(lbl.id, true)}
                                   className="sr-only peer"
                                 />
-                                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                                <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                               </label>
 
                               {/* Delete button */}
                               <button
                                 type="button"
                                 onClick={() => handleDeleteLabel(lbl.id, true)}
-                                className="text-gray-400 hover:text-red-600 transition-colors cursor-pointer"
+                                className="text-fg-subtle-alt hover:text-danger-fg-600 transition-colors cursor-pointer"
                                 title="Delete label"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -525,8 +525,8 @@ export default function EmailAgentWorkflowView({
 
                           {/* Expanded Description View/Edit */}
                           {isExpanded && (
-                            <div className="px-9 py-2.5 pb-3 border-t border-gray-50 bg-slate-50/50 text-[11px] text-slate-600">
-                              <p className="font-semibold text-slate-700 mb-0.5">Classification Logic:</p>
+                            <div className="px-9 py-2.5 pb-3 border-t border-line-faint bg-surface-subtle/50 text-[11px] text-fg-tertiary">
+                              <p className="font-semibold text-fg-secondary mb-0.5">Classification Logic:</p>
                               <p className="leading-relaxed">{lbl.description}</p>
                             </div>
                           )}
@@ -545,34 +545,34 @@ export default function EmailAgentWorkflowView({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
               <div className="flex items-center gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-400 text-[10px]">STEP 2</span>
-                <span className="font-bold text-[#0F172A] text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="font-bold uppercase tracking-wider text-fg-subtle text-[10px]">STEP 2</span>
+                <span className="font-bold text-fg text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                   The agent drafts a reply
                 </span>
               </div>
-              <span className="text-gray-400 text-xs italic">What it writes</span>
+              <span className="text-fg-subtle-alt text-xs italic">What it writes</span>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-line-alt/90 shadow-2xs overflow-hidden">
               {/* Accordion 1: Drafting instructions (Expanded) */}
-              <div className="border-b border-gray-100 border-t-2 border-t-[#1456f0]">
+              <div className="border-b border-line-subtle-alt border-t-2 border-t-brand">
                 <button
                   type="button"
                   onClick={() => setIsDraftingExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Pencil className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Pencil className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Drafting instructions
                     </span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isDraftingExpanded ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isDraftingExpanded ? "rotate-180" : ""}`} />
                 </button>
 
                 {isDraftingExpanded && (
                   <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3.5">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-fg-muted-alt">
                       Guides the agent when it drafts email replies on your behalf.
                     </p>
 
@@ -583,9 +583,9 @@ export default function EmailAgentWorkflowView({
                         value={draftingInstructions}
                         onChange={(e) => setDraftingInstructions(e.target.value)}
                         placeholder="E.g., Always greet the customer by name. Never offer discounts without manager approval."
-                        className="w-full p-3.5 border-2 border-blue-500/80 rounded-xl text-xs outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-500 leading-relaxed placeholder:text-gray-400 resize-y"
+                        className="w-full p-3.5 border-2 border-primary-500/80 rounded-xl text-xs outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-500 leading-relaxed placeholder:text-fg-subtle-alt resize-y"
                       />
-                      <div className="flex items-center justify-between mt-1 text-[11px] text-gray-400">
+                      <div className="flex items-center justify-between mt-1 text-[11px] text-fg-subtle-alt">
                         <span>{draftingInstructions.length} / 2000</span>
                       </div>
                     </div>
@@ -594,7 +594,7 @@ export default function EmailAgentWorkflowView({
                       <button
                         type="button"
                         onClick={handleSaveDraftingInstructions}
-                        className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-5 py-2 bg-surface-muted hover:bg-surface-strong text-fg-soft font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Save className="w-3.5 h-3.5" />
@@ -610,25 +610,25 @@ export default function EmailAgentWorkflowView({
                 <button
                   type="button"
                   onClick={() => setIsSignatureExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Pencil className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Pencil className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Email signature
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-fg-subtle-alt font-medium">
                       {config.step2Drafting.signature.isSetUp ? "Configured" : "Not set up yet"}
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isSignatureExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isSignatureExpanded ? "rotate-180" : ""}`} />
                   </div>
                 </button>
 
                 {isSignatureExpanded && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3.5 border-t border-gray-100 pt-4 bg-slate-50/50">
-                    <p className="text-xs text-gray-500">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3.5 border-t border-line-subtle-alt pt-4 bg-surface-subtle/50">
+                    <p className="text-xs text-fg-muted-alt">
                       Signature automatically appended to drafts created by your AI agent.
                     </p>
                     <textarea
@@ -636,13 +636,13 @@ export default function EmailAgentWorkflowView({
                       value={signatureText}
                       onChange={(e) => setSignatureText(e.target.value)}
                       placeholder="Best regards,&#10;Your Name & Title&#10;Company"
-                      className="w-full p-3 border border-gray-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 font-sans"
+                      className="w-full p-3 border border-line-strong-alt rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary-500 font-sans"
                     />
                     <div className="flex justify-end">
                       <button
                         type="button"
                         onClick={handleSaveSignature}
-                        className="px-4 py-2 bg-[#1456f0] hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="px-4 py-2 bg-brand hover:bg-primary-700 text-fg-on-emphasis font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -661,42 +661,42 @@ export default function EmailAgentWorkflowView({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
               <div className="flex items-center gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-400 text-[10px]">STEP 3</span>
-                <span className="font-bold text-[#0F172A] text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="font-bold uppercase tracking-wider text-fg-subtle text-[10px]">STEP 3</span>
+                <span className="font-bold text-fg text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                   It takes action
                 </span>
               </div>
-              <span className="text-gray-400 text-xs italic">Automations that fire</span>
+              <span className="text-fg-subtle-alt text-xs italic">Automations that fire</span>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden divide-y divide-gray-100">
+            <div className="bg-surface rounded-2xl border border-line-alt/90 shadow-2xs overflow-hidden divide-y divide-line-subtle-alt">
               {/* Accordion 1: Create tickets */}
               <div>
                 <button
                   type="button"
                   onClick={() => setIsTicketsExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Ticket className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Ticket className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Create tickets
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-fg-subtle-alt font-medium">
                       {config.step3Actions.tickets.enabled ? "Active" : "Not set up yet"}
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isTicketsExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isTicketsExpanded ? "rotate-180" : ""}`} />
                   </div>
                 </button>
 
                 {isTicketsExpanded && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3.5 bg-slate-50/50 pt-2">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-3.5 bg-surface-subtle/50 pt-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-bold text-slate-800">Auto-create support tickets</span>
-                        <p className="text-[11px] text-gray-500">Automatically creates tickets in your helpdesk whenever urgent emails arrive.</p>
+                        <span className="text-xs font-bold text-fg-soft">Auto-create support tickets</span>
+                        <p className="text-[11px] text-fg-muted-alt">Automatically creates tickets in your helpdesk whenever urgent emails arrive.</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -713,7 +713,7 @@ export default function EmailAgentWorkflowView({
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                        <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                       </label>
                     </div>
                   </div>
@@ -721,42 +721,42 @@ export default function EmailAgentWorkflowView({
               </div>
 
               {/* Accordion 2: Forward emails (Matches Screenshot 3) */}
-              <div className={isForwardingExpanded ? "border-t-2 border-t-[#1456f0]" : ""}>
+              <div className={isForwardingExpanded ? "border-t-2 border-t-brand" : ""}>
                 <button
                   type="button"
                   onClick={() => setIsForwardingExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <CornerUpRight className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <CornerUpRight className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Forward emails
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-fg-subtle-alt font-medium">
                       {config.step3Actions.forwarding.rules.length > 0
                         ? `${config.step3Actions.forwarding.rules.length} rule(s)`
                         : "Not set up yet"}
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isForwardingExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isForwardingExpanded ? "rotate-180" : ""}`} />
                   </div>
                 </button>
 
                 {isForwardingExpanded && (
                   <div className="p-5 sm:p-6 space-y-4">
                     {/* Inner Forwarding rules box */}
-                    <div className="p-4 sm:p-5 rounded-2xl border border-gray-200/90 bg-white space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl border border-line-alt/90 bg-surface space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center shrink-0">
                             <Send className="w-4 h-4" />
                           </div>
                           <div>
-                            <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                               Forwarding rules
                             </h4>
-                            <p className="text-[11px] text-gray-500">
+                            <p className="text-[11px] text-fg-muted-alt">
                               When an incoming email matches a rule's condition, it is automatically forwarded to the specified address.
                             </p>
                           </div>
@@ -764,7 +764,7 @@ export default function EmailAgentWorkflowView({
                         <button
                           type="button"
                           onClick={() => setShowAddForwardRuleModal(true)}
-                          className="px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 border border-line-alt rounded-xl text-xs font-bold text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -775,10 +775,10 @@ export default function EmailAgentWorkflowView({
                       {/* Rule List or Empty State */}
                       {config.step3Actions.forwarding.rules.length === 0 ? (
                         <div className="py-10 flex flex-col items-center justify-center text-center">
-                          <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-gray-100 flex items-center justify-center mb-2">
-                            <Inbox className="w-6 h-6 text-gray-300" />
+                          <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-line-subtle-alt flex items-center justify-center mb-2">
+                            <Inbox className="w-6 h-6 text-fg-faint-alt" />
                           </div>
-                          <p className="text-xs font-semibold text-gray-400">
+                          <p className="text-xs font-semibold text-fg-subtle-alt">
                             No forwarding rules yet
                           </p>
                         </div>
@@ -787,18 +787,18 @@ export default function EmailAgentWorkflowView({
                           {config.step3Actions.forwarding.rules.map((rule) => (
                             <div
                               key={rule.id}
-                              className="p-3 rounded-xl border border-gray-100 bg-slate-50/60 flex items-center justify-between"
+                              className="p-3 rounded-xl border border-line-subtle-alt bg-surface-subtle/60 flex items-center justify-between"
                             >
                               <div className="space-y-0.5">
-                                <span className="font-bold text-xs text-slate-800">{rule.name}</span>
-                                <p className="text-[11px] text-gray-500 font-mono">
+                                <span className="font-bold text-xs text-fg-soft">{rule.name}</span>
+                                <p className="text-[11px] text-fg-muted-alt font-mono">
                                   When {rule.conditionField} {rule.conditionOperator} "{rule.conditionValue}" &rarr; {rule.forwardTo}
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteForwardingRule(rule.id)}
-                                className="text-gray-400 hover:text-red-600 transition-colors cursor-pointer p-1"
+                                className="text-fg-subtle-alt hover:text-danger-fg-600 transition-colors cursor-pointer p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -812,35 +812,35 @@ export default function EmailAgentWorkflowView({
               </div>
 
               {/* Accordion 3: Create CRM leads (Matches Screenshot 4) */}
-              <div className={isCrmLeadsExpanded ? "border-t-2 border-t-[#1456f0]" : ""}>
+              <div className={isCrmLeadsExpanded ? "border-t-2 border-t-brand" : ""}>
                 <button
                   type="button"
                   onClick={() => setIsCrmLeadsExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <UserPlus className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <UserPlus className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Create CRM leads
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-600 font-bold">
+                    <span className="text-xs text-success-fg-600 font-bold">
                       {config.step3Actions.crmLeads.enabled ? "On" : "Off"}
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isCrmLeadsExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isCrmLeadsExpanded ? "rotate-180" : ""}`} />
                   </div>
                 </button>
 
                 {isCrmLeadsExpanded && (
                   <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-4">
                     {/* Header with Switch */}
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div className="flex items-center justify-between pb-3 border-b border-line-subtle-alt">
                       <div>
-                        <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Create leads from emails
                         </h4>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-fg-muted-alt">
                           Automatically add new senders to your CRM when they qualify as leads.
                         </p>
                       </div>
@@ -859,13 +859,13 @@ export default function EmailAgentWorkflowView({
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                        <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                       </label>
                     </div>
 
                     {/* Guidelines textarea */}
                     <div className="space-y-2">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-fg-muted-alt">
                         Guides how the agent qualifies senders before creating a CRM lead.
                       </p>
                       <textarea
@@ -874,9 +874,9 @@ export default function EmailAgentWorkflowView({
                         value={crmLeadPrompt}
                         onChange={(e) => setCrmLeadPrompt(e.target.value)}
                         placeholder="E.g., Always qualify senders from .edu domains as leads. Never create leads for emails from competitors."
-                        className="w-full p-3.5 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed placeholder:text-gray-400 resize-y"
+                        className="w-full p-3.5 border border-line-alt rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed placeholder:text-fg-subtle-alt resize-y"
                       />
-                      <div className="flex items-center justify-between text-[11px] text-gray-400">
+                      <div className="flex items-center justify-between text-[11px] text-fg-subtle-alt">
                         <span>{crmLeadPrompt.length} / 2000</span>
                       </div>
                     </div>
@@ -885,7 +885,7 @@ export default function EmailAgentWorkflowView({
                       <button
                         type="button"
                         onClick={handleSaveCrmLeadQualification}
-                        className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-5 py-2 bg-surface-muted hover:bg-surface-strong text-fg-soft font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Save className="w-3.5 h-3.5" />
@@ -904,40 +904,40 @@ export default function EmailAgentWorkflowView({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
               <div className="flex items-center gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-400 text-[10px]">STEP 4</span>
-                <span className="font-bold text-[#0F172A] text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="font-bold uppercase tracking-wider text-fg-subtle text-[10px]">STEP 4</span>
+                <span className="font-bold text-fg text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                   You stay in the loop
                 </span>
               </div>
-              <span className="text-gray-400 text-xs italic">Who hears about it</span>
+              <span className="text-fg-subtle-alt text-xs italic">Who hears about it</span>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden divide-y divide-gray-100">
+            <div className="bg-surface rounded-2xl border border-line-alt/90 shadow-2xs overflow-hidden divide-y divide-line-subtle-alt">
               {/* Accordion 1: Notifications (Matches Screenshot 5) */}
-              <div className={isNotificationsExpanded ? "border-t-2 border-t-[#1456f0]" : ""}>
+              <div className={isNotificationsExpanded ? "border-t-2 border-t-brand" : ""}>
                 <button
                   type="button"
                   onClick={() => setIsNotificationsExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Bell className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Bell className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Notifications
                     </span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isNotificationsExpanded ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isNotificationsExpanded ? "rotate-180" : ""}`} />
                 </button>
 
                 {isNotificationsExpanded && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-4 divide-y divide-gray-100">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-4 divide-y divide-line-subtle-alt">
                     {/* Item 1: CRM lead email notifications */}
                     <div className="pt-2 flex items-center justify-between">
                       <div className="pr-4">
-                        <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                           CRM lead email notifications
                         </h4>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-fg-muted-alt">
                           Receive an email notification when a lead sends you an email.
                         </p>
                       </div>
@@ -956,17 +956,17 @@ export default function EmailAgentWorkflowView({
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                        <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                       </label>
                     </div>
 
                     {/* Item 2: Meeting request notifications */}
                     <div className="pt-4 flex items-center justify-between">
                       <div className="pr-4">
-                        <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Meeting request notifications
                         </h4>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-fg-muted-alt">
                           Get a notification with an "Add to Google Calendar" link when a lead asks to schedule a meeting.
                         </p>
                       </div>
@@ -985,17 +985,17 @@ export default function EmailAgentWorkflowView({
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                        <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                       </label>
                     </div>
 
                     {/* Item 3: Calendar connection reminders */}
                     <div className="pt-4 flex items-center justify-between">
                       <div className="pr-4">
-                        <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Calendar connection reminders
                         </h4>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-fg-muted-alt">
                           Get reminded to connect your calendar when a lead asks about scheduling and your agent has to skip suggesting real times.
                         </p>
                       </div>
@@ -1014,7 +1014,7 @@ export default function EmailAgentWorkflowView({
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                        <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                       </label>
                     </div>
                   </div>
@@ -1026,45 +1026,45 @@ export default function EmailAgentWorkflowView({
                 <button
                   type="button"
                   onClick={() => setIsTeamInboxesExpanded((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Users className="w-4 h-4 text-slate-600" />
-                    <span className="font-bold text-sm text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Users className="w-4 h-4 text-fg-tertiary" />
+                    <span className="font-bold text-sm text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Team inboxes
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 font-medium">
+                    <span className="text-xs text-fg-subtle-alt font-medium">
                       Connection status by member
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isTeamInboxesExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isTeamInboxesExpanded ? "rotate-180" : ""}`} />
                   </div>
                 </button>
 
                 {isTeamInboxesExpanded && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-2 bg-slate-50/50 pt-2">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 space-y-2 bg-surface-subtle/50 pt-2">
                     {config.step4Notifications.teamInboxes.map((member) => (
                       <div
                         key={member.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 bg-white"
+                        className="flex items-center justify-between p-2.5 rounded-xl border border-line-subtle-alt bg-surface"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#1456f0] font-bold text-xs flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-lg bg-primary-100 text-brand-fg font-bold text-xs flex items-center justify-center">
                             {member.name.charAt(0)}
                           </div>
                           <div>
-                            <span className="font-bold text-xs text-slate-800">{member.name}</span>
-                            <span className="text-[11px] text-gray-400 ml-1.5">({member.email})</span>
+                            <span className="font-bold text-xs text-fg-soft">{member.name}</span>
+                            <span className="text-[11px] text-fg-subtle-alt ml-1.5">({member.email})</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <span
                             className={`w-2 h-2 rounded-full ${
-                              member.connected ? "bg-emerald-500" : "bg-slate-300"
+                              member.connected ? "bg-success-500" : "bg-surface-stronger"
                             }`}
                           />
-                          <span className="text-xs font-semibold text-slate-600">
+                          <span className="text-xs font-semibold text-fg-tertiary">
                             {member.connected ? "Connected" : "Disconnected"}
                           </span>
                         </div>
@@ -1081,7 +1081,7 @@ export default function EmailAgentWorkflowView({
             Right Column: Connected Mailbox Card & Stats (Screenshot 1)
            ══════════════════════════════════════════════════════════════ */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-4">
-          <div className="bg-white rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 shadow-2xs overflow-hidden">
             <div className="p-4 sm:p-5 space-y-4">
               {/* Account Header */}
               <div className="flex items-center justify-between">
@@ -1106,29 +1106,29 @@ export default function EmailAgentWorkflowView({
                     />
                   </svg>
                   <div>
-                    <h4 className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Gmail
                     </h4>
-                    <p className="text-[11px] text-gray-500 font-mono">
+                    <p className="text-[11px] text-fg-muted-alt font-mono">
                       {config.mailbox.email}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200/50">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700 text-[11px] font-bold border border-success-200/50">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
                   <span>Connected</span>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gray-100 space-y-3.5">
+              <div className="pt-3 border-t border-line-subtle-alt space-y-3.5">
                 {/* 1. Email monitoring */}
                 <div className="flex items-start justify-between">
                   <div className="pr-3">
-                    <span className="font-bold text-xs text-[#0F172A]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="font-bold text-xs text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Email monitoring
                     </span>
-                    <p className="text-[10px] text-gray-400 leading-snug">
+                    <p className="text-[10px] text-fg-subtle-alt leading-snug">
                       Turning this off stops both features below
                     </p>
                   </div>
@@ -1144,14 +1144,14 @@ export default function EmailAgentWorkflowView({
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]" />
+                    <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand" />
                   </label>
                 </div>
 
                 {/* 2. AI labelling */}
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                  <span className="text-xs font-medium text-fg-secondary flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-primary-fg-500" />
                     AI labelling
                   </span>
                   <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1167,7 +1167,7 @@ export default function EmailAgentWorkflowView({
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0] peer-disabled:opacity-50" />
+                    <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand peer-disabled:opacity-50" />
                   </label>
                 </div>
 
@@ -1175,13 +1175,13 @@ export default function EmailAgentWorkflowView({
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                        <Pencil className="w-3.5 h-3.5 text-indigo-500" />
+                      <span className="text-xs font-medium text-fg-secondary flex items-center gap-1.5">
+                        <Pencil className="w-3.5 h-3.5 text-accent-indigo-fg-500" />
                         AI drafts
                       </span>
                       {config.mailbox.aiDraftsEnabled && (
-                        <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="flex items-center gap-1 text-[10px] text-success-fg-600 font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
                           On
                         </span>
                       )}
@@ -1199,10 +1199,10 @@ export default function EmailAgentWorkflowView({
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0] peer-disabled:opacity-50" />
+                      <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand peer-disabled:opacity-50" />
                     </label>
                   </div>
-                  <p className="text-[10px] text-gray-400 leading-snug">
+                  <p className="text-[10px] text-fg-subtle-alt leading-snug">
                     Switch drafts off to keep automatic labelling without any drafts.
                   </p>
                 </div>
@@ -1216,7 +1216,7 @@ export default function EmailAgentWorkflowView({
                         toast.success("Mailbox disconnected");
                       }
                     }}
-                    className="text-xs text-rose-500 hover:text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="text-xs text-accent-rose-fg-500 hover:text-accent-rose-fg-700 font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Link2 className="w-3.5 h-3.5 rotate-45" />
                     <span>Disconnect</span>
@@ -1225,20 +1225,20 @@ export default function EmailAgentWorkflowView({
               </div>
 
               {/* KPI Counters Tiles (Matches Screenshot 1) */}
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-gray-100">
-                <div className="p-3 bg-slate-50/80 rounded-xl border border-gray-100">
-                  <span className="block text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line-subtle-alt">
+                <div className="p-3 bg-surface-subtle/80 rounded-xl border border-line-subtle-alt">
+                  <span className="block text-[10px] text-fg-subtle-alt font-semibold uppercase tracking-wider">
                     Emails processed
                   </span>
-                  <span className="block text-xl font-bold text-[#0F172A] mt-1 font-mono">
+                  <span className="block text-xl font-bold text-fg mt-1 font-mono">
                     {config.mailbox.stats.emailsProcessed}
                   </span>
                 </div>
-                <div className="p-3 bg-slate-50/80 rounded-xl border border-gray-100">
-                  <span className="block text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
+                <div className="p-3 bg-surface-subtle/80 rounded-xl border border-line-subtle-alt">
+                  <span className="block text-[10px] text-fg-subtle-alt font-semibold uppercase tracking-wider">
                     Drafts created
                   </span>
-                  <span className="block text-xl font-bold text-[#0F172A] mt-1 font-mono">
+                  <span className="block text-xl font-bold text-fg mt-1 font-mono">
                     {config.mailbox.stats.draftsCreated}
                   </span>
                 </div>

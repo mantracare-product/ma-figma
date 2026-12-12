@@ -1139,8 +1139,8 @@ export default function GenerateDocumentDrawer({
         title: "Current Profile Data (Default)",
         subtitle: "Pre-filled with system profile fields",
         badge: "PROFILE DATA",
-        icon: <User className="w-3.5 h-3.5 text-slate-700" />,
-        bgColor: "bg-slate-100",
+        icon: <User className="w-3.5 h-3.5 text-fg-secondary" />,
+        bgColor: "bg-surface-muted",
       };
     }
     if (selectedSourceId.startsWith("webform_")) {
@@ -1150,8 +1150,8 @@ export default function GenerateDocumentDrawer({
         title: `WebForm Response #${subId}`,
         subtitle: sub ? `Form #${sub.formId} • Submitted ${sub.submittedAt}` : "WebForm submission response",
         badge: "WEBFORM RESPONSE",
-        icon: <FileText className="w-3.5 h-3.5 text-slate-700" />,
-        bgColor: "bg-slate-100",
+        icon: <FileText className="w-3.5 h-3.5 text-fg-secondary" />,
+        bgColor: "bg-surface-muted",
       };
     }
     if (selectedSourceId.startsWith("transcript_")) {
@@ -1161,16 +1161,16 @@ export default function GenerateDocumentDrawer({
         title: `Transcript #${sessionId}`,
         subtitle: session ? `${session.extractedData.diagnosis || "Clinical Note"} • ${session.createdAt}` : "AI Scribe extraction",
         badge: "AI TRANSCRIPT",
-        icon: <Mic className="w-3.5 h-3.5 text-slate-700" />,
-        bgColor: "bg-slate-100",
+        icon: <Mic className="w-3.5 h-3.5 text-fg-secondary" />,
+        bgColor: "bg-surface-muted",
       };
     }
     return {
       title: "Current Profile Data (Default)",
       subtitle: "Pre-filled with system profile fields",
       badge: "PROFILE DATA",
-      icon: <User className="w-3.5 h-3.5 text-slate-700" />,
-      bgColor: "bg-slate-100",
+      icon: <User className="w-3.5 h-3.5 text-fg-secondary" />,
+      bgColor: "bg-surface-muted",
     };
   };
 
@@ -1189,7 +1189,7 @@ export default function GenerateDocumentDrawer({
             ? "Preview generated document, edit field values, print or download as PDF / DOCX"
             : "Select a document template to populate with client data"
         }
-        icon={<FileText className="w-5 h-5 text-slate-700" />}
+        icon={<FileText className="w-5 h-5 text-fg-secondary" />}
         width={selectedTemplate ? "max-w-[94vw] lg:max-w-6xl" : "max-w-3xl"}
         zIndex={650}
         footer={
@@ -1199,7 +1199,7 @@ export default function GenerateDocumentDrawer({
                 <button
                   type="button"
                   onClick={() => onToggleStatus(previewDoc.id)}
-                  className="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 border border-line-strong rounded-xl text-xs font-bold text-fg-secondary bg-surface hover:bg-surface-muted transition-colors cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Status: {previewDoc.status} (Click to toggle)
@@ -1212,11 +1212,11 @@ export default function GenerateDocumentDrawer({
                 <button
                   type="button"
                   onClick={handlePrintDocument}
-                  className="flex items-center gap-1.5 px-3.5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   disabled={isSaving}
                 >
-                  <Printer className="w-4 h-4 text-slate-600" />
+                  <Printer className="w-4 h-4 text-fg-tertiary" />
                   <span>Print Document</span>
                 </button>
 
@@ -1224,11 +1224,11 @@ export default function GenerateDocumentDrawer({
                 <button
                   type="button"
                   onClick={() => setShareDrawerOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   disabled={isSaving}
                 >
-                  <Share2 className="w-4 h-4 text-blue-600" />
+                  <Share2 className="w-4 h-4 text-primary-fg-600" />
                   <span>Share</span>
                 </button>
 
@@ -1237,18 +1237,18 @@ export default function GenerateDocumentDrawer({
                   <button
                     type="button"
                     onClick={() => setDownloadDropdownOpen((v) => !v)}
-                    className="flex items-center gap-2 px-4 py-2 bg-[#1F2937] hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                    className="flex items-center gap-2 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     disabled={isSaving}
                   >
                     {isSaving ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-slate-200" />
+                        <Loader2 className="w-4 h-4 animate-spin text-fg-on-emphasis-muted" />
                         <span>Generating File...</span>
                       </>
                     ) : (
                       <>
-                        <Download className="w-4 h-4 text-slate-200" />
+                        <Download className="w-4 h-4 text-fg-on-emphasis-muted" />
                         <span>Download Document</span>
                         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${downloadDropdownOpen ? "rotate-180" : ""}`} />
                       </>
@@ -1260,23 +1260,23 @@ export default function GenerateDocumentDrawer({
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setDownloadDropdownOpen(false)} />
                       <div
-                        className="absolute right-0 bottom-full mb-1.5 w-56 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                        className="absolute right-0 bottom-full mb-1.5 w-56 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 block border-b border-slate-100 mb-1">
+                        <span className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-2 py-1 block border-b border-line-subtle mb-1">
                           SELECT DOWNLOAD FORMAT
                         </span>
                         <div className="space-y-0.5">
                           <button
                             type="button"
                             onClick={() => handleDownloadFormat("pdf")}
-                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-between group cursor-pointer"
+                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
                           >
                             <div className="flex items-center gap-2.5">
-                              <FileText className="w-4 h-4 text-rose-600 shrink-0" />
+                              <FileText className="w-4 h-4 text-accent-rose-fg-600 shrink-0" />
                               <div>
-                                <p className="text-xs font-bold text-slate-900 group-hover:text-rose-600">Download as PDF</p>
-                                <p className="text-[10px] text-slate-400">Formatted Portable Document (.pdf)</p>
+                                <p className="text-xs font-bold text-fg group-hover:text-accent-rose-fg-600">Download as PDF</p>
+                                <p className="text-[10px] text-fg-subtle">Formatted Portable Document (.pdf)</p>
                               </div>
                             </div>
                           </button>
@@ -1284,13 +1284,13 @@ export default function GenerateDocumentDrawer({
                           <button
                             type="button"
                             onClick={() => handleDownloadFormat("docx")}
-                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-between group cursor-pointer"
+                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
                           >
                             <div className="flex items-center gap-2.5">
-                              <FileSpreadsheet className="w-4 h-4 text-blue-600 shrink-0" />
+                              <FileSpreadsheet className="w-4 h-4 text-primary-fg-600 shrink-0" />
                               <div>
-                                <p className="text-xs font-bold text-slate-900 group-hover:text-blue-600">Download as Word</p>
-                                <p className="text-[10px] text-slate-400">Editable Word Document (.docx)</p>
+                                <p className="text-xs font-bold text-fg group-hover:text-primary-fg-600">Download as Word</p>
+                                <p className="text-[10px] text-fg-subtle">Editable Word Document (.docx)</p>
                               </div>
                             </div>
                           </button>
@@ -1306,31 +1306,31 @@ export default function GenerateDocumentDrawer({
       >
         <div className="space-y-5">
           {/* Client Info Strip Header */}
-          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4 text-xs">
+          <div className="p-3.5 bg-surface-subtle border border-line rounded-xl flex items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-lg bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold">
                 <User className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-900 text-sm truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <span className="font-bold text-fg text-sm truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     {client.name}
                   </span>
                   {client.companyName && (
-                    <span className="text-[11px] text-slate-500 font-medium px-2 py-0.5 bg-white border border-slate-200 rounded-md truncate">
+                    <span className="text-[11px] text-fg-muted font-medium px-2 py-0.5 bg-surface border border-line rounded-md truncate">
                       {client.companyName}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 text-slate-500 text-[11px] mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-slate-400" /> {client.email}</span>
-                  {client.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-slate-400" /> {client.phone}</span>}
-                  {client.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-slate-400" /> {client.location}</span>}
+                <div className="flex items-center gap-3 text-fg-muted text-[11px] mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-fg-subtle" /> {client.email}</span>
+                  {client.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-fg-subtle" /> {client.phone}</span>}
+                  {client.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-fg-subtle" /> {client.location}</span>}
                 </div>
               </div>
             </div>
 
-            <span className="px-2.5 py-1 bg-slate-200/80 text-slate-800 font-semibold rounded-lg text-[11px] shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <span className="px-2.5 py-1 bg-surface-strong/80 text-fg-soft font-semibold rounded-lg text-[11px] shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
               Responsible: {client.responsible || "Staff Member"}
             </span>
           </div>
@@ -1340,13 +1340,13 @@ export default function GenerateDocumentDrawer({
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-fg-subtle" />
                   <input
                     type="text"
                     placeholder="Search templates by name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-500"
+                    className="w-full pl-9 pr-4 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-max"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
@@ -1354,7 +1354,7 @@ export default function GenerateDocumentDrawer({
                 <button
                   type="button"
                   onClick={() => setShowAddTemplateDrawer(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1F2937] hover:bg-slate-800 text-white font-medium text-xs rounded-xl transition-colors shadow-xs cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis font-medium text-xs rounded-xl transition-colors shadow-xs cursor-pointer shrink-0"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1363,16 +1363,16 @@ export default function GenerateDocumentDrawer({
               </div>
 
               {/* Templates Table */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+              <div className="border border-line rounded-xl overflow-hidden shadow-xs">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr style={{ backgroundColor: "#1F2937", height: "42px" }} className="text-white">
+                    <tr style={{ backgroundColor: "var(--emphasis-soft-alt)", height: "42px" }} className="text-fg-on-emphasis">
                       <th className="px-3 py-2 text-left font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
                         <div className="flex items-center gap-1">
                           <span>Template Name</span>
                           <div className="group relative inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-slate-300 hover:text-white cursor-pointer" />
-                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-slate-700">
+                            <Info className="w-3.5 h-3.5 text-fg-faint hover:text-fg-on-emphasis cursor-pointer" />
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-emphasis-muted">
                               Name and title of the document template
                             </div>
                           </div>
@@ -1382,8 +1382,8 @@ export default function GenerateDocumentDrawer({
                         <div className="flex items-center gap-1">
                           <span>Category</span>
                           <div className="group relative inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-slate-300 hover:text-white cursor-pointer" />
-                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-slate-700">
+                            <Info className="w-3.5 h-3.5 text-fg-faint hover:text-fg-on-emphasis cursor-pointer" />
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-emphasis-muted">
                               Assigned functional template category
                             </div>
                           </div>
@@ -1393,8 +1393,8 @@ export default function GenerateDocumentDrawer({
                         <div className="flex items-center gap-1">
                           <span>Fillable Fields</span>
                           <div className="group relative inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-slate-300 hover:text-white cursor-pointer" />
-                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-slate-700">
+                            <Info className="w-3.5 h-3.5 text-fg-faint hover:text-fg-on-emphasis cursor-pointer" />
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-emphasis-muted">
                               Total dynamic placeholders populated from client data
                             </div>
                           </div>
@@ -1404,8 +1404,8 @@ export default function GenerateDocumentDrawer({
                         <div className="flex items-center gap-1">
                           <span>Created Date</span>
                           <div className="group relative inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-slate-300 hover:text-white cursor-pointer" />
-                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-slate-700">
+                            <Info className="w-3.5 h-3.5 text-fg-faint hover:text-fg-on-emphasis cursor-pointer" />
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-44 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit font-normal border border-emphasis-muted">
                               Date when this template was created
                             </div>
                           </div>
@@ -1419,7 +1419,7 @@ export default function GenerateDocumentDrawer({
                   <tbody>
                     {filteredTemplates.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="text-center py-10 text-slate-400 italic text-sm">
+                        <td colSpan={5} className="text-center py-10 text-fg-subtle italic text-sm">
                           No matching document templates found. Click "Create New Template" to add one.
                         </td>
                       </tr>
@@ -1428,21 +1428,21 @@ export default function GenerateDocumentDrawer({
                         <tr
                           key={tpl.id}
                           onClick={() => handleSelectTemplate(tpl)}
-                          className={`cursor-pointer transition-colors hover:bg-slate-100/60 ${idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"
+                          className={`cursor-pointer transition-colors hover:bg-surface-muted/60 ${idx % 2 === 0 ? "bg-surface" : "bg-surface-subtle/50"
                             }`}
                         >
-                          <td className="px-3 py-3 font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          <td className="px-3 py-3 font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                             {tpl.name}
                           </td>
                           <td className="px-3 py-3">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-surface-muted text-fg-soft border border-line">
                               {tpl.category || "General"}
                             </span>
                           </td>
-                          <td className="px-3 py-3 text-slate-600 font-mono">
+                          <td className="px-3 py-3 text-fg-tertiary font-mono">
                             {tpl.extractedFields.length} fillable fields
                           </td>
-                          <td className="px-3 py-3 text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <td className="px-3 py-3 text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                             {tpl.createdAt}
                           </td>
                           <td className="px-3 py-3 text-right">
@@ -1452,7 +1452,7 @@ export default function GenerateDocumentDrawer({
                                 e.stopPropagation();
                                 handleSelectTemplate(tpl);
                               }}
-                              className="px-3 py-1.5 bg-[#1F2937] hover:bg-slate-800 text-white font-bold text-xs rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+                              className="px-3 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis font-bold text-xs rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <span>Select Template</span>
@@ -1472,51 +1472,51 @@ export default function GenerateDocumentDrawer({
               {/* LEFT PANEL: Document Preview Canvas */}
               <div className="col-span-12 lg:col-span-7 xl:col-span-8 space-y-3 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                     DOCUMENT PREVIEW
                   </span>
-                  <span className="text-[11px] text-slate-400 font-medium truncate ml-2">
-                    Template: <strong className="text-slate-800">{selectedTemplate.name}</strong>
+                  <span className="text-[11px] text-fg-subtle font-medium truncate ml-2">
+                    Template: <strong className="text-fg-soft">{selectedTemplate.name}</strong>
                   </span>
                 </div>
 
                 {/* Loading state OR Document Page Preview */}
                 {isGeneratingDoc ? (
-                  <div className="flex flex-col items-center justify-center p-12 bg-white border border-slate-200 rounded-2xl shadow-xs min-h-[420px]">
-                    <Loader2 className="w-8 h-8 animate-spin text-slate-800 mb-3" />
-                    <h4 className="text-sm font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <div className="flex flex-col items-center justify-center p-12 bg-surface border border-line rounded-2xl shadow-xs min-h-[420px]">
+                    <Loader2 className="w-8 h-8 animate-spin text-fg-soft mb-3" />
+                    <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Generating Document...
                     </h4>
-                    <p className="text-xs text-slate-500 mt-1 font-outfit">
+                    <p className="text-xs text-fg-muted mt-1 font-outfit">
                       Pre-filling template placeholders with {client.name}'s system data
                     </p>
                   </div>
                 ) : (
                   <div
                     ref={previewOuterRef}
-                    className="border border-slate-300 rounded-2xl bg-slate-200/80 p-4 sm:p-6 min-h-[560px] animate-in fade-in-50 duration-150 overflow-y-auto overflow-x-hidden max-h-[calc(100vh-230px)] shadow-inner flex flex-col items-center"
+                    className="border border-line-strong rounded-2xl bg-surface-strong/80 p-4 sm:p-6 min-h-[560px] animate-in fade-in-50 duration-150 overflow-y-auto overflow-x-hidden max-h-[calc(100vh-230px)] shadow-inner flex flex-col items-center"
                   >
                     {/* Zoom & Canvas Scale Bar */}
-                    <div className="w-full flex items-center justify-between mb-3 px-1 text-xs text-slate-500">
-                      <span className="font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <div className="w-full flex items-center justify-between mb-3 px-1 text-xs text-fg-muted">
+                      <span className="font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                         A4 Page View
                       </span>
-                      <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-0.5 shadow-2xs">
+                      <div className="flex items-center gap-1.5 bg-surface border border-line rounded-lg px-2 py-0.5 shadow-2xs">
                         <button
                           type="button"
                           onClick={() => setPreviewScale((s) => Math.max(0.35, Number((s - 0.05).toFixed(2))))}
-                          className="px-1.5 py-0.5 hover:bg-slate-100 rounded text-slate-700 font-bold text-xs cursor-pointer"
+                          className="px-1.5 py-0.5 hover:bg-surface-muted rounded text-fg-secondary font-bold text-xs cursor-pointer"
                           title="Zoom Out"
                         >
                           -
                         </button>
-                        <span className="font-mono text-[11px] font-bold text-slate-800 min-w-[34px] text-center">
+                        <span className="font-mono text-[11px] font-bold text-fg-soft min-w-[34px] text-center">
                           {Math.round(previewScale * 100)}%
                         </span>
                         <button
                           type="button"
                           onClick={() => setPreviewScale((s) => Math.min(1.2, Number((s + 0.05).toFixed(2))))}
-                          className="px-1.5 py-0.5 hover:bg-slate-100 rounded text-slate-700 font-bold text-xs cursor-pointer"
+                          className="px-1.5 py-0.5 hover:bg-surface-muted rounded text-fg-secondary font-bold text-xs cursor-pointer"
                           title="Zoom In"
                         >
                           +
@@ -1529,7 +1529,7 @@ export default function GenerateDocumentDrawer({
                               setPreviewScale(Math.min(1, Math.max(0.4, Number((targetWidth / 816).toFixed(2)))));
                             }
                           }}
-                          className="ml-1 text-[10px] text-slate-500 hover:text-slate-900 underline font-medium cursor-pointer"
+                          className="ml-1 text-[10px] text-fg-muted hover:text-fg underline font-medium cursor-pointer"
                         >
                           Fit
                         </button>
@@ -1547,7 +1547,7 @@ export default function GenerateDocumentDrawer({
                     >
                       <div
                         ref={docxContainerRef}
-                        className="docx-preview-wrapper transition-transform duration-100 [&_.docx-wrapper]:bg-transparent [&_.docx-wrapper]:p-0 [&_.docx-wrapper]:w-full [&_.docx-wrapper]:flex [&_.docx-wrapper]:justify-center [&_section.docx]:shadow-2xl [&_section.docx]:rounded-xl [&_section.docx]:mx-auto [&_section.docx]:border [&_section.docx]:border-slate-300"
+                        className="docx-preview-wrapper transition-transform duration-100 [&_.docx-wrapper]:bg-transparent [&_.docx-wrapper]:p-0 [&_.docx-wrapper]:w-full [&_.docx-wrapper]:flex [&_.docx-wrapper]:justify-center [&_section.docx]:shadow-2xl [&_section.docx]:rounded-xl [&_section.docx]:mx-auto [&_section.docx]:border [&_section.docx]:border-line-strong"
                         style={{
                           width: "816px",
                           minWidth: "816px",
@@ -1561,7 +1561,7 @@ export default function GenerateDocumentDrawer({
                     {/* Styled A4 Paper Sheet Frame (Always active fallback when docx is not rendered or for HTML/text templates) */}
                     {(!isDocxRendered || !selectedTemplate?.rawDocxBase64) && (
                       <div
-                        className="bg-white border border-slate-300/80 rounded-xl shadow-xl p-8 sm:p-10 pb-16 min-h-[580px] w-full max-w-[620px] text-slate-900 transition-all text-left animate-in fade-in-50 box-border overflow-hidden"
+                        className="bg-surface border border-line-strong/80 rounded-xl shadow-xl p-8 sm:p-10 pb-16 min-h-[580px] w-full max-w-[620px] text-fg transition-all text-left animate-in fade-in-50 box-border overflow-hidden"
                         style={{
                           fontFamily: "Calibri, Arial, -apple-system, sans-serif",
                           boxShadow: "0 10px 30px -5px rgba(0, 0, 0, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
@@ -1569,26 +1569,26 @@ export default function GenerateDocumentDrawer({
                       >
                         {/<[a-z][\s\S]*>/i.test(getRenderedText()) ? (
                           <div
-                            className="word-doc-preview text-slate-900 leading-normal break-words text-left w-full overflow-hidden
+                            className="word-doc-preview text-fg leading-normal break-words text-left w-full overflow-hidden
                               [&_*]:!max-w-full [&_*]:!box-border
                               [&_h1]:text-[22px] [&_h1]:font-bold [&_h1]:text-[#2E75B6] [&_h1]:mb-1.5 [&_h1]:text-left [&_h1]:tracking-tight
                               [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:text-[#2E75B6] [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:text-left
-                              [&_h3]:text-[14px] [&_h3]:font-bold [&_h3]:text-[#1F4E78] [&_h3]:mt-3 [&_h3]:mb-1.5 [&_h3]:text-left
-                              [&_p]:mb-2.5 [&_p]:text-[13px] [&_p]:text-slate-800 [&_p]:leading-relaxed
-                              [&_p.subtitle]:text-[13px] [&_p.subtitle]:text-[#595959] [&_p.subtitle]:italic [&_p.subtitle]:mb-4
-                              [&_em]:italic [&_em]:text-[#595959]
-                              [&_table]:!w-full [&_table]:!border-collapse [&_table]:my-4 [&_table]:!border [&_table]:!border-slate-400 [&_table]:!table-fixed
-                              [&_th]:!border [&_th]:!border-slate-400 [&_th]:!bg-slate-50 [&_th]:!p-2.5 [&_th]:!font-bold [&_th]:!text-[12px] [&_th]:!text-black [&_th]:!text-left [&_th]:!break-words
-                              [&_td]:!border [&_td]:!border-slate-300 [&_td]:!p-2.5 [&_td]:!text-[13px] [&_td]:!text-slate-900 [&_td]:!align-middle [&_td]:!break-words
-                              [&_tr>td:first-child]:!font-bold [&_tr>td:first-child]:!text-slate-800 [&_tr>td:first-child]:!w-[30%]
-                              [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-slate-300 [&_hr]:my-4
+                              [&_h3]:text-[14px] [&_h3]:font-bold [&_h3]:text-info-fg-900-alt [&_h3]:mt-3 [&_h3]:mb-1.5 [&_h3]:text-left
+                              [&_p]:mb-2.5 [&_p]:text-[13px] [&_p]:text-fg-soft [&_p]:leading-relaxed
+                              [&_p.subtitle]:text-[13px] [&_p.subtitle]:text-fg-tertiary-alt3 [&_p.subtitle]:italic [&_p.subtitle]:mb-4
+                              [&_em]:italic [&_em]:text-fg-tertiary-alt3
+                              [&_table]:!w-full [&_table]:!border-collapse [&_table]:my-4 [&_table]:!border [&_table]:!border-line-stronger [&_table]:!table-fixed
+                              [&_th]:!border [&_th]:!border-line-stronger [&_th]:!bg-surface-subtle [&_th]:!p-2.5 [&_th]:!font-bold [&_th]:!text-[12px] [&_th]:!text-black [&_th]:!text-left [&_th]:!break-words
+                              [&_td]:!border [&_td]:!border-line-strong [&_td]:!p-2.5 [&_td]:!text-[13px] [&_td]:!text-fg [&_td]:!align-middle [&_td]:!break-words
+                              [&_tr>td:first-child]:!font-bold [&_tr>td:first-child]:!text-fg-soft [&_tr>td:first-child]:!w-[30%]
+                              [&_hr]:border-0 [&_hr]:border-t [&_hr]:border-line-strong [&_hr]:my-4
                               [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5
                               [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5
                               [&_img]:!max-w-full [&_img]:!h-auto"
                             dangerouslySetInnerHTML={{ __html: getRenderedText() }}
                           />
                         ) : (
-                          <div className="word-doc-preview text-slate-900 space-y-4 text-left">
+                          <div className="word-doc-preview text-fg space-y-4 text-left">
                             {(() => {
                               const raw = getRenderedText();
                               const lines = raw.split("\n").map((l) => l.trim());
@@ -1644,7 +1644,7 @@ export default function GenerateDocumentDrawer({
                                         {headerLines[0]}
                                       </h1>
                                       {headerLines.slice(1).map((hl, hIdx) => (
-                                        <p key={hIdx} className="text-[13px] italic text-[#595959] mb-2">
+                                        <p key={hIdx} className="text-[13px] italic text-fg-tertiary-alt3 mb-2">
                                           {hl}
                                         </p>
                                       ))}
@@ -1652,14 +1652,14 @@ export default function GenerateDocumentDrawer({
                                   )}
 
                                   {tableRows.length > 0 && (
-                                    <table className="w-full border-collapse border border-black my-3.5 text-xs">
+                                    <table className="w-full border-collapse border border-scrim my-3.5 text-xs">
                                       <tbody>
                                         {tableRows.map((row, rIdx) => (
                                           <tr key={rIdx}>
-                                            <td className="border border-black p-1.5 px-2.5 font-bold text-black w-[28%] min-w-[110px] text-[13px]">
+                                            <td className="border border-scrim p-1.5 px-2.5 font-bold text-black w-[28%] min-w-[110px] text-[13px]">
                                               {row.label}
                                             </td>
-                                            <td className="border border-black p-1.5 px-2.5 text-slate-900 text-[13px]">
+                                            <td className="border border-scrim p-1.5 px-2.5 text-fg text-[13px]">
                                               {row.value}
                                             </td>
                                           </tr>
@@ -1670,7 +1670,7 @@ export default function GenerateDocumentDrawer({
 
                                   {footerLines.length > 0 && (
                                     <div className="pt-2">
-                                      <hr className="border-0 border-t border-slate-300 my-3.5" />
+                                      <hr className="border-0 border-t border-line-strong my-3.5" />
                                       {footerLines.map((fl, fIdx) => (
                                         <p key={fIdx} className="text-[11px] text-[#666666] leading-normal">
                                           {fl}
@@ -1692,18 +1692,18 @@ export default function GenerateDocumentDrawer({
               {/* RIGHT PANEL: Extracted Filled Fields Editor (Sticky to top) */}
               <div className="col-span-12 lg:col-span-5 xl:col-span-4 space-y-3 min-w-0 sticky top-0 self-start z-10">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {isReadOnly ? "DOCUMENT RECORD FIELDS" : `FILLED FIELDS & VALUES (${activePlaceholders.length})`}
                   </span>
                   {isReadOnly ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-muted text-fg-tertiary border border-line uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Read-Only View
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleSourceChange("current")}
-                      className="text-[11px] text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer font-medium"
+                      className="text-[11px] text-fg-muted hover:text-fg flex items-center gap-1 cursor-pointer font-medium"
                       title="Reset to system profile defaults"
                     >
                       <RefreshCw className="w-3 h-3" />
@@ -1713,33 +1713,33 @@ export default function GenerateDocumentDrawer({
                 </div>
 
                 {isReadOnly ? (
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between text-xs">
+                  <div className="p-3 bg-surface-subtle border border-line rounded-2xl flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5 text-slate-600" />
-                      <span className="font-semibold text-slate-700 truncate">Source: {previewDoc?.valueBy || "Document Record Data"}</span>
+                      <FileText className="w-3.5 h-3.5 text-fg-tertiary" />
+                      <span className="font-semibold text-fg-secondary truncate">Source: {previewDoc?.valueBy || "Document Record Data"}</span>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 uppercase shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong text-fg-secondary uppercase shrink-0">
                       {previewDoc?.status || "Verified"}
                     </span>
                   </div>
                 ) : (
                   /* DATA SOURCE SELECTOR (Conditional 2nd Dropdown & Minimal Clean UI with Info Icon) */
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5 shadow-2xs">
+                  <div className="p-3 bg-surface-subtle border border-line rounded-2xl space-y-2.5 shadow-2xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-slate-700" />
-                      <span className="text-xs font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <Database className="w-3.5 h-3.5 text-fg-secondary" />
+                      <span className="text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Auto-Fill From Source
                       </span>
                       <div className="group relative inline-flex items-center">
-                        <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-pointer" />
-                        <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-slate-700">
+                        <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
+                        <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
                           Maps and populates template placeholders automatically.
                         </div>
                       </div>
                     </div>
                     <span
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-800 uppercase tracking-wider"
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong/80 text-fg-soft uppercase tracking-wider"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {selectedSourceInfo.badge}
@@ -1750,12 +1750,12 @@ export default function GenerateDocumentDrawer({
                     {/* STEP 1: Select Source Type Category (Custom Styled Popover) */}
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                           SELECT SOURCE
                         </label>
                         <div className="group relative inline-flex items-center">
-                          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-pointer" />
-                          <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-slate-700">
+                          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
+                          <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
                             Choose category of data to pre-fill template placeholders.
                           </div>
                         </div>
@@ -1768,7 +1768,7 @@ export default function GenerateDocumentDrawer({
                             setSourceTypeDropdownOpen(!sourceTypeDropdownOpen);
                             setRecordDropdownOpen(false);
                           }}
-                          className="w-full p-2.5 bg-white border border-slate-200 hover:border-slate-400 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-slate-900 shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left"
+                          className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <span className="truncate">
@@ -1776,14 +1776,14 @@ export default function GenerateDocumentDrawer({
                             {selectedSourceType === "webform" && `WebForm Responses (${webformSources.length})`}
                             {selectedSourceType === "transcript" && `AI Scribe Transcripts (${transcriptSources.length})`}
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${sourceTypeDropdownOpen ? "rotate-180 text-slate-700" : ""}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${sourceTypeDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
                         </button>
 
                         {sourceTypeDropdownOpen && (
                           <>
                             <div className="fixed inset-0 z-40" onClick={() => setSourceTypeDropdownOpen(false)} />
                             <div
-                              className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden p-1 space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                              className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <button
@@ -1792,11 +1792,11 @@ export default function GenerateDocumentDrawer({
                                   handleSourceTypeChange("current");
                                   setSourceTypeDropdownOpen(false);
                                 }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "current" ? "bg-slate-100 text-slate-900 font-bold" : "hover:bg-slate-50 text-slate-700"
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "current" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
                                   }`}
                               >
                                 <span>Current Profile Data</span>
-                                {selectedSourceType === "current" && <Check className="w-3.5 h-3.5 text-slate-900" />}
+                                {selectedSourceType === "current" && <Check className="w-3.5 h-3.5 text-fg" />}
                               </button>
 
                               <button
@@ -1805,11 +1805,11 @@ export default function GenerateDocumentDrawer({
                                   handleSourceTypeChange("webform");
                                   setSourceTypeDropdownOpen(false);
                                 }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "webform" ? "bg-slate-100 text-slate-900 font-bold" : "hover:bg-slate-50 text-slate-700"
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "webform" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
                                   }`}
                               >
                                 <span>WebForm Responses ({webformSources.length})</span>
-                                {selectedSourceType === "webform" && <Check className="w-3.5 h-3.5 text-slate-900" />}
+                                {selectedSourceType === "webform" && <Check className="w-3.5 h-3.5 text-fg" />}
                               </button>
 
                               <button
@@ -1818,11 +1818,11 @@ export default function GenerateDocumentDrawer({
                                   handleSourceTypeChange("transcript");
                                   setSourceTypeDropdownOpen(false);
                                 }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "transcript" ? "bg-slate-100 text-slate-900 font-bold" : "hover:bg-slate-50 text-slate-700"
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "transcript" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
                                   }`}
                               >
                                 <span>AI Scribe Transcripts ({transcriptSources.length})</span>
-                                {selectedSourceType === "transcript" && <Check className="w-3.5 h-3.5 text-slate-900" />}
+                                {selectedSourceType === "transcript" && <Check className="w-3.5 h-3.5 text-fg" />}
                               </button>
                             </div>
                           </>
@@ -1834,12 +1834,12 @@ export default function GenerateDocumentDrawer({
                     {selectedSourceType !== "current" && (
                       <div className="space-y-1 animate-in fade-in-50 duration-150">
                         <div className="flex items-center gap-1.5">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                             SELECT RECORD
                           </label>
                           <div className="group relative inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-pointer" />
-                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-slate-900 text-white text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-slate-700">
+                            <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
+                            <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
                               Select specific response or session record to extract data.
                             </div>
                           </div>
@@ -1849,7 +1849,7 @@ export default function GenerateDocumentDrawer({
                           {selectedSourceType === "webform" && (
                             <>
                               {webformSources.length === 0 ? (
-                                <div className="w-full p-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-400 italic">
+                                <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
                                   No WebForm responses available
                                 </div>
                               ) : (
@@ -1860,7 +1860,7 @@ export default function GenerateDocumentDrawer({
                                       setRecordDropdownOpen(!recordDropdownOpen);
                                       setSourceTypeDropdownOpen(false);
                                     }}
-                                    className="w-full p-2.5 bg-white border border-slate-200 hover:border-slate-400 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-slate-900 shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
+                                    className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
                                     style={{ fontFamily: "Outfit, sans-serif" }}
                                   >
                                     <span className="truncate">
@@ -1869,14 +1869,14 @@ export default function GenerateDocumentDrawer({
                                         return currentWf ? `WebForm Response #${currentWf.id} (${currentWf.submittedAt})` : "Select WebForm Response";
                                       })()}
                                     </span>
-                                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-slate-700" : ""}`} />
+                                    <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
                                   </button>
 
                                   {recordDropdownOpen && (
                                     <>
                                       <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
                                       <div
-                                        className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                                        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
                                         style={{ fontFamily: "Outfit, sans-serif" }}
                                       >
                                         {webformSources.map((wf) => {
@@ -1889,11 +1889,11 @@ export default function GenerateDocumentDrawer({
                                                 handleSourceChange(`webform_${wf.id}`);
                                                 setRecordDropdownOpen(false);
                                               }}
-                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-slate-100 text-slate-900 font-bold" : "hover:bg-slate-50 text-slate-700"
+                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
                                                 }`}
                                             >
                                               <span className="truncate">WebForm Response #{wf.id} ({wf.submittedAt})</span>
-                                              {isSelected && <Check className="w-3.5 h-3.5 text-slate-900 shrink-0 ml-2" />}
+                                              {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
                                             </button>
                                           );
                                         })}
@@ -1908,7 +1908,7 @@ export default function GenerateDocumentDrawer({
                           {selectedSourceType === "transcript" && (
                             <>
                               {transcriptSources.length === 0 ? (
-                                <div className="w-full p-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-400 italic">
+                                <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
                                   No AI Scribe transcripts available
                                 </div>
                               ) : (
@@ -1919,7 +1919,7 @@ export default function GenerateDocumentDrawer({
                                       setRecordDropdownOpen(!recordDropdownOpen);
                                       setSourceTypeDropdownOpen(false);
                                     }}
-                                    className="w-full p-2.5 bg-white border border-slate-200 hover:border-slate-400 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-slate-900 shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
+                                    className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
                                     style={{ fontFamily: "Outfit, sans-serif" }}
                                   >
                                     <span className="truncate">
@@ -1928,14 +1928,14 @@ export default function GenerateDocumentDrawer({
                                         return currentTr ? `Transcript #${currentTr.id} — ${currentTr.extractedData.diagnosis || "Clinical Note"}` : "Select Transcript";
                                       })()}
                                     </span>
-                                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-slate-700" : ""}`} />
+                                    <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
                                   </button>
 
                                   {recordDropdownOpen && (
                                     <>
                                       <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
                                       <div
-                                        className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                                        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
                                         style={{ fontFamily: "Outfit, sans-serif" }}
                                       >
                                         {transcriptSources.map((tr) => {
@@ -1948,11 +1948,11 @@ export default function GenerateDocumentDrawer({
                                                 handleSourceChange(`transcript_${tr.id}`);
                                                 setRecordDropdownOpen(false);
                                               }}
-                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-slate-100 text-slate-900 font-bold" : "hover:bg-slate-50 text-slate-700"
+                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
                                                 }`}
                                             >
                                               <span className="truncate">Transcript #{tr.id} — {tr.extractedData.diagnosis || "Clinical Note"}</span>
-                                              {isSelected && <Check className="w-3.5 h-3.5 text-slate-900 shrink-0 ml-2" />}
+                                              {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
                                             </button>
                                           );
                                         })}
@@ -1970,8 +1970,8 @@ export default function GenerateDocumentDrawer({
                 </div>
               )}
 
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 max-h-[calc(100vh-360px)] overflow-y-auto">
-                  <p className="text-[11px] text-slate-500 leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="p-4 bg-surface-subtle border border-line rounded-2xl space-y-3 max-h-[calc(100vh-360px)] overflow-y-auto">
+                  <p className="text-[11px] text-fg-muted leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {isReadOnly
                       ? `The values below were recorded for this document. Displayed in non-editable form:`
                       : `The placeholders below were pre-filled from ${selectedSourceId === "current" ? `${client.name}'s profile data` : selectedSourceId.startsWith("webform_") ? "WebForm submission response" : "AI Scribe transcript extraction"}. You can manually edit any field value:`
@@ -1979,7 +1979,7 @@ export default function GenerateDocumentDrawer({
                   </p>
 
                   {activePlaceholders.length === 0 ? (
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500 italic">
+                    <div className="p-3 bg-surface border border-line rounded-xl text-xs text-fg-muted italic">
                       No fillable placeholders detected in this template.
                     </div>
                   ) : (
@@ -1988,12 +1988,12 @@ export default function GenerateDocumentDrawer({
                       const val = fieldValues[key] || "";
 
                       return (
-                        <div key={key} className="space-y-1 bg-white p-2.5 border border-slate-200 rounded-xl">
+                        <div key={key} className="space-y-1 bg-surface p-2.5 border border-line rounded-xl">
                           <div className="flex items-center justify-between">
-                            <label className="block text-[11px] font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <label className="block text-[11px] font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                               {displayLabel}
                             </label>
-                            <span className="text-[10px] font-mono font-semibold text-slate-400">
+                            <span className="text-[10px] font-mono font-semibold text-fg-subtle">
                               {"{"}{key}{"}"}
                             </span>
                           </div>
@@ -2005,8 +2005,8 @@ export default function GenerateDocumentDrawer({
                             onChange={(e) => !isReadOnly && handleFieldValueChange(key, e.target.value)}
                             className={`w-full px-2.5 py-1.5 border rounded-lg text-xs font-medium ${
                               isReadOnly
-                                ? "border-slate-200 bg-slate-50/70 text-slate-800 cursor-default select-all"
-                                : "border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-500"
+                                ? "border-line bg-surface-subtle/70 text-fg-soft cursor-default select-all"
+                                : "border-line bg-surface text-fg focus:outline-none focus:border-line-max"
                             }`}
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           />

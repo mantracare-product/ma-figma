@@ -41,47 +41,47 @@ export default function ClaimStatusModal({
   const ediControl = claim.ediControlNumber || "000049219";
 
   const getStatusColor = () => {
-    if (isPaid) return "bg-emerald-50 text-emerald-700 border-emerald-200";
-    if (isAccepted) return "bg-blue-50 text-blue-700 border-blue-200";
-    if (isUnderReview) return "bg-purple-50 text-purple-700 border-purple-200";
-    if (isRejected) return "bg-red-50 text-red-700 border-red-200";
-    return "bg-indigo-50 text-indigo-700 border-indigo-200";
+    if (isPaid) return "bg-success-50 text-success-fg-700 border-success-200";
+    if (isAccepted) return "bg-primary-50 text-primary-fg-700 border-primary-200";
+    if (isUnderReview) return "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200";
+    if (isRejected) return "bg-danger-50 text-danger-fg-700 border-danger-200";
+    return "bg-accent-indigo-50 text-accent-indigo-fg-700 border-accent-indigo-200";
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 z-[1000] overflow-y-auto bg-emphasis/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-4 bg-surface-subtle border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
               isPaid
-                ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                ? "bg-success-50 text-success-fg-600 border-success-200"
                 : isRejected
-                ? "bg-red-50 text-red-600 border-red-200"
-                : "bg-indigo-50 text-indigo-600 border-indigo-200"
+                ? "bg-danger-50 text-danger-fg-600 border-danger-200"
+                : "bg-accent-indigo-50 text-accent-indigo-fg-600 border-accent-indigo-200"
             }`}>
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Clearinghouse Status &bull; {claim.claimNumber}
                 </h3>
                 <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getStatusColor()}`}>
                   {claim.status}
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
-                Patient: <span className="font-semibold text-slate-700">{claim.patientName}</span> &bull; Payer:{" "}
-                <span className="font-semibold text-slate-700">{claim.payer.name}</span>
+              <p className="text-xs text-fg-muted">
+                Patient: <span className="font-semibold text-fg-secondary">{claim.patientName}</span> &bull; Payer:{" "}
+                <span className="font-semibold text-fg-secondary">{claim.payer.name}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="p-1.5 text-fg-subtle hover:text-fg-tertiary rounded-lg hover:bg-surface-strong/60 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -92,26 +92,26 @@ export default function ClaimStatusModal({
           {/* Status Hero Banner */}
           <div className={`p-4 rounded-xl border flex items-start gap-3.5 ${
             isPaid
-              ? "bg-emerald-50/70 border-emerald-200"
+              ? "bg-success-50/70 border-success-200"
               : isRejected
-              ? "bg-red-50/70 border-red-200"
+              ? "bg-danger-50/70 border-danger-200"
               : isAccepted
-              ? "bg-blue-50/70 border-blue-200"
-              : "bg-indigo-50/70 border-indigo-200"
+              ? "bg-primary-50/70 border-primary-200"
+              : "bg-accent-indigo-50/70 border-accent-indigo-200"
           }`}>
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
               isPaid
-                ? "bg-emerald-100 text-emerald-600"
+                ? "bg-success-100 text-success-fg-600"
                 : isRejected
-                ? "bg-red-100 text-red-600"
+                ? "bg-danger-100 text-danger-fg-600"
                 : isAccepted
-                ? "bg-blue-100 text-blue-600"
-                : "bg-indigo-100 text-indigo-600"
+                ? "bg-primary-100 text-primary-fg-600"
+                : "bg-accent-indigo-100 text-accent-indigo-fg-600"
             }`}>
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <h4 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {isPaid
                   ? `Claim Settled & Paid in Full ($${(claim.amountPaid || claim.totalCharge).toFixed(2)})`
                   : isAccepted
@@ -122,7 +122,7 @@ export default function ClaimStatusModal({
                   ? "Claim Rejected by Clearinghouse Gateway"
                   : "Electronic Claim Successfully Transmitted"}
               </h4>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-fg-tertiary mt-1">
                 {isPaid
                   ? `Payment remitted via ERA 835 transaction to MantraCare Health Center LLC.`
                   : isRejected
@@ -133,32 +133,32 @@ export default function ClaimStatusModal({
           </div>
 
           {/* Clearinghouse Transmission Metadata */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">
+          <div className="bg-surface-subtle border border-line rounded-xl p-4">
+            <h5 className="text-[11px] font-bold text-fg-subtle uppercase tracking-wider mb-3">
               Clearinghouse Gateway Details
             </h5>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Tracking #</span>
-                <p className="font-mono font-bold text-slate-800 text-xs mt-0.5">
+                <span className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Tracking #</span>
+                <p className="font-mono font-bold text-fg-soft text-xs mt-0.5">
                   {trackingNumber}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Batch Identifier</span>
-                <p className="font-mono font-semibold text-slate-800 text-xs mt-0.5">
+                <span className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Batch Identifier</span>
+                <p className="font-mono font-semibold text-fg-soft text-xs mt-0.5">
                   {batchId}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">EDI Control #</span>
-                <p className="font-mono font-semibold text-slate-800 text-xs mt-0.5">
+                <span className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">EDI Control #</span>
+                <p className="font-mono font-semibold text-fg-soft text-xs mt-0.5">
                   {ediControl}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Gateway Ack</span>
-                <p className="font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                <span className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Gateway Ack</span>
+                <p className="font-semibold text-success-fg-600 flex items-center gap-1 mt-0.5">
                   <ShieldCheck className="w-3.5 h-3.5" /> 999 Ack Accepted
                 </p>
               </div>
@@ -166,18 +166,18 @@ export default function ClaimStatusModal({
           </div>
 
           {/* Financial & Service Summary */}
-          <div className="border border-slate-200 rounded-xl p-3.5 bg-white grid grid-cols-3 gap-3 text-center">
+          <div className="border border-line rounded-xl p-3.5 bg-surface grid grid-cols-3 gap-3 text-center">
             <div>
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Service Date</span>
-              <span className="text-xs font-mono font-semibold text-slate-700 mt-0.5 block">{claim.serviceDate}</span>
+              <span className="text-[10px] text-fg-subtle uppercase font-bold block">Service Date</span>
+              <span className="text-xs font-mono font-semibold text-fg-secondary mt-0.5 block">{claim.serviceDate}</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Billed</span>
-              <span className="text-xs font-mono font-bold text-slate-900 mt-0.5 block">${claim.totalCharge.toFixed(2)}</span>
+              <span className="text-[10px] text-fg-subtle uppercase font-bold block">Total Billed</span>
+              <span className="text-xs font-mono font-bold text-fg mt-0.5 block">${claim.totalCharge.toFixed(2)}</span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Amount Paid</span>
-              <span className={`text-xs font-mono font-bold mt-0.5 block ${isPaid ? "text-emerald-600" : "text-slate-500"}`}>
+              <span className="text-[10px] text-fg-subtle uppercase font-bold block">Amount Paid</span>
+              <span className={`text-xs font-mono font-bold mt-0.5 block ${isPaid ? "text-success-fg-600" : "text-fg-muted"}`}>
                 ${(claim.amountPaid || 0).toFixed(2)}
               </span>
             </div>
@@ -185,7 +185,7 @@ export default function ClaimStatusModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-3.5 bg-surface-subtle border-t border-line flex items-center justify-between">
           <Button
             variant="outline"
             size="sm"
@@ -193,9 +193,9 @@ export default function ClaimStatusModal({
               onClose();
               onOpenCMS1500(claim);
             }}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-700 hover:text-red-600 hover:border-red-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-fg-secondary hover:text-danger-fg-600 hover:border-danger-200 cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-red-600" />
+            <FileText className="w-3.5 h-3.5 text-danger-fg-600" />
             View CMS-1500 Form
           </Button>
 
@@ -203,7 +203,7 @@ export default function ClaimStatusModal({
             variant="primary"
             size="sm"
             onClick={onClose}
-            className="text-xs bg-slate-900 hover:bg-slate-800 text-white cursor-pointer"
+            className="text-xs bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis cursor-pointer"
           >
             Close Status
           </Button>

@@ -99,19 +99,19 @@ export default function ProcessProductsServicesCard({
   const isAppointmentWorkflow = currentProcess.entityType === "appointment";
 
   return (
-    <div className="bg-white dark:bg-card border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-surface dark:bg-card border border-border/80 rounded-2xl p-5 shadow-xs space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
+          <div className="w-10 h-10 rounded-xl bg-accent-teal-50 text-accent-teal-fg-600 flex items-center justify-center shrink-0 border border-accent-teal-100">
             <Package className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h3 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 Assigned Products & Services
               </h3>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-teal-50 text-teal-700 border border-teal-200">
+              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-accent-teal-50 text-accent-teal-fg-700 border border-accent-teal-200">
                 {assignedServices.length} assigned
               </span>
               <InfoTooltip
@@ -123,7 +123,7 @@ export default function ProcessProductsServicesCard({
                 size="sm"
               />
             </div>
-            <p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-muted-alt mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
               {isAppointmentWorkflow
                 ? "Appointments booked for assigned services are automatically created in this workflow."
                 : "Products & services linked exclusively to this workflow."}
@@ -139,23 +139,23 @@ export default function ProcessProductsServicesCard({
               variant="outline"
               size="sm"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-1.5 text-xs font-semibold hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 transition-colors"
+              className="flex items-center gap-1.5 text-xs font-semibold hover:bg-accent-teal-50 hover:text-accent-teal-fg-700 hover:border-accent-teal-200 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Assign Product/Service</span>
             </Button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 top-full mt-1.5 w-84 max-w-[90vw] bg-white border border-gray-200 rounded-xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="p-1 mb-2 border-b border-gray-100">
+              <div className="absolute right-0 top-full mt-1.5 w-84 max-w-[90vw] bg-surface border border-line-alt rounded-xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="p-1 mb-2 border-b border-line-subtle-alt">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-2.5 top-2.5" />
                     <input
                       type="text"
                       placeholder="Search services & products..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-teal-500 transition-colors"
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-subtle border border-line-alt rounded-lg outline-none focus:bg-surface focus:border-accent-teal-500 transition-colors"
                       autoFocus
                     />
                   </div>
@@ -163,7 +163,7 @@ export default function ProcessProductsServicesCard({
 
                 <div className="max-h-60 overflow-y-auto space-y-1">
                   {filteredServices.length === 0 ? (
-                    <div className="p-3 text-center text-xs text-gray-400">
+                    <div className="p-3 text-center text-xs text-fg-subtle-alt">
                       No matching products or services found.
                     </div>
                   ) : (
@@ -181,26 +181,26 @@ export default function ProcessProductsServicesCard({
                           onClick={() => handleToggleService(svc.id)}
                           className={`w-full flex items-center justify-between p-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                             isDisabled
-                              ? "opacity-50 bg-gray-50/70 cursor-not-allowed text-gray-400"
+                              ? "opacity-50 bg-surface-subtle/70 cursor-not-allowed text-fg-subtle-alt"
                               : isSelected
-                              ? "bg-teal-50/80 text-teal-900 font-semibold"
-                              : "hover:bg-gray-50 text-gray-700"
+                              ? "bg-accent-teal-50/80 text-accent-teal-fg-900 font-semibold"
+                              : "hover:bg-surface-subtle text-fg-secondary-alt"
                           }`}
                         >
                           <div className="flex-1 min-w-0 pr-2">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-medium truncate">{svc.name}</span>
                               {svc.category && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-surface-muted-alt text-fg-tertiary-alt">
                                   {svc.category}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-gray-500 mt-0.5">
+                            <div className="flex items-center gap-2 text-[11px] text-fg-muted-alt mt-0.5">
                               <span>${svc.price || 0}</span>
                               {svc.duration && <span>· {svc.duration}m</span>}
                               {isDisabled && (
-                                <span className="text-amber-600 font-medium text-[10px]">
+                                <span className="text-warning-fg-600 font-medium text-[10px]">
                                   (Assigned to {assignedOther?.name})
                                 </span>
                               )}
@@ -209,15 +209,15 @@ export default function ProcessProductsServicesCard({
 
                           <div className="shrink-0">
                             {isSelected ? (
-                              <div className="w-4 h-4 rounded bg-teal-600 text-white flex items-center justify-center">
+                              <div className="w-4 h-4 rounded bg-accent-teal-600 text-fg-on-emphasis flex items-center justify-center">
                                 <Check className="w-3 h-3" />
                               </div>
                             ) : isDisabled ? (
-                              <div className="w-4 h-4 rounded border border-gray-300 bg-gray-100 flex items-center justify-center text-gray-400 text-[10px]">
+                              <div className="w-4 h-4 rounded border border-line-strong-alt bg-surface-muted-alt flex items-center justify-center text-fg-subtle-alt text-[10px]">
                                 ✕
                               </div>
                             ) : (
-                              <div className="w-4 h-4 rounded border border-gray-300 bg-white" />
+                              <div className="w-4 h-4 rounded border border-line-strong-alt bg-surface" />
                             )}
                           </div>
                         </button>
@@ -226,7 +226,7 @@ export default function ProcessProductsServicesCard({
                   )}
                 </div>
 
-                <div className="pt-2 mt-1 border-t border-gray-100 text-[10px] text-gray-400 text-center">
+                <div className="pt-2 mt-1 border-t border-line-subtle-alt text-[10px] text-fg-subtle-alt text-center">
                   A product cannot be assigned to more than one workflow.
                 </div>
               </div>
@@ -237,10 +237,10 @@ export default function ProcessProductsServicesCard({
 
       {/* Selected Products Chips */}
       {assignedServices.length === 0 ? (
-        <div className="py-4 px-4 rounded-xl border border-dashed border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div className="py-4 px-4 rounded-xl border border-dashed border-line-alt bg-surface-subtle/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center gap-2.5">
-            <Tag className="w-4 h-4 text-gray-400 shrink-0" />
-            <p className="text-xs text-gray-500 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <Tag className="w-4 h-4 text-fg-subtle-alt shrink-0" />
+            <p className="text-xs text-fg-muted-alt font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
               No products or services currently assigned to this workflow.
             </p>
           </div>
@@ -248,7 +248,7 @@ export default function ProcessProductsServicesCard({
             <button
               type="button"
               onClick={() => setDropdownOpen(true)}
-              className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-accent-teal-fg-600 hover:text-accent-teal-fg-700 flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Select from catalog</span>
@@ -260,22 +260,22 @@ export default function ProcessProductsServicesCard({
           {assignedServices.map((svc) => (
             <div
               key={svc.id}
-              className="group inline-flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-xl bg-teal-50/70 border border-teal-200/80 text-teal-900 text-xs shadow-2xs transition-all hover:bg-teal-100/60"
+              className="group inline-flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-xl bg-accent-teal-50/70 border border-accent-teal-200/80 text-accent-teal-fg-900 text-xs shadow-2xs transition-all hover:bg-accent-teal-100/60"
             >
               <span className="font-semibold">{svc.name}</span>
               {svc.category && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-800 font-medium">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-accent-teal-100 text-accent-teal-fg-800 font-medium">
                   {svc.category}
                 </span>
               )}
-              <span className="text-[11px] text-teal-700 font-medium">
+              <span className="text-[11px] text-accent-teal-fg-700 font-medium">
                 ${svc.price || 0}
               </span>
               {!readOnly && (
                 <button
                   type="button"
                   onClick={() => handleRemoveService(svc.id)}
-                  className="p-0.5 rounded-full hover:bg-teal-200/80 text-teal-600 hover:text-teal-800 transition-colors cursor-pointer"
+                  className="p-0.5 rounded-full hover:bg-accent-teal-200/80 text-accent-teal-fg-600 hover:text-accent-teal-fg-800 transition-colors cursor-pointer"
                   title="Unassign product from this workflow"
                   aria-label={`Unassign ${svc.name}`}
                 >

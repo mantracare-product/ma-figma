@@ -189,13 +189,13 @@ export default function Pricing() {
 
   return (
     <div
-      className="min-h-screen w-full bg-[#FAFAFA] text-[#182230] antialiased select-none"
+      className="min-h-screen w-full bg-canvas text-fg-soft-alt4 antialiased select-none"
       style={{ fontFamily: "Inter, 'DM Sans', sans-serif" }}
     >
       {/* ─────────────────────────────────────────────────────────────
           1. TOP NAVIGATION BAR (Clean, Public, Uncolored Logo)
           ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 transition-all">
+      <header className="sticky top-0 z-40 w-full bg-surface/80 backdrop-blur-md border-b border-line/80 transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
             <img
@@ -211,13 +211,13 @@ export default function Pricing() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/login"
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-fg-secondary hover:text-fg transition-colors"
             >
               Sign in
             </Link>
             <Link
               to="/signup"
-              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#182230] hover:bg-black text-white shadow-xs transition-all"
+              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis shadow-xs transition-all"
             >
               Get started free
             </Link>
@@ -231,28 +231,28 @@ export default function Pricing() {
       {isLoading ? (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 animate-pulse space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-4">
-            <div className="h-6 w-24 bg-slate-200 rounded-full mx-auto" />
-            <div className="h-10 w-3/4 bg-slate-200 rounded-2xl mx-auto" />
-            <div className="h-4 w-1/2 bg-slate-200 rounded-lg mx-auto" />
+            <div className="h-6 w-24 bg-surface-strong rounded-full mx-auto" />
+            <div className="h-10 w-3/4 bg-surface-strong rounded-2xl mx-auto" />
+            <div className="h-4 w-1/2 bg-surface-strong rounded-lg mx-auto" />
           </div>
-          <div className="h-12 w-96 bg-slate-200 rounded-full mx-auto" />
+          <div className="h-12 w-96 bg-surface-strong rounded-full mx-auto" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-96 bg-slate-200/80 rounded-3xl" />
+              <div key={n} className="h-96 bg-surface-strong/80 rounded-3xl" />
             ))}
           </div>
         </main>
       ) : fetchError ? (
         <main className="max-w-lg mx-auto px-4 py-24 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-accent-rose-50 text-accent-rose-fg-600 flex items-center justify-center mx-auto">
             <RefreshCw className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Couldn't load plans</h2>
-          <p className="text-sm text-slate-500">{fetchError}</p>
+          <h2 className="text-xl font-bold text-fg">Couldn't load plans</h2>
+          <p className="text-sm text-fg-muted">{fetchError}</p>
           <button
             type="button"
             onClick={() => loadData(selectedIndustry)}
-            className="px-6 py-2.5 bg-[#1456F0] hover:bg-[#2563EB] text-white text-sm font-semibold rounded-full shadow-sm transition-all cursor-pointer"
+            className="px-6 py-2.5 bg-brand hover:bg-primary-600-alt text-fg-on-emphasis text-sm font-semibold rounded-full shadow-sm transition-all cursor-pointer"
           >
             Retry
           </button>
@@ -263,18 +263,18 @@ export default function Pricing() {
               2. HERO SECTION
               ───────────────────────────────────────────────────────────── */}
           <section className="pt-12 sm:pt-16 pb-4 max-w-4xl mx-auto px-4 text-center space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456F0] border border-blue-200/70">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/70">
               PRICING
             </div>
 
             <h1
-              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.15]"
+              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-fg leading-[1.15]"
               style={{ fontFamily: "'Outfit', 'Inter', sans-serif" }}
             >
               Simple plans that scale with your practice
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-fg-muted max-w-2xl mx-auto leading-relaxed">
               From solo clinics to multi-location healthcare groups. AI that grows with you.
             </p>
           </section>
@@ -285,14 +285,14 @@ export default function Pricing() {
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             {/* Monthly / Yearly Cadence Toggle + Industry Selector */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <div className="inline-flex items-center p-1.5 bg-slate-100 rounded-full border border-slate-200/80 shadow-2xs">
+              <div className="inline-flex items-center p-1.5 bg-surface-muted rounded-full border border-line/80 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setBillingCycle("monthly")}
                   className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     billingCycle === "monthly"
-                      ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-surface text-fg shadow-sm border border-line/60"
+                      : "text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   Monthly
@@ -303,12 +303,12 @@ export default function Pricing() {
                   onClick={() => setBillingCycle("yearly")}
                   className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
                     billingCycle === "yearly"
-                      ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-surface text-fg shadow-sm border border-line/60"
+                      : "text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   <span>Yearly</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1456F0] text-white">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand text-fg-on-emphasis">
                     {discountPercent}% OFF
                   </span>
                 </button>
@@ -318,7 +318,7 @@ export default function Pricing() {
                 value={selectedIndustry}
                 onChange={(e) => setSelectedIndustry(e.target.value)}
                 aria-label="Industry category"
-                className="px-4 py-2.5 bg-white border border-slate-200 rounded-full text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs outline-none focus:border-[#1456F0] cursor-pointer"
+                className="px-4 py-2.5 bg-surface border border-line rounded-full text-xs sm:text-sm font-semibold text-fg-soft shadow-2xs outline-none focus:border-brand cursor-pointer"
               >
                 {INITIAL_CATEGORIES.filter((c) => c.isActive).map((cat) => (
                   <option key={cat.id} value={cat.name}>
@@ -330,7 +330,7 @@ export default function Pricing() {
 
             {/* Product Tabs: AI Receptionist, AI Scribe, AI EHR, AI RCM */}
             <div className="flex items-center justify-center overflow-x-auto pb-2 scrollbar-none">
-              <div className="inline-flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-full shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 p-1 bg-surface border border-line rounded-full shadow-2xs">
                 {pricingData?.products.map((prod) => {
                   const isSelected = prod.id === selectedProductId;
                   return (
@@ -340,8 +340,8 @@ export default function Pricing() {
                       onClick={() => setSelectedProductId(prod.id)}
                       className={`px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         isSelected
-                          ? "bg-[#182230] text-white shadow-sm"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                          ? "bg-emphasis-soft-alt5 text-fg-on-emphasis shadow-sm"
+                          : "text-fg-tertiary hover:text-fg hover:bg-surface-subtle"
                       }`}
                     >
                       {prod.name}
@@ -371,20 +371,20 @@ export default function Pricing() {
                   return (
                     <div
                       key={plan.id}
-                      className={`relative bg-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-200 ${
+                      className={`relative bg-surface rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-200 ${
                         isPopular
-                          ? "border-2 border-[#1456F0] shadow-[0_12px_40px_rgba(20,86,240,0.12)] ring-4 ring-[#1456F0]/5"
-                          : "border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
+                          ? "border-2 border-brand shadow-[0_12px_40px_rgba(20,86,240,0.12)] ring-4 ring-brand/5"
+                          : "border border-line shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
                       }`}
                     >
                       {/* Popular Badge */}
                       {isPopular && (
                         <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
                           <span
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#1456F0] text-white shadow-md tracking-wider uppercase whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold bg-brand text-fg-on-emphasis shadow-md tracking-wider uppercase whitespace-nowrap"
                             style={{ fontFamily: "'Outfit', sans-serif" }}
                           >
-                            <Sparkles className="w-3.5 h-3.5 text-white fill-white" />
+                            <Sparkles className="w-3.5 h-3.5 text-fg-on-emphasis fill-fg-on-emphasis" />
                             Most Popular
                           </span>
                         </div>
@@ -394,12 +394,12 @@ export default function Pricing() {
                         {/* Header: Plan Name & Audience Line */}
                         <div>
                           <h3
-                            className="text-2xl font-bold text-slate-900 tracking-tight"
+                            className="text-2xl font-bold text-fg tracking-tight"
                             style={{ fontFamily: "'Outfit', sans-serif" }}
                           >
                             {plan.name}
                           </h3>
-                          <p className="text-xs sm:text-[13px] text-slate-500 mt-1 min-h-[34px] leading-relaxed">
+                          <p className="text-xs sm:text-[13px] text-fg-muted mt-1 min-h-[34px] leading-relaxed">
                             {audience}
                           </p>
                         </div>
@@ -410,14 +410,14 @@ export default function Pricing() {
                             <div>
                               <div className="flex items-baseline gap-1">
                                 <span
-                                  className="text-4xl font-extrabold text-slate-900 tracking-tight"
+                                  className="text-4xl font-extrabold text-fg tracking-tight"
                                   style={{ fontFamily: "'Outfit', sans-serif" }}
                                 >
                                   {plan.customPricing?.displayText || "Custom pricing"}
                                 </span>
                               </div>
                               {plan.customPricing?.startingFromNote && (
-                                <p className="text-xs text-slate-500 mt-1 font-medium">
+                                <p className="text-xs text-fg-muted mt-1 font-medium">
                                   {plan.customPricing.startingFromNote}
                                 </p>
                               )}
@@ -425,17 +425,17 @@ export default function Pricing() {
                           ) : (
                             <div>
                               <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-bold text-slate-900">₹</span>
+                                <span className="text-2xl font-bold text-fg">₹</span>
                                 <span
-                                  className="text-4xl sm:text-[42px] font-extrabold text-slate-900 tracking-tight"
+                                  className="text-4xl sm:text-[42px] font-extrabold text-fg tracking-tight"
                                   style={{ fontFamily: "'Outfit', sans-serif" }}
                                 >
                                   {displayPrice.toLocaleString()}
                                 </span>
-                                <span className="text-sm font-medium text-slate-500 ml-1">/month</span>
+                                <span className="text-sm font-medium text-fg-muted ml-1">/month</span>
                               </div>
                               {billingCycle === "yearly" && (
-                                <p className="text-xs text-slate-500 mt-1 font-medium">
+                                <p className="text-xs text-fg-muted mt-1 font-medium">
                                   billed yearly ₹{plan.yearlyPrice.toLocaleString()}
                                 </p>
                               )}
@@ -444,16 +444,16 @@ export default function Pricing() {
                         </div>
 
                         {/* Highlighted Stats Box: Credits / mo & Team members */}
-                        <div className="bg-[#F8FAFC] border border-slate-100 rounded-2xl p-4 space-y-2.5">
+                        <div className="bg-surface-subtle border border-line-subtle rounded-2xl p-4 space-y-2.5">
                           <div className="flex items-center gap-2.5">
-                            <Coins className="w-4 h-4 text-amber-500 shrink-0" />
-                            <span className="text-xs sm:text-sm font-bold text-slate-900">
+                            <Coins className="w-4 h-4 text-warning-fg-500 shrink-0" />
+                            <span className="text-xs sm:text-sm font-bold text-fg">
                               {plan.monthlyCredits.toLocaleString()} credits / month
                             </span>
                           </div>
                           <div className="flex items-center gap-2.5">
-                            <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                            <span className="text-xs sm:text-sm font-semibold text-slate-600">
+                            <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                            <span className="text-xs sm:text-sm font-semibold text-fg-tertiary">
                               {plan.teamMembers}
                             </span>
                           </div>
@@ -462,12 +462,12 @@ export default function Pricing() {
                         {/* Feature List */}
                         <div className="space-y-3 pt-2">
                           {plan.tier.toLowerCase() === "growth" && (
-                            <p className="text-xs font-bold text-slate-900">
+                            <p className="text-xs font-bold text-fg">
                               Everything in Starter, plus:
                             </p>
                           )}
                           {(plan.tier.toLowerCase() === "scale" || isCustom) && (
-                            <p className="text-xs font-bold text-slate-900">
+                            <p className="text-xs font-bold text-fg">
                               Everything in Growth, plus:
                             </p>
                           )}
@@ -475,8 +475,8 @@ export default function Pricing() {
                             {plan.addedFeatures.map((feat, idx) => {
                               const linkedCms = getFeatureUpgradeContent(undefined, feat);
                               return (
-                                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-slate-700 leading-normal">
-                                  <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-fg-secondary leading-normal">
+                                  <Check className="w-4 h-4 text-success-fg-600 shrink-0 mt-0.5" />
                                   {linkedCms ? (
                                     <button
                                       type="button"
@@ -486,7 +486,7 @@ export default function Pricing() {
                                           label: linkedCms.featureName,
                                         })
                                       }
-                                      className="text-left text-slate-800 hover:text-[#1456f0] underline decoration-slate-300 hover:decoration-[#1456f0] underline-offset-2 cursor-pointer bg-transparent border-0 p-0 font-medium"
+                                      className="text-left text-fg-soft hover:text-brand-fg underline decoration-fg-faint hover:decoration-brand-fg underline-offset-2 cursor-pointer bg-transparent border-0 p-0 font-medium"
                                     >
                                       {feat}
                                     </button>
@@ -501,14 +501,14 @@ export default function Pricing() {
                       </div>
 
                       {/* Card Button */}
-                      <div className="pt-8 mt-6 border-t border-slate-100">
+                      <div className="pt-8 mt-6 border-t border-line-subtle">
                         {isCustom ? (
                           <a
                             href={
                               plan.customPricing?.ctaDestination ||
                               "mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry"
                             }
-                            className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 hover:border-slate-800 text-slate-800 hover:bg-slate-50 text-center block transition-all"
+                            className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-semibold border border-line-strong hover:border-emphasis-soft text-fg-soft hover:bg-surface-subtle text-center block transition-all"
                           >
                             {plan.customPricing?.ctaLabel || "Contact sales"}
                           </a>
@@ -518,8 +518,8 @@ export default function Pricing() {
                             onClick={() => handleGetStarted(plan, activeProduct)}
                             className={`w-full py-3 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                               isPopular
-                                ? "bg-[#1456F0] hover:bg-[#2563EB] text-white shadow-md shadow-blue-500/25 active:scale-[0.99]"
-                                : "border border-slate-300 hover:border-slate-800 text-slate-800 hover:bg-slate-50 active:scale-[0.99]"
+                                ? "bg-brand hover:bg-primary-600-alt text-fg-on-emphasis shadow-md shadow-primary-500/25 active:scale-[0.99]"
+                                : "border border-line-strong hover:border-emphasis-soft text-fg-soft hover:bg-surface-subtle active:scale-[0.99]"
                             }`}
                           >
                             <span>{plan.trial?.enabled && plan.pricingMode === "fixed" ? "Start free trial" : "Get started"}</span>
@@ -527,7 +527,7 @@ export default function Pricing() {
                           </button>
                         )}
                         {plan.trial?.enabled && plan.pricingMode === "fixed" && (
-                          <p className="text-center text-[11px] font-semibold text-emerald-700 mt-2">
+                          <p className="text-center text-[11px] font-semibold text-success-fg-700 mt-2">
                             {plan.trial.durationDays}-day free trial
                           </p>
                         )}
@@ -545,24 +545,24 @@ export default function Pricing() {
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="text-center max-w-2xl mx-auto space-y-2">
               <h2
-                className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+                className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight"
                 style={{ fontFamily: "'Outfit', sans-serif" }}
               >
                 Compare all features
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-fg-muted">
                 Detailed breakdown of every capability included in {activeProduct?.name}.
               </p>
             </div>
 
             {/* Responsive Table Container with internal scroll */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-3xl border border-line/90 shadow-sm overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[640px]">
                   {/* Sticky Header with Tier names and prices */}
-                  <thead className="sticky top-0 bg-white z-20 border-b border-slate-200">
+                  <thead className="sticky top-0 bg-surface z-20 border-b border-line">
                     <tr>
-                      <th className="py-4 px-6 text-sm font-bold text-slate-800 w-1/3">
+                      <th className="py-4 px-6 text-sm font-bold text-fg-soft w-1/3">
                         Features
                       </th>
                       {activeProduct?.plans.map((p) => {
@@ -572,11 +572,11 @@ export default function Pricing() {
                           <th
                             key={p.id}
                             className={`py-4 px-6 text-center ${
-                              isPop ? "bg-blue-50/40" : ""
+                              isPop ? "bg-primary-50/40" : ""
                             }`}
                           >
-                            <div className="text-sm font-bold text-slate-900">{p.tier}</div>
-                            <div className="text-xs text-slate-500 mt-0.5">
+                            <div className="text-sm font-bold text-fg">{p.tier}</div>
+                            <div className="text-xs text-fg-muted mt-0.5">
                               {p.tier.toLowerCase() === "custom"
                                 ? "Custom"
                                 : `₹${price.toLocaleString()}/mo`}
@@ -591,7 +591,7 @@ export default function Pricing() {
                     {comparisonGroups.map((group, gIdx) => (
                       <React.Fragment key={gIdx}>
                         {/* Dark Section Header Bar */}
-                        <tr className="bg-[#182230] text-white">
+                        <tr className="bg-emphasis-soft-alt5 text-fg-on-emphasis">
                           <td
                             colSpan={1 + (activeProduct?.plans.length || 3)}
                             className="py-2.5 px-6 text-xs font-bold uppercase tracking-wider"
@@ -605,9 +605,9 @@ export default function Pricing() {
                         {group.features.map((feat, fIdx) => (
                           <tr
                             key={fIdx}
-                            className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors"
+                            className="border-b border-line-subtle hover:bg-surface-subtle/60 transition-colors"
                           >
-                            <td className="py-3.5 px-6 text-xs sm:text-[13px] text-slate-800 font-medium">
+                            <td className="py-3.5 px-6 text-xs sm:text-[13px] text-fg-soft font-medium">
                               {feat.name}
                             </td>
                             {activeProduct?.plans.map((p) => {
@@ -617,23 +617,23 @@ export default function Pricing() {
                                 <td
                                   key={p.id}
                                   className={`py-3.5 px-6 text-center text-xs sm:text-[13px] ${
-                                    isPop ? "bg-blue-50/30" : ""
+                                    isPop ? "bg-primary-50/30" : ""
                                   }`}
                                 >
                                   {typeof val === "boolean" ? (
                                     val ? (
                                       <div className="flex items-center justify-center">
-                                        <div className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                        <div className="w-5 h-5 rounded-full bg-success-50 text-success-fg-600 flex items-center justify-center">
                                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                                         </div>
                                       </div>
                                     ) : (
                                       <div className="flex items-center justify-center">
-                                        <Minus className="w-4 h-4 text-slate-300" />
+                                        <Minus className="w-4 h-4 text-fg-faint" />
                                       </div>
                                     )
                                   ) : (
-                                    <span className="font-semibold text-slate-800">
+                                    <span className="font-semibold text-fg-soft">
                                       {val || "—"}
                                     </span>
                                   )}
@@ -656,34 +656,34 @@ export default function Pricing() {
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="text-center max-w-2xl mx-auto space-y-2">
               <h2
-                className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+                className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight"
                 style={{ fontFamily: "'Outfit', sans-serif" }}
               >
                 Simple, transparent credit system
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-fg-muted">
                 Credits are only deducted for actual work performed. Unused top-up credits never expire.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
               {/* Left: How credits work */}
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-5">
-                <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456F0] flex items-center justify-center">
+              <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line/90 shadow-sm space-y-5">
+                <div className="flex items-center gap-2.5 pb-2 border-b border-line-subtle">
+                  <div className="w-9 h-9 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">How credits work</h3>
-                    <p className="text-xs text-slate-400">Fixed rate per operation</p>
+                    <h3 className="text-base font-bold text-fg">How credits work</h3>
+                    <p className="text-xs text-fg-subtle">Fixed rate per operation</p>
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-line-subtle">
                   {pricingData?.creditActions.map((act) => (
                     <div key={act.id} className="py-3 flex items-center justify-between text-xs sm:text-sm">
-                      <span className="text-slate-700 font-medium">{act.name}</span>
-                      <span className="font-bold text-slate-900 px-2.5 py-1 bg-slate-100 rounded-lg">
+                      <span className="text-fg-secondary font-medium">{act.name}</span>
+                      <span className="font-bold text-fg px-2.5 py-1 bg-surface-muted rounded-lg">
                         {act.creditsDeducted} {act.creditsDeducted === 1 ? "credit" : "credits"}
                       </span>
                     </div>
@@ -692,35 +692,35 @@ export default function Pricing() {
               </div>
 
               {/* Right: Top-up credit packs (Display only, no buy buttons) */}
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-5">
-                <div className="flex items-center gap-2.5 pb-2 border-b border-slate-100">
-                  <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <div className="bg-surface rounded-3xl p-6 sm:p-8 border border-line/90 shadow-sm space-y-5">
+                <div className="flex items-center gap-2.5 pb-2 border-b border-line-subtle">
+                  <div className="w-9 h-9 rounded-xl bg-warning-50 text-warning-fg-600 flex items-center justify-center">
                     <Coins className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">Top-up credit packs</h3>
-                    <p className="text-xs text-slate-400">Available in your billing portal anytime</p>
+                    <h3 className="text-base font-bold text-fg">Top-up credit packs</h3>
+                    <p className="text-xs text-fg-subtle">Available in your billing portal anytime</p>
                   </div>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-line-subtle">
                   {pricingData?.topUpPacks.map((pack) => (
                     <div key={pack.id} className="py-3 flex items-center justify-between text-xs sm:text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-fg">
                           {pack.credits.toLocaleString()} credits
                         </span>
                         {pack.badge && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-50 text-warning-fg-700 border border-warning-200">
                             {pack.badge}
                           </span>
                         )}
                       </div>
                       <div className="text-right">
-                        <span className="font-extrabold text-slate-900">
+                        <span className="font-extrabold text-fg">
                           ₹{pack.price.toLocaleString()}
                         </span>
-                        <span className="text-[11px] text-slate-400 ml-1.5">
+                        <span className="text-[11px] text-fg-subtle ml-1.5">
                           (₹{pack.costPerCredit.toFixed(2)}/credit)
                         </span>
                       </div>
@@ -737,12 +737,12 @@ export default function Pricing() {
           <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="text-center space-y-2">
               <h2
-                className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+                className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight"
                 style={{ fontFamily: "'Outfit', sans-serif" }}
               >
                 Frequently asked questions
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-fg-muted">
                 Everything you need to know about plans, billing and credits.
               </p>
             </div>
@@ -753,24 +753,24 @@ export default function Pricing() {
                 return (
                   <div
                     key={idx}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden transition-colors"
+                    className="bg-surface rounded-2xl border border-line overflow-hidden transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => setExpandedFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/50 transition-colors"
+                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-surface-subtle/50 transition-colors"
                     >
-                      <span className="text-sm sm:text-base font-bold text-slate-900">
+                      <span className="text-sm sm:text-base font-bold text-fg">
                         {item.question}
                       </span>
                       <ChevronDown
-                        className={`w-5 h-5 text-slate-400 transform transition-transform duration-200 shrink-0 ${
-                          isOpen ? "rotate-180 text-slate-700" : ""
+                        className={`w-5 h-5 text-fg-subtle transform transition-transform duration-200 shrink-0 ${
+                          isOpen ? "rotate-180 text-fg-secondary" : ""
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                      <div className="px-5 pb-5 text-xs sm:text-sm text-fg-tertiary leading-relaxed border-t border-line-subtle pt-3">
                         {item.answer}
                       </div>
                     )}
@@ -785,7 +785,7 @@ export default function Pricing() {
               ───────────────────────────────────────────────────────────── */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div
-              className="rounded-3xl p-8 sm:p-14 text-center text-white relative overflow-hidden shadow-xl"
+              className="rounded-3xl p-8 sm:p-14 text-center text-fg-on-emphasis relative overflow-hidden shadow-xl"
               style={{
                 background: "linear-gradient(135deg, #0F172A 0%, #182230 60%, #1E293B 100%)",
               }}
@@ -797,14 +797,14 @@ export default function Pricing() {
                 >
                   Ready to transform your practice?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-fg-faint leading-relaxed">
                   Join healthcare clinics saving hours every week with automated AI reception, dictation, and workflows.
                 </p>
                 <div className="pt-4">
                   <button
                     type="button"
                     onClick={handleScrollToPlans}
-                    className="px-8 py-3.5 bg-[#1456F0] hover:bg-[#2563EB] active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-full shadow-lg shadow-blue-500/25 transition-all cursor-pointer inline-flex items-center gap-2"
+                    className="px-8 py-3.5 bg-brand hover:bg-primary-600-alt active:scale-[0.98] text-fg-on-emphasis text-xs sm:text-sm font-bold rounded-full shadow-lg shadow-primary-500/25 transition-all cursor-pointer inline-flex items-center gap-2"
                   >
                     <span>Get started</span>
                     <ArrowRight className="w-4 h-4" />
@@ -819,8 +819,8 @@ export default function Pricing() {
       {/* ─────────────────────────────────────────────────────────────
           9. FOOTER
           ───────────────────────────────────────────────────────────── */}
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="border-t border-line bg-surface py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-fg-muted">
           <div className="flex items-center gap-3">
             <img
               src={logo}
@@ -833,10 +833,10 @@ export default function Pricing() {
             <span>© 2026 MantraAssist. All rights reserved.</span>
           </div>
           <div className="flex items-center gap-4">
-            <Link to="/login" className="hover:text-slate-800 transition-colors">
+            <Link to="/login" className="hover:text-fg-soft transition-colors">
               Sign in
             </Link>
-            <Link to="/signup" className="hover:text-slate-800 transition-colors">
+            <Link to="/signup" className="hover:text-fg-soft transition-colors">
               Sign up
             </Link>
           </div>

@@ -425,7 +425,7 @@ export default function ReceptionSettingsTab() {
       header: "Room Label",
       minWidth: 200,
       render: (row) => (
-        <span className="text-xs font-semibold text-gray-900">{row.name}</span>
+        <span className="text-xs font-semibold text-fg-alt">{row.name}</span>
       ),
     },
     {
@@ -434,11 +434,11 @@ export default function ReceptionSettingsTab() {
       minWidth: 130,
       render: (row) =>
         row.roomNumber ? (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 font-mono text-xs font-semibold text-gray-700">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted-alt border border-line-alt font-mono text-xs font-semibold text-fg-secondary-alt">
             #{row.roomNumber}
           </span>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-fg-subtle-alt">—</span>
         ),
     },
     {
@@ -446,7 +446,7 @@ export default function ReceptionSettingsTab() {
       header: "Direction",
       minWidth: 260,
       render: (row) => (
-        <span className="text-xs text-gray-700 line-clamp-2 max-w-md" title={row.direction || row.location || ""}>
+        <span className="text-xs text-fg-secondary-alt line-clamp-2 max-w-md" title={row.direction || row.location || ""}>
           {row.direction || row.location || "—"}
         </span>
       ),
@@ -456,7 +456,7 @@ export default function ReceptionSettingsTab() {
       header: "Responsible",
       minWidth: 150,
       render: (row) => (
-        <span className="text-xs font-medium text-gray-700 whitespace-nowrap">{row.providerName || "—"}</span>
+        <span className="text-xs font-medium text-fg-secondary-alt whitespace-nowrap">{row.providerName || "—"}</span>
       ),
     },
     {
@@ -472,11 +472,11 @@ export default function ReceptionSettingsTab() {
           }}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-all ${
             row.active
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-              : "bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200"
+              ? "bg-success-50 text-success-fg-700 border border-success-200 hover:bg-success-100"
+              : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt hover:bg-surface-strong-alt"
           }`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${row.active ? "bg-emerald-600" : "bg-gray-400"}`} />
+          <span className={`w-1.5 h-1.5 rounded-full ${row.active ? "bg-success-600" : "bg-neutral-solid-muted-alt"}`} />
           {row.active ? "Active" : "Inactive"}
         </button>
       ),
@@ -513,12 +513,12 @@ export default function ReceptionSettingsTab() {
           {
             id: "general",
             label: "Kiosk & Terminals",
-            icon: <Monitor className="w-3.5 h-3.5 text-[#1456f0]" />,
+            icon: <Monitor className="w-3.5 h-3.5 text-brand-fg" />,
           },
           {
             id: "rooms",
             label: "Clinic Rooms & Desks",
-            icon: <Building2 className="w-3.5 h-3.5 text-[#1456f0]" />,
+            icon: <Building2 className="w-3.5 h-3.5 text-brand-fg" />,
             badge: unifiedRooms.length,
           },
         ]}
@@ -567,15 +567,15 @@ export default function ReceptionSettingsTab() {
           subTab === "general" ? (
             <div className="flex items-center gap-2 shrink-0">
               {isDirty && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200/70">
+                  <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
                   Unsaved changes
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => loadSettingsFromStore(true)}
-                className="h-[36px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-full text-xs font-semibold border border-border bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer shadow-2xs"
+                className="h-[36px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-full text-xs font-semibold border border-border bg-surface hover:bg-surface-subtle text-fg-secondary transition-colors cursor-pointer shadow-2xs"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Refresh
@@ -594,7 +594,7 @@ export default function ReceptionSettingsTab() {
                 label: "Save settings",
                 icon: <Save className="w-3.5 h-3.5" />,
                 onClick: () => persistConfig(config),
-                className: isDirty ? "!bg-[#1456f0] hover:!bg-[#1146c7]" : "",
+                className: isDirty ? "!bg-brand hover:!bg-primary-800-alt" : "",
               }
         }
       />
@@ -603,13 +603,13 @@ export default function ReceptionSettingsTab() {
       {subTab === "general" && (
         <div className="space-y-6">
           {/* Section 1: Clinic & persona (Horizontal) */}
-          <div className="bg-white border border-gray-200/90 rounded-2xl p-6 space-y-5 shadow-xs">
+          <div className="bg-surface border border-line-alt/90 rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Clinic &amp; persona
                 </h3>
               </div>
@@ -617,7 +617,7 @@ export default function ReceptionSettingsTab() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                   Clinic Name
                 </label>
                 <input
@@ -625,45 +625,45 @@ export default function ReceptionSettingsTab() {
                   value={config.clinicName || ""}
                   onChange={(e) => updateDraft((prev) => ({ ...prev, clinicName: e.target.value }))}
                   placeholder="e.g. Navodya Eye Clinic"
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0] transition-all"
+                  className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                   Support Phone
                 </label>
                 <div className="relative">
-                  <Phone className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Phone className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={config.supportPhone || ""}
                     onChange={(e) => updateDraft((prev) => ({ ...prev, supportPhone: e.target.value }))}
                     placeholder="+91-9876543210"
-                    className="w-full pl-9 pr-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0] transition-all"
+                    className="w-full pl-9 pr-3.5 py-2.5 border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                   Support Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     value={config.supportEmail || ""}
                     onChange={(e) => updateDraft((prev) => ({ ...prev, supportEmail: e.target.value }))}
                     placeholder="desk@clinic.test"
-                    className="w-full pl-9 pr-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0] transition-all"
+                    className="w-full pl-9 pr-3.5 py-2.5 border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                 Greeting Phrase
               </label>
               <textarea
@@ -671,19 +671,19 @@ export default function ReceptionSettingsTab() {
                 value={config.greetingPhrase || ""}
                 onChange={(e) => updateDraft((prev) => ({ ...prev, greetingPhrase: e.target.value }))}
                 placeholder="Welcome to our clinic. How can I help you today?"
-                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0] transition-all resize-y"
+                className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all resize-y"
               />
             </div>
           </div>
 
           {/* Section 2: Kiosk features (Horizontal Grid) */}
-          <div className="bg-white border border-gray-200/90 rounded-2xl p-6 space-y-5 shadow-xs">
+          <div className="bg-surface border border-line-alt/90 rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-success-50 text-success-fg-600 flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Kiosk features
                 </h3>
               </div>
@@ -697,13 +697,13 @@ export default function ReceptionSettingsTab() {
                     key={item.key}
                     className={`flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl border transition-all ${
                       enabled
-                        ? "border-blue-100 bg-blue-50/20 hover:border-blue-200"
-                        : "border-gray-200/90 bg-white hover:border-gray-300"
+                        ? "border-primary-100 bg-primary-50/20 hover:border-primary-200"
+                        : "border-line-alt/90 bg-surface hover:border-line-strong-alt"
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-gray-900">{item.label}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{item.description}</p>
+                      <p className="text-sm font-semibold text-fg-alt">{item.label}</p>
+                      <p className="text-xs text-fg-muted-alt mt-0.5">{item.description}</p>
                     </div>
                     <button
                       type="button"
@@ -712,11 +712,11 @@ export default function ReceptionSettingsTab() {
                       aria-label={item.label}
                       onClick={() => handleToggleFeature(item.key)}
                       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                        enabled ? "bg-[#1456f0]" : "bg-gray-200"
+                        enabled ? "bg-brand" : "bg-surface-strong-alt"
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-surface shadow-xs transition-transform ${
                           enabled ? "translate-x-6" : "translate-x-1"
                         }`}
                       />
@@ -728,14 +728,14 @@ export default function ReceptionSettingsTab() {
           </div>
 
           {/* Section 3: Receptionist terminals (Horizontal) */}
-          <div className="bg-white border border-gray-200/90 rounded-2xl p-6 space-y-5 shadow-xs">
+          <div className="bg-surface border border-line-alt/90 rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-surface-muted text-fg-secondary flex items-center justify-center">
                   <Monitor className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Receptionist terminals
                   </h3>
                 </div>
@@ -743,7 +743,7 @@ export default function ReceptionSettingsTab() {
               <button
                 type="button"
                 onClick={handleAddTerminal}
-                className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 transition-colors cursor-pointer shrink-0 shadow-2xs"
+                className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-line-alt bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-soft-alt2 transition-colors cursor-pointer shrink-0 shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add terminal
@@ -751,8 +751,8 @@ export default function ReceptionSettingsTab() {
             </div>
 
             {terminals.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-8 text-center">
-                <p className="text-xs font-medium text-gray-500">
+              <div className="rounded-xl border border-dashed border-line-alt bg-surface-subtle/60 px-6 py-8 text-center">
+                <p className="text-xs font-medium text-fg-muted-alt">
                   No terminals configured yet. Click &quot;+ Add terminal&quot; to provision a kiosk station.
                 </p>
               </div>
@@ -761,10 +761,10 @@ export default function ReceptionSettingsTab() {
                 {terminals.map((terminal) => (
                   <div
                     key={terminal.id}
-                    className="p-4 rounded-2xl border border-gray-200/90 bg-gray-50/50 hover:bg-gray-50/80 transition-colors flex flex-col md:flex-row items-stretch md:items-end gap-4"
+                    className="p-4 rounded-2xl border border-line-alt/90 bg-surface-subtle/50 hover:bg-surface-subtle/80 transition-colors flex flex-col md:flex-row items-stretch md:items-end gap-4"
                   >
                     <div className="flex-1 min-w-0">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                         Terminal Name
                       </label>
                       <input
@@ -772,22 +772,22 @@ export default function ReceptionSettingsTab() {
                         value={terminal.name}
                         onChange={(e) => handleTerminalChange(terminal.id, "name", e.target.value)}
                         placeholder="e.g. Front Desk"
-                        className="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0]"
+                        className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                       />
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
                         Location Label
                       </label>
                       <div className="relative">
-                        <MapPin className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <MapPin className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={terminal.locationLabel}
                           onChange={(e) => handleTerminalChange(terminal.id, "locationLabel", e.target.value)}
                           placeholder="e.g. Lobby"
-                          className="w-full pl-8 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0]"
+                          className="w-full pl-8 pr-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                         />
                       </div>
                     </div>
@@ -796,7 +796,7 @@ export default function ReceptionSettingsTab() {
                       <button
                         type="button"
                         onClick={() => handleLaunchTerminal(terminal)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1E293B] hover:bg-black text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
                       >
                         <Monitor className="w-3.5 h-3.5" />
                         Launch
@@ -805,7 +805,7 @@ export default function ReceptionSettingsTab() {
                       <button
                         type="button"
                         onClick={() => handleRemoveTerminal(terminal.id)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-gray-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-gray-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-danger-50 hover:text-danger-fg-600 hover:border-danger-200 text-fg-secondary-alt rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Remove
@@ -853,14 +853,14 @@ export default function ReceptionSettingsTab() {
             <button
               type="button"
               onClick={() => setShowRoomModal(false)}
-              className="px-4 py-2 border border-gray-200 bg-white text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 py-2 border border-line-alt bg-surface text-fg-secondary-alt rounded-xl text-xs font-semibold hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               form="reception-room-drawer-form"
-              className="px-4 py-2 bg-[#1E293B] text-white rounded-xl text-xs font-semibold hover:bg-black transition-colors cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-xl text-xs font-semibold hover:bg-scrim transition-colors cursor-pointer shadow-xs"
             >
               {editingRoom ? "Save Changes" : "Create Room"}
             </button>
@@ -869,25 +869,25 @@ export default function ReceptionSettingsTab() {
       >
         <form id="reception-room-drawer-form" onSubmit={handleSaveRoom} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Room Label *</label>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Room Label *</label>
             <input
               type="text"
               required
               value={roomFormData.name}
               onChange={(e) => setRoomFormData({ ...roomFormData, name: e.target.value })}
               placeholder="e.g. Waiting Lounge Reception Desk"
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
             {(!editingRoom || editingRoom.source === "reception") && (
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Type</label>
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Type</label>
                 <select
                   value={roomFormData.type}
                   onChange={(e) => setRoomFormData({ ...roomFormData, type: e.target.value as StationType })}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs bg-white text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all cursor-pointer"
+                  className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs bg-surface text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all cursor-pointer"
                 >
                   <option value="doctor_room">Doctor Room</option>
                   <option value="pharmacy">Pharmacy</option>
@@ -898,52 +898,52 @@ export default function ReceptionSettingsTab() {
               </div>
             )}
             <div className={editingRoom?.source === "services" ? "col-span-2" : ""}>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">Room Number</label>
+              <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Room Number</label>
               <input
                 type="text"
                 value={roomFormData.roomNumber}
                 onChange={(e) => setRoomFormData({ ...roomFormData, roomNumber: e.target.value })}
                 placeholder="e.g. 101, Counter A"
-                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Direction</label>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Direction</label>
             <textarea
               rows={3}
               value={roomFormData.direction}
               onChange={(e) => setRoomFormData({ ...roomFormData, direction: e.target.value })}
               placeholder="e.g. Walk past main desk and turn left down corridor B."
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all resize-none"
+              className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Location / Floor Wing</label>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Location / Floor Wing</label>
             <input
               type="text"
               value={roomFormData.location}
               onChange={(e) => setRoomFormData({ ...roomFormData, location: e.target.value })}
               placeholder="e.g. Ground Floor, Main Lobby"
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Responsible</label>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Responsible</label>
             <input
               type="text"
               value={roomFormData.providerName}
               onChange={(e) => setRoomFormData({ ...roomFormData, providerName: e.target.value })}
               placeholder="e.g. Dr. Ananya Sharma"
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs text-gray-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+              className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs text-fg-alt focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
             />
           </div>
 
-          <div className="flex items-center justify-between px-3.5 py-3 rounded-xl border border-gray-200 bg-gray-50/70">
-            <label htmlFor="stationActive" className="text-xs font-semibold text-gray-800 cursor-pointer">
+          <div className="flex items-center justify-between px-3.5 py-3 rounded-xl border border-line-alt bg-surface-subtle/70">
+            <label htmlFor="stationActive" className="text-xs font-semibold text-fg-soft-alt2 cursor-pointer">
               Active
             </label>
             <input
@@ -951,7 +951,7 @@ export default function ReceptionSettingsTab() {
               id="stationActive"
               checked={roomFormData.active}
               onChange={(e) => setRoomFormData({ ...roomFormData, active: e.target.checked })}
-              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+              className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
             />
           </div>
         </form>

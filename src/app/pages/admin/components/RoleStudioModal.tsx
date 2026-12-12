@@ -281,21 +281,21 @@ export function RoleStudioModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" onClick={onClose} />
+      <div className="fixed inset-0 bg-emphasis/50 backdrop-blur-xs transition-opacity" onClick={onClose} />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200/90 w-full max-w-5xl max-h-[90vh] flex flex-col z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative bg-surface rounded-2xl shadow-2xl border border-line-alt/90 w-full max-w-5xl max-h-[90vh] flex flex-col z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between shrink-0 bg-gray-50/70">
+        <div className="px-6 py-4 border-b border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle/70">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+            <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center border border-primary-100">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">
+              <h2 className="text-base font-bold text-fg-alt">
                 {initialRole?.id ? `Edit Role: ${initialRole.roleName}` : "Create New Role Studio"}
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted-alt">
                 Define access scopes, record capabilities, and module authorizations.
               </p>
             </div>
@@ -303,7 +303,7 @@ export function RoleStudioModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt/60 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -312,10 +312,10 @@ export function RoleStudioModal({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Section 1: Role Metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-gray-50/60 border border-gray-200/70">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-surface-subtle/60 border border-line-alt/70">
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">
-                Role Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-soft-alt2 mb-1">
+                Role Name <span className="text-danger-fg-500">*</span>
               </label>
               <input
                 type="text"
@@ -323,15 +323,15 @@ export function RoleStudioModal({
                 value={roleName}
                 onChange={(e) => setRoleName(e.target.value)}
                 placeholder="e.g. Clinical Intake Coordinator"
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                className="w-full px-3 py-1.5 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary-500 font-medium"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">Category</label>
+              <label className="block text-xs font-semibold text-fg-soft-alt2 mb-1">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                className="w-full px-3 py-1.5 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary-500 font-medium"
               >
                 {INITIAL_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.name}>
@@ -341,11 +341,11 @@ export function RoleStudioModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">Industry</label>
+              <label className="block text-xs font-semibold text-fg-soft-alt2 mb-1">Industry</label>
               <select
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                className="w-full px-3 py-1.5 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary-500 font-medium"
               >
                 {availableIndustries.map((ind) => (
                   <option key={ind} value={ind}>
@@ -355,11 +355,11 @@ export function RoleStudioModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-800 mb-1">Department</label>
+              <label className="block text-xs font-semibold text-fg-soft-alt2 mb-1">Department</label>
               <select
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                className="w-full px-3 py-1.5 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary-500 font-medium"
               >
                 <option value="">No Department Assigned</option>
                 {departmentsList.map((d) => (
@@ -370,20 +370,20 @@ export function RoleStudioModal({
               </select>
             </div>
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold text-gray-800 mb-1">Role Scope Description</label>
+              <label className="block text-xs font-semibold text-fg-soft-alt2 mb-1">Role Scope Description</label>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief summary of duties and operational permissions granted to this role..."
-                className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full px-3 py-1.5 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary-500"
               />
             </div>
           </div>
 
           {/* Section 2: Permission Matrix Tabs & Presets */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-3 pb-2 border-b border-gray-200">
+            <div className="flex items-center justify-between flex-wrap gap-3 pb-2 border-b border-line-alt">
               <div className="flex items-center gap-1.5">
                 {[
                   { id: "standard", label: "Core Modules", count: STANDARD_MODULES.length },
@@ -396,8 +396,8 @@ export function RoleStudioModal({
                     onClick={() => setActiveTab(t.id as any)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       activeTab === t.id
-                        ? "bg-gray-900 text-white shadow-2xs"
-                        : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                        ? "bg-emphasis-alt text-fg-on-emphasis shadow-2xs"
+                        : "bg-surface-muted-alt text-fg-tertiary-alt hover:bg-surface-strong-alt hover:text-fg-alt"
                     }`}
                   >
                     {t.label} ({t.count})
@@ -407,25 +407,25 @@ export function RoleStudioModal({
 
               {/* Quick Presets */}
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-gray-400 font-medium">Quick Template:</span>
+                <span className="text-fg-subtle-alt font-medium">Quick Template:</span>
                 <button
                   type="button"
                   onClick={() => handleApplyPreset("full")}
-                  className="px-2.5 py-1 text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md border border-blue-200 transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-semibold bg-primary-50 text-primary-fg-700 hover:bg-primary-100 rounded-md border border-primary-200 transition-colors"
                 >
                   Full Access
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyPreset("standard")}
-                  className="px-2.5 py-1 text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-md border border-gray-200 transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-semibold bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt rounded-md border border-line-alt transition-colors"
                 >
                   Standard
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyPreset("viewonly")}
-                  className="px-2.5 py-1 text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-md border border-amber-200 transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-semibold bg-warning-50 text-warning-fg-700 hover:bg-warning-100 rounded-md border border-warning-200 transition-colors"
                 >
                   View Only
                 </button>
@@ -433,16 +433,16 @@ export function RoleStudioModal({
             </div>
 
             {/* Matrix Table */}
-            <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+            <div className="border border-line-alt rounded-xl overflow-hidden bg-surface">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-500 font-bold tracking-wider text-[11px]">
+                  <tr className="bg-surface-subtle/80 border-b border-line-alt text-fg-muted-alt font-bold tracking-wider text-[11px]">
                     <th className="py-2.5 px-4 w-56">MODULE</th>
                     <th className="py-2.5 px-4 w-44">SCOPE</th>
                     <th className="py-2.5 px-4">PERMISSIONS (CRUD & ACTIONS)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line-subtle-alt">
                   {/* Current Active Modules List */}
                   {(activeTab === "standard"
                     ? STANDARD_MODULES
@@ -465,10 +465,10 @@ export function RoleStudioModal({
                     };
 
                     return (
-                      <tr key={mod.id} className="hover:bg-gray-50/50 transition-colors">
+                      <tr key={mod.id} className="hover:bg-surface-subtle/50 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="flex items-center gap-2.5 font-semibold text-gray-900">
-                            <Icon className="w-4 h-4 text-gray-500 shrink-0" />
+                          <div className="flex items-center gap-2.5 font-semibold text-fg-alt">
+                            <Icon className="w-4 h-4 text-fg-muted-alt shrink-0" />
                             <span>{mod.label}</span>
                           </div>
                         </td>
@@ -476,7 +476,7 @@ export function RoleStudioModal({
                           <select
                             value={modPerm.scope}
                             onChange={(e) => handleScopeChange(mod.id, e.target.value as PermissionScope)}
-                            className="w-full px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-2.5 py-1 bg-surface border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt focus:outline-none focus:ring-1 focus:ring-primary-500"
                           >
                             <option value="all">All Records (Global)</option>
                             <option value="department">Department</option>
@@ -493,13 +493,13 @@ export function RoleStudioModal({
                               return (
                                 <label
                                   key={act.id}
-                                  className="flex items-center gap-1.5 cursor-pointer select-none text-gray-700 font-medium"
+                                  className="flex items-center gap-1.5 cursor-pointer select-none text-fg-secondary-alt font-medium"
                                 >
                                   <input
                                     type="checkbox"
                                     checked={isChecked}
                                     onChange={() => handleActionToggle(mod.id, act.id)}
-                                    className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-gray-300"
+                                    className="w-3.5 h-3.5 rounded text-primary-fg-600 focus:ring-primary-500 border-line-strong-alt"
                                   />
                                   <span>{act.label}</span>
                                 </label>
@@ -517,22 +517,22 @@ export function RoleStudioModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-gray-200 flex items-center justify-between shrink-0 bg-gray-50">
-          <p className="text-[11px] text-gray-500">
+        <div className="px-6 py-3.5 border-t border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle">
+          <p className="text-[11px] text-fg-muted-alt">
             Changes apply to all members assigned to this role upon save.
           </p>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+              className="px-4 py-2 border border-line-alt text-fg-secondary-alt text-xs font-semibold rounded-lg hover:bg-surface-muted-alt transition-colors"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 bg-[#1F2937] hover:bg-black text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+              className="px-4 py-2 bg-emphasis-soft-alt hover:bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xs transition-colors"
             >
               Save Role Matrix
             </button>

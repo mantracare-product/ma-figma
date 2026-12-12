@@ -313,22 +313,22 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                   isActive
-                    ? 'bg-indigo-600 text-white ring-4 ring-indigo-500/20 shadow-lg shadow-indigo-500/30'
+                    ? 'bg-accent-indigo-600 text-fg-on-emphasis ring-4 ring-accent-indigo-500/20 shadow-lg shadow-accent-indigo-500/30'
                     : isDone
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-800 text-slate-500'
+                    ? 'bg-success-600 text-fg-on-emphasis'
+                    : 'bg-emphasis-soft text-fg-muted'
                 }`}
               >
                 {isDone ? <CheckCircle2 className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
               </div>
               <span
                 className={`text-xs font-semibold hidden md:inline ${
-                  isActive ? 'text-white' : isDone ? 'text-emerald-400' : 'text-slate-500'
+                  isActive ? 'text-fg-on-emphasis' : isDone ? 'text-success-fg-400' : 'text-fg-muted'
                 }`}
               >
                 {item.label}
               </span>
-              {idx < 4 && <div className="hidden sm:block w-4 h-[2px] bg-slate-800 mx-1" />}
+              {idx < 4 && <div className="hidden sm:block w-4 h-[2px] bg-emphasis-soft mx-1" />}
             </div>
           );
         })}
@@ -336,39 +336,39 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
       {/* Error alert */}
       {errorMessage && (
-        <div className="mb-4 p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+        <div className="mb-4 p-4 rounded-xl bg-danger-950/60 border border-danger-500/40 text-danger-fg-200 text-sm flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-danger-fg-400 shrink-0" />
           <p className="flex-1 font-medium">{errorMessage}</p>
         </div>
       )}
 
       {/* STEP 1: PHONE INPUT */}
       {currentStep === 'PHONE_INPUT' && (
-        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="bg-emphasis/90 rounded-3xl border border-emphasis-soft p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
           <div className="text-center mb-6">
-            <span className="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 mb-2">
+            <span className="px-3 py-1 rounded-full bg-accent-indigo-500/20 text-accent-indigo-fg-400 border border-accent-indigo-500/30 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 mb-2">
               <Sparkles className="w-3.5 h-3.5" /> Walk-In Patient Registration
             </span>
-            <h2 className="text-2xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl font-bold text-fg-on-emphasis tracking-tight">
               Enter Your Mobile Number
             </h2>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-fg-subtle text-sm mt-1">
               We'll link your walk-in visit and send token updates to this number.
             </p>
           </div>
 
           {/* Phone Display */}
-          <div className="mb-6 p-4 rounded-2xl bg-slate-950/80 border-2 border-indigo-500/40 flex items-center justify-between">
+          <div className="mb-6 p-4 rounded-2xl bg-emphasis-deep/80 border-2 border-accent-indigo-500/40 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Phone className="w-6 h-6 text-indigo-400" />
-              <span className="text-2xl sm:text-3xl font-mono font-bold text-white tracking-wider">
-                {phoneNumber || <span className="text-slate-600 font-normal">Phone number</span>}
+              <Phone className="w-6 h-6 text-accent-indigo-fg-400" />
+              <span className="text-2xl sm:text-3xl font-mono font-bold text-fg-on-emphasis tracking-wider">
+                {phoneNumber || <span className="text-fg-tertiary font-normal">Phone number</span>}
               </span>
             </div>
             {phoneNumber && (
               <button
                 onClick={() => handleKeypadPress('CLEAR')}
-                className="text-xs font-semibold text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+                className="text-xs font-semibold text-fg-subtle hover:text-fg-on-emphasis px-3 py-1.5 rounded-lg bg-emphasis-soft hover:bg-emphasis-muted"
               >
                 Clear
               </button>
@@ -376,14 +376,14 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           </div>
 
           {/* Quick Demo Shortcuts */}
-          <div className="mb-6 p-3 rounded-xl bg-slate-800/40 border border-slate-700/50 flex items-center justify-between">
-            <span className="text-xs text-slate-400">Quick Test Mobile:</span>
+          <div className="mb-6 p-3 rounded-xl bg-emphasis-soft/40 border border-emphasis-muted/50 flex items-center justify-between">
+            <span className="text-xs text-fg-subtle">Quick Test Mobile:</span>
             <button
               onClick={() => {
                 onActivity();
                 setPhoneNumber('+1 (555) 777-8899');
               }}
-              className="text-xs font-mono font-bold text-indigo-400 hover:text-indigo-300 py-1 px-2.5 rounded-lg bg-indigo-950/50 border border-indigo-500/30"
+              className="text-xs font-mono font-bold text-accent-indigo-fg-400 hover:text-accent-indigo-fg-300 py-1 px-2.5 rounded-lg bg-accent-indigo-950/50 border border-accent-indigo-500/30"
             >
               +1 (555) 777-8899
             </button>
@@ -397,8 +397,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 onClick={() => handleKeypadPress(key)}
                 className={`h-14 sm:h-16 rounded-2xl text-xl sm:text-2xl font-bold transition-all active:scale-95 flex items-center justify-center ${
                   key === 'BACK'
-                    ? 'bg-slate-800 text-amber-400 hover:bg-slate-700'
-                    : 'bg-slate-800/90 text-white hover:bg-slate-700 border border-slate-700/60 shadow-md'
+                    ? 'bg-emphasis-soft text-warning-fg-400 hover:bg-emphasis-muted'
+                    : 'bg-emphasis-soft/90 text-fg-on-emphasis hover:bg-emphasis-muted border border-emphasis-muted/60 shadow-md'
                 }`}
               >
                 {key === 'BACK' ? '⌫' : key}
@@ -410,7 +410,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           <button
             onClick={handleSendOtp}
             disabled={loading || phoneNumber.length < 5}
-            className="w-full h-14 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/25 transition-all disabled:opacity-50"
+            className="w-full h-14 rounded-2xl bg-gradient-to-r from-accent-indigo-600 to-primary-600 hover:from-accent-indigo-500 hover:to-primary-500 text-fg-on-emphasis font-bold flex items-center justify-center gap-2 shadow-xl shadow-accent-indigo-500/25 transition-all disabled:opacity-50"
           >
             {loading ? (
               <RefreshCw className="w-5 h-5 animate-spin" />
@@ -426,19 +426,19 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
       {/* STEP 2: OTP VERIFY */}
       {currentStep === 'OTP_VERIFY' && (
-        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="bg-emphasis/90 rounded-3xl border border-emphasis-soft p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 mx-auto flex items-center justify-center mb-3 border border-indigo-500/30">
+            <div className="w-12 h-12 rounded-2xl bg-accent-indigo-500/20 text-accent-indigo-fg-400 mx-auto flex items-center justify-center mb-3 border border-accent-indigo-500/30">
               <KeyRound className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-bold text-white tracking-tight mb-1">
+            <h2 className="text-2xl font-bold text-fg-on-emphasis tracking-tight mb-1">
               Enter Verification Code
             </h2>
-            <p className="text-slate-400 text-sm">
-              Code sent to <span className="text-white font-mono font-semibold">{phoneNumber}</span>
+            <p className="text-fg-subtle text-sm">
+              Code sent to <span className="text-fg-on-emphasis font-mono font-semibold">{phoneNumber}</span>
             </p>
-            <div className="mt-2 inline-block px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
-              Demo Code: <span className="font-mono font-black text-white">1234</span>
+            <div className="mt-2 inline-block px-3 py-1 rounded-full bg-success-950/60 border border-success-500/40 text-success-fg-300 text-xs font-semibold">
+              Demo Code: <span className="font-mono font-black text-fg-on-emphasis">1234</span>
             </div>
           </div>
 
@@ -449,8 +449,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 key={index}
                 className={`w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center text-3xl font-mono font-bold transition-all ${
                   otp[index]
-                    ? 'border-indigo-500 bg-indigo-950/40 text-white shadow-lg shadow-indigo-500/20'
-                    : 'border-slate-700 bg-slate-950/60 text-slate-600'
+                    ? 'border-accent-indigo-500 bg-accent-indigo-950/40 text-fg-on-emphasis shadow-lg shadow-accent-indigo-500/20'
+                    : 'border-emphasis-muted bg-emphasis-deep/60 text-fg-tertiary'
                 }`}
               >
                 {otp[index] || '•'}
@@ -466,8 +466,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 onClick={() => handleOtpKeypadPress(key)}
                 className={`h-14 sm:h-16 rounded-2xl text-xl sm:text-2xl font-bold transition-all active:scale-95 flex items-center justify-center ${
                   key === 'BACK' || key === 'CLEAR'
-                    ? 'bg-slate-800 text-amber-400 hover:bg-slate-700 text-sm'
-                    : 'bg-slate-800/90 text-white hover:bg-slate-700 border border-slate-700/60 shadow-md'
+                    ? 'bg-emphasis-soft text-warning-fg-400 hover:bg-emphasis-muted text-sm'
+                    : 'bg-emphasis-soft/90 text-fg-on-emphasis hover:bg-emphasis-muted border border-emphasis-muted/60 shadow-md'
                 }`}
               >
                 {key === 'BACK' ? '⌫' : key}
@@ -476,20 +476,20 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex justify-between items-center pt-2 border-t border-slate-800">
+          <div className="flex justify-between items-center pt-2 border-t border-emphasis-soft">
             <button
               onClick={() => {
                 onActivity();
                 setCurrentStep('PHONE_INPUT');
                 setOtp('');
               }}
-              className="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 py-2 px-3 rounded-lg hover:bg-slate-800"
+              className="text-xs font-semibold text-fg-subtle hover:text-fg-on-emphasis flex items-center gap-1.5 py-2 px-3 rounded-lg hover:bg-emphasis-soft"
             >
               <ArrowLeft className="w-4 h-4" /> Change Number
             </button>
             <button
               onClick={() => submitOtp('1234')}
-              className="text-xs font-bold text-indigo-400 hover:text-indigo-300 py-2 px-3 rounded-lg hover:bg-indigo-950/50"
+              className="text-xs font-bold text-accent-indigo-fg-400 hover:text-accent-indigo-fg-300 py-2 px-3 rounded-lg hover:bg-accent-indigo-950/50"
             >
               Auto-Fill 1234
             </button>
@@ -499,12 +499,12 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
       {/* STEP 3: PATIENT DETAILS & REASON */}
       {currentStep === 'PATIENT_DETAILS' && (
-        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="bg-emphasis/90 rounded-3xl border border-emphasis-soft p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-white tracking-tight mb-1">
+            <h2 className="text-2xl font-bold text-fg-on-emphasis tracking-tight mb-1">
               Patient Information
             </h2>
-            <p className="text-slate-400 text-sm">
+            <p className="text-fg-subtle text-sm">
               Please confirm your details for today's medical chart.
             </p>
           </div>
@@ -512,7 +512,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           <div className="space-y-4 mb-6">
             {/* Full Name */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-fg-faint uppercase tracking-wider mb-1.5">
                 Full Name
               </label>
               <div className="flex gap-2">
@@ -524,7 +524,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                     setPatientName(e.target.value);
                   }}
                   placeholder="e.g. Sarah Connor"
-                  className="flex-1 px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-indigo-500"
+                  className="flex-1 px-4 py-3.5 rounded-xl bg-emphasis-deep border border-emphasis-muted text-fg-on-emphasis font-semibold focus:outline-none focus:border-accent-indigo-500"
                 />
               </div>
               {/* Quick name chips */}
@@ -537,7 +537,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                       onActivity();
                       setPatientName(name);
                     }}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+                    className="text-[11px] px-2.5 py-1 rounded-lg bg-emphasis-soft hover:bg-emphasis-muted text-fg-faint border border-emphasis-muted"
                   >
                     + {name}
                   </button>
@@ -548,7 +548,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
             {/* Age & Gender Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-faint uppercase tracking-wider mb-1.5">
                   Age
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -562,8 +562,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                       }}
                       className={`py-2 rounded-xl text-xs font-bold transition-all ${
                         patientAge === ageVal
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                          ? 'bg-accent-indigo-600 text-fg-on-emphasis'
+                          : 'bg-emphasis-soft text-fg-faint hover:bg-emphasis-muted border border-emphasis-muted'
                       }`}
                     >
                       {ageVal}
@@ -573,7 +573,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-faint uppercase tracking-wider mb-1.5">
                   Gender
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -587,8 +587,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                       }}
                       className={`py-2 rounded-xl text-xs font-bold transition-all ${
                         patientGender === g
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+                          ? 'bg-accent-indigo-600 text-fg-on-emphasis'
+                          : 'bg-emphasis-soft text-fg-faint hover:bg-emphasis-muted border border-emphasis-muted'
                       }`}
                     >
                       {g}
@@ -600,7 +600,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
             {/* Reason for Visit */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-fg-faint uppercase tracking-wider mb-1.5">
                 Primary Reason for Visit
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -621,8 +621,8 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                     }}
                     className={`p-3 rounded-xl text-left text-xs font-semibold transition-all border ${
                       visitReason === reason
-                        ? 'bg-indigo-950/60 border-indigo-500 text-white shadow-md'
-                        : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-800'
+                        ? 'bg-accent-indigo-950/60 border-accent-indigo-500 text-fg-on-emphasis shadow-md'
+                        : 'bg-emphasis-soft/80 border-emphasis-muted text-fg-faint hover:bg-emphasis-soft'
                     }`}
                   >
                     {reason}
@@ -638,13 +638,13 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 onActivity();
                 setCurrentStep('PHONE_INPUT');
               }}
-              className="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+              className="px-4 py-3.5 rounded-xl bg-emphasis-soft hover:bg-emphasis-muted text-fg-faint text-xs font-bold"
             >
               Back
             </button>
             <button
               onClick={handleProceedToService}
-              className="flex-1 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20"
+              className="flex-1 py-3.5 rounded-xl bg-accent-indigo-600 hover:bg-accent-indigo-500 text-fg-on-emphasis text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-accent-indigo-500/20"
             >
               <span>Choose Doctor & Service</span>
               <ArrowRight className="w-5 h-5" />
@@ -655,12 +655,12 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
       {/* STEP 4: SERVICE & DOCTOR SELECTION */}
       {currentStep === 'SERVICE_SELECT' && (
-        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="bg-emphasis/90 rounded-3xl border border-emphasis-soft p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-white tracking-tight mb-1">
+            <h2 className="text-2xl font-bold text-fg-on-emphasis tracking-tight mb-1">
               Select Department & Doctor
             </h2>
-            <p className="text-slate-400 text-sm">
+            <p className="text-fg-subtle text-sm">
               We'll assign your queue ticket immediately.
             </p>
           </div>
@@ -701,33 +701,33 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                   }}
                   className={`w-full p-4 rounded-2xl text-left border transition-all flex items-center justify-between group active:scale-[0.99] ${
                     isSelected
-                      ? 'bg-indigo-950/60 border-indigo-500 shadow-lg shadow-indigo-500/20'
-                      : 'bg-slate-800/80 border-slate-700 hover:bg-slate-800'
+                      ? 'bg-accent-indigo-950/60 border-accent-indigo-500 shadow-lg shadow-accent-indigo-500/20'
+                      : 'bg-emphasis-soft/80 border-emphasis-muted hover:bg-emphasis-soft'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                         isSelected
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-800 text-slate-400 group-hover:text-white'
+                          ? 'bg-accent-indigo-600 text-fg-on-emphasis'
+                          : 'bg-emphasis-soft text-fg-subtle group-hover:text-fg-on-emphasis'
                       }`}
                     >
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-base font-bold text-white">{srv.title}</h4>
-                      <p className="text-xs text-slate-400">{srv.desc}</p>
+                      <h4 className="text-base font-bold text-fg-on-emphasis">{srv.title}</h4>
+                      <p className="text-xs text-fg-subtle">{srv.desc}</p>
                     </div>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                       isSelected
-                        ? 'border-indigo-400 bg-indigo-600 text-white'
-                        : 'border-slate-600'
+                        ? 'border-accent-indigo-400 bg-accent-indigo-600 text-fg-on-emphasis'
+                        : 'border-neutral-solid-strong'
                     }`}
                   >
-                    {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                    {isSelected && <div className="w-2 h-2 rounded-full bg-surface" />}
                   </div>
                 </button>
               );
@@ -735,10 +735,10 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           </div>
 
           {/* Doctor Selection (Default: Next Available) */}
-          <div className="mb-6 p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+          <div className="mb-6 p-4 rounded-2xl bg-emphasis-deep/80 border border-emphasis-soft">
+            <label className="block text-xs font-bold text-fg-faint uppercase tracking-wider mb-2 flex items-center justify-between">
               <span>Assigned Practitioner</span>
-              <span className="text-emerald-400 font-normal">Shortest wait time</span>
+              <span className="text-success-fg-400 font-normal">Shortest wait time</span>
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -750,16 +750,16 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 }}
                 className={`p-3 rounded-xl text-left text-xs font-bold border transition-all flex items-center justify-between ${
                   selectedProviderId === 'next_available'
-                    ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300 shadow-sm'
-                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
+                    ? 'bg-success-950/60 border-success-500 text-success-fg-300 shadow-sm'
+                    : 'bg-emphasis border-emphasis-soft text-fg-faint hover:bg-emphasis-soft'
                 }`}
               >
                 <div>
-                  <div className="text-white">Next Available Doctor</div>
-                  <div className="text-[10px] text-emerald-400 font-normal">Recommended (~5m wait)</div>
+                  <div className="text-fg-on-emphasis">Next Available Doctor</div>
+                  <div className="text-[10px] text-success-fg-400 font-normal">Recommended (~5m wait)</div>
                 </div>
                 {selectedProviderId === 'next_available' && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-success-fg-400" />
                 )}
               </button>
 
@@ -775,18 +775,18 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                     }}
                     className={`p-3 rounded-xl text-left text-xs font-bold border transition-all flex items-center justify-between ${
                       isSelected
-                        ? 'bg-blue-950/60 border-blue-500 text-blue-300 shadow-sm'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
+                        ? 'bg-primary-950/60 border-primary-500 text-primary-fg-300 shadow-sm'
+                        : 'bg-emphasis border-emphasis-soft text-fg-faint hover:bg-emphasis-soft'
                     }`}
                   >
                     <div>
-                      <div className="text-white">{prov.name}</div>
-                      <div className="text-[10px] text-slate-400 font-normal">
+                      <div className="text-fg-on-emphasis">{prov.name}</div>
+                      <div className="text-[10px] text-fg-subtle font-normal">
                         {prov.specialty || prov.specialization || 'Consultant'}
                       </div>
                     </div>
                     {isSelected && (
-                      <CheckCircle2 className="w-4 h-4 text-blue-400" />
+                      <CheckCircle2 className="w-4 h-4 text-primary-fg-400" />
                     )}
                   </button>
                 );
@@ -801,14 +801,14 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
                 onActivity();
                 setCurrentStep('PATIENT_DETAILS');
               }}
-              className="px-4 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+              className="px-4 py-4 rounded-2xl bg-emphasis-soft hover:bg-emphasis-muted text-fg-faint text-xs font-bold"
             >
               Back
             </button>
             <button
               onClick={handleConfirmWalkIn}
               disabled={loading}
-              className="flex-1 h-16 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white text-lg font-bold flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/30 transition-all active:scale-[0.98] disabled:opacity-50"
+              className="flex-1 h-16 rounded-2xl bg-gradient-to-r from-success-600 via-accent-teal-600 to-success-500 hover:from-success-500 hover:to-accent-teal-500 text-fg-on-emphasis text-lg font-bold flex items-center justify-center gap-3 shadow-xl shadow-success-600/30 transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {loading ? (
                 <RefreshCw className="w-6 h-6 animate-spin" />
@@ -825,28 +825,28 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
 
       {/* STEP 5: TOKEN ISSUED */}
       {currentStep === 'TOKEN_ISSUED' && issuedTicket && (
-        <div className="bg-slate-900/90 rounded-3xl border border-emerald-500/40 p-6 sm:p-8 shadow-2xl backdrop-blur-xl text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-sm font-bold uppercase tracking-wider mb-4 animate-bounce">
+        <div className="bg-emphasis/90 rounded-3xl border border-success-500/40 p-6 sm:p-8 shadow-2xl backdrop-blur-xl text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-success-500/20 text-success-fg-400 border border-success-500/40 text-sm font-bold uppercase tracking-wider mb-4 animate-bounce">
             <CheckCircle2 className="w-4 h-4" /> Registration Successful!
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mb-1">
+          <h2 className="text-2xl sm:text-3xl font-black text-fg-on-emphasis tracking-tight mb-1">
             You're in the Queue, {patientName}!
           </h2>
-          <p className="text-slate-400 text-sm mb-6">
+          <p className="text-fg-subtle text-sm mb-6">
             Your patient chart has been created in MantraAssist. Please note your token.
           </p>
 
           {/* Token Hero Display */}
-          <div className="max-w-md mx-auto p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950/30 border-2 border-emerald-500/50 shadow-2xl mb-6">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">
+          <div className="max-w-md mx-auto p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-emphasis-deep via-emphasis to-success-950/30 border-2 border-success-500/50 shadow-2xl mb-6">
+            <p className="text-xs font-bold text-fg-subtle uppercase tracking-widest mb-1">
               Your Queue Token
             </p>
-            <div className="text-5xl sm:text-6xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 tracking-wider my-2">
+            <div className="text-5xl sm:text-6xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-success-400 via-accent-teal-300 to-accent-cyan-400 tracking-wider my-2">
               {issuedTicket.tokenLabel}
             </div>
-            <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-400 mt-2">
-              <Clock className="w-4 h-4 text-emerald-400" />
+            <div className="flex items-center justify-center gap-2 text-xs font-semibold text-fg-subtle mt-2">
+              <Clock className="w-4 h-4 text-success-fg-400" />
               <span>Estimated Wait: ~{issuedTicket.estimatedWaitMin || 10} mins</span>
             </div>
           </div>
@@ -859,18 +859,18 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
             });
             const roomDirections = matchedRoom?.direction || 'Please proceed following hallway signs. Your token will be announced on screen.';
             return (
-              <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 max-w-md mx-auto mb-6 flex items-center gap-4 text-left">
-                <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-2xl bg-emphasis-soft/80 border border-emphasis-muted/60 max-w-md mx-auto mb-6 flex items-center gap-4 text-left">
+                <div className="w-12 h-12 rounded-xl bg-accent-indigo-600/20 border border-accent-indigo-500/30 text-accent-indigo-fg-400 flex items-center justify-center shrink-0">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
+                  <p className="text-xs font-bold text-accent-indigo-fg-400 uppercase tracking-wider">
                     {matchedRoom?.roomNumber ? `Where to go (Room #${matchedRoom.roomNumber}):` : 'Where to go:'}
                   </p>
-                  <h4 className="text-base font-bold text-white">
+                  <h4 className="text-base font-bold text-fg-on-emphasis">
                     {matchedRoom?.name || issuedTicket.stationName || 'Doctor Consultation Room'}
                   </h4>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-fg-faint mt-0.5 leading-relaxed">
                     {roomDirections}
                   </p>
                 </div>
@@ -881,22 +881,22 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
           {/* Receipts */}
           <div className="max-w-md mx-auto mb-6">
             {notificationSent ? (
-              <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2">
+              <div className="p-3 rounded-xl bg-success-950/60 border border-success-500/40 text-success-fg-300 text-xs font-semibold flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-4 h-4" /> Token receipt sent to {phoneNumber}
               </div>
             ) : (
               <div className="flex gap-2">
                 <button
                   onClick={() => handleSendNotification('sms')}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-emphasis-soft hover:bg-emphasis-muted border border-emphasis-muted text-fg-faint hover:text-fg-on-emphasis text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <MessageSquare className="w-4 h-4 text-blue-400" /> Send SMS Receipt
+                  <MessageSquare className="w-4 h-4 text-primary-fg-400" /> Send SMS Receipt
                 </button>
                 <button
                   onClick={() => handleSendNotification('whatsapp')}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-emphasis-soft hover:bg-emphasis-muted border border-emphasis-muted text-fg-faint hover:text-fg-on-emphasis text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <MessageSquare className="w-4 h-4 text-emerald-400" /> WhatsApp Receipt
+                  <MessageSquare className="w-4 h-4 text-success-fg-400" /> WhatsApp Receipt
                 </button>
               </div>
             )}
@@ -908,7 +908,7 @@ export const WalkInBookingPanel: React.FC<WalkInBookingPanelProps> = ({
               onActivity();
               onFinish();
             }}
-            className="w-full max-w-md mx-auto h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all"
+            className="w-full max-w-md mx-auto h-14 rounded-2xl bg-accent-indigo-600 hover:bg-accent-indigo-500 text-fg-on-emphasis font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-accent-indigo-500/25 transition-all"
           >
             <span>Done / Return to Home</span>
           </button>

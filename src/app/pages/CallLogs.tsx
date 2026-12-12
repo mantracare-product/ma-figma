@@ -155,9 +155,9 @@ const initialCallLogs: (Omit<CallLog, "process"> & { process?: string })[] = [
 type MetricTone = "success" | "warning" | "neutral";
 
 const metricToneStyles: Record<MetricTone, { bg: string; text: string }> = {
-  success: { bg: "bg-emerald-50", text: "text-emerald-800" },
-  warning: { bg: "bg-amber-50", text: "text-amber-800" },
-  neutral: { bg: "bg-slate-50", text: "text-slate-900" },
+  success: { bg: "bg-success-50", text: "text-success-fg-800" },
+  warning: { bg: "bg-warning-50", text: "text-warning-fg-800" },
+  neutral: { bg: "bg-surface-subtle", text: "text-fg" },
 };
 
 function MetricTile({
@@ -173,7 +173,7 @@ function MetricTile({
   tooltip?: string;
 }) {
   const { bg, text } = metricToneStyles[tone];
-  const mutedLabel = tone === "neutral" ? "text-slate-500" : text;
+  const mutedLabel = tone === "neutral" ? "text-fg-muted" : text;
 
   return (
     <div className={`min-w-0 rounded-xl p-3.5 ${bg} h-full flex flex-col justify-between`}>
@@ -185,7 +185,7 @@ function MetricTile({
           {label}
         </p>
         <Tooltip text={tooltip || label}>
-          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
         </Tooltip>
       </div>
       <p
@@ -219,13 +219,13 @@ function MetricGroup({
         aria-expanded={open}
       >
         <p
-          className="text-[12px] text-slate-400 group-hover:text-slate-600 transition-colors"
+          className="text-[12px] text-fg-subtle group-hover:text-fg-tertiary transition-colors"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {label}
         </p>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? "rotate-180" : ""
+          className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${open ? "rotate-180" : ""
             }`}
         />
       </button>
@@ -255,7 +255,7 @@ function MetricSection({
   return (
     <div>
       <p
-        className="text-[12px] text-slate-400 mb-2"
+        className="text-[12px] text-fg-subtle mb-2"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {label}
@@ -1248,13 +1248,13 @@ export default function CallLogs() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Call Logs"
           subtitle="View and manage call logs and recordings with precision"
           badge={
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Telephony
             </span>
           }
@@ -1353,7 +1353,7 @@ export default function CallLogs() {
                               </label>
                               <div
                                 onClick={() => setShowResponsibleDropdown(!showResponsibleDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
                               >
                                 {selectedResponsible.length === 0 ? (
                                   <span className="text-muted-foreground">Select person(s)</span>
@@ -1378,7 +1378,7 @@ export default function CallLogs() {
                                 )}
                               </div>
                               {showResponsibleDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
                                   {teamMembers.map((member) => (
                                     <label
                                       key={member}
@@ -1415,7 +1415,7 @@ export default function CallLogs() {
                               </div>
                               <div
                                 onClick={() => setShowStageDropdown(!showStageDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
                               >
                                 {selectedStages.length === 0 ? (
                                   <span className="text-muted-foreground">Select stage(s)</span>
@@ -1440,7 +1440,7 @@ export default function CallLogs() {
                                 )}
                               </div>
                               {showStageDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
                                   {stages.map((stage) => (
                                     <label
                                       key={stage}
@@ -1711,11 +1711,11 @@ export default function CallLogs() {
 
         {/* Add Field Modal */}
         {showAddFieldModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 z-50 flex items-center justify-center p-4">
+            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
               {/* Modal Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                <h2 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                   Filter field settings
                 </h2>
                 <button
@@ -1893,7 +1893,7 @@ export default function CallLogs() {
                     setSelectedCallForDetails(log);
                     setShowCallDetailsDrawer(true);
                   }}
-                  className="hover:underline font-medium cursor-pointer text-[#1A73E8]"
+                  className="hover:underline font-medium cursor-pointer text-link-alt3"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   #{log.id}
@@ -1904,7 +1904,7 @@ export default function CallLogs() {
               id: "lastStage",
               header: "Previous Stage",
               render: (log) => (
-                <span className="text-xs text-[#64748B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-xs text-fg-muted-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {log.lastStage && log.lastStage !== "N/A" ? log.lastStage : "—"}
                 </span>
               ),
@@ -1913,7 +1913,7 @@ export default function CallLogs() {
               id: "currentStage",
               header: "Last Stage",
               render: (log) => (
-                <span className="text-xs font-semibold text-[#111827]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-xs font-semibold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {log.currentStage || "—"}
                 </span>
               ),
@@ -1924,11 +1924,11 @@ export default function CallLogs() {
               render: (log) => (
                 <div className="flex items-center gap-1.5 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   {log.type === "Outbound" ? (
-                    <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
+                    <PiPhoneOutgoing className="w-3.5 h-3.5 text-link-alt3 shrink-0" />
                   ) : (
-                    <PiPhoneIncoming className="w-3.5 h-3.5 text-[#22C55E] shrink-0" />
+                    <PiPhoneIncoming className="w-3.5 h-3.5 text-accent-green-fg-500-alt shrink-0" />
                   )}
-                  <span className="text-[#1A73E8]">{log.client}</span>
+                  <span className="text-link-alt3">{log.client}</span>
                 </div>
               ),
             },
@@ -1953,12 +1953,12 @@ export default function CallLogs() {
             {
               id: "date",
               header: "Date & Time",
-              render: (log) => <span className="text-[#64748B] text-xs">{log.date}</span>,
+              render: (log) => <span className="text-fg-muted-alt2 text-xs">{log.date}</span>,
             },
             {
               id: "duration",
               header: "Duration",
-              render: (log) => <span className="text-[#64748B] text-xs tabular-nums">{log.duration}</span>,
+              render: (log) => <span className="text-fg-muted-alt2 text-xs tabular-nums">{log.duration}</span>,
             },
           ];
 
@@ -1980,7 +1980,7 @@ export default function CallLogs() {
             },
             {
               label: "Delete",
-              icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+              icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
               isDanger: true,
               onClick: (log) => {
                 toast.success(`Call log ${log.id} deleted`);
@@ -2122,7 +2122,7 @@ export default function CallLogs() {
               <Button
                 variant="primary"
                 onClick={handleBulkCancelCalls}
-                className="bg-destructive hover:bg-destructive/90 text-white"
+                className="bg-destructive hover:bg-destructive/90 text-fg-on-emphasis"
               >
                 Confirm
               </Button>

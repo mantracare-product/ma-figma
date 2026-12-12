@@ -618,7 +618,7 @@ export default function AIScribePopup({
         top: `${position.y}px`,
         zIndex: zIndex,
       }}
-      className="fixed w-[360px] sm:w-[375px] h-[560px] sm:h-[580px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-60px)] bg-[#f3f4f6] dark:bg-[#18181b] rounded-[24px] border border-slate-300/80 dark:border-zinc-700/80 shadow-[0_20px_50px_rgba(15,23,42,0.22)] flex flex-col overflow-hidden select-none animate-in fade-in zoom-in-95 duration-200 font-sans"
+      className="fixed w-[360px] sm:w-[375px] h-[560px] sm:h-[580px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-60px)] bg-surface-muted-alt dark:bg-emphasis-alt2 rounded-[24px] border border-line-strong/80 dark:border-emphasis-muted-alt2/80 shadow-[0_20px_50px_rgba(15,23,42,0.22)] flex flex-col overflow-hidden select-none animate-in fade-in zoom-in-95 duration-200 font-sans"
     >
       {/* ── Draggable Top Header ── */}
       <div
@@ -628,19 +628,19 @@ export default function AIScribePopup({
         className="w-full pt-2.5 pb-1 px-4 flex items-center justify-between cursor-grab active:cursor-grabbing bg-transparent shrink-0"
         title="Click and drag to move anywhere"
       >
-        <div className="flex items-center gap-1.5 text-slate-500 dark:text-zinc-400">
+        <div className="flex items-center gap-1.5 text-fg-muted dark:text-fg-subtle-alt2">
           <GripHorizontal className="w-4 h-4 opacity-50" />
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-success-500" />
           </span>
-          <span className="text-[11px] uppercase font-bold tracking-wider text-slate-700 dark:text-zinc-300">
+          <span className="text-[11px] uppercase font-bold tracking-wider text-fg-secondary dark:text-fg-faint-alt2">
             AI Scribe
           </span>
         </div>
 
         {/* Center Drag Grip Pill */}
-        <div className="h-1 w-10 bg-slate-300 dark:bg-zinc-600 rounded-full hover:bg-slate-400 transition-colors" />
+        <div className="h-1 w-10 bg-surface-stronger dark:bg-neutral-solid-strong-alt2 rounded-full hover:bg-neutral-solid-muted transition-colors" />
 
         {/* Top Control Buttons */}
         <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
@@ -649,8 +649,8 @@ export default function AIScribePopup({
             onClick={() => setStep("list")}
             className={`p-1 rounded-lg transition-colors cursor-pointer ${
               step === "list"
-                ? "text-blue-600 bg-blue-50 dark:bg-blue-950/40"
-                : "text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                ? "text-primary-fg-600 bg-primary-50 dark:bg-primary-950/40"
+                : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4"
             }`}
             title="Available Scribes"
           >
@@ -660,7 +660,7 @@ export default function AIScribePopup({
           <button
             type="button"
             onClick={handleReset}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4 transition-colors"
             title="Reset scribe session"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -669,7 +669,7 @@ export default function AIScribePopup({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4 transition-colors"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -678,7 +678,7 @@ export default function AIScribePopup({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 dark:hover:bg-danger-950/30 transition-colors"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -697,40 +697,40 @@ export default function AIScribePopup({
               {/* Scrollable list of cards */}
               <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 no-scrollbar max-h-[460px]">
                 {displayedSessions.length === 0 ? (
-                  <div className="py-12 text-center text-xs text-slate-400 dark:text-zinc-500">
-                    <FileText className="w-8 h-8 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
-                    <p className="font-semibold text-slate-600 dark:text-zinc-400">No Scribes Available</p>
+                  <div className="py-12 text-center text-xs text-fg-subtle dark:text-fg-muted-alt3">
+                    <FileText className="w-8 h-8 text-fg-faint dark:text-fg-tertiary-alt4 mx-auto mb-2" />
+                    <p className="font-semibold text-fg-tertiary dark:text-fg-subtle-alt2">No Scribes Available</p>
                     <p className="text-[11px] mt-0.5">Click below to record your first consultation.</p>
                   </div>
                 ) : (
                   displayedSessions.map((session) => (
                     <div
                       key={session.id}
-                      className="bg-white dark:bg-zinc-800/95 rounded-2xl p-3 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs space-y-2 hover:border-blue-400/50 transition-all"
+                      className="bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-3 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs space-y-2 hover:border-primary-400/50 transition-all"
                     >
                       {/* Card Top: Title, Date & Duration */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">
+                          <p className="text-xs font-bold text-fg-soft dark:text-fg-on-emphasis-soft-alt truncate">
                             {session.sessionName || session.title || "Clinical Consultation"}
                           </p>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-1.5 py-0.5 rounded">
+                            <span className="text-[10px] font-semibold text-primary-fg-600 dark:text-primary-fg-400 bg-primary-50 dark:bg-primary-950/50 px-1.5 py-0.5 rounded">
                               {session.clientName || "Patient"}
                             </span>
-                            <span className="text-[10px] text-slate-400 dark:text-zinc-500">
+                            <span className="text-[10px] text-fg-subtle dark:text-fg-muted-alt3">
                               {formatTimestamp(session.sessionDate || new Date(session.createdAt).toISOString())}
                             </span>
                           </div>
                         </div>
-                        <span className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-zinc-700 text-slate-700 dark:text-zinc-300">
+                        <span className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface-muted dark:bg-emphasis-muted-alt2 text-fg-secondary dark:text-fg-faint-alt2">
                           {formatDuration(session.durationSeconds || 60)}
                         </span>
                       </div>
 
                       {/* Card Body: Clean Clinical Summary narrative */}
-                      <div className="bg-slate-50/80 dark:bg-zinc-900/50 p-2.5 rounded-xl border border-slate-100/80 dark:border-zinc-800/80">
-                        <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed line-clamp-3">
+                      <div className="bg-surface-subtle/80 dark:bg-emphasis-alt2/50 p-2.5 rounded-xl border border-line-subtle/80 dark:border-emphasis-soft-alt4/80">
+                        <p className="text-[11px] text-fg-tertiary dark:text-fg-faint-alt2 leading-relaxed line-clamp-3">
                           {session.clinicalSummary ||
                             session.extractedData?.clinicalSummary ||
                             generateClinicalSummary(
@@ -741,22 +741,22 @@ export default function AIScribePopup({
                       </div>
 
                       {/* Card Actions: View Scribe & Fill with AI */}
-                      <div className="flex items-center justify-start pt-1 gap-2 border-t border-slate-100 dark:border-zinc-700/60">
+                      <div className="flex items-center justify-start pt-1 gap-2 border-t border-line-subtle dark:border-emphasis-muted-alt2/60">
                         <button
                           type="button"
                           onClick={() => onViewTranscript?.(session)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-zinc-200 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-fg-secondary dark:text-fg-on-emphasis-muted-alt bg-surface-muted hover:bg-surface-strong dark:bg-emphasis-muted-alt2 dark:hover:bg-neutral-solid-strong-alt2 transition-colors cursor-pointer"
                         >
-                          <FileText className="w-3 h-3 text-slate-500" />
+                          <FileText className="w-3 h-3 text-fg-muted" />
                           <span>View Scribe</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleFillFromSession(session)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1F2937] hover:bg-gray-800 text-white shadow-xs transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis shadow-xs transition-all cursor-pointer"
                         >
-                          <Sparkles className="w-3 h-3 text-blue-400" />
+                          <Sparkles className="w-3 h-3 text-primary-fg-400" />
                           <span>Fill with AI</span>
                         </button>
                       </div>
@@ -771,7 +771,7 @@ export default function AIScribePopup({
               <button
                 type="button"
                 onClick={() => setStep("record")}
-                className="w-full py-2.5 px-4 bg-[#1456f0] hover:bg-[#0f46c7] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer group"
+                className="w-full py-2.5 px-4 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer group"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add New Scribe</span>
@@ -790,21 +790,21 @@ export default function AIScribePopup({
                 /* ── Idle State (Ready to Record / Upload) ── */
                 <>
                   {/* Title & Subtext */}
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight text-center">
+                  <h2 className="text-xl font-bold text-fg dark:text-fg-on-emphasis-soft-alt tracking-tight text-center">
                     AI Clinical Scribe
                   </h2>
-                  <p className="text-slate-500 dark:text-zinc-400 text-xs text-center mt-0.5 mb-3.5">
+                  <p className="text-fg-muted dark:text-fg-subtle-alt2 text-xs text-center mt-0.5 mb-3.5">
                     Ambient voice intelligence for consultations
                   </p>
 
                   {/* Mode Pill Switcher (Placed immediately after Title & Subtext) */}
-                  <div className="flex items-center bg-white dark:bg-zinc-800/90 p-0.5 rounded-xl border border-slate-200/90 dark:border-zinc-700/80 mb-5 w-full max-w-[240px] shadow-2xs">
+                  <div className="flex items-center bg-surface dark:bg-emphasis-soft-alt4/90 p-0.5 rounded-xl border border-line/90 dark:border-emphasis-muted-alt2/80 mb-5 w-full max-w-[240px] shadow-2xs">
                     <button
                       type="button"
                       onClick={() => setAudioInputMode("live")}
                       className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${audioInputMode === "live"
-                        ? "bg-[#1456f0] text-white shadow-xs"
-                        : "text-slate-600 dark:text-zinc-400 hover:text-slate-900"
+                        ? "bg-brand text-fg-on-emphasis shadow-xs"
+                        : "text-fg-tertiary dark:text-fg-subtle-alt2 hover:text-fg"
                         }`}
                     >
                       <Mic className="w-3.5 h-3.5" />
@@ -814,8 +814,8 @@ export default function AIScribePopup({
                       type="button"
                       onClick={() => setAudioInputMode("upload")}
                       className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${audioInputMode === "upload"
-                        ? "bg-[#1456f0] text-white shadow-xs"
-                        : "text-slate-600 dark:text-zinc-400 hover:text-slate-900"
+                        ? "bg-brand text-fg-on-emphasis shadow-xs"
+                        : "text-fg-tertiary dark:text-fg-subtle-alt2 hover:text-fg"
                         }`}
                     >
                       <UploadCloud className="w-3.5 h-3.5" />
@@ -829,17 +829,17 @@ export default function AIScribePopup({
                       <button
                         type="button"
                         onClick={handleToggleRecording}
-                        className="w-24 h-24 rounded-full bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700/80 shadow-[0_10px_35px_rgba(20,86,240,0.14)] flex items-center justify-center group hover:scale-105 active:scale-95 transition-all cursor-pointer mb-3"
+                        className="w-24 h-24 rounded-full bg-surface dark:bg-emphasis-soft-alt4 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-[0_10px_35px_rgba(20,86,240,0.14)] flex items-center justify-center group hover:scale-105 active:scale-95 transition-all cursor-pointer mb-3"
                         title="Click to start ambient recording"
                       >
-                        <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#1456f0] dark:text-blue-400 flex items-center justify-center group-hover:bg-[#1456f0] group-hover:text-white transition-colors">
+                        <div className="w-16 h-16 rounded-full bg-primary-50 dark:bg-primary-950/40 text-brand-fg dark:text-primary-fg-400 flex items-center justify-center group-hover:bg-brand group-hover:text-fg-on-emphasis transition-colors">
                           <Mic className="w-7 h-7" />
                         </div>
                       </button>
-                      <p className="text-xs font-semibold text-slate-700 dark:text-zinc-200 text-center">
+                      <p className="text-xs font-semibold text-fg-secondary dark:text-fg-on-emphasis-muted-alt text-center">
                         Click to start ambient recording
                       </p>
-                      <p className="text-[11px] text-slate-400 dark:text-zinc-500 text-center mt-0.5">
+                      <p className="text-[11px] text-fg-subtle dark:text-fg-muted-alt3 text-center mt-0.5">
                         Microphone is ready for physician-patient dialogue
                       </p>
                     </div>
@@ -861,15 +861,15 @@ export default function AIScribePopup({
                       />
                       <div
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full bg-white dark:bg-zinc-800/95 rounded-2xl p-6 border-2 border-dashed border-slate-200 dark:border-zinc-700 hover:border-blue-500 cursor-pointer transition-all text-center shadow-2xs"
+                        className="w-full bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-6 border-2 border-dashed border-line dark:border-emphasis-muted-alt2 hover:border-primary-500 cursor-pointer transition-all text-center shadow-2xs"
                       >
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 flex items-center justify-center mx-auto mb-2">
+                        <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-fg-600 dark:bg-primary-950/40 dark:text-primary-fg-400 flex items-center justify-center mx-auto mb-2">
                           <UploadCloud className="w-6 h-6" />
                         </div>
-                        <p className="text-xs font-bold text-slate-800 dark:text-zinc-100">
+                        <p className="text-xs font-bold text-fg-soft dark:text-fg-on-emphasis-soft-alt">
                           {uploadedFile ? uploadedFile.name : "Select or Drop Audio File"}
                         </p>
-                        <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                        <p className="text-[11px] text-fg-subtle dark:text-fg-muted-alt3 mt-1">
                           Supports MP3, WAV, M4A recorded consultations
                         </p>
                       </div>
@@ -882,31 +882,31 @@ export default function AIScribePopup({
                   {/* Live Pulsing Microphone Centerpiece */}
                   <div className="relative mb-3 flex items-center justify-center">
                     <div className={`w-20 h-20 rounded-full flex items-center justify-center transition-all ${isPaused
-                      ? "bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400"
-                      : "bg-blue-600 text-white shadow-[0_0_30px_rgba(20,86,240,0.4)] animate-pulse"
+                      ? "bg-warning-100 text-warning-fg-600 dark:bg-warning-950/50 dark:text-warning-fg-400"
+                      : "bg-primary-600 text-fg-on-emphasis shadow-[0_0_30px_rgba(20,86,240,0.4)] animate-pulse"
                       }`}>
                       <Mic className="w-9 h-9" />
                     </div>
                     {!isPaused && (
-                      <div className="absolute inset-0 rounded-full border-2 border-blue-400/50 animate-ping pointer-events-none" />
+                      <div className="absolute inset-0 rounded-full border-2 border-primary-400/50 animate-ping pointer-events-none" />
                     )}
                   </div>
 
                   {/* Large Live Timer */}
-                  <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 font-mono">
+                  <div className="text-3xl font-bold tracking-tight text-fg dark:text-fg-on-emphasis-soft-alt font-mono">
                     {formatTime(recordingSec)}
                   </div>
 
                   {/* Status Badge */}
-                  <div className="mt-1.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 shadow-2xs">
-                    <span className={`h-2 w-2 rounded-full ${isPaused ? "bg-amber-500" : "bg-emerald-500 animate-ping"}`} />
-                    <span className="text-slate-700 dark:text-zinc-300">
+                  <div className="mt-1.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface dark:bg-emphasis-soft-alt4 border border-line dark:border-emphasis-muted-alt2 shadow-2xs">
+                    <span className={`h-2 w-2 rounded-full ${isPaused ? "bg-warning-500" : "bg-success-500 animate-ping"}`} />
+                    <span className="text-fg-secondary dark:text-fg-faint-alt2">
                       {isPaused ? "Recording Paused" : "Listening to Consultation..."}
                     </span>
                   </div>
 
                   {/* Smooth Sound Waveform Visualizer */}
-                  <div className="w-full bg-white dark:bg-zinc-800/95 rounded-2xl p-4 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs mt-5">
+                  <div className="w-full bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-4 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs mt-5">
                     <div className="h-10 flex items-center justify-center gap-1.5 overflow-hidden">
                       {[14, 28, 18, 36, 22, 38, 16, 32, 42, 20, 36, 26, 40, 18, 30, 22, 34, 16].map(
                         (h, i) => (
@@ -917,15 +917,15 @@ export default function AIScribePopup({
                               transition: "height 180ms ease-in-out",
                             }}
                             className={`w-1 rounded-full ${isPaused
-                              ? "bg-slate-300 dark:bg-zinc-700"
-                              : "bg-gradient-to-t from-blue-600 to-indigo-400"
+                              ? "bg-surface-stronger dark:bg-emphasis-muted-alt2"
+                              : "bg-gradient-to-t from-primary-600 to-accent-indigo-400"
                               }`}
                           />
                         )
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-400 dark:text-zinc-500 text-center mt-2 font-medium">
+                    <p className="text-[11px] text-fg-subtle dark:text-fg-muted-alt3 text-center mt-2 font-medium">
                       Speech is encrypted & processed in compliance with HIPAA
                     </p>
                   </div>
@@ -935,16 +935,16 @@ export default function AIScribePopup({
                     <button
                       type="button"
                       onClick={handleToggleRecording}
-                      className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-subtle text-fg-secondary dark:bg-emphasis-soft-alt4 dark:hover:bg-emphasis-muted-alt2 dark:text-fg-on-emphasis-muted-alt border border-line dark:border-emphasis-muted-alt2 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
                     >
                       {isPaused ? (
                         <>
-                          <Play className="w-3.5 h-3.5 text-emerald-600" />
+                          <Play className="w-3.5 h-3.5 text-success-fg-600" />
                           Resume
                         </>
                       ) : (
                         <>
-                          <Pause className="w-3.5 h-3.5 text-amber-600" />
+                          <Pause className="w-3.5 h-3.5 text-warning-fg-600" />
                           Pause
                         </>
                       )}
@@ -953,7 +953,7 @@ export default function AIScribePopup({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-500 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-subtle text-fg-muted dark:bg-emphasis-soft-alt4 dark:hover:bg-emphasis-muted-alt2 dark:text-fg-subtle-alt2 border border-line dark:border-emphasis-muted-alt2 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
                       title="Restart recording"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -970,16 +970,16 @@ export default function AIScribePopup({
                 <button
                   type="button"
                   onClick={handleToggleRecording}
-                  className="w-full py-2.5 px-4 bg-[#1456f0] hover:bg-[#0f46c7] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer group"
+                  className="w-full py-2.5 px-4 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer group"
                 >
-                  <Mic className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+                  <Mic className="w-4 h-4 text-success-fg-400 group-hover:scale-110 transition-transform" />
                   <span>Start Ambient Recording</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleProceedToAssign}
-                  className="w-full py-2.5 px-4 bg-[#1456f0] hover:bg-[#0f46c7] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer group"
+                  className="w-full py-2.5 px-4 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer group"
                 >
                   <span>Finish & Save Consultation</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -1000,21 +1000,21 @@ export default function AIScribePopup({
                 <button
                   type="button"
                   onClick={() => setStep("record")}
-                  className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
+                  className="flex items-center gap-1 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 dark:text-primary-fg-400 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back to Recording
                 </button>
-                <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500">
+                <span className="text-[11px] font-semibold text-fg-subtle dark:text-fg-muted-alt3">
                   Step 2 of 2
                 </span>
               </div>
 
               {/* 1. Contact Selection Card */}
-              <div className="bg-white dark:bg-zinc-800/95 rounded-2xl p-3 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs">
+              <div className="bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-3 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-blue-600" />
+                  <label className="text-[11px] font-bold text-fg-secondary dark:text-fg-on-emphasis-muted-alt uppercase tracking-wider flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-primary-fg-600" />
                     Contact
                   </label>
                   <button
@@ -1025,7 +1025,7 @@ export default function AIScribePopup({
                         setCustomPatientName("");
                       }
                     }}
-                    className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-primary-fg-600 hover:underline cursor-pointer"
                   >
                     {isNewPatient ? "Select Existing" : "+ New / Walk-in"}
                   </button>
@@ -1038,7 +1038,7 @@ export default function AIScribePopup({
                       value={customPatientName}
                       onChange={(e) => setCustomPatientName(e.target.value)}
                       placeholder="Type contact full name..."
-                      className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-zinc-900/60 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full px-2.5 py-1.5 text-xs bg-surface-subtle dark:bg-emphasis-alt2/60 rounded-xl border border-line dark:border-emphasis-muted-alt2 text-fg-soft dark:text-fg-on-emphasis-soft-alt focus:outline-none focus:ring-1 focus:ring-primary-500"
                     />
                   </div>
                 ) : (
@@ -1046,25 +1046,25 @@ export default function AIScribePopup({
                     <button
                       type="button"
                       onClick={() => setIsClientDropdownOpen(!isClientDropdownOpen)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-zinc-900/60 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-100 font-medium cursor-pointer"
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs bg-surface-subtle dark:bg-emphasis-alt2/60 rounded-xl border border-line dark:border-emphasis-muted-alt2 text-fg-soft dark:text-fg-on-emphasis-soft-alt font-medium cursor-pointer"
                     >
                       <span className="truncate">
                         {selectedClient ? selectedClient.name : initialClientName || "Select contact..."}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0 ml-1" />
                     </button>
 
                     {isClientDropdownOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-zinc-800 rounded-xl shadow-lg border border-slate-200 dark:border-zinc-700 z-50 overflow-hidden">
-                        <div className="p-1.5 border-b border-slate-100 dark:border-zinc-700">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-surface dark:bg-emphasis-soft-alt4 rounded-xl shadow-lg border border-line dark:border-emphasis-muted-alt2 z-50 overflow-hidden">
+                        <div className="p-1.5 border-b border-line-subtle dark:border-emphasis-muted-alt2">
                           <div className="relative flex items-center">
-                            <Search className="w-3 h-3 text-slate-400 absolute left-2" />
+                            <Search className="w-3 h-3 text-fg-subtle absolute left-2" />
                             <input
                               type="text"
                               value={clientSearchQuery}
                               onChange={(e) => setClientSearchQuery(e.target.value)}
                               placeholder="Search contact..."
-                              className="w-full pl-6 pr-2 py-1 text-xs bg-slate-50 dark:bg-zinc-900 rounded-lg text-slate-700 dark:text-zinc-200 focus:outline-none"
+                              className="w-full pl-6 pr-2 py-1 text-xs bg-surface-subtle dark:bg-emphasis-alt2 rounded-lg text-fg-secondary dark:text-fg-on-emphasis-muted-alt focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1075,15 +1075,15 @@ export default function AIScribePopup({
                               type="button"
                               onClick={() => handleSelectClient(c)}
                               className={`w-full text-left px-2 py-1.5 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer ${selectedClientId === c.id
-                                ? "bg-blue-50 text-blue-700 font-semibold"
-                                : "hover:bg-slate-50 text-slate-700 dark:text-zinc-200"
+                                ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                                : "hover:bg-surface-subtle text-fg-secondary dark:text-fg-on-emphasis-muted-alt"
                                 }`}
                             >
                               <div>
                                 <p className="font-medium">{c.name}</p>
-                                <p className="text-[10px] text-slate-400">{c.phone || c.id}</p>
+                                <p className="text-[10px] text-fg-subtle">{c.phone || c.id}</p>
                               </div>
-                              {selectedClientId === c.id && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                              {selectedClientId === c.id && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                             </button>
                           ))}
                         </div>
@@ -1094,13 +1094,13 @@ export default function AIScribePopup({
               </div>
 
               {/* 2. Scribe Title Input Card (Optional) */}
-              <div className="bg-white dark:bg-zinc-800/95 rounded-2xl p-3 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs space-y-1.5">
+              <div className="bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-3 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <label className="text-[11px] font-bold text-fg-secondary dark:text-fg-on-emphasis-muted-alt uppercase tracking-wider flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-primary-fg-600" />
                     Scribe Title
                   </label>
-                  <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500 lowercase">
+                  <span className="text-[10px] font-medium text-fg-subtle dark:text-fg-muted-alt3 lowercase">
                     (optional)
                   </span>
                 </div>
@@ -1109,24 +1109,24 @@ export default function AIScribePopup({
                   value={sessionName}
                   onChange={(e) => setSessionName(e.target.value)}
                   placeholder={`e.g. ${resolvedPatientName} Consultation (optional)`}
-                  className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-zinc-900/60 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-100 font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-slate-400 placeholder:font-normal"
+                  className="w-full px-2.5 py-1.5 text-xs bg-surface-subtle dark:bg-emphasis-alt2/60 rounded-xl border border-line dark:border-emphasis-muted-alt2 text-fg-soft dark:text-fg-on-emphasis-soft-alt font-medium focus:outline-none focus:ring-1 focus:ring-primary-500 placeholder:text-fg-subtle placeholder:font-normal"
                 />
               </div>
 
               {/* 3. Summary of the Scribe Card */}
-              <div className="bg-white dark:bg-zinc-800/95 rounded-2xl p-3 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs space-y-2">
+              <div className="bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-3 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <label className="text-[11px] font-bold text-fg-secondary dark:text-fg-on-emphasis-muted-alt uppercase tracking-wider flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
                     Summary of the Scribe
                   </label>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-600 dark:bg-primary-950/50 dark:text-primary-fg-400">
                     AI Extracted
                   </span>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-zinc-900/60 p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-normal">
+                <div className="bg-surface-subtle dark:bg-emphasis-alt2/60 p-2.5 rounded-xl border border-line-subtle dark:border-emphasis-soft-alt4">
+                  <p className="text-xs text-fg-secondary dark:text-fg-faint-alt2 leading-relaxed font-normal">
                     {finalStepClinicalSummary}
                   </p>
                 </div>
@@ -1138,18 +1138,18 @@ export default function AIScribePopup({
               <button
                 type="button"
                 onClick={() => handleConfirmSave(false)}
-                className="w-full py-2.5 px-3 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-600 rounded-xl text-xs font-semibold shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 px-3 bg-surface dark:bg-emphasis-soft-alt4 hover:bg-surface-subtle dark:hover:bg-emphasis-muted-alt2 text-fg-secondary dark:text-fg-on-emphasis-muted-alt border border-line-strong dark:border-neutral-solid-strong-alt2 rounded-xl text-xs font-semibold shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
+                <FileText className="w-3.5 h-3.5 text-fg-muted" />
                 <span>Save transcript</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleConfirmSave(true)}
-                className="w-full py-2.5 px-3 bg-[#1456f0] hover:bg-[#0f46c7] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="w-full py-2.5 px-3 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-blue-200" />
+                <Sparkles className="w-3.5 h-3.5 text-primary-fg-200" />
                 <span>Save and fill with AI</span>
               </button>
             </div>

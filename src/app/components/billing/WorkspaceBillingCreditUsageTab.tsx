@@ -179,7 +179,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         align: "left",
         width: "18%",
         render: (item) => (
-          <span className="text-xs text-slate-500 font-medium tabular-nums whitespace-nowrap">
+          <span className="text-xs text-fg-muted font-medium tabular-nums whitespace-nowrap">
             {new Date(item.timestamp).toLocaleString("en-US", {
               month: "short",
               day: "numeric",
@@ -196,7 +196,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         align: "left",
         width: "26%",
         render: (item) => (
-          <span className="text-xs font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <span className="text-xs font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
             {item.actionName}
           </span>
         ),
@@ -213,7 +213,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
           return (
             <span
               title={`${entity.title}: ${rateInfo.text}`}
-              className="text-xs font-medium text-slate-700"
+              className="text-xs font-medium text-fg-secondary"
             >
               {entity.title}
             </span>
@@ -232,7 +232,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
             item.teamMember === "System Automation"
               ? "Org Admin"
               : item.teamMember;
-          return <span className="text-xs font-medium text-slate-700">{member}</span>;
+          return <span className="text-xs font-medium text-fg-secondary">{member}</span>;
         },
       },
       {
@@ -241,7 +241,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         align: "left",
         width: "10%",
         render: (item) => (
-          <span className="text-xs text-slate-600 font-medium tabular-nums">
+          <span className="text-xs text-fg-tertiary font-medium tabular-nums">
             {item.units} unit{item.units > 1 ? "s" : ""}
           </span>
         ),
@@ -252,7 +252,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         align: "right",
         width: "12%",
         render: (item) => (
-          <span className="text-xs font-bold text-slate-900 tabular-nums">
+          <span className="text-xs font-bold text-fg tabular-nums">
             -{item.creditsDeducted.toLocaleString()} credits
           </span>
         ),
@@ -266,10 +266,10 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
       {/* Optional Header when used standalone */}
       {!hideHeader && (
         <div>
-          <h2 className="text-2xl font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <h2 className="text-2xl font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
             Credit Usage
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <p className="text-xs sm:text-sm text-fg-muted mt-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
             Track credit balance, per-entity usage, and deduction history.
           </p>
         </div>
@@ -300,7 +300,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
                     setActiveSubTab("history");
                   }
                 }}
-                className="appearance-none h-8 pl-3.5 pr-8 rounded-full border border-slate-200/80 bg-white hover:border-slate-300 text-xs font-semibold text-slate-700 outline-none cursor-pointer transition-colors"
+                className="appearance-none h-8 pl-3.5 pr-8 rounded-full border border-line/80 bg-surface hover:border-line-strong text-xs font-semibold text-fg-secondary outline-none cursor-pointer transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
                 aria-label="Filter by feature"
               >
@@ -310,28 +310,28 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {activeSubTab === "history" && featureFilter !== "All Features" && (
               <button
                 type="button"
                 onClick={() => setFeatureFilter("All Features")}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline cursor-pointer transition-colors"
+                className="text-xs font-semibold text-fg-muted hover:text-fg-soft hover:underline cursor-pointer transition-colors"
               >
                 Clear
               </button>
             )}
 
             {/* Billing Cycle Toggle */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70">
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-muted/90 border border-line/70">
               <button
                 type="button"
                 onClick={() => setTimeRange("current-cycle")}
                 className={`px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   timeRange === "current-cycle"
-                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -342,8 +342,8 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
                 onClick={() => setTimeRange("all-time")}
                 className={`px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   timeRange === "all-time"
-                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -360,26 +360,26 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
       {/* ── KPIs: Total Credits, Plan Credits, Add-on Credits ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* KPI 1: Total Credits */}
-        <div className="bg-white border border-[#E8ECF1] rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+        <div className="bg-surface border border-line-alt3 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-fg-subtle uppercase tracking-wider">
               TOTAL CREDITS
             </span>
             <div className="flex items-baseline gap-2">
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-2xl sm:text-3xl font-bold text-fg tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {remainingCredits.toLocaleString()}
               </p>
-              <span className="text-xs text-slate-500 font-medium">remaining</span>
+              <span className="text-xs text-fg-muted font-medium">remaining</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-teal-500 rounded-full transition-all duration-300"
+                className="h-full bg-accent-teal-500 rounded-full transition-all duration-300"
                 style={{ width: `${totalUsedPct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between text-[11px] text-fg-subtle font-medium">
               <span>{totalConsumed.toLocaleString()} of {totalAllocated.toLocaleString()} used</span>
               <span>Resets {sub.nextRenewalDate || "Monthly"}</span>
             </div>
@@ -387,26 +387,26 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         </div>
 
         {/* KPI 2: Plan / Trial Credits */}
-        <div className="bg-white border border-[#E8ECF1] rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+        <div className="bg-surface border border-line-alt3 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-fg-subtle uppercase tracking-wider">
               {sub.trial?.status === "active" || sub.isFreeTrial ? "TRIAL CREDITS" : "PLAN CREDITS"}
             </span>
             <div className="flex items-baseline gap-2">
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-2xl sm:text-3xl font-bold text-fg tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {planRemaining.toLocaleString()}
               </p>
-              <span className="text-xs text-slate-500 font-medium">remaining</span>
+              <span className="text-xs text-fg-muted font-medium">remaining</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#1456f0] rounded-full transition-all duration-300"
+                className="h-full bg-brand rounded-full transition-all duration-300"
                 style={{ width: `${planUsedPct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between text-[11px] text-fg-subtle font-medium">
               <span>{planUsed.toLocaleString()} of {planTotal.toLocaleString()} used</span>
               <span className="capitalize">{sub.billingCycle || "monthly"} plan</span>
             </div>
@@ -414,26 +414,26 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
         </div>
 
         {/* KPI 3: Add-on Credits */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+        <div className="bg-surface border border-line/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-fg-subtle uppercase tracking-wider">
               ADD-ON CREDITS
             </span>
             <div className="flex items-baseline gap-2">
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-2xl sm:text-3xl font-bold text-fg tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {addonRemaining.toLocaleString()}
               </p>
-              <span className="text-xs text-slate-500 font-medium">remaining</span>
+              <span className="text-xs text-fg-muted font-medium">remaining</span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-500 rounded-full transition-all duration-300"
+                className="h-full bg-accent-indigo-500 rounded-full transition-all duration-300"
                 style={{ width: `${addonUsedPct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between text-[11px] text-fg-subtle font-medium">
               <span>{addonUsed.toLocaleString()} of {addonTotal.toLocaleString()} used</span>
               <span>Never expires</span>
             </div>
@@ -442,19 +442,19 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
       </div>
 
       {/* ── Credit Usage Breakdown (9 Predefined Billable Entities) ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
+      <div className="bg-surface border border-line/80 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5">
         <div>
-          <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
             Credit usage breakdown
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             Credits consumed per billable AI, telephony, and automation entity across your workspace.
           </p>
         </div>
 
         {/* Premium Multi-segmented Progress Bar + Legend */}
         <div className="space-y-2.5">
-          <div className="w-full h-3 bg-slate-100/90 rounded-full p-0.5 border border-slate-200/60 overflow-hidden flex gap-0.5">
+          <div className="w-full h-3 bg-surface-muted/90 rounded-full p-0.5 border border-line/60 overflow-hidden flex gap-0.5">
             {entityBreakdown.map((item) => {
               const width = Math.max(0, parseFloat(item.percentage));
               if (width <= 0) return null;
@@ -474,8 +474,8 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
               .map((item) => (
                 <div key={item.id} className="inline-flex items-center gap-1.5 text-[11px]">
                   <span className={`w-2 h-2 rounded-full ${item.barColor}`} />
-                  <span className="font-medium text-slate-600">{item.title}</span>
-                  <span className="font-semibold text-slate-900 tabular-nums">{item.percentage}%</span>
+                  <span className="font-medium text-fg-tertiary">{item.title}</span>
+                  <span className="font-semibold text-fg tabular-nums">{item.percentage}%</span>
                 </div>
               ))}
           </div>
@@ -488,41 +488,41 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
             return (
               <div
                 key={item.id}
-                className="group rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/40 p-4.5 hover:border-slate-300/90 hover:shadow-[0_6px_20px_rgba(15,23,42,0.05)] transition-all duration-200 flex flex-col justify-between gap-3.5"
+                className="group rounded-2xl border border-line/80 bg-gradient-to-b from-surface to-surface-subtle/40 p-4.5 hover:border-line-strong/90 hover:shadow-[0_6px_20px_rgba(15,23,42,0.05)] transition-all duration-200 flex flex-col justify-between gap-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ring-1 ring-inset ring-black/[0.04] ${item.iconBg}`}>
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ring-1 ring-inset ring-scrim/[0.04] ${item.iconBg}`}>
                       {item.icon}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-xs font-bold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate">{item.subtitle}</p>
+                      <p className="text-[11px] text-fg-subtle truncate">{item.subtitle}</p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-slate-600 tabular-nums">
+                  <span className="shrink-0 text-xs font-semibold text-fg-tertiary tabular-nums">
                     {item.percentage}%
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-2xl font-bold tracking-tight text-fg tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {item.creditsConsumed.toLocaleString()}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium">credits</span>
+                    <span className="text-xs text-fg-muted font-medium">credits</span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100/80 text-[11px] font-medium text-slate-500 truncate max-w-[70%]">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted/80 text-[11px] font-medium text-fg-muted truncate max-w-[70%]">
                       {item.rateDisplay.text}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleViewEntityDetails(item.title)}
-                      className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#1456f0] hover:text-[#1d4ed8] cursor-pointer transition-colors shrink-0"
+                      className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand-fg hover:text-primary-fg-700-alt cursor-pointer transition-colors shrink-0"
                     >
                       <span>Details</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -530,7 +530,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
                   </div>
                 </div>
 
-                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
                   <div
                     className={`h-full ${item.barColor} rounded-full transition-all duration-300`}
                     style={{ width: `${Math.min(100, Number(item.percentage))}%` }}

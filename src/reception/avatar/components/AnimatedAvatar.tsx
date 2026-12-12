@@ -287,49 +287,49 @@ export const AnimatedAvatar: React.FC<AnimatedAvatarProps> = ({
 
       {/* 3. Compact Glass Chip Overlay */}
       <div className="avatar-chip">
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#181e25]/80 backdrop-blur-xl border border-white/20 shadow-lg text-white pointer-events-none whitespace-nowrap">
+        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-navy/80 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg text-fg-on-emphasis pointer-events-none whitespace-nowrap">
           {state === 'speaking' && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-400">
-              <Volume2 className="h-3.5 w-3.5 text-blue-400 animate-pulse" strokeWidth={2.2} />
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-400">
+              <Volume2 className="h-3.5 w-3.5 text-primary-fg-400 animate-pulse" strokeWidth={2.2} />
               <span>Speaking</span>
             </span>
           )}
           {state === 'listening' && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-400">
-              <Mic className="h-3.5 w-3.5 text-blue-400 animate-bounce" strokeWidth={2.2} />
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-400">
+              <Mic className="h-3.5 w-3.5 text-primary-fg-400 animate-bounce" strokeWidth={2.2} />
               <span>Listening</span>
             </span>
           )}
           {state === 'thinking' && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-300">
-              <Sparkles className="h-3.5 w-3.5 text-blue-300 animate-spin" strokeWidth={2.2} />
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-300">
+              <Sparkles className="h-3.5 w-3.5 text-primary-fg-300 animate-spin" strokeWidth={2.2} />
               <span>{thinkingMessage || 'Thinking'}</span>
             </span>
           )}
           {state === 'success' && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.2} />
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-success-fg-400">
+              <CheckCircle2 className="h-3.5 w-3.5 text-success-fg-400" strokeWidth={2.2} />
               <span>Verified</span>
             </span>
           )}
           {state === 'apologetic' && (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-              <ShieldAlert className="h-3.5 w-3.5 text-slate-300" strokeWidth={2.2} />
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-fg-faint">
+              <ShieldAlert className="h-3.5 w-3.5 text-fg-faint" strokeWidth={2.2} />
               <span>Assistance</span>
             </span>
           )}
           {state === 'idle' && (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+            <span className="flex items-center gap-1.5 text-xs font-medium text-fg-faint">
+              <span className="w-2 h-2 rounded-full bg-success-500-alt animate-pulse" />
               <span>Ready</span>
             </span>
           )}
 
-          <span className="w-1 h-1 rounded-full bg-white/30" />
+          <span className="w-1 h-1 rounded-full bg-fg-on-emphasis/30" />
 
           <div className="flex items-center gap-1">
-            <span className="text-xs font-bold text-white font-display">{avatarName}</span>
-            <span className="text-xs text-slate-300 font-medium">• Virtual AI Receptionist</span>
+            <span className="text-xs font-bold text-fg-on-emphasis font-display">{avatarName}</span>
+            <span className="text-xs text-fg-faint font-medium">• Virtual AI Receptionist</span>
           </div>
         </div>
       </div>

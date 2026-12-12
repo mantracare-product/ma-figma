@@ -122,7 +122,7 @@ export default function GroupChatSettingsDrawer({
       onClose={onClose}
       title={conversation.contactName}
       subtitle="Group Settings & Members"
-      icon={<Users className="w-5 h-5 text-slate-700" />}
+      icon={<Users className="w-5 h-5 text-fg-secondary" />}
       width="max-w-[580px]"
       zIndex={650}
       headerRight={
@@ -130,40 +130,40 @@ export default function GroupChatSettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl border border-line-alt text-xs font-semibold text-fg-secondary-alt hover:bg-surface-subtle transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-1.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             Save Changes
           </button>
         </div>
       }
-      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50"
+      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-surface-subtle/50"
     >
       {/* ── Group Details ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             Group Information
           </h3>
           <InfoTooltip content="Configured identity and owner details for this channel" />
         </div>
 
         <div>
-          <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">
+          <label className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
             Group Owner
           </label>
-          <p className="text-xs font-bold text-slate-800">{cfg.ownerName}</p>
+          <p className="text-xs font-bold text-fg-soft">{cfg.ownerName}</p>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Description
             </label>
             <InfoTooltip content="Guidelines and purpose for group participants" />
@@ -172,15 +172,15 @@ export default function GroupChatSettingsDrawer({
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 resize-none"
+            className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg resize-none"
           />
         </div>
       </div>
 
       {/* ── Permissions Card ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             Access Permissions
           </h3>
           <InfoTooltip content="Posting and member invitation rights" />
@@ -189,7 +189,7 @@ export default function GroupChatSettingsDrawer({
         {/* Who Can Add Members */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Who Can Add Members
             </label>
             <InfoTooltip content="Only moderators or any member can invite colleagues" />
@@ -198,19 +198,19 @@ export default function GroupChatSettingsDrawer({
             <select
               value={whoCanAddMembers}
               onChange={(e) => setWhoCanAddMembers(e.target.value as any)}
-              className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 cursor-pointer appearance-none pr-8 font-medium"
+              className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg cursor-pointer appearance-none pr-8 font-medium"
             >
               <option value="moderators">Group Admin</option>
               <option value="all">Anyone in the group</option>
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
         {/* Who Can Send Messages */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Who Can Send Messages
             </label>
             <InfoTooltip content="Restrict to moderators for broadcast channel mode" />
@@ -219,26 +219,26 @@ export default function GroupChatSettingsDrawer({
             <select
               value={whoCanPost}
               onChange={(e) => setWhoCanPost(e.target.value as any)}
-              className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 cursor-pointer appearance-none pr-8 font-medium"
+              className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg cursor-pointer appearance-none pr-8 font-medium"
             >
               <option value="moderators">Group Admin</option>
               <option value="all">Anyone in the group</option>
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
       {/* ── Active Members Card ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             Active Members ({cfg.memberIds.length})
           </h3>
           <button
             type="button"
             onClick={() => setShowAddMember((prev) => !prev)}
-            className="text-xs text-slate-700 hover:text-slate-950 cursor-pointer flex items-center gap-1 font-semibold"
+            className="text-xs text-fg-secondary hover:text-fg-max cursor-pointer flex items-center gap-1 font-semibold"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>{showAddMember ? "Close" : "+ Add Member"}</span>
@@ -247,16 +247,16 @@ export default function GroupChatSettingsDrawer({
 
         {/* Add Member Drawer Panel with Two Toggles */}
         {showAddMember && (
-          <div className="p-3 bg-slate-50 rounded-xl border border-gray-200 space-y-3">
+          <div className="p-3 bg-surface-subtle rounded-xl border border-line-alt space-y-3">
             {/* Two Toggles: Contacts and Team Member */}
-            <div className="flex items-center p-1 bg-white rounded-xl border border-gray-200">
+            <div className="flex items-center p-1 bg-surface rounded-xl border border-line-alt">
               <button
                 type="button"
                 onClick={() => setAddMemberTab("contacts")}
                 className={`flex-1 py-1 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   addMemberTab === "contacts"
-                    ? "bg-slate-900 text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-emphasis text-fg-on-emphasis shadow-2xs"
+                    : "text-fg-tertiary hover:text-fg"
                 }`}
               >
                 <span>Contacts</span>
@@ -266,8 +266,8 @@ export default function GroupChatSettingsDrawer({
                 onClick={() => setAddMemberTab("team")}
                 className={`flex-1 py-1 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   addMemberTab === "team"
-                    ? "bg-slate-900 text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-emphasis text-fg-on-emphasis shadow-2xs"
+                    : "text-fg-tertiary hover:text-fg"
                 }`}
               >
                 <span>Team Member</span>
@@ -275,7 +275,7 @@ export default function GroupChatSettingsDrawer({
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchMember}
@@ -285,26 +285,26 @@ export default function GroupChatSettingsDrawer({
                     ? "Search contacts to add..."
                     : "Search team members to add..."
                 }
-                className="w-full text-xs pl-8 pr-3 py-1.5 bg-white border border-gray-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15"
+                className="w-full text-xs pl-8 pr-3 py-1.5 bg-surface border border-line-alt rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-brand/15"
               />
             </div>
 
-            <div className="max-h-40 overflow-y-auto divide-y divide-gray-100">
+            <div className="max-h-40 overflow-y-auto divide-y divide-line-subtle-alt">
               {availableToAdd.length === 0 ? (
-                <p className="text-[11px] text-slate-400 p-2 italic">
+                <p className="text-[11px] text-fg-subtle p-2 italic">
                   No {addMemberTab === "contacts" ? "contacts" : "team members"} available to add
                 </p>
               ) : (
                 availableToAdd.map((cand) => (
                   <div key={cand.id} className="p-2 flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold text-slate-800">{cand.name}</p>
-                      <p className="text-[10px] text-slate-500">{cand.role}</p>
+                      <p className="text-xs font-semibold text-fg-soft">{cand.name}</p>
+                      <p className="text-[10px] text-fg-muted">{cand.role}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleAddMember(cand.id)}
-                      className="text-xs font-bold text-slate-700 hover:text-slate-900 px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:bg-slate-50 cursor-pointer shadow-2xs"
+                      className="text-xs font-bold text-fg-secondary hover:text-fg px-2.5 py-1 rounded-lg bg-surface border border-line-alt hover:bg-surface-subtle cursor-pointer shadow-2xs"
                     >
                       Add
                     </button>
@@ -316,17 +316,17 @@ export default function GroupChatSettingsDrawer({
         )}
 
         {/* Existing Members list */}
-        <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl max-h-56 overflow-y-auto">
+        <div className="divide-y divide-line-subtle-alt border border-line-subtle-alt rounded-xl max-h-56 overflow-y-auto">
           {currentMembers.map((m) => {
             const isOwner = m.id === cfg.ownerId;
             const isMod = cfg.moderatorIds.includes(m.id);
             return (
-              <div key={m.id} className="p-2.5 px-3 flex items-center justify-between hover:bg-slate-50/70">
+              <div key={m.id} className="p-2.5 px-3 flex items-center justify-between hover:bg-surface-subtle/70">
                 <div>
-                  <p className="text-xs font-bold text-slate-900">
+                  <p className="text-xs font-bold text-fg">
                     {m.name} {isOwner && "(Owner)"}
                   </p>
-                  <p className="text-[11px] text-slate-500">{m.role}</p>
+                  <p className="text-[11px] text-fg-muted">{m.role}</p>
                 </div>
                 {!isOwner && (
                   <div className="flex items-center gap-1.5">
@@ -334,7 +334,7 @@ export default function GroupChatSettingsDrawer({
                       type="button"
                       onClick={() => handleToggleModerator(m.id)}
                       className={`text-[10px] font-semibold px-2 py-0.5 rounded border cursor-pointer ${
-                        isMod ? "bg-slate-100 border-slate-300 text-slate-800" : "border-gray-200 text-slate-400 hover:text-slate-700"
+                        isMod ? "bg-surface-muted border-line-strong text-fg-soft" : "border-line-alt text-fg-subtle hover:text-fg-secondary"
                       }`}
                     >
                       {isMod ? "Moderator" : "Make Mod"}
@@ -342,7 +342,7 @@ export default function GroupChatSettingsDrawer({
                     <button
                       type="button"
                       onClick={() => handleRemoveMember(m.id)}
-                      className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                      className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded transition-colors cursor-pointer"
                       title="Remove member"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

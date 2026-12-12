@@ -33,12 +33,12 @@ export default function PlanTrialPanel({ workspaceId }: { workspaceId?: string }
   const left = trialDaysLeft(trial);
 
   return (
-    <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="rounded-2xl border border-primary-200 bg-primary-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <div className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
           {sub.planName} · Trial: {left} {left === 1 ? "day" : "days"} left
         </div>
-        <div className="text-xs text-slate-600 mt-0.5">
+        <div className="text-xs text-fg-tertiary mt-0.5">
           {trial.cancelAtTrialEnd
             ? `Trial cancelled. You'll keep access until ${endDate} and won't be charged.`
             : `Trial ends ${endDate}.${trial.autoChargeOnEnd ? " Your saved payment method will be charged when it ends." : ""}`}
@@ -51,7 +51,7 @@ export default function PlanTrialPanel({ workspaceId }: { workspaceId?: string }
             resumePlanTrial(workspaceId);
             toast.success("Trial resumed");
           }}
-          className="px-4 py-2 rounded-xl bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer"
         >
           Resume trial
         </button>
@@ -59,19 +59,19 @@ export default function PlanTrialPanel({ workspaceId }: { workspaceId?: string }
         <button
           type="button"
           onClick={() => setConfirmOpen(true)}
-          className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+          className="px-4 py-2 rounded-xl border border-line-strong bg-surface text-fg-soft text-xs font-semibold hover:bg-surface-subtle cursor-pointer"
         >
           Cancel trial
         </button>
       )}
 
       {confirmOpen && (
-        <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/40 p-4" onClick={() => setConfirmOpen(false)}>
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-base font-bold text-slate-900">Cancel trial?</h3>
-            <p className="text-sm text-slate-600">You won&apos;t be charged. You&apos;ll keep access until {endDate}.</p>
+        <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-scrim/40 p-4" onClick={() => setConfirmOpen(false)}>
+          <div className="bg-surface rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-base font-bold text-fg">Cancel trial?</h3>
+            <p className="text-sm text-fg-tertiary">You won&apos;t be charged. You&apos;ll keep access until {endDate}.</p>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setConfirmOpen(false)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer">
+              <button type="button" onClick={() => setConfirmOpen(false)} className="px-4 py-2 rounded-xl border border-line-strong text-xs font-semibold cursor-pointer">
                 Keep trial
               </button>
               <button
@@ -81,7 +81,7 @@ export default function PlanTrialPanel({ workspaceId }: { workspaceId?: string }
                   setConfirmOpen(false);
                   toast.success("Trial cancelled. You won't be charged.");
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-accent-rose-600 text-fg-on-emphasis text-xs font-semibold cursor-pointer"
               >
                 Cancel trial
               </button>

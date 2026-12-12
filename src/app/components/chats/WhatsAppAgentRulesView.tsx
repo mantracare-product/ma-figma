@@ -112,7 +112,7 @@ export default function WhatsAppAgentRulesView({
             <button
               type="button"
               onClick={() => onEditRule?.(row)}
-              className="text-xs font-bold text-slate-900 hover:text-blue-600 transition-colors text-left truncate block max-w-full cursor-pointer"
+              className="text-xs font-bold text-fg hover:text-primary-fg-600 transition-colors text-left truncate block max-w-full cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {row.name}
@@ -130,7 +130,7 @@ export default function WhatsAppAgentRulesView({
       render: (row) => {
         if (row.trigger_type === "new_message") {
           return (
-            <span className="text-xs text-slate-700 font-medium truncate block">
+            <span className="text-xs text-fg-secondary font-medium truncate block">
               New message
             </span>
           );
@@ -151,7 +151,7 @@ export default function WhatsAppAgentRulesView({
 
         return (
           <Tooltip content={tplNames.join(", ")} position="top">
-            <span className="text-xs font-medium text-slate-600 max-w-[220px] truncate block cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary max-w-[220px] truncate block cursor-help">
               {displayText}
             </span>
           </Tooltip>
@@ -175,7 +175,7 @@ export default function WhatsAppAgentRulesView({
             "Template";
           return (
             <Tooltip content={`Reply with template: ${tplName}`} position="top">
-              <span className="text-xs font-medium text-slate-600 truncate max-w-[120px] block cursor-help">
+              <span className="text-xs font-medium text-fg-tertiary truncate max-w-[120px] block cursor-help">
                 Template
               </span>
             </Tooltip>
@@ -184,7 +184,7 @@ export default function WhatsAppAgentRulesView({
 
         return (
           <Tooltip content={row.agent_prompt ? `AI Prompt: ${row.agent_prompt}` : "AI Prompt"} position="top">
-            <span className="text-xs font-medium text-slate-600 cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary cursor-help">
               AI
             </span>
           </Tooltip>
@@ -218,7 +218,7 @@ export default function WhatsAppAgentRulesView({
         if (!isHandoffEnabled || conditionCount === 0) {
           return (
             <Tooltip content={!isHandoffEnabled ? "Transfer disabled (0 conditions)" : "0 transfer conditions"} position="top">
-              <span className="text-xs font-medium text-slate-400 cursor-help">
+              <span className="text-xs font-medium text-fg-subtle cursor-help">
                 0
               </span>
             </Tooltip>
@@ -239,7 +239,7 @@ export default function WhatsAppAgentRulesView({
 
         return (
           <Tooltip content={tooltipContent} position="top">
-            <span className="text-xs font-medium text-slate-600 cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary cursor-help">
               {conditionCount} {conditionCount === 1 ? "condition" : "conditions"}
             </span>
           </Tooltip>
@@ -262,7 +262,7 @@ export default function WhatsAppAgentRulesView({
                 onChange={() => handleToggleStatus(row.id)}
                 className="sr-only peer"
               />
-              <div className="w-8 h-4.5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+              <div className="w-8 h-4.5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-success-600 relative"></div>
             </label>
           </Tooltip>
         );
@@ -287,7 +287,7 @@ export default function WhatsAppAgentRulesView({
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (r) => {
         deleteRule(r.id);
@@ -300,7 +300,7 @@ export default function WhatsAppAgentRulesView({
   const bulkActions = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (ids: Set<any>) => {
         ids.forEach((id) => deleteRule(id));

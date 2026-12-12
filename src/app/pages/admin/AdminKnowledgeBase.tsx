@@ -572,7 +572,7 @@ function getScopingSummary(
 function renderTypeBadge(type: KnowledgeType) {
   const label = type === "document" ? "File" : type === "url" ? "URL" : "Text";
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-medium">
+    <span className="inline-flex items-center px-2 py-0.5 rounded bg-surface-muted-alt text-fg-secondary-alt text-xs font-medium">
       {label}
     </span>
   );
@@ -585,7 +585,7 @@ function renderWorkflowsBadge(
 ) {
   if (item.allProcesses || !item.scopes || item.scopes.length === 0) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-50 text-primary-fg-700 text-xs font-semibold">
         All Workflows
       </span>
     );
@@ -609,7 +609,7 @@ function renderWorkflowsBadge(
 
   if (badges.length === 0) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-xs font-medium">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted-alt text-fg-tertiary-alt text-xs font-medium">
         No workflows linked
       </span>
     );
@@ -620,7 +620,7 @@ function renderWorkflowsBadge(
       {badges.slice(0, 2).map((label, idx) => (
         <span
           key={idx}
-          className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-[11px] font-medium truncate max-w-[180px]"
+          className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted text-fg-soft text-[11px] font-medium truncate max-w-[180px]"
           title={label}
         >
           {label}
@@ -628,7 +628,7 @@ function renderWorkflowsBadge(
       ))}
       {badges.length > 2 && (
         <span
-          className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium"
+          className="text-[10px] px-1.5 py-0.5 bg-surface-muted-alt text-fg-tertiary-alt rounded font-medium"
           title={badges.slice(2).join(", ")}
         >
           +{badges.length - 2} more
@@ -930,7 +930,7 @@ export default function AdminKnowledgeBase() {
       render: (item) => (
         <span
           onClick={() => handleOpenDrawer("edit", item)}
-          className="text-xs font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer block truncate max-w-sm"
+          className="text-xs font-semibold text-fg-alt hover:text-primary-fg-600 hover:underline cursor-pointer block truncate max-w-sm"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {item.title}
@@ -954,7 +954,7 @@ export default function AdminKnowledgeBase() {
       header: "ADMIN SCOPE",
       align: "left",
       render: (item) => (
-        <span className="text-xs text-gray-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-tertiary-alt font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
           {getScopingSummary(item.scopingRules, item.industryCategory, item.industry)}
         </span>
       ),
@@ -968,20 +968,20 @@ export default function AdminKnowledgeBase() {
           {item.tags.slice(0, 2).map((t) => (
             <span
               key={t}
-              className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-medium whitespace-nowrap"
+              className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted-alt text-fg-tertiary-alt font-medium whitespace-nowrap"
             >
               {t}
             </span>
           ))}
           {item.tags.length > 2 && (
             <span
-              className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium"
+              className="text-[10px] px-1.5 py-0.5 bg-surface-muted-alt text-fg-tertiary-alt rounded font-medium"
               title={item.tags.slice(2).join(", ")}
             >
               +{item.tags.length - 2}
             </span>
           )}
-          {item.tags.length === 0 && <span className="text-gray-400 text-xs">—</span>}
+          {item.tags.length === 0 && <span className="text-fg-subtle-alt text-xs">—</span>}
         </div>
       ),
     },
@@ -990,7 +990,7 @@ export default function AdminKnowledgeBase() {
       header: "CREATED",
       align: "left",
       render: (item) => (
-        <span className="text-xs text-gray-500 whitespace-nowrap">
+        <span className="text-xs text-fg-muted-alt whitespace-nowrap">
           {new Date(item.createdAt).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -1015,7 +1015,7 @@ export default function AdminKnowledgeBase() {
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       isDanger: true,
       onClick: (item) => handleDelete(item),
     },
@@ -1027,7 +1027,7 @@ export default function AdminKnowledgeBase() {
       <button
         type="button"
         onClick={handleCloseDrawer}
-        className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+        className="px-4 py-2 border border-line-alt rounded-lg text-sm font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         Cancel
@@ -1035,7 +1035,7 @@ export default function AdminKnowledgeBase() {
       <button
         type="button"
         onClick={handleSaveKnowledge}
-        className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs"
+        className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {drawerMode === "edit" ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -1045,7 +1045,7 @@ export default function AdminKnowledgeBase() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* PageHeader with NO actions (keeps global header clean) */}
         <PageHeader
@@ -1067,7 +1067,7 @@ export default function AdminKnowledgeBase() {
                   setSelectedCategoryFilter(e.target.value);
                   setSelectedIndustryFilter("All");
                 }}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Categories</option>
@@ -1082,7 +1082,7 @@ export default function AdminKnowledgeBase() {
               <select
                 value={selectedIndustryFilter}
                 onChange={(e) => setSelectedIndustryFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Industries</option>
@@ -1097,7 +1097,7 @@ export default function AdminKnowledgeBase() {
               <select
                 value={selectedTypeFilter}
                 onChange={(e) => setSelectedTypeFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Types</option>
@@ -1139,10 +1139,10 @@ export default function AdminKnowledgeBase() {
         onClose={handleCloseDrawer}
         title={drawerMode === "edit" ? "Edit Knowledge Base" : "Create Knowledge Base"}
         subtitle="Add reference material for your AI agent to use in conversations."
-        icon={<BookOpen className="w-4 h-4 text-blue-600" />}
+        icon={<BookOpen className="w-4 h-4 text-primary-fg-600" />}
         width="max-w-xl"
         zIndex={600}
-        bodyClassName="p-5 sm:p-6 space-y-5 bg-white"
+        bodyClassName="p-5 sm:p-6 space-y-5 bg-surface"
         footer={drawerFooter}
       >
         <div className="space-y-5 pb-6">
@@ -1150,16 +1150,16 @@ export default function AdminKnowledgeBase() {
           <div>
             <label
               className="block text-sm font-medium mb-1.5"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
-              Name <span className="text-red-500">*</span>
+              Name <span className="text-danger-fg-500">*</span>
             </label>
             <input
               type="text"
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
               placeholder="e.g. Insurance Policy FAQs"
-              className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
+              className="w-full px-3.5 py-2.5 bg-surface border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-100 transition-all"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
@@ -1168,7 +1168,7 @@ export default function AdminKnowledgeBase() {
           <div className="relative">
             <label
               className="block text-sm font-medium mb-1.5"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
               Tags / Categories
             </label>
@@ -1192,13 +1192,13 @@ export default function AdminKnowledgeBase() {
                     }
                   }
                 }}
-                className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all"
+                className="w-full px-3.5 py-2.5 bg-surface border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-100 transition-all"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
               {tagDropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setTagDropdownOpen(false)} />
-                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg z-45 max-h-[220px] overflow-y-auto p-1.5 space-y-0.5">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-line-alt rounded-xl shadow-lg z-45 max-h-[220px] overflow-y-auto p-1.5 space-y-0.5">
                     {filteredPresets.map((pt) => (
                       <button
                         type="button"
@@ -1208,7 +1208,7 @@ export default function AdminKnowledgeBase() {
                           setTagInput("");
                           setTagDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 text-gray-700 transition-colors cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-primary-50 text-fg-secondary-alt transition-colors cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {pt}
@@ -1222,7 +1222,7 @@ export default function AdminKnowledgeBase() {
                           setTagInput("");
                           setTagDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 text-blue-600 font-semibold transition-colors cursor-pointer"
+                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-primary-50 text-primary-fg-600 font-semibold transition-colors cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Add "{tagInput.trim()}"
@@ -1239,14 +1239,14 @@ export default function AdminKnowledgeBase() {
                 {formTags.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {t}
                     <button
                       type="button"
                       onClick={() => setFormTags(formTags.filter((tag) => tag !== t))}
-                      className="hover:text-blue-900 transition-colors cursor-pointer"
+                      className="hover:text-primary-fg-900 transition-colors cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1254,7 +1254,7 @@ export default function AdminKnowledgeBase() {
                 ))}
               </div>
             )}
-            <p className="text-xs mt-1.5 text-slate-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs mt-1.5 text-fg-subtle" style={{ fontFamily: "Outfit, sans-serif" }}>
               Select presets from the dropdown or type a custom tag and press Enter.
             </p>
           </div>
@@ -1263,34 +1263,34 @@ export default function AdminKnowledgeBase() {
           <div className="relative">
             <label
               className="block text-sm font-medium mb-1.5"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
-              Applicable Processes <span className="text-red-500">*</span>
+              Applicable Processes <span className="text-danger-fg-500">*</span>
             </label>
             <button
               type="button"
               onClick={() => setProcessDropdownOpen((prev) => !prev)}
-              className="w-full h-10 px-3 flex items-center justify-between bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-left cursor-pointer"
+              className="w-full h-10 px-3 flex items-center justify-between bg-surface border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-100 transition-all text-left cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              <span className={formAllProcesses || formScopes.length > 0 ? "text-gray-700" : "text-gray-400"}>
+              <span className={formAllProcesses || formScopes.length > 0 ? "text-fg-secondary-alt" : "text-fg-subtle-alt"}>
                 {formAllProcesses
                   ? "All Processes"
                   : formScopes.length > 0
                   ? `${formScopes.length} process(es) configured`
                   : "Select processes…"}
               </span>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
+              <ChevronDown className="w-4 h-4 text-fg-subtle-alt" />
             </button>
             {processDropdownOpen && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setProcessDropdownOpen(false)} />
-                <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg z-45 p-4 max-h-[350px] overflow-y-auto space-y-3">
-                  <p className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Select the processes and stages for <strong className="text-blue-700">{drawerEffectiveCategory}</strong> where this knowledge base will be available.
+                <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-line-alt rounded-xl shadow-lg z-45 p-4 max-h-[350px] overflow-y-auto space-y-3">
+                  <p className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    Select the processes and stages for <strong className="text-primary-fg-700">{drawerEffectiveCategory}</strong> where this knowledge base will be available.
                   </p>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none pb-2 border-b border-gray-100">
+                  <label className="flex items-center gap-2 cursor-pointer select-none pb-2 border-b border-line-subtle-alt">
                     <input
                       type="checkbox"
                       checked={formAllProcesses}
@@ -1298,9 +1298,9 @@ export default function AdminKnowledgeBase() {
                         setFormAllProcesses(e.target.checked);
                         if (e.target.checked) setFormScopes([]);
                       }}
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500"
                     />
-                    <span className="text-xs font-semibold text-gray-800">
+                    <span className="text-xs font-semibold text-fg-soft-alt2">
                       All Processes
                     </span>
                   </label>
@@ -1312,19 +1312,19 @@ export default function AdminKnowledgeBase() {
                         const isWfChecked = Boolean(scopeEntry);
 
                         return (
-                          <div key={wf.id} className="border border-gray-100 rounded-xl p-2.5 bg-gray-50/50 space-y-2">
+                          <div key={wf.id} className="border border-line-subtle-alt rounded-xl p-2.5 bg-surface-subtle/50 space-y-2">
                             <label className="flex items-center gap-2 cursor-pointer select-none">
                               <input
                                 type="checkbox"
                                 checked={isWfChecked}
                                 onChange={() => handleToggleWorkflow(wf.id)}
-                                className="w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="w-3.5 h-3.5 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500"
                               />
-                              <span className="text-xs font-bold text-gray-800">{wf.name}</span>
+                              <span className="text-xs font-bold text-fg-soft-alt2">{wf.name}</span>
                             </label>
 
                             {isWfChecked && (
-                              <div className="pl-5 pt-1 space-y-1 border-l-2 border-blue-200 ml-1.5">
+                              <div className="pl-5 pt-1 space-y-1 border-l-2 border-primary-200 ml-1.5">
                                 <div className="flex flex-wrap gap-1.5">
                                   {wf.stages.map((stage) => {
                                     const isStageChecked =
@@ -1332,13 +1332,13 @@ export default function AdminKnowledgeBase() {
                                     return (
                                       <label
                                         key={stage.id}
-                                        className="inline-flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer bg-white px-2 py-1 rounded-md border border-gray-200"
+                                        className="inline-flex items-center gap-1.5 text-xs text-fg-secondary-alt cursor-pointer bg-surface px-2 py-1 rounded-md border border-line-alt"
                                       >
                                         <input
                                           type="checkbox"
                                           checked={isStageChecked}
                                           onChange={() => handleToggleStage(wf.id, stage.id)}
-                                          className="w-3 h-3 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                          className="w-3 h-3 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500"
                                         />
                                         <span className="text-[11px] font-medium">{stage.name}</span>
                                       </label>
@@ -1353,11 +1353,11 @@ export default function AdminKnowledgeBase() {
                     </div>
                   )}
 
-                  <div className="flex justify-end pt-2 border-t border-gray-100">
+                  <div className="flex justify-end pt-2 border-t border-line-subtle-alt">
                     <button
                       type="button"
                       onClick={() => setProcessDropdownOpen(false)}
-                      className="px-3 py-1.5 bg-[#1F2937] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                      className="px-3 py-1.5 bg-emphasis-soft-alt text-fg-on-emphasis text-xs font-semibold rounded-lg cursor-pointer"
                     >
                       Done
                     </button>
@@ -1371,14 +1371,14 @@ export default function AdminKnowledgeBase() {
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {formAllProcesses ? (
                   <span
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     All Processes
                     <button
                       type="button"
                       onClick={() => setFormAllProcesses(false)}
-                      className="hover:text-blue-900 transition-colors cursor-pointer"
+                      className="hover:text-primary-fg-900 transition-colors cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1390,14 +1390,14 @@ export default function AdminKnowledgeBase() {
                     return (
                       <span
                         key={sc.processId}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {wf.name} {sc.stageIds.length > 0 ? `(${sc.stageIds.length} stages)` : ""}
                         <button
                           type="button"
                           onClick={() => setFormScopes(formScopes.filter((s) => s.processId !== sc.processId))}
-                          className="hover:text-blue-900 transition-colors cursor-pointer"
+                          className="hover:text-primary-fg-900 transition-colors cursor-pointer"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -1413,9 +1413,9 @@ export default function AdminKnowledgeBase() {
           <div>
             <label
               className="block text-sm font-medium mb-2"
-              style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+              style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
             >
-              Content Type <span className="text-red-500">*</span>
+              Content Type <span className="text-danger-fg-500">*</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
               {/* Text */}
@@ -1424,8 +1424,8 @@ export default function AdminKnowledgeBase() {
                 onClick={() => setFormType("text")}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all w-full h-11 justify-center cursor-pointer ${
                   formType === "text" || formType === "faq"
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                    ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                    : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
                 }`}
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
@@ -1433,7 +1433,7 @@ export default function AdminKnowledgeBase() {
                   className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: formType === "text" || formType === "faq" ? "#2563EB" : "#94A3B8" }}
                 >
-                  <Type className="w-3.5 h-3.5 text-white" />
+                  <Type className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </div>
                 Text
               </button>
@@ -1444,8 +1444,8 @@ export default function AdminKnowledgeBase() {
                 onClick={() => setFormType("document")}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all w-full h-11 justify-center cursor-pointer ${
                   formType === "document"
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                    ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                    : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
                 }`}
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
@@ -1453,7 +1453,7 @@ export default function AdminKnowledgeBase() {
                   className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: formType === "document" ? "#2563EB" : "#94A3B8" }}
                 >
-                  <FileText className="w-3.5 h-3.5 text-white" />
+                  <FileText className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </div>
                 File
               </button>
@@ -1464,8 +1464,8 @@ export default function AdminKnowledgeBase() {
                 onClick={() => setFormType("url")}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all w-full h-11 justify-center cursor-pointer ${
                   formType === "url"
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                    ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                    : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
                 }`}
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
@@ -1473,7 +1473,7 @@ export default function AdminKnowledgeBase() {
                   className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: formType === "url" ? "#2563EB" : "#94A3B8" }}
                 >
-                  <LinkIcon className="w-3.5 h-3.5 text-white" />
+                  <LinkIcon className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </div>
                 URL
               </button>
@@ -1482,7 +1482,7 @@ export default function AdminKnowledgeBase() {
             {/* In case of text */}
             {(formType === "text" || formType === "faq") && (
               <div className="mt-3 space-y-1">
-                <label className="block text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   In case of text
                 </label>
                 <textarea
@@ -1490,7 +1490,7 @@ export default function AdminKnowledgeBase() {
                   value={formContent}
                   onChange={(e) => setFormContent(e.target.value)}
                   placeholder="Paste or type the reference text here…"
-                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl resize-none text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all"
+                  className="w-full px-4 py-3 bg-surface border border-line-alt rounded-xl resize-none text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 transition-all"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
@@ -1499,20 +1499,20 @@ export default function AdminKnowledgeBase() {
             {/* In case of File */}
             {formType === "document" && (
               <div className="mt-3 space-y-2">
-                <label className="block text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   In case of File — Drag and drop file etc
                 </label>
                 {formFileName ? (
-                  <div className="flex items-center justify-between p-3 rounded-xl border border-gray-200 bg-white shadow-2xs">
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-line-alt bg-surface shadow-2xs">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-blue-600 text-white">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary-600 text-fg-on-emphasis">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-sm font-semibold truncate text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {formFileName}
                         </p>
-                        <p className="text-xs text-gray-400">{formFileSizeLabel || "PDF document"}</p>
+                        <p className="text-xs text-fg-subtle-alt">{formFileSizeLabel || "PDF document"}</p>
                       </div>
                     </div>
                     <button
@@ -1521,7 +1521,7 @@ export default function AdminKnowledgeBase() {
                         setFormFileName("");
                         setFormFileSizeLabel("");
                       }}
-                      className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
+                      className="p-1.5 rounded hover:bg-accent-rose-50 text-accent-rose-fg-500 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1543,12 +1543,12 @@ export default function AdminKnowledgeBase() {
                       }}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                     />
-                    <div className="border-2 border-dashed border-blue-200 rounded-xl bg-blue-50/50 p-6 text-center cursor-pointer hover:bg-blue-50 transition-colors">
-                      <Upload className="w-6 h-6 text-blue-500 mx-auto mb-1.5" />
-                      <p className="text-xs font-semibold text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <div className="border-2 border-dashed border-primary-200 rounded-xl bg-primary-50/50 p-6 text-center cursor-pointer hover:bg-primary-50 transition-colors">
+                      <Upload className="w-6 h-6 text-primary-fg-500 mx-auto mb-1.5" />
+                      <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Click or drag files here to upload
                       </p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">PDF, DOCX, TXT, or CSV (Max 25 MB)</p>
+                      <p className="text-[10px] text-fg-subtle-alt mt-0.5">PDF, DOCX, TXT, or CSV (Max 25 MB)</p>
                     </div>
                   </div>
                 )}
@@ -1558,7 +1558,7 @@ export default function AdminKnowledgeBase() {
             {/* In case of URL */}
             {formType === "url" && (
               <div className="mt-3 space-y-1">
-                <label className="block text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   In case of URL
                 </label>
                 <input
@@ -1566,7 +1566,7 @@ export default function AdminKnowledgeBase() {
                   value={formUrl}
                   onChange={(e) => setFormUrl(e.target.value)}
                   placeholder="https://example.com/knowledge-doc"
-                  className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all"
+                  className="w-full px-4 py-2.5 bg-surface border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 transition-all"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
@@ -1574,7 +1574,7 @@ export default function AdminKnowledgeBase() {
           </div>
 
           {/* 5. Admin Control (Admin Scope component) */}
-          <div className="pt-2 border-t border-gray-100 space-y-2">
+          <div className="pt-2 border-t border-line-subtle-alt space-y-2">
             <AdminControlAccordion
               scopingRules={formScopingRules}
               onScopingRulesChange={(newRules) => setFormScopingRules(newRules)}
@@ -1586,12 +1586,12 @@ export default function AdminKnowledgeBase() {
           </div>
 
           {/* 6. Publish Active Switch */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 flex items-center justify-between">
+          <div className="bg-surface-subtle border border-line-alt rounded-xl p-3.5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs font-semibold text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Publish as Active Knowledge Template
               </p>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-fg-muted-alt">
                 Active templates are provisioned to AI agents across client workspaces.
               </p>
             </div>
@@ -1602,7 +1602,7 @@ export default function AdminKnowledgeBase() {
                 onChange={(e) => setFormIsActive(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+              <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-success-600"></div>
             </label>
           </div>
         </div>

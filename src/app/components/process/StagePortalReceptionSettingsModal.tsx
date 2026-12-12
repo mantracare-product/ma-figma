@@ -151,7 +151,7 @@ export default function StagePortalReceptionSettingsModal({
   // Generate simulated live preview with sample patient data
   const getRenderedHtml = () => {
     if (!htmlContent.trim()) {
-      return '<div class="text-slate-400 italic py-6 text-center">No HTML content configured yet. Switch to HTML tab to write your guide or insert variables.</div>';
+      return '<div class="text-fg-subtle italic py-6 text-center">No HTML content configured yet. Switch to HTML tab to write your guide or insert variables.</div>';
     }
 
     let rendered = htmlContent;
@@ -215,27 +215,27 @@ export default function StagePortalReceptionSettingsModal({
     <div className="fixed inset-0 z-50 flex justify-end overflow-hidden">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-2xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-scrim/40 backdrop-blur-2xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
       {/* Drawer Panel */}
       <div
-        className="relative w-full max-w-xl sm:max-w-2xl bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200 animate-in slide-in-from-right duration-300"
+        className="relative w-full max-w-xl sm:max-w-2xl bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-gradient-to-r from-surface-subtle to-surface flex-shrink-0">
           <div className="flex items-center gap-3">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-xs"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-fg-on-emphasis shadow-xs"
               style={{ backgroundColor: stageColor }}
             >
               <Radio className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                <h3 className="text-base font-bold text-fg tracking-tight">
                   Stage Portal & Reception Settings
                 </h3>
                 <span
@@ -249,7 +249,7 @@ export default function StagePortalReceptionSettingsModal({
                   {stageName}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-fg-muted font-medium">
                 Configure card title, description, and interactive HTML guidance for this stage.
               </p>
             </div>
@@ -257,7 +257,7 @@ export default function StagePortalReceptionSettingsModal({
 
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -268,10 +268,10 @@ export default function StagePortalReceptionSettingsModal({
           {/* Card Title */}
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Card Title *
               </label>
-              <span className="text-[10px] text-slate-400 font-normal">
+              <span className="text-[10px] text-fg-subtle font-normal">
                 (Displayed on patient portal activity card & AI receptionist)
               </span>
             </div>
@@ -281,7 +281,7 @@ export default function StagePortalReceptionSettingsModal({
               placeholder="e.g. Clinic Check-In & Identity Verification"
               value={cardTitle}
               onChange={(e) => setCardTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-500 shadow-2xs"
+              className="w-full px-3.5 py-2.5 border border-line rounded-xl text-sm font-semibold text-fg focus:outline-none focus:border-line-max shadow-2xs"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             />
           </div>
@@ -289,10 +289,10 @@ export default function StagePortalReceptionSettingsModal({
           {/* Card Description */}
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Card Description
               </label>
-              <span className="text-[10px] text-slate-400 font-normal">
+              <span className="text-[10px] text-fg-subtle font-normal">
                 (Brief summary displayed under the card title)
               </span>
             </div>
@@ -301,7 +301,7 @@ export default function StagePortalReceptionSettingsModal({
               placeholder="e.g. Verified at Reception Desk / AI Kiosk"
               value={cardDescription}
               onChange={(e) => setCardDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:border-slate-500 shadow-2xs"
+              className="w-full px-3.5 py-2.5 border border-line rounded-xl text-sm text-fg-secondary focus:outline-none focus:border-line-max shadow-2xs"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             />
           </div>
@@ -310,19 +310,19 @@ export default function StagePortalReceptionSettingsModal({
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Interactive Detail Content *
                 </label>
 
                 {/* Tabs: HTML and Preview (Identical to Document Template Builder) */}
-                <div className="flex items-center p-0.5 bg-slate-100 border border-slate-200/80 rounded-lg">
+                <div className="flex items-center p-0.5 bg-surface-muted border border-line/80 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setEditorTab("html")}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                       editorTab === "html"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-500 hover:text-slate-800"
+                        ? "bg-surface text-fg shadow-xs"
+                        : "text-fg-muted hover:text-fg-soft"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -334,8 +334,8 @@ export default function StagePortalReceptionSettingsModal({
                     onClick={() => setEditorTab("preview")}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                       editorTab === "preview"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-500 hover:text-slate-800"
+                        ? "bg-surface text-fg shadow-xs"
+                        : "text-fg-muted hover:text-fg-soft"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -351,12 +351,12 @@ export default function StagePortalReceptionSettingsModal({
                   <button
                     type="button"
                     onClick={() => setFieldDropdownOpen((v) => !v)}
-                    className="px-2.5 py-1 bg-white hover:bg-slate-50 text-blue-600 border border-slate-200 rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1 bg-surface hover:bg-surface-subtle text-primary-fg-600 border border-line rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    <span className="font-mono text-blue-600 font-bold">{"{ }"}</span>
+                    <span className="font-mono text-primary-fg-600 font-bold">{"{ }"}</span>
                     <span>Select Fields</span>
-                    <ChevronDown className={`w-3 h-3 text-blue-600 transition-transform ${fieldDropdownOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3 h-3 text-primary-fg-600 transition-transform ${fieldDropdownOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   {/* Popover Selector (Identical to Document Template Builder) */}
@@ -364,56 +364,56 @@ export default function StagePortalReceptionSettingsModal({
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setFieldDropdownOpen(false)} />
                       <div
-                        className="absolute right-0 top-full mt-1.5 w-[420px] max-w-[85vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100 flex flex-col max-h-[460px]"
+                        className="absolute right-0 top-full mt-1.5 w-[420px] max-w-[85vw] bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100 flex flex-col max-h-[460px]"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {/* Dropdown Header */}
-                        <div className="p-3 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between flex-shrink-0">
+                        <div className="p-3 border-b border-line-subtle bg-surface-subtle/80 flex items-center justify-between flex-shrink-0">
                           <div>
-                            <h4 className="font-bold text-xs text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                            <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                               Select Field Variables
                             </h4>
-                            <p className="text-[10px] text-slate-500">Insert placeholder tokens into your stage HTML block</p>
+                            <p className="text-[10px] text-fg-muted">Insert placeholder tokens into your stage HTML block</p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setFieldDropdownOpen(false)}
-                            className="text-slate-400 hover:text-slate-700 text-xs p-1 rounded hover:bg-slate-100 cursor-pointer"
+                            className="text-fg-subtle hover:text-fg-secondary text-xs p-1 rounded hover:bg-surface-muted cursor-pointer"
                           >
                             ✕
                           </button>
                         </div>
 
                         {/* Search Input */}
-                        <div className="p-2 border-b border-slate-100 flex-shrink-0 bg-white">
+                        <div className="p-2 border-b border-line-subtle flex-shrink-0 bg-surface">
                           <div className="relative">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
                             <input
                               type="text"
                               value={fieldSearchQuery}
                               onChange={(e) => setFieldSearchQuery(e.target.value)}
                               placeholder="Search fields across all categories..."
-                              className="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500 bg-slate-50/50"
+                              className="w-full pl-8 pr-3 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:border-primary-500 bg-surface-subtle/50"
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             />
                           </div>
                         </div>
 
                         {/* Collapsible Modules List */}
-                        <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-[#fafafa]">
+                        <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-canvas">
                           {filteredGroups.map((group) => {
                             const isCollapsed = !!collapsedDropdownSections[group.module];
                             return (
-                              <div key={group.module} className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs bg-white">
+                              <div key={group.module} className="border border-line rounded-xl overflow-hidden shadow-2xs bg-surface">
                                 <button
                                   type="button"
                                   onClick={() => toggleDropdownSection(group.module)}
-                                  className="w-full flex items-center justify-between px-3 py-2 bg-slate-50/70 hover:bg-slate-100/70 transition-colors border-b border-slate-100 text-left cursor-pointer"
+                                  className="w-full flex items-center justify-between px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted/70 transition-colors border-b border-line-subtle text-left cursor-pointer"
                                 >
-                                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                  <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                                     {group.label} ({group.fields.length})
                                   </span>
-                                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                                  <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                                 </button>
 
                                 {!isCollapsed && (
@@ -425,7 +425,7 @@ export default function StagePortalReceptionSettingsModal({
                                           <label
                                             key={`${group.module}-${f.key}`}
                                             className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors border select-none ${
-                                              isChecked ? "bg-blue-50/70 border-blue-200" : "hover:bg-slate-50 border-transparent"
+                                              isChecked ? "bg-primary-50/70 border-primary-200" : "hover:bg-surface-subtle border-transparent"
                                             }`}
                                           >
                                             <input
@@ -438,13 +438,13 @@ export default function StagePortalReceptionSettingsModal({
                                                   setSelectedFieldsForDropdown((prev) => prev.filter((k) => k !== f.key));
                                                 }
                                               }}
-                                              className="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer"
+                                              className="w-3.5 h-3.5 rounded text-primary-fg-600 accent-primary-600 cursor-pointer"
                                             />
                                             <div className="flex items-center justify-between min-w-0 flex-1">
-                                              <span className="text-[11px] font-semibold text-slate-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                              <span className="text-[11px] font-semibold text-fg-soft truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
                                                 {f.label}
                                               </span>
-                                              <span className="text-[10px] text-slate-400 font-mono ml-2">
+                                              <span className="text-[10px] text-fg-subtle font-mono ml-2">
                                                 {"{{"}{f.key}{"}}"}
                                               </span>
                                             </div>
@@ -459,15 +459,15 @@ export default function StagePortalReceptionSettingsModal({
                           })}
 
                           {filteredGroups.length === 0 && (
-                            <div className="text-center py-6 text-xs text-slate-400">
+                            <div className="text-center py-6 text-xs text-fg-subtle">
                               No fields found matching your search.
                             </div>
                           )}
                         </div>
 
                         {/* Footer */}
-                        <div className="p-2.5 border-t border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
-                          <span className="text-xs text-slate-600 font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <div className="p-2.5 border-t border-line bg-surface flex items-center justify-between flex-shrink-0">
+                          <span className="text-xs text-fg-tertiary font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
                             {selectedFieldsForDropdown.length} selected
                           </span>
 
@@ -475,7 +475,7 @@ export default function StagePortalReceptionSettingsModal({
                             <button
                               type="button"
                               onClick={() => setFieldDropdownOpen(false)}
-                              className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+                              className="px-3 py-1.5 border border-line hover:bg-surface-muted rounded-lg text-xs font-semibold text-fg-tertiary transition-colors cursor-pointer"
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             >
                               CANCEL
@@ -486,8 +486,8 @@ export default function StagePortalReceptionSettingsModal({
                               disabled={selectedFieldsForDropdown.length === 0}
                               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                                 selectedFieldsForDropdown.length > 0
-                                  ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-xs"
-                                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                                  ? "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis cursor-pointer shadow-xs"
+                                  : "bg-surface-strong text-fg-subtle cursor-not-allowed"
                               }`}
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             >
@@ -503,14 +503,14 @@ export default function StagePortalReceptionSettingsModal({
             </div>
 
             {/* Editor Block (Template Builder style) */}
-            <div className="rounded-xl border border-slate-200 overflow-hidden shadow-xs bg-white">
+            <div className="rounded-xl border border-line overflow-hidden shadow-xs bg-surface">
               {editorTab === "html" ? (
                 <>
-                  <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-50 border-b border-slate-200">
-                    <span className="text-[11px] font-semibold text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div className="flex items-center justify-between px-3.5 py-1.5 bg-surface-subtle border-b border-line">
+                    <span className="text-[11px] font-semibold text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Write your HTML stage guidance content below
                     </span>
-                    <span className="px-2 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-200 rounded font-mono">HTML</span>
+                    <span className="px-2 py-0.5 text-[10px] font-bold text-fg-muted bg-surface-strong rounded font-mono">HTML</span>
                   </div>
                   <textarea
                     ref={textareaRef}
@@ -519,28 +519,28 @@ export default function StagePortalReceptionSettingsModal({
                     placeholder={`<div class="stage-guide">\n  <h3>Welcome, {{client.name}}!</h3>\n  <p>You have arrived at stage <strong>{{stage.name}}</strong>.</p>\n  <p>Your appointment is scheduled for {{appointment.date}} at {{appointment.time}}.</p>\n  <p>Outstanding balance: {{invoice.total}}</p>\n</div>`}
                     value={htmlContent}
                     onChange={(e) => setHtmlContent(e.target.value)}
-                    className="w-full px-4 py-3 bg-white text-slate-800 text-xs font-mono focus:outline-none leading-relaxed resize-y"
+                    className="w-full px-4 py-3 bg-surface text-fg-soft text-xs font-mono focus:outline-none leading-relaxed resize-y"
                     spellCheck={false}
                   />
                 </>
               ) : (
                 <>
-                  <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-50 border-b border-slate-200">
+                  <div className="flex items-center justify-between px-3.5 py-1.5 bg-surface-subtle border-b border-line">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-[11px] font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Live Rendered Preview
                       </span>
-                      <span className="text-[10px] text-slate-400 font-normal">
+                      <span className="text-[10px] text-fg-subtle font-normal">
                         (Simulated with active patient variable values)
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-100 rounded font-mono">
+                    <span className="px-2 py-0.5 text-[10px] font-bold text-success-fg-700 bg-success-100 rounded font-mono">
                       PREVIEW
                     </span>
                   </div>
                   <div
                     ref={previewRef}
-                    className="w-full min-h-[220px] max-h-[380px] overflow-y-auto px-5 py-4 bg-white text-slate-900 text-sm focus:outline-none leading-relaxed font-sans prose prose-slate max-w-full break-words"
+                    className="w-full min-h-[220px] max-h-[380px] overflow-y-auto px-5 py-4 bg-surface text-fg text-sm focus:outline-none leading-relaxed font-sans prose prose-slate max-w-full break-words"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <div dangerouslySetInnerHTML={{ __html: getRenderedHtml() }} />
@@ -548,18 +548,18 @@ export default function StagePortalReceptionSettingsModal({
                 </>
               )}
             </div>
-            <p className="text-[11px] text-slate-500">
-              HTML formatting supported. Tokens enclosed in <code className="bg-slate-100 text-blue-700 px-1 py-0.5 rounded font-mono font-bold">{"{{variable}}"}</code> dynamically render in the Client Portal drawer and AI Receptionist screen.
+            <p className="text-[11px] text-fg-muted">
+              HTML formatting supported. Tokens enclosed in <code className="bg-surface-muted text-primary-fg-700 px-1 py-0.5 rounded font-mono font-bold">{"{{variable}}"}</code> dynamically render in the Client Portal drawer and AI Receptionist screen.
             </p>
           </div>
         </div>
 
         {/* Drawer Footer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/80 flex items-center justify-end gap-3 flex-shrink-0">
+        <div className="p-4 border-t border-line bg-surface-subtle/80 flex items-center justify-end gap-3 flex-shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+            className="px-4 py-2 border border-line rounded-lg text-sm font-medium text-fg-tertiary hover:bg-surface-muted transition-colors"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -567,10 +567,10 @@ export default function StagePortalReceptionSettingsModal({
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-slate-800 text-white rounded-lg text-sm font-medium transition-colors shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors shadow-xs cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-success-fg-400" />
             <span>Save Stage Settings</span>
           </button>
         </div>

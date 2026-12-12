@@ -50,8 +50,8 @@ export interface DocumentsTabProps {
 function TabFieldTooltip({ text }: { text: string }) {
   return (
     <span className="group relative inline-flex items-center ml-1 align-middle">
-      <Info className="w-3.5 h-3.5 text-slate-300 hover:text-white cursor-pointer" />
-      <span className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-slate-900 text-white text-[10px] font-normal rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit leading-tight whitespace-normal border border-slate-700">
+      <Info className="w-3.5 h-3.5 text-fg-faint hover:text-fg-on-emphasis cursor-pointer" />
+      <span className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] font-normal rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit leading-tight whitespace-normal border border-emphasis-muted">
         {text}
       </span>
     </span>
@@ -581,13 +581,13 @@ export default function DocumentsTab({
       />
 
       {/* Top Header Controls Bar */}
-      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-xl bg-white shadow-xs gap-3">
+      <div className="flex items-center justify-between p-4 border border-line-alt rounded-xl bg-surface shadow-xs gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-bold text-sm text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <h3 className="font-bold text-sm text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
             {title || (entityType === "invoice" ? "Invoice Documents" : processName ? `${processName} Documents` : "Client Documents")}
           </h3>
           <span
-            className="text-xs text-gray-500 font-medium px-2 py-0.5 bg-gray-100 rounded-full"
+            className="text-xs text-fg-muted-alt font-medium px-2 py-0.5 bg-surface-muted-alt rounded-full"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {documents.length} files
@@ -597,13 +597,13 @@ export default function DocumentsTab({
         {/* Filter & Action Controls */}
         <div className="flex items-center gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-gray-400" />
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle-alt" />
             <input
               type="text"
               placeholder="Search documents, category..."
               value={docSearchQuery}
               onChange={(e) => setDocSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-500 w-48"
+              className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-48"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
@@ -612,7 +612,7 @@ export default function DocumentsTab({
           <div className="relative">
             <button
               onClick={() => setShowActionDropdown((v) => !v)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Plus className="w-3.5 h-3.5" />
@@ -625,24 +625,24 @@ export default function DocumentsTab({
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowActionDropdown(false)} />
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100"
+                  className="absolute right-0 top-full mt-1.5 w-80 bg-surface border border-line rounded-xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {/* Available Templates Header & Search */}
-                  <div className="p-2.5 bg-slate-50 border-b border-slate-100 space-y-2">
+                  <div className="p-2.5 bg-surface-subtle border-b border-line-subtle space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-fg-muted uppercase tracking-wider">
                         TEMPLATES BY CATEGORY ({filteredCategoriesList.length})
                       </span>
                     </div>
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-fg-subtle" />
                       <input
                         type="text"
                         placeholder="Search category or template..."
                         value={templateSearchQuery}
                         onChange={(e) => setTemplateSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-slate-500"
+                        className="w-full pl-8 pr-3 py-1 bg-surface border border-line rounded-lg text-xs focus:outline-none focus:border-line-max"
                       />
                     </div>
                   </div>
@@ -663,28 +663,28 @@ export default function DocumentsTab({
                               onClick={() => toggleCategoryExpand(catName)}
                               className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${
                                 isExpanded
-                                  ? "bg-slate-100 border-l-2 border-slate-600"
-                                  : "hover:bg-slate-50 border-l-2 border-transparent"
+                                  ? "bg-surface-muted border-l-2 border-neutral-solid-strong"
+                                  : "hover:bg-surface-subtle border-l-2 border-transparent"
                               }`}
                             >
                               <span className={`text-[11px] font-bold uppercase tracking-wide ${
-                                isExpanded ? "text-slate-800" : "text-slate-500"
+                                isExpanded ? "text-fg-soft" : "text-fg-muted"
                               }`}>
                                 {catName}
                               </span>
                               <ChevronDown
-                                className={`w-3 h-3 text-slate-400 transition-transform duration-150 shrink-0 ${
-                                  isExpanded ? "rotate-180 text-slate-600" : ""
+                                className={`w-3 h-3 text-fg-subtle transition-transform duration-150 shrink-0 ${
+                                  isExpanded ? "rotate-180 text-fg-tertiary" : ""
                                 }`}
                               />
                             </button>
 
                             {/* Templates List — visually subordinate to category */}
                             {isExpanded && (
-                              <div className="bg-white border-l-2 border-slate-200 ml-0 animate-in fade-in-50 duration-100">
+                              <div className="bg-surface border-l-2 border-line ml-0 animate-in fade-in-50 duration-100">
                                 {templatesInCat.length === 0 ? (
                                   <div className="py-2 px-4 flex items-center gap-2">
-                                    <p className="text-[11px] text-slate-400 italic">No templates in this category.</p>
+                                    <p className="text-[11px] text-fg-subtle italic">No templates in this category.</p>
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -692,7 +692,7 @@ export default function DocumentsTab({
                                         setTemplateToEdit(null);
                                         setShowAddTemplateDrawer(true);
                                       }}
-                                      className="text-[11px] text-blue-600 font-semibold hover:underline cursor-pointer"
+                                      className="text-[11px] text-primary-fg-600 font-semibold hover:underline cursor-pointer"
                                     >
                                       + Add
                                     </button>
@@ -701,7 +701,7 @@ export default function DocumentsTab({
                                   templatesInCat.map((tpl) => (
                                     <div
                                       key={tpl.id}
-                                      className="w-full px-3.5 py-1.5 hover:bg-slate-50 transition-colors flex items-center justify-between group border-b border-slate-50 last:border-b-0"
+                                      className="w-full px-3.5 py-1.5 hover:bg-surface-subtle transition-colors flex items-center justify-between group border-b border-line-faint last:border-b-0"
                                     >
                                       <button
                                         type="button"
@@ -712,8 +712,8 @@ export default function DocumentsTab({
                                         }}
                                         className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                                       >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-blue-500 shrink-0 transition-colors" />
-                                        <p className="text-xs text-slate-700 truncate group-hover:text-blue-700 font-medium">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-surface-stronger group-hover:bg-primary-500 shrink-0 transition-colors" />
+                                        <p className="text-xs text-fg-secondary truncate group-hover:text-primary-fg-700 font-medium">
                                           {tpl.name}
                                         </p>
                                       </button>
@@ -727,7 +727,7 @@ export default function DocumentsTab({
                                             setTemplateToEdit(tpl);
                                             setShowAddTemplateDrawer(true);
                                           }}
-                                          className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                                          className="p-1 rounded hover:bg-surface-strong text-fg-subtle hover:text-fg-secondary transition-colors cursor-pointer"
                                         >
                                           <Edit className="w-3 h-3" />
                                         </button>
@@ -740,7 +740,7 @@ export default function DocumentsTab({
                                             setAvailableTemplates(getStoredDocumentTemplates());
                                             toast.success(`Template "${tpl.name}" deleted`);
                                           }}
-                                          className="p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                                          className="p-1 rounded hover:bg-accent-rose-100 text-fg-subtle hover:text-accent-rose-fg-600 transition-colors cursor-pointer"
                                         >
                                           <Trash2 className="w-3 h-3" />
                                         </button>
@@ -755,19 +755,19 @@ export default function DocumentsTab({
                       })}
 
                     {filteredCategoriesList.length === 0 && (
-                      <p className="text-center text-xs text-slate-400 py-3">No matching categories found.</p>
+                      <p className="text-center text-xs text-fg-subtle py-3">No matching categories found.</p>
                     )}
                   </div>
 
                   {/* Action Options (Text Only, Brand Slate Palette) */}
-                  <div className="p-1.5 border-t border-slate-100 bg-slate-50/70 space-y-1">
+                  <div className="p-1.5 border-t border-line-subtle bg-surface-subtle/70 space-y-1">
                     <button
                       type="button"
                       onClick={() => {
                         setShowActionDropdown(false);
                         fileInputRef.current?.click();
                       }}
-                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer block border border-slate-200/80 bg-white"
+                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
                     >
                       + Upload Document
                     </button>
@@ -778,7 +778,7 @@ export default function DocumentsTab({
                         setTemplateToEdit(null);
                         setShowAddTemplateDrawer(true);
                       }}
-                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer block border border-slate-200/80 bg-white"
+                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
                     >
                       + Create New Template
                     </button>
@@ -801,7 +801,7 @@ export default function DocumentsTab({
             render: (doc) => (
               <button
                 onClick={() => setPreviewDoc(doc)}
-                className="text-left font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors truncate cursor-pointer w-full block"
+                className="text-left font-medium text-sm text-fg-alt hover:text-primary-fg-600 transition-colors truncate cursor-pointer w-full block"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
                 title={doc.name}
               >
@@ -815,7 +815,7 @@ export default function DocumentsTab({
             header: "Category",
             accessorKey: "category",
             render: (doc) => (
-              <span className="text-xs truncate text-slate-800 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <span className="text-xs truncate text-fg-soft font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {doc.category || "General"}
               </span>
             ),
@@ -825,7 +825,7 @@ export default function DocumentsTab({
             key: "valueBy",
             header: "Value By",
             render: (doc) => (
-              <span className="text-xs truncate text-slate-700 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <span className="text-xs truncate text-fg-secondary font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {doc.valueBy || (doc.templateId ? "Client Profile Data" : doc.uploadedBy.includes("WebForm") ? "WebForm Submission" : "Manual Upload")}
               </span>
             ),
@@ -836,7 +836,7 @@ export default function DocumentsTab({
             header: "Uploaded By",
             accessorKey: "uploadedBy",
             render: (doc) => (
-              <span className="text-xs truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "#424242" }}>
+              <span className="text-xs truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-secondary-alt3)" }}>
                 {doc.uploadedBy}
               </span>
             ),
@@ -847,7 +847,7 @@ export default function DocumentsTab({
             header: "Date",
             accessorKey: "uploadedDate",
             render: (doc) => (
-              <span className="text-xs text-gray-500 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {doc.uploadedDate}
               </span>
             ),
@@ -868,7 +868,7 @@ export default function DocumentsTab({
                     type="button"
                     onClick={() => handleToggleShowToPatient(doc)}
                     className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isShown ? "bg-emerald-500" : "bg-slate-300"
+                      isShown ? "bg-success-500" : "bg-surface-stronger"
                     }`}
                     title={
                       isShown
@@ -878,14 +878,14 @@ export default function DocumentsTab({
                     aria-label={isShown ? "Hide from patient" : "Show to patient"}
                   >
                     <span
-                      className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                      className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
                         isShown ? "translate-x-3" : "translate-x-0"
                       }`}
                     />
                   </button>
                   <span
                     className={`text-[11px] font-medium ${
-                      isShown ? "text-emerald-700 font-semibold" : "text-slate-400"
+                      isShown ? "text-success-fg-700 font-semibold" : "text-fg-subtle"
                     }`}
                   >
                     {isShown ? "Visible" : "Hidden"}
@@ -900,7 +900,7 @@ export default function DocumentsTab({
             header: "Size",
             accessorKey: "fileSize",
             render: (doc) => (
-              <span className="text-xs text-gray-500 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {doc.fileSize}
               </span>
             ),
@@ -921,26 +921,26 @@ export default function DocumentsTab({
         rowActions={(doc) => [
           {
             label: "Preview",
-            icon: <Eye className="w-3.5 h-3.5 text-slate-500" />,
+            icon: <Eye className="w-3.5 h-3.5 text-fg-muted" />,
             onClick: (d) => setPreviewDoc(d),
           },
           {
             label: (doc.showToPatient ?? true) ? "Hide from Patient" : "Show to Patient",
             icon: (doc.showToPatient ?? true) ? (
-              <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+              <EyeOff className="w-3.5 h-3.5 text-warning-fg-600" />
             ) : (
-              <Eye className="w-3.5 h-3.5 text-emerald-600" />
+              <Eye className="w-3.5 h-3.5 text-success-fg-600" />
             ),
             onClick: (d) => handleToggleShowToPatient(d),
           },
           {
             label: "Download",
-            icon: <Download className="w-3.5 h-3.5 text-slate-500" />,
+            icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
             onClick: (d) => handleDownloadDoc(d),
           },
           {
             label: "Delete",
-            icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+            icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
             onClick: (d) => handleDeleteDoc(d.id, d.name),
             isDanger: true,
           },

@@ -42,17 +42,17 @@ export function MetricCapsule({
   return (
     <div
       onClick={onClick}
-      className={`bg-white border shadow-xs rounded-xl px-3 py-2 flex items-center gap-2 h-[42px] transition-all select-none ${
+      className={`bg-surface border shadow-xs rounded-xl px-3 py-2 flex items-center gap-2 h-[42px] transition-all select-none ${
         isActive
-          ? "border-blue-500 bg-blue-50/30 ring-1 ring-blue-500/20"
-          : "border-gray-200/90 hover:border-slate-300"
+          ? "border-primary-500 bg-primary-50/30 ring-1 ring-primary-500/20"
+          : "border-line-alt/90 hover:border-line-strong"
       } ${isClickable ? "cursor-pointer" : "cursor-default"}`}
     >
       {/* Icon + Label */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {icon && <span className="text-slate-400 shrink-0">{icon}</span>}
+        {icon && <span className="text-fg-subtle shrink-0">{icon}</span>}
         <span
-          className="text-[10px] font-bold uppercase tracking-wider shrink-0 whitespace-nowrap text-slate-400"
+          className="text-[10px] font-bold uppercase tracking-wider shrink-0 whitespace-nowrap text-fg-subtle"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {label}
@@ -73,7 +73,7 @@ export function MetricCapsule({
       {/* Sub-label */}
       {subLabel && (
         <span
-          className="text-[10px] shrink-0 whitespace-nowrap font-medium text-slate-400"
+          className="text-[10px] shrink-0 whitespace-nowrap font-medium text-fg-subtle"
           style={{
             fontFamily: "Outfit, sans-serif",
             color: subLabelColor || "#94A3B8",

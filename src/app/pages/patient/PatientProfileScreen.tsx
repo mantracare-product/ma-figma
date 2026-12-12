@@ -191,13 +191,13 @@ export default function PatientProfileScreen() {
       {/* ── Page Header (Clean, Zero AI Slop) ── */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile Settings</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">Profile Settings</h1>
         </div>
 
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-bold transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger-200 bg-surface hover:bg-danger-50 text-danger-fg-600 text-xs font-bold transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -208,55 +208,55 @@ export default function PatientProfileScreen() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         {/* Left Column: Avatar & Summary Card */}
         <div className="md:col-span-5 space-y-4">
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col items-center text-center shadow-xs">
+          <div className="bg-surface rounded-3xl border border-line/90 p-6 flex flex-col items-center text-center shadow-xs">
             {/* Avatar Circle */}
             <div className="relative mb-3">
               {formData.avatarUrl ? (
                 <img
                   src={formData.avatarUrl}
                   alt={formData.name}
-                  className="w-20 h-20 rounded-full object-cover ring-4 ring-slate-100 shadow-sm"
+                  className="w-20 h-20 rounded-full object-cover ring-4 ring-line-subtle shadow-sm"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xl tracking-wider shadow-sm">
+                <div className="w-20 h-20 rounded-full bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xl tracking-wider shadow-sm">
                   {initials}
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-0 right-0 p-1.5 rounded-full bg-white border border-slate-200 shadow-xs hover:bg-slate-50 text-slate-600 cursor-pointer"
+                className="absolute bottom-0 right-0 p-1.5 rounded-full bg-surface border border-line shadow-xs hover:bg-surface-subtle text-fg-tertiary cursor-pointer"
                 title="Change Photo"
               >
                 <Camera className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <h3 className="text-base font-bold text-slate-900">{formData.name}</h3>
-            <span className="text-xs font-mono text-slate-400 mt-0.5">#{activeClient?.id}</span>
+            <h3 className="text-base font-bold text-fg">{formData.name}</h3>
+            <span className="text-xs font-mono text-fg-subtle mt-0.5">#{activeClient?.id}</span>
 
-            <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-50 text-success-fg-700 text-[11px] font-bold border border-success-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
               <span>Active Patient</span>
             </div>
 
             {/* Quick Details List */}
-            <div className="w-full mt-5 pt-4 border-t border-slate-100 text-left text-xs space-y-2.5">
-              <div className="flex items-center justify-between text-slate-500">
+            <div className="w-full mt-5 pt-4 border-t border-line-subtle text-left text-xs space-y-2.5">
+              <div className="flex items-center justify-between text-fg-muted">
                 <span>Facility:</span>
-                <span className="font-bold text-slate-800 truncate max-w-[150px]">
+                <span className="font-bold text-fg-soft truncate max-w-[150px]">
                   {activeOrganization?.name || "Demo Mantra Care"}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-500">
+              <div className="flex items-center justify-between text-fg-muted">
                 <span>Physician:</span>
-                <span className="font-bold text-slate-800 truncate max-w-[150px]">
+                <span className="font-bold text-fg-soft truncate max-w-[150px]">
                   {activeClient?.responsible || "Dr. Rajesh Patel"}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-500">
+              <div className="flex items-center justify-between text-fg-muted">
                 <span>Primary Journey:</span>
-                <span className="font-bold text-blue-600 truncate max-w-[150px]">
+                <span className="font-bold text-primary-fg-600 truncate max-w-[150px]">
                   {activeClient?.processes?.[0] || "Patient Care Journey"}
                 </span>
               </div>
@@ -267,14 +267,14 @@ export default function PatientProfileScreen() {
         {/* Right Column: Settings Tabs & Form Content */}
         <div className="md:col-span-7 space-y-4">
           {/* Tab Selector */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-2xl w-full">
+          <div className="flex items-center p-1 bg-surface-muted rounded-2xl w-full">
             <button
               type="button"
               onClick={() => setActiveTab("personal")}
               className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "personal"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs"
+                  : "text-fg-muted hover:text-fg"
               }`}
             >
               Personal Details
@@ -284,8 +284,8 @@ export default function PatientProfileScreen() {
               onClick={() => setActiveTab("security")}
               className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "security"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs"
+                  : "text-fg-muted hover:text-fg"
               }`}
             >
               Security
@@ -295,8 +295,8 @@ export default function PatientProfileScreen() {
               onClick={() => setActiveTab("notifications")}
               className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "notifications"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs"
+                  : "text-fg-muted hover:text-fg"
               }`}
             >
               Notifications
@@ -307,47 +307,47 @@ export default function PatientProfileScreen() {
           {activeTab === "personal" && (
             <form
               onSubmit={handleSavePersonal}
-              className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150"
+              className="bg-surface rounded-3xl border border-line/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150"
             >
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">Full Legal Name</label>
+                <label className="text-xs font-bold text-fg-secondary">Full Legal Name</label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Email Address</label>
+                  <label className="text-xs font-bold text-fg-secondary">Email Address</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleInputChange("email", e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Mobile Phone</label>
+                  <label className="text-xs font-bold text-fg-secondary">Mobile Phone</label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Phone className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
                   </div>
                 </div>
@@ -355,24 +355,24 @@ export default function PatientProfileScreen() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Date of Birth</label>
+                  <label className="text-xs font-bold text-fg-secondary">Date of Birth</label>
                   <div className="relative">
-                    <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Calendar className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="date"
                       value={formData.birthDate}
                       onChange={(e) => handleInputChange("birthDate", e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full pl-10 pr-4 py-2 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Gender</label>
+                  <label className="text-xs font-bold text-fg-secondary">Gender</label>
                   <select
                     value={formData.gender}
                     onChange={(e) => handleInputChange("gender", e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer"
                   >
                     <option value="Not Specified">Not Specified</option>
                     <option value="Female">Female</option>
@@ -384,32 +384,32 @@ export default function PatientProfileScreen() {
               </div>
 
               {/* Emergency Contact */}
-              <div className="pt-2 border-t border-slate-100 space-y-3">
-                <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                  <Heart className="w-3.5 h-3.5 text-rose-500" />
+              <div className="pt-2 border-t border-line-subtle space-y-3">
+                <div className="text-xs font-bold text-fg flex items-center gap-1.5">
+                  <Heart className="w-3.5 h-3.5 text-accent-rose-fg-500" />
                   <span>Emergency Companion / Attendant</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-500">Contact Name</label>
+                    <label className="text-[11px] font-semibold text-fg-muted">Contact Name</label>
                     <input
                       type="text"
                       value={formData.emergencyContactName}
                       onChange={(e) => handleInputChange("emergencyContactName", e.target.value)}
                       placeholder="Companion Name"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full px-3 py-2 bg-surface-subtle border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-500">Contact Phone</label>
+                    <label className="text-[11px] font-semibold text-fg-muted">Contact Phone</label>
                     <input
                       type="tel"
                       value={formData.emergencyContactPhone}
                       onChange={(e) => handleInputChange("emergencyContactPhone", e.target.value)}
                       placeholder="Phone Number"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full px-3 py-2 bg-surface-subtle border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
                   </div>
                 </div>
@@ -419,7 +419,7 @@ export default function PatientProfileScreen() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                  className="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-xs shadow-sm shadow-primary-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save Profile Changes</span>
@@ -432,29 +432,29 @@ export default function PatientProfileScreen() {
           {activeTab === "security" && (
             <form
               onSubmit={handleSaveSecurity}
-              className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150"
+              className="bg-surface rounded-3xl border border-line/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150"
             >
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-900">Change Account Password</h3>
-                <p className="text-xs text-slate-500">Set a custom password to sign in across web and mobile.</p>
+                <h3 className="text-sm font-bold text-fg">Change Account Password</h3>
+                <p className="text-xs text-fg-muted">Set a custom password to sign in across web and mobile.</p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">New Password</label>
+                <label className="text-xs font-bold text-fg-secondary">New Password</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter new password"
                     required
-                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full pl-10 pr-10 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -462,16 +462,16 @@ export default function PatientProfileScreen() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">Confirm New Password</label>
+                <label className="text-xs font-bold text-fg-secondary">Confirm New Password</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-type new password"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                 </div>
               </div>
@@ -479,7 +479,7 @@ export default function PatientProfileScreen() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                  className="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-xs shadow-sm shadow-primary-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                 >
                   <KeyRound className="w-4 h-4" />
                   <span>Update Password</span>
@@ -490,17 +490,17 @@ export default function PatientProfileScreen() {
 
           {/* Tab 3: Notification Preferences */}
           {activeTab === "notifications" && (
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150">
+            <div className="bg-surface rounded-3xl border border-line/90 p-5 sm:p-6 shadow-xs space-y-4 animate-in fade-in duration-150">
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-900">Communication Channels</h3>
-                <p className="text-xs text-slate-500">Choose how the clinic updates you on appointments and invoices.</p>
+                <h3 className="text-sm font-bold text-fg">Communication Channels</h3>
+                <p className="text-xs text-fg-muted">Choose how the clinic updates you on appointments and invoices.</p>
               </div>
 
-              <div className="divide-y divide-slate-100 space-y-1">
+              <div className="divide-y divide-line-subtle space-y-1">
                 <div className="flex items-center justify-between py-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">SMS Appointment Reminders</div>
-                    <div className="text-[11px] text-slate-500">Receive text notifications 24 hours prior to visits</div>
+                    <div className="text-xs font-bold text-fg-soft">SMS Appointment Reminders</div>
+                    <div className="text-[11px] text-fg-muted">Receive text notifications 24 hours prior to visits</div>
                   </div>
                   <input
                     type="checkbox"
@@ -509,14 +509,14 @@ export default function PatientProfileScreen() {
                       setNotifyApptSMS(e.target.checked);
                       toast.success("Notification preferences saved");
                     }}
-                    className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-primary-600 rounded cursor-pointer"
                   />
                 </div>
 
                 <div className="flex items-center justify-between py-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">WhatsApp Live Updates</div>
-                    <div className="text-[11px] text-slate-500">Receive queue and check-in pass links via WhatsApp</div>
+                    <div className="text-xs font-bold text-fg-soft">WhatsApp Live Updates</div>
+                    <div className="text-[11px] text-fg-muted">Receive queue and check-in pass links via WhatsApp</div>
                   </div>
                   <input
                     type="checkbox"
@@ -525,14 +525,14 @@ export default function PatientProfileScreen() {
                       setNotifyApptWhatsApp(e.target.checked);
                       toast.success("Notification preferences saved");
                     }}
-                    className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-primary-600 rounded cursor-pointer"
                   />
                 </div>
 
                 <div className="flex items-center justify-between py-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Email Clinical Summaries</div>
-                    <div className="text-[11px] text-slate-500">Receive post-visit consultation notes and receipts</div>
+                    <div className="text-xs font-bold text-fg-soft">Email Clinical Summaries</div>
+                    <div className="text-[11px] text-fg-muted">Receive post-visit consultation notes and receipts</div>
                   </div>
                   <input
                     type="checkbox"
@@ -541,7 +541,7 @@ export default function PatientProfileScreen() {
                       setNotifyApptEmail(e.target.checked);
                       toast.success("Notification preferences saved");
                     }}
-                    className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-primary-600 rounded cursor-pointer"
                   />
                 </div>
               </div>

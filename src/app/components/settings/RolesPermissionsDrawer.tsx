@@ -146,18 +146,18 @@ export function CustomCellSelect({
         }}
         className={`w-full h-7 pl-2.5 pr-6 rounded-lg text-[11px] font-medium text-left flex items-center justify-between border transition-all shadow-2xs select-none ${
           disabled
-            ? "bg-slate-100/70 text-slate-400 border-gray-200 cursor-not-allowed opacity-60"
+            ? "bg-surface-muted/70 text-fg-subtle border-line-alt cursor-not-allowed opacity-60"
             : isActive
-            ? "bg-white border-blue-500 ring-2 ring-blue-100 text-gray-900 cursor-pointer"
+            ? "bg-surface border-primary-500 ring-2 ring-primary-100 text-fg-alt cursor-pointer"
             : isInherit
-            ? "bg-white border-gray-200 text-slate-400 italic hover:border-gray-300 cursor-pointer"
-            : "bg-white border-gray-200 text-gray-800 hover:border-gray-300 cursor-pointer"
+            ? "bg-surface border-line-alt text-fg-subtle italic hover:border-line-strong-alt cursor-pointer"
+            : "bg-surface border-line-alt text-fg-soft-alt2 hover:border-line-strong-alt cursor-pointer"
         }`}
       >
         <span className="truncate">{displayLabel}</span>
         <ChevronDown
-          className={`w-3 h-3 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 transition-transform duration-150 pointer-events-none ${
-            isActive ? "-rotate-180 text-blue-500" : ""
+          className={`w-3 h-3 text-fg-subtle-alt absolute right-1.5 top-1/2 -translate-y-1/2 transition-transform duration-150 pointer-events-none ${
+            isActive ? "-rotate-180 text-primary-fg-500" : ""
           }`}
         />
       </button>
@@ -1297,20 +1297,20 @@ export function RolesPermissionsDrawer({
     <div className="fixed inset-0 flex justify-end overflow-hidden" style={{ zIndex }}>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-scrim/40 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Drawer Panel: Width 50% of the screen */}
       <div
-        className="relative w-full sm:w-[50vw] max-w-[50vw] bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible"
+        className="relative w-full sm:w-[50vw] max-w-[50vw] bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Floating Outside-Left Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close"
         >
@@ -1318,50 +1318,50 @@ export function RolesPermissionsDrawer({
         </button>
 
         {/* Pearl-White Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-[#FCFCFD]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle flex-shrink-0 bg-surface-subtle-alt">
           <div className="flex items-center gap-3 min-w-0">
-            <h2 className="text-[17px] font-bold text-slate-900 tracking-tight truncate">
+            <h2 className="text-[17px] font-bold text-fg tracking-tight truncate">
               {editingRole ? "Edit Permission" : "Create Permission"}
             </h2>
           </div>
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto min-h-0 p-6 space-y-5 bg-white">
+        <div className="flex-1 overflow-y-auto min-h-0 p-6 space-y-5 bg-surface">
           {/* Top 3-Column Inputs: Permission Name, Access Type, Description (Preserved) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider">
-                Permission Name <span className="text-rose-500">*</span>
+              <label className="block text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
+                Permission Name <span className="text-accent-rose-fg-500">*</span>
               </label>
               <input
                 type="text"
                 value={roleName}
                 onChange={(e) => setRoleName(e.target.value)}
                 placeholder="e.g. Clinical Executive"
-                className="w-full h-9 px-3 bg-white border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-xl text-xs font-medium text-gray-800 transition-colors outline-none shadow-2xs"
+                className="w-full h-9 px-3 bg-surface border border-line-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 rounded-xl text-xs font-medium text-fg-soft-alt2 transition-colors outline-none shadow-2xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider">
-                Access Type <span className="text-rose-500">*</span>
+              <label className="block text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
+                Access Type <span className="text-accent-rose-fg-500">*</span>
               </label>
               <div className="relative">
                 <select
                   value={roleType}
                   onChange={(e) => handleRoleTypeChange(e.target.value as "responsible" | "observer")}
-                  className="w-full h-9 px-3 pr-8 bg-white border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-xl text-xs font-semibold text-gray-800 transition-colors outline-none appearance-none cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 pr-8 bg-surface border border-line-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 rounded-xl text-xs font-semibold text-fg-soft-alt2 transition-colors outline-none appearance-none cursor-pointer shadow-2xs"
                 >
                   <option value="responsible">Responsible (Full Execution)</option>
                   <option value="observer">Observer (View & Monitor Only)</option>
                 </select>
-                <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
                 Description
               </label>
               <input
@@ -1369,25 +1369,25 @@ export function RolesPermissionsDrawer({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Can oversee workflows and processes"
-                className="w-full h-9 px-3 bg-white border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-xl text-xs font-normal text-gray-800 transition-colors outline-none shadow-2xs"
+                className="w-full h-9 px-3 bg-surface border border-line-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 rounded-xl text-xs font-normal text-fg-soft-alt2 transition-colors outline-none shadow-2xs"
               />
             </div>
           </div>
 
           {/* TWO STEPS: Navigation Tabs */}
-          <div className="flex items-center gap-7 border-b border-slate-100 pt-1">
+          <div className="flex items-center gap-7 border-b border-line-subtle pt-1">
             <button
               type="button"
               onClick={() => setActiveStep("module")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer flex items-center gap-2 ${
                 activeStep === "module"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
               }`}
             >
               <span>Module access</span>
               {activeStep === "module" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
               )}
             </button>
             <button
@@ -1395,24 +1395,24 @@ export function RolesPermissionsDrawer({
               onClick={() => setActiveStep("field")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer flex items-center gap-2 ${
                 activeStep === "field"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
               }`}
             >
               <span>Field access</span>
               {activeStep === "field" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
               )}
             </button>
           </div>
 
           {/* STEP 1: MODULE ACCESS TABLE */}
           {activeStep === "module" && (
-            <div className="rounded-none border border-gray-200 overflow-hidden shadow-2xs bg-white">
+            <div className="rounded-none border border-line-alt overflow-hidden shadow-2xs bg-surface">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[760px]">
                   <thead>
-                    <tr className="bg-[#1E293B] text-white text-[11px] font-bold uppercase tracking-wider">
+                    <tr className="bg-table-header-navy text-table-header-fg text-[11px] font-bold uppercase tracking-wider">
                       <th className="py-2.5 px-3 w-[26%]">Entity</th>
                       <th className="py-2.5 px-2 w-[10.5%] text-center">Read</th>
                       <th className="py-2.5 px-2 w-[10.5%] text-center">Add</th>
@@ -1423,7 +1423,7 @@ export function RolesPermissionsDrawer({
                       <th className="py-2.5 px-2 w-[11%] text-center">Automation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-xs">
+                  <tbody className="divide-y divide-line-subtle-alt text-xs">
                     {ROLE_PERMISSION_MODULES.map((mod) => {
                       const modPerm = moduleAccess[mod.id] || createDefaultRowPermissions(true);
                       const isReadDenied = modPerm.read === "deny";
@@ -1435,14 +1435,14 @@ export function RolesPermissionsDrawer({
                       return (
                         <React.Fragment key={mod.id}>
                           {/* Module Row */}
-                          <tr className="hover:bg-slate-50/70 transition-colors">
-                            <td className="py-2 px-3 font-semibold text-gray-800 text-xs">
+                          <tr className="hover:bg-surface-subtle/70 transition-colors">
+                            <td className="py-2 px-3 font-semibold text-fg-soft-alt2 text-xs">
                               <div className="flex items-center gap-1.5">
                                 {showExpand ? (
                                   <button
                                     type="button"
                                     onClick={() => toggleModuleExpanded(mod.id)}
-                                    className="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                                    className="w-4 h-4 rounded-full border border-line-strong flex items-center justify-center text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer shrink-0"
                                     title={
                                       isExpanded
                                         ? mod.id === "contacts"
@@ -1472,7 +1472,7 @@ export function RolesPermissionsDrawer({
                                 )}
                                 <span className="truncate">{mod.label}</span>
                                 {showExpand && (
-                                  <span className="text-[10px] text-slate-400 font-normal">
+                                  <span className="text-[10px] text-fg-subtle font-normal">
                                     ({pipelines.length}{" "}
                                     {mod.id === "contacts"
                                       ? "categories"
@@ -1581,14 +1581,14 @@ export function RolesPermissionsDrawer({
                                 return (
                                   <React.Fragment key={pipe.id}>
                                     {/* Pipeline Row */}
-                                    <tr className="bg-slate-50/40 hover:bg-slate-50/80 transition-colors border-t border-slate-100">
+                                    <tr className="bg-surface-subtle/40 hover:bg-surface-subtle/80 transition-colors border-t border-line-subtle">
                                       <td className="py-1.5 px-3">
-                                        <div className="flex items-center gap-1.5 pl-5 border-l-2 border-blue-400">
+                                        <div className="flex items-center gap-1.5 pl-5 border-l-2 border-primary-400">
                                           {showPipeExpand ? (
                                             <button
                                               type="button"
                                               onClick={() => togglePipelineExpanded(pipe.id)}
-                                              className="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+                                              className="w-3.5 h-3.5 rounded-full border border-line-strong flex items-center justify-center text-fg-secondary hover:bg-surface-strong transition-colors cursor-pointer shrink-0"
                                               title={isPipeExpanded ? "Collapse stages" : "Expand stages"}
                                             >
                                               <ChevronDown
@@ -1600,11 +1600,11 @@ export function RolesPermissionsDrawer({
                                           ) : (
                                             <div className="w-3.5" />
                                           )}
-                                          <span className="text-[11px] font-semibold text-slate-800 truncate" title={pipe.name}>
+                                          <span className="text-[11px] font-semibold text-fg-soft truncate" title={pipe.name}>
                                             {pipe.name}
                                           </span>
                                           {showPipeExpand && (
-                                            <span className="text-[9px] text-slate-400 font-normal">
+                                            <span className="text-[9px] text-fg-subtle font-normal">
                                               ({stages.length})
                                             </span>
                                           )}
@@ -1712,18 +1712,18 @@ export function RolesPermissionsDrawer({
                                           return (
                                             <tr
                                               key={st.id}
-                                              className="bg-blue-50/20 hover:bg-blue-50/50 transition-colors border-t border-slate-100"
+                                              className="bg-primary-50/20 hover:bg-primary-50/50 transition-colors border-t border-line-subtle"
                                             >
                                               <td className="py-1.5 px-3">
                                                 <div className="flex items-center gap-1.5 pl-10">
-                                                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                                                  <div className="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0" />
                                                   <span
-                                                    className="text-[11px] text-slate-700 font-medium truncate"
+                                                    className="text-[11px] text-fg-secondary font-medium truncate"
                                                     title={st.name}
                                                   >
                                                     {st.name}
                                                   </span>
-                                                  <span className="text-[9px] px-1 py-0.2 rounded bg-slate-100 text-slate-500 font-medium shrink-0">
+                                                  <span className="text-[9px] px-1 py-0.2 rounded bg-surface-muted text-fg-muted font-medium shrink-0">
                                                     Stage {sIdx + 1}
                                                   </span>
                                                 </div>
@@ -1858,18 +1858,18 @@ export function RolesPermissionsDrawer({
             <div className="space-y-4">
               {accessibleModules.length === 0 ? (
                 // Empty state if no module has Read access
-                <div className="p-10 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+                <div className="p-10 text-center border border-dashed border-line rounded-2xl bg-surface-subtle/50 space-y-3">
+                  <div className="w-10 h-10 rounded-full bg-warning-50 text-warning-fg-600 flex items-center justify-center mx-auto border border-warning-200">
                     <ShieldAlert className="w-5 h-5" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-800">No Accessible Modules</h3>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  <h3 className="text-sm font-bold text-fg-soft">No Accessible Modules</h3>
+                  <p className="text-xs text-fg-muted max-w-sm mx-auto">
                     Please grant Read access to at least one module in Step 1 (Module access) to configure field-level permissions.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveStep("module")}
-                    className="px-4 py-2 text-xs font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold bg-primary-600 text-fg-on-emphasis rounded-xl hover:bg-primary-700 transition-colors cursor-pointer"
                   >
                     Go to Module access
                   </button>
@@ -1877,17 +1877,17 @@ export function RolesPermissionsDrawer({
               ) : (
                 <>
                   {/* Top Selectors: Module & Pipeline */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/60 shadow-2xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border border-line bg-surface-subtle/60 shadow-2xs">
                     {/* Module Dropdown */}
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-fg-secondary uppercase tracking-wider">
                         Module
                       </label>
                       <div className="relative">
                         <select
                           value={selectedFieldModule}
                           onChange={(e) => setSelectedFieldModule(e.target.value)}
-                          className="w-full h-9 px-3 pr-8 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 outline-none focus:border-blue-500 transition-colors cursor-pointer shadow-2xs appearance-none"
+                          className="w-full h-9 px-3 pr-8 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-soft-alt2 outline-none focus:border-primary-500 transition-colors cursor-pointer shadow-2xs appearance-none"
                         >
                           {accessibleModules.map((m) => (
                             <option key={m.id} value={m.id}>
@@ -1895,13 +1895,13 @@ export function RolesPermissionsDrawer({
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
 
                     {/* Pipeline / Category Dropdown */}
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-fg-secondary uppercase tracking-wider">
                         {selectedFieldModule === "contacts" ? "Category" : "Pipeline"}
                       </label>
                       <div className="relative">
@@ -1913,11 +1913,11 @@ export function RolesPermissionsDrawer({
                               : currentModulePipelines.length <= 1
                           }
                           onChange={(e) => setSelectedFieldPipeline(e.target.value)}
-                          className={`w-full h-9 px-3 pr-8 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 outline-none focus:border-blue-500 transition-colors shadow-2xs appearance-none ${
+                          className={`w-full h-9 px-3 pr-8 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-soft-alt2 outline-none focus:border-primary-500 transition-colors shadow-2xs appearance-none ${
                             (selectedFieldModule === "contacts"
                               ? currentModulePipelines.length === 0
                               : currentModulePipelines.length <= 1)
-                              ? "opacity-60 cursor-not-allowed bg-slate-100"
+                              ? "opacity-60 cursor-not-allowed bg-surface-muted"
                               : "cursor-pointer"
                           }`}
                         >
@@ -1935,24 +1935,24 @@ export function RolesPermissionsDrawer({
                             ))
                           )}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
                   </div>
 
                   {/* Fields Table */}
-                  <div className="rounded-none border border-gray-200 overflow-hidden shadow-2xs bg-white">
+                  <div className="rounded-none border border-line-alt overflow-hidden shadow-2xs bg-surface">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-[#1E293B] text-white text-[11px] font-bold uppercase tracking-wider">
+                        <tr className="bg-table-header-navy text-table-header-fg text-[11px] font-bold uppercase tracking-wider">
                           <th className="py-2.5 px-4 w-[60%]">Field Name</th>
                           <th className="py-2.5 px-4 w-[40%] text-left">Access Level</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100 text-xs">
+                      <tbody className="divide-y divide-line-subtle-alt text-xs">
                         {currentFields.length === 0 ? (
                           <tr>
-                            <td colSpan={2} className="py-6 text-center text-xs text-slate-400">
+                            <td colSpan={2} className="py-6 text-center text-xs text-fg-subtle">
                               No fields defined for this module.
                             </td>
                           </tr>
@@ -1964,13 +1964,13 @@ export function RolesPermissionsDrawer({
                             const currentLevel = fieldPermissions[compositeKey] || "inherit";
 
                             return (
-                              <tr key={field.key} className="hover:bg-slate-50/70 transition-colors">
+                              <tr key={field.key} className="hover:bg-surface-subtle/70 transition-colors">
                                 <td className="py-2.5 px-4">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs font-semibold text-slate-800">
+                                    <span className="text-xs font-semibold text-fg-soft">
                                       {field.label}
                                     </span>
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-fg-muted font-mono">
                                       {field.key}
                                     </span>
                                   </div>
@@ -1985,14 +1985,14 @@ export function RolesPermissionsDrawer({
                                           e.target.value as FieldAccessLevel
                                         )
                                       }
-                                      className={`w-full h-8 pl-3 pr-8 bg-white border border-gray-200 rounded-lg text-xs font-medium outline-none focus:border-blue-500 transition-colors shadow-2xs appearance-none cursor-pointer ${
+                                      className={`w-full h-8 pl-3 pr-8 bg-surface border border-line-alt rounded-lg text-xs font-medium outline-none focus:border-primary-500 transition-colors shadow-2xs appearance-none cursor-pointer ${
                                         currentLevel === "inherit"
-                                          ? "text-slate-400 italic"
+                                          ? "text-fg-subtle italic"
                                           : currentLevel === "hidden"
-                                          ? "text-rose-600 font-semibold"
+                                          ? "text-accent-rose-fg-600 font-semibold"
                                           : currentLevel === "readonly"
-                                          ? "text-amber-700 font-semibold"
-                                          : "text-emerald-700 font-semibold"
+                                          ? "text-warning-fg-700 font-semibold"
+                                          : "text-success-fg-700 font-semibold"
                                       }`}
                                     >
                                       <option value="inherit">Inherit</option>
@@ -2000,7 +2000,7 @@ export function RolesPermissionsDrawer({
                                       <option value="readonly">Read-only</option>
                                       <option value="editable">Editable</option>
                                     </select>
-                                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                   </div>
                                 </td>
                               </tr>
@@ -2017,11 +2017,11 @@ export function RolesPermissionsDrawer({
         </div>
 
         {/* Drawer Sticky Footer with Step Navigation and Save */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-white flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-line-alt bg-surface flex-shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt rounded-xl transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -2031,7 +2031,7 @@ export function RolesPermissionsDrawer({
               <button
                 type="button"
                 onClick={() => setActiveStep("field")}
-                className="px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-primary-fg-600 hover:bg-primary-50 border border-primary-200 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 Next: Field access
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2040,7 +2040,7 @@ export function RolesPermissionsDrawer({
               <button
                 type="button"
                 onClick={() => setActiveStep("module")}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt border border-line-alt rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Module access
@@ -2050,7 +2050,7 @@ export function RolesPermissionsDrawer({
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-5 py-2 text-xs font-semibold text-fg-on-emphasis bg-emphasis hover:bg-emphasis-soft-alt3 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               Save Permission
             </button>
@@ -2063,7 +2063,7 @@ export function RolesPermissionsDrawer({
         createPortal(
           <div
             ref={dropdownMenuRef}
-            className="fixed z-[99999] bg-white border border-gray-300 rounded-sm shadow-xl py-0.5 text-xs select-none"
+            className="fixed z-[99999] bg-surface border border-line-strong-alt rounded-sm shadow-xl py-0.5 text-xs select-none"
             style={{
               top: activeDropdown.top,
               left: activeDropdown.left,
@@ -2079,7 +2079,7 @@ export function RolesPermissionsDrawer({
                 return (
                   <div
                     key={opt.value}
-                    className="px-3 py-1.5 text-[11px] font-normal text-slate-300 bg-slate-50/50 cursor-not-allowed select-none"
+                    className="px-3 py-1.5 text-[11px] font-normal text-fg-faint bg-surface-subtle/50 cursor-not-allowed select-none"
                     title="Exceeds Read scope"
                   >
                     {opt.label}
@@ -2096,8 +2096,8 @@ export function RolesPermissionsDrawer({
                   }}
                   className={`px-3 py-1.5 text-[11px] font-normal cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-blue-600 text-white font-medium"
-                      : "text-gray-700 hover:bg-slate-100"
+                      ? "bg-primary-600 text-fg-on-emphasis font-medium"
+                      : "text-fg-secondary-alt hover:bg-surface-muted"
                   }`}
                 >
                   {opt.label}

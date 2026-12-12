@@ -69,48 +69,48 @@ export default function PatientPharmacyScreen() {
     <div className="max-w-2xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
       {/* ── Page Header (Clean, Zero Subtext) ── */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dispensary &amp; Pharmacy</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-fg">Dispensary &amp; Pharmacy</h1>
       </div>
 
       {/* ── Main Pharmacy Card ── */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+      <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-7 shadow-xs space-y-6">
         {/* Dispensary Counter Direction Banner */}
-        <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/70 text-slate-800">
-          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-primary-50/70 border border-primary-200/70 text-fg-soft">
+          <div className="w-10 h-10 rounded-2xl bg-primary-600 text-fg-on-emphasis flex items-center justify-center shrink-0 shadow-xs">
             <MapPin className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <div className="font-bold text-sm text-slate-900">
+            <div className="font-bold text-sm text-fg">
               Prescription Ready for Pickup at Pharmacy Counter 3
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Ground Floor, East Clinical Wing • Opposite Main Diagnostic Labs. Please present your Patient ID (<strong className="font-mono text-slate-900">{activeClient?.id}</strong>) to the dispensing pharmacist.
+            <p className="text-xs text-fg-tertiary leading-relaxed">
+              Ground Floor, East Clinical Wing • Opposite Main Diagnostic Labs. Please present your Patient ID (<strong className="font-mono text-fg">{activeClient?.id}</strong>) to the dispensing pharmacist.
             </p>
           </div>
         </div>
 
         {/* Prescription Items Table */}
         <div className="space-y-3">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">
+          <div className="text-xs font-bold text-fg-subtle uppercase tracking-wider px-1">
             Prescribed Medication Items
           </div>
 
-          <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden bg-slate-50/50">
+          <div className="divide-y divide-line-subtle border border-line/80 rounded-2xl overflow-hidden bg-surface-subtle/50">
             {medications.map((med, idx) => (
-              <div key={idx} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-white transition-colors">
+              <div key={idx} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-surface transition-colors">
                 <div className="space-y-0.5">
-                  <div className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                    <Pill className="w-4 h-4 text-blue-600" />
+                  <div className="font-bold text-sm text-fg flex items-center gap-2">
+                    <Pill className="w-4 h-4 text-primary-fg-600" />
                     <span>{med.name}</span>
                   </div>
-                  <div className="text-xs text-slate-600">
-                    {med.dosage} • <span className="text-slate-400">Duration: {med.duration}</span>
+                  <div className="text-xs text-fg-tertiary">
+                    {med.dosage} • <span className="text-fg-subtle">Duration: {med.duration}</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 italic">
+                  <div className="text-[11px] text-fg-muted italic">
                     Note: {med.instructions}
                   </div>
                 </div>
-                <div className="text-sm font-bold font-mono text-slate-900 sm:text-right">
+                <div className="text-sm font-bold font-mono text-fg sm:text-right">
                   {med.price}
                 </div>
               </div>
@@ -123,7 +123,7 @@ export default function PatientPharmacyScreen() {
           <button
             type="button"
             onClick={handleContinueToBilling}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold shadow-sm shadow-blue-500/25 transition-all active:scale-[0.98] cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-2xl text-xs font-bold shadow-sm shadow-primary-500/25 transition-all active:scale-[0.98] cursor-pointer"
           >
             <span>Proceed to Billing &amp; Invoices</span>
             <ArrowRight className="w-4 h-4" />

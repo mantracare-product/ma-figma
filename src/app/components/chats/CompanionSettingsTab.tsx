@@ -142,8 +142,8 @@ export default function CompanionSettingsTab({
   const renderForms = () => (
     <div className="space-y-4">
       {/* Welcome Greeting */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4.5 space-y-2">
-        <label className="text-xs font-bold text-slate-700 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <div className="bg-surface rounded-2xl border border-line/90 shadow-2xs p-4.5 space-y-2">
+        <label className="text-xs font-bold text-fg-secondary block" style={{ fontFamily: "Outfit, sans-serif" }}>
           Welcome Greeting
         </label>
         <textarea
@@ -151,15 +151,15 @@ export default function CompanionSettingsTab({
           value={config.welcomeMessage}
           onChange={(e) => updateConfig({ welcomeMessage: e.target.value })}
           placeholder="Hi there! How can we help you today?"
-          className="w-full text-xs font-medium text-slate-800 p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all resize-none"
+          className="w-full text-xs font-medium text-fg-soft p-2.5 bg-surface-subtle border border-line rounded-xl focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary-500 transition-all resize-none"
         />
       </div>
 
       {/* Requirement to Process Mapping */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4.5 space-y-3.5">
+      <div className="bg-surface rounded-2xl border border-line/90 shadow-2xs p-4.5 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h3 className="text-xs font-bold text-fg uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               Requirement to Process Mapping
             </h3>
             <InfoTooltip text="Map each client requirement choice to its target process for automatic workflow routing and intake" />
@@ -167,7 +167,7 @@ export default function CompanionSettingsTab({
           <button
             type="button"
             onClick={handleAddRequirement}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer bg-blue-50 hover:bg-blue-100/70 px-2 py-1 rounded-lg transition-colors"
+            className="text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer bg-primary-50 hover:bg-primary-100/70 px-2 py-1 rounded-lg transition-colors"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -183,14 +183,14 @@ export default function CompanionSettingsTab({
                 value={req.label}
                 onChange={(e) => handleUpdateRequirement(idx, "label", e.target.value)}
                 placeholder="Requirement label"
-                className="flex-1 text-xs border border-slate-200 rounded-xl p-2 bg-slate-50 focus:bg-white text-slate-800 font-medium outline-none focus:ring-1 focus:ring-blue-500"
+                className="flex-1 text-xs border border-line rounded-xl p-2 bg-surface-subtle focus:bg-surface text-fg-soft font-medium outline-none focus:ring-1 focus:ring-primary-500"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
-              <span className="text-xs text-slate-400 font-mono">→</span>
+              <span className="text-xs text-fg-subtle font-mono">→</span>
               <select
                 value={req.processId}
                 onChange={(e) => handleUpdateRequirement(idx, "processId", e.target.value)}
-                className="flex-1 text-xs border border-slate-200 rounded-xl p-2 bg-slate-50 focus:bg-white text-slate-800 font-medium outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer truncate"
+                className="flex-1 text-xs border border-line rounded-xl p-2 bg-surface-subtle focus:bg-surface text-fg-soft font-medium outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer truncate"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {processes.map((p) => (
@@ -203,7 +203,7 @@ export default function CompanionSettingsTab({
                 <button
                   type="button"
                   onClick={() => handleRemoveRequirement(idx)}
-                  className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg cursor-pointer transition-colors"
+                  className="p-1.5 text-fg-subtle hover:text-danger-fg-500 hover:bg-danger-50 rounded-lg cursor-pointer transition-colors"
                   title="Remove requirement"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -215,12 +215,12 @@ export default function CompanionSettingsTab({
       </div>
 
       {/* Bot Identity & Profile Photo */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4.5 space-y-3.5">
+      <div className="bg-surface rounded-2xl border border-line/90 shadow-2xs p-4.5 space-y-3.5">
         <div>
-          <label className="text-xs font-bold text-slate-800 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <label className="text-xs font-bold text-fg-soft block" style={{ fontFamily: "Outfit, sans-serif" }}>
             Bot Identity & Profile Photo
           </label>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-fg-muted mt-0.5">
             Configure the avatar image and name displayed to patients in Care Bot.
           </p>
         </div>
@@ -237,7 +237,7 @@ export default function CompanionSettingsTab({
 
           <div
             onClick={() => avatarInputRef.current?.click()}
-            className="w-14 h-14 rounded-2xl bg-blue-50 border-2 border-dashed border-blue-200 hover:border-blue-500 flex items-center justify-center text-blue-600 shrink-0 cursor-pointer transition-all overflow-hidden group shadow-2xs relative"
+            className="w-14 h-14 rounded-2xl bg-primary-50 border-2 border-dashed border-primary-200 hover:border-primary-500 flex items-center justify-center text-primary-fg-600 shrink-0 cursor-pointer transition-all overflow-hidden group shadow-2xs relative"
             title="Click to upload profile photo"
           >
             {config.avatarUrl ? (
@@ -247,10 +247,10 @@ export default function CompanionSettingsTab({
                 className="w-full h-full object-cover rounded-xl"
               />
             ) : (
-              <Bot className="w-6 h-6 text-blue-600 group-hover:scale-110 transition-transform" />
+              <Bot className="w-6 h-6 text-primary-fg-600 group-hover:scale-110 transition-transform" />
             )}
 
-            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold rounded-xl">
+            <div className="absolute inset-0 bg-emphasis/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-fg-on-emphasis text-[10px] font-bold rounded-xl">
               <Camera className="w-4 h-4" />
             </div>
           </div>
@@ -260,10 +260,10 @@ export default function CompanionSettingsTab({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-surface-muted hover:bg-surface-strong text-fg-secondary text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <Upload className="w-3.5 h-3.5 text-slate-500" />
+                <Upload className="w-3.5 h-3.5 text-fg-muted" />
                 <span>Upload Photo</span>
               </button>
 
@@ -271,32 +271,32 @@ export default function CompanionSettingsTab({
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="px-2.5 py-1.5 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl hover:bg-danger-50 text-fg-subtle hover:text-danger-fg-600 text-xs font-semibold transition-colors cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Remove
                 </button>
               )}
             </div>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-fg-subtle">
               Recommended: JPG, PNG, or SVG (under 5MB).
             </p>
           </div>
         </div>
 
         {/* Bot Name Input */}
-        <div className="space-y-1.5 pt-2 border-t border-slate-100">
-          <label className="text-[11px] font-bold text-slate-700 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="space-y-1.5 pt-2 border-t border-line-subtle">
+          <label className="text-[11px] font-bold text-fg-secondary block" style={{ fontFamily: "Outfit, sans-serif" }}>
             Bot Name
           </label>
           <div className="relative">
-            <Bot className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <Bot className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-2.5" />
             <input
               type="text"
               value={config.botName}
               onChange={(e) => updateConfig({ botName: e.target.value })}
               placeholder="Care Bot"
-              className="w-full text-xs font-semibold pl-8 pr-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full text-xs font-semibold pl-8 pr-2.5 py-2 bg-surface-subtle border border-line rounded-xl focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary-500"
             />
           </div>
         </div>
@@ -308,11 +308,11 @@ export default function CompanionSettingsTab({
   if (isDrawer) {
     return (
       <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <span className="text-xs font-bold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="flex items-center justify-between border-b border-line-subtle pb-2.5">
+          <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
             Chatbot Configuration
           </span>
-          <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded-md">
+          <span className="text-[10px] text-fg-muted font-mono bg-surface-muted px-2 py-0.5 rounded-md">
             {config.requirements.length} requirements mapped
           </span>
         </div>

@@ -400,7 +400,7 @@ export function TableComponent<T>({
     <div className="bg-background">
       {isLoading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-          <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+          <div className="w-4 h-4 border-2 border-line-stronger-alt border-t-transparent rounded-full animate-spin" />
           <span>Loading...</span>
         </div>
       ) : pageRows.length === 0 ? (
@@ -430,7 +430,7 @@ export function TableComponent<T>({
               );
             };
             return (
-              <li key={String(rowId)} className={`px-4 py-3 ${isSelected ? "bg-[#E8F0FE]" : ""}`}>
+              <li key={String(rowId)} className={`px-4 py-3 ${isSelected ? "bg-table-row-selected" : ""}`}>
                 <div className="flex items-start gap-3">
                   {enableSelection && (
                     <label className="-m-2 p-2 flex items-center justify-center shrink-0 min-h-11 min-w-11" onClick={(e) => e.stopPropagation()}>
@@ -521,10 +521,10 @@ export function TableComponent<T>({
   );
 
   return (
-    <div className={`bg-white border border-gray-200 shadow-2xs overflow-hidden rounded-none ${className}`}>
+    <div className={`bg-surface border border-line-alt shadow-2xs overflow-hidden rounded-none ${className}`}>
       {/* ── Selection Action Banner ── */}
       {enableSelection && selectedIds.size > 0 && (
-        <div className="bg-[#E8F0FE] border-b border-[#D2E3FC] px-4 py-2 flex items-center justify-between rounded-none">
+        <div className="bg-selection border-b border-line-alt5 px-4 py-2 flex items-center justify-between rounded-none">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-[#1967D2]" style={{ fontFamily: "Outfit, sans-serif" }}>
               {selectedIds.size} {selectedIds.size === 1 ? "row" : "rows"} selected
@@ -532,7 +532,7 @@ export function TableComponent<T>({
             <button
               type="button"
               onClick={() => handleSelectionUpdate(new Set())}
-              className="text-xs text-gray-600 hover:text-gray-900 underline cursor-pointer"
+              className="text-xs text-fg-tertiary-alt hover:text-fg-alt underline cursor-pointer"
             >
               Clear selection
             </button>
@@ -545,12 +545,12 @@ export function TableComponent<T>({
                   type="button"
                   onClick={() => action.onClick(selectedIds)}
                   className={`px-2.5 py-1 text-xs rounded-none flex items-center gap-1.5 cursor-pointer font-medium transition-colors ${action.isDanger || action.variant === "danger"
-                      ? "bg-red-600 hover:bg-red-700 text-white"
-                      : "bg-[#181e25] hover:bg-[#2c3e50] text-white"
+                      ? "bg-danger-600 hover:bg-danger-700 text-fg-on-emphasis"
+                      : "bg-brand-navy hover:bg-brand-navy-2 text-fg-on-emphasis"
                     }`}
                 >
                   {action.icon && (
-                                        <span className="shrink-0 flex items-center justify-center text-gray-500">
+                                        <span className="shrink-0 flex items-center justify-center text-fg-muted-alt">
                                           {action.icon}
                                         </span>
                                       )}
@@ -592,7 +592,7 @@ export function TableComponent<T>({
             onMouseEnter={() => startHoverScroll(dir)}
             onMouseLeave={stopHoverScroll}
             onClick={() => smoothStepScroll(dir)}
-            className={`absolute top-1/2 -translate-y-1/2 z-20 w-[18px] h-9 border-y border-slate-300/60 bg-white/45 backdrop-blur-[2px] text-slate-600/75 flex items-center justify-center transition-all duration-150 cursor-pointer hover:bg-white/80 hover:border-slate-300/90 hover:text-slate-800 ${edgeClass} ${
+            className={`absolute top-1/2 -translate-y-1/2 z-20 w-[18px] h-9 border-y border-line-strong/60 bg-surface/45 backdrop-blur-[2px] text-fg-tertiary/75 flex items-center justify-center transition-all duration-150 cursor-pointer hover:bg-surface/80 hover:border-line-strong/90 hover:text-fg-soft ${edgeClass} ${
               visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
             }`}
           >
@@ -607,7 +607,7 @@ export function TableComponent<T>({
         >
           <table ref={tableElRef} className="w-full caption-bottom text-xs border-collapse">
           {/* ── Header ── */}
-          <thead className="bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white select-none rounded-none border-b border-border/80">
+          <thead className="bg-gradient-to-r from-table-header-from to-table-header-to text-table-header-fg select-none rounded-none border-b border-border/80">
             <tr>
               {/* Column 1: Checkbox (Select All) */}
               {enableSelection && (
@@ -620,7 +620,7 @@ export function TableComponent<T>({
                         if (el) el.indeterminate = somePageSelected;
                       }}
                       onChange={handleToggleSelectAll}
-                      className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-[#E5E7EB] checked:bg-[#4F8EF7] checked:border-[#4F8EF7]"
+                      className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-link-alt checked:border-link-alt"
                       aria-label="Select all on this page"
                     />
                   </div>
@@ -638,7 +638,7 @@ export function TableComponent<T>({
                           e.stopPropagation();
                           setShowColumnMenu((v) => !v);
                         }}
-                        className="p-1 hover:bg-white/10 rounded-none transition-colors text-[#E5E7EB] hover:text-white cursor-pointer"
+                        className="p-1 hover:bg-table-header-fg/10 rounded-none transition-colors text-table-header-icon hover:text-table-header-fg cursor-pointer"
                         title="Customize Columns (Add / Remove / Reorder)"
                         aria-label="Customize Columns"
                       >
@@ -651,18 +651,18 @@ export function TableComponent<T>({
                     {/* Column Customization Popover */}
                     {showColumnMenu && (
                       <div
-                        className="absolute left-0 top-full mt-2 w-64 bg-white text-gray-800 border border-gray-200 rounded-none shadow-2xl p-3 z-50 text-left normal-case tracking-normal"
+                        className="absolute left-0 top-full mt-2 w-64 bg-surface text-fg-soft-alt2 border border-line-alt rounded-none shadow-2xl p-3 z-50 text-left normal-case tracking-normal"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-gray-100">
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle-alt">
                           <div>
-                            <h4 className="text-xs font-bold text-gray-900">Customize Columns</h4>
-                            <p className="text-[10px] text-gray-500">Toggle visibility and reorder</p>
+                            <h4 className="text-xs font-bold text-fg-alt">Customize Columns</h4>
+                            <p className="text-[10px] text-fg-muted-alt">Toggle visibility and reorder</p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setShowColumnMenu(false)}
-                            className="text-gray-400 hover:text-gray-600 p-0.5 rounded-none cursor-pointer"
+                            className="text-fg-subtle-alt hover:text-fg-tertiary-alt p-0.5 rounded-none cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -676,7 +676,7 @@ export function TableComponent<T>({
                             return (
                               <div
                                 key={colId}
-                                className="flex items-center justify-between px-2 py-1.5 hover:bg-gray-50 text-xs gap-2 rounded-none"
+                                className="flex items-center justify-between px-2 py-1.5 hover:bg-surface-subtle text-xs gap-2 rounded-none"
                               >
                                 <label className="flex items-center gap-2 cursor-pointer flex-1 min-w-0 select-none">
                                   <input
@@ -690,9 +690,9 @@ export function TableComponent<T>({
                                       }
                                       setVisibleColumns((p) => ({ ...p, [colId]: e.target.checked }));
                                     }}
-                                    className="w-3.5 h-3.5 rounded-none border-gray-300 text-primary cursor-pointer"
+                                    className="w-3.5 h-3.5 rounded-none border-line-strong-alt text-primary cursor-pointer"
                                   />
-                                  <span className="truncate font-medium text-gray-700">
+                                  <span className="truncate font-medium text-fg-secondary-alt">
                                     {col.header}
                                   </span>
                                 </label>
@@ -703,7 +703,7 @@ export function TableComponent<T>({
                                     type="button"
                                     onClick={() => moveColumn(idx, idx - 1)}
                                     disabled={idx === 0}
-                                    className="p-1 text-gray-400 hover:text-gray-800 hover:bg-gray-200 rounded-none disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                                    className="p-1 text-fg-subtle-alt hover:text-fg-soft-alt2 hover:bg-surface-strong-alt rounded-none disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                                     title="Move up"
                                   >
                                     <ChevronUp className="w-3 h-3" />
@@ -712,7 +712,7 @@ export function TableComponent<T>({
                                     type="button"
                                     onClick={() => moveColumn(idx, idx + 1)}
                                     disabled={idx === columnOrder.length - 1}
-                                    className="p-1 text-gray-400 hover:text-gray-800 hover:bg-gray-200 rounded-none disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                                    className="p-1 text-fg-subtle-alt hover:text-fg-soft-alt2 hover:bg-surface-strong-alt rounded-none disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                                     title="Move down"
                                   >
                                     <ChevronDown className="w-3 h-3" />
@@ -723,7 +723,7 @@ export function TableComponent<T>({
                           })}
                         </div>
 
-                        <div className="pt-2 mt-2 border-t border-gray-100 flex items-center justify-between">
+                        <div className="pt-2 mt-2 border-t border-line-subtle-alt flex items-center justify-between">
                           <button
                             type="button"
                             onClick={() => {
@@ -734,7 +734,7 @@ export function TableComponent<T>({
                               });
                               setVisibleColumns(resetVis);
                             }}
-                            className="text-[11px] text-gray-500 hover:text-gray-800 flex items-center gap-1 underline cursor-pointer"
+                            className="text-[11px] text-fg-muted-alt hover:text-fg-soft-alt2 flex items-center gap-1 underline cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" />
                             <span>Reset</span>
@@ -742,7 +742,7 @@ export function TableComponent<T>({
                           <button
                             type="button"
                             onClick={() => setShowColumnMenu(false)}
-                            className="px-2.5 py-1 bg-gray-900 hover:bg-gray-800 text-white text-[11px] font-semibold rounded-none cursor-pointer"
+                            className="px-2.5 py-1 bg-emphasis-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis text-[11px] font-semibold rounded-none cursor-pointer"
                           >
                             Done
                           </button>
@@ -773,7 +773,7 @@ export function TableComponent<T>({
                 return (
                   <th
                     key={getColId(col)}
-                    className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white whitespace-nowrap rounded-none ${alignClass} ${isLast ? "pr-5 sm:pr-6" : ""}`}
+                    className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-table-header-fg whitespace-nowrap rounded-none ${alignClass} ${isLast ? "pr-5 sm:pr-6" : ""}`}
                     style={{
                       fontFamily: "Outfit, sans-serif",
                       width: col.width,
@@ -791,15 +791,15 @@ export function TableComponent<T>({
           </thead>
 
           {/* ── Body ── */}
-          <tbody className="divide-y divide-gray-100 bg-white">
+          <tbody className="divide-y divide-line-subtle-alt bg-surface">
             {isLoading ? (
               <tr>
                 <td
                   colSpan={(enableSelection ? 1 : 0) + (enableColumnCustomization || rowActions ? 1 : 0) + orderedVisibleColumns.length}
-                  className="py-14 text-center text-xs text-gray-400"
+                  className="py-14 text-center text-xs text-fg-subtle-alt"
                 >
                   <div className="flex items-center justify-center gap-2">
-                    <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-line-stronger-alt border-t-transparent rounded-full animate-spin" />
                     <span>Loading...</span>
                   </div>
                 </td>
@@ -808,7 +808,7 @@ export function TableComponent<T>({
               <tr>
                 <td
                   colSpan={(enableSelection ? 1 : 0) + (enableColumnCustomization || rowActions ? 1 : 0) + orderedVisibleColumns.length}
-                  className="py-12 text-center text-xs text-gray-500"
+                  className="py-12 text-center text-xs text-fg-muted-alt"
                 >
                   {emptyMessage}
                 </td>
@@ -831,7 +831,7 @@ export function TableComponent<T>({
                     key={String(rowId)}
                     onClick={() => onRowClick && onRowClick(row)}
                     className={`border-b border-border/60 transition-colors h-[32px] rounded-none ${onRowClick ? "cursor-pointer" : ""
-                      } ${isSelected ? "bg-[#E8F0FE]" : "hover:bg-[#F1F5F9]"}`}
+                      } ${isSelected ? "bg-table-row-selected" : "hover:bg-table-row-hover"}`}
                   >
                     {/* Column 1: Row Checkbox */}
                     {enableSelection && (
@@ -844,7 +844,7 @@ export function TableComponent<T>({
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => handleToggleRow(rowId)}
-                            className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-[#E5E7EB] checked:bg-[#4F8EF7] checked:border-[#4F8EF7]"
+                            className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-link-alt checked:border-link-alt"
                           />
                         </div>
                       </td>
@@ -883,8 +883,8 @@ export function TableComponent<T>({
                                   setOpenActionRowId(rowId);
                                 }
                               }}
-                              className={`p-1 hover:bg-gray-200/80 rounded transition-colors cursor-pointer ${
-                                actionMenuState?.rowId === rowId ? "bg-gray-200/80 text-gray-700" : "text-gray-400 hover:text-gray-700"
+                              className={`p-1 hover:bg-surface-strong-alt/80 rounded transition-colors cursor-pointer ${
+                                actionMenuState?.rowId === rowId ? "bg-surface-strong-alt/80 text-fg-secondary-alt" : "text-fg-subtle-alt hover:text-fg-secondary-alt"
                               }`}
                               title="Actions"
                               aria-label="Actions"
@@ -892,7 +892,7 @@ export function TableComponent<T>({
                               {actionIcon === "dots" ? (
                                 <MoreVertical className="w-3.5 h-3.5" />
                               ) : (
-                                <Menu className="w-3.5 h-3.5 text-gray-500 hover:text-gray-800" />
+                                <Menu className="w-3.5 h-3.5 text-fg-muted-alt hover:text-fg-soft-alt2" />
                               )}
                             </button>
                           </div>
@@ -931,7 +931,7 @@ export function TableComponent<T>({
                       return (
                         <td
                           key={getColId(col)}
-                          className={`px-3.5 py-1 text-xs text-gray-800 whitespace-nowrap rounded-none align-middle ${alignClass} ${isLast ? "pr-5 sm:pr-6" : ""}`}
+                          className={`px-3.5 py-1 text-xs text-fg-soft-alt2 whitespace-nowrap rounded-none align-middle ${alignClass} ${isLast ? "pr-5 sm:pr-6" : ""}`}
                           style={{
                             width: col.width,
                             minWidth: col.minWidth,
@@ -950,7 +950,7 @@ export function TableComponent<T>({
             )}
           </tbody>
           {renderFooter && (
-            <tfoot className="bg-slate-100 font-bold border-t-2 border-slate-300 text-slate-800 text-[11px] sticky bottom-0 z-10 shadow-xs">
+            <tfoot className="bg-surface-muted font-bold border-t-2 border-line-strong text-fg-soft text-[11px] sticky bottom-0 z-10 shadow-xs">
               {renderFooter(orderedVisibleColumns)}
             </tfoot>
           )}
@@ -961,11 +961,11 @@ export function TableComponent<T>({
 
       {/* ── Bottom Pagination Toolbar ── */}
       {pagination && (
-        <div className="border-t border-border px-4 py-2.5 bg-white rounded-none">
+        <div className="border-t border-border px-4 py-2.5 bg-surface rounded-none">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Rows per page:
                 </span>
                 <select
@@ -984,7 +984,7 @@ export function TableComponent<T>({
                   ))}
                 </select>
               </div>
-              <span className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Showing {totalItems === 0 ? 0 : startIndex + 1}–{endIndex} of {totalItems.toLocaleString()}
               </span>
             </div>
@@ -1010,7 +1010,7 @@ export function TableComponent<T>({
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
               </Tooltip>
-              <span className="text-xs px-2 text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-xs px-2 text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Page {safeCurrentPage} of {totalPages}
               </span>
               <Tooltip text="Next Page">
@@ -1040,7 +1040,7 @@ export function TableComponent<T>({
           {/* ── Page-Relative Action Popup (Portaled to document.body, above drawers (1000) but below notification popup (99999)) ── */}
       {actionMenuState && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed bg-white rounded-xl shadow-2xl border border-gray-200/90 py-1.5 z-[1050] min-w-[190px] w-max max-w-xs text-left animate-in fade-in zoom-in-95 duration-100"
+          className="fixed bg-surface rounded-xl shadow-2xl border border-line-alt/90 py-1.5 z-[1050] min-w-[190px] w-max max-w-xs text-left animate-in fade-in zoom-in-95 duration-100"
           style={{
             fontFamily: "Outfit, sans-serif",
             top: `${actionMenuState.top}px`,
@@ -1067,14 +1067,14 @@ export function TableComponent<T>({
                 }}
                 className={`w-full flex items-center justify-start text-left gap-2.5 px-3 py-2 text-xs transition-colors cursor-pointer ${
                   isDisabled
-                    ? "opacity-40 cursor-not-allowed text-gray-400"
+                    ? "opacity-40 cursor-not-allowed text-fg-subtle-alt"
                     : action.isDanger
-                    ? "text-red-600 hover:bg-red-50 font-medium"
-                    : "text-gray-700 hover:bg-gray-100 font-medium"
+                    ? "text-danger-fg-600 hover:bg-danger-50 font-medium"
+                    : "text-fg-secondary-alt hover:bg-surface-muted-alt font-medium"
                 }`}
               >
                 {action.icon && (
-                  <span className="shrink-0 flex items-center justify-center text-gray-500">
+                  <span className="shrink-0 flex items-center justify-center text-fg-muted-alt">
                     {action.icon}
                   </span>
                 )}

@@ -571,31 +571,31 @@ export default function WebsiteWidgetSettingsTab({
         <div className="lg:col-span-5 space-y-5 sticky top-4 self-start max-h-[calc(100vh-32px)] overflow-y-auto pr-0.5">
           {/* Widget Card Container */}
           <div
-            className={`rounded-2xl border border-[#E2E8F0] shadow-lg overflow-hidden transition-all max-w-[380px] w-full mx-auto lg:mx-0 ${
-              config.themeMode === "dark" ? "bg-slate-900 text-white" : "bg-white text-gray-900"
+            className={`rounded-2xl border border-line shadow-lg overflow-hidden transition-all max-w-[380px] w-full mx-auto lg:mx-0 ${
+              config.themeMode === "dark" ? "bg-emphasis text-fg-on-emphasis" : "bg-surface text-fg-alt"
             }`}
           >
             {/* Widget Top Bar */}
             <div
-              className="p-4 flex items-center justify-between text-white shadow-xs"
+              className="p-4 flex items-center justify-between text-fg-on-emphasis shadow-xs"
               style={{ backgroundColor: config.themeColor }}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">
-                  <Bot className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-xs">
+                  <Bot className="w-4 h-4 text-fg-on-emphasis" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {config.botName || "MantraAssist Care Bot"}
                   </h4>
                   {!config.removeSignature ? (
-                    <span className="text-[10px] text-white/80">Online · Powered by MantraAssist</span>
+                    <span className="text-[10px] text-fg-on-emphasis/80">Online · Powered by MantraAssist</span>
                   ) : (
-                    <span className="text-[10px] text-white/80">Online · Ready to help</span>
+                    <span className="text-[10px] text-fg-on-emphasis/80">Online · Ready to help</span>
                   )}
                 </div>
               </div>
-              <Globe className="w-4 h-4 text-white/70" />
+              <Globe className="w-4 h-4 text-fg-on-emphasis/70" />
             </div>
 
             {/* Widget Body / Simulator Form */}
@@ -603,14 +603,14 @@ export default function WebsiteWidgetSettingsTab({
               {/* Welcome Message Bubble */}
               <div className="flex items-start gap-2">
                 <div
-                  className="w-6 h-6 rounded-full text-white flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
+                  className="w-6 h-6 rounded-full text-fg-on-emphasis flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
                   style={{ backgroundColor: config.themeColor }}
                 >
                   <Bot className="w-3.5 h-3.5" />
                 </div>
                 <div
                   className={`p-3 rounded-2xl rounded-tl-xs text-xs max-w-[85%] ${
-                    config.themeMode === "dark" ? "bg-slate-800 text-slate-100" : "bg-slate-100 text-[#1E293B]"
+                    config.themeMode === "dark" ? "bg-emphasis-soft text-fg-on-emphasis-soft-alt2" : "bg-surface-muted text-fg-soft-alt"
                   }`}
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
@@ -620,8 +620,8 @@ export default function WebsiteWidgetSettingsTab({
 
               {/* Form Input Area */}
               <form onSubmit={handleRunSimulator} className="space-y-3 pt-2">
-                <div className="p-3.5 rounded-xl border border-gray-200/80 bg-gray-50/50 dark:bg-slate-800/50 space-y-2.5">
-                  <p className="text-[11px] font-bold text-[#475569] dark:text-slate-300" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="p-3.5 rounded-xl border border-line-alt/80 bg-surface-subtle/50 dark:bg-emphasis-soft/50 space-y-2.5">
+                  <p className="text-[11px] font-bold text-fg-tertiary-alt2 dark:text-fg-faint" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {config.enablePreChatForm ? "Complete form to start chat:" : "Test conversation:"}
                   </p>
 
@@ -632,7 +632,7 @@ export default function WebsiteWidgetSettingsTab({
                         value={simName}
                         onChange={(e) => setSimName(e.target.value)}
                         placeholder="Visitor Name *"
-                        className="w-full text-xs border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white"
+                        className="w-full text-xs border border-line dark:border-emphasis-muted rounded-xl p-2 bg-surface dark:bg-emphasis text-fg-soft-alt dark:text-fg-on-emphasis"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                         required
                       />
@@ -646,7 +646,7 @@ export default function WebsiteWidgetSettingsTab({
                         value={simEmail}
                         onChange={(e) => setSimEmail(e.target.value)}
                         placeholder="Email Address"
-                        className="w-full text-xs border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white"
+                        className="w-full text-xs border border-line dark:border-emphasis-muted rounded-xl p-2 bg-surface dark:bg-emphasis text-fg-soft-alt dark:text-fg-on-emphasis"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       />
                     </div>
@@ -659,7 +659,7 @@ export default function WebsiteWidgetSettingsTab({
                         value={simPhone}
                         onChange={(e) => setSimPhone(e.target.value)}
                         placeholder="Phone Number"
-                        className="w-full text-xs border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white"
+                        className="w-full text-xs border border-line dark:border-emphasis-muted rounded-xl p-2 bg-surface dark:bg-emphasis text-fg-soft-alt dark:text-fg-on-emphasis"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       />
                     </div>
@@ -670,7 +670,7 @@ export default function WebsiteWidgetSettingsTab({
                       <select
                         value={simRequirementId || config.requirements?.[0]?.id || ""}
                         onChange={(e) => setSimRequirementId(e.target.value)}
-                        className="w-full text-xs border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white outline-none focus:border-[#1456f0] cursor-pointer"
+                        className="w-full text-xs border border-line dark:border-emphasis-muted rounded-xl p-2 bg-surface dark:bg-emphasis text-fg-soft-alt dark:text-fg-on-emphasis outline-none focus:border-brand cursor-pointer"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         {(config.requirements || []).map((req) => (
@@ -688,7 +688,7 @@ export default function WebsiteWidgetSettingsTab({
                       value={simMessage}
                       onChange={(e) => setSimMessage(e.target.value)}
                       placeholder="Type your message..."
-                      className="w-full text-xs border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 bg-white dark:bg-slate-900 text-[#1E293B] dark:text-white"
+                      className="w-full text-xs border border-line dark:border-emphasis-muted rounded-xl p-2 bg-surface dark:bg-emphasis text-fg-soft-alt dark:text-fg-on-emphasis"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                       required
                     />
@@ -698,7 +698,7 @@ export default function WebsiteWidgetSettingsTab({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-2.5 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 text-fg-on-emphasis font-semibold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
                   style={{ backgroundColor: config.themeColor, fontFamily: "DM Sans, sans-serif" }}
                 >
                   <Send className="w-3.5 h-3.5" /> Submit &amp; Start Chat
@@ -707,8 +707,8 @@ export default function WebsiteWidgetSettingsTab({
 
               {/* Chat Simulation Output */}
               {simHistory.length > 0 && (
-                <div className="pt-3 border-t border-gray-200 dark:border-slate-700 space-y-2.5">
-                  <p className="text-[11px] font-bold text-gray-500" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <div className="pt-3 border-t border-line-alt dark:border-emphasis-muted space-y-2.5">
+                  <p className="text-[11px] font-bold text-fg-muted-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Automated Bot Response:
                   </p>
                   {simHistory.map((m, idx) => (
@@ -719,10 +719,10 @@ export default function WebsiteWidgetSettingsTab({
                       <div
                         className={`p-2.5 rounded-xl text-xs max-w-[85%] ${
                           m.sender === "user"
-                            ? "bg-[#1456f0] text-white"
+                            ? "bg-brand text-fg-on-emphasis"
                             : config.themeMode === "dark"
-                            ? "bg-slate-800 text-slate-100"
-                            : "bg-gray-100 text-[#1E293B]"
+                            ? "bg-emphasis-soft text-fg-on-emphasis-soft-alt2"
+                            : "bg-surface-muted-alt text-fg-soft-alt"
                         }`}
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
@@ -737,13 +737,13 @@ export default function WebsiteWidgetSettingsTab({
 
           {/* ── Choose Position Grid Mockup ── */}
           {matchesPosition && (
-            <div id="setting-position" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <MapPin className="w-3.5 h-3.5 text-[#1456f0]" />
+            <div id="setting-position" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-4 space-y-3 shadow-xs">
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <MapPin className="w-3.5 h-3.5 text-brand-fg" />
                   <span>Choose Widget Position</span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#1456f0] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                <span className="text-[10px] font-mono font-bold text-brand-fg bg-primary-50 px-2 py-0.5 rounded-full border border-primary-200">
                   {config.position || "bottom-right"}
                 </span>
               </div>
@@ -764,19 +764,19 @@ export default function WebsiteWidgetSettingsTab({
                       onClick={() => setConfig((prev) => ({ ...prev, position: pos.id as any }))}
                       className={`relative h-20 rounded-xl border-2 cursor-pointer transition-all p-1.5 flex flex-col justify-between ${
                         isActive
-                          ? "border-[#1456f0] bg-blue-50/40 shadow-xs ring-2 ring-[#1456f0]/20"
-                          : "border-[#E2E8F0] bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50"
+                          ? "border-brand bg-primary-50/40 shadow-xs ring-2 ring-brand/20"
+                          : "border-line bg-surface-subtle/50 hover:border-line-strong hover:bg-surface-subtle"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-[#475569]">{pos.label}</span>
-                        {isActive && <Check className="w-3 h-3 text-[#1456f0]" />}
+                        <span className="text-[10px] font-bold text-fg-tertiary-alt2">{pos.label}</span>
+                        {isActive && <Check className="w-3 h-3 text-brand-fg" />}
                       </div>
 
                       {/* Mockup Dot */}
                       {isActive && (
                         <div
-                          className="absolute w-7 h-7 rounded-full text-white flex items-center justify-center shadow-md animate-in zoom-in-75 duration-150"
+                          className="absolute w-7 h-7 rounded-full text-fg-on-emphasis flex items-center justify-center shadow-md animate-in zoom-in-75 duration-150"
                           style={{
                             backgroundColor: config.themeColor,
                             top: pos.id.includes("top") ? "6px" : undefined,
@@ -800,18 +800,18 @@ export default function WebsiteWidgetSettingsTab({
         <div className="lg:col-span-7 space-y-5 min-w-0">
           {/* Search Feedback */}
           {q && (
-            <div className="bg-blue-50/80 border border-blue-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs animate-in fade-in">
+            <div className="bg-primary-50/80 border border-primary-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs animate-in fade-in">
               <div className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#1456f0]" />
-                <span className="font-semibold text-slate-800">
-                  Showing settings matching <span className="text-[#1456f0] font-bold">&quot;{searchQuery}&quot;</span> ({totalMatches} found)
+                <Sliders className="w-4 h-4 text-brand-fg" />
+                <span className="font-semibold text-fg-soft">
+                  Showing settings matching <span className="text-brand-fg font-bold">&quot;{searchQuery}&quot;</span> ({totalMatches} found)
                 </span>
               </div>
               {onClearSearch && (
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="text-xs text-[#1456f0] hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-brand-fg hover:underline font-semibold cursor-pointer"
                 >
                   Clear search
                 </button>
@@ -821,14 +821,14 @@ export default function WebsiteWidgetSettingsTab({
 
           {/* Empty Search */}
           {q && totalMatches === 0 && (
-            <div className="p-8 bg-white border border-[#E2E8F0] rounded-2xl text-center space-y-2.5">
-              <Sliders className="w-7 h-7 text-slate-300 mx-auto" />
-              <h4 className="text-sm font-bold text-slate-800">No settings found matching &quot;{searchQuery}&quot;</h4>
+            <div className="p-8 bg-surface border border-line rounded-2xl text-center space-y-2.5">
+              <Sliders className="w-7 h-7 text-fg-faint mx-auto" />
+              <h4 className="text-sm font-bold text-fg-soft">No settings found matching &quot;{searchQuery}&quot;</h4>
               {onClearSearch && (
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="mt-2 px-3 py-1.5 bg-[#1456f0] hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition-all"
+                  className="mt-2 px-3 py-1.5 bg-brand hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold rounded-lg cursor-pointer transition-all"
                 >
                   Clear Search
                 </button>
@@ -841,20 +841,20 @@ export default function WebsiteWidgetSettingsTab({
           ════════════════════════════════════════════════════════════════════ */}
           {/* 1.1 Theme & Colors */}
           {matchesTheme && (
-            <div id="setting-theme" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <Palette className="w-4 h-4 text-[#1456f0]" />
+            <div id="setting-theme" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <Palette className="w-4 h-4 text-brand-fg" />
                   <span>Theme & Colors</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: config.themeColor }}></span>
-                  <span className="text-[11px] font-mono text-slate-500 font-semibold">{config.themeColor}</span>
+                  <span className="text-[11px] font-mono text-fg-muted font-semibold">{config.themeColor}</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-2" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Widget Primary Color
                 </label>
                 <div className="flex items-center flex-wrap gap-2.5">
@@ -869,10 +869,10 @@ export default function WebsiteWidgetSettingsTab({
                         borderColor: config.themeColor === c ? "#0F172A" : "transparent",
                       }}
                     >
-                      {config.themeColor === c && <Check className="w-4 h-4 text-white" />}
+                      {config.themeColor === c && <Check className="w-4 h-4 text-fg-on-emphasis" />}
                     </button>
                   ))}
-                  <div className="flex items-center gap-1.5 border border-[#E2E8F0] rounded-xl px-2 py-1 bg-white">
+                  <div className="flex items-center gap-1.5 border border-line rounded-xl px-2 py-1 bg-surface">
                     <input
                       type="color"
                       value={config.themeColor}
@@ -880,19 +880,19 @@ export default function WebsiteWidgetSettingsTab({
                       className="w-6 h-6 rounded cursor-pointer border-none bg-transparent"
                       title="Custom Color"
                     />
-                    <span className="text-xs font-mono text-[#64748b] uppercase">{config.themeColor}</span>
+                    <span className="text-xs font-mono text-fg-muted-alt2 uppercase">{config.themeColor}</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-1">
-                <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Theme Mode
                 </label>
                 <select
                   value={config.themeMode}
                   onChange={(e) => setConfig((prev) => ({ ...prev, themeMode: e.target.value as any }))}
-                  className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 bg-white text-[#1E293B] font-medium focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10 outline-none"
+                  className="w-full text-xs border border-line rounded-xl p-2.5 bg-surface text-fg-soft-alt font-medium focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   <option value="light">Light Mode</option>
@@ -904,14 +904,14 @@ export default function WebsiteWidgetSettingsTab({
 
           {/* 1.2 Branding & Header */}
           {matchesLauncherIcon && (
-            <div id="setting-launcher-icon" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B] border-b border-gray-100 pb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
-                <Bot className="w-4 h-4 text-[#1456f0]" />
+            <div id="setting-launcher-icon" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-4 shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt border-b border-line-subtle-alt pb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <Bot className="w-4 h-4 text-brand-fg" />
                 <span>Branding & Header</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Bot / Brand Name
                 </label>
                 <input
@@ -919,14 +919,14 @@ export default function WebsiteWidgetSettingsTab({
                   value={config.botName}
                   onChange={(e) => setConfig((prev) => ({ ...prev, botName: e.target.value }))}
                   placeholder="e.g. MantraAssist Care Bot"
-                  className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 text-[#1E293B] font-medium bg-white focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10 outline-none"
+                  className="w-full text-xs border border-line rounded-xl p-2.5 text-fg-soft-alt font-medium bg-surface focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 />
               </div>
 
-              <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+              <div className="pt-2 border-t border-line-subtle-alt flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#1E293B]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <span className="text-xs font-bold text-fg-soft-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Remove &ldquo;Powered by MantraAssist&rdquo; signature
                   </span>
                   <InfoTooltip text="White-label the chatbot widget header and footer" />
@@ -938,7 +938,7 @@ export default function WebsiteWidgetSettingsTab({
                     onChange={(e) => setConfig((prev) => ({ ...prev, removeSignature: e.target.checked }))}
                     className="sr-only peer"
                   />
-                  <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                  <div className="w-10 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
                 </label>
               </div>
             </div>
@@ -948,10 +948,10 @@ export default function WebsiteWidgetSettingsTab({
               SECTION 2: Pre-Chat Form
           ════════════════════════════════════════════════════════════════════ */}
           {matchesIntake && (
-            <div id="setting-intake-form" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <Layers className="w-4 h-4 text-[#1456f0]" />
+            <div id="setting-intake-form" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <Layers className="w-4 h-4 text-brand-fg" />
                   <span>Pre-Chat Form</span>
                   <InfoTooltip text="Intake fields, greeting message, and auto-contact creation collected from web visitors before initiating the conversation" />
                 </div>
@@ -962,7 +962,7 @@ export default function WebsiteWidgetSettingsTab({
                     onChange={(e) => setConfig((prev) => ({ ...prev, enablePreChatForm: e.target.checked }))}
                     className="sr-only peer"
                   />
-                  <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                  <div className="w-10 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
                 </label>
               </div>
 
@@ -971,7 +971,7 @@ export default function WebsiteWidgetSettingsTab({
                   {/* Greeting Message (Inside Pre-Chat Form only) */}
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Greeting Message
                       </label>
                       <InfoTooltip text="Greeting displayed to visitors at the top of the pre-chat intake form" />
@@ -981,18 +981,18 @@ export default function WebsiteWidgetSettingsTab({
                       value={config.welcomeMessage}
                       onChange={(e) => setConfig((prev) => ({ ...prev, welcomeMessage: e.target.value }))}
                       placeholder="e.g. Hello! Welcome to Mantra Health. How can we assist you today?"
-                      className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 text-[#1E293B] font-medium bg-white focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10 outline-none resize-none"
+                      className="w-full text-xs border border-line rounded-xl p-2.5 text-fg-soft-alt font-medium bg-surface focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none resize-none"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     />
                   </div>
 
                   {/* Form Field Checkboxes */}
                   <div>
-                    <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Intake Fields
                     </label>
                     <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
-                      <label className="flex items-center gap-2 text-xs text-[#1E293B] p-2.5 border border-[#E2E8F0] rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                      <label className="flex items-center gap-2 text-xs text-fg-soft-alt p-2.5 border border-line rounded-xl cursor-pointer bg-surface-subtle/50 hover:bg-surface-subtle transition-colors">
                         <input
                           type="checkbox"
                           checked={config.formFields.name}
@@ -1002,12 +1002,12 @@ export default function WebsiteWidgetSettingsTab({
                               formFields: { ...prev.formFields, name: e.target.checked },
                             }))
                           }
-                          className="rounded border-gray-300 text-[#1456f0] focus:ring-[#1456f0]"
+                          className="rounded border-line-strong-alt text-brand-fg focus:ring-brand"
                         />
-                        <User className="w-3.5 h-3.5 text-[#64748b]" /> Full Name
+                        <User className="w-3.5 h-3.5 text-fg-muted-alt2" /> Full Name
                       </label>
 
-                      <label className="flex items-center gap-2 text-xs text-[#1E293B] p-2.5 border border-[#E2E8F0] rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                      <label className="flex items-center gap-2 text-xs text-fg-soft-alt p-2.5 border border-line rounded-xl cursor-pointer bg-surface-subtle/50 hover:bg-surface-subtle transition-colors">
                         <input
                           type="checkbox"
                           checked={config.formFields.email}
@@ -1017,12 +1017,12 @@ export default function WebsiteWidgetSettingsTab({
                               formFields: { ...prev.formFields, email: e.target.checked },
                             }))
                           }
-                          className="rounded border-gray-300 text-[#1456f0] focus:ring-[#1456f0]"
+                          className="rounded border-line-strong-alt text-brand-fg focus:ring-brand"
                         />
-                        <Mail className="w-3.5 h-3.5 text-[#64748b]" /> Email Address
+                        <Mail className="w-3.5 h-3.5 text-fg-muted-alt2" /> Email Address
                       </label>
 
-                      <label className="flex items-center gap-2 text-xs text-[#1E293B] p-2.5 border border-[#E2E8F0] rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                      <label className="flex items-center gap-2 text-xs text-fg-soft-alt p-2.5 border border-line rounded-xl cursor-pointer bg-surface-subtle/50 hover:bg-surface-subtle transition-colors">
                         <input
                           type="checkbox"
                           checked={config.formFields.phone}
@@ -1032,12 +1032,12 @@ export default function WebsiteWidgetSettingsTab({
                               formFields: { ...prev.formFields, phone: e.target.checked },
                             }))
                           }
-                          className="rounded border-gray-300 text-[#1456f0] focus:ring-[#1456f0]"
+                          className="rounded border-line-strong-alt text-brand-fg focus:ring-brand"
                         />
-                        <Phone className="w-3.5 h-3.5 text-[#64748b]" /> Phone Number
+                        <Phone className="w-3.5 h-3.5 text-fg-muted-alt2" /> Phone Number
                       </label>
 
-                      <label className="flex items-center gap-2 text-xs text-[#1E293B] p-2.5 border border-[#E2E8F0] rounded-xl cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                      <label className="flex items-center gap-2 text-xs text-fg-soft-alt p-2.5 border border-line rounded-xl cursor-pointer bg-surface-subtle/50 hover:bg-surface-subtle transition-colors">
                         <input
                           type="checkbox"
                           checked={config.formFields.requirement ?? true}
@@ -1047,19 +1047,19 @@ export default function WebsiteWidgetSettingsTab({
                               formFields: { ...prev.formFields, requirement: e.target.checked },
                             }))
                           }
-                          className="rounded border-gray-300 text-[#1456f0] focus:ring-[#1456f0]"
+                          className="rounded border-line-strong-alt text-brand-fg focus:ring-brand"
                         />
-                        <HelpCircle className="w-3.5 h-3.5 text-[#64748b]" /> Requirement
+                        <HelpCircle className="w-3.5 h-3.5 text-fg-muted-alt2" /> Requirement
                       </label>
                     </div>
                   </div>
 
                   {/* Requirement Options List with Process Entity -> Workflow Name -> Stage Mapping */}
                   {(config.formFields.requirement ?? true) && (
-                    <div className="p-3.5 border border-[#E2E8F0] rounded-xl bg-gray-50/50 space-y-3">
+                    <div className="p-3.5 border border-line rounded-xl bg-surface-subtle/50 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <span className="text-xs font-bold text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Requirement Options &amp; Workflow Mapping
                           </span>
                           <InfoTooltip text="Map each pre-chat requirement to a Process Entity, Workflow Name, and Stage so the AI maps the corresponding stage workflow prompt during conversations." />
@@ -1067,7 +1067,7 @@ export default function WebsiteWidgetSettingsTab({
                         <button
                           type="button"
                           onClick={handleAddRequirement}
-                          className="text-[11px] font-semibold text-[#1456f0] hover:underline flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] font-semibold text-brand-fg hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" /> Add Requirement
                         </button>
@@ -1084,7 +1084,7 @@ export default function WebsiteWidgetSettingsTab({
                           return (
                             <div
                               key={req.id || idx}
-                              className="p-2.5 rounded-xl border border-[#E2E8F0] bg-white space-y-2"
+                              className="p-2.5 rounded-xl border border-line bg-surface space-y-2"
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <input
@@ -1092,13 +1092,13 @@ export default function WebsiteWidgetSettingsTab({
                                   value={req.label}
                                   onChange={(e) => handleUpdateRequirement(idx, e.target.value)}
                                   placeholder="Requirement Option (e.g. Book an Appointment)"
-                                  className="flex-1 min-w-0 text-xs border border-[#E2E8F0] rounded-xl p-2 bg-slate-50/60 focus:bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0]"
+                                  className="flex-1 min-w-0 text-xs border border-line rounded-xl p-2 bg-surface-subtle/60 focus:bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand"
                                 />
                                 {(config.requirements || []).length > 1 && (
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveRequirement(idx)}
-                                    className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer transition-colors shrink-0"
+                                    className="p-1.5 text-fg-subtle hover:text-danger-fg-500 cursor-pointer transition-colors shrink-0"
                                     title="Remove requirement"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1109,7 +1109,7 @@ export default function WebsiteWidgetSettingsTab({
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <div>
                                   <label
-                                    className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1"
+                                    className="block text-[10px] font-bold text-fg-muted-alt2 uppercase tracking-wider mb-1"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     Process Entity
@@ -1117,7 +1117,7 @@ export default function WebsiteWidgetSettingsTab({
                                   <select
                                     value={req.entityType || ""}
                                     onChange={(e) => handleUpdateRequirementEntity(idx, e.target.value)}
-                                    className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer"
+                                    className="w-full text-xs border border-line rounded-xl p-2 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     <option value="">-- Select Entity --</option>
@@ -1131,7 +1131,7 @@ export default function WebsiteWidgetSettingsTab({
 
                                 <div>
                                   <label
-                                    className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1"
+                                    className="block text-[10px] font-bold text-fg-muted-alt2 uppercase tracking-wider mb-1"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     Workflow Name
@@ -1140,7 +1140,7 @@ export default function WebsiteWidgetSettingsTab({
                                     value={req.processId || ""}
                                     onChange={(e) => handleUpdateRequirementProcess(idx, e.target.value)}
                                     disabled={!req.entityType}
-                                    className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer disabled:bg-slate-50 disabled:text-slate-400"
+                                    className="w-full text-xs border border-line rounded-xl p-2 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer disabled:bg-surface-subtle disabled:text-fg-subtle"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     <option value="">-- Select Workflow --</option>
@@ -1154,7 +1154,7 @@ export default function WebsiteWidgetSettingsTab({
 
                                 <div>
                                   <label
-                                    className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1"
+                                    className="block text-[10px] font-bold text-fg-muted-alt2 uppercase tracking-wider mb-1"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     Stage
@@ -1163,7 +1163,7 @@ export default function WebsiteWidgetSettingsTab({
                                     value={req.stageId || ""}
                                     onChange={(e) => handleUpdateRequirementStage(idx, e.target.value)}
                                     disabled={!req.processId}
-                                    className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer disabled:bg-slate-50 disabled:text-slate-400"
+                                    className="w-full text-xs border border-line rounded-xl p-2 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer disabled:bg-surface-subtle disabled:text-fg-subtle"
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     <option value="">-- Select Stage --</option>
@@ -1183,10 +1183,10 @@ export default function WebsiteWidgetSettingsTab({
                   )}
 
                   {/* Auto Create Contact (Inside Pre-Chat Form only) */}
-                  <div className="p-3.5 border border-[#E2E8F0] rounded-xl bg-gray-50/50 space-y-3">
+                  <div className="p-3.5 border border-line rounded-xl bg-surface-subtle/50 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-bold text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Auto Create Contact
                         </span>
                         <InfoTooltip text="Automatically create contact records for web visitors under a configured Contact Category" />
@@ -1198,19 +1198,19 @@ export default function WebsiteWidgetSettingsTab({
                           onChange={(e) => setConfig((prev) => ({ ...prev, autoCreateClientEnabled: e.target.checked }))}
                           className="sr-only peer"
                         />
-                        <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                        <div className="w-10 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
                       </label>
                     </div>
 
                     {config.autoCreateClientEnabled && (
                       <div className="pt-1">
-                        <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           Contact Category
                         </label>
                         <select
                           value={config.autoCreateContactCategory || ""}
                           onChange={(e) => handleContactCategoryChange(e.target.value)}
-                          className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer"
+                          className="w-full text-xs border border-line rounded-xl p-2.5 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           <option value="">-- Choose a Contact Category --</option>
@@ -1232,39 +1232,39 @@ export default function WebsiteWidgetSettingsTab({
               SECTION 4: First Responder (unchanged)
           ════════════════════════════════════════════════════════════════════ */}
           {matchesFirstResponder && (
-            <div id="setting-first-responder" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <ShieldCheck className="w-4 h-4 text-[#1456f0]" />
+            <div id="setting-first-responder" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <ShieldCheck className="w-4 h-4 text-brand-fg" />
                   <span>First Responder</span>
                   <InfoTooltip text="Select who responds first when a visitor initiates a chat" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-blue-50 text-[#1456f0] border-blue-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-primary-50 text-brand-fg border-primary-200">
                   {config.firstResponder === "ai" ? "AI Assistant" : "Human Agent"}
                 </span>
               </div>
 
               <div className="flex items-center gap-6">
-                <label className="flex items-center gap-2 text-xs font-bold text-[#1E293B] cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <label className="flex items-center gap-2 text-xs font-bold text-fg-soft-alt cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   <input
                     type="radio"
                     name="firstResponder"
                     value="ai"
                     checked={config.firstResponder === "ai"}
                     onChange={() => setConfig((prev) => ({ ...prev, firstResponder: "ai" }))}
-                    className="accent-[#1456f0]"
+                    className="accent-brand"
                   />
                   <span>AI Assistant</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs font-bold text-[#1E293B] cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <label className="flex items-center gap-2 text-xs font-bold text-fg-soft-alt cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   <input
                     type="radio"
                     name="firstResponder"
                     value="human"
                     checked={config.firstResponder === "human"}
                     onChange={() => setConfig((prev) => ({ ...prev, firstResponder: "human" }))}
-                    className="accent-[#1456f0]"
+                    className="accent-brand"
                   />
                   <span>Human Agent</span>
                 </label>
@@ -1276,25 +1276,25 @@ export default function WebsiteWidgetSettingsTab({
               SECTION 5: Responsible Settings (renamed and expanded, items 4-6)
           ════════════════════════════════════════════════════════════════════ */}
           {matchesResponsible && (
-            <div id="setting-responsible" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-5 shadow-xs">
+            <div id="setting-responsible" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-5 shadow-xs">
               {/* Card Header */}
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <Users className="w-4 h-4 text-[#1456f0]" />
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <Users className="w-4 h-4 text-brand-fg" />
                   <span>Responsible Settings</span>
                   <InfoTooltip text="Manage responsible team members, distribution routing modes, sequential priority ordering, and branch working hours." />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-slate-50 text-[#475569] border-slate-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-surface-subtle text-fg-tertiary-alt2 border-line">
                   {config.agentQueue?.length || 0} Members Assigned
                 </span>
               </div>
 
               {/* 5.1 Working Hours (Moved inside Responsible Settings only, item 6) */}
-              <div className="p-4 border border-[#E2E8F0] rounded-xl bg-slate-50/50 space-y-3.5">
+              <div className="p-4 border border-line rounded-xl bg-surface-subtle/50 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#1456f0]" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <Clock className="w-4 h-4 text-brand-fg" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Branch &amp; Working Hours Restriction
                     </span>
                     <InfoTooltip text="Only route chats during configured working hours, and filter responsible members to those available at the selected branch" />
@@ -1306,7 +1306,7 @@ export default function WebsiteWidgetSettingsTab({
                       onChange={(e) => setConfig((prev) => ({ ...prev, workHoursEnabled: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                    <div className="w-10 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
                   </label>
                 </div>
 
@@ -1314,7 +1314,7 @@ export default function WebsiteWidgetSettingsTab({
                   <div className="space-y-3.5 pt-1">
                     {/* Branch / Location Selector */}
                     <div>
-                      <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Select Organization Branch
                       </label>
                       <div className="relative">
@@ -1328,7 +1328,7 @@ export default function WebsiteWidgetSettingsTab({
                               selectedLocationId: found?.id,
                             }));
                           }}
-                          className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 pl-8 bg-white text-[#1E293B] font-medium focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10 outline-none cursor-pointer"
+                          className="w-full text-xs border border-line rounded-xl p-2.5 pl-8 bg-surface text-fg-soft-alt font-medium focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none cursor-pointer"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           {availableOrgLocations.map((loc) => (
@@ -1337,26 +1337,26 @@ export default function WebsiteWidgetSettingsTab({
                             </option>
                           ))}
                         </select>
-                        <MapPin className="w-4 h-4 text-[#1456f0] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <MapPin className="w-4 h-4 text-brand-fg absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
 
                     {/* Synced Branch Schedule Card */}
                     {activeBranchLocation && (
-                      <div className="p-3 bg-white border border-[#E2E8F0] rounded-xl space-y-1.5 shadow-2xs">
+                      <div className="p-3 bg-surface border border-line rounded-xl space-y-1.5 shadow-2xs">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#1E293B] flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                            <Building2 className="w-3.5 h-3.5 text-[#1456f0]" />
+                          <span className="text-xs font-bold text-fg-soft-alt flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <Building2 className="w-3.5 h-3.5 text-brand-fg" />
                             <span>{activeBranchLocation.name}</span>
                           </span>
-                          <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                          <span className="text-[10px] bg-success-50 text-success-fg-700 font-bold px-2 py-0.5 rounded-full border border-success-200">
                             Synced from Org Data
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#475569] space-y-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                          <div><strong className="text-[#1E293B]">Address:</strong> {activeBranchLocation.address}</div>
-                          <div><strong className="text-[#1E293B]">Hours:</strong> {activeBranchLocation.schedule}</div>
-                          <div><strong className="text-[#1E293B]">Timezone:</strong> {activeBranchLocation.timezone}</div>
+                        <div className="text-[11px] text-fg-tertiary-alt2 space-y-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          <div><strong className="text-fg-soft-alt">Address:</strong> {activeBranchLocation.address}</div>
+                          <div><strong className="text-fg-soft-alt">Hours:</strong> {activeBranchLocation.schedule}</div>
+                          <div><strong className="text-fg-soft-alt">Timezone:</strong> {activeBranchLocation.timezone}</div>
                         </div>
                       </div>
                     )}
@@ -1368,7 +1368,7 @@ export default function WebsiteWidgetSettingsTab({
               <div className="space-y-1.5" ref={agentSelectRef}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Responsible Team Members ({config.agentQueue?.length || 0} assigned)
                     </label>
                     <InfoTooltip text="Only organization team members can be assigned. Members are checked for branch availability." />
@@ -1378,7 +1378,7 @@ export default function WebsiteWidgetSettingsTab({
                 {/* Selected members pill box */}
                 <div
                   onClick={() => setAgentDropdownOpen(true)}
-                  className="min-h-[44px] p-2 border border-[#E2E8F0] rounded-xl bg-white flex flex-wrap items-center gap-1.5 cursor-text focus-within:border-[#1456f0] focus-within:ring-2 focus-within:ring-[#1456f0]/10 transition-all"
+                  className="min-h-[44px] p-2 border border-line rounded-xl bg-surface flex flex-wrap items-center gap-1.5 cursor-text focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10 transition-all"
                 >
                   {(config.agentQueue || []).map((id) => {
                     const member = orgTeamMembers.find((m) => String(m.id) === String(id));
@@ -1393,17 +1393,17 @@ export default function WebsiteWidgetSettingsTab({
                         key={id}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${
                           !isAvailable && config.workHoursEnabled
-                            ? "bg-amber-50 border-amber-200 text-amber-900"
-                            : "bg-slate-100 border-slate-200 text-[#1E293B]"
+                            ? "bg-warning-50 border-warning-200 text-warning-fg-900"
+                            : "bg-surface-muted border-line text-fg-soft-alt"
                         }`}
                       >
                         <img src={avatar} alt={name} className="w-4 h-4 rounded-full object-cover" />
                         <span>{name}</span>
                         {!isAvailable && config.workHoursEnabled && (
-                          <span className="text-[9px] text-amber-600 font-normal">(Off Branch)</span>
+                          <span className="text-[9px] text-warning-fg-600 font-normal">(Off Branch)</span>
                         )}
                         <X
-                          className="w-3 h-3 text-slate-400 hover:text-red-500 cursor-pointer ml-0.5"
+                          className="w-3 h-3 text-fg-subtle hover:text-danger-fg-500 cursor-pointer ml-0.5"
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleQueueAgent(id);
@@ -1422,13 +1422,13 @@ export default function WebsiteWidgetSettingsTab({
                     }}
                     onFocus={() => setAgentDropdownOpen(true)}
                     placeholder={(config.agentQueue || []).length === 0 ? "Search organization team members to assign..." : "Add more team members..."}
-                    className="flex-1 text-xs outline-none bg-transparent min-w-[140px] text-[#1E293B]"
+                    className="flex-1 text-xs outline-none bg-transparent min-w-[140px] text-fg-soft-alt"
                   />
                 </div>
 
                 {/* Team Members Dropdown List */}
                 {agentDropdownOpen && (
-                  <div className="border border-[#E2E8F0] rounded-xl bg-white shadow-lg max-h-52 overflow-y-auto mt-1 p-1 z-30">
+                  <div className="border border-line rounded-xl bg-surface shadow-lg max-h-52 overflow-y-auto mt-1 p-1 z-30">
                     {orgTeamMembers
                       .filter(
                         (m) =>
@@ -1443,7 +1443,7 @@ export default function WebsiteWidgetSettingsTab({
                           <div
                             key={m.id}
                             onClick={() => toggleQueueAgent(String(m.id))}
-                            className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors"
+                            className="flex items-center justify-between p-2 hover:bg-surface-subtle rounded-lg cursor-pointer transition-colors"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <img
@@ -1452,8 +1452,8 @@ export default function WebsiteWidgetSettingsTab({
                                 className="w-6 h-6 rounded-full object-cover shrink-0"
                               />
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#1E293B] truncate">{m.name}</div>
-                                <div className="text-[10px] text-[#64748b] truncate">
+                                <div className="text-xs font-bold text-fg-soft-alt truncate">{m.name}</div>
+                                <div className="text-[10px] text-fg-muted-alt2 truncate">
                                   {m.role || m.department || m.email}
                                 </div>
                               </div>
@@ -1462,13 +1462,13 @@ export default function WebsiteWidgetSettingsTab({
                               {config.workHoursEnabled && (
                                 <span
                                   className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${
-                                    isAvailable ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+                                    isAvailable ? "bg-success-50 text-success-fg-700" : "bg-warning-50 text-warning-fg-700"
                                   }`}
                                 >
                                   {isAvailable ? "Available in Branch" : "Other Branch"}
                                 </span>
                               )}
-                              <span className="text-[11px] font-semibold text-[#1456f0]">+ Add</span>
+                              <span className="text-[11px] font-semibold text-brand-fg">+ Add</span>
                             </div>
                           </div>
                         );
@@ -1478,7 +1478,7 @@ export default function WebsiteWidgetSettingsTab({
                         !(config.agentQueue || []).includes(String(m.id)) &&
                         m.name.toLowerCase().includes(agentSearch.toLowerCase())
                     ).length === 0 && (
-                      <div className="p-3 text-center text-xs text-[#94a3b8]">No organization members found</div>
+                      <div className="p-3 text-center text-xs text-fg-subtle-alt4">No organization members found</div>
                     )}
                   </div>
                 )}
@@ -1487,7 +1487,7 @@ export default function WebsiteWidgetSettingsTab({
               {/* 5.3 Distribution Mode Dropdown (Item 4) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Distribute Submissions Among Employees
                   </label>
                   <InfoTooltip text="Routing strategy: Simultaneous broadcast to all members, round-robin load balancing, or sequential priority order" />
@@ -1495,7 +1495,7 @@ export default function WebsiteWidgetSettingsTab({
                 <select
                   value={config.distribution}
                   onChange={(e) => setConfig((prev) => ({ ...prev, distribution: e.target.value as any }))}
-                  className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer"
+                  className="w-full text-xs border border-line rounded-xl p-2.5 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   <option value="To everybody">Simultaneous broadcast (To everybody)</option>
@@ -1506,21 +1506,21 @@ export default function WebsiteWidgetSettingsTab({
 
               {/* 5.4 Priority Assignment for Sequential Mode (Item 5 - Hidden for other modes) */}
               {config.distribution === "Exactly as enqueued" && (
-                <div className="p-4 border border-blue-100 rounded-xl bg-blue-50/20 space-y-3 animate-in fade-in">
-                  <div className="flex items-center justify-between border-b border-blue-100/60 pb-2.5">
+                <div className="p-4 border border-primary-100 rounded-xl bg-primary-50/20 space-y-3 animate-in fade-in">
+                  <div className="flex items-center justify-between border-b border-primary-100/60 pb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-[#1E293B] uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-[11px] font-bold text-fg-soft-alt uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Sequential Routing Priority
                       </span>
                       <InfoTooltip text="Priority 1 receives the chat first. If unavailable or unanswered, falls through to Priority 2, 3, etc. Drag to reorder priority." />
                     </div>
-                    <span className="text-[10px] text-slate-500 font-semibold">
+                    <span className="text-[10px] text-fg-muted font-semibold">
                       {config.agentQueue.length} {config.agentQueue.length === 1 ? "member" : "members"} ordered
                     </span>
                   </div>
 
                   {(config.agentQueue || []).length === 0 ? (
-                    <div className="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                    <div className="p-4 text-center text-xs text-fg-subtle border border-dashed border-line rounded-xl">
                       Assign team members above to configure sequential priority order.
                     </div>
                   ) : (
@@ -1540,14 +1540,14 @@ export default function WebsiteWidgetSettingsTab({
                             onDragStart={(e) => handleDragStart(e, index)}
                             onDragOver={(e) => handleDragOver(e, index)}
                             onDrop={(e) => handleDrop(e, index)}
-                            className={`flex items-center justify-between p-2.5 rounded-xl border bg-white transition-all shadow-2xs ${
-                              draggedIdx === index ? "opacity-50 border-blue-400 bg-blue-50/40" : "border-[#E2E8F0] hover:border-slate-300"
+                            className={`flex items-center justify-between p-2.5 rounded-xl border bg-surface transition-all shadow-2xs ${
+                              draggedIdx === index ? "opacity-50 border-primary-400 bg-primary-50/40" : "border-line hover:border-line-strong"
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               {/* Drag handle */}
                               <div
-                                className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-0.5"
+                                className="cursor-grab active:cursor-grabbing text-fg-subtle hover:text-fg-tertiary p-0.5"
                                 title="Drag to reorder priority"
                               >
                                 <GripVertical className="w-4 h-4" />
@@ -1557,8 +1557,8 @@ export default function WebsiteWidgetSettingsTab({
                               <div
                                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                                   index === 0
-                                    ? "bg-[#1456f0] text-white shadow-xs"
-                                    : "bg-slate-100 text-[#475569] border border-slate-200"
+                                    ? "bg-brand text-fg-on-emphasis shadow-xs"
+                                    : "bg-surface-muted text-fg-tertiary-alt2 border border-line"
                                 }`}
                               >
                                 {index + 1}
@@ -1572,12 +1572,12 @@ export default function WebsiteWidgetSettingsTab({
                                     `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=1E293B&color=fff`
                                   }
                                   alt={name}
-                                  className="w-7 h-7 rounded-full object-cover border border-slate-200"
+                                  className="w-7 h-7 rounded-full object-cover border border-line"
                                 />
                                 {config.workHoursEnabled && (
                                   <span
-                                    className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-white ${
-                                      isAvailable ? "bg-emerald-500" : "bg-amber-400"
+                                    className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-line-surface ${
+                                      isAvailable ? "bg-success-500" : "bg-warning-400"
                                     }`}
                                   />
                                 )}
@@ -1586,23 +1586,23 @@ export default function WebsiteWidgetSettingsTab({
                               {/* Member Details */}
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-xs font-bold text-[#1E293B] truncate">{name}</span>
+                                  <span className="text-xs font-bold text-fg-soft-alt truncate">{name}</span>
                                   {index === 0 ? (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-[#1456f0] border border-blue-200">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-primary-50 text-brand-fg border border-primary-200">
                                       Priority 1 (First Responder)
                                     </span>
                                   ) : (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-surface-subtle text-fg-tertiary border border-line">
                                       Fallback #{index}
                                     </span>
                                   )}
                                   {!isAvailable && config.workHoursEnabled && (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200">
                                       Off Branch
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[10px] text-[#64748b] truncate">{role}</div>
+                                <div className="text-[10px] text-fg-muted-alt2 truncate">{role}</div>
                               </div>
                             </div>
 
@@ -1611,7 +1611,7 @@ export default function WebsiteWidgetSettingsTab({
                               <button
                                 type="button"
                                 onClick={() => toggleQueueAgent(agentId)}
-                                className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                                className="p-1 text-fg-subtle hover:text-danger-fg-500 cursor-pointer"
                                 title="Remove member"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1626,9 +1626,9 @@ export default function WebsiteWidgetSettingsTab({
               )}
 
               {/* 5.5 Agent Information Display Mode */}
-              <div className="pt-2 border-t border-gray-100 space-y-3">
+              <div className="pt-2 border-t border-line-subtle-alt space-y-3">
                 <div className="flex items-center gap-1.5">
-                  <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <label className="block text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Agent Information Display Mode
                   </label>
                   <InfoTooltip text="Choose how agent identities appear to website visitors: actual account, custom alias/avatar, or anonymous" />
@@ -1636,7 +1636,7 @@ export default function WebsiteWidgetSettingsTab({
                 <select
                   value={config.agentDisplay}
                   onChange={(e) => setConfig((prev) => ({ ...prev, agentDisplay: e.target.value as any }))}
-                  className="w-full text-xs border border-[#E2E8F0] rounded-xl p-2.5 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0] cursor-pointer"
+                  className="w-full text-xs border border-line rounded-xl p-2.5 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand cursor-pointer"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   <option value="user">User Profile (Show actual account info)</option>
@@ -1647,14 +1647,14 @@ export default function WebsiteWidgetSettingsTab({
                 {config.agentDisplay === "custom" && (
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-[#475569] uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <span className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Custom Profiles
                       </span>
                       <InfoTooltip text="Configure custom aliases and avatars for queue agents" />
                     </div>
 
                     {(config.agentQueue || []).length === 0 ? (
-                      <div className="p-4 border border-dashed border-gray-200 rounded-xl text-center text-xs text-slate-400">
+                      <div className="p-4 border border-dashed border-line-alt rounded-xl text-center text-xs text-fg-subtle">
                         No team members in queue. Add members in the Responsible Settings above.
                       </div>
                     ) : (
@@ -1668,16 +1668,16 @@ export default function WebsiteWidgetSettingsTab({
                           custom.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(base.name)}&background=1E293B&color=fff`;
 
                         return (
-                          <div key={id} className="p-3.5 border border-[#E2E8F0] rounded-xl bg-blue-50/20 space-y-3 relative">
+                          <div key={id} className="p-3.5 border border-line rounded-xl bg-primary-50/20 space-y-3 relative">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-[#64748b] text-[11px] flex items-center gap-1.5">
+                              <span className="text-fg-muted-alt2 text-[11px] flex items-center gap-1.5">
                                 <img src={displayImage} alt={base.name} className="w-4 h-4 rounded-full opacity-60" />
-                                Customizing for: <strong className="text-[#1E293B]">{base.name}</strong>
+                                Customizing for: <strong className="text-fg-soft-alt">{base.name}</strong>
                               </span>
                               <button
                                 type="button"
                                 onClick={() => toggleQueueAgent(id)}
-                                className="text-[#94a3b8] hover:text-red-500 cursor-pointer text-xs"
+                                className="text-fg-subtle-alt4 hover:text-danger-fg-500 cursor-pointer text-xs"
                                 title="Remove from queue"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1691,13 +1691,13 @@ export default function WebsiteWidgetSettingsTab({
                                   src={displayImage}
                                   alt={displayName}
                                   onClick={() => setPopoverAgentId(popoverAgentId === id ? null : id)}
-                                  className="w-12 h-12 rounded-full object-cover border-2 border-[#1456f0]/30 cursor-pointer hover:border-[#1456f0] transition-colors"
+                                  className="w-12 h-12 rounded-full object-cover border-2 border-brand/30 cursor-pointer hover:border-brand transition-colors"
                                   title="Click to choose avatar"
                                 />
 
                                 {popoverAgentId === id && (
-                                  <div className="absolute top-14 left-0 bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xl z-50 w-56 space-y-2.5">
-                                    <div className="text-[11px] font-bold text-[#475569] uppercase">Select System Avatar</div>
+                                  <div className="absolute top-14 left-0 bg-surface border border-line rounded-xl p-3 shadow-xl z-50 w-56 space-y-2.5">
+                                    <div className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase">Select System Avatar</div>
                                     <div className="grid grid-cols-4 gap-2">
                                       {SYSTEM_AVATARS.map((url, i) => (
                                         <img
@@ -1707,12 +1707,12 @@ export default function WebsiteWidgetSettingsTab({
                                             updateCustomProfile(id, "image", url);
                                             setPopoverAgentId(null);
                                           }}
-                                          className="w-8 h-8 rounded-full border border-gray-200 cursor-pointer hover:scale-110 transition-transform"
+                                          className="w-8 h-8 rounded-full border border-line-alt cursor-pointer hover:scale-110 transition-transform"
                                         />
                                       ))}
                                     </div>
-                                    <div className="border-t border-gray-100 pt-2">
-                                      <label className="text-[11px] font-semibold text-[#1456f0] hover:underline flex items-center gap-1 cursor-pointer justify-center">
+                                    <div className="border-t border-line-subtle-alt pt-2">
+                                      <label className="text-[11px] font-semibold text-brand-fg hover:underline flex items-center gap-1 cursor-pointer justify-center">
                                         <Upload className="w-3 h-3" /> Upload Custom Photo
                                         <input
                                           type="file"
@@ -1732,14 +1732,14 @@ export default function WebsiteWidgetSettingsTab({
                                   value={displayName}
                                   onChange={(e) => updateCustomProfile(id, "name", e.target.value)}
                                   placeholder="Public Display Name"
-                                  className="text-xs border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0]"
+                                  className="text-xs border border-line rounded-lg px-2.5 py-1.5 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand"
                                 />
                                 <input
                                   type="text"
                                   value={displayPosition}
                                   onChange={(e) => updateCustomProfile(id, "position", e.target.value)}
                                   placeholder="Position / Title"
-                                  className="text-xs border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 bg-white text-[#1E293B] font-medium outline-none focus:border-[#1456f0]"
+                                  className="text-xs border border-line rounded-lg px-2.5 py-1.5 bg-surface text-fg-soft-alt font-medium outline-none focus:border-brand"
                                 />
                               </div>
                             </div>
@@ -1757,30 +1757,30 @@ export default function WebsiteWidgetSettingsTab({
               SECTION 6: Widget Installation & Embed Code (at the bottom)
           ════════════════════════════════════════════════════════════════════ */}
           {matchesEmbed && (
-            <div id="setting-embed-code" className="scroll-mt-6 bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <Code className="w-4 h-4 text-[#1456f0]" />
+            <div id="setting-embed-code" className="scroll-mt-6 bg-surface rounded-2xl border border-line p-5 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <Code className="w-4 h-4 text-brand-fg" />
                   <span>Widget Installation &amp; Embed Code</span>
                   <InfoTooltip text="Paste this HTML snippet right before the closing </body> tag of your website to activate the chatbot widget" />
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="px-3 py-1.5 bg-[#eff6ff] hover:bg-[#dbeafe] text-[#1456f0] border border-[#bfdbfe] rounded-xl font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="px-3 py-1.5 bg-primary-50 hover:bg-primary-100 text-brand-fg border border-primary-200 rounded-xl font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
-                  {copiedSnippet ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedSnippet ? <Check className="w-3.5 h-3.5 text-success-fg-600" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedSnippet ? "Copied to Clipboard" : "Copy to Clipboard"}
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-[#64748b]">
+                <div className="flex items-center justify-between text-xs text-fg-muted-alt2">
                   <span className="font-mono text-[11px]">&lt;&gt; Website Embed Snippet</span>
                   <span>Place before &lt;/body&gt;</span>
                 </div>
-                <div className="relative bg-[#0F172A] rounded-xl p-3.5 overflow-x-auto text-xs font-mono text-slate-200 border border-slate-800">
+                <div className="relative bg-emphasis rounded-xl p-3.5 overflow-x-auto text-xs font-mono text-fg-on-emphasis-muted border border-emphasis-soft">
                   <pre>{embedScriptSnippet}</pre>
                 </div>
               </div>

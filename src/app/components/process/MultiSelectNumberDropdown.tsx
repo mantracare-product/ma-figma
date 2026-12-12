@@ -106,24 +106,24 @@ export default function MultiSelectNumberDropdown({
   const isEmerald = palette === "emerald";
 
   const chipClass = isEmerald
-    ? "bg-emerald-50 text-emerald-800 border-emerald-200/90"
-    : "bg-blue-50 text-blue-800 border-blue-200/90";
+    ? "bg-success-50 text-success-fg-800 border-success-200/90"
+    : "bg-primary-50 text-primary-fg-800 border-primary-200/90";
 
   const chipRemoveClass = isEmerald
-    ? "hover:bg-emerald-200 text-emerald-700"
-    : "hover:bg-blue-200 text-blue-700";
+    ? "hover:bg-success-200 text-success-fg-700"
+    : "hover:bg-primary-200 text-primary-fg-700";
 
   const checkboxActiveClass = isEmerald
-    ? "border-emerald-600 bg-emerald-600 text-white"
-    : "border-blue-600 bg-blue-600 text-white";
+    ? "border-success-600 bg-success-600 text-fg-on-emphasis"
+    : "border-primary-600 bg-primary-600 text-fg-on-emphasis";
 
   const activeOptionBg = isEmerald
-    ? "bg-emerald-50/70 text-emerald-950 font-semibold"
-    : "bg-blue-50/70 text-blue-950 font-semibold";
+    ? "bg-success-50/70 text-success-fg-950 font-semibold"
+    : "bg-primary-50/70 text-primary-fg-950 font-semibold";
 
   const addBtnClass = isEmerald
-    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-    : "bg-blue-600 hover:bg-blue-700 text-white";
+    ? "bg-success-600 hover:bg-success-700 text-fg-on-emphasis"
+    : "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis";
 
   const primaryText = isEmerald ? "#059669" : "#2563eb";
 
@@ -164,18 +164,18 @@ export default function MultiSelectNumberDropdown({
         onClick={() => {
           setIsOpen((prev) => !prev);
         }}
-        className={`w-full min-h-[42px] px-3 py-1.5 bg-white border rounded-xl flex items-center justify-between cursor-pointer transition-all shadow-2xs ${
+        className={`w-full min-h-[42px] px-3 py-1.5 bg-surface border rounded-xl flex items-center justify-between cursor-pointer transition-all shadow-2xs ${
           isOpen
             ? isEmerald
-              ? "border-emerald-500 ring-2 ring-emerald-500/20"
-              : "border-blue-500 ring-2 ring-blue-500/20"
-            : "border-slate-200/90 hover:border-slate-300"
+              ? "border-success-500 ring-2 ring-success-500/20"
+              : "border-primary-500 ring-2 ring-primary-500/20"
+            : "border-line/90 hover:border-line-strong"
         }`}
       >
         <div className="flex-1 min-w-0 pr-2">
           {selected.length === 0 ? (
             <span
-              className="text-xs text-slate-400 font-medium select-none"
+              className="text-xs text-fg-subtle font-medium select-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {placeholder}
@@ -202,11 +202,11 @@ export default function MultiSelectNumberDropdown({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 text-slate-400">
+        <div className="flex items-center gap-1.5 shrink-0 text-fg-subtle">
           {selected.length > 0 && (
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                isEmerald ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"
+                isEmerald ? "bg-success-100 text-success-fg-800" : "bg-primary-100 text-primary-fg-800"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -214,7 +214,7 @@ export default function MultiSelectNumberDropdown({
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+            className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -236,12 +236,12 @@ export default function MultiSelectNumberDropdown({
               width: `${coords.width}px`,
               zIndex: 99999,
             }}
-            className="bg-white border border-slate-200/95 rounded-xl shadow-2xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100"
+            className="bg-surface border border-line/95 rounded-xl shadow-2xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100"
           >
             {/* Header Controls */}
-            <div className="flex items-center justify-between px-3 py-2 bg-slate-50/80 border-b border-slate-100 text-[11px]">
+            <div className="flex items-center justify-between px-3 py-2 bg-surface-subtle/80 border-b border-line-subtle text-[11px]">
               <span
-                className="font-bold text-slate-600"
+                className="font-bold text-fg-tertiary"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 Available Numbers ({options.length})
@@ -255,11 +255,11 @@ export default function MultiSelectNumberDropdown({
                 >
                   Select All
                 </button>
-                <span className="text-slate-300">·</span>
+                <span className="text-fg-faint">·</span>
                 <button
                   type="button"
                   onClick={() => onChange([])}
-                  className="font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                  className="font-medium text-fg-muted hover:text-fg-soft cursor-pointer"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   Clear
@@ -270,7 +270,7 @@ export default function MultiSelectNumberDropdown({
             {/* Options List */}
             <div className="max-h-52 overflow-y-auto p-1.5 space-y-1">
               {options.length === 0 ? (
-                <div className="py-4 text-center text-xs text-slate-400">
+                <div className="py-4 text-center text-xs text-fg-subtle">
                   No phone numbers found. Add one below.
                 </div>
               ) : (
@@ -281,26 +281,26 @@ export default function MultiSelectNumberDropdown({
                       key={opt}
                       onClick={() => toggleOption(opt)}
                       className={`flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors text-xs ${
-                        isChecked ? activeOptionBg : "hover:bg-slate-50 text-slate-800"
+                        isChecked ? activeOptionBg : "hover:bg-surface-subtle text-fg-soft"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-4 h-4 rounded flex items-center justify-center border transition-all shrink-0 ${
-                            isChecked ? checkboxActiveClass : "border-slate-300 bg-white"
+                            isChecked ? checkboxActiveClass : "border-line-strong bg-surface"
                           }`}
                         >
-                          {isChecked && <Check className="w-3 h-3 text-white stroke-[3]" />}
+                          {isChecked && <Check className="w-3 h-3 text-fg-on-emphasis stroke-[3]" />}
                         </div>
                         <span
-                          className="font-semibold text-slate-900 font-mono text-[12px] truncate"
+                          className="font-semibold text-fg font-mono text-[12px] truncate"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {opt}
                         </span>
                       </div>
                       {badgeSuffix && (
-                        <span className="text-[10px] font-medium text-slate-400 shrink-0 ml-2">
+                        <span className="text-[10px] font-medium text-fg-subtle shrink-0 ml-2">
                           {badgeSuffix}
                         </span>
                       )}
@@ -311,9 +311,9 @@ export default function MultiSelectNumberDropdown({
             </div>
 
             {/* Add Number Inside Dropdown */}
-            <div className="p-2.5 border-t border-slate-100 bg-slate-50/80 space-y-1">
+            <div className="p-2.5 border-t border-line-subtle bg-surface-subtle/80 space-y-1">
               <span
-                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block"
+                className="text-[10px] font-bold text-fg-muted uppercase tracking-wider block"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 Add Phone Number
@@ -330,7 +330,7 @@ export default function MultiSelectNumberDropdown({
                     }
                   }}
                   placeholder="+1 (555) 000-0000"
-                  className="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-medium text-slate-900 placeholder:text-slate-400"
+                  className="flex-1 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-medium text-fg placeholder:text-fg-subtle"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
                 <button

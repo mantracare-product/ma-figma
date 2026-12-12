@@ -175,10 +175,10 @@ export function InfoTooltip({ text, content, placement = "top", size = "sm" }: I
   }, [isVisible]);
 
   const arrowStyles = {
-    top: "bottom-[-6px] left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-[#1F2A44]",
-    bottom: "top-[-6px] left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-[#1F2A44]",
-    left: "right-[-6px] top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-[#1F2A44]",
-    right: "left-[-6px] top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-[#1F2A44]",
+    top: "bottom-[-6px] left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-emphasis-soft-alt6",
+    bottom: "top-[-6px] left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-emphasis-soft-alt6",
+    left: "right-[-6px] top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-emphasis-soft-alt6",
+    right: "left-[-6px] top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-emphasis-soft-alt6",
   };
 
   const sizeClass = size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4";
@@ -190,7 +190,7 @@ export function InfoTooltip({ text, content, placement = "top", size = "sm" }: I
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={handleClick}
-        className="inline-flex items-center justify-center cursor-pointer text-gray-400 hover:text-gray-600 p-0.5 ml-1 transition-colors select-none"
+        className="inline-flex items-center justify-center cursor-pointer text-fg-subtle-alt hover:text-fg-tertiary-alt p-0.5 ml-1 transition-colors select-none"
       >
         <Info className={sizeClass} />
       </div>
@@ -198,7 +198,7 @@ export function InfoTooltip({ text, content, placement = "top", size = "sm" }: I
         createPortal(
           <div
             ref={tooltipRef}
-            className="fixed px-3 py-2 bg-[#1F2A44] text-white rounded-lg shadow-2xl text-xs font-medium transition-opacity duration-200 ease-in-out max-w-[260px] leading-relaxed pointer-events-none"
+            className="fixed px-3 py-2 bg-emphasis-soft-alt6 text-fg-on-emphasis rounded-lg shadow-2xl text-xs font-medium transition-opacity duration-200 ease-in-out max-w-[260px] leading-relaxed pointer-events-none"
             style={{
               top: `${position.top}px`,
               left: `${position.left}px`,

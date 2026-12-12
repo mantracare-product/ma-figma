@@ -113,11 +113,11 @@ export default function AppointmentCalendarView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left Column: Minimalistic Calendar Grid (8 cols on lg) */}
-      <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-6 max-sm:p-3 shadow-xs flex flex-col">
+      <div className="lg:col-span-8 bg-surface rounded-3xl border border-line/80 p-6 max-sm:p-3 shadow-xs flex flex-col">
         {/* Header: Month & Year + Navigation */}
         <div className="flex items-center justify-between mb-6">
           <h2
-            className="text-xl sm:text-2xl font-bold text-slate-900"
+            className="text-xl sm:text-2xl font-bold text-fg"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             {monthNames[month]} {year}
@@ -161,7 +161,7 @@ export default function AppointmentCalendarView({
           {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((day) => (
             <div
               key={day}
-              className="text-center text-[11px] font-semibold text-slate-400 tracking-wider uppercase py-1"
+              className="text-center text-[11px] font-semibold text-fg-subtle tracking-wider uppercase py-1"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {day}
@@ -175,7 +175,7 @@ export default function AppointmentCalendarView({
           {Array.from({ length: startingDayOfWeek }).map((_, i) => (
             <div
               key={`empty-${i}`}
-              className="min-h-[105px] rounded-2xl bg-slate-50/40 border border-dashed border-slate-200/50"
+              className="min-h-[105px] rounded-2xl bg-surface-subtle/40 border border-dashed border-line/50"
             />
           ))}
 
@@ -194,10 +194,10 @@ export default function AppointmentCalendarView({
                 onClick={() => setSelectedCalendarDate(dateObj)}
                 className={`min-h-[105px] max-sm:min-h-[60px] rounded-2xl max-sm:rounded-xl p-2.5 max-sm:p-1.5 flex flex-col justify-between transition-all cursor-pointer border ${
                   isSelected
-                    ? "border-blue-500 bg-blue-50/20 ring-2 ring-blue-500/20 shadow-xs"
+                    ? "border-primary-500 bg-primary-50/20 ring-2 ring-primary-500/20 shadow-xs"
                     : isToday
-                    ? "border-blue-200 bg-blue-50/30 hover:border-blue-300"
-                    : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                    ? "border-primary-200 bg-primary-50/30 hover:border-primary-300"
+                    : "border-line/80 bg-surface hover:border-line-strong hover:bg-surface-subtle/50"
                 }`}
               >
                 {/* Top Row: Date Number */}
@@ -205,10 +205,10 @@ export default function AppointmentCalendarView({
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                       isSelected
-                        ? "bg-[#181e25] text-white shadow-xs"
+                        ? "bg-brand-navy text-fg-on-emphasis shadow-xs"
                         : isToday
-                        ? "bg-[#1456f0] text-white shadow-xs"
-                        : "text-slate-700"
+                        ? "bg-brand text-fg-on-emphasis shadow-xs"
+                        : "text-fg-secondary"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -222,22 +222,22 @@ export default function AppointmentCalendarView({
                     const isOnline = isOnlineAppointment(apt);
                     const dotColor =
                       isOnline
-                        ? "bg-blue-600"
+                        ? "bg-primary-600"
                         : aptIdx % 3 === 0
-                        ? "bg-emerald-500"
+                        ? "bg-success-500"
                         : aptIdx % 3 === 1
-                        ? "bg-slate-600"
-                        : "bg-amber-500";
+                        ? "bg-neutral-solid-strong"
+                        : "bg-warning-500";
 
                     return (
                       <div
                         key={apt.id}
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-700 truncate hover:bg-slate-100"
+                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-fg-secondary truncate hover:bg-surface-muted"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title={`${apt.time} · ${isOnline ? "Online Video" : "In-Person"} · ${apt.title || apt.clientName}`}
                       >
                         {isOnline ? (
-                          <Video className="w-2.5 h-2.5 text-blue-600 shrink-0" />
+                          <Video className="w-2.5 h-2.5 text-primary-fg-600 shrink-0" />
                         ) : (
                           <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
                         )}
@@ -248,7 +248,7 @@ export default function AppointmentCalendarView({
 
                   {dayAppointments.length > 3 && (
                     <div
-                      className="text-[10px] font-semibold text-blue-600 pl-1"
+                      className="text-[10px] font-semibold text-primary-fg-600 pl-1"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       +{dayAppointments.length - 3} more
@@ -262,25 +262,25 @@ export default function AppointmentCalendarView({
       </div>
 
       {/* Right Column: Scheduled Side Panel (4 cols on lg) */}
-      <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs flex flex-col min-h-[500px]">
+      <div className="lg:col-span-4 bg-surface rounded-3xl border border-line/80 p-5 shadow-xs flex flex-col min-h-[500px]">
         {/* Scheduled Header */}
-        <div className="pb-4 border-b border-slate-100">
+        <div className="pb-4 border-b border-line-subtle">
           <div className="flex items-center justify-between">
             <h3
-              className="text-base font-bold text-slate-900"
+              className="text-base font-bold text-fg"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               Scheduled
             </h3>
             <span
-              className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1456f0] border border-blue-200/60"
+              className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-brand-fg border border-primary-200/60"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {selectedDateAppointments.length} appointments
             </span>
           </div>
           <p
-            className="text-xs text-slate-500 font-medium mt-1"
+            className="text-xs text-fg-muted font-medium mt-1"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {selectedCalendarDate.toLocaleDateString("en-US", {
@@ -296,19 +296,19 @@ export default function AppointmentCalendarView({
         <div className="flex-1 overflow-y-auto py-4 space-y-3.5 max-h-[620px] pr-1">
           {selectedDateAppointments.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
-                <CalendarIcon className="w-6 h-6 text-slate-400" />
+              <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mb-3">
+                <CalendarIcon className="w-6 h-6 text-fg-subtle" />
               </div>
-              <p className="text-sm font-semibold text-slate-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <p className="text-sm font-semibold text-fg-soft" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 No appointments scheduled
               </p>
-              <p className="text-xs text-slate-400 mt-1 max-w-[200px]" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs text-fg-subtle mt-1 max-w-[200px]" style={{ fontFamily: "Outfit, sans-serif" }}>
                 There are no sessions booked for this date.
               </p>
               <button
                 type="button"
                 onClick={() => onBookForDate(formatDate(selectedCalendarDate))}
-                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1456f0] text-xs font-semibold transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-100 text-brand-fg text-xs font-semibold transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -341,20 +341,20 @@ export default function AppointmentCalendarView({
                       ? onSelectAppointment(apt)
                       : openBookingDrawerForReschedule(apt)
                   }
-                  className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-blue-300 hover:shadow-xs transition-all cursor-pointer group space-y-3"
+                  className="p-4 rounded-2xl bg-surface border border-line/90 shadow-2xs hover:border-primary-300 hover:shadow-xs transition-all cursor-pointer group space-y-3"
                 >
                   {/* Top row: Title + subtle modality */}
                   <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <h4
-                        className="text-sm font-bold text-slate-900 truncate group-hover:text-blue-600 transition-colors"
+                        className="text-sm font-bold text-fg truncate group-hover:text-primary-fg-600 transition-colors"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         {apt.title || service?.name || `Appointment with ${apt.clientName}`}
                       </h4>
 
                       <span
-                        className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 shrink-0"
+                        className="text-[10px] font-semibold uppercase tracking-wider text-success-fg-700 shrink-0"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {apt.status === "completed" ? "Completed" : apt.status === "cancelled" ? "Cancelled" : "Confirmed"}
@@ -373,13 +373,13 @@ export default function AppointmentCalendarView({
                               window.open(apt.meetingUrl, "_blank", "noopener,noreferrer");
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 hover:bg-blue-100 cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70 hover:bg-primary-100 cursor-pointer transition-colors"
                         >
                           <Video className="w-2.5 h-2.5" />
                           <span>Google Meet</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-muted text-fg-tertiary">
                           <Building2 className="w-2.5 h-2.5" />
                           <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
                         </span>
@@ -390,30 +390,30 @@ export default function AppointmentCalendarView({
                   {/* Details */}
                   <div className="space-y-1.5">
                     <div
-                      className="flex items-center gap-2 text-xs text-slate-500 font-medium"
+                      className="flex items-center gap-2 text-xs text-fg-muted font-medium"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Clock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                       <span>
                         {selectedCalendarDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {timeRangeStr}
                       </span>
                     </div>
 
                     <div
-                      className="flex items-center gap-2 text-xs text-slate-700 font-medium"
+                      className="flex items-center gap-2 text-xs text-fg-secondary font-medium"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <User className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                       <span>
-                        For: <strong className="text-slate-900">{apt.clientName}</strong>
+                        For: <strong className="text-fg">{apt.clientName}</strong>
                       </span>
                     </div>
 
                     <div
-                      className="flex items-center gap-2 text-xs text-slate-500 font-medium"
+                      className="flex items-center gap-2 text-xs text-fg-muted font-medium"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <User className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                       <span>
                         With: {employee?.name || apt.employeeName || "Assigned Provider"}
                       </span>
@@ -422,7 +422,7 @@ export default function AppointmentCalendarView({
 
                   {/* Quick Actions Bar */}
                   <div
-                    className="pt-2.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap"
+                    className="pt-2.5 border-t border-line-subtle flex items-center gap-1.5 flex-wrap"
                     onClick={(e) => e.stopPropagation()}
                   >
                     {isOnline && (
@@ -436,7 +436,7 @@ export default function AppointmentCalendarView({
                               window.open(apt.meetingUrl, "_blank", "noopener,noreferrer");
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-[11px] font-semibold transition-colors cursor-pointer"
                         >
                           <Video className="w-3 h-3" />
                           <span>Join Call</span>
@@ -448,7 +448,7 @@ export default function AppointmentCalendarView({
                               navigator.clipboard?.writeText(apt.meetingUrl!);
                               toast.success("Teleconsultation link copied");
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-medium cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary text-[11px] font-medium cursor-pointer"
                             title="Copy meeting link"
                           >
                             <Copy className="w-3 h-3" />
@@ -462,7 +462,7 @@ export default function AppointmentCalendarView({
                       <button
                         type="button"
                         onClick={() => onOpenAiNote(apt)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-medium cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary text-[11px] font-medium cursor-pointer"
                       >
                         <span>AI Note</span>
                       </button>
@@ -471,7 +471,7 @@ export default function AppointmentCalendarView({
                     <button
                       type="button"
                       onClick={() => openBookingDrawerForReschedule(apt)}
-                      className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-[11px] font-medium cursor-pointer"
+                      className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted text-[11px] font-medium cursor-pointer"
                     >
                       <CalendarClock className="w-3 h-3" />
                       <span>Reschedule</span>

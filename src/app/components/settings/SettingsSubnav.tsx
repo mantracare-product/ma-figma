@@ -129,7 +129,7 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
 
   return (
     <div
-      className={`w-[230px] flex-shrink-0 bg-white/80 backdrop-blur-xl border border-white/80 shadow-[0_4px_24px_rgba(0,0,0,0.03)] rounded-[28px] p-3.5 space-y-1 self-start ${className}`}
+      className={`w-[230px] flex-shrink-0 bg-surface/80 backdrop-blur-xl border border-line-on-emphasis/80 shadow-[0_4px_24px_rgba(0,0,0,0.03)] rounded-[28px] p-3.5 space-y-1 self-start ${className}`}
     >
       {/* Header Label */}
       <div className="px-3.5 pt-1.5 pb-2 text-[10px] font-bold uppercase tracking-widest text-[#8e8e93] font-display">
@@ -150,16 +150,16 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
                 type="button"
                 onClick={() => handleItemClick(item)}
                 className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${isActive && !item.isParent
-                  ? "text-white shadow-sm"
+                  ? "text-fg-on-emphasis shadow-sm"
                   : isActive && item.isParent
-                    ? "text-[#181e25] bg-slate-100/70"
-                    : "text-[#45515e] hover:text-[#222222] hover:bg-slate-100/60"
+                    ? "text-fg-brand-navy bg-surface-muted/70"
+                    : "text-fg-body hover:text-fg-display hover:bg-surface-muted/60"
                   }`}
               >
                 {isActive && !item.isParent && (
                   <motion.div
                     layoutId="settingsNavActivePill"
-                    className="absolute inset-0 bg-gradient-to-r from-[#181e25] to-[#2c3e50] rounded-full -z-10 shadow-sm"
+                    className="absolute inset-0 bg-gradient-to-r from-brand-navy to-brand-navy-2 rounded-full -z-10 shadow-sm"
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
                 )}
@@ -167,15 +167,15 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon
                     className={`w-4 h-4 flex-shrink-0 transition-colors ${isActive && !item.isParent
-                      ? "text-white"
-                      : "text-slate-500"
+                      ? "text-fg-on-emphasis"
+                      : "text-fg-muted"
                       }`}
                   />
                   <span className="truncate">{item.label}</span>
                 </div>
 
                 {item.isParent && (
-                  <span className="text-slate-400">
+                  <span className="text-fg-subtle">
                     {billingExpanded ? (
                       <ChevronDown className="w-3.5 h-3.5" />
                     ) : (
@@ -187,7 +187,7 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
 
               {/* Sub-items for parent */}
               {item.isParent && billingExpanded && item.children && (
-                <div className="ml-7 my-1 pl-2 border-l border-slate-200/60 space-y-1">
+                <div className="ml-7 my-1 pl-2 border-l border-line/60 space-y-1">
                   {item.children.map((child) => {
                     const isChildActive = currentActive === child.id;
                     return (
@@ -201,13 +201,13 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
                           }
                         }}
                         className={`w-full text-left px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer flex items-center justify-between ${isChildActive
-                          ? "text-[#1456f0] bg-blue-50/80 font-bold"
-                          : "text-[#64748b] hover:text-[#222222] hover:bg-slate-100/50 font-medium"
+                          ? "text-brand-fg bg-primary-50/80 font-bold"
+                          : "text-fg-muted-alt2 hover:text-fg-display hover:bg-surface-muted/50 font-medium"
                           }`}
                       >
                         <span>{child.label}</span>
                         {isChildActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#1456f0]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand" />
                         )}
                       </button>
                     );

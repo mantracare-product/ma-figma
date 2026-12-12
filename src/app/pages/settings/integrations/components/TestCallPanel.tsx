@@ -60,60 +60,60 @@ export default function TestCallPanel({
 
   return (
     <div
-      className={`bg-white border rounded-2xl p-5 flex gap-5 items-center flex-wrap ${
-        isError ? "border-red-200" : "border-[#BFDBFE]"
+      className={`bg-surface border rounded-2xl p-5 flex gap-5 items-center flex-wrap ${
+        isError ? "border-danger-200" : "border-primary-200"
       }`}
     >
       <div className="relative w-12 h-12 shrink-0">
         {isRinging && (
           <span
-            className="absolute inset-0 rounded-full bg-[#1456f0] animate-ping opacity-75 motion-reduce:animate-none"
+            className="absolute inset-0 rounded-full bg-brand animate-ping opacity-75 motion-reduce:animate-none"
             aria-hidden="true"
           />
         )}
         <span
           className={`absolute inset-0 rounded-full flex items-center justify-center ${
-            isError ? "bg-red-600" : "bg-[#1456f0]"
+            isError ? "bg-danger-600" : "bg-brand"
           }`}
         >
-          <Phone className="w-5 h-5 text-white" aria-hidden="true" />
+          <Phone className="w-5 h-5 text-fg-on-emphasis" aria-hidden="true" />
         </span>
       </div>
 
       <div className="flex flex-col gap-1 flex-[1_1_280px]">
         <span
-          className="text-base font-semibold text-[#1E293B]"
+          className="text-base font-semibold text-fg-soft-alt"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {title}
         </span>
-        <span className="text-xs text-[#475569] leading-[1.5]">{description}</span>
+        <span className="text-xs text-fg-tertiary-alt2 leading-[1.5]">{description}</span>
       </div>
 
       {isIdle && (
         <div className="flex items-center gap-2.5 flex-wrap">
-          <label className="flex items-center gap-2 border border-[#E2E8F0] rounded-xl h-[38px] px-3 text-xs text-[#475569] focus-within:border-[#1456f0] focus-within:ring-2 focus-within:ring-[#1456f0]/15">
+          <label className="flex items-center gap-2 border border-line rounded-xl h-[38px] px-3 text-xs text-fg-tertiary-alt2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
             <span>Your phone</span>
             <input
               type="tel"
               value={phoneInput}
               onChange={(e) => setPhoneInput(e.target.value)}
               placeholder="+91 98765 43210"
-              className="border-0 outline-none text-[13px] w-[150px] text-[#1E293B] bg-transparent tabular-nums"
+              className="border-0 outline-none text-[13px] w-[150px] text-fg-soft-alt bg-transparent tabular-nums"
               style={{ fontFamily: "'JetBrains Mono', monospace" }}
             />
           </label>
           <button
             type="button"
             onClick={handleCallNow}
-            className="h-[38px] px-[18px] rounded-xl border-0 bg-[#1456f0] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+            className="h-[38px] px-[18px] rounded-xl border-0 bg-brand hover:brightness-110 text-fg-on-emphasis text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Call me now
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="h-[38px] px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-[#1E293B] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+            className="h-[38px] px-4 rounded-xl border border-line-strong bg-surface hover:bg-surface-subtle text-fg-soft-alt text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Cancel
           </button>
@@ -126,7 +126,7 @@ export default function TestCallPanel({
             <button
               type="button"
               onClick={() => onPhaseChange("idle")}
-              className="h-[38px] px-[18px] rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+              className="h-[38px] px-[18px] rounded-xl border-0 bg-emphasis-soft-alt3 hover:brightness-110 text-fg-on-emphasis text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               Try again
             </button>
@@ -134,7 +134,7 @@ export default function TestCallPanel({
           <button
             type="button"
             onClick={onClose}
-            className="h-[38px] px-[18px] rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-[#1E293B] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+            className="h-[38px] px-[18px] rounded-xl border border-line-strong bg-surface hover:bg-surface-subtle text-fg-soft-alt text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Close
           </button>

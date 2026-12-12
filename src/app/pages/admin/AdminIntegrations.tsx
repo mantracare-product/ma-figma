@@ -187,19 +187,19 @@ export default function AdminIntegrations() {
       id: "orgName",
       header: "ORGANIZATION",
       align: "left",
-      render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.orgName}</span>,
+      render: (r) => <span className="font-semibold text-fg text-xs">{r.orgName}</span>,
     },
     {
       id: "connectedOn",
       header: "CONNECTED ON",
       align: "left",
-      render: (r) => <span className="text-xs font-mono text-slate-600">{r.connectedOn}</span>,
+      render: (r) => <span className="text-xs font-mono text-fg-tertiary">{r.connectedOn}</span>,
     },
     {
       id: "lastSync",
       header: "LAST SYNC",
       align: "left",
-      render: (r) => <span className="text-xs text-slate-600">{r.lastSync}</span>,
+      render: (r) => <span className="text-xs text-fg-tertiary">{r.lastSync}</span>,
     },
     {
       id: "status",
@@ -208,10 +208,10 @@ export default function AdminIntegrations() {
       render: (r) => {
         const cls =
           r.status === "Healthy"
-            ? "bg-emerald-50 text-emerald-700"
+            ? "bg-success-50 text-success-fg-700"
             : r.status === "Warning"
-              ? "bg-amber-50 text-amber-700"
-              : "bg-rose-50 text-rose-700";
+              ? "bg-warning-50 text-warning-fg-700"
+              : "bg-accent-rose-50 text-accent-rose-fg-700";
         return (
           <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}`}>
             {r.status}
@@ -224,7 +224,7 @@ export default function AdminIntegrations() {
       header: "ERRORS 7D",
       align: "right",
       render: (r) => (
-        <span className="text-xs font-mono tabular-nums text-slate-700">{r.errors7d}</span>
+        <span className="text-xs font-mono tabular-nums text-fg-secondary">{r.errors7d}</span>
       ),
     },
   ];
@@ -245,26 +245,26 @@ export default function AdminIntegrations() {
       id: "time",
       header: "TIME",
       align: "left",
-      render: (r) => <span className="text-[11px] font-mono text-slate-500">{r.time}</span>,
+      render: (r) => <span className="text-[11px] font-mono text-fg-muted">{r.time}</span>,
     },
     {
       id: "orgName",
       header: "ORG",
       align: "left",
-      render: (r) => <span className="text-xs font-medium text-slate-800">{r.orgName}</span>,
+      render: (r) => <span className="text-xs font-medium text-fg-soft">{r.orgName}</span>,
     },
     {
       id: "module",
       header: "MODULE",
       align: "left",
-      render: (r) => <span className="text-xs text-slate-600">{r.module}</span>,
+      render: (r) => <span className="text-xs text-fg-tertiary">{r.module}</span>,
     },
     {
       id: "message",
       header: "STATUS / MESSAGE",
       align: "left",
       render: (r) => (
-        <span className="text-xs text-slate-700">
+        <span className="text-xs text-fg-secondary">
           <span className="font-mono font-semibold mr-1.5">{r.statusCode}</span>
           {r.message}
         </span>
@@ -275,13 +275,13 @@ export default function AdminIntegrations() {
       header: "LATENCY",
       align: "right",
       render: (r) => (
-        <span className="text-xs font-mono tabular-nums text-slate-600">{r.latencyMs}ms</span>
+        <span className="text-xs font-mono tabular-nums text-fg-tertiary">{r.latencyMs}ms</span>
       ),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-16">
+    <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-6">
         <PageHeader
           title="Integrations"
@@ -289,12 +289,12 @@ export default function AdminIntegrations() {
         />
 
         {/* Single-row Toolbar mirroring client Integrations */}
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-2xs">
+        <div className="bg-surface border border-line rounded-2xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-2xs">
           <select
             aria-label="Filter integrations by category"
             value={activeCat}
             onChange={(e) => setActiveCat(e.target.value as MarketplaceCategoryId)}
-            className="w-full sm:w-[220px] h-10 px-3 bg-white border border-[#CBD5E1] rounded-xl text-xs font-semibold text-[#1E293B] outline-none focus:border-[#1456f0] cursor-pointer shrink-0"
+            className="w-full sm:w-[220px] h-10 px-3 bg-surface border border-line-strong rounded-xl text-xs font-semibold text-fg-soft-alt outline-none focus:border-brand cursor-pointer shrink-0"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <option value="all">All categories</option>
@@ -306,20 +306,20 @@ export default function AdminIntegrations() {
           </select>
 
           <div className="w-full sm:flex-1 relative min-w-0">
-            <Search className="w-4 h-4 text-[#64748b] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-fg-muted-alt2 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search integrations (e.g. Cliniko, Healthie, WhatsApp, Epic)"
-              className="w-full h-10 pl-10 pr-3.5 bg-white border border-[#CBD5E1] rounded-xl text-xs text-[#1E293B] placeholder:text-[#64748b] outline-none focus:border-[#1456f0]"
+              className="w-full h-10 pl-10 pr-3.5 bg-surface border border-line-strong rounded-xl text-xs text-fg-soft-alt placeholder:text-fg-muted-alt2 outline-none focus:border-brand"
             />
           </div>
         </div>
 
         {/* Grouped Cards per Category */}
         {groupedByCategory.length === 0 ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-10 text-center text-xs text-slate-500">
+          <div className="bg-surface border border-line rounded-2xl p-10 text-center text-xs text-fg-muted">
             No integrations match your filter.
           </div>
         ) : (
@@ -327,16 +327,16 @@ export default function AdminIntegrations() {
             <section
               key={group.id}
               aria-label={group.label}
-              className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+              className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
             >
               <div>
                 <h3
-                  className="m-0 text-[16px] font-semibold text-[#1E293B]"
+                  className="m-0 text-[16px] font-semibold text-fg-soft-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {group.label}
                 </h3>
-                <p className="m-0 mt-0.5 text-xs text-[#64748b]">{group.subtitle}</p>
+                <p className="m-0 mt-0.5 text-xs text-fg-muted-alt2">{group.subtitle}</p>
               </div>
 
               <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4">
@@ -353,7 +353,7 @@ export default function AdminIntegrations() {
                     <div
                       key={item.id}
                       onClick={() => handleOpenDrawer(item)}
-                      className="bg-gradient-to-b from-white to-[#f8fafc] border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-all hover:border-[#94a3b8] hover:shadow-[0_4px_14px_rgba(15,23,42,0.06)] cursor-pointer"
+                      className="bg-gradient-to-b from-surface to-surface-subtle border border-line rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-all hover:border-line-stronger-alt2 hover:shadow-[0_4px_14px_rgba(15,23,42,0.06)] cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -361,18 +361,18 @@ export default function AdminIntegrations() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span
-                                className="text-[15px] font-semibold text-[#1E293B] truncate"
+                                className="text-[15px] font-semibold text-fg-soft-alt truncate"
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               >
                                 {item.name}
                               </span>
-                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-fg-tertiary">
                                 {item.categoryLabel}
                               </span>
                             </div>
                             <p
                               className={`m-0 text-[11px] font-medium mt-0.5 ${
-                                st.active ? "text-emerald-700" : "text-rose-600"
+                                st.active ? "text-success-fg-700" : "text-accent-rose-fg-600"
                               }`}
                             >
                               {statusLine}
@@ -387,11 +387,11 @@ export default function AdminIntegrations() {
                           aria-label={`Toggle ${item.name} active state`}
                           onClick={(e) => handleToggleClick(e, item)}
                           className={`w-10 h-5.5 rounded-full transition-colors p-0.5 shrink-0 cursor-pointer ${
-                            st.active ? "bg-[#1E293B]" : "bg-slate-300"
+                            st.active ? "bg-emphasis-soft-alt3" : "bg-surface-stronger"
                           }`}
                         >
                           <span
-                            className={`block w-4.5 h-4.5 rounded-full bg-white shadow-xs transition-transform ${
+                            className={`block w-4.5 h-4.5 rounded-full bg-surface shadow-xs transition-transform ${
                               st.active ? "translate-x-[18px]" : "translate-x-0"
                             }`}
                           />
@@ -399,28 +399,28 @@ export default function AdminIntegrations() {
                       </div>
 
                       {/* 3 Mini Metrics (Last 30 days) */}
-                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
-                        <div className="rounded-lg bg-white border border-slate-100 py-1.5 px-2">
-                          <div className="text-xs font-semibold text-slate-900 tabular-nums">
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line-subtle text-center">
+                        <div className="rounded-lg bg-surface border border-line-subtle py-1.5 px-2">
+                          <div className="text-xs font-semibold text-fg tabular-nums">
                             {metrics.connectedOrgs}
                           </div>
-                          <div className="text-[10px] text-slate-500">Orgs</div>
+                          <div className="text-[10px] text-fg-muted">Orgs</div>
                         </div>
-                        <div className="rounded-lg bg-white border border-slate-100 py-1.5 px-2">
-                          <div className="text-xs font-semibold text-emerald-700 tabular-nums">
+                        <div className="rounded-lg bg-surface border border-line-subtle py-1.5 px-2">
+                          <div className="text-xs font-semibold text-success-fg-700 tabular-nums">
                             {metrics.successRate}%
                           </div>
-                          <div className="text-[10px] text-slate-500">Success</div>
+                          <div className="text-[10px] text-fg-muted">Success</div>
                         </div>
-                        <div className="rounded-lg bg-white border border-slate-100 py-1.5 px-2">
+                        <div className="rounded-lg bg-surface border border-line-subtle py-1.5 px-2">
                           <div
                             className={`text-xs font-semibold tabular-nums ${
-                              metrics.errors > 0 ? "text-rose-600" : "text-slate-900"
+                              metrics.errors > 0 ? "text-accent-rose-fg-600" : "text-fg"
                             }`}
                           >
                             {metrics.errors}
                           </div>
-                          <div className="text-[10px] text-slate-500">Errors</div>
+                          <div className="text-[10px] text-fg-muted">Errors</div>
                         </div>
                       </div>
                     </div>
@@ -447,14 +447,14 @@ export default function AdminIntegrations() {
             <button
               type="button"
               onClick={() => setConfirmDeactivateItem(null)}
-              className="h-9 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer"
+              className="h-9 px-4 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmDeactivate}
-              className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+              className="h-9 px-4 rounded-xl bg-accent-rose-600 hover:bg-accent-rose-700 text-fg-on-emphasis text-xs font-semibold cursor-pointer"
             >
               Deactivate
             </button>
@@ -463,33 +463,33 @@ export default function AdminIntegrations() {
       >
         {confirmDeactivateItem && (
           <div className="space-y-4">
-            <p className="text-xs text-slate-600 leading-relaxed m-0">
+            <p className="text-xs text-fg-tertiary leading-relaxed m-0">
               Deactivate {confirmDeactivateItem.name}? New connections will be blocked and clients will see it as temporarily unavailable.
             </p>
 
-            <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-xl border border-line bg-surface-subtle cursor-pointer">
               <input
                 type="checkbox"
                 checked={pauseExisting}
                 onChange={(e) => setPauseExisting(e.target.checked)}
-                className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+                className="w-4 h-4 accent-brand cursor-pointer"
               />
-              <span className="text-xs font-medium text-slate-800">
+              <span className="text-xs font-medium text-fg-soft">
                 Also pause existing connections (
                 {getIntegrationMetrics30d(confirmDeactivateItem.id).connectedOrgs} orgs)
               </span>
             </label>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Reason <span className="text-rose-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
+                Reason <span className="text-accent-rose-fg-500">*</span>
               </label>
               <input
                 type="text"
                 value={deactivateReason}
                 onChange={(e) => setDeactivateReason(e.target.value)}
                 placeholder="e.g. Upstream API maintenance or webhook outage"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                className="w-full h-10 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -525,8 +525,8 @@ export default function AdminIntegrations() {
                 onClick={() => setDrawerTab(t.id)}
                 className={`pb-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                   drawerTab === t.id
-                    ? "border-[#1E293B] text-[#1E293B]"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
+                    ? "border-emphasis-soft-alt3 text-fg-soft-alt"
+                    : "border-transparent text-fg-muted hover:text-fg-soft"
                 }`}
               >
                 {t.label}
@@ -539,12 +539,12 @@ export default function AdminIntegrations() {
           <>
             {drawerTab === "overview" && (
               <div className="space-y-4">
-                <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 flex items-center justify-between gap-4">
+                <div className="border border-line rounded-xl p-4 bg-surface-subtle/70 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-fg">
                       Platform Availability
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-fg-muted mt-0.5">
                       {drawerState.active
                         ? "Available to all workspaces for new and active syncs."
                         : drawerState.pauseExisting
@@ -558,11 +558,11 @@ export default function AdminIntegrations() {
                     aria-checked={drawerState.active}
                     onClick={(e) => handleToggleClick(e, drawerItem)}
                     className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 cursor-pointer ${
-                      drawerState.active ? "bg-[#1E293B]" : "bg-slate-300"
+                      drawerState.active ? "bg-emphasis-soft-alt3" : "bg-surface-stronger"
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                      className={`block w-5 h-5 rounded-full bg-surface shadow-xs transition-transform ${
                         drawerState.active ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
@@ -570,56 +570,56 @@ export default function AdminIntegrations() {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="border border-slate-200 rounded-xl p-3 bg-white">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="border border-line rounded-xl p-3 bg-surface">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                       Category
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 mt-1">
+                    <div className="text-xs font-semibold text-fg mt-1">
                       {drawerItem.categoryLabel}
                     </div>
                   </div>
-                  <div className="border border-slate-200 rounded-xl p-3 bg-white">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="border border-line rounded-xl p-3 bg-surface">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                       Auth Type
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 mt-1">
+                    <div className="text-xs font-semibold text-fg mt-1">
                       {drawerItem.authLabel}
                     </div>
                   </div>
-                  <div className="border border-slate-200 rounded-xl p-3 bg-white">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="border border-line rounded-xl p-3 bg-surface">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                       Sync Mode
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 mt-1">
+                    <div className="text-xs font-semibold text-fg mt-1">
                       {drawerItem.syncLabel}
                     </div>
                   </div>
-                  <div className="border border-slate-200 rounded-xl p-3 bg-white">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="border border-line rounded-xl p-3 bg-surface">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                       30d Volume
                     </div>
-                    <div className="text-xs font-semibold text-slate-900 mt-1 tabular-nums">
+                    <div className="text-xs font-semibold text-fg mt-1 tabular-nums">
                       {drawerMetrics.totalVolume.toLocaleString()}
                     </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="border border-slate-200 rounded-xl p-4 bg-white">
-                    <div className="text-[11px] text-slate-500">Connected Orgs</div>
-                    <div className="text-xl font-semibold text-slate-900 mt-1 tabular-nums">
+                  <div className="border border-line rounded-xl p-4 bg-surface">
+                    <div className="text-[11px] text-fg-muted">Connected Orgs</div>
+                    <div className="text-xl font-semibold text-fg mt-1 tabular-nums">
                       {drawerMetrics.connectedOrgs}
                     </div>
                   </div>
-                  <div className="border border-slate-200 rounded-xl p-4 bg-white">
-                    <div className="text-[11px] text-slate-500">Success Rate (30d)</div>
-                    <div className="text-xl font-semibold text-emerald-700 mt-1 tabular-nums">
+                  <div className="border border-line rounded-xl p-4 bg-surface">
+                    <div className="text-[11px] text-fg-muted">Success Rate (30d)</div>
+                    <div className="text-xl font-semibold text-success-fg-700 mt-1 tabular-nums">
                       {drawerMetrics.successRate}%
                     </div>
                   </div>
-                  <div className="border border-slate-200 rounded-xl p-4 bg-white">
-                    <div className="text-[11px] text-slate-500">Avg Latency</div>
-                    <div className="text-xl font-semibold text-slate-900 mt-1 tabular-nums">
+                  <div className="border border-line rounded-xl p-4 bg-surface">
+                    <div className="text-[11px] text-fg-muted">Avg Latency</div>
+                    <div className="text-xl font-semibold text-fg mt-1 tabular-nums">
                       {drawerMetrics.avgLatencyMs}ms
                     </div>
                   </div>
@@ -630,10 +630,10 @@ export default function AdminIntegrations() {
             {drawerTab === "analytics" && (
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-fg-secondary">
                     Integration Telemetry
                   </span>
-                  <div className="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                  <div className="inline-flex p-0.5 rounded-lg bg-surface-muted border border-line">
                     {([7, 30, 90] as const).map((d) => (
                       <button
                         key={d}
@@ -641,8 +641,8 @@ export default function AdminIntegrations() {
                         onClick={() => setRangeDays(d)}
                         className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                           rangeDays === d
-                            ? "bg-white text-slate-900 shadow-2xs"
-                            : "text-slate-500 hover:text-slate-800"
+                            ? "bg-surface text-fg shadow-2xs"
+                            : "text-fg-muted hover:text-fg-soft"
                         }`}
                       >
                         {d}d
@@ -651,8 +651,8 @@ export default function AdminIntegrations() {
                   </div>
                 </div>
 
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="text-xs font-semibold text-slate-800">
+                <div className="border border-line rounded-xl p-4 bg-surface space-y-2">
+                  <div className="text-xs font-semibold text-fg-soft">
                     Connected Orgs &amp; Avg Latency (ms)
                   </div>
                   <div className="h-48 w-full">
@@ -669,8 +669,8 @@ export default function AdminIntegrations() {
                   </div>
                 </div>
 
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="text-xs font-semibold text-slate-800">
+                <div className="border border-line rounded-xl p-4 bg-surface space-y-2">
+                  <div className="text-xs font-semibold text-fg-soft">
                     Sync / API Success vs Failures
                   </div>
                   <div className="h-48 w-full">
@@ -692,13 +692,13 @@ export default function AdminIntegrations() {
             {drawerTab === "organizations" && (
               <div className="space-y-3">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     value={orgSearch}
                     onChange={(e) => setOrgSearch(e.target.value)}
                     placeholder="Search organizations..."
-                    className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 pl-9 pr-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <TableComponent<IntegrationOrgStatusRow>
@@ -720,7 +720,7 @@ export default function AdminIntegrations() {
                     <select
                       value={logStatusFilter}
                       onChange={(e) => setLogStatusFilter(e.target.value as any)}
-                      className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none"
+                      className="h-9 px-3 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary outline-none"
                     >
                       <option value="all">All Status</option>
                       <option value="error">Error</option>
@@ -731,7 +731,7 @@ export default function AdminIntegrations() {
                       <button
                         type="button"
                         onClick={() => setLogOrgFilter("all")}
-                        className="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+                        className="h-9 px-3 rounded-xl border border-line bg-surface-subtle text-xs font-medium text-fg-secondary cursor-pointer"
                       >
                         Org: {logOrgFilter} ×
                       </button>
@@ -740,7 +740,7 @@ export default function AdminIntegrations() {
                   <button
                     type="button"
                     onClick={handleExportLogsCsv}
-                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-soft cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Export CSV

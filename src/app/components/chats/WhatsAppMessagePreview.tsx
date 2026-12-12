@@ -54,10 +54,10 @@ export default function WhatsAppMessagePreview({
   const hasListItems = !hasButtons && listLabels.length > 0;
 
   return (
-    <div className="rounded-2xl border-4 border-gray-800 overflow-hidden shadow-inner bg-[#E5DDD5] h-[300px] flex flex-col">
+    <div className="rounded-2xl border-4 border-emphasis-soft-alt2 overflow-hidden shadow-inner bg-[#E5DDD5] h-[300px] flex flex-col">
       {/* Phone header */}
-      <div className="bg-[#075E54] text-white p-2.5 flex items-center gap-2 flex-shrink-0">
-        <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center font-bold text-[10px]">
+      <div className="bg-[#075E54] text-fg-on-emphasis p-2.5 flex items-center gap-2 flex-shrink-0">
+        <div className="w-6 h-6 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-[10px]">
           {botName.substring(0, 2).toUpperCase()}
         </div>
         <p className="text-[10px] font-bold">{botName}</p>
@@ -65,43 +65,43 @@ export default function WhatsAppMessagePreview({
 
       {/* Message Area */}
       <div className="flex-1 p-3 overflow-y-auto flex flex-col justify-end">
-        <div className={`rounded-lg shadow-sm p-2 text-[11px] text-gray-800 max-w-[90%] space-y-1.5 select-none relative ${
-          flipped ? "bg-[#DCF8C6] ml-auto rounded-tr-none" : "bg-white rounded-tl-none"
+        <div className={`rounded-lg shadow-sm p-2 text-[11px] text-fg-soft-alt2 max-w-[90%] space-y-1.5 select-none relative ${
+          flipped ? "bg-[#DCF8C6] ml-auto rounded-tr-none" : "bg-surface rounded-tl-none"
         }`}>
           {/* Header section if headerType !== "none" */}
           {headerType !== "none" && (
-            <div className="border-b border-gray-100 pb-1 mb-1">
+            <div className="border-b border-line-subtle-alt pb-1 mb-1">
               {headerType === "text" && headerText && (
-                <p className="font-bold text-[11px] text-gray-900">{headerText}</p>
+                <p className="font-bold text-[11px] text-fg-alt">{headerText}</p>
               )}
               {headerType !== "text" && (
-                <div className="rounded bg-gray-100 border border-gray-200 px-2 py-2 text-center text-[9px] text-gray-600 font-mono">
+                <div className="rounded bg-surface-muted-alt border border-line-alt px-2 py-2 text-center text-[9px] text-fg-tertiary-alt font-mono">
                   {headerType === "image" ? "🖼️ Header Image" : headerType === "video" ? "🎬 Header Video" : "📄 " + (headerFileName || "Header Document")}
-                  {headerMediaUrl ? <span className="block text-[8px] text-gray-400 truncate mt-0.5">{headerMediaUrl}</span> : null}
+                  {headerMediaUrl ? <span className="block text-[8px] text-fg-subtle-alt truncate mt-0.5">{headerMediaUrl}</span> : null}
                 </div>
               )}
             </div>
           )}
           {messageType !== "text" && mediaUrl && (
-            <div className="rounded bg-gray-100 border border-gray-200 px-2 py-3 text-center text-[9px] text-gray-500 font-mono">
+            <div className="rounded bg-surface-muted-alt border border-line-alt px-2 py-3 text-center text-[9px] text-fg-muted-alt font-mono">
               {messageType === "image" ? "🖼️" : messageType === "video" ? "🎬" : messageType === "audio" ? "🎵" : "📄"}{" "}
               {messageType === "document" ? (fileName || "Document") : messageType.charAt(0).toUpperCase() + messageType.slice(1)}
             </div>
           )}
           {caption && messageType === "image" && (
-            <p className="text-[10px] text-gray-500 italic border-b pb-1 border-gray-100">{caption}</p>
+            <p className="text-[10px] text-fg-muted-alt italic border-b pb-1 border-line-subtle-alt">{caption}</p>
           )}
-          <p className="whitespace-pre-wrap leading-tight text-gray-700">{text || "Message text..."}</p>
+          <p className="whitespace-pre-wrap leading-tight text-fg-secondary-alt">{text || "Message text..."}</p>
         </div>
 
         {/* WhatsApp-style buttons attached directly underneath */}
         {hasButtons && (
-          <div className="bg-white rounded-b-lg shadow-sm max-w-[90%] mt-0.5 overflow-hidden border-t border-gray-100 select-none">
+          <div className="bg-surface rounded-b-lg shadow-sm max-w-[90%] mt-0.5 overflow-hidden border-t border-line-subtle-alt select-none">
             {buttonItems.map((btn, i) => (
               <div
                 key={i}
-                className={`px-3 py-2 text-[10px] font-bold text-center text-blue-600 flex items-center justify-center gap-1 ${
-                  i > 0 ? "border-t border-gray-100" : ""
+                className={`px-3 py-2 text-[10px] font-bold text-center text-primary-fg-600 flex items-center justify-center gap-1 ${
+                  i > 0 ? "border-t border-line-subtle-alt" : ""
                 }`}
               >
                 {getButtonIcon(btn.actionType)}
@@ -113,12 +113,12 @@ export default function WhatsAppMessagePreview({
 
         {/* List items */}
         {hasListItems && (
-          <div className="bg-white rounded-b-lg shadow-sm max-w-[90%] mt-0.5 overflow-hidden border-t border-gray-100 select-none">
+          <div className="bg-surface rounded-b-lg shadow-sm max-w-[90%] mt-0.5 overflow-hidden border-t border-line-subtle-alt select-none">
             {listLabels.map((item, i) => (
               <div
                 key={i}
-                className={`px-3 py-2 text-[10px] font-bold text-center text-blue-600 flex items-center justify-center gap-1 ${
-                  i > 0 ? "border-t border-gray-100" : ""
+                className={`px-3 py-2 text-[10px] font-bold text-center text-primary-fg-600 flex items-center justify-center gap-1 ${
+                  i > 0 ? "border-t border-line-subtle-alt" : ""
                 }`}
               >
                 <span>{item || `Option ${i + 1}`}</span>

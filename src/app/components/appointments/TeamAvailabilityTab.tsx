@@ -724,7 +724,7 @@ export default function TeamAvailabilityTab({
       {effectiveActiveTab === "slots" && (
         <div className="space-y-5">
           {/* 7-Day Availability List (Days View) */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
+          <div className="bg-surface rounded-2xl border border-line/80 shadow-xs divide-y divide-line-subtle overflow-hidden">
             {WEEKDAYS.map(({ key, label }) => {
               const day = weekSlots[key] || { enabled: false, slots: [] };
               const hasSlots = day.enabled && day.slots.length > 0;
@@ -735,7 +735,7 @@ export default function TeamAvailabilityTab({
                 <div
                   key={key}
                   className={`flex flex-col lg:flex-row lg:items-center p-3.5 sm:px-4 gap-4 transition-colors ${
-                    hasSlots ? "bg-white hover:bg-slate-50/40" : "bg-slate-50/30 hover:bg-slate-50/60"
+                    hasSlots ? "bg-surface hover:bg-surface-subtle/40" : "bg-surface-subtle/30 hover:bg-surface-subtle/60"
                   }`}
                 >
                   {/* Left Column: Day Checkbox, Day Label & Location Operating Hours */}
@@ -747,14 +747,14 @@ export default function TeamAvailabilityTab({
                         checked={hasSlots}
                         disabled={isLocClosed}
                         onChange={(e) => handleToggleDayEnabled(key, e.target.checked)}
-                        className={`w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 ${
+                        className={`w-4 h-4 rounded border-line-strong text-primary focus:ring-primary/20 ${
                           isLocClosed ? "opacity-30 cursor-not-allowed" : "cursor-pointer"
                         }`}
                       />
                       <label
                         htmlFor={`toggle-${key}`}
                         className={`text-sm font-bold select-none ${
-                          isLocClosed ? "text-slate-400 cursor-not-allowed" : "text-slate-800 cursor-pointer"
+                          isLocClosed ? "text-fg-subtle cursor-not-allowed" : "text-fg-soft cursor-pointer"
                         }`}
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
@@ -763,11 +763,11 @@ export default function TeamAvailabilityTab({
                     </div>
                     <div className="ml-6.5 mt-0.5">
                       {isLocClosed ? (
-                        <span className="inline-block text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60">
+                        <span className="inline-block text-[10px] font-semibold text-warning-fg-600 bg-warning-50 px-1.5 py-0.5 rounded border border-warning-200/60">
                           Location Closed
                         </span>
                       ) : locDay ? (
-                        <span className="text-[11px] text-slate-400 font-medium">
+                        <span className="text-[11px] text-fg-subtle font-medium">
                           Open {locDay.start}–{locDay.end}
                         </span>
                       ) : null}
@@ -777,7 +777,7 @@ export default function TeamAvailabilityTab({
                   {/* Middle Column: In front of the day, show slots (2 in a row allowed) */}
                   <div className="flex-1 min-w-0">
                     {!hasSlots ? (
-                      <span className="text-xs font-medium text-slate-400 italic">
+                      <span className="text-xs font-medium text-fg-subtle italic">
                         Unavailable
                       </span>
                     ) : (
@@ -785,12 +785,12 @@ export default function TeamAvailabilityTab({
                         {day.slots.map((slot, slotIdx) => (
                           <div
                             key={slotIdx}
-                            className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50/70 border border-slate-200/70 shadow-2xs"
+                            className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-subtle/70 border border-line/70 shadow-2xs"
                           >
                             {/* Start Time with Subtext */}
                             <div className="flex flex-col gap-1">
                               <span
-                                className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-0.5"
+                                className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider pl-0.5"
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               >
                                 Start Time
@@ -801,12 +801,12 @@ export default function TeamAvailabilityTab({
                               />
                             </div>
 
-                            <span className="text-xs text-slate-400 font-medium mt-4">–</span>
+                            <span className="text-xs text-fg-subtle font-medium mt-4">–</span>
 
                             {/* End Time with Subtext */}
                             <div className="flex flex-col gap-1">
                               <span
-                                className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-0.5"
+                                className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider pl-0.5"
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               >
                                 End Time
@@ -821,7 +821,7 @@ export default function TeamAvailabilityTab({
                             <button
                               type="button"
                               onClick={() => handleRemoveSlot(key, slotIdx)}
-                              className="mt-4 p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer rounded-lg hover:bg-rose-50"
+                              className="mt-4 p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 transition-colors cursor-pointer rounded-lg hover:bg-accent-rose-50"
                               title="Remove slot"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -837,7 +837,7 @@ export default function TeamAvailabilityTab({
                     <button
                       type="button"
                       onClick={() => handleAddSlot(key)}
-                      className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-primary-fg-600 hover:bg-primary-50 transition-colors cursor-pointer"
                       title={`Add slot for ${label}`}
                     >
                       <Plus className="w-4 h-4" />
@@ -853,7 +853,7 @@ export default function TeamAvailabilityTab({
             <button
               type="button"
               onClick={handleSaveAvailability}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1456f0] hover:bg-[#1044bf] text-white font-semibold text-xs transition-all shadow-xs cursor-pointer active:scale-98"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand hover:bg-primary-800-alt2 text-fg-on-emphasis font-semibold text-xs transition-all shadow-xs cursor-pointer active:scale-98"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Check className="w-4 h-4" />
@@ -867,19 +867,19 @@ export default function TeamAvailabilityTab({
       {/* TAB 2: DAYS OFF (Common across all locations)                         */}
       {/* ==================================================================== */}
       {effectiveActiveTab === "days-off" && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-6">
+        <div className="bg-surface rounded-3xl border border-line/80 shadow-xs p-6 space-y-6">
           {/* Scheduled Days Off Section */}
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <div className="w-5 h-5 text-[#1A73E8] flex items-center justify-center shrink-0 mt-0.5">
-                  <Calendar className="w-4 h-4 text-[#1A73E8]" />
+                <div className="w-5 h-5 text-link-alt3 flex items-center justify-center shrink-0 mt-0.5">
+                  <Calendar className="w-4 h-4 text-link-alt3" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Scheduled Days Off
                   </h4>
-                  <p className="text-xs text-slate-400 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <p className="text-xs text-fg-subtle mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Block out entire days where no appointments can be booked
                   </p>
                 </div>
@@ -889,7 +889,7 @@ export default function TeamAvailabilityTab({
                 <button
                   type="button"
                   onClick={() => setShowAddDayOffInline(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#1A73E8] hover:bg-blue-700 text-white rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#1A73E8] hover:bg-primary-700 text-fg-on-emphasis rounded-full text-xs font-semibold transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -899,12 +899,12 @@ export default function TeamAvailabilityTab({
             </div>
 
             {/* Divider Line directly under header */}
-            <div className="border-b border-slate-100" />
+            <div className="border-b border-line-subtle" />
 
             {/* INLINE NEW DAY OFF SECTION */}
             {showAddDayOffInline && (
-              <div className="p-5 rounded-2xl border border-slate-200 bg-[#fbfcfd] shadow-2xs space-y-4 animate-in fade-in duration-200">
-                <h5 className="text-xs font-bold text-[#1A73E8]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <div className="p-5 rounded-2xl border border-line bg-surface-subtle-alt shadow-2xs space-y-4 animate-in fade-in duration-200">
+                <h5 className="text-xs font-bold text-link-alt3" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   New Day Off
                 </h5>
 
@@ -912,60 +912,60 @@ export default function TeamAvailabilityTab({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
                   {/* Start Date */}
                   <div>
-                    <label className="text-[11px] text-slate-500 font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <label className="text-[11px] text-fg-muted font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Start Date
                     </label>
                     <input
                       type="date"
                       value={draftStartDate}
                       onChange={(e) => setDraftStartDate(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-slate-800"
+                      className="w-full px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft"
                     />
                   </div>
 
                   {/* Start Time */}
                   <div>
-                    <label className="text-[11px] text-slate-500 font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <label className="text-[11px] text-fg-muted font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Time
                     </label>
                     <input
                       type="time"
                       value={draftStartTime}
                       onChange={(e) => setDraftStartTime(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-slate-800"
+                      className="w-full px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft"
                     />
                   </div>
 
                   {/* End Date */}
                   <div>
-                    <label className="text-[11px] text-slate-500 font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <label className="text-[11px] text-fg-muted font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       End Date
                     </label>
                     <input
                       type="date"
                       value={draftEndDate}
                       onChange={(e) => setDraftEndDate(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-slate-800"
+                      className="w-full px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft"
                     />
                   </div>
 
                   {/* End Time */}
                   <div>
-                    <label className="text-[11px] text-slate-500 font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <label className="text-[11px] text-fg-muted font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Time
                     </label>
                     <input
                       type="time"
                       value={draftEndTime}
                       onChange={(e) => setDraftEndTime(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-slate-800"
+                      className="w-full px-3 py-2 text-xs bg-surface border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft"
                     />
                   </div>
                 </div>
 
                 {/* Reason (Optional) - Full Width rounded input */}
                 <div>
-                  <label className="text-[11px] text-slate-500 font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <label className="text-[11px] text-fg-muted font-medium block mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Reason (Optional)
                   </label>
                   <input
@@ -973,7 +973,7 @@ export default function TeamAvailabilityTab({
                     placeholder="e.g. Vacation, Public Holiday"
                     value={draftReason}
                     onChange={(e) => setDraftReason(e.target.value)}
-                    className="w-full px-4 py-2.5 text-xs bg-white border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 placeholder:text-slate-400"
+                    className="w-full px-4 py-2.5 text-xs bg-surface border border-line rounded-full focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft placeholder:text-fg-subtle"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
@@ -985,11 +985,11 @@ export default function TeamAvailabilityTab({
                     id="repeat-yearly"
                     checked={draftRepeatYearly}
                     onChange={(e) => setDraftRepeatYearly(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
+                    className="w-4 h-4 rounded border-line-strong text-primary focus:ring-primary cursor-pointer"
                   />
                   <label
                     htmlFor="repeat-yearly"
-                    className="text-xs text-slate-600 select-none cursor-pointer"
+                    className="text-xs text-fg-tertiary select-none cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Repeat yearly
@@ -1004,7 +1004,7 @@ export default function TeamAvailabilityTab({
                       resetDayOffDraft();
                       setShowAddDayOffInline(false);
                     }}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full hover:bg-slate-50 transition-colors cursor-pointer bg-white"
+                    className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg border border-line rounded-full hover:bg-surface-subtle transition-colors cursor-pointer bg-surface"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Cancel
@@ -1013,7 +1013,7 @@ export default function TeamAvailabilityTab({
                   <button
                     type="button"
                     onClick={handleSaveDayOff}
-                    className="px-5 py-2 text-xs font-semibold text-white bg-[#1A73E8] hover:bg-blue-700 rounded-full shadow-xs transition-colors cursor-pointer"
+                    className="px-5 py-2 text-xs font-semibold text-fg-on-emphasis bg-[#1A73E8] hover:bg-primary-700 rounded-full shadow-xs transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Save Day Off
@@ -1024,14 +1024,14 @@ export default function TeamAvailabilityTab({
 
             {/* Days Off Content: Empty state or Cards matching screenshot */}
             {daysOff.length === 0 ? (
-              <div className="text-center py-16 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-                <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3 shadow-2xs text-slate-400">
+              <div className="text-center py-16 border border-dashed border-line rounded-2xl bg-surface-subtle/50">
+                <div className="w-12 h-12 rounded-2xl bg-surface border border-line flex items-center justify-center mx-auto mb-3 shadow-2xs text-fg-subtle">
                   <CalendarOff className="w-6 h-6" />
                 </div>
-                <h5 className="text-sm font-bold text-slate-800">
+                <h5 className="text-sm font-bold text-fg-soft">
                   No days off scheduled
                 </h5>
-                <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <p className="text-xs text-fg-subtle mt-1 max-w-sm mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
                   You haven&apos;t set any days off. You are available during your regular slot hours.
                 </p>
               </div>
@@ -1040,13 +1040,13 @@ export default function TeamAvailabilityTab({
                 {daysOff.map((d) => (
                   <div
                     key={d.id}
-                    className="group relative bg-[#f8f9fa] hover:bg-slate-100/80 rounded-2xl px-5 py-4 w-fit min-w-[280px] max-w-[340px] transition-all flex items-start justify-between gap-3 cursor-default"
+                    className="group relative bg-surface-subtle-alt2 hover:bg-surface-muted/80 rounded-2xl px-5 py-4 w-fit min-w-[280px] max-w-[340px] transition-all flex items-start justify-between gap-3 cursor-default"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-slate-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <div className="text-xs font-semibold text-fg-soft" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         {formatDisplayDayOff(d.date)}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <div className="text-[11px] text-fg-subtle mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {d.reason || "No reason specified"}
                       </div>
                     </div>
@@ -1054,7 +1054,7 @@ export default function TeamAvailabilityTab({
                     <button
                       type="button"
                       onClick={() => handleRemoveDayOff(d.id)}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all cursor-pointer shrink-0 ml-2"
+                      className="opacity-0 group-hover:opacity-100 p-1 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-all cursor-pointer shrink-0 ml-2"
                       title="Remove Day Off"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

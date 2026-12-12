@@ -101,24 +101,24 @@ export default function DigitalSignaturePad({
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xl max-w-lg w-full">
+    <div className="bg-surface rounded-3xl p-5 sm:p-6 border border-line shadow-xl max-w-lg w-full">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-base font-bold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          <h3 className="text-base font-bold text-fg">{title}</h3>
+          <p className="text-xs text-fg-muted mt-0.5">{subtitle}</p>
         </div>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      <div className="relative border border-dashed border-slate-300 rounded-2xl bg-slate-50/80 overflow-hidden shadow-inner">
+      <div className="relative border border-dashed border-line-strong rounded-2xl bg-surface-subtle/80 overflow-hidden shadow-inner">
         <canvas
           ref={canvasRef}
           className="w-full h-44 touch-none cursor-crosshair block"
@@ -131,12 +131,12 @@ export default function DigitalSignaturePad({
           onTouchEnd={stopDrawing}
         />
         {!hasDrawn && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-xs text-slate-400 font-medium gap-1.5">
-            <PenLine className="w-4 h-4 text-slate-400" />
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-xs text-fg-subtle font-medium gap-1.5">
+            <PenLine className="w-4 h-4 text-fg-subtle" />
             <span>Sign with finger, stylus, or mouse</span>
           </div>
         )}
-        <div className="absolute bottom-2 right-3 text-[10px] font-mono text-slate-400 select-none">
+        <div className="absolute bottom-2 right-3 text-[10px] font-mono text-fg-subtle select-none">
           Legal Electronic Signature
         </div>
       </div>
@@ -145,7 +145,7 @@ export default function DigitalSignaturePad({
         <button
           type="button"
           onClick={clearCanvas}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-fg-tertiary bg-surface-muted hover:bg-surface-strong rounded-xl transition-colors cursor-pointer"
         >
           <Eraser className="w-3.5 h-3.5" />
           Clear
@@ -156,7 +156,7 @@ export default function DigitalSignaturePad({
             <button
               type="button"
               onClick={onCancel}
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold text-fg-muted hover:text-fg-soft cursor-pointer"
             >
               Cancel
             </button>
@@ -165,10 +165,10 @@ export default function DigitalSignaturePad({
             type="button"
             disabled={!hasDrawn}
             onClick={handleSave}
-            className={`inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl text-white transition-all shadow-xs ${
+            className={`inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl text-fg-on-emphasis transition-all shadow-xs ${
               hasDrawn
-                ? "bg-blue-600 hover:bg-blue-700 active:scale-95 cursor-pointer shadow-blue-500/20"
-                : "bg-slate-300 cursor-not-allowed opacity-60"
+                ? "bg-primary-600 hover:bg-primary-700 active:scale-95 cursor-pointer shadow-primary-500/20"
+                : "bg-surface-stronger cursor-not-allowed opacity-60"
             }`}
           >
             <Check className="w-3.5 h-3.5" />

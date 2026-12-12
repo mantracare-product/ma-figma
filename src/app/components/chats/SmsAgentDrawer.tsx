@@ -295,20 +295,20 @@ export default function SmsAgentDrawer({
     <button
       type="button"
       onClick={() => setOpenSection((prev) => (prev === num ? 0 : num))}
-      className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+      className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
         openSection === num ? "rounded-t-lg" : "rounded-lg"
       }`}
     >
       <div>
-        <p className="text-sm font-bold text-slate-900">
+        <p className="text-sm font-bold text-fg">
           {num}. {title}
         </p>
-        <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+        <p className="text-xs text-fg-muted mt-0.5">{subtitle}</p>
       </div>
       {openSection === num ? (
-        <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+        <ChevronUp className="w-4 h-4 text-fg-subtle shrink-0" />
       ) : (
-        <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+        <ChevronDown className="w-4 h-4 text-fg-subtle shrink-0" />
       )}
     </button>
   );
@@ -329,7 +329,7 @@ export default function SmsAgentDrawer({
                 onDelete(rule.id);
                 onClose();
               }}
-              className="h-9 px-3 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -341,14 +341,14 @@ export default function SmsAgentDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="h-9 px-4 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="h-9 px-4 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-xs font-semibold text-white shadow-xs cursor-pointer"
+              className="h-9 px-4 rounded-lg bg-brand hover:bg-primary-800-alt text-xs font-semibold text-fg-on-emphasis shadow-xs cursor-pointer"
             >
               {rule ? "Save Changes" : "Create Rule"}
             </button>
@@ -358,13 +358,13 @@ export default function SmsAgentDrawer({
     >
       <div className="space-y-3">
         {/* 1. Name */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           {renderSectionHeader(1, "Name", "Identify this SMS automation rule")}
           {openSection === 1 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3.5">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3.5">
               <div>
-                <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                  Rule name <span className="text-red-500">*</span>
+                <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
+                  Rule name <span className="text-danger-fg-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -374,12 +374,12 @@ export default function SmsAgentDrawer({
                     if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                   }}
                   placeholder="e.g. Appointment Reminder Reply Handler"
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg"
                 />
-                {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                {errors.name && <p className="text-xs text-danger-fg-500 mt-1">{errors.name}</p>}
               </div>
               <div>
-                <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                   Description
                 </label>
                 <input
@@ -387,7 +387,7 @@ export default function SmsAgentDrawer({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional summary of what this SMS agent handles"
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg"
                 />
               </div>
             </div>
@@ -395,41 +395,41 @@ export default function SmsAgentDrawer({
         </div>
 
         {/* 2. When it runs */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           {renderSectionHeader(2, "When it runs", "Choose whether this runs on new SMS or template replies")}
           {openSection === 2 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3.5">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3.5">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setTriggerType("new_message")}
                   className={`p-3 rounded-lg border text-left cursor-pointer transition-all ${
                     triggerType === "new_message"
-                      ? "border-blue-500 bg-blue-50/40"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-primary-500 bg-primary-50/40"
+                      : "border-line hover:border-line-strong"
                   }`}
                 >
-                  <p className="text-xs font-bold text-slate-900">New SMS message</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Trigger on inbound SMS messages</p>
+                  <p className="text-xs font-bold text-fg">New SMS message</p>
+                  <p className="text-[11px] text-fg-muted mt-0.5">Trigger on inbound SMS messages</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setTriggerType("template_reply")}
                   className={`p-3 rounded-lg border text-left cursor-pointer transition-all ${
                     triggerType === "template_reply"
-                      ? "border-blue-500 bg-blue-50/40"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-primary-500 bg-primary-50/40"
+                      : "border-line hover:border-line-strong"
                   }`}
                 >
-                  <p className="text-xs font-bold text-slate-900">Reply to SMS template</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Trigger when contact replies to a template</p>
+                  <p className="text-xs font-bold text-fg">Reply to SMS template</p>
+                  <p className="text-[11px] text-fg-muted mt-0.5">Trigger when contact replies to a template</p>
                 </button>
               </div>
 
               {triggerType === "new_message" ? (
                 <div>
-                  <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                    Run when <span className="text-red-500">*</span>
+                  <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
+                    Run when <span className="text-danger-fg-500">*</span>
                   </label>
                   <textarea
                     rows={2}
@@ -439,25 +439,25 @@ export default function SmsAgentDrawer({
                       if (errors.trigger_prompt) setErrors((p) => ({ ...p, trigger_prompt: "" }));
                     }}
                     placeholder="e.g. Contact texts asking about clinic hours, directions, or appointment booking"
-                    className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white resize-none"
+                    className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface resize-none"
                   />
                   {errors.trigger_prompt && (
-                    <p className="text-xs text-red-500 mt-1">{errors.trigger_prompt}</p>
+                    <p className="text-xs text-danger-fg-500 mt-1">{errors.trigger_prompt}</p>
                   )}
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       SMS Templates
                     </label>
-                    <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+                    <div className="max-h-36 overflow-y-auto border border-line rounded-lg divide-y divide-line-subtle">
                       {smsTemplates.map((tpl) => {
                         const checked = selectedTemplateIds.includes(tpl.id);
                         return (
                           <label
                             key={tpl.id}
-                            className="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-slate-50 cursor-pointer"
+                            className="flex items-center gap-2.5 px-3 py-2 text-xs hover:bg-surface-subtle cursor-pointer"
                           >
                             <input
                               type="checkbox"
@@ -468,21 +468,21 @@ export default function SmsAgentDrawer({
                                 )
                               }
                             />
-                            <span className="font-medium text-slate-800">{tpl.name}</span>
-                            <span className="text-slate-400 ml-auto">{tpl.category}</span>
+                            <span className="font-medium text-fg-soft">{tpl.name}</span>
+                            <span className="text-fg-subtle ml-auto">{tpl.category}</span>
                           </label>
                         );
                       })}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       Reply condition
                     </label>
                     <select
                       value={conditionType}
                       onChange={(e) => setConditionType(e.target.value as any)}
-                      className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white cursor-pointer"
+                      className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface cursor-pointer"
                     >
                       <option value="any">Any reply</option>
                       <option value="intent">Matches AI intent</option>
@@ -495,7 +495,7 @@ export default function SmsAgentDrawer({
                       value={intentText}
                       onChange={(e) => setIntentText(e.target.value)}
                       placeholder="Describe the intent (e.g. wants to reschedule)"
-                      className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white"
+                      className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface"
                     />
                   )}
                   {conditionType === "keywords" && (
@@ -504,7 +504,7 @@ export default function SmsAgentDrawer({
                       value={keywords}
                       onChange={(e) => setKeywords(e.target.value)}
                       placeholder="Comma-separated keywords (e.g. confirm, yes, reschedule)"
-                      className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white"
+                      className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface"
                     />
                   )}
                 </div>
@@ -514,18 +514,18 @@ export default function SmsAgentDrawer({
         </div>
 
         {/* 3. Agent replies */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           {renderSectionHeader(3, "Agent replies", "Configure how the AI drafts or sends SMS responses")}
           {openSection === 3 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3.5">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3.5">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setReplyMode("ai_prompt")}
                   className={`p-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                     replyMode === "ai_prompt"
-                      ? "border-blue-500 bg-blue-50/40 text-blue-700"
-                      : "border-slate-200 text-slate-700"
+                      ? "border-primary-500 bg-primary-50/40 text-primary-fg-700"
+                      : "border-line text-fg-secondary"
                   }`}
                 >
                   AI Prompt Reply
@@ -535,8 +535,8 @@ export default function SmsAgentDrawer({
                   onClick={() => setReplyMode("template")}
                   className={`p-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                     replyMode === "template"
-                      ? "border-blue-500 bg-blue-50/40 text-blue-700"
-                      : "border-slate-200 text-slate-700"
+                      ? "border-primary-500 bg-primary-50/40 text-primary-fg-700"
+                      : "border-line text-fg-secondary"
                   }`}
                 >
                   SMS Template Reply
@@ -546,8 +546,8 @@ export default function SmsAgentDrawer({
               {replyMode === "ai_prompt" ? (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[13px] font-medium text-slate-700">
-                      Reply instructions <span className="text-red-500">*</span>
+                    <label className="text-[13px] font-medium text-fg-secondary">
+                      Reply instructions <span className="text-danger-fg-500">*</span>
                     </label>
                     <button
                       type="button"
@@ -555,9 +555,9 @@ export default function SmsAgentDrawer({
                         setActiveVariableTarget({ type: "agentPrompt" });
                         setVariableModalOpen(true);
                       }}
-                      className="h-7 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                      className="h-7 px-2.5 text-xs font-medium text-fg-secondary bg-surface border border-line rounded-md hover:bg-surface-subtle flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3 text-blue-600" />
+                      <Sparkles className="w-3 h-3 text-primary-fg-600" />
                       <span>Insert variable</span>
                     </button>
                   </div>
@@ -569,21 +569,21 @@ export default function SmsAgentDrawer({
                       setAgentPrompt(e.target.value);
                       if (errors.agent_prompt) setErrors((p) => ({ ...p, agent_prompt: "" }));
                     }}
-                    className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white resize-none"
+                    className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface resize-none"
                   />
                   {errors.agent_prompt && (
-                    <p className="text-xs text-red-500 mt-1">{errors.agent_prompt}</p>
+                    <p className="text-xs text-danger-fg-500 mt-1">{errors.agent_prompt}</p>
                   )}
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                     Select SMS Template
                   </label>
                   <select
                     value={replyTemplateId}
                     onChange={(e) => setReplyTemplateId(e.target.value)}
-                    className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white cursor-pointer"
+                    className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface cursor-pointer"
                   >
                     {smsTemplates.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -595,7 +595,7 @@ export default function SmsAgentDrawer({
               )}
 
               <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-slate-700">Use Knowledge Base</span>
+                <span className="text-[13px] font-medium text-fg-secondary">Use Knowledge Base</span>
                 <input
                   type="checkbox"
                   checked={useKb}
@@ -605,13 +605,13 @@ export default function SmsAgentDrawer({
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                   Delivery mode
                 </label>
                 <select
                   value={sendMode}
                   onChange={(e) => setSendMode(e.target.value as "auto" | "draft")}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white cursor-pointer"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface cursor-pointer"
                 >
                   <option value="auto">Send automatically</option>
                   <option value="draft">Save as draft for review</option>
@@ -622,10 +622,10 @@ export default function SmsAgentDrawer({
         </div>
 
         {/* 4. Transfer to Human */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           {renderSectionHeader(4, "Transfer to Human", "Escalate SMS conversations to team members or departments")}
           {openSection === 4 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <HandoffConditionsSection
                 handoffEnabled={handoffEnabled}
                 onToggleHandoffEnabled={(checked) => {
@@ -665,12 +665,12 @@ export default function SmsAgentDrawer({
         </div>
 
         {/* 5. After replying */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           {renderSectionHeader(5, "After replying", "CRM contact creation and resolution rules")}
           {openSection === 5 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3.5">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-slate-700">
+                <span className="text-[13px] font-medium text-fg-secondary">
                   Auto-create CRM contact
                 </span>
                 <input
@@ -684,13 +684,13 @@ export default function SmsAgentDrawer({
               {createContactEnabled && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-fg-secondary mb-1">
                       Contact category
                     </label>
                     <select
                       value={contactCategoryId}
                       onChange={(e) => setContactCategoryId(e.target.value)}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white cursor-pointer"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-line bg-surface cursor-pointer"
                     >
                       <option value="">None</option>
                       {contactCategories.map((c) => (
@@ -701,13 +701,13 @@ export default function SmsAgentDrawer({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-fg-secondary mb-1">
                       Assign workflow
                     </label>
                     <select
                       value={workflowId}
                       onChange={(e) => setWorkflowId(e.target.value)}
-                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white cursor-pointer"
+                      className="w-full h-9 px-2.5 text-xs rounded-lg border border-line bg-surface cursor-pointer"
                     >
                       <option value="">None</option>
                       {processes.map((p) => (
@@ -721,13 +721,13 @@ export default function SmsAgentDrawer({
               )}
 
               <div>
-                <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                   Resolve conversation
                 </label>
                 <select
                   value={resolveMode}
                   onChange={(e) => setResolveMode(e.target.value as any)}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white cursor-pointer"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface cursor-pointer"
                 >
                   <option value="inactivity">After inactivity</option>
                   <option value="transferred_to_team">When transferred to team</option>
@@ -736,7 +736,7 @@ export default function SmsAgentDrawer({
               </div>
               {resolveMode === "inactivity" && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-fg-secondary mb-1">
                     Inactivity hours
                   </label>
                   <input
@@ -745,7 +745,7 @@ export default function SmsAgentDrawer({
                     max={168}
                     value={resolveAfterHours}
                     onChange={(e) => setResolveAfterHours(Number(e.target.value) || 24)}
-                    className="w-28 h-9 px-3 text-sm rounded-lg border border-slate-200 bg-white"
+                    className="w-28 h-9 px-3 text-sm rounded-lg border border-line bg-surface"
                   />
                 </div>
               )}
@@ -755,7 +755,7 @@ export default function SmsAgentDrawer({
                   value={resolveConditionPrompt}
                   onChange={(e) => setResolveConditionPrompt(e.target.value)}
                   placeholder="e.g. Patient confirms appointment or says thank you"
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface"
                 />
               )}
             </div>

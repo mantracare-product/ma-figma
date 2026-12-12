@@ -209,7 +209,7 @@ function StatusPill({ status }: { status?: string }) {
 // ─── Activity icon ────────────────────────────────────────────────────────────
 
 function ActivityIcon({ type, direction, status }: { type: string; direction?: string; status?: string }) {
-  const cls = "w-4 h-4 text-white";
+  const cls = "w-4 h-4 text-fg-on-emphasis";
   if (type === "inbound_call" || (type === "call" && direction === "inbound"))
     return <PhoneIncoming className={cls} />;
   if (type === "outbound_call" || (type === "call" && direction === "outbound"))
@@ -302,14 +302,14 @@ function KebabMenu({ actions }: { actions: MenuAction[] }) {
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors"
         title="Actions"
       >
-        <MoreVertical className="w-4 h-4 text-gray-400" />
+        <MoreVertical className="w-4 h-4 text-fg-subtle-alt" />
       </button>
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 bg-white rounded-xl border border-gray-200 shadow-xl py-1 z-50 min-w-[168px]"
+          className="absolute right-0 top-full mt-1 bg-surface rounded-xl border border-line-alt shadow-xl py-1 z-50 min-w-[168px]"
           style={{ boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}
         >
           {actions.map((a, i) => (
@@ -317,7 +317,7 @@ function KebabMenu({ actions }: { actions: MenuAction[] }) {
               key={i}
               type="button"
               onClick={(e) => { e.stopPropagation(); setOpen(false); a.onClick(); }}
-              className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-left transition-colors hover:bg-gray-50 ${a.danger ? "text-red-600 hover:bg-red-50" : "text-gray-700"}`}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-left transition-colors hover:bg-surface-subtle ${a.danger ? "text-danger-fg-600 hover:bg-danger-50" : "text-fg-secondary-alt"}`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {a.icon && <span className="flex-shrink-0 opacity-70">{a.icon}</span>}
@@ -348,33 +348,33 @@ function ScheduleFollowUpModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl p-5 w-80 shadow-2xl"
+        className="bg-surface rounded-2xl p-5 w-80 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <p className="font-bold text-sm text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <p className="font-bold text-sm text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
             Schedule Follow-Up Call
           </p>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100">
-            <X className="w-4 h-4 text-gray-500" />
+          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt">
+            <X className="w-4 h-4 text-fg-muted-alt" />
           </button>
         </div>
         <div className="space-y-3">
           <div>
-            <label className="block text-[11px] font-semibold text-gray-500 mb-1 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>Date</label>
+            <label className="block text-[11px] font-semibold text-fg-muted-alt mb-1 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>Date</label>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               style={{ fontFamily: "Outfit, sans-serif" }} />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-gray-500 mb-1 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>Time</label>
+            <label className="block text-[11px] font-semibold text-fg-muted-alt mb-1 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>Time</label>
             <input type="time" value={time} onChange={(e) => setTime(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               style={{ fontFamily: "Outfit, sans-serif" }} />
           </div>
           <button
             onClick={() => { if (date && time) { onSchedule(date, time); onClose(); } else toast.error("Please pick a date and time"); }}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-all"
+            className="w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-sm font-semibold transition-all"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <CalendarClock className="w-4 h-4 inline mr-1.5 -mt-0.5" />
@@ -397,27 +397,27 @@ function CallBlock({ entry }: { entry: ActivityLogEntry }) {
   return (
     <div className="space-y-1.5 mt-2">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-medium text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs font-medium text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {dirLabel}
         </span>
         {dur && (
           <>
-            <span className="text-gray-300">·</span>
-            <span className="text-xs font-semibold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
-              <Clock className="w-3 h-3 inline mr-0.5 text-gray-400" />
+            <span className="text-fg-faint-alt">·</span>
+            <span className="text-xs font-semibold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <Clock className="w-3 h-3 inline mr-0.5 text-fg-subtle-alt" />
               {dur}
             </span>
           </>
         )}
         {!dur && entry.status !== "completed" && entry.status !== "Completed" && (
           <>
-            <span className="text-gray-300">·</span>
-            <span className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>—</span>
+            <span className="text-fg-faint-alt">·</span>
+            <span className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>—</span>
           </>
         )}
       </div>
       {hasNext && (
-        <div className="flex items-center gap-1.5 text-[11px] text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg w-fit">
+        <div className="flex items-center gap-1.5 text-[11px] text-primary-fg-700 bg-primary-50 px-2.5 py-1 rounded-lg w-fit">
           <CalendarClock className="w-3.5 h-3.5 flex-shrink-0" />
           <span style={{ fontFamily: "Outfit, sans-serif" }}>
             Next call — {entry.nextScheduledCall!.date} {entry.nextScheduledCall!.time}
@@ -425,7 +425,7 @@ function CallBlock({ entry }: { entry: ActivityLogEntry }) {
         </div>
       )}
       {entry.outcomeSummary && (
-        <p className="text-[11px] text-gray-500 italic line-clamp-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-[11px] text-fg-muted-alt italic line-clamp-1" style={{ fontFamily: "Outfit, sans-serif" }}>
           {entry.outcomeSummary}
         </p>
       )}
@@ -485,12 +485,12 @@ function WhatsAppSmsBlock({
   return (
     <div className="mt-2 space-y-2">
       {phone && (
-        <p className="text-[11px] text-gray-400 mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>{phone}</p>
+        <p className="text-[11px] text-fg-subtle-alt mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>{phone}</p>
       )}
       {text ? (
         <ChatBubble text={text} direction={dir} />
       ) : (
-        <p className="text-xs text-gray-400 italic" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs text-fg-subtle-alt italic" style={{ fontFamily: "Outfit, sans-serif" }}>
           {entry.details?.primary || ""}
         </p>
       )}
@@ -498,8 +498,8 @@ function WhatsAppSmsBlock({
       {/* WhatsApp Reply-Window Status Indicator */}
       {isWhatsapp && (
         <div className="mt-2 pt-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200" style={{ fontFamily: "Outfit, sans-serif" }}>
-            <Clock className="w-3 h-3 text-blue-600" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary-50 text-primary-fg-700 border border-primary-200" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <Clock className="w-3 h-3 text-primary-fg-600" />
             <span>Reply window: {h}h {m}m left</span>
           </div>
         </div>
@@ -521,19 +521,19 @@ function EmailBlock({
   const addr = entry.toOrFrom || "";
   return (
     <div className="mt-2 space-y-1">
-      {addr && <p className="text-[11px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>{addr}</p>}
+      {addr && <p className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>{addr}</p>}
       {subject && (
-        <p className="text-xs font-semibold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <p className="text-xs font-semibold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
           {subject}
         </p>
       )}
       {preview && (
-        <p className="text-[11px] text-gray-500 line-clamp-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-[11px] text-fg-muted-alt line-clamp-2" style={{ fontFamily: "Outfit, sans-serif" }}>
           {preview}
         </p>
       )}
       {!subject && !preview && (
-        <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {entry.details?.primary || ""}
         </p>
       )}
@@ -549,29 +549,29 @@ function AppointmentBlock({ entry }: { entry: ActivityLogEntry }) {
   return (
     <div className="mt-2 space-y-1.5">
       {dateTime && (
-        <div className="flex items-center gap-2 text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
-          <Calendar className="w-4 h-4 text-cyan-600 flex-shrink-0" />
+        <div className="flex items-center gap-2 text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <Calendar className="w-4 h-4 text-accent-cyan-fg-600 flex-shrink-0" />
           {dateTime}
         </div>
       )}
       {status && (
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${status === "completed"
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+            ? "bg-success-50 text-success-fg-700 border border-success-200"
             : status === "cancelled"
-              ? "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-accent-rose-50 text-accent-rose-fg-700 border border-accent-rose-200"
               : status === "rescheduled"
-                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                : "bg-blue-50 text-blue-700 border border-blue-200"
+                ? "bg-warning-50 text-warning-fg-700 border border-warning-200"
+                : "bg-primary-50 text-primary-fg-700 border border-primary-200"
             }`}
         >
           {status}
         </span>
       )}
-      {loc && <p className="text-[11px] text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>{loc}</p>}
-      {notes && <p className="text-[11px] text-gray-400 italic" style={{ fontFamily: "Outfit, sans-serif" }}>{notes}</p>}
+      {loc && <p className="text-[11px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>{loc}</p>}
+      {notes && <p className="text-[11px] text-fg-subtle-alt italic" style={{ fontFamily: "Outfit, sans-serif" }}>{notes}</p>}
       {entry.details?.primary && (!dateTime || entry.details.primary !== dateTime) && (
-        <p className="text-xs text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {entry.details.primary}
         </p>
       )}
@@ -585,7 +585,7 @@ function FormBlock({ entry }: { entry: ActivityLogEntry }) {
   return (
     <div className="mt-2 space-y-1.5">
       {entry.formName && (
-        <p className="text-xs font-semibold text-gray-700" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
           {entry.formName}
         </p>
       )}
@@ -593,17 +593,17 @@ function FormBlock({ entry }: { entry: ActivityLogEntry }) {
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           {displayFields.map((f, i) => (
             <div key={i}>
-              <span className="text-[10px] text-gray-400 uppercase font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="text-[10px] text-fg-subtle-alt uppercase font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {f.label}
               </span>
-              <p className="text-[11px] text-gray-700 font-medium truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-[11px] text-fg-secondary-alt font-medium truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {f.value}
               </p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {entry.details?.primary || ""}
         </p>
       )}
@@ -616,11 +616,11 @@ function StageBlock({ entry }: { entry: ActivityLogEntry }) {
   const to = entry.toStage || entry.details?.primary || "";
   return (
     <div className="mt-2 flex items-center gap-2 text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
-      {from && <span className="text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{from}</span>}
-      {from && <ChevronRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />}
-      {to && <span className="text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-semibold">{to}</span>}
+      {from && <span className="text-fg-muted-alt bg-surface-muted-alt px-2 py-0.5 rounded">{from}</span>}
+      {from && <ChevronRight className="w-3.5 h-3.5 text-fg-subtle-alt flex-shrink-0" />}
+      {to && <span className="text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded font-semibold">{to}</span>}
       {!from && !to && (
-        <span className="text-gray-500">{entry.details?.primary || ""}</span>
+        <span className="text-fg-muted-alt">{entry.details?.primary || ""}</span>
       )}
     </div>
   );
@@ -632,15 +632,15 @@ function FieldUpdateBlock({ entry }: { entry: ActivityLogEntry }) {
   const newVal = entry.newValue || entry.details?.primary || "";
   return (
     <div className="mt-2 space-y-0.5">
-      {label && <p className="text-[11px] text-gray-400 font-semibold uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>{label}</p>}
+      {label && <p className="text-[11px] text-fg-subtle-alt font-semibold uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>{label}</p>}
       <div className="flex items-center gap-2 text-xs flex-wrap" style={{ fontFamily: "Outfit, sans-serif" }}>
         {oldVal && (
           <>
-            <span className="text-gray-400 line-through">{oldVal}</span>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+            <span className="text-fg-subtle-alt line-through">{oldVal}</span>
+            <ChevronRight className="w-3.5 h-3.5 text-fg-subtle-alt flex-shrink-0" />
           </>
         )}
-        <span className="text-gray-800 font-semibold">{newVal}</span>
+        <span className="text-fg-soft-alt2 font-semibold">{newVal}</span>
       </div>
     </div>
   );
@@ -652,13 +652,13 @@ function GenericBlock({ entry }: { entry: ActivityLogEntry }) {
   return (
     <div className="mt-1.5 space-y-0.5">
       {primary && (
-        <p className="text-xs text-gray-700 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>{primary}</p>
+        <p className="text-xs text-fg-secondary-alt font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>{primary}</p>
       )}
       {secondary && (
-        <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>{secondary}</p>
+        <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>{secondary}</p>
       )}
       {entry.sourceStepName && (
-        <p className="text-[11px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>via {entry.sourceStepName}</p>
+        <p className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>via {entry.sourceStepName}</p>
       )}
     </div>
   );
@@ -716,8 +716,8 @@ function ScribeBlock({
   return (
     <div className="space-y-2 pt-0.5">
       {duration && (
-        <div className="text-xs text-slate-500 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
-          Duration: <span className="text-slate-700 font-semibold">{duration}</span>
+        <div className="text-xs text-fg-muted font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+          Duration: <span className="text-fg-secondary font-semibold">{duration}</span>
         </div>
       )}
 
@@ -727,10 +727,10 @@ function ScribeBlock({
             type="button"
             onClick={handleFill}
             disabled={isFilling}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1F2937] hover:bg-gray-800 text-white shadow-xs transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis shadow-xs transition-all cursor-pointer active:scale-95"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+            <Sparkles className="w-3.5 h-3.5 text-primary-fg-400" />
             <span>{isFilling ? "Filling Fields..." : "Fill with AI"}</span>
           </button>
         )}
@@ -739,10 +739,10 @@ function ScribeBlock({
           <button
             type="button"
             onClick={() => onViewTranscript(entry.scribeSessionId!)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 shadow-xs transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-fg-secondary-alt bg-surface hover:bg-surface-subtle border border-line-alt shadow-xs transition-all cursor-pointer active:scale-95"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <FileText className="w-3.5 h-3.5 text-gray-500" />
+            <FileText className="w-3.5 h-3.5 text-fg-muted-alt" />
             <span>View Scribe</span>
           </button>
         )}
@@ -797,7 +797,7 @@ function ReminderBlock({
     <div className="mt-1 space-y-2.5">
       {/* Note body with blue @mentions */}
       <p
-        className={`text-xs leading-relaxed whitespace-pre-wrap ${isDone ? "text-gray-500 line-through" : "text-gray-800 font-medium"
+        className={`text-xs leading-relaxed whitespace-pre-wrap ${isDone ? "text-fg-muted-alt line-through" : "text-fg-soft-alt2 font-medium"
           }`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
@@ -805,20 +805,20 @@ function ReminderBlock({
       </p>
 
       {/* Assigned members & creator row */}
-      <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-gray-500">
+      <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-fg-muted-alt">
         <div className="flex items-center gap-2 flex-wrap" style={{ fontFamily: "Outfit, sans-serif" }}>
           {assignees.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-gray-400">For:</span>
+              <span className="text-fg-subtle-alt">For:</span>
               {assignees.map((m) => (
-                <span key={String(m.id || m.name)} className="text-blue-600 font-semibold">
+                <span key={String(m.id || m.name)} className="text-primary-fg-600 font-semibold">
                   @{m.name}
                 </span>
               ))}
             </div>
           )}
           {entry.createdByName && (
-            <span className="text-[10px] text-gray-400">
+            <span className="text-[10px] text-fg-subtle-alt">
               · Set by {entry.createdByName}
             </span>
           )}
@@ -829,7 +829,7 @@ function ReminderBlock({
           <button
             type="button"
             onClick={handleToggleDone}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer active:scale-95 bg-[#1F2937] hover:bg-gray-800 text-white shadow-xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer active:scale-95 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis shadow-xs"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Check className="w-3.5 h-3.5" />
@@ -839,24 +839,24 @@ function ReminderBlock({
       </div>
 
       {/* Comments thread */}
-      <div className="pt-2 border-t border-gray-100 space-y-2">
+      <div className="pt-2 border-t border-line-subtle-alt space-y-2">
         {comments.length > 0 && (
           <div className="space-y-1.5">
             {comments.map((cmt) => (
               <div
                 key={cmt.id}
-                className="bg-gray-50/90 border border-gray-100 rounded-lg px-2.5 py-1.5"
+                className="bg-surface-subtle/90 border border-line-subtle-alt rounded-lg px-2.5 py-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-gray-800 truncate">
+                  <span className="text-[11px] font-semibold text-fg-soft-alt2 truncate">
                     {cmt.authorName}
                   </span>
-                  <span className="text-[10px] text-gray-400 whitespace-nowrap">
+                  <span className="text-[10px] text-fg-subtle-alt whitespace-nowrap">
                     {formatTimestamp(cmt.createdAt)}
                   </span>
                 </div>
                 <p
-                  className="text-xs text-gray-700 mt-0.5 leading-snug break-words"
+                  className="text-xs text-fg-secondary-alt mt-0.5 leading-snug break-words"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {renderTextWithMentions(cmt.text, cmt.mentions || assignees, teamMembers)}
@@ -889,7 +889,7 @@ function ReminderBlock({
           <button
             type="button"
             onClick={handlePostComment}
-            className="px-2.5 py-1.5 bg-white hover:bg-gray-100 border border-gray-200 text-gray-800 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+            className="px-2.5 py-1.5 bg-surface hover:bg-surface-muted-alt border border-line-alt text-fg-soft-alt2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 flex items-center gap-1"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Send className="w-3 h-3" />
@@ -1117,7 +1117,7 @@ function ActivityCard({
     if (onFillWithAi) {
       kebabActions.push({
         label: "Fill with AI",
-        icon: <Sparkles className="w-3.5 h-3.5 text-amber-500" />,
+        icon: <Sparkles className="w-3.5 h-3.5 text-warning-fg-500" />,
         onClick: () => {
           onFillWithAi({
             transcriptPreview: entry.transcriptPreview,
@@ -1201,9 +1201,9 @@ function ActivityCard({
                 if (onCloseParentDrawer) onCloseParentDrawer();
                 navigate("/chats", { state: { clientId, channel: "website" } });
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-accent-purple-fg-700 bg-accent-purple-50 hover:bg-accent-purple-100 border border-accent-purple-200 rounded-lg transition-colors cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-purple-600" /> View Website Chat
+              <Globe className="w-3.5 h-3.5 text-accent-purple-fg-600" /> View Website Chat
             </span>
           </div>
         </div>
@@ -1237,13 +1237,13 @@ function ActivityCard({
 
       {/* Card */}
       <div
-        className="flex-1 p-3 rounded-xl border border-gray-200 bg-white hover:border-[#1F2937] hover:shadow-md transition-all select-none"
+        className="flex-1 p-3 rounded-xl border border-line-alt bg-surface hover:border-emphasis-soft-alt hover:shadow-md transition-all select-none"
       >
         {/* Header row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
             <span
-              className="text-sm font-bold text-gray-900 leading-tight"
+              className="text-sm font-bold text-fg-alt leading-tight"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {heading}
@@ -1252,12 +1252,12 @@ function ActivityCard({
             <div className="flex items-center gap-1.5 flex-wrap mt-1">
               {rawType === "scribe" ? (
                 <>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success-fg-700 bg-success-50 border border-success-200/70 px-2.5 py-0.5 rounded-full">
+                    <CheckCircle2 className="w-3 h-3 text-success-fg-600" />
                     Saved
                   </span>
                   {entry.sourceStepName && (
-                    <span className="text-[10px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-[10px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       via {entry.sourceStepName}
                     </span>
                   )}
@@ -1274,7 +1274,7 @@ function ActivityCard({
                     }
                   />
                   {entry.reminderDate && (
-                    <span className="text-[10px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-[10px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Due {formatReminderDateDisplay(entry.reminderDate, entry.reminderTime)}
                     </span>
                   )}
@@ -1283,7 +1283,7 @@ function ActivityCard({
                 <>
                   <StatusPill status={entry.status || "completed"} />
                   {entry.sourceStepName && (
-                    <span className="text-[10px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-[10px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       via {entry.sourceStepName}
                     </span>
                   )}
@@ -1293,7 +1293,7 @@ function ActivityCard({
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <span
-              className="text-[11px] text-gray-400 whitespace-nowrap"
+              className="text-[11px] text-fg-subtle-alt whitespace-nowrap"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {displayTs}
@@ -1305,7 +1305,7 @@ function ActivityCard({
         </div>
 
         {/* Separator */}
-        <div className="border-t border-gray-100 my-2" />
+        <div className="border-t border-line-subtle-alt my-2" />
 
         {/* Type-specific content + kebab spacer */}
         <div>
@@ -1416,31 +1416,31 @@ function ThreadedCard({
 
   return (
     <div className="relative flex gap-3 pb-4 last:pb-0">
-      {!isLast && <div className="absolute left-[17px] top-9 bottom-0 w-[2px] z-0 bg-[#1F2937]" />}
-      <div className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border-2" style={{ backgroundColor: "#1F2937", borderColor: "#374151", boxShadow: "0 2px 6px rgba(0, 0, 0, 0.18)" }}>
-        {isWhatsapp ? <MessageCircle className="w-4 h-4 text-white" /> : <MessageSquare className="w-4 h-4 text-white" />}
+      {!isLast && <div className="absolute left-[17px] top-9 bottom-0 w-[2px] z-0 bg-emphasis-soft-alt" />}
+      <div className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border-2" style={{ backgroundColor: "var(--emphasis-soft-alt)", borderColor: "var(--emphasis-muted-alt)", boxShadow: "0 2px 6px rgba(0, 0, 0, 0.18)" }}>
+        {isWhatsapp ? <MessageCircle className="w-4 h-4 text-fg-on-emphasis" /> : <MessageSquare className="w-4 h-4 text-fg-on-emphasis" />}
       </div>
 
-      <div className="flex-1 p-3 rounded-xl border border-gray-200 bg-white hover:border-[#1F2937] hover:shadow-md transition-all select-none space-y-2">
+      <div className="flex-1 p-3 rounded-xl border border-line-alt bg-surface hover:border-emphasis-soft-alt hover:shadow-md transition-all select-none space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <span className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {title}
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success-100 text-success-fg-800">
                 {group.entries.length} {group.entries.length === 1 ? "message" : "messages"}
               </span>
             </div>
-            {group.phone && <p className="text-[11px] text-gray-400 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>{group.phone}</p>}
+            {group.phone && <p className="text-[11px] text-fg-subtle-alt mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>{group.phone}</p>}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <span className="text-[11px] text-gray-400 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>{latestTs}</span>
+            <span className="text-[11px] text-fg-subtle-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>{latestTs}</span>
             <KebabMenu actions={kebabActions} />
           </div>
         </div>
 
-        <div className="border-t border-gray-100 my-2" />
+        <div className="border-t border-line-subtle-alt my-2" />
 
         {/* Threaded message list in ascending order */}
         <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
@@ -1450,7 +1450,7 @@ function ThreadedCard({
             const msgTs = formatTimestamp(entry.timestamp || entry.date || "");
             return (
               <div key={entry.id} className="space-y-1">
-                <div className={`flex items-center justify-between text-[10px] text-gray-400 px-1`} style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className={`flex items-center justify-between text-[10px] text-fg-subtle-alt px-1`} style={{ fontFamily: "Outfit, sans-serif" }}>
                   <span>{dir === "sent" ? "Sent" : "Received"} · {msgTs}</span>
                   <StatusPill status={entry.status || "delivered"} />
                 </div>
@@ -2059,7 +2059,7 @@ export default function ActivityTab({
   return (
     <div>
       {/* Top Filter Bar */}
-      <div className="flex items-center justify-start gap-2 mb-4 pb-3 border-b border-gray-100">
+      <div className="flex items-center justify-start gap-2 mb-4 pb-3 border-b border-line-subtle-alt">
         <div
           className="relative flex-1 min-w-0 flex items-center group"
           onMouseMove={handleActionTabsMouseMove}
@@ -2071,7 +2071,7 @@ export default function ActivityTab({
               onMouseEnter={() => startHoverScroll("left")}
               onMouseLeave={stopHoverScroll}
               onClick={() => scrollActionTabs("left")}
-              className="absolute left-0 z-10 w-7 h-8 flex items-center justify-start pl-0.5 bg-gradient-to-r from-white via-white/95 to-transparent text-gray-500 hover:text-gray-900 cursor-pointer transition-colors"
+              className="absolute left-0 z-10 w-7 h-8 flex items-center justify-start pl-0.5 bg-gradient-to-r from-surface via-surface/95 to-transparent text-fg-muted-alt hover:text-fg-alt cursor-pointer transition-colors"
               aria-label="Scroll actions left"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -2102,7 +2102,7 @@ export default function ActivityTab({
                     setForcedPanel(null);
                     setActiveActionTab(tab.id);
                   }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${isActive ? "bg-[#1F2937] text-white shadow-sm font-semibold" : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${isActive ? "bg-emphasis-soft-alt text-fg-on-emphasis shadow-sm font-semibold" : "bg-surface-muted-alt text-fg-tertiary-alt hover:bg-surface-strong-alt hover:text-fg-alt"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -2117,7 +2117,7 @@ export default function ActivityTab({
               onMouseEnter={() => startHoverScroll("right")}
               onMouseLeave={stopHoverScroll}
               onClick={() => scrollActionTabs("right")}
-              className="absolute right-0 z-10 w-7 h-8 flex items-center justify-end pr-0.5 bg-gradient-to-l from-white via-white/95 to-transparent text-gray-500 hover:text-gray-900 cursor-pointer transition-colors"
+              className="absolute right-0 z-10 w-7 h-8 flex items-center justify-end pr-0.5 bg-gradient-to-l from-surface via-surface/95 to-transparent text-fg-muted-alt hover:text-fg-alt cursor-pointer transition-colors"
               aria-label="Scroll actions right"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -2128,10 +2128,10 @@ export default function ActivityTab({
 
       {/* ── Activity compose panel ── */}
       {activeActionTab === "reminder" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <BellRing className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <BellRing className="w-4 h-4 text-fg-soft-alt3" />
               <span>Add Activity</span>
             </div>
 
@@ -2140,10 +2140,10 @@ export default function ActivityTab({
               <button
                 type="button"
                 onClick={() => setShowMemberDropdown((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-gray-200 hover:border-gray-300 text-gray-700 shadow-2xs cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-surface border border-line-alt hover:border-line-strong-alt text-fg-secondary-alt shadow-2xs cursor-pointer transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <Users className="w-3.5 h-3.5 text-gray-500" />
+                <Users className="w-3.5 h-3.5 text-fg-muted-alt" />
                 <span className="max-w-[160px] truncate">
                   {reminderAssignees.length === 0
                     ? "Select team member"
@@ -2151,7 +2151,7 @@ export default function ActivityTab({
                       ? reminderAssignees[0].name
                       : `${reminderAssignees[0].name} +${reminderAssignees.length - 1}`}
                 </span>
-                <ChevronDown className="w-3 h-3 text-gray-400" />
+                <ChevronDown className="w-3 h-3 text-fg-subtle-alt" />
               </button>
 
               {showMemberDropdown && (
@@ -2340,7 +2340,7 @@ export default function ActivityTab({
                 setReminderDate(getTodayDateStr());
                 setReminderTime(getDefaultTimeStr());
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <BellRing className="w-3.5 h-3.5" /> Save Activity
@@ -2351,13 +2351,13 @@ export default function ActivityTab({
 
       {/* ── Comment compose panel (Default action card) ── */}
       {activeActionTab === "comment" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <FileText className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <FileText className="w-4 h-4 text-fg-soft-alt3" />
               <span>Add Comment / Note</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientName || "Client"} · Internal Note
             </span>
           </div>
@@ -2367,7 +2367,7 @@ export default function ActivityTab({
             placeholder={`Add an internal comment or note for ${clientName || "client"}...`}
             value={actionText}
             onChange={(e) => setActionText(e.target.value)}
-            className="w-full text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/10 focus:border-[#1F2937] transition-all text-gray-800"
+            className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
 
@@ -2396,7 +2396,7 @@ export default function ActivityTab({
                 toast.success("Comment added successfully");
                 setActionText("");
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <FileText className="w-3.5 h-3.5" /> Post Comment
@@ -2407,13 +2407,13 @@ export default function ActivityTab({
 
       {/* ── WhatsApp compose panel ── */}
       {activeActionTab === "whatsapp" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <MessageCircle className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <MessageCircle className="w-4 h-4 text-fg-soft-alt3" />
               <span>Send WhatsApp Message</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientPhone || clientEmail || "WhatsApp Direct"}
             </span>
           </div>
@@ -2423,19 +2423,19 @@ export default function ActivityTab({
             placeholder={`Type WhatsApp message for ${clientName || "client"}...`}
             value={actionText}
             onChange={(e) => setActionText(e.target.value)}
-            className="w-full text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/10 focus:border-[#1F2937] transition-all text-gray-800"
+            className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
 
           {/* Template inline selector when gear menu option toggled */}
           {showWpTemplateModal && (
-            <div className="p-3 bg-white border border-gray-200 rounded-xl space-y-2 text-xs">
-              <p className="font-semibold text-gray-900">Select Approved WhatsApp Template</p>
+            <div className="p-3 bg-surface border border-line-alt rounded-xl space-y-2 text-xs">
+              <p className="font-semibold text-fg-alt">Select Approved WhatsApp Template</p>
               <div className="flex items-center gap-2">
                 <select
                   value={wpSelectedTplId || (approvedTemplates[0]?.id || "")}
                   onChange={(e) => setWpSelectedTplId(e.target.value)}
-                  className="flex-1 text-xs px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none"
+                  className="flex-1 text-xs px-2.5 py-1.5 bg-surface-subtle border border-line-alt rounded-lg focus:outline-none"
                 >
                   {approvedTemplates.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -2474,14 +2474,14 @@ export default function ActivityTab({
                       setShowWpTemplateModal(false);
                     }
                   }}
-                  className="px-3 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white font-semibold rounded-lg shadow-sm"
+                  className="px-3 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-semibold rounded-lg shadow-sm"
                 >
                   Send Template
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowWpTemplateModal(false)}
-                  className="px-2 py-1.5 text-gray-500 hover:text-gray-700"
+                  className="px-2 py-1.5 text-fg-muted-alt hover:text-fg-secondary-alt"
                 >
                   Cancel
                 </button>
@@ -2493,7 +2493,7 @@ export default function ActivityTab({
             <div className="flex items-center gap-1.5 relative">
               {/* Paperclip attach button */}
               <label
-                className="p-1.5 rounded-lg text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-secondary-alt hover:bg-surface-strong-alt transition-colors cursor-pointer"
                 title="Attach Document / Link"
               >
                 <Paperclip className="w-4 h-4" />
@@ -2515,23 +2515,23 @@ export default function ActivityTab({
                 <button
                   type="button"
                   onClick={() => setShowWpGearMenu(!showWpGearMenu)}
-                  className="p-1.5 rounded-lg text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer flex items-center gap-1 text-xs"
+                  className="p-1.5 rounded-lg text-fg-secondary-alt hover:bg-surface-strong-alt transition-colors cursor-pointer flex items-center gap-1 text-xs"
                   title="WhatsApp Settings & Templates"
                 >
                   <Settings className="w-4 h-4" />
                 </button>
 
                 {showWpGearMenu && (
-                  <div className="absolute left-0 top-full mt-1 bg-white rounded-xl border border-gray-200 shadow-xl py-1 z-50 min-w-[200px]">
+                  <div className="absolute left-0 top-full mt-1 bg-surface rounded-xl border border-line-alt shadow-xl py-1 z-50 min-w-[200px]">
                     <button
                       type="button"
                       onClick={() => {
                         setShowWpGearMenu(false);
                         setShowWpTemplateModal(true);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left text-gray-700 hover:bg-gray-50"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left text-fg-secondary-alt hover:bg-surface-subtle"
                     >
-                      <FileText className="w-3.5 h-3.5 text-gray-700" />
+                      <FileText className="w-3.5 h-3.5 text-fg-secondary-alt" />
                       <span>Send WhatsApp Template</span>
                     </button>
                     <button
@@ -2554,9 +2554,9 @@ export default function ActivityTab({
                         }
                         toast.success(`Client ${clientName || ""} enrolled in Intake Onboarding Campaign`);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left text-gray-700 hover:bg-gray-50"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left text-fg-secondary-alt hover:bg-surface-subtle"
                     >
-                      <Zap className="w-3.5 h-3.5 text-gray-700" />
+                      <Zap className="w-3.5 h-3.5 text-fg-secondary-alt" />
                       <span>Enroll in Automation Campaign</span>
                     </button>
                   </div>
@@ -2594,7 +2594,7 @@ export default function ActivityTab({
                 toast.success(`WhatsApp message sent to ${clientName || "client"}`);
                 setActionText("");
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <MessageCircle className="w-3.5 h-3.5" /> Send WhatsApp
@@ -2605,24 +2605,24 @@ export default function ActivityTab({
 
       {/* ── Call panel ── */}
       {activeActionTab === "call" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <Phone className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <Phone className="w-4 h-4 text-fg-soft-alt3" />
               <span>Outbound Call & AI Dialer</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientPhone || "+1 (555) 123-4567"}
             </span>
           </div>
-          <p className="text-xs text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <p className="text-xs text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
             Schedule a follow-up call or initiate an immediate phone call with {clientName || "the client"}.
           </p>
           <div className="flex items-center justify-end gap-2 pt-1 flex-wrap">
             <button
               type="button"
               onClick={() => handleOpenScheduleCall("schedule")}
-              className="px-3.5 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 bg-surface border border-line-strong-alt text-fg-secondary-alt hover:bg-surface-muted-alt rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <CalendarClock className="w-3.5 h-3.5" /> Schedule Call
@@ -2644,7 +2644,7 @@ export default function ActivityTab({
                 }
                 toast.success(`Outbound call initiated to ${clientName || "client"}`);
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Phone className="w-3.5 h-3.5" /> Trigger Call
@@ -2655,13 +2655,13 @@ export default function ActivityTab({
 
       {/* ── SMS compose panel ── */}
       {activeActionTab === "sms" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <MessageSquare className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <MessageSquare className="w-4 h-4 text-fg-soft-alt3" />
               <span>Send SMS Message</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientPhone || "+1 (555) 123-4567"}
             </span>
           </div>
@@ -2670,11 +2670,11 @@ export default function ActivityTab({
             placeholder={`Type SMS message for ${clientName || "client"}...`}
             value={actionText}
             onChange={(e) => setActionText(e.target.value)}
-            className="w-full text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/10 focus:border-[#1F2937] transition-all text-gray-800"
+            className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-gray-500 font-mono">{actionText.length} / 160 chars</span>
+            <span className="text-[11px] text-fg-muted-alt font-mono">{actionText.length} / 160 chars</span>
             <button
               type="button"
               onClick={() => {
@@ -2705,7 +2705,7 @@ export default function ActivityTab({
                 toast.success(`SMS sent to ${clientName || "client"}`);
                 setActionText("");
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <MessageSquare className="w-3.5 h-3.5" /> Send SMS
@@ -2716,13 +2716,13 @@ export default function ActivityTab({
 
       {/* ── Email compose panel ── */}
       {activeActionTab === "email" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <Mail className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <Mail className="w-4 h-4 text-fg-soft-alt3" />
               <span>Compose Email</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientEmail || "client@email.com"}
             </span>
           </div>
@@ -2731,7 +2731,7 @@ export default function ActivityTab({
             placeholder="Subject line..."
             value={emailSubject}
             onChange={(e) => setEmailSubject(e.target.value)}
-            className="w-full text-xs px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/10 focus:border-[#1F2937] transition-all text-gray-800"
+            className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
           <textarea
@@ -2739,7 +2739,7 @@ export default function ActivityTab({
             placeholder={`Type email content for ${clientName || "client"}...`}
             value={actionText}
             onChange={(e) => setActionText(e.target.value)}
-            className="w-full text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/10 focus:border-[#1F2937] transition-all text-gray-800"
+            className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
           <div className="flex items-center justify-end gap-2">
@@ -2769,7 +2769,7 @@ export default function ActivityTab({
                 setEmailSubject("");
                 setActionText("");
               }}
-              className="px-4 py-1.5 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Mail className="w-3.5 h-3.5" /> Send Email
@@ -2780,17 +2780,17 @@ export default function ActivityTab({
 
       {/* ── Appointment panel — opens real drawer ── */}
       {activeActionTab === "appointment" && (
-        <div className="mb-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 shadow-xs space-y-3">
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-900 font-semibold text-xs uppercase tracking-wider">
-              <Calendar className="w-4 h-4 text-[#1F2937]" />
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <Calendar className="w-4 h-4 text-fg-soft-alt3" />
               <span>Book Appointment</span>
             </div>
-            <span className="text-xs text-gray-800 font-medium bg-gray-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
               {clientName || "Client"}
             </span>
           </div>
-          <p className="text-xs text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <p className="text-xs text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
             Schedule a new appointment with {clientName || "the client"} using the full booking flow.
           </p>
           <div className="flex items-center justify-center">
@@ -2803,7 +2803,7 @@ export default function ActivityTab({
                   handleOpenScheduleAppt("create");
                 }
               }}
-              className="px-5 py-2 bg-[#1F2937] hover:bg-gray-800 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-2 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Calendar className="w-3.5 h-3.5" /> Create New Appointment
@@ -2815,7 +2815,7 @@ export default function ActivityTab({
       {/* ── Timeline ── */}
       <div className="relative p-2">
         {timelineItems.length === 0 ? (
-          <div className="text-center py-10 text-gray-400 italic text-sm">{emptyMessage}</div>
+          <div className="text-center py-10 text-fg-subtle-alt italic text-sm">{emptyMessage}</div>
         ) : (
           timelineItems.map((item, i) => {
             const isLast = i === timelineItems.length - 1;

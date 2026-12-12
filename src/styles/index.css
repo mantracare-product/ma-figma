@@ -2,4 +2,5 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './globals.css';
-@import './dark-compat.css';
+@import './appearance.css';
+@import './presets.css';

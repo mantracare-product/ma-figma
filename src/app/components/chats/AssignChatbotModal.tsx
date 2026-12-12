@@ -86,7 +86,7 @@ export default function AssignChatbotModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-background border border-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border">
@@ -110,8 +110,8 @@ export default function AssignChatbotModal({
         {/* Content */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
           {showTakeoverConfirm && selectedBot ? (
-            <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-3">
-              <div className="flex items-center gap-2.5 text-amber-600 font-semibold text-sm">
+            <div className="p-4 bg-warning-500/10 border border-warning-500/30 rounded-xl space-y-3">
+              <div className="flex items-center gap-2.5 text-warning-fg-600 font-semibold text-sm">
                 <AlertTriangle className="w-5 h-5 flex-shrink-0" />
                 <span>Confirm Unassigning Staff</span>
               </div>
@@ -129,7 +129,7 @@ export default function AssignChatbotModal({
                 <Button
                   variant="primary"
                   onClick={handleConfirmTakeover}
-                  className="flex-1 text-xs bg-amber-600 hover:bg-amber-700 text-white"
+                  className="flex-1 text-xs bg-warning-600 hover:bg-warning-700 text-fg-on-emphasis"
                 >
                   Assign Bot & Unassign Staff
                 </Button>

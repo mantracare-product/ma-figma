@@ -92,26 +92,26 @@ export default function StageContentDrawer({
     <div className="fixed inset-0 z-50 flex justify-end overflow-hidden animate-in fade-in duration-200">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-emphasis/50 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-lg bg-white shadow-2xl h-full flex flex-col z-50 border-l border-slate-200 animate-in slide-in-from-right duration-300">
+      <div className="relative w-full max-w-lg bg-surface shadow-2xl h-full flex flex-col z-50 border-l border-line animate-in slide-in-from-right duration-300">
         {/* Drawer Header */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="p-5 sm:p-6 border-b border-line-subtle flex items-center justify-between bg-surface-subtle/70">
           <div className="space-y-1 min-w-0 pr-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 border border-primary-200 text-primary-fg-700 text-[10px] font-bold uppercase tracking-wider">
               <span>{processName}</span>
             </div>
-            <h3 className="text-lg font-bold text-slate-900 truncate">{title}</h3>
-            <p className="text-xs text-slate-500 font-medium">Stage Guidance &amp; Interactive Details</p>
+            <h3 className="text-lg font-bold text-fg truncate">{title}</h3>
+            <p className="text-xs text-fg-muted font-medium">Stage Guidance &amp; Interactive Details</p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -119,20 +119,20 @@ export default function StageContentDrawer({
 
         {/* Drawer Body - ONLY what the HTML block shows */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs">
+          <div className="rounded-2xl border border-line/90 bg-surface p-6 shadow-2xs">
             <div
-              className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed [&_h1]:text-lg [&_h1]:font-bold [&_h1]:text-slate-900 [&_h1]:mb-3 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2.5 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mb-2 [&_p]:mb-2.5 [&_strong]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1 [&_a]:text-blue-600 [&_a]:underline"
+              className="prose prose-slate max-w-none text-sm text-fg-secondary leading-relaxed [&_h1]:text-lg [&_h1]:font-bold [&_h1]:text-fg [&_h1]:mb-3 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-fg [&_h2]:mb-2.5 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-fg [&_h3]:mb-2 [&_p]:mb-2.5 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1 [&_a]:text-primary-fg-600 [&_a]:underline"
               dangerouslySetInnerHTML={{ __html: dynamicHtml }}
             />
           </div>
         </div>
 
         {/* Drawer Footer */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-end">
+        <div className="p-4 sm:p-5 border-t border-line-subtle bg-surface-subtle/80 flex items-center justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis font-bold text-xs shadow-xs transition-all cursor-pointer"
           >
             Close Details
           </button>

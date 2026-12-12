@@ -265,15 +265,15 @@ export default function ShareTaskDrawer({
       onClose={onClose}
       title="Share Task"
       subtitle={`${task.code} · ${task.title}`}
-      icon={<Share2 className="w-5 h-5 text-slate-700" />}
+      icon={<Share2 className="w-5 h-5 text-fg-secondary" />}
       width="max-w-[560px]"
       zIndex={660}
-      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50"
+      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-surface-subtle/50"
     >
       {/* ── Direct Link Card ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-4 shadow-xs space-y-2">
-        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-          <Link2 className="w-3.5 h-3.5 text-slate-500" />
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-4 shadow-xs space-y-2">
+        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
+          <Link2 className="w-3.5 h-3.5 text-fg-muted" />
           <span>Task Direct Link</span>
           <InfoTooltip content="Shareable browser link directly opening this task detail drawer" />
         </label>
@@ -282,12 +282,12 @@ export default function ShareTaskDrawer({
             type="text"
             readOnly
             value={taskUrl}
-            className="flex-1 text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl text-slate-700 font-mono select-all focus:outline-none"
+            className="flex-1 text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-fg-secondary font-mono select-all focus:outline-none"
           />
           <button
             type="button"
             onClick={handleCopyLink}
-            className="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-soft flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>{copiedLink ? "Copied" : "Copy"}</span>
@@ -297,7 +297,7 @@ export default function ShareTaskDrawer({
 
       {/* ── Channel Selector Tabs ── */}
       <div className="space-y-1.5">
-        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
           <span>Delivery Channel</span>
           <InfoTooltip content="Choose how to dispatch this task notification to team members or contacts" />
         </label>
@@ -319,8 +319,8 @@ export default function ShareTaskDrawer({
               }}
               className={`p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 channel === c.id
-                  ? "bg-[#1E293B] text-white border-slate-900 shadow-xs"
-                  : "bg-white text-slate-700 border-gray-200 hover:bg-slate-50"
+                  ? "bg-emphasis-soft-alt3 text-fg-on-emphasis border-emphasis shadow-xs"
+                  : "bg-surface text-fg-secondary border-line-alt hover:bg-surface-subtle"
               }`}
             >
               {c.icon}
@@ -332,15 +332,15 @@ export default function ShareTaskDrawer({
 
       {/* ── Channel Account Picker (SMS / WhatsApp / Email) ── */}
       {channel !== "patient_app" && CONNECTED_ACCOUNTS[channel]?.length > 0 && (
-        <div className="bg-white border border-gray-200/90 rounded-2xl p-4 shadow-xs space-y-2">
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+        <div className="bg-surface border border-line-alt/90 rounded-2xl p-4 shadow-xs space-y-2">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
             <span>Sender Account</span>
             <InfoTooltip content="Outbound sender identity / phone number for this transmission" />
           </label>
           <select
             value={connectedAccount}
             onChange={(e) => setConnectedAccount(e.target.value)}
-            className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 font-semibold cursor-pointer"
+            className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-fg font-semibold cursor-pointer"
           >
             {CONNECTED_ACCOUNTS[channel].map((acc) => (
               <option key={acc.value} value={acc.value}>
@@ -353,31 +353,31 @@ export default function ShareTaskDrawer({
 
       {/* ── Client Portal Channel: Pick Clients Available on Portal & Send to Chat ── */}
       {channel === "patient_app" ? (
-        <div className="bg-white border border-gray-200/90 rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="bg-surface border border-line-alt/90 rounded-2xl p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-              <Smartphone className="w-3.5 h-3.5 text-slate-500" />
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
+              <Smartphone className="w-3.5 h-3.5 text-fg-muted" />
               <span>Clients Available on Portal</span>
               <InfoTooltip content="Select which portal-registered clients will receive this task in their companion app and chat messages" />
             </label>
-            <span className="text-[11px] text-slate-500 font-medium">
+            <span className="text-[11px] text-fg-muted font-medium">
               {selectedPortalClientIds.length} selected
             </span>
           </div>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search portal clients by name or email..."
               value={portalClientSearch}
               onChange={(e) => setPortalClientSearch(e.target.value)}
-              className="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none"
+              className="w-full text-xs pl-8 pr-3 py-2 bg-surface-subtle border border-line-alt rounded-xl text-fg focus:bg-surface focus:outline-none"
             />
           </div>
 
           {/* Client List */}
-          <div className="max-h-48 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl bg-white">
+          <div className="max-h-48 overflow-y-auto divide-y divide-line-subtle-alt border border-line-alt rounded-xl bg-surface">
             {portalClients.slice(0, 10).map((client) => {
               const isSelected = selectedPortalClientIds.includes(client.id);
               return (
@@ -389,7 +389,7 @@ export default function ShareTaskDrawer({
                     );
                   }}
                   className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors ${
-                    isSelected ? "bg-slate-50" : "hover:bg-slate-50/50"
+                    isSelected ? "bg-surface-subtle" : "hover:bg-surface-subtle/50"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -397,15 +397,15 @@ export default function ShareTaskDrawer({
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => {}} // handled by row click
-                      className="rounded border-gray-300 text-[#1456f0] focus:ring-[#1456f0]"
+                      className="rounded border-line-strong-alt text-brand-fg focus:ring-brand"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900 truncate">{client.name}</p>
-                      <p className="text-[10px] text-slate-500 truncate">{client.email || client.phone}</p>
+                      <p className="text-xs font-semibold text-fg truncate">{client.name}</p>
+                      <p className="text-[10px] text-fg-muted truncate">{client.email || client.phone}</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
                     Portal Active
                   </span>
                 </div>
@@ -413,14 +413,14 @@ export default function ShareTaskDrawer({
             })}
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed bg-blue-50/60 p-2.5 rounded-xl border border-blue-100">
+          <p className="text-[11px] text-fg-muted leading-relaxed bg-primary-50/60 p-2.5 rounded-xl border border-primary-100">
             💬 <strong>Live Chat Integration:</strong> Sharing this task will post the briefing directly into the client's care chat in their Companion App.
           </p>
         </div>
       ) : (
         /* Recipient Picker for SMS / WhatsApp / Email */
-        <div className="bg-white border border-gray-200/90 rounded-2xl p-4 shadow-xs space-y-3">
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+        <div className="bg-surface border border-line-alt/90 rounded-2xl p-4 shadow-xs space-y-3">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
             <span>Recipients</span>
             <InfoTooltip content="Select contacts or enter phone/email addresses directly" />
           </label>
@@ -435,10 +435,10 @@ export default function ShareTaskDrawer({
       )}
 
       {/* ── Message Composer ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-4 shadow-xs space-y-3">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-4 shadow-xs space-y-3">
         {channel === "email" && (
           <div className="space-y-1.5">
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
               <span>Subject Line</span>
               <InfoTooltip content="Email subject headline displayed in recipient inbox" />
             </label>
@@ -446,13 +446,13 @@ export default function ShareTaskDrawer({
               type="text"
               value={emailSubject}
               onChange={(e) => setEmailSubject(e.target.value)}
-              className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 focus:bg-white"
+              className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-fg focus:bg-surface"
             />
           </div>
         )}
 
         <div className="space-y-1.5">
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-secondary">
             <span>{channel === "email" ? "Email Message Body" : "Message Body"}</span>
             <InfoTooltip content="Content sent to recipient with task brief" />
           </label>
@@ -460,9 +460,9 @@ export default function ShareTaskDrawer({
             rows={5}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 focus:bg-white resize-none font-sans"
+            className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-fg focus:bg-surface resize-none font-sans"
           />
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
+          <div className="flex items-center justify-between text-[11px] text-fg-subtle">
             <span>{message.length} characters</span>
             {channel === "sms" && (
               <span>~{Math.ceil(message.length / 160) || 1} SMS segment(s)</span>
@@ -472,18 +472,18 @@ export default function ShareTaskDrawer({
       </div>
 
       {/* ── Bottom Action Bar (Removed from Header, Now Placed at Bottom) ── */}
-      <div className="pt-2 border-t border-gray-200 flex items-center justify-end gap-2.5">
+      <div className="pt-2 border-t border-line-alt flex items-center justify-end gap-2.5">
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+          className="px-4 py-2 rounded-xl border border-line-alt text-xs font-semibold text-fg-secondary-alt hover:bg-surface-subtle transition-colors cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handlePrimaryAction}
-          className="px-5 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="px-5 py-2 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           {channel === "patient_app"
             ? "Publish to Client Portal & Chat"

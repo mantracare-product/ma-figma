@@ -68,7 +68,7 @@ export function AdminScopingRulesEditor({
       {showHeader && (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
-            <span className="text-xs font-semibold text-gray-700">
+            <span className="text-xs font-semibold text-fg-secondary-alt">
               Scope Rules
             </span>
             <InfoTooltip text="Define which tenant organizations have visibility to this item based on industry category, industries, and locations." size="sm" />
@@ -77,7 +77,7 @@ export function AdminScopingRulesEditor({
             <button
               type="button"
               onClick={handleAddRule}
-              className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
               title="Add another scope rule"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -88,19 +88,19 @@ export function AdminScopingRulesEditor({
       )}
 
       {rules.length === 0 ? (
-        <div className="border border-dashed border-gray-200 rounded-lg p-3.5 bg-gray-50/70 text-center">
-          <div className="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center mx-auto mb-1.5">
+        <div className="border border-dashed border-line-alt rounded-lg p-3.5 bg-surface-subtle/70 text-center">
+          <div className="w-7 h-7 rounded-full bg-surface-muted-alt text-fg-tertiary-alt flex items-center justify-center mx-auto mb-1.5">
             <Globe className="w-3.5 h-3.5" />
           </div>
-          <p className="text-xs font-medium text-gray-700">All Industries & Countries</p>
-          <p className="text-[11px] text-gray-400 mt-0.5 max-w-xs mx-auto">
+          <p className="text-xs font-medium text-fg-secondary-alt">All Industries & Countries</p>
+          <p className="text-[11px] text-fg-subtle-alt mt-0.5 max-w-xs mx-auto">
             No scope restrictions added.
           </p>
           {!isReadOnly && (
             <button
               type="button"
               onClick={handleAddRule}
-              className="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-gray-200 hover:border-gray-300 rounded-md text-xs font-medium text-gray-700 hover:text-blue-600 shadow-2xs transition-all cursor-pointer"
+              className="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 bg-surface border border-line-alt hover:border-line-strong-alt rounded-md text-xs font-medium text-fg-secondary-alt hover:text-primary-fg-600 shadow-2xs transition-all cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               Add Scope Rule
@@ -129,18 +129,18 @@ export function AdminScopingRulesEditor({
             return (
               <div
                 key={ruleKey}
-                className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-2xs"
+                className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs"
               >
                 {/* Rule Header Dropdown Toggle */}
                 <div
                   onClick={() => toggleRule(ruleKey)}
-                  className="w-full px-3 py-2 bg-gray-50/80 hover:bg-gray-100/70 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+                  className="w-full px-3 py-2 bg-surface-subtle/80 hover:bg-surface-muted-alt/70 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`}
+                      className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`}
                     />
-                    <span className="text-xs font-medium text-gray-700">
+                    <span className="text-xs font-medium text-fg-secondary-alt">
                       Rule {idx + 1}
                     </span>
                   </div>
@@ -151,7 +151,7 @@ export function AdminScopingRulesEditor({
                         e.stopPropagation();
                         handleRemoveRule(idx);
                       }}
-                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors cursor-pointer shrink-0 ml-2"
+                      className="p-1 text-fg-subtle-alt hover:text-danger-fg-600 hover:bg-danger-50 rounded transition-colors cursor-pointer shrink-0 ml-2"
                       title="Remove this rule"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ export function AdminScopingRulesEditor({
 
                 {/* Rule Body (Expanded) */}
                 {isOpen && (
-                  <div className="p-3 space-y-3 border-t border-gray-100 bg-white">
+                  <div className="p-3 space-y-3 border-t border-line-subtle-alt bg-surface">
                     {/* Step 1: Industry Category */}
                     <div>
                       <AdminCategoryDropdown
@@ -196,8 +196,8 @@ export function AdminScopingRulesEditor({
                     {/* Step 3: Country (Optional) */}
                     <div>
                       <div className="flex items-center mb-1">
-                        <label className="block text-[11px] font-medium text-gray-700">
-                          3. Country <span className="text-[10px] font-normal text-gray-400">(optional)</span>
+                        <label className="block text-[11px] font-medium text-fg-secondary-alt">
+                          3. Country <span className="text-[10px] font-normal text-fg-subtle-alt">(optional)</span>
                         </label>
                         <InfoTooltip text="Optional. If country conditions are added, they only apply to selected countries. If left empty, it applies to all locations by default." size="sm" />
                       </div>
@@ -220,7 +220,7 @@ export function AdminScopingRulesEditor({
                     {allowEntities && (
                       <div>
                         <div className="flex items-center mb-1.5">
-                          <label className="block text-[11px] font-medium text-gray-700">
+                          <label className="block text-[11px] font-medium text-fg-secondary-alt">
                             4. Entity Availability
                           </label>
                           <InfoTooltip text="Choose one or more entities this rule applies to: Client, Process, Appointment, or Invoice." size="sm" />
@@ -258,8 +258,8 @@ export function AdminScopingRulesEditor({
                                 }}
                                 className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer select-none ${
                                   isSelected
-                                    ? "bg-blue-50/80 border-blue-500 text-blue-700 ring-1 ring-blue-500/15"
-                                    : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50 hover:border-gray-300"
+                                    ? "bg-primary-50/80 border-primary-500 text-primary-fg-700 ring-1 ring-primary-500/15"
+                                    : "bg-surface border-line-alt text-fg-muted-alt hover:bg-surface-subtle hover:border-line-strong-alt"
                                 }`}
                               >
                                 <div className="flex items-center gap-1.5 min-w-0">
@@ -267,7 +267,7 @@ export function AdminScopingRulesEditor({
                                   <span className="truncate">{ent.label}</span>
                                 </div>
                                 {isSelected && (
-                                  <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-1" />
+                                  <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-1" />
                                 )}
                               </button>
                             );
@@ -286,7 +286,7 @@ export function AdminScopingRulesEditor({
               <button
                 type="button"
                 onClick={handleAddRule}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Rule

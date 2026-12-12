@@ -84,9 +84,9 @@ export default function MainLayout() {
   }, [user]);
 
   return (
-    <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
+    <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Compact Top Header ── */}
-      <header className="h-12 max-lg:h-auto max-lg:flex-wrap bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
         <div className="lg:hidden h-12 flex items-center shrink-0 gap-1 pl-1 pr-2">
           <button
@@ -96,7 +96,7 @@ export default function MainLayout() {
             aria-label="Open navigation menu"
             aria-expanded={mobileNavOpen}
             aria-controls={MOBILE_NAV_ID}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456f0]"
+            className="h-11 w-11 inline-flex items-center justify-center rounded-xl text-fg-secondary-alt hover:bg-surface-muted-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -106,7 +106,7 @@ export default function MainLayout() {
         </div>
         {/* Left Brand / Nav Toggle Area (Aligned with Sidebar) */}
         <div
-          className={`max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-gray-200/90 ${
+          className={`max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-line-alt/90 ${
             isCollapsed
               ? "w-[68px] min-w-[68px] max-w-[68px] justify-center px-2"
               : "w-64 min-w-[256px] max-w-[256px] justify-between px-4"
@@ -117,7 +117,7 @@ export default function MainLayout() {
             <button
               type="button"
               onClick={() => setCollapsed(false)}
-              className="p-1 rounded-xl hover:bg-gray-100 transition-all cursor-pointer flex items-center justify-center group"
+              className="p-1 rounded-xl hover:bg-surface-muted-alt transition-all cursor-pointer flex items-center justify-center group"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
@@ -155,7 +155,7 @@ export default function MainLayout() {
         <MobileNavDrawer triggerRef={menuTriggerRef}>
           <Sidebar />
         </MobileNavDrawer>
-        <main className="flex-1 overflow-y-auto relative min-w-0 bg-[#fafafa]">
+        <main className="app-canvas flex-1 overflow-y-auto relative min-w-0 bg-canvas">
           <Outlet />
         </main>
       </div>

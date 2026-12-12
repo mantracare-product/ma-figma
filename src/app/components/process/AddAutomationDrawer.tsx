@@ -281,51 +281,51 @@ export const WORKFLOW_CATALOG_STEPS: CatalogStepItem[] = [
 ];
 
 const STEP_ICON_MAP: Record<string, React.ReactNode> = {
-  clock: <Clock className="w-4 h-4 text-white" />,
-  x: <X className="w-4 h-4 text-white" />,
-  split: <Split className="w-4 h-4 text-white" />,
-  zap: <Zap className="w-4 h-4 text-white" />,
-  edit: <Edit className="w-4 h-4 text-white" />,
-  usercheck: <UserCheck className="w-4 h-4 text-white" />,
-  phonecall: <PhoneCall className="w-4 h-4 text-white" />,
-  messagecircle: <MessageCircle className="w-4 h-4 text-white" />,
-  messagesquare: <MessageSquare className="w-4 h-4 text-white" />,
-  mail: <Mail className="w-4 h-4 text-white" />,
-  filetext: <FileText className="w-4 h-4 text-white" />,
-  clipboardlist: <ClipboardList className="w-4 h-4 text-white" />,
-  globe: <Globe className="w-4 h-4 text-white" />,
-  calendar: <Calendar className="w-4 h-4 text-white" />,
-  refreshcw: <RefreshCw className="w-4 h-4 text-white" />,
-  gitbranch: <GitBranch className="w-4 h-4 text-white" />,
-  volume2: <Volume2 className="w-4 h-4 text-white" />,
-  webhook: <Webhook className="w-4 h-4 text-white" />,
-  phoneoff: <PhoneOff className="w-4 h-4 text-white" />,
-  creditcard: <CreditCard className="w-4 h-4 text-white" />,
-  layers: <Layers className="w-4 h-4 text-white" />,
-  parallel: <Layers className="w-4 h-4 text-white" />,
-  copy: <Copy className="w-4 h-4 text-white" />,
-  checksquare: <CheckSquare className="w-4 h-4 text-white" />,
+  clock: <Clock className="w-4 h-4 text-fg-on-emphasis" />,
+  x: <X className="w-4 h-4 text-fg-on-emphasis" />,
+  split: <Split className="w-4 h-4 text-fg-on-emphasis" />,
+  zap: <Zap className="w-4 h-4 text-fg-on-emphasis" />,
+  edit: <Edit className="w-4 h-4 text-fg-on-emphasis" />,
+  usercheck: <UserCheck className="w-4 h-4 text-fg-on-emphasis" />,
+  phonecall: <PhoneCall className="w-4 h-4 text-fg-on-emphasis" />,
+  messagecircle: <MessageCircle className="w-4 h-4 text-fg-on-emphasis" />,
+  messagesquare: <MessageSquare className="w-4 h-4 text-fg-on-emphasis" />,
+  mail: <Mail className="w-4 h-4 text-fg-on-emphasis" />,
+  filetext: <FileText className="w-4 h-4 text-fg-on-emphasis" />,
+  clipboardlist: <ClipboardList className="w-4 h-4 text-fg-on-emphasis" />,
+  globe: <Globe className="w-4 h-4 text-fg-on-emphasis" />,
+  calendar: <Calendar className="w-4 h-4 text-fg-on-emphasis" />,
+  refreshcw: <RefreshCw className="w-4 h-4 text-fg-on-emphasis" />,
+  gitbranch: <GitBranch className="w-4 h-4 text-fg-on-emphasis" />,
+  volume2: <Volume2 className="w-4 h-4 text-fg-on-emphasis" />,
+  webhook: <Webhook className="w-4 h-4 text-fg-on-emphasis" />,
+  phoneoff: <PhoneOff className="w-4 h-4 text-fg-on-emphasis" />,
+  creditcard: <CreditCard className="w-4 h-4 text-fg-on-emphasis" />,
+  layers: <Layers className="w-4 h-4 text-fg-on-emphasis" />,
+  parallel: <Layers className="w-4 h-4 text-fg-on-emphasis" />,
+  copy: <Copy className="w-4 h-4 text-fg-on-emphasis" />,
+  checksquare: <CheckSquare className="w-4 h-4 text-fg-on-emphasis" />,
 };
 
 function getTriggerIcon(type: EventTriggerType | "stage") {
   switch (type) {
     case "process":
-      return <Workflow className="w-4 h-4 text-indigo-600" />;
+      return <Workflow className="w-4 h-4 text-accent-indigo-fg-600" />;
     case "appointment":
-      return <Calendar className="w-4 h-4 text-emerald-600" />;
+      return <Calendar className="w-4 h-4 text-success-fg-600" />;
     case "client":
-      return <User className="w-4 h-4 text-blue-600" />;
+      return <User className="w-4 h-4 text-primary-fg-600" />;
     case "invoice":
-      return <Receipt className="w-4 h-4 text-purple-600" />;
+      return <Receipt className="w-4 h-4 text-accent-purple-fg-600" />;
     case "call":
-      return <Phone className="w-4 h-4 text-blue-600" />;
+      return <Phone className="w-4 h-4 text-primary-fg-600" />;
     case "task":
-      return <CheckSquare className="w-4 h-4 text-fuchsia-600" />;
+      return <CheckSquare className="w-4 h-4 text-accent-fuchsia-fg-600" />;
     case "insurance":
-      return <ShieldCheck className="w-4 h-4 text-rose-600" />;
+      return <ShieldCheck className="w-4 h-4 text-accent-rose-fg-600" />;
     case "stage":
     default:
-      return <GitBranch className="w-4 h-4 text-indigo-600" />;
+      return <GitBranch className="w-4 h-4 text-accent-indigo-fg-600" />;
   }
 }
 
@@ -914,7 +914,7 @@ export default function AddAutomationDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+          className="fixed inset-0 bg-scrim/40 backdrop-blur-xs"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -928,14 +928,14 @@ export default function AddAutomationDrawer({
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="relative h-screen bg-white shadow-2xl flex flex-col z-50 border-l border-gray-200 outline-none w-[88vw] min-w-[85vw] max-w-[1550px]"
+          className="relative h-screen bg-surface shadow-2xl flex flex-col z-50 border-l border-line-alt outline-none w-[88vw] min-w-[85vw] max-w-[1550px]"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           {/* Floating Half-Capsule Close Button flush with left edge of drawer */}
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -943,7 +943,7 @@ export default function AddAutomationDrawer({
           </button>
 
           {/* Header */}
-          <div className="flex-shrink-0 px-6 py-3.5 border-b border-gray-200 bg-white">
+          <div className="flex-shrink-0 px-6 py-3.5 border-b border-line-alt bg-surface">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start min-w-0 flex-1">
                 <div className="min-w-0 flex-1">
@@ -960,7 +960,7 @@ export default function AddAutomationDrawer({
                             if (e.key === "Enter") handleSaveInfo();
                             if (e.key === "Escape") handleCancelInfo();
                           }}
-                          className="px-2 py-0.5 text-base font-bold text-gray-950 bg-white border border-blue-500 rounded-md shadow-xs outline-none focus:ring-2 focus:ring-blue-500/20 min-w-[260px]"
+                          className="px-2 py-0.5 text-base font-bold text-fg-max-alt2 bg-surface border border-primary-500 rounded-md shadow-xs outline-none focus:ring-2 focus:ring-primary-500/20 min-w-[260px]"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           placeholder="Automation name"
                           autoFocus
@@ -968,7 +968,7 @@ export default function AddAutomationDrawer({
                         <button
                           type="button"
                           onClick={handleSaveInfo}
-                          className="w-7 h-7 rounded-md bg-blue-600 text-white hover:bg-blue-700 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                          className="w-7 h-7 rounded-md bg-primary-600 text-fg-on-emphasis hover:bg-primary-700 flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                           title="Save changes"
                           aria-label="Save changes"
                         >
@@ -977,7 +977,7 @@ export default function AddAutomationDrawer({
                         <button
                           type="button"
                           onClick={handleCancelInfo}
-                          className="w-7 h-7 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-md bg-surface-muted-alt hover:bg-surface-strong-alt text-fg-secondary-alt flex items-center justify-center transition-colors cursor-pointer"
                           title="Cancel"
                           aria-label="Cancel"
                         >
@@ -987,7 +987,7 @@ export default function AddAutomationDrawer({
                     ) : (
                       <div className="flex items-center gap-1.5 group min-w-0">
                         <h2
-                          className="text-base font-bold text-gray-950 truncate cursor-pointer hover:text-blue-700 transition-colors"
+                          className="text-base font-bold text-fg-max-alt2 truncate cursor-pointer hover:text-primary-fg-700 transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           onClick={handleStartEditing}
                           title="Click to edit name and description"
@@ -997,7 +997,7 @@ export default function AddAutomationDrawer({
                         <button
                           type="button"
                           onClick={handleStartEditing}
-                          className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors cursor-pointer"
+                          className="p-1 text-fg-subtle-alt hover:text-primary-fg-600 hover:bg-primary-50 rounded transition-colors cursor-pointer"
                           title="Edit name and description"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -1018,16 +1018,16 @@ export default function AddAutomationDrawer({
                           if (e.key === "Escape") handleCancelInfo();
                         }}
                         placeholder="Explain what this automation accomplishes..."
-                        className="w-full max-w-xl px-2.5 py-1 text-xs text-gray-800 bg-white border border-blue-500 rounded-md shadow-xs outline-none focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full max-w-xl px-2.5 py-1 text-xs text-fg-soft-alt2 bg-surface border border-primary-500 rounded-md shadow-xs outline-none focus:ring-2 focus:ring-primary-500/20"
                       />
                     ) : (
                       <p
-                        className="text-xs text-gray-500 truncate max-w-xl cursor-pointer hover:text-gray-800 transition-colors"
+                        className="text-xs text-fg-muted-alt truncate max-w-xl cursor-pointer hover:text-fg-soft-alt2 transition-colors"
                         onClick={handleStartEditing}
                         title="Click to edit name and description"
                       >
                         {automationDescription || (
-                          <span className="text-gray-400 italic">No description added</span>
+                          <span className="text-fg-subtle-alt italic">No description added</span>
                         )}
                       </p>
                     )}
@@ -1040,7 +1040,7 @@ export default function AddAutomationDrawer({
                 <button
                   type="button"
                   onClick={() => setShowFlowBuilderHelp(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-fg hover:text-primary-fg-700 hover:underline transition-colors cursor-pointer shrink-0"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Play className="w-3 h-3 fill-current" />
@@ -1049,7 +1049,7 @@ export default function AddAutomationDrawer({
                 <button
                   type="button"
                   onClick={() => handleSaveAutomation("active")}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] text-white text-xs font-semibold border border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 text-fg-on-emphasis text-xs font-semibold border border-emphasis-muted/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer shrink-0"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Save className="w-3.5 h-3.5" />
@@ -1060,7 +1060,7 @@ export default function AddAutomationDrawer({
           </div>
 
           {/* Body Content — Visual Flow Builder Canvas */}
-          <div className="flex-1 overflow-hidden relative bg-[#FAFBFD]">
+          <div className="flex-1 overflow-hidden relative bg-surface-subtle-alt3">
             <FlowBuilderTab
                 processName={processName}
                 stageName={stageName}

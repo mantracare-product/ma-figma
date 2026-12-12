@@ -74,12 +74,12 @@ export default function MailboxAccountsSection({
     if (provider === "outlook") {
       return (
         <div className="w-8 h-8 rounded-lg bg-[#0078D4] flex items-center justify-center shrink-0 shadow-2xs">
-          <span className="text-white font-bold text-sm">O</span>
+          <span className="text-fg-on-emphasis font-bold text-sm">O</span>
         </div>
       );
     }
     return (
-      <div className="w-8 h-8 rounded-lg bg-[#2B78D4] text-white flex items-center justify-center shrink-0 shadow-2xs">
+      <div className="w-8 h-8 rounded-lg bg-[#2B78D4] text-fg-on-emphasis flex items-center justify-center shrink-0 shadow-2xs">
         <Mail className="w-4 h-4" />
       </div>
     );
@@ -116,7 +116,7 @@ export default function MailboxAccountsSection({
                         {account.name || providerLabel}
                       </span>
                       {account.isDefault && displayedAccounts.length > 1 && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-sky-50 dark:bg-sky-950/60 text-[#0284C7] dark:text-[#2FC6F6] border border-sky-200 dark:border-sky-800">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-info-50 dark:bg-info-950/60 text-info-fg-600-alt dark:text-[#2FC6F6] border border-info-200 dark:border-info-800">
                           Default
                         </span>
                       )}
@@ -131,8 +131,8 @@ export default function MailboxAccountsSection({
                 <div className="flex items-center gap-2 shrink-0">
                   {isConnected ? (
                     <>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-50 dark:bg-success-950/50 text-success-fg-700 dark:text-success-fg-400 border border-success-200 dark:border-success-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
                         Connected
                       </span>
                       <button
@@ -141,15 +141,15 @@ export default function MailboxAccountsSection({
                           toggleAccountStatus(account.id);
                           toast.success(`Disconnected ${account.email}`);
                         }}
-                        className="px-3 py-1 text-xs font-semibold rounded-lg text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer shadow-2xs"
+                        className="px-3 py-1 text-xs font-semibold rounded-lg text-accent-rose-fg-600 dark:text-accent-rose-fg-400 hover:text-accent-rose-fg-700 hover:bg-accent-rose-50 dark:hover:bg-accent-rose-950/40 border border-accent-rose-200 dark:border-accent-rose-900/60 transition-colors cursor-pointer shadow-2xs"
                       >
                         Disconnect
                       </button>
                     </>
                   ) : (
                     <>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-surface-muted dark:bg-emphasis-soft text-fg-tertiary dark:text-fg-subtle border border-line dark:border-emphasis-muted">
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-solid-muted" />
                         Disconnected
                       </span>
                       <button
@@ -158,7 +158,7 @@ export default function MailboxAccountsSection({
                           toggleAccountStatus(account.id);
                           toast.success(`Connected ${account.email} successfully`);
                         }}
-                        className="px-3.5 py-1 text-xs font-bold rounded-lg bg-[#2FC6F6] hover:bg-[#20B5E4] text-white transition-colors cursor-pointer shadow-2xs"
+                        className="px-3.5 py-1 text-xs font-bold rounded-lg bg-[#2FC6F6] hover:bg-accent-cyan-500-alt2 text-fg-on-emphasis transition-colors cursor-pointer shadow-2xs"
                       >
                         Connect
                       </button>
@@ -174,7 +174,7 @@ export default function MailboxAccountsSection({
                         toast.success(`Removed account ${account.email}`);
                       }
                     }}
-                    className="p-1.5 text-muted-foreground hover:text-red-500 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                    className="p-1.5 text-muted-foreground hover:text-danger-fg-500 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950/30 transition-colors cursor-pointer"
                     title="Remove Account"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -198,7 +198,7 @@ export default function MailboxAccountsSection({
       {showAddForm ? (
         <form
           onSubmit={handleAddSubmit}
-          className="p-4 rounded-xl border border-[#2FC6F6]/60 bg-sky-50/30 dark:bg-sky-950/20 space-y-3 animate-in fade-in duration-150"
+          className="p-4 rounded-xl border border-[#2FC6F6]/60 bg-info-50/30 dark:bg-info-950/20 space-y-3 animate-in fade-in duration-150"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -216,7 +216,7 @@ export default function MailboxAccountsSection({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="sm:col-span-2">
               <label className="text-[11px] font-medium text-muted-foreground block mb-1">
-                Email Address <span className="text-red-500">*</span>
+                Email Address <span className="text-danger-fg-500">*</span>
               </label>
               <input
                 type="email"
@@ -281,7 +281,7 @@ export default function MailboxAccountsSection({
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-[#2FC6F6] hover:bg-[#20B5E4] text-white text-xs font-bold rounded-lg transition-colors uppercase tracking-wider cursor-pointer shadow-2xs"
+              className="px-4 py-1.5 bg-[#2FC6F6] hover:bg-accent-cyan-500-alt2 text-fg-on-emphasis text-xs font-bold rounded-lg transition-colors uppercase tracking-wider cursor-pointer shadow-2xs"
             >
               Save &amp; Connect
             </button>
@@ -292,7 +292,7 @@ export default function MailboxAccountsSection({
         <button
           type="button"
           onClick={() => setShowAddForm(true)}
-          className="w-full py-2.5 px-3 border border-dashed border-[#2FC6F6]/60 hover:border-[#2FC6F6] hover:bg-sky-50/50 dark:hover:bg-sky-950/20 text-[#0284C7] dark:text-[#2FC6F6] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          className="w-full py-2.5 px-3 border border-dashed border-[#2FC6F6]/60 hover:border-[#2FC6F6] hover:bg-info-50/50 dark:hover:bg-info-950/20 text-info-fg-600-alt dark:text-[#2FC6F6] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Account</span>

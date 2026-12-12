@@ -186,9 +186,9 @@ const getProcessFromStage = (stage: string): string => {
 type MetricTone = "success" | "warning" | "neutral";
 
 const metricToneStyles: Record<MetricTone, { bg: string; text: string }> = {
-  success: { bg: "bg-emerald-50", text: "text-emerald-800" },
-  warning: { bg: "bg-amber-50", text: "text-amber-800" },
-  neutral: { bg: "bg-slate-50", text: "text-slate-900" },
+  success: { bg: "bg-success-50", text: "text-success-fg-800" },
+  warning: { bg: "bg-warning-50", text: "text-warning-fg-800" },
+  neutral: { bg: "bg-surface-subtle", text: "text-fg" },
 };
 
 function MetricTile({
@@ -207,8 +207,8 @@ function MetricTile({
   leverPosition?: number;
 }) {
   const { bg, text } = metricToneStyles[tone];
-  const mutedLabel = tone === "neutral" ? "text-slate-500" : text;
-  const mutedPhrase = tone === "neutral" ? "text-slate-600" : `${text} opacity-85`;
+  const mutedLabel = tone === "neutral" ? "text-fg-muted" : text;
+  const mutedPhrase = tone === "neutral" ? "text-fg-tertiary" : `${text} opacity-85`;
 
   return (
     <div className={`min-w-0 rounded-xl p-3.5 ${bg}`}>
@@ -220,7 +220,7 @@ function MetricTile({
           {label}
         </p>
         <Tooltip text={tooltip}>
-          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
         </Tooltip>
       </div>
       <p
@@ -239,13 +239,13 @@ function MetricTile({
         {phrase}
       </p>
       {leverPosition !== undefined && (
-        <div className="h-1 bg-black/10 rounded-full relative">
+        <div className="h-1 bg-scrim/10 rounded-full relative">
           <div
             className={`absolute top-1/2 w-2 h-2 rounded-full ${
               tone === "success"
-                ? "bg-emerald-600"
+                ? "bg-success-600"
                 : tone === "warning"
-                ? "bg-amber-600"
+                ? "bg-warning-600"
                 : "bg-primary"
             }`}
             style={{ left: `${leverPosition}%`, transform: "translate(-50%, -50%)" }}
@@ -277,13 +277,13 @@ function MetricGroup({
         aria-expanded={open}
       >
         <p
-          className="text-[12px] text-slate-400 group-hover:text-slate-600 transition-colors"
+          className="text-[12px] text-fg-subtle group-hover:text-fg-tertiary transition-colors"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {label}
         </p>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+          className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -1828,7 +1828,7 @@ export default function Deals() {
               setHistoryFilter("");
               setShowViewDrawer(true);
             }}
-            className="font-mono text-xs font-semibold text-[#1456f0] hover:text-[#1d4ed8] hover:underline cursor-pointer tracking-tight"
+            className="font-mono text-xs font-semibold text-brand-fg hover:text-primary-fg-700-alt hover:underline cursor-pointer tracking-tight"
             style={{ fontFamily: "JetBrains Mono, monospace" }}
             title="Open process details"
           >
@@ -1846,7 +1846,7 @@ export default function Deals() {
         const titleStr = `${clientName}_Process_${dateStr}`;
         return (
           <span
-            className="font-medium text-xs text-slate-800"
+            className="font-medium text-xs text-fg-soft"
             style={{ fontFamily: "Outfit, sans-serif" }}
             title={titleStr}
           >
@@ -1878,8 +1878,8 @@ export default function Deals() {
             e.stopPropagation();
             navigate(`/clients/${log.clientId || getClientIdByName(log.client)}`);
           }}
-          className="cursor-pointer hover:underline hover:text-blue-700 transition-colors font-semibold"
-          style={{ color: '#1A73E8', fontFamily: 'DM Sans, sans-serif' }}
+          className="cursor-pointer hover:underline hover:text-primary-fg-700 transition-colors font-semibold"
+          style={{ color: 'var(--link-alt3)', fontFamily: 'DM Sans, sans-serif' }}
           title="Click to view Client Profile"
         >
           {log.client}
@@ -1890,7 +1890,7 @@ export default function Deals() {
       key: "date",
       header: "Created",
       render: (log) => (
-        <span className="text-xs text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>{log.date}</span>
+        <span className="text-xs text-fg-muted" style={{ fontFamily: 'Outfit, sans-serif' }}>{log.date}</span>
       )
     },
     {
@@ -1914,7 +1914,7 @@ export default function Deals() {
       key: "responsible",
       header: "Responsible",
       render: (log) => (
-        <span className="text-xs text-gray-800" style={{ fontFamily: 'Outfit, sans-serif' }}>
+        <span className="text-xs text-fg-soft-alt2" style={{ fontFamily: 'Outfit, sans-serif' }}>
           {getClientObj(log.clientId, log.client)?.responsible || 'Unassigned'}
         </span>
       )
@@ -1942,7 +1942,7 @@ export default function Deals() {
         });
 
         if (missing.length === 0) {
-          return <span className="text-xs font-medium text-slate-400">—</span>;
+          return <span className="text-xs font-medium text-fg-subtle">—</span>;
         }
 
         return (
@@ -1967,10 +1967,10 @@ export default function Deals() {
                 },
               });
             }}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 hover:border-red-300 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-xs font-semibold bg-danger-50 hover:bg-danger-100 text-danger-fg-600 border border-danger-200 hover:border-danger-300 transition-all cursor-pointer"
             title={`Click to fill ${missing.length} missing required field(s)`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+            <AlertTriangle className="w-3.5 h-3.5 text-danger-fg-500" />
             <span>{missing.length}</span>
           </button>
         );
@@ -2009,25 +2009,25 @@ export default function Deals() {
   const dealBulkActions: TableBulkAction[] = [
     {
       label: "Trigger Calls",
-      icon: <Play className="w-4 h-4 text-emerald-600" />,
+      icon: <Play className="w-4 h-4 text-success-fg-600" />,
       onClick: () => setShowTriggerCallsModal(true),
     },
     ...(hasScheduledCalls ? [{
       label: "Cancel Scheduled Calls",
-      icon: <StopCircle className="w-4 h-4 text-red-600" />,
+      icon: <StopCircle className="w-4 h-4 text-danger-fg-600" />,
       isDanger: true,
       onClick: () => setShowCancelCallsModal(true),
     }] : []),
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title={isProcessFixed && selectedProcessFilter ? selectedProcessFilter : "Process"}
           subtitle={isProcessFixed && selectedProcessFilter ? `View and manage ${selectedProcessFilter} pipeline` : "View and manage process pipeline"}
           badge={
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Pipeline
             </span>
           }
@@ -2071,22 +2071,22 @@ export default function Deals() {
               <div className="relative shrink-0">
                 {isProcessFixed ? (
                   <div
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 select-none cursor-default"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 select-none cursor-default"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                     title={`Fixed workflow: ${selectedProcessFilter}`}
                   >
-                    <span className="truncate max-w-[160px] font-semibold text-gray-800">{selectedProcessFilter}</span>
+                    <span className="truncate max-w-[160px] font-semibold text-fg-soft-alt2">{selectedProcessFilter}</span>
                   </div>
                 ) : (
                   <>
                     <button
                       type="button"
                       onClick={() => setShowProcessesDropdown(!showProcessesDropdown)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     >
-                      <span className="truncate max-w-[140px] font-semibold text-gray-800">{selectedProcessFilter}</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <span className="truncate max-w-[140px] font-semibold text-fg-soft-alt2">{selectedProcessFilter}</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                     </button>
 
                     {/* Processes Dropdown Menu */}
@@ -2096,7 +2096,7 @@ export default function Deals() {
                           className="fixed inset-0 z-40"
                           onClick={() => setShowProcessesDropdown(false)}
                         />
-                        <div className="absolute top-full left-0 mt-1.5 w-60 bg-white border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                        <div className="absolute top-full left-0 mt-1.5 w-60 bg-surface border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
                           {availableProcesses.map((process) => (
                             <button
                               key={process}
@@ -2105,7 +2105,7 @@ export default function Deals() {
                                 setShowProcessesDropdown(false);
                               }}
                               className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between ${
-                                selectedProcessFilter === process ? 'bg-primary/10 text-primary font-semibold' : 'text-gray-700 hover:bg-muted'
+                                selectedProcessFilter === process ? 'bg-primary/10 text-primary font-semibold' : 'text-fg-secondary-alt hover:bg-muted'
                               }`}
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
@@ -2131,13 +2131,13 @@ export default function Deals() {
           secondaryActions={
             <div className="flex items-center gap-2 shrink-0">
               {/* List / Kanban Pill Toggle Switch */}
-              <div className="flex items-center p-0.5 bg-gray-100 rounded-lg border border-gray-200/70 shrink-0">
+              <div className="flex items-center p-0.5 bg-surface-muted-alt rounded-lg border border-line-alt/70 shrink-0">
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
                   className={`px-3 py-1 rounded-md text-xs transition-all cursor-pointer ${viewMode === "list"
-                    ? "bg-white text-blue-600 shadow-2xs font-semibold"
-                    : "text-gray-500 hover:text-gray-800 font-medium"
+                    ? "bg-surface text-primary-fg-600 shadow-2xs font-semibold"
+                    : "text-fg-muted-alt hover:text-fg-soft-alt2 font-medium"
                     }`}
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
@@ -2147,8 +2147,8 @@ export default function Deals() {
                   type="button"
                   onClick={() => setViewMode("kanban")}
                   className={`px-3 py-1 rounded-md text-xs transition-all cursor-pointer ${viewMode === "kanban"
-                    ? "bg-white text-blue-600 shadow-2xs font-semibold"
-                    : "text-gray-500 hover:text-gray-800 font-medium"
+                    ? "bg-surface text-primary-fg-600 shadow-2xs font-semibold"
+                    : "text-fg-muted-alt hover:text-fg-soft-alt2 font-medium"
                     }`}
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
@@ -2161,7 +2161,7 @@ export default function Deals() {
                 entityType="process"
                 processId={storedProcesses.find((p) => p.name.trim().toLowerCase() === (selectedProcessFilter || "").trim().toLowerCase())?.id}
                 processName={selectedProcessFilter}
-                buttonClassName="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors shrink-0 cursor-pointer flex items-center justify-center"
+                buttonClassName="p-1.5 rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt transition-colors shrink-0 cursor-pointer flex items-center justify-center"
               />
             </div>
           }
@@ -2215,7 +2215,7 @@ export default function Deals() {
                               </label>
                               <div
                                 onClick={() => setShowResponsibleDropdown(!showResponsibleDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
                               >
                                 {selectedResponsible.length === 0 ? (
                                   <span className="text-muted-foreground">Select person(s)</span>
@@ -2240,7 +2240,7 @@ export default function Deals() {
                                 )}
                               </div>
                               {showResponsibleDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
                                   {teamMembers.map((member) => (
                                     <label
                                       key={member}
@@ -2274,7 +2274,7 @@ export default function Deals() {
                               </label>
                               <div
                                 onClick={() => setShowStageDropdown(!showStageDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
                               >
                                 {selectedStages.length === 0 ? (
                                   <span className="text-muted-foreground">Select stage(s)</span>
@@ -2299,7 +2299,7 @@ export default function Deals() {
                                 )}
                               </div>
                               {showStageDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
                                   {stages.map((stage) => (
                                     <label
                                       key={stage}
@@ -2541,11 +2541,11 @@ export default function Deals() {
 
         {/* Add Field Modal */}
         {showAddFieldModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 z-50 flex items-center justify-center p-4">
+            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
               {/* Modal Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                <h2 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                   Filter field settings
                 </h2>
                 <button
@@ -2731,7 +2731,7 @@ export default function Deals() {
                 handleKanbanScrollMouseLeave();
               }}
             >
-              <ChevronLeft className="w-5 h-5 transition-transform" style={{ color: '#1e293b', opacity: 1 }} />
+              <ChevronLeft className="w-5 h-5 transition-transform" style={{ color: 'var(--fg-soft-alt)', opacity: 1 }} />
             </button>
 
             {/* Right scroll arrow - Semicircle */}
@@ -2769,7 +2769,7 @@ export default function Deals() {
                 handleKanbanScrollMouseLeave();
               }}
             >
-              <ChevronRight className="w-5 h-5 transition-transform" style={{ color: '#1e293b', opacity: 1 }} />
+              <ChevronRight className="w-5 h-5 transition-transform" style={{ color: 'var(--fg-soft-alt)', opacity: 1 }} />
             </button>
 
             <div
@@ -2927,22 +2927,22 @@ export default function Deals() {
                     }}
                   >
                     {/* Column header */}
-                    <div className="px-3 py-3 relative" style={{ backgroundColor: '#1C2B4A', borderTop: `3px solid ${stage.color || '#3B82F6'}` }}>
+                    <div className="px-3 py-3 relative" style={{ backgroundColor: 'var(--info-950-alt2)', borderTop: `3px solid ${stage.color || '#3B82F6'}` }}>
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stage.color || '#3B82F6' }} />
-                          <span className="text-white font-bold truncate" style={{ fontSize: '14px', fontFamily: 'Outfit, sans-serif' }}>
+                          <span className="text-fg-on-emphasis font-bold truncate" style={{ fontSize: '14px', fontFamily: 'Outfit, sans-serif' }}>
                             {stage.label}
                           </span>
                         </div>
                         <div
                           className="px-2 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ml-1"
-                          style={{ backgroundColor: stage.color || '#06B6D4', color: '#FFFFFF', minWidth: '20px', textAlign: 'center' }}
+                          style={{ backgroundColor: stage.color || '#06B6D4', color: 'var(--fg-on-emphasis)', minWidth: '20px', textAlign: 'center' }}
                         >
                           {stageDeals.length}
                         </div>
                       </div>
-                      <div style={{ fontSize: '10px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>
+                      <div style={{ fontSize: '10px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                         {stage.category}
                       </div>
                     </div>
@@ -2950,7 +2950,7 @@ export default function Deals() {
                     {/* Cards + Quick Deal */}
                     <div
                       className="p-3 flex-1"
-                      style={{ maxHeight: '560px', overflowY: 'auto', backgroundColor: '#F8FAFC' }}
+                      style={{ maxHeight: '560px', overflowY: 'auto', backgroundColor: 'var(--surface-subtle)' }}
                     >
                       <div className="space-y-3">
                         {stageDeals.map((deal) => {
@@ -2964,7 +2964,7 @@ export default function Deals() {
                               draggable
                               onDragStart={() => setDraggedDealId(deal.id)}
                               onDragEnd={() => setDraggedDealId(null)}
-                              className="bg-white rounded-lg cursor-move transition-all group hover:shadow-md"
+                              className="bg-surface rounded-lg cursor-move transition-all group hover:shadow-md"
                               style={{
                                 boxShadow: draggedDealId === deal.id
                                   ? '0 8px 24px rgba(0,0,0,0.15)'
@@ -2981,8 +2981,8 @@ export default function Deals() {
                                     e.stopPropagation();
                                     navigate(`/clients/${getClientIdByName(deal.clientName)}`);
                                   }}
-                                  className="font-bold leading-tight flex-1 pr-1 text-left cursor-pointer hover:underline hover:text-blue-700 transition-colors"
-                                  style={{ fontSize: '13px', color: '#1A73E8', fontFamily: 'Outfit, sans-serif', padding: 0 }}
+                                  className="font-bold leading-tight flex-1 pr-1 text-left cursor-pointer hover:underline hover:text-primary-fg-700 transition-colors"
+                                  style={{ fontSize: '13px', color: 'var(--link-alt3)', fontFamily: 'Outfit, sans-serif', padding: 0 }}
                                   title="Click to view Client Profile"
                                 >
                                   {deal.clientName}
@@ -2993,30 +2993,30 @@ export default function Deals() {
                                       e.stopPropagation();
                                       setOpenDealMenuId(isMenuOpen ? null : deal.id);
                                     }}
-                                    className="p-0.5 rounded hover:bg-gray-100 transition-colors opacity-0 group-hover:opacity-100"
-                                    style={{ color: '#94A3B8' }}
+                                    className="p-0.5 rounded hover:bg-surface-muted-alt transition-colors opacity-0 group-hover:opacity-100"
+                                    style={{ color: 'var(--fg-subtle-alt4)' }}
                                   >
                                     <MoreVertical className="w-3.5 h-3.5" />
                                   </button>
                                   {isMenuOpen && (
                                     <div
-                                      className="absolute right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1"
+                                      className="absolute right-0 bg-surface border border-line-alt rounded-lg shadow-lg z-30 py-1"
                                       style={{ top: '20px', minWidth: '130px' }}
                                       onClick={(e) => e.stopPropagation()}
                                     >
-                                      <button className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
-                                        <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                                      <button className="w-full text-left px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle flex items-center gap-2 transition-colors">
+                                        <Pencil className="w-3.5 h-3.5 text-fg-subtle-alt" />
                                         Edit
                                       </button>
                                       <button
-                                        className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                                        className="w-full text-left px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle flex items-center gap-2 transition-colors"
                                         onClick={() => setOpenDealMenuId(null)}
                                       >
-                                        <Phone className="w-3.5 h-3.5 text-gray-400" />
+                                        <Phone className="w-3.5 h-3.5 text-fg-subtle-alt" />
                                         Call
                                       </button>
                                       <button
-                                        className="w-full text-left px-3 py-1.5 text-xs text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                                        className="w-full text-left px-3 py-1.5 text-xs text-danger-fg-500 hover:bg-danger-50 flex items-center gap-2 transition-colors"
                                         onClick={() => {
                                           setDeals((prev) => prev.filter((d) => d.id !== deal.id));
                                           setOpenDealMenuId(null);
@@ -3033,15 +3033,15 @@ export default function Deals() {
 
                               {/* Row 2: Process */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>Process</span>
-                                <span style={{ fontSize: '11px', color: '#1C2B4A', fontFamily: 'Outfit, sans-serif' }}>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>Process</span>
+                                <span style={{ fontSize: '11px', color: 'var(--info-fg-950-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                   {deal.stage.includes(': ') ? deal.stage.split(': ')[0] : stage.category}
                                 </span>
                               </div>
 
                               {/* Row 3: Status badge */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>Status</span>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>Status</span>
                                 <span
                                   className="inline-block px-2 py-0.5 rounded-full text-xs font-medium"
                                   style={{
@@ -3060,14 +3060,14 @@ export default function Deals() {
 
                               {/* Row 4: Created date */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>Created</span>
-                                <span style={{ fontSize: '11px', color: '#1C2B4A', fontFamily: 'Outfit, sans-serif' }}>{displayDate}</span>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>Created</span>
+                                <span style={{ fontSize: '11px', color: 'var(--info-fg-950-alt)', fontFamily: 'Outfit, sans-serif' }}>{displayDate}</span>
                               </div>
 
                               {/* Row 5: Activity */}
                               <div className="flex items-center gap-1.5 mb-2">
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>Activity</span>
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif', fontStyle: 'italic' }}>No activities</span>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>Activity</span>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif', fontStyle: 'italic' }}>No activities</span>
                               </div>
 
                               {/* Footer: Responsible */}
@@ -3075,8 +3075,8 @@ export default function Deals() {
                                 className="flex items-center justify-between pt-2"
                                 style={{ borderTop: '1px solid #F1F5F9' }}
                               >
-                                <span style={{ fontSize: '11px', color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>Responsible</span>
-                                <span style={{ fontSize: '11px', color: '#64748B', fontFamily: 'Outfit, sans-serif', fontWeight: 500 }}>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>Responsible</span>
+                                <span style={{ fontSize: '11px', color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif', fontWeight: 500 }}>
                                   {deal.responsible.split(' ')[0]}
                                 </span>
                               </div>
@@ -3201,7 +3201,7 @@ export default function Deals() {
               <Button
                 variant="primary"
                 onClick={handleBulkCancelCalls}
-                className="bg-destructive hover:bg-destructive/90 text-white"
+                className="bg-destructive hover:bg-destructive/90 text-fg-on-emphasis"
               >
                 Confirm
               </Button>
@@ -3305,7 +3305,7 @@ export default function Deals() {
         <>
           {/* Overlay */}
           <div
-            className="fixed inset-0 bg-black/30 z-40 animate-fade-in"
+            className="fixed inset-0 bg-scrim/30 z-40 animate-fade-in"
             onClick={() => {
               setShowImportModal(false);
               setSelectedFile(null);
@@ -3328,12 +3328,12 @@ export default function Deals() {
           />
 
           {/* Drawer Container */}
-          <div className="fixed right-0 top-0 h-full w-[500px] bg-white z-50 shadow-xl flex flex-col animate-slide-in-right">
+          <div className="fixed right-0 top-0 h-full w-[500px] bg-surface z-50 shadow-xl flex flex-col animate-slide-in-right">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-gray-200">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-line-alt">
               <div className="flex items-center gap-2">
-                <Upload className="w-4 h-4 text-gray-700" />
-                <h2 className="text-base font-bold text-gray-900">Import Process</h2>
+                <Upload className="w-4 h-4 text-fg-secondary-alt" />
+                <h2 className="text-base font-bold text-fg-alt">Import Process</h2>
               </div>
               <button
                 onClick={() => {
@@ -3355,9 +3355,9 @@ export default function Deals() {
                     }
                   ]);
                 }}
-                className="w-7 h-7 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors"
+                className="w-7 h-7 rounded-full bg-danger-500 hover:bg-danger-600 flex items-center justify-center transition-colors"
               >
-                <X className="w-4 h-4 text-white" />
+                <X className="w-4 h-4 text-fg-on-emphasis" />
               </button>
             </div>
 
@@ -3368,7 +3368,7 @@ export default function Deals() {
                   <button
                     key={method}
                     onClick={() => setImportMethod(method)}
-                    className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${importMethod === method ? "bg-primary text-white" : "text-gray-600 hover:text-gray-900"
+                    className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${importMethod === method ? "bg-primary text-fg-on-emphasis" : "text-fg-tertiary-alt hover:text-fg-alt"
                       }`}
                   >
                     {method === "csv" ? "CSV" : "Webhook"}
@@ -3491,7 +3491,7 @@ export default function Deals() {
                                     updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => k !== f.key) });
                                   }
                                 }}
-                                className="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary flex-shrink-0"
+                                className="w-3.5 h-3.5 rounded border-line-strong-alt text-primary focus:ring-primary flex-shrink-0"
                               />
                               <span className="font-medium text-foreground truncate">{f.label}</span>
                             </div>
@@ -3524,7 +3524,7 @@ export default function Deals() {
                       return (
                         <div
                           key={config.id}
-                          className="border border-border rounded-xl overflow-hidden shadow-sm bg-white"
+                          className="border border-border rounded-xl overflow-hidden shadow-sm bg-surface"
                         >
                           {/* Card Header */}
                           <div className="flex items-center justify-between px-4 py-2.5 bg-muted/20 border-b border-border">
@@ -3537,7 +3537,7 @@ export default function Deals() {
                                   type="button"
                                   onClick={() => setWebhookConfigs(prev => prev.filter(c => c.id !== config.id))}
                                   title="Remove webhook"
-                                  className="p-1 rounded hover:bg-red-50 text-muted-foreground hover:text-red-500 transition-colors"
+                                  className="p-1 rounded hover:bg-danger-50 text-muted-foreground hover:text-danger-fg-500 transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -3580,8 +3580,8 @@ export default function Deals() {
                                   <button
                                     type="button"
                                     onClick={() => updateConfig(config.id, { fieldDropdownOpen: !config.fieldDropdownOpen })}
-                                    className="w-full h-10 px-3 flex items-center justify-between bg-white border rounded-md hover:bg-gray-50 transition-colors"
-                                    style={{ borderColor: '#E2E8F0', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                                    className="w-full h-10 px-3 flex items-center justify-between bg-surface border rounded-md hover:bg-surface-subtle transition-colors"
+                                    style={{ borderColor: 'var(--line)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                                   >
                                     {config.selectedFields.length > 0 ? (
                                       <div className="flex items-center gap-1.5 min-w-0">
@@ -3606,7 +3606,7 @@ export default function Deals() {
                                   </button>
 
                                   {config.fieldDropdownOpen && (
-                                    <div className="absolute top-full left-0 mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-50 flex flex-col overflow-hidden max-h-[280px]">
+                                    <div className="absolute top-full left-0 mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-50 flex flex-col overflow-hidden max-h-[280px]">
                                       {/* Search box */}
                                       <div className="p-2 border-b border-border bg-muted/10 flex items-center gap-2">
                                         <Search className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
@@ -3687,13 +3687,13 @@ export default function Deals() {
                                           type="button"
                                           onClick={handleRegenerateKey}
                                           title="Regenerate key"
-                                          className="p-1 hover:bg-amber-50 text-muted-foreground hover:text-amber-600 rounded transition-colors"
+                                          className="p-1 hover:bg-warning-50 text-muted-foreground hover:text-warning-fg-600 rounded transition-colors"
                                         >
                                           <RefreshCw className="w-3.5 h-3.5" />
                                         </button>
                                       </div>
                                     </div>
-                                    <code className="font-mono text-[10px] text-muted-foreground bg-white border border-border px-2 py-1 rounded select-all break-all">
+                                    <code className="font-mono text-[10px] text-muted-foreground bg-surface border border-border px-2 py-1 rounded select-all break-all">
                                       {config.apiKey.value}
                                     </code>
                                   </div>
@@ -3710,7 +3710,7 @@ export default function Deals() {
                                     <button
                                       type="button"
                                       onClick={handleGenerateKey}
-                                      className="h-9 px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary/90 transition-colors flex items-center gap-1 flex-shrink-0"
+                                      className="h-9 px-3 bg-primary text-fg-on-emphasis text-xs font-semibold rounded-md hover:bg-primary/90 transition-colors flex items-center gap-1 flex-shrink-0"
                                     >
                                       <Plus className="w-3.5 h-3.5" /> Generate
                                     </button>
@@ -3734,7 +3734,7 @@ export default function Deals() {
                                 <div className="space-y-2 pt-1 border-t border-border animate-fade-in">
                                   <p className="text-sm font-semibold">Webhook URL</p>
                                   <p className="text-[11px] text-muted-foreground">Send a GET request to this URL to create a {entityLabel} record.</p>
-                                  <div className="relative bg-white border border-border rounded-lg pl-3 pr-10 py-2">
+                                  <div className="relative bg-surface border border-border rounded-lg pl-3 pr-10 py-2">
                                     <code className="text-xs text-foreground break-all font-mono">{webhookUrl}</code>
                                     <button
                                       onClick={() => {
@@ -3749,7 +3749,7 @@ export default function Deals() {
                                     </button>
                                   </div>
                                   {!config.apiKey && (
-                                    <p className="text-[11px] text-amber-600 flex items-center gap-1">
+                                    <p className="text-[11px] text-warning-fg-600 flex items-center gap-1">
                                       <AlertCircle className="w-3 h-3 flex-shrink-0" />
                                       Generate an API key above to replace the placeholder in the URL.
                                     </p>
@@ -3793,7 +3793,7 @@ export default function Deals() {
             </div>
 
             {/* Fixed Footer */}
-            <div className="border-t border-gray-200 px-5 py-4 bg-gray-50 flex items-center justify-end gap-3">
+            <div className="border-t border-line-alt px-5 py-4 bg-surface-subtle flex items-center justify-end gap-3">
               {importMethod === "webhook" ? (
                 <Button
                   variant="outline"

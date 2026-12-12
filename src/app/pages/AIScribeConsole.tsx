@@ -161,7 +161,7 @@ export default function AIScribeConsole() {
     if (status === "recording" || status === "transcribed") {
       return (
         <span
-          className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+          className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           In Progress
@@ -171,7 +171,7 @@ export default function AIScribeConsole() {
     if (status === "upcoming" || status === "scheduled") {
       return (
         <span
-          className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
+          className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           Upcoming
@@ -180,7 +180,7 @@ export default function AIScribeConsole() {
     }
     return (
       <span
-        className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+        className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         Completed
@@ -189,7 +189,7 @@ export default function AIScribeConsole() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* ─── PageHeader (Clean and Unified) ─────────────────────────────────── */}
         <PageHeader
@@ -296,14 +296,14 @@ export default function AIScribeConsole() {
               align: "left",
               render: (tpl) => (
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-mono font-semibold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-emphasis text-fg-on-emphasis text-[11px] font-mono font-semibold shrink-0">
                     {tpl.shortName}
                   </span>
                   <div className="min-w-0">
-                    <span className="font-semibold text-xs text-slate-900 block truncate">
+                    <span className="font-semibold text-xs text-fg block truncate">
                       {tpl.name}
                     </span>
-                    <span className="text-[11px] text-slate-500 block truncate max-w-[260px]">
+                    <span className="text-[11px] text-fg-muted block truncate max-w-[260px]">
                       {tpl.description}
                     </span>
                   </div>
@@ -315,7 +315,7 @@ export default function AIScribeConsole() {
               header: "CATEGORY",
               align: "left",
               render: (tpl) => (
-                <span className="text-xs text-slate-700 font-medium">{tpl.category}</span>
+                <span className="text-xs text-fg-secondary font-medium">{tpl.category}</span>
               ),
             },
             {
@@ -323,7 +323,7 @@ export default function AIScribeConsole() {
               header: "SECTIONS",
               align: "center",
               render: (tpl) => (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-surface-muted text-fg-secondary">
                   {tpl.sections.length} blocks
                 </span>
               ),
@@ -334,11 +334,11 @@ export default function AIScribeConsole() {
               align: "center",
               render: (tpl) =>
                 tpl.isSystem ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-tertiary">
                     System Baseline
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
                     Custom
                   </span>
                 ),
@@ -367,7 +367,7 @@ export default function AIScribeConsole() {
             },
             {
               label: "Delete Template",
-              icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+              icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
               isDanger: true,
               condition: (tpl) => !tpl.isSystem,
               onClick: (tpl) => {
@@ -401,7 +401,7 @@ export default function AIScribeConsole() {
               align: "left",
               render: (s) => (
                 <span
-                  className="font-medium text-xs text-[#1A73E8] hover:underline cursor-pointer"
+                  className="font-medium text-xs text-link-alt3 hover:underline cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   onClick={() => handleOpenDetailDrawer(s)}
                 >
@@ -419,7 +419,7 @@ export default function AIScribeConsole() {
                   `${s.clientName}_${s.entityType ? s.entityType.charAt(0).toUpperCase() + s.entityType.slice(1) : "Appointment"}_${(s.sessionDate || (s.createdAt ? new Date(s.createdAt).toISOString() : "2026-10-15")).slice(0, 10)}`;
                 return (
                   <span
-                    className="font-medium text-xs text-slate-800"
+                    className="font-medium text-xs text-fg-soft"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title={titleStr}
                   >
@@ -473,12 +473,12 @@ export default function AIScribeConsole() {
           const rowActions: TableRowAction<ScribeSession>[] = [
             {
               label: "View Transcript",
-              icon: <Eye className="w-3.5 h-3.5 text-[#1A73E8]" />,
+              icon: <Eye className="w-3.5 h-3.5 text-link-alt3" />,
               onClick: (s) => handleOpenDetailDrawer(s),
             },
             {
               label: "Download PDF",
-              icon: <Download className="w-3.5 h-3.5 text-[#1A73E8]" />,
+              icon: <Download className="w-3.5 h-3.5 text-link-alt3" />,
               onClick: (s) => {
                 issuePrescriptionDocument(s);
                 toast.success(`Prescription downloaded for ${s.clientName}!`);
@@ -486,7 +486,7 @@ export default function AIScribeConsole() {
             },
             {
               label: "Share via WhatsApp",
-              icon: <Share2 className="w-3.5 h-3.5 text-emerald-600" />,
+              icon: <Share2 className="w-3.5 h-3.5 text-success-fg-600" />,
               onClick: (s) => {
                 setWhatsAppTargetSession(s);
                 setShowWhatsAppModal(true);
@@ -494,7 +494,7 @@ export default function AIScribeConsole() {
             },
             {
               label: "Delete Record",
-              icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+              icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
               isDanger: true,
               onClick: (s) => {
                 deleteScribeSession(s.id);
@@ -571,24 +571,24 @@ export default function AIScribeConsole() {
 
         {/* ─── WHATSAPP DIRECT SHARE MODAL ─────────────────────────────────── */}
         {showWhatsAppModal && whatsAppTargetSession && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl border border-border">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+            <div className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl border border-border">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <Share2 className="h-4 w-4 text-emerald-600" />
+                  <Share2 className="h-4 w-4 text-success-fg-600" />
                   Send Prescription via WhatsApp
                 </h3>
-                <button onClick={() => setShowWhatsAppModal(false)} className="text-slate-400 hover:text-slate-600">
+                <button onClick={() => setShowWhatsAppModal(false)} className="text-fg-subtle hover:text-fg-tertiary">
                   ✕
                 </button>
               </div>
 
               <div className="my-4 text-xs text-muted-foreground">
                 <p className="mb-2">Dispatch digital prescription link to:</p>
-                <div className="rounded-lg bg-slate-50 p-2.5 border border-border font-mono text-xs font-bold text-foreground">
+                <div className="rounded-lg bg-surface-subtle p-2.5 border border-border font-mono text-xs font-bold text-foreground">
                   {whatsAppTargetSession.clientName}
                 </div>
-                <div className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-[11px] text-emerald-800 border border-emerald-200">
+                <div className="mt-3 rounded-lg bg-success-50 p-2.5 text-[11px] text-success-fg-800 border border-success-200">
                   "Hello {whatsAppTargetSession.clientName}, your prescription from {whatsAppTargetSession.doctorName} for{" "}
                   {whatsAppTargetSession.extractedData.diagnosis} is ready to download: https://crm.mantracare.com/rx/doc89421"
                 </div>
@@ -597,7 +597,7 @@ export default function AIScribeConsole() {
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   onClick={() => setShowWhatsAppModal(false)}
-                  className="rounded-lg px-3.5 py-1.5 text-xs text-muted-foreground hover:bg-slate-100"
+                  className="rounded-lg px-3.5 py-1.5 text-xs text-muted-foreground hover:bg-surface-muted"
                 >
                   Cancel
                 </button>
@@ -606,7 +606,7 @@ export default function AIScribeConsole() {
                     setShowWhatsAppModal(false);
                     toast.success(`WhatsApp message sent to ${whatsAppTargetSession.clientName}!`);
                   }}
-                  className="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white shadow-xs flex items-center gap-1.5"
+                  className="rounded-lg bg-success-600 hover:bg-success-700 px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis shadow-xs flex items-center gap-1.5"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Send className="h-3.5 w-3.5" /> Send Message Now

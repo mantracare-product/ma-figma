@@ -1237,7 +1237,7 @@ function GuideSearch({ onNavigate }: { onNavigate: (slug: string, sectionId: str
     return (
         <div className="relative">
             <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
                 <input
                     value={query}
                     onChange={(e) => {
@@ -1247,12 +1247,12 @@ function GuideSearch({ onNavigate }: { onNavigate: (slug: string, sectionId: str
                     onFocus={() => setOpen(true)}
                     onBlur={() => setTimeout(() => setOpen(false), 150)}
                     placeholder="Search the guide..."
-                    className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                    className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-line-alt bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400"
                 />
                 {query && (
                     <button
                         onClick={() => setQuery("")}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle-alt hover:text-fg-tertiary-alt"
                     >
                         <X className="w-3.5 h-3.5" />
                     </button>
@@ -1260,7 +1260,7 @@ function GuideSearch({ onNavigate }: { onNavigate: (slug: string, sectionId: str
             </div>
 
             {open && results.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
+                <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-line-alt rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
                     {results.map((r, i) => (
                         <button
                             key={i}
@@ -1269,10 +1269,10 @@ function GuideSearch({ onNavigate }: { onNavigate: (slug: string, sectionId: str
                                 setQuery("");
                                 setOpen(false);
                             }}
-                            className="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 border-b border-gray-50 last:border-0"
+                            className="w-full text-left px-3.5 py-2.5 hover:bg-primary-50 border-b border-line-faint last:border-0"
                         >
-                            <div className="text-xs font-semibold text-blue-600">{r.pageTitle}</div>
-                            <div className="text-sm text-gray-800">{r.sectionTitle}</div>
+                            <div className="text-xs font-semibold text-primary-fg-600">{r.pageTitle}</div>
+                            <div className="text-sm text-fg-soft-alt2">{r.sectionTitle}</div>
                         </button>
                     ))}
                 </div>
@@ -1300,21 +1300,21 @@ function GuideSidebar({
         <>
             {mobileOpen && (
                 <div
-                    className="fixed inset-0 bg-black/30 z-40 md:hidden"
+                    className="fixed inset-0 bg-scrim/30 z-40 md:hidden"
                     onClick={() => setMobileOpen(false)}
                 />
             )}
             <aside
-                className={`fixed md:sticky top-0 md:top-[57px] left-0 z-50 md:z-0 h-screen md:h-[calc(100vh-57px)] w-72 flex-shrink-0 bg-white border-r border-gray-200 overflow-y-auto transition-transform ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+                className={`fixed md:sticky top-0 md:top-[57px] left-0 z-50 md:z-0 h-screen md:h-[calc(100vh-57px)] w-72 flex-shrink-0 bg-surface border-r border-line-alt overflow-y-auto transition-transform ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
                     }`}
             >
                 <div className="p-5">
                     <Link
                         to="/guide"
-                        className="flex items-center gap-2 mb-5 text-sm font-bold text-gray-900"
+                        className="flex items-center gap-2 mb-5 text-sm font-bold text-fg-alt"
                         onClick={() => setMobileOpen(false)}
                     >
-                        <Layers className="w-4 h-4 text-blue-600" />
+                        <Layers className="w-4 h-4 text-primary-fg-600" />
                         Product Guide
                     </Link>
 
@@ -1323,7 +1323,7 @@ function GuideSidebar({
                         if (pages.length === 0) return null;
                         return (
                             <div key={group} className="mb-6">
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-2 mb-2">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle-alt px-2 mb-2">
                                     {group}
                                 </p>
                                 <div className="space-y-0.5">
@@ -1338,11 +1338,11 @@ function GuideSidebar({
                                                     setMobileOpen(false);
                                                 }}
                                                 className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-left transition-colors ${active
-                                                        ? "bg-blue-50 text-blue-700 font-semibold"
-                                                        : "text-gray-700 hover:bg-gray-50"
+                                                        ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                                                        : "text-fg-secondary-alt hover:bg-surface-subtle"
                                                     }`}
                                             >
-                                                <Icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-blue-600" : "text-gray-400"}`} />
+                                                <Icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-primary-fg-600" : "text-fg-subtle-alt"}`} />
                                                 <span className="truncate">{page.title}</span>
                                             </button>
                                         );
@@ -1385,17 +1385,17 @@ function OnThisPage({ page }: { page: GuidePageData }) {
     return (
         <div className="hidden xl:block w-56 flex-shrink-0 pl-6">
             <div className="sticky top-[80px]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle-alt mb-3">
                     On this page
                 </p>
-                <div className="space-y-2 border-l border-gray-200">
+                <div className="space-y-2 border-l border-line-alt">
                     {items.map((item) => (
                         <a
                             key={item.id}
                             href={`#${item.id}`}
                             className={`block pl-3 -ml-px border-l-2 text-sm leading-tight py-0.5 transition-colors ${activeId === item.id
-                                    ? "border-blue-600 text-blue-700 font-medium"
-                                    : "border-transparent text-gray-500 hover:text-gray-800"
+                                    ? "border-primary-600 text-primary-fg-700 font-medium"
+                                    : "border-transparent text-fg-muted-alt hover:text-fg-soft-alt2"
                                 }`}
                         >
                             {item.title}
@@ -1414,37 +1414,37 @@ function OnThisPage({ page }: { page: GuidePageData }) {
 function GuideHome({ onNavigate }: { onNavigate: (slug: string) => void }) {
     return (
         <div className="max-w-3xl">
-            <h1 className="text-3xl font-bold text-gray-900 mb-3">MantraAssist Product Guide</h1>
-            <p className="text-[15px] leading-relaxed text-gray-600 mb-6">
+            <h1 className="text-3xl font-bold text-fg-alt mb-3">MantraAssist Product Guide</h1>
+            <p className="text-[15px] leading-relaxed text-fg-tertiary-alt mb-6">
                 MantraAssist acts as an automated virtual receptionist and communications coordinator. It
                 places or receives calls, answers questions using a linked knowledge library, updates
                 client records, schedules appointments, and sends notifications (via text, WhatsApp, or
                 email) to keep your business running smoothly 24/7.
             </p>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-8">
-                <p className="text-sm font-semibold text-gray-900 mb-3">How this product is organized</p>
+            <div className="bg-surface-subtle border border-line-alt rounded-xl p-5 mb-8">
+                <p className="text-sm font-semibold text-fg-alt mb-3">How this product is organized</p>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     {["Organization", "Processes", "Stages", "Workflow Steps", "In-Call Events / Post-Call Actions"].map(
                         (step, i, arr) => (
                             <React.Fragment key={step}>
-                                <span className="px-3 py-1.5 bg-white border border-gray-200 rounded-md text-gray-700 font-medium">
+                                <span className="px-3 py-1.5 bg-surface border border-line-alt rounded-md text-fg-secondary-alt font-medium">
                                     {step}
                                 </span>
-                                {i < arr.length - 1 && <ChevronRight className="w-4 h-4 text-gray-300" />}
+                                {i < arr.length - 1 && <ChevronRight className="w-4 h-4 text-fg-faint-alt" />}
                             </React.Fragment>
                         )
                     )}
                 </div>
-                <ul className="mt-4 space-y-1.5 text-sm text-gray-600">
-                    <li><span className="font-semibold text-gray-800">Organization</span> — your central account: business profiles, phone numbers, billing, and custom fields.</li>
-                    <li><span className="font-semibold text-gray-800">Processes</span> — a specific customer path (e.g. "Patient Intake").</li>
-                    <li><span className="font-semibold text-gray-800">Stages</span> — key milestones within a process (e.g. "Initial Contact").</li>
-                    <li><span className="font-semibold text-gray-800">Workflow Steps</span> — event rules triggered during or after a call.</li>
+                <ul className="mt-4 space-y-1.5 text-sm text-fg-tertiary-alt">
+                    <li><span className="font-semibold text-fg-soft-alt2">Organization</span> — your central account: business profiles, phone numbers, billing, and custom fields.</li>
+                    <li><span className="font-semibold text-fg-soft-alt2">Processes</span> — a specific customer path (e.g. "Patient Intake").</li>
+                    <li><span className="font-semibold text-fg-soft-alt2">Stages</span> — key milestones within a process (e.g. "Initial Contact").</li>
+                    <li><span className="font-semibold text-fg-soft-alt2">Workflow Steps</span> — event rules triggered during or after a call.</li>
                 </ul>
             </div>
 
-            <p className="text-sm font-semibold text-gray-900 mb-3">Browse the guide</p>
+            <p className="text-sm font-semibold text-fg-alt mb-3">Browse the guide</p>
             <div className="grid sm:grid-cols-2 gap-3">
                 {GUIDE_DATA.map((page) => {
                     const Icon = page.icon;
@@ -1452,15 +1452,15 @@ function GuideHome({ onNavigate }: { onNavigate: (slug: string) => void }) {
                         <button
                             key={page.slug}
                             onClick={() => onNavigate(page.slug)}
-                            className="text-left p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50/40 transition-colors group"
+                            className="text-left p-4 border border-line-alt rounded-xl hover:border-primary-300 hover:bg-primary-50/40 transition-colors group"
                         >
                             <div className="flex items-center gap-2 mb-1.5">
-                                <Icon className="w-4 h-4 text-blue-600" />
-                                <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-700">
+                                <Icon className="w-4 h-4 text-primary-fg-600" />
+                                <span className="text-sm font-semibold text-fg-alt group-hover:text-primary-fg-700">
                                     {page.title}
                                 </span>
                             </div>
-                            <p className="text-xs text-gray-500 line-clamp-2">{page.intro}</p>
+                            <p className="text-xs text-fg-muted-alt line-clamp-2">{page.intro}</p>
                         </button>
                     );
                 })}
@@ -1476,12 +1476,12 @@ function GuideHome({ onNavigate }: { onNavigate: (slug: string) => void }) {
 function GuideContent({ page }: { page: GuidePageData }) {
     return (
         <div className="max-w-3xl w-full">
-            <div className="mb-8 pb-6 border-b border-gray-200">
-                <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-2">
+            <div className="mb-8 pb-6 border-b border-line-alt">
+                <p className="text-xs font-semibold text-primary-fg-600 uppercase tracking-wider mb-2">
                     {page.group}
                 </p>
-                <h1 className="text-3xl font-bold text-gray-900 mb-3">{page.title}</h1>
-                <p className="text-[15px] leading-relaxed text-gray-600">{page.intro}</p>
+                <h1 className="text-3xl font-bold text-fg-alt mb-3">{page.title}</h1>
+                <p className="text-[15px] leading-relaxed text-fg-tertiary-alt">{page.intro}</p>
             </div>
 
             <div className="space-y-10">
@@ -1489,19 +1489,19 @@ function GuideContent({ page }: { page: GuidePageData }) {
                     const id = slugify(feature.title);
                     return (
                         <section key={id} id={id} className="scroll-mt-24">
-                            <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-baseline gap-2">
-                                <span className="text-blue-500 font-mono text-sm">{String(idx + 1).padStart(2, "0")}</span>
+                            <h2 className="text-lg font-bold text-fg-alt mb-3 flex items-baseline gap-2">
+                                <span className="text-primary-fg-500 font-mono text-sm">{String(idx + 1).padStart(2, "0")}</span>
                                 {feature.title}
                             </h2>
-                            <div className="space-y-2.5 pl-1 border-l-2 border-gray-100 ml-1.5 pl-4">
-                                <p className="text-sm text-gray-700">
-                                    <span className="font-semibold text-gray-900">What it does:</span> {feature.whatItDoes}
+                            <div className="space-y-2.5 pl-1 border-l-2 border-line-subtle-alt ml-1.5 pl-4">
+                                <p className="text-sm text-fg-secondary-alt">
+                                    <span className="font-semibold text-fg-alt">What it does:</span> {feature.whatItDoes}
                                 </p>
-                                <p className="text-sm text-gray-700">
-                                    <span className="font-semibold text-gray-900">Why it helps you:</span> {feature.whyHelps}
+                                <p className="text-sm text-fg-secondary-alt">
+                                    <span className="font-semibold text-fg-alt">Why it helps you:</span> {feature.whyHelps}
                                 </p>
-                                <p className="text-sm text-gray-700">
-                                    <span className="font-semibold text-gray-900">How to use it:</span> {feature.howToUse}
+                                <p className="text-sm text-fg-secondary-alt">
+                                    <span className="font-semibold text-fg-alt">How to use it:</span> {feature.howToUse}
                                 </p>
                             </div>
                         </section>
@@ -1510,16 +1510,16 @@ function GuideContent({ page }: { page: GuidePageData }) {
             </div>
 
             {page.workflows.length > 0 && (
-                <div className="mt-12 pt-8 border-t border-gray-200">
-                    <h2 className="text-lg font-bold text-gray-900 mb-4">Common workflows</h2>
+                <div className="mt-12 pt-8 border-t border-line-alt">
+                    <h2 className="text-lg font-bold text-fg-alt mb-4">Common workflows</h2>
                     <div className="space-y-4">
                         {page.workflows.map((wf, i) => (
-                            <div key={i} className="bg-blue-50/50 border border-blue-100 rounded-xl p-5">
-                                <p className="text-sm font-semibold text-blue-900 mb-3">{wf.title}</p>
+                            <div key={i} className="bg-primary-50/50 border border-primary-100 rounded-xl p-5">
+                                <p className="text-sm font-semibold text-primary-fg-900 mb-3">{wf.title}</p>
                                 <ol className="space-y-2">
                                     {wf.steps.map((step, si) => (
-                                        <li key={si} className="flex gap-2.5 text-sm text-gray-700">
-                                            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center mt-0.5">
+                                        <li key={si} className="flex gap-2.5 text-sm text-fg-secondary-alt">
+                                            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary-600 text-fg-on-emphasis text-[11px] font-bold flex items-center justify-center mt-0.5">
                                                 {si + 1}
                                             </span>
                                             <span>{step}</span>
@@ -1571,12 +1571,12 @@ export default function GuidePageRoute() {
     }, [location.pathname, location.hash]);
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-surface">
             {/* Top bar */}
-            <div className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+            <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-line-alt">
                 <div className="flex items-center gap-4 px-4 md:px-6 py-3">
                     <button
-                        className="md:hidden p-1.5 -ml-1.5 text-gray-600"
+                        className="md:hidden p-1.5 -ml-1.5 text-fg-tertiary-alt"
                         onClick={() => setMobileNavOpen(true)}
                     >
                         <Menu className="w-5 h-5" />
@@ -1595,7 +1595,7 @@ export default function GuidePageRoute() {
                                 navigate(-1);
                             }
                         }}
-                        className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 bg-transparent border-none p-0 cursor-pointer"
+                        className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-fg-muted-alt hover:text-fg-soft-alt2 bg-transparent border-none p-0 cursor-pointer"
                     >
                         <ArrowLeft className="w-3.5 h-3.5" /> Back to app
                     </button>

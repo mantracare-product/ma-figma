@@ -65,17 +65,17 @@ export function RichTextEditor({
   }, [onChange]);
 
   const borderColor = isAdminDefault
-    ? "border-blue-300/80 focus-within:border-blue-500"
-    : "border-slate-200 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500";
+    ? "border-primary-300/80 focus-within:border-primary-500"
+    : "border-line focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500";
 
   const minHeight = minRows * 22;
 
   return (
     <div
-      className={`rounded-lg border overflow-hidden transition-all ${borderColor} ${isAdminDefault ? "bg-blue-50/20" : "bg-white"} ${disabled ? "opacity-60 pointer-events-none" : ""}`}
+      className={`rounded-lg border overflow-hidden transition-all ${borderColor} ${isAdminDefault ? "bg-primary-50/20" : "bg-surface"} ${disabled ? "opacity-60 pointer-events-none" : ""}`}
       style={{ fontFamily: "Outfit, sans-serif" }}
     >
-      <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-slate-100 bg-slate-50/60 flex-wrap">
+      <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-line-subtle bg-surface-subtle/60 flex-wrap">
         {TOOLBAR_BUTTONS.map(({ cmd, Icon, title }) => (
           <button
             key={cmd}
@@ -83,7 +83,7 @@ export function RichTextEditor({
             title={title}
             disabled={disabled}
             onMouseDown={(e) => { e.preventDefault(); execCmd(cmd); }}
-            className="w-6 h-6 flex items-center justify-center rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
+            className="w-6 h-6 flex items-center justify-center rounded text-fg-muted hover:text-fg-soft hover:bg-surface-strong transition-colors cursor-pointer"
           >
             <Icon className="w-3.5 h-3.5" />
           </button>
@@ -95,12 +95,12 @@ export function RichTextEditor({
           contentEditable={!disabled}
           suppressContentEditableWarning
           onInput={handleInput}
-          className="w-full px-3 py-2 text-xs font-medium text-slate-800 outline-none overflow-auto"
+          className="w-full px-3 py-2 text-xs font-medium text-fg-soft outline-none overflow-auto"
           style={{ minHeight, fontFamily: "Outfit, sans-serif", lineHeight: "1.6" }}
           data-placeholder={placeholder}
         />
         {!value && (
-          <span className="absolute top-2 left-3 text-xs text-slate-400 pointer-events-none select-none" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <span className="absolute top-2 left-3 text-xs text-fg-subtle pointer-events-none select-none" style={{ fontFamily: "Outfit, sans-serif" }}>
             {placeholder}
           </span>
         )}
@@ -122,7 +122,7 @@ export function RichTextDisplay({ html, className = "" }: { html: string; classN
   if (!html) return null;
   return (
     <div
-      className={`text-xs text-slate-800 ${className}`}
+      className={`text-xs text-fg-soft ${className}`}
       style={{ fontFamily: "Outfit, sans-serif", lineHeight: "1.6" }}
       dangerouslySetInnerHTML={{ __html: html }}
     />

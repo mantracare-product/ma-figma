@@ -114,9 +114,9 @@ export const FaceCheckinCard: React.FC<FaceCheckinCardProps> = ({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-          <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
+      <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+        <div className="flex items-center gap-2 text-xs text-fg-muted font-medium">
+          <RefreshCw className="w-4 h-4 animate-spin text-primary-fg-500" />
           <span>Checking biometric face enrollment...</span>
         </div>
       </div>
@@ -124,24 +124,24 @@ export const FaceCheckinCard: React.FC<FaceCheckinCardProps> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs font-['Outfit'] space-y-3">
+    <div className="rounded-xl border border-line bg-surface p-4 shadow-xs font-['Outfit'] space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+      <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-fg-600 flex items-center justify-center">
             <ScanFace className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
               Biometric Face Check-in
             </h4>
-            <p className="text-[11px] text-slate-500">Autonomous AI Receptionist patient identification</p>
+            <p className="text-[11px] text-fg-muted">Autonomous AI Receptionist patient identification</p>
           </div>
         </div>
 
         {enrolled ? (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-50 text-success-fg-700 border border-success-200">
+            <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />
             <span>
               {enrolledAt
                 ? `Enrolled on ${new Date(enrolledAt).toLocaleDateString('en-US', {
@@ -153,7 +153,7 @@ export const FaceCheckinCard: React.FC<FaceCheckinCardProps> = ({
             </span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-surface-muted text-fg-tertiary border border-line">
             Not enrolled
           </span>
         )}
@@ -163,26 +163,26 @@ export const FaceCheckinCard: React.FC<FaceCheckinCardProps> = ({
       <div className="text-xs space-y-1.5">
         {enrolled ? (
           <div className="flex items-center justify-between text-xs py-1">
-            <span className="text-slate-500">Check-in method:</span>
-            <span className="font-semibold text-slate-800">Face recognition enabled</span>
+            <span className="text-fg-muted">Check-in method:</span>
+            <span className="font-semibold text-fg-soft">Face recognition enabled</span>
           </div>
         ) : (
-          <p className="text-xs text-slate-500 leading-relaxed py-1">
+          <p className="text-xs text-fg-muted leading-relaxed py-1">
             Patient currently verifies identity using phone number and OTP code.
           </p>
         )}
       </div>
 
       {/* Action Buttons */}
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2">
         {enrolled ? (
           <div className="flex items-center justify-end w-full">
             <button
               onClick={handleDeleteFaceData}
               disabled={processing}
-              className="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-danger-50 hover:bg-danger-100 border border-danger-200 text-danger-fg-700 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5 text-red-600" />
+              <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />
               <span>Delete face data</span>
             </button>
           </div>
@@ -190,7 +190,7 @@ export const FaceCheckinCard: React.FC<FaceCheckinCardProps> = ({
           <button
             onClick={handleQuickEnroll}
             disabled={processing}
-            className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
           >
             <ScanFace className="w-3.5 h-3.5" />
             <span>Enroll Face Check-in</span>

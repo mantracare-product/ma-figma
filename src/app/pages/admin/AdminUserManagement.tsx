@@ -83,7 +83,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     status: "Active",
     lastLogin: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
     createdDate: "2023-11-01T08:00:00.000Z",
-    avatarColor: "bg-blue-600",
+    avatarColor: "bg-primary-600",
   },
   {
     id: "usr-002",
@@ -93,7 +93,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     status: "Active",
     lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
     createdDate: "2023-12-10T10:00:00.000Z",
-    avatarColor: "bg-purple-600",
+    avatarColor: "bg-accent-purple-600",
   },
   {
     id: "usr-003",
@@ -103,7 +103,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     status: "Active",
     lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
     createdDate: "2024-01-15T12:00:00.000Z",
-    avatarColor: "bg-emerald-600",
+    avatarColor: "bg-success-600",
   },
   {
     id: "usr-004",
@@ -113,7 +113,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     status: "Active",
     lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
     createdDate: "2024-02-01T09:00:00.000Z",
-    avatarColor: "bg-amber-600",
+    avatarColor: "bg-warning-600",
   },
   {
     id: "usr-005",
@@ -123,7 +123,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     status: "Suspended",
     lastLogin: "2024-03-01T14:20:00.000Z",
     createdDate: "2024-02-15T11:00:00.000Z",
-    avatarColor: "bg-slate-600",
+    avatarColor: "bg-neutral-solid-strong",
   },
   {
     id: "usr-006",
@@ -132,7 +132,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
     role: "Admin",
     status: "Invited",
     createdDate: "2024-04-18T10:00:00.000Z",
-    avatarColor: "bg-indigo-600",
+    avatarColor: "bg-accent-indigo-600",
   },
 ];
 
@@ -239,7 +239,7 @@ export default function AdminUserManagement() {
       role: inviteRole,
       status: "Invited",
       createdDate: new Date().toISOString(),
-      avatarColor: "bg-blue-600",
+      avatarColor: "bg-primary-600",
     };
 
     const updated = [newUser, ...users];
@@ -426,13 +426,13 @@ export default function AdminUserManagement() {
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`w-7 h-7 rounded-lg ${
-              u.avatarColor || "bg-slate-800"
-            } text-white flex items-center justify-center font-bold text-[11px] shadow-2xs shrink-0`}
+              u.avatarColor || "bg-emphasis-soft"
+            } text-fg-on-emphasis flex items-center justify-center font-bold text-[11px] shadow-2xs shrink-0`}
           >
             {u.name.slice(0, 2).toUpperCase()}
           </div>
           <div className="min-w-0 truncate">
-            <span className="font-semibold text-gray-900 text-xs truncate block">{u.name}</span>
+            <span className="font-semibold text-fg-alt text-xs truncate block">{u.name}</span>
           </div>
         </div>
       ),
@@ -441,7 +441,7 @@ export default function AdminUserManagement() {
       key: "email",
       header: "EMAIL",
       render: (u) => (
-        <span className="text-xs text-gray-600 truncate block font-mono" title={u.email}>
+        <span className="text-xs text-fg-tertiary-alt truncate block font-mono" title={u.email}>
           {u.email}
         </span>
       ),
@@ -450,12 +450,12 @@ export default function AdminUserManagement() {
       key: "role",
       header: "ROLE", // Renamed from "Security Role" per G5
       render: (u) => {
-        let badgeStyle = "bg-slate-100 text-slate-700 border-slate-200/60";
-        if (u.role === "SystemAdmin") badgeStyle = "bg-rose-50 text-rose-800 border-rose-200/60";
-        if (u.role === "Admin") badgeStyle = "bg-blue-50 text-blue-800 border-blue-200/60";
-        if (u.role === "BillingAdmin") badgeStyle = "bg-emerald-50 text-emerald-800 border-emerald-200/60";
-        if (u.role === "SupportSpecialist") badgeStyle = "bg-amber-50 text-amber-800 border-amber-200/60";
-        if (u.role === "ReadonlyAuditor") badgeStyle = "bg-purple-50 text-purple-800 border-purple-200/60";
+        let badgeStyle = "bg-surface-muted text-fg-secondary border-line/60";
+        if (u.role === "SystemAdmin") badgeStyle = "bg-accent-rose-50 text-accent-rose-fg-800 border-accent-rose-200/60";
+        if (u.role === "Admin") badgeStyle = "bg-primary-50 text-primary-fg-800 border-primary-200/60";
+        if (u.role === "BillingAdmin") badgeStyle = "bg-success-50 text-success-fg-800 border-success-200/60";
+        if (u.role === "SupportSpecialist") badgeStyle = "bg-warning-50 text-warning-fg-800 border-warning-200/60";
+        if (u.role === "ReadonlyAuditor") badgeStyle = "bg-accent-purple-50 text-accent-purple-fg-800 border-accent-purple-200/60";
 
         return (
           <span
@@ -471,9 +471,9 @@ export default function AdminUserManagement() {
       header: "STATUS",
       width: "110px",
       render: (u) => {
-        let style = "bg-emerald-50 text-emerald-700 border-emerald-200/60";
-        if (u.status === "Suspended") style = "bg-rose-50 text-rose-700 border-rose-200/60";
-        if (u.status === "Invited") style = "bg-amber-50 text-amber-700 border-amber-200/60";
+        let style = "bg-success-50 text-success-fg-700 border-success-200/60";
+        if (u.status === "Suspended") style = "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200/60";
+        if (u.status === "Invited") style = "bg-warning-50 text-warning-fg-700 border-warning-200/60";
 
         return (
           <span
@@ -488,7 +488,7 @@ export default function AdminUserManagement() {
       key: "lastLogin",
       header: "LAST LOGIN",
       render: (u) => (
-        <span className="text-xs text-gray-500 font-mono tabular-nums whitespace-nowrap">
+        <span className="text-xs text-fg-muted-alt font-mono tabular-nums whitespace-nowrap">
           {u.lastLogin
             ? new Date(u.lastLogin).toLocaleDateString("en-US", {
                 month: "short",
@@ -503,7 +503,7 @@ export default function AdminUserManagement() {
       key: "createdDate",
       header: "CREATED",
       render: (u) => (
-        <span className="text-xs text-gray-500 font-mono tabular-nums whitespace-nowrap">
+        <span className="text-xs text-fg-muted-alt font-mono tabular-nums whitespace-nowrap">
           {new Date(u.createdDate).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -517,7 +517,7 @@ export default function AdminUserManagement() {
   const userRowActions: TableRowAction<AdminUserItem>[] = [
     {
       label: "Change Role",
-      icon: <Shield className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Shield className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (u) => {
         setUserForRoleChange(u);
         setSelectedNewRole(u.role);
@@ -525,30 +525,30 @@ export default function AdminUserManagement() {
     },
     {
       label: "Reset Password",
-      icon: <KeyRound className="w-3.5 h-3.5 text-amber-600" />,
+      icon: <KeyRound className="w-3.5 h-3.5 text-warning-fg-600" />,
       onClick: (u) => setUserForPasswordReset(u),
     },
     {
       label: "Resend Invite",
-      icon: <Mail className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <Mail className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       hidden: (u) => u.status !== "Invited",
       onClick: (u) => handleResendInvite(u),
     },
     {
       label: "Suspend Access",
-      icon: <UserX className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <UserX className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       hidden: (u) => u.status !== "Active" || u.role === "SystemAdmin",
       onClick: (u) => handleToggleSuspend(u),
     },
     {
       label: "Reactivate Access",
-      icon: <UserCheck className="w-3.5 h-3.5 text-emerald-600" />,
+      icon: <UserCheck className="w-3.5 h-3.5 text-success-fg-600" />,
       hidden: (u) => u.status !== "Suspended",
       onClick: (u) => handleToggleSuspend(u),
     },
     {
       label: "Remove Admin",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       hidden: (u) => u.role === "SystemAdmin",
       onClick: (u) => handleRemoveUser(u),
     },
@@ -653,13 +653,13 @@ export default function AdminUserManagement() {
       render: (r) => (
         <div className="flex items-center gap-2">
           {r.isLocked ? (
-            <Lock className="w-3.5 h-3.5 text-slate-400" />
+            <Lock className="w-3.5 h-3.5 text-fg-subtle" />
           ) : (
-            <Shield className="w-3.5 h-3.5 text-slate-400" />
+            <Shield className="w-3.5 h-3.5 text-fg-subtle" />
           )}
-          <span className="font-semibold text-slate-900 text-xs">{r.name}</span>
+          <span className="font-semibold text-fg text-xs">{r.name}</span>
           {r.isSystem && (
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-surface-muted text-fg-tertiary border border-line">
               System
             </span>
           )}
@@ -670,7 +670,7 @@ export default function AdminUserManagement() {
       key: "description",
       header: "DESCRIPTION",
       render: (r) => (
-        <span className="text-xs text-slate-600 truncate max-w-sm block" title={r.description}>
+        <span className="text-xs text-fg-tertiary truncate max-w-sm block" title={r.description}>
           {r.description}
         </span>
       ),
@@ -683,7 +683,7 @@ export default function AdminUserManagement() {
       render: (r) => {
         const count = users.filter((u) => u.role.toLowerCase() === r.name.toLowerCase()).length;
         return (
-          <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+          <span className="font-mono text-xs font-semibold text-fg-secondary bg-surface-subtle px-2 py-0.5 rounded border border-line">
             {count}
           </span>
         );
@@ -693,7 +693,7 @@ export default function AdminUserManagement() {
       key: "createdDate",
       header: "CREATED",
       render: (r) => (
-        <span className="text-xs text-slate-500 font-mono tabular-nums whitespace-nowrap">
+        <span className="text-xs text-fg-muted font-mono tabular-nums whitespace-nowrap">
           {new Date(r.createdDate).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -707,25 +707,25 @@ export default function AdminUserManagement() {
   const roleRowActions: TableRowAction<AdminRoleItem>[] = [
     {
       label: "Edit Role",
-      icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
       disabled: (r) => !!r.isLocked,
       onClick: (r) => handleOpenEditRole(r),
     },
     {
       label: "Duplicate Role",
-      icon: <Copy className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <Copy className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       onClick: (r) => handleDuplicateRole(r),
     },
     {
       label: "Delete Role",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       disabled: (r) => r.isSystem,
       onClick: (r) => handleDeleteRole(r),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       {/* ── Top Bar Header ── */}
       <PageHeader
         title="User Management"
@@ -761,13 +761,13 @@ export default function AdminUserManagement() {
                 <select
                   value={activeTab}
                   onChange={(e) => setTab(e.target.value as "users" | "roles")}
-                  className="h-[34px] px-3 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
+                  className="h-[34px] px-3 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-bold text-fg focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="users">Users</option>
                   <option value="roles">Roles</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Users filters only on users tab */}
@@ -778,7 +778,7 @@ export default function AdminUserManagement() {
                     <select
                       value={roleFilter}
                       onChange={(e) => setRoleFilter(e.target.value)}
-                      className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors truncate"
+                      className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors truncate"
                     >
                       <option value="all">All Roles</option>
                       {roles.map((r) => (
@@ -787,7 +787,7 @@ export default function AdminUserManagement() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
                   {/* Status Filter */}
@@ -795,14 +795,14 @@ export default function AdminUserManagement() {
                     <select
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
-                      className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
+                      className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
                     >
                       <option value="all">All Statuses</option>
                       <option value="Active">Active</option>
                       <option value="Invited">Invited</option>
                       <option value="Suspended">Suspended</option>
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </>
               )}
@@ -861,7 +861,7 @@ export default function AdminUserManagement() {
       >
         <form onSubmit={handleSendInvite} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Full Name *
             </label>
             <input
@@ -870,12 +870,12 @@ export default function AdminUserManagement() {
               value={inviteName}
               onChange={(e) => setInviteName(e.target.value)}
               placeholder="e.g. Rachel Adams"
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Email Address *
             </label>
             <input
@@ -884,18 +884,18 @@ export default function AdminUserManagement() {
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="rachel@mantra.care"
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Assigned Role *
             </label>
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.name}>
@@ -903,22 +903,22 @@ export default function AdminUserManagement() {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-fg-subtle mt-1">
               A user gets exactly one role; effective permissions are derived entirely from this role.
             </p>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex justify-end gap-2">
+          <div className="pt-4 border-t border-line flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsInviteOpen(false)}
-              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Send Invitation
             </button>
@@ -936,19 +936,19 @@ export default function AdminUserManagement() {
         maxWidth="md"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-fg-tertiary">
             Reassign the administrative role for{" "}
-            <span className="font-semibold text-slate-900">{userForRoleChange?.name}</span>.
+            <span className="font-semibold text-fg">{userForRoleChange?.name}</span>.
           </p>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Select Role
             </label>
             <select
               value={selectedNewRole}
               onChange={(e) => setSelectedNewRole(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.name}>
@@ -958,18 +958,18 @@ export default function AdminUserManagement() {
             </select>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setUserForRoleChange(null)}
-              className="px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmRoleChange}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Save Role
             </button>
@@ -987,24 +987,24 @@ export default function AdminUserManagement() {
         maxWidth="md"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-fg-tertiary">
             Trigger a password reset email for{" "}
-            <span className="font-semibold text-slate-900">{userForPasswordReset?.email}</span>?
+            <span className="font-semibold text-fg">{userForPasswordReset?.email}</span>?
             They will receive a secure token to set a new password.
           </p>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setUserForPasswordReset(null)}
-              className="px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmPasswordReset}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Send Reset Link
             </button>
@@ -1025,7 +1025,7 @@ export default function AdminUserManagement() {
         <form onSubmit={handleSaveRole} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
+              <label className="text-xs font-bold uppercase tracking-wider text-fg-tertiary block mb-1">
                 Role Name *
               </label>
               <input
@@ -1034,12 +1034,12 @@ export default function AdminUserManagement() {
                 value={formRoleName}
                 onChange={(e) => setFormRoleName(e.target.value)}
                 placeholder="e.g. Clinical Operations Lead"
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-semibold text-fg focus:outline-none focus:ring-1 focus:ring-line-stronger"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
+              <label className="text-xs font-bold uppercase tracking-wider text-fg-tertiary block mb-1">
                 Description
               </label>
               <input
@@ -1047,37 +1047,37 @@ export default function AdminUserManagement() {
                 value={formRoleDesc}
                 onChange={(e) => setFormRoleDesc(e.target.value)}
                 placeholder="Brief summary of duties and privileges"
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs text-fg-soft focus:outline-none focus:ring-1 focus:ring-line-stronger"
               />
             </div>
           </div>
 
           {/* Permission Matrix Table */}
           <div className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-slate-500" />
+            <div className="text-xs font-bold uppercase tracking-wider text-fg-soft flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-fg-muted" />
               Module Permissions Matrix
             </div>
 
-            <div className="rounded-xl border border-gray-200 overflow-hidden shadow-2xs bg-white">
+            <div className="rounded-xl border border-line-alt overflow-hidden shadow-2xs bg-surface">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#1E293B] text-white text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-table-header-navy text-table-header-fg text-[11px] font-bold uppercase tracking-wider">
                     <th className="py-3 px-4 w-[34%]">ADMIN MODULE</th>
                     <th className="py-3 px-4 w-[42%]">PERMISSIONS</th>
                     <th className="py-3 px-4 w-[24%]">SCOPE</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 text-xs">
+                <tbody className="divide-y divide-line-subtle-alt text-xs">
                   {ADMIN_MODULES.map((mod) => {
                     const current = formPermissions[mod.id] || { actions: [], level: "all" };
 
                     return (
-                      <tr key={mod.id} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="py-2.5 px-4 font-semibold text-gray-800 text-xs">
+                      <tr key={mod.id} className="hover:bg-surface-subtle/70 transition-colors">
+                        <td className="py-2.5 px-4 font-semibold text-fg-soft-alt2 text-xs">
                           <div>
-                            <span className="block text-slate-900">{mod.label}</span>
-                            <span className="text-[10px] text-slate-400 font-normal uppercase tracking-wider">
+                            <span className="block text-fg">{mod.label}</span>
+                            <span className="text-[10px] text-fg-subtle font-normal uppercase tracking-wider">
                               {mod.group}
                             </span>
                           </div>
@@ -1110,7 +1110,7 @@ export default function AdminUserManagement() {
                                   },
                                 }));
                               }}
-                              className="w-full h-8 px-2.5 pr-7 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 font-medium appearance-none cursor-pointer outline-none focus:border-blue-500 transition-colors shadow-2xs"
+                              className="w-full h-8 px-2.5 pr-7 bg-surface border border-line-alt rounded-lg text-xs text-fg-secondary-alt font-medium appearance-none cursor-pointer outline-none focus:border-primary-500 transition-colors shadow-2xs"
                             >
                               <option value="all">All Records</option>
                               <option value="department">Department</option>
@@ -1118,7 +1118,7 @@ export default function AdminUserManagement() {
                               <option value="own">Own Records</option>
                               <option value="deny">Deny</option>
                             </select>
-                            <ChevronDown className="w-3 h-3 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <ChevronDown className="w-3 h-3 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                           </div>
                         </td>
                       </tr>
@@ -1129,17 +1129,17 @@ export default function AdminUserManagement() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2 sticky bottom-0 bg-white py-3">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-2 sticky bottom-0 bg-surface py-3">
             <button
               type="button"
               onClick={() => setIsRoleEditorOpen(false)}
-              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-5 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               {editingRole ? "Save Role Changes" : "Create Role"}
             </button>

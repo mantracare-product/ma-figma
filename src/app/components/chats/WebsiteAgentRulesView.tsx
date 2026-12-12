@@ -97,7 +97,7 @@ export default function WebsiteAgentRulesView({
           <button
             type="button"
             onClick={() => onEditRule?.(row)}
-            className="text-xs font-bold text-slate-900 hover:text-blue-600 transition-colors text-left truncate block max-w-full cursor-pointer"
+            className="text-xs font-bold text-fg hover:text-primary-fg-600 transition-colors text-left truncate block max-w-full cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {row.name}
@@ -115,7 +115,7 @@ export default function WebsiteAgentRulesView({
         const chName = getChannelDisplayName(row);
         return (
           <Tooltip content={`Applies to: ${chName}`} position="top">
-            <span className="text-xs font-medium text-slate-600 max-w-[190px] truncate block cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary max-w-[190px] truncate block cursor-help">
               {chName}
             </span>
           </Tooltip>
@@ -137,7 +137,7 @@ export default function WebsiteAgentRulesView({
             : "New visitor chat";
         return (
           <Tooltip content={row.trigger_prompt || label} position="top">
-            <span className="text-xs font-medium text-slate-600 max-w-[200px] truncate block cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary max-w-[200px] truncate block cursor-help">
               {label}
             </span>
           </Tooltip>
@@ -163,7 +163,7 @@ export default function WebsiteAgentRulesView({
             }
             position="top"
           >
-            <span className="text-xs font-medium text-slate-600 cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary cursor-help">
               {isCanned ? "Message" : "AI"}
             </span>
           </Tooltip>
@@ -197,7 +197,7 @@ export default function WebsiteAgentRulesView({
         if (!isHandoffEnabled || conditionCount === 0) {
           return (
             <Tooltip content={!isHandoffEnabled ? "Transfer disabled (0 conditions)" : "0 transfer conditions"} position="top">
-              <span className="text-xs font-medium text-slate-400 cursor-help">0</span>
+              <span className="text-xs font-medium text-fg-subtle cursor-help">0</span>
             </Tooltip>
           );
         }
@@ -214,7 +214,7 @@ export default function WebsiteAgentRulesView({
 
         return (
           <Tooltip content={tooltipContent} position="top">
-            <span className="text-xs font-medium text-slate-600 cursor-help">
+            <span className="text-xs font-medium text-fg-tertiary cursor-help">
               {conditionCount} {conditionCount === 1 ? "condition" : "conditions"}
             </span>
           </Tooltip>
@@ -240,7 +240,7 @@ export default function WebsiteAgentRulesView({
                 onChange={() => handleToggleStatus(row.id)}
                 className="sr-only peer"
               />
-              <div className="w-8 h-4.5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+              <div className="w-8 h-4.5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-success-600 relative"></div>
             </label>
           </Tooltip>
         );
@@ -264,7 +264,7 @@ export default function WebsiteAgentRulesView({
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (r) => {
         deleteRule(r.id);
@@ -276,7 +276,7 @@ export default function WebsiteAgentRulesView({
   const bulkActions = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (ids: Set<any>) => {
         ids.forEach((id) => deleteRule(id));

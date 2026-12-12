@@ -893,7 +893,7 @@ export default function OrganizationDetailDrawer({
       {/* Backdrop (drawer mode only) */}
       {!inline && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity animate-in fade-in"
+          className="fixed inset-0 bg-scrim/40 backdrop-blur-xs z-50 transition-opacity animate-in fade-in"
           onClick={onClose}
         />
       )}
@@ -903,7 +903,7 @@ export default function OrganizationDetailDrawer({
         className={
           inline
             ? "w-full flex flex-col"
-            : "fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-[#fafafa] shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300"
+            : "fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-canvas shadow-2xl flex flex-col border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-300"
         }
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
@@ -922,7 +922,7 @@ export default function OrganizationDetailDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer"
               title="Close (Esc)"
               aria-label="Close drawer"
             >
@@ -931,7 +931,7 @@ export default function OrganizationDetailDrawer({
             <button
               type="button"
               onClick={handleSave}
-              className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-l-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis shadow-md flex items-center justify-center transition-colors cursor-pointer"
               title="Save Changes"
               aria-label="Save Changes"
             >
@@ -945,13 +945,13 @@ export default function OrganizationDetailDrawer({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 shrink-0">
             <div className="min-w-0">
               <h2
-                className="text-2xl font-bold text-slate-900 truncate"
+                className="text-2xl font-bold text-fg truncate"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {formData.name}
               </h2>
               <p
-                className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate"
+                className="text-xs sm:text-sm text-fg-muted mt-0.5 truncate"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 {[formData.email, formData.industry || formData.industryCategory || "Healthcare"].filter(Boolean).join(" · ")}
@@ -959,7 +959,7 @@ export default function OrganizationDetailDrawer({
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap self-start lg:self-auto shrink-0">
-              <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 flex-wrap gap-1">
+              <div className="inline-flex p-1 bg-surface-muted/90 rounded-full border border-line/70 flex-wrap gap-1">
                 {(["general", "availability", "security"] as const).map((tab) => {
                   const isSelected = activeTab === tab;
                   return (
@@ -969,8 +969,8 @@ export default function OrganizationDetailDrawer({
                       onClick={() => setActiveTab(tab)}
                       className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer capitalize ${
                         isSelected
-                          ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                          : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                          ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                          : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -983,7 +983,7 @@ export default function OrganizationDetailDrawer({
               <button
                 type="button"
                 onClick={() => setIsAddOrgDrawerOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -993,32 +993,32 @@ export default function OrganizationDetailDrawer({
           </div>
         ) : (
           <>
-            <div className="bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between gap-4 shrink-0">
+            <div className="bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="relative group shrink-0">
                   <button
                     type="button"
                     onClick={() => logoInputRef.current?.click()}
                     title="Click to upload or change organization logo"
-                    className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-sm shadow-xs overflow-hidden border border-slate-200 cursor-pointer relative"
+                    className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emphasis-soft-alt3 to-emphasis-muted-alt4 text-fg-on-emphasis flex items-center justify-center font-bold text-sm shadow-xs overflow-hidden border border-line cursor-pointer relative"
                   >
                     {formData.logo ? (
                       <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
                     ) : formData.flag ? (
                       <span className="text-lg select-none">{formData.flag}</span>
                     ) : (
-                      <Building2 className="w-5 h-5 text-white" />
+                      <Building2 className="w-5 h-5 text-fg-on-emphasis" />
                     )}
-                    <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                    <div className="absolute inset-0 bg-scrim/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-fg-on-emphasis">
                       <Camera className="w-4 h-4" />
                     </div>
                   </button>
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">
+                  <h2 className="text-[17px] font-bold text-fg truncate leading-snug">
                     {formData.name}
                   </h2>
-                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                  <p className="text-xs text-fg-muted truncate mt-0.5">
                     {[formData.email, formData.industry || formData.industryCategory || "Healthcare"].filter(Boolean).join(" · ")}
                   </p>
                 </div>
@@ -1026,7 +1026,7 @@ export default function OrganizationDetailDrawer({
             </div>
 
             {/* Clean SaaS Tab Switcher Topbar (drawer mode) */}
-            <div className="bg-[#FCFCFD] px-7 border-b border-slate-100 flex items-center gap-7 shrink-0">
+            <div className="bg-surface-subtle-alt px-7 border-b border-line-subtle flex items-center gap-7 shrink-0">
               {(["general", "availability", "security"] as const).map((tab) => {
                 const isSelected = activeTab === tab;
                 return (
@@ -1036,13 +1036,13 @@ export default function OrganizationDetailDrawer({
                     onClick={() => setActiveTab(tab)}
                     className={`py-3 text-[13px] relative transition-colors cursor-pointer capitalize ${
                       isSelected
-                        ? "text-[#1456f0] font-semibold"
-                        : "text-slate-400 hover:text-slate-700 font-medium"
+                        ? "text-brand-fg font-semibold"
+                        : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   >
                     {tab}
                     {isSelected && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                     )}
                   </button>
                 );
@@ -1052,41 +1052,41 @@ export default function OrganizationDetailDrawer({
         )}
 
         {/* Body */}
-        <div className={inline ? "pt-5" : "flex-1 overflow-y-auto p-6 bg-[#F8FAFC]"}>
+        <div className={inline ? "pt-5" : "flex-1 overflow-y-auto p-6 bg-surface-subtle"}>
           <div className={inline ? "space-y-4" : "grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start"}>
             {/* Left Column: Organization Sticky Identity Card (drawer mode only) */}
             {!inline && (
             <div className="space-y-4 md:sticky md:top-0 md:max-h-[calc(100vh-140px)] md:overflow-y-auto">
               {/* Mobile/Tablet Compact View */}
-              <div className="md:hidden bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs flex items-center gap-4">
+              <div className="md:hidden bg-surface rounded-2xl border border-line p-4 shadow-xs flex items-center gap-4">
                 <div
                   onClick={() => logoInputRef.current?.click()}
-                  className="w-14 h-14 rounded-2xl border border-slate-200 flex items-center justify-center relative overflow-hidden shrink-0 cursor-pointer shadow-2xs bg-[#1F2937]"
+                  className="w-14 h-14 rounded-2xl border border-line flex items-center justify-center relative overflow-hidden shrink-0 cursor-pointer shadow-2xs bg-emphasis-soft-alt"
                 >
                   {formData.logo ? (
                     <img src={formData.logo} alt="Organization Logo" className="w-full h-full object-cover" />
                   ) : (
-                    <Building2 className="w-6 h-6 text-white" />
+                    <Building2 className="w-6 h-6 text-fg-on-emphasis" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <h3 className="text-sm font-bold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {formData.name}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">
+                  <p className="text-xs text-fg-muted mt-0.5 truncate">
                     {formData.industry || formData.industryCategory || "Healthcare"}
                   </p>
                 </div>
               </div>
 
               {/* Desktop Full Structured Identity Card */}
-              <div className="hidden md:flex flex-col bg-white rounded-2xl border border-[#E2E8F0] shadow-xs divide-y divide-slate-100 overflow-hidden relative">
+              <div className="hidden md:flex flex-col bg-surface rounded-2xl border border-line shadow-xs divide-y divide-line-subtle overflow-hidden relative">
                 {/* 1. Profile / Logo Section (Centered) */}
                 <div className="p-5 flex flex-col items-center text-center">
                   <div className="relative group">
                     <div
                       onClick={() => logoInputRef.current?.click()}
-                      className="w-24 h-24 rounded-2xl border-2 border-slate-200 flex items-center justify-center relative overflow-hidden transition-all hover:opacity-95 cursor-pointer shadow-sm bg-gradient-to-tr from-[#1E293B] to-[#334155]"
+                      className="w-24 h-24 rounded-2xl border-2 border-line flex items-center justify-center relative overflow-hidden transition-all hover:opacity-95 cursor-pointer shadow-sm bg-gradient-to-tr from-emphasis-soft-alt3 to-emphasis-muted-alt4"
                       title="Click to change organization logo"
                     >
                       {formData.logo ? (
@@ -1094,9 +1094,9 @@ export default function OrganizationDetailDrawer({
                       ) : formData.flag ? (
                         <span className="text-3xl select-none">{formData.flag}</span>
                       ) : (
-                        <Building2 className="w-10 h-10 text-white/90" />
+                        <Building2 className="w-10 h-10 text-fg-on-emphasis/90" />
                       )}
-                      <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-white text-[10px] font-semibold">
+                      <div className="absolute inset-0 bg-scrim/45 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-fg-on-emphasis text-[10px] font-semibold">
                         <Camera className="w-5 h-5 mb-0.5" />
                         <span>Change</span>
                       </div>
@@ -1108,7 +1108,7 @@ export default function OrganizationDetailDrawer({
                         e.stopPropagation();
                         logoInputRef.current?.click();
                       }}
-                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md border-2 border-white hover:bg-blue-700 cursor-pointer transition-transform hover:scale-105"
+                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary-600 text-fg-on-emphasis flex items-center justify-center shadow-md border-2 border-line-surface hover:bg-primary-700 cursor-pointer transition-transform hover:scale-105"
                       title="Upload logo"
                     >
                       <Camera className="w-3.5 h-3.5" />
@@ -1119,7 +1119,7 @@ export default function OrganizationDetailDrawer({
                     <button
                       type="button"
                       onClick={handleRemoveLogo}
-                      className="mt-2 text-[11px] font-medium text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                      className="mt-2 text-[11px] font-medium text-accent-rose-fg-600 hover:text-accent-rose-fg-700 hover:underline cursor-pointer"
                     >
                       Remove logo
                     </button>
@@ -1128,15 +1128,15 @@ export default function OrganizationDetailDrawer({
                   {/* Name */}
                   <div className="mt-3 w-full px-2">
                     <Tooltip content={formData.name}>
-                      <h3 className="text-base font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-base font-bold text-fg truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {formData.name}
                       </h3>
                     </Tooltip>
                   </div>
 
                   {/* Status Badge */}
-                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-2xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success-50 text-success-fg-700 border border-success-200/60 shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
                     <span>{formData.status || "Active"}</span>
                   </div>
                 </div>
@@ -1145,12 +1145,12 @@ export default function OrganizationDetailDrawer({
                 <div className="p-4 space-y-3 text-xs text-left">
                   {/* Industry */}
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                       <Briefcase className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Industry</div>
-                      <div className="text-slate-800 font-medium truncate">
+                      <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Industry</div>
+                      <div className="text-fg-soft font-medium truncate">
                         {formData.industry || formData.industryCategory || "Healthcare"}
                       </div>
                     </div>
@@ -1158,12 +1158,12 @@ export default function OrganizationDetailDrawer({
 
                   {/* Org ID */}
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                       <Hash className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Org ID</div>
-                      <div className="text-slate-800 font-mono text-[11px] font-semibold truncate">
+                      <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Org ID</div>
+                      <div className="text-fg-soft font-mono text-[11px] font-semibold truncate">
                         {formData.id || "ORG-0001"}
                       </div>
                     </div>
@@ -1171,12 +1171,12 @@ export default function OrganizationDetailDrawer({
 
                   {/* Phone */}
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                       <Phone className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Phone</div>
-                      <div className="text-slate-800 font-medium truncate">
+                      <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Phone</div>
+                      <div className="text-fg-soft font-medium truncate">
                         {formData.phone || "+1 (800) 555-0199"}
                       </div>
                     </div>
@@ -1184,12 +1184,12 @@ export default function OrganizationDetailDrawer({
 
                   {/* Email */}
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                       <Mail className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Email</div>
-                      <div className="text-slate-800 font-medium truncate" title={formData.email}>
+                      <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Email</div>
+                      <div className="text-fg-soft font-medium truncate" title={formData.email}>
                         {formData.email}
                       </div>
                     </div>
@@ -1197,12 +1197,12 @@ export default function OrganizationDetailDrawer({
 
                   {/* Location */}
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                       <MapPin className="w-3 h-3" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Location</div>
-                      <div className="text-slate-800 font-medium truncate">
+                      <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Location</div>
+                      <div className="text-fg-soft font-medium truncate">
                         {formData.location || "California, US"}
                       </div>
                     </div>
@@ -1210,17 +1210,17 @@ export default function OrganizationDetailDrawer({
                 </div>
 
                 {/* 3. Quick Actions */}
-                <div className="p-4 space-y-2 bg-white">
-                  <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-2">Quick Actions</p>
+                <div className="p-4 space-y-2 bg-surface">
+                  <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider mb-2">Quick Actions</p>
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(formData.id || "ORG-0001");
                       toast.success("Organization ID copied to clipboard");
                     }}
-                    className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                   >
-                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <Copy className="w-3.5 h-3.5 text-fg-muted" />
                     <span>Copy Org ID</span>
                   </button>
                 </div>
@@ -1236,11 +1236,11 @@ export default function OrganizationDetailDrawer({
               <div
                 key="basic"
                 style={{ order: sectionOrder.indexOf("basic") }}
-                className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
+                className="bg-surface rounded-2xl border border-line p-5 shadow-xs transition-all"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                       BASIC INFO
                     </h3>
                   </div>
@@ -1258,7 +1258,7 @@ export default function OrganizationDetailDrawer({
                       );
                       setAddSectionDrawerOpen(true);
                     }}
-                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                    className="p-1 text-fg-subtle hover:text-primary-fg-600 hover:bg-primary-50 rounded-md transition-colors cursor-pointer"
                     title="Section Settings"
                   >
                     <SettingsIcon className="w-3.5 h-3.5" />
@@ -1269,25 +1269,25 @@ export default function OrganizationDetailDrawer({
               {/* Organization Logo */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     ORGANIZATION LOGO
                   </label>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5">
                   <div className="flex items-center gap-3 min-w-0">
                     {formData.logo && (
                       <div
                         onClick={() => logoInputRef.current?.click()}
-                        className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden border border-slate-200 cursor-pointer"
+                        className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center shrink-0 overflow-hidden border border-line cursor-pointer"
                       >
                         <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-slate-800 truncate">
+                      <p className="text-xs font-medium text-fg-soft truncate">
                         {formData.logo ? "Custom organization logo uploaded" : "No logo uploaded"}
                       </p>
-                      <p className="text-[11px] text-slate-400">PNG, JPG or SVG up to 2MB</p>
+                      <p className="text-[11px] text-fg-subtle">PNG, JPG or SVG up to 2MB</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -1295,7 +1295,7 @@ export default function OrganizationDetailDrawer({
                       <button
                         type="button"
                         onClick={handleRemoveLogo}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
                       >
                         Remove
                       </button>
@@ -1303,9 +1303,9 @@ export default function OrganizationDetailDrawer({
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-fg-secondary transition-colors cursor-pointer"
                     >
-                      <Camera className="w-3.5 h-3.5 text-slate-500" />
+                      <Camera className="w-3.5 h-3.5 text-fg-muted" />
                       <span>{formData.logo ? "Change" : "Upload Logo"}</span>
                     </button>
                   </div>
@@ -1315,30 +1315,30 @@ export default function OrganizationDetailDrawer({
               {/* Organization Name */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     ORGANIZATION NAME
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => handleFieldChange("name", e.target.value)}
                     placeholder="Enter organization name"
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                   />
-                  <Building2 className="w-4 h-4 text-slate-400" />
+                  <Building2 className="w-4 h-4 text-fg-subtle" />
                 </div>
               </div>
 
               {/* Industry Category (Fetched from Admin scope: INITIAL_CATEGORIES) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     INDUSTRY CATEGORY
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <select
                     value={formData.industryCategory || "Healthcare"}
                     onChange={(e) => {
@@ -1350,7 +1350,7 @@ export default function OrganizationDetailDrawer({
                         industry: indList[0] || "",
                       } : prev);
                     }}
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                   >
                     {INITIAL_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -1358,22 +1358,22 @@ export default function OrganizationDetailDrawer({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                 </div>
               </div>
 
               {/* Industry (Fetched dynamically based on selected Category) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     INDUSTRY
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <select
                     value={formData.industry || "General Physician"}
                     onChange={(e) => handleFieldChange("industry", e.target.value)}
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                   >
                     {getIndustriesForCategory(formData.industryCategory || "Healthcare").map((ind) => (
                       <option key={ind} value={ind}>
@@ -1381,18 +1381,18 @@ export default function OrganizationDetailDrawer({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                 </div>
               </div>
 
               {/* Location (Fetched from Admin scope: STANDARD_LOCATIONS) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     LOCATION
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <select
                     value={formData.location || "California"}
                     onChange={(e) => {
@@ -1400,7 +1400,7 @@ export default function OrganizationDetailDrawer({
                       handleFieldChange("location", loc);
                       handleFieldChange("locations", [loc]);
                     }}
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                   >
                     {STANDARD_LOCATIONS.map((loc) => (
                       <option key={loc} value={loc}>
@@ -1408,7 +1408,7 @@ export default function OrganizationDetailDrawer({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                 </div>
               </div>
 
@@ -1420,7 +1420,7 @@ export default function OrganizationDetailDrawer({
                   <div key={fieldKey}>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                        <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                           {fieldLabel}
                         </label>
                       </div>
@@ -1429,7 +1429,7 @@ export default function OrganizationDetailDrawer({
                           <button
                             type="button"
                             onClick={() => setEditingFieldDef(fieldDef)}
-                            className="text-[10px] text-slate-400 hover:text-blue-600 p-0.5 rounded cursor-pointer"
+                            className="text-[10px] text-fg-subtle hover:text-primary-fg-600 p-0.5 rounded cursor-pointer"
                             title="Edit field settings"
                           >
                             <Edit3 className="w-3 h-3" />
@@ -1438,24 +1438,24 @@ export default function OrganizationDetailDrawer({
                         <button
                           type="button"
                           onClick={() => handleRemoveFieldFromSection("sec_basic", fieldKey)}
-                          className="text-[10px] text-slate-300 hover:text-red-500 cursor-pointer"
+                          className="text-[10px] text-fg-faint hover:text-danger-fg-500 cursor-pointer"
                           title="Remove from section"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                    <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                    <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                       <input
                         type="text"
                         value={customFieldValues[fieldKey] ?? ""}
                         onChange={(e) =>
                           handleCustomFieldValueChange(fieldKey, e.target.value)
                         }
-                        className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                        className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                         placeholder={`Enter ${fieldLabel.toLowerCase()}...`}
                       />
-                      <Tag className="w-4 h-4 text-slate-400" />
+                      <Tag className="w-4 h-4 text-fg-subtle" />
                     </div>
                   </div>
                 );
@@ -1467,7 +1467,7 @@ export default function OrganizationDetailDrawer({
               <button
                 type="button"
                 onClick={() => handleOpenAddField("sec_basic")}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Field
@@ -1479,11 +1479,11 @@ export default function OrganizationDetailDrawer({
           <div
             key="billing"
             style={{ order: sectionOrder.indexOf("billing") }}
-            className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
+            className="bg-surface rounded-2xl border border-line p-5 shadow-xs transition-all"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                   BILLING INFO
                 </h3>
               </div>
@@ -1501,7 +1501,7 @@ export default function OrganizationDetailDrawer({
                   );
                   setAddSectionDrawerOpen(true);
                 }}
-                className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                className="p-1 text-fg-subtle hover:text-primary-fg-600 hover:bg-primary-50 rounded-md transition-colors cursor-pointer"
                 title="Section Settings"
               >
                 <SettingsIcon className="w-3.5 h-3.5" />
@@ -1510,49 +1510,49 @@ export default function OrganizationDetailDrawer({
 
             <div className="space-y-3.5">
               {/* Address as a Group Field */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+              <div className="p-3.5 rounded-xl border border-line bg-surface-subtle/50 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                     Billing Address
                   </span>
-                  <span className="text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-[10px] text-fg-muted bg-surface px-2 py-0.5 rounded border border-line">
                     Country: United States
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-semibold text-slate-500 block mb-1">STREET ADDRESS</label>
+                  <label className="text-[10px] font-semibold text-fg-muted block mb-1">STREET ADDRESS</label>
                   <Input
                     placeholder="123 Healthcare Ave, Suite 100"
                     value={formData.address || ""}
                     onChange={(e) => handleFieldChange("address", e.target.value)}
-                    className="w-full text-xs bg-white"
+                    className="w-full text-xs bg-surface"
                   />
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">CITY</label>
+                    <label className="text-[10px] font-semibold text-fg-muted block mb-1">CITY</label>
                     <Input
                       placeholder="San Francisco"
                       defaultValue="San Francisco"
-                      className="w-full text-xs bg-white"
+                      className="w-full text-xs bg-surface"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">STATE / PROVINCE</label>
+                    <label className="text-[10px] font-semibold text-fg-muted block mb-1">STATE / PROVINCE</label>
                     <Input
                       placeholder="CA"
                       defaultValue="CA"
-                      className="w-full text-xs bg-white"
+                      className="w-full text-xs bg-surface"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-500 block mb-1">ZIP / POSTAL CODE</label>
+                    <label className="text-[10px] font-semibold text-fg-muted block mb-1">ZIP / POSTAL CODE</label>
                     <Input
                       placeholder="94102"
                       defaultValue="94102"
-                      className="w-full text-xs bg-white"
+                      className="w-full text-xs bg-surface"
                     />
                   </div>
                 </div>
@@ -1561,38 +1561,38 @@ export default function OrganizationDetailDrawer({
               {/* Billing Contact Name */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     BILLING CONTACT NAME
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <input
                     type="text"
                     value={formData.billingContactName || "John Smith"}
                     onChange={(e) => handleFieldChange("billingContactName", e.target.value)}
                     placeholder="John Smith"
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                   />
-                  <User className="w-4 h-4 text-slate-400" />
+                  <User className="w-4 h-4 text-fg-subtle" />
                 </div>
               </div>
 
               {/* Billing Contact Email */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                     BILLING CONTACT EMAIL
                   </label>
                 </div>
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                   <input
                     type="email"
                     value={formData.billingContactEmail || formData.email}
                     onChange={(e) => handleFieldChange("billingContactEmail", e.target.value)}
                     placeholder="billing@healthcare.com"
-                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                   />
-                  <Mail className="w-4 h-4 text-slate-400" />
+                  <Mail className="w-4 h-4 text-fg-subtle" />
                 </div>
               </div>
 
@@ -1604,7 +1604,7 @@ export default function OrganizationDetailDrawer({
                   <div key={fieldKey}>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                        <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                           {fieldLabel}
                         </label>
                       </div>
@@ -1613,7 +1613,7 @@ export default function OrganizationDetailDrawer({
                           <button
                             type="button"
                             onClick={() => setEditingFieldDef(fieldDef)}
-                            className="text-[10px] text-slate-400 hover:text-blue-600 p-0.5 rounded cursor-pointer"
+                            className="text-[10px] text-fg-subtle hover:text-primary-fg-600 p-0.5 rounded cursor-pointer"
                             title="Edit field settings"
                           >
                             <Edit3 className="w-3 h-3" />
@@ -1622,24 +1622,24 @@ export default function OrganizationDetailDrawer({
                         <button
                           type="button"
                           onClick={() => handleRemoveFieldFromSection("sec_billing", fieldKey)}
-                          className="text-[10px] text-slate-300 hover:text-red-500 cursor-pointer"
+                          className="text-[10px] text-fg-faint hover:text-danger-fg-500 cursor-pointer"
                           title="Remove from section"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                    <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                    <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                       <input
                         type="text"
                         value={customFieldValues[fieldKey] ?? ""}
                         onChange={(e) =>
                           handleCustomFieldValueChange(fieldKey, e.target.value)
                         }
-                        className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                        className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                         placeholder={`Enter ${fieldLabel.toLowerCase()}...`}
                       />
-                      <Tag className="w-4 h-4 text-slate-400" />
+                      <Tag className="w-4 h-4 text-fg-subtle" />
                     </div>
                   </div>
                 );
@@ -1651,7 +1651,7 @@ export default function OrganizationDetailDrawer({
               <button
                 type="button"
                 onClick={() => handleOpenAddField("sec_billing")}
-                className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Field
@@ -1666,11 +1666,11 @@ export default function OrganizationDetailDrawer({
             <div
               key={section.id}
               style={{ order: sectionOrder.indexOf(section.id) }}
-              className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
+              className="bg-surface rounded-2xl border border-line p-5 shadow-xs transition-all"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                     {section.title}
                   </h3>
                 </div>
@@ -1681,7 +1681,7 @@ export default function OrganizationDetailDrawer({
                       setEditingSectionDef(section);
                       setAddSectionDrawerOpen(true);
                     }}
-                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                    className="p-1 text-fg-subtle hover:text-primary-fg-600 hover:bg-primary-50 rounded-md transition-colors cursor-pointer"
                     title="Section Settings"
                   >
                     <SettingsIcon className="w-3.5 h-3.5" />
@@ -1692,7 +1692,7 @@ export default function OrganizationDetailDrawer({
                       deleteCustomSection("organization", section.id);
                       toast.success(`Section "${section.title}" deleted`);
                     }}
-                    className="p-1 text-slate-400 hover:text-red-500 rounded-md transition-colors cursor-pointer"
+                    className="p-1 text-fg-subtle hover:text-danger-fg-500 rounded-md transition-colors cursor-pointer"
                     title="Delete section"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1701,8 +1701,8 @@ export default function OrganizationDetailDrawer({
               </div>
 
               {!section.fieldKeys || section.fieldKeys.length === 0 ? (
-                <div className="py-4 text-center border border-dashed border-slate-200 rounded-xl">
-                  <p className="text-xs text-slate-400">No fields in this section yet.</p>
+                <div className="py-4 text-center border border-dashed border-line rounded-xl">
+                  <p className="text-xs text-fg-subtle">No fields in this section yet.</p>
                 </div>
               ) : (
                 <div className="space-y-3.5">
@@ -1713,7 +1713,7 @@ export default function OrganizationDetailDrawer({
                       <div key={fieldKey}>
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-1.5">
-                            <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                            <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                               {fieldLabel}
                             </label>
                           </div>
@@ -1722,7 +1722,7 @@ export default function OrganizationDetailDrawer({
                               <button
                                 type="button"
                                 onClick={() => setEditingFieldDef(fieldDef)}
-                                className="text-[10px] text-slate-400 hover:text-blue-600 p-0.5 rounded cursor-pointer"
+                                className="text-[10px] text-fg-subtle hover:text-primary-fg-600 p-0.5 rounded cursor-pointer"
                                 title="Edit field settings"
                               >
                                 <Edit3 className="w-3 h-3" />
@@ -1731,24 +1731,24 @@ export default function OrganizationDetailDrawer({
                             <button
                               type="button"
                               onClick={() => handleRemoveFieldFromSection(section.id, fieldKey)}
-                              className="text-[10px] text-slate-300 hover:text-red-500 cursor-pointer"
+                              className="text-[10px] text-fg-faint hover:text-danger-fg-500 cursor-pointer"
                               title="Remove from section"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <input
                             type="text"
                             value={customFieldValues[fieldKey] ?? ""}
                             onChange={(e) =>
                               handleCustomFieldValueChange(fieldKey, e.target.value)
                             }
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                             placeholder={`Enter ${fieldLabel.toLowerCase()}...`}
                           />
-                          <Tag className="w-4 h-4 text-slate-400" />
+                          <Tag className="w-4 h-4 text-fg-subtle" />
                         </div>
                       </div>
                     );
@@ -1761,7 +1761,7 @@ export default function OrganizationDetailDrawer({
                 <button
                   type="button"
                   onClick={() => handleOpenAddField(section.id)}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Field
@@ -1778,7 +1778,7 @@ export default function OrganizationDetailDrawer({
                 setEditingSectionDef(null);
                 setAddSectionDrawerOpen(true);
               }}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+              className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Section
@@ -1791,16 +1791,16 @@ export default function OrganizationDetailDrawer({
       {activeTab === "availability" && (
         <div className="space-y-4">
           {/* Header Bar: Title on Left, Add Location on the Far Right Corner */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line/80 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 flex items-center justify-center text-blue-600 shrink-0 shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 flex items-center justify-center text-primary-fg-600 shrink-0 shadow-2xs">
                 <Clock className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                   OPERATING HOURS & AVAILABILITY
                 </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-fg-subtle mt-0.5">
                   Configure location-wise weekly schedule & multiple time slots
                 </p>
               </div>
@@ -1811,7 +1811,7 @@ export default function OrganizationDetailDrawer({
               <button
                 type="button"
                 onClick={handleAddLocationInline}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-98"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-98"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1830,7 +1830,7 @@ export default function OrganizationDetailDrawer({
               return (
                 <div
                   key={loc.id}
-                  className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-xs transition-all"
+                  className="border border-line/80 rounded-2xl overflow-hidden bg-surface shadow-xs transition-all"
                 >
                   {/* Dropdown Header (Call Trigger Settings style - in the label only keep location name) */}
                   <button
@@ -1841,10 +1841,10 @@ export default function OrganizationDetailDrawer({
                         [loc.id]: !prev[loc.id],
                       }))
                     }
-                    className="w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0">
                         {loc.type === "online" ? (
                           <Globe className="w-4 h-4" />
                         ) : (
@@ -1853,13 +1853,13 @@ export default function OrganizationDetailDrawer({
                       </div>
                       <div className="min-w-0 flex items-center gap-2 flex-wrap">
                         <span
-                          className="text-sm font-bold text-[#222222]"
+                          className="text-sm font-bold text-fg-display"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {loc.name}
                         </span>
                         {loc.isPrimary && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success-50 text-success-fg-700 border border-success-200/60 shrink-0">
                             Primary
                           </span>
                         )}
@@ -1874,7 +1874,7 @@ export default function OrganizationDetailDrawer({
                             e.stopPropagation();
                             handleDeleteLocation(loc.id);
                           }}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer"
                           title="Delete location"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1883,7 +1883,7 @@ export default function OrganizationDetailDrawer({
 
                       {/* Chevron toggle */}
                       <ChevronDown
-                        className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${
+                        className={`w-5 h-5 text-fg-subtle transition-transform duration-200 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
@@ -1892,27 +1892,27 @@ export default function OrganizationDetailDrawer({
 
                   {/* Dropdown Content when Open: Specific Settings for this Location */}
                   {isOpen && (
-                    <div className="p-4 sm:p-5 border-t border-slate-100 bg-[#fbfcfd] space-y-4">
+                    <div className="p-4 sm:p-5 border-t border-line-subtle bg-surface-subtle-alt space-y-4">
                       {/* Boundary Card 1: Location Information (Call Trigger Settings style) */}
-                      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-2xs space-y-3.5">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <div className="bg-surface rounded-xl border border-line/80 p-4 shadow-2xs space-y-3.5">
+                        <div className="flex items-center justify-between border-b border-line-subtle pb-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                            <div className="w-6 h-6 rounded-lg bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600">
                               <Building2 className="w-3.5 h-3.5" />
                             </div>
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                            <span className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                               Location Details
                             </span>
                           </div>
                           {loc.isPrimary ? (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success-50 text-success-fg-700 border border-success-200">
                               Primary Location
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleSetPrimaryLocation(loc.id)}
-                              className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer transition-colors"
+                              className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer transition-colors"
                             >
                               Set as Primary
                             </button>
@@ -1921,7 +1921,7 @@ export default function OrganizationDetailDrawer({
 
                         {/* Location Name Field */}
                         <div>
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                             Location Name *
                           </label>
                           <input
@@ -1929,13 +1929,13 @@ export default function OrganizationDetailDrawer({
                             value={loc.name}
                             onChange={(e) => handleUpdateLocationField(loc.id, { name: e.target.value })}
                             placeholder="e.g. California Branch, Downtown Care Center"
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                            className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                           />
                         </div>
 
                         {/* Location Type Field */}
                         <div>
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                             Location Type
                           </label>
                           <div className="grid grid-cols-2 gap-2">
@@ -1944,8 +1944,8 @@ export default function OrganizationDetailDrawer({
                               onClick={() => handleUpdateLocationField(loc.id, { type: "physical" })}
                               className={`h-9 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                                 loc.type !== "online"
-                                  ? "bg-blue-50 border-blue-500 text-blue-700 shadow-2xs"
-                                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                  ? "bg-primary-50 border-primary-500 text-primary-fg-700 shadow-2xs"
+                                  : "border-line bg-surface text-fg-tertiary hover:bg-surface-subtle"
                               }`}
                             >
                               <Building2 className="w-3.5 h-3.5" />
@@ -1956,8 +1956,8 @@ export default function OrganizationDetailDrawer({
                               onClick={() => handleUpdateLocationField(loc.id, { type: "online" })}
                               className={`h-9 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                                 loc.type === "online"
-                                  ? "bg-purple-50 border-purple-500 text-purple-700 shadow-2xs"
-                                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                  ? "bg-accent-purple-50 border-accent-purple-500 text-accent-purple-fg-700 shadow-2xs"
+                                  : "border-line bg-surface text-fg-tertiary hover:bg-surface-subtle"
                               }`}
                             >
                               <Globe className="w-3.5 h-3.5" />
@@ -1970,7 +1970,7 @@ export default function OrganizationDetailDrawer({
                         {loc.type !== "online" && (
                           <div className="space-y-2.5 pt-0.5">
                             <div>
-                              <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                              <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                                 Street Address
                               </label>
                               <input
@@ -1978,12 +1978,12 @@ export default function OrganizationDetailDrawer({
                                 value={loc.address || ""}
                                 onChange={(e) => handleUpdateLocationField(loc.id, { address: e.target.value })}
                                 placeholder="e.g. 123 Healthcare Ave, Suite 100"
-                                className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                                className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                               />
                             </div>
                             <div className="grid grid-cols-3 gap-2">
                               <div>
-                                <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                                <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                                   City
                                 </label>
                                 <input
@@ -1991,11 +1991,11 @@ export default function OrganizationDetailDrawer({
                                   value={loc.city || ""}
                                   onChange={(e) => handleUpdateLocationField(loc.id, { city: e.target.value })}
                                   placeholder="San Francisco"
-                                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                                  className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                                 />
                               </div>
                               <div>
-                                <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                                <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                                   State
                                 </label>
                                 <input
@@ -2003,11 +2003,11 @@ export default function OrganizationDetailDrawer({
                                   value={loc.state || ""}
                                   onChange={(e) => handleUpdateLocationField(loc.id, { state: e.target.value })}
                                   placeholder="CA"
-                                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                                  className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                                 />
                               </div>
                               <div>
-                                <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                                <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                                   ZIP
                                 </label>
                                 <input
@@ -2015,7 +2015,7 @@ export default function OrganizationDetailDrawer({
                                   value={loc.zip || ""}
                                   onChange={(e) => handleUpdateLocationField(loc.id, { zip: e.target.value })}
                                   placeholder="94102"
-                                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                                  className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                                 />
                               </div>
                             </div>
@@ -2024,13 +2024,13 @@ export default function OrganizationDetailDrawer({
 
                         {/* Location Timezone */}
                         <div>
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider block mb-1.5">
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                             Location Timezone
                           </label>
                           <select
                             value={loc.timezone || "America/Los_Angeles (Pacific Time - UTC-08:00)"}
                             onChange={(e) => handleUpdateTimezone(loc.id, e.target.value)}
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 font-medium outline-none focus:border-blue-500 cursor-pointer"
+                            className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 cursor-pointer"
                           >
                             <option value="America/Los_Angeles (Pacific Time - UTC-08:00)">America/Los_Angeles (Pacific Time - UTC-08:00)</option>
                             <option value="America/New_York (Eastern Time - UTC-05:00)">America/New_York (Eastern Time - UTC-05:00)</option>
@@ -2048,17 +2048,17 @@ export default function OrganizationDetailDrawer({
                       </div>
 
                       {/* Boundary Card 2: Operating Hours & Availability (Call Trigger Settings boundary div) */}
-                      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-2xs space-y-3.5">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2.5">
+                      <div className="bg-surface rounded-xl border border-line/80 p-4 shadow-2xs space-y-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-line-subtle pb-2.5">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                            <div className="w-6 h-6 rounded-lg bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600">
                               <Clock className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                              <span className="text-xs font-bold uppercase tracking-wider text-[#1E293B] block">
+                              <span className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt block">
                                 Operating Hours & Availability
                               </span>
-                              <span className="text-[11px] text-slate-400">
+                              <span className="text-[11px] text-fg-subtle">
                                 Configure multiple time slots per day for this location
                               </span>
                             </div>
@@ -2067,16 +2067,16 @@ export default function OrganizationDetailDrawer({
                           <button
                             type="button"
                             onClick={() => handleApplyMonFri(loc.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:text-slate-900 text-xs font-semibold transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line hover:border-line-strong bg-surface text-fg-secondary hover:text-fg text-xs font-semibold transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
                             title="Copy Monday operating hours to Tue-Fri for this location"
                           >
-                            <RotateCcw className="w-3.5 h-3.5 text-blue-600" />
+                            <RotateCcw className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>Apply Mon-Fri</span>
                           </button>
                         </div>
 
                         {/* 7-Day Multi-slot Availability Schedule matching Appointments UI */}
-                        <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden bg-white">
+                        <div className="rounded-xl border border-line/80 divide-y divide-line-subtle overflow-hidden bg-surface">
                           {WEEKDAYS.map(({ key, label }) => {
                             const day = slots[key] || { enabled: false, slots: [] };
                             const hasSlots = day.enabled && day.slots.length > 0;
@@ -2086,7 +2086,7 @@ export default function OrganizationDetailDrawer({
                               <div
                                 key={key}
                                 className={`flex flex-col lg:flex-row lg:items-center p-3.5 sm:px-4 gap-4 transition-colors ${
-                                  hasSlots ? "bg-white hover:bg-slate-50/40" : "bg-slate-50/30 hover:bg-slate-50/60"
+                                  hasSlots ? "bg-surface hover:bg-surface-subtle/40" : "bg-surface-subtle/30 hover:bg-surface-subtle/60"
                                 }`}
                               >
                                 {/* Left: Checkbox & Day Label */}
@@ -2097,11 +2097,11 @@ export default function OrganizationDetailDrawer({
                                       id={`loc-${loc.id}-toggle-${key}`}
                                       checked={hasSlots}
                                       onChange={(e) => handleToggleDay(loc.id, key, e.target.checked)}
-                                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 cursor-pointer"
+                                      className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500/20 cursor-pointer"
                                     />
                                     <label
                                       htmlFor={`loc-${loc.id}-toggle-${key}`}
-                                      className="text-sm font-bold select-none text-slate-800 cursor-pointer"
+                                      className="text-sm font-bold select-none text-fg-soft cursor-pointer"
                                       style={{ fontFamily: "Outfit, sans-serif" }}
                                     >
                                       {label}
@@ -2109,11 +2109,11 @@ export default function OrganizationDetailDrawer({
                                   </div>
                                   <div className="ml-6.5 mt-0.5">
                                     {hasSlots ? (
-                                      <span className="text-[11px] text-slate-400 font-medium">
+                                      <span className="text-[11px] text-fg-subtle font-medium">
                                         Open {summary}
                                       </span>
                                     ) : (
-                                      <span className="inline-block text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60">
+                                      <span className="inline-block text-[10px] font-semibold text-warning-fg-600 bg-warning-50 px-1.5 py-0.5 rounded border border-warning-200/60">
                                         Location Closed
                                       </span>
                                     )}
@@ -2123,7 +2123,7 @@ export default function OrganizationDetailDrawer({
                                 {/* Middle: Slots or Unavailable */}
                                 <div className="flex-1 min-w-0">
                                   {!hasSlots ? (
-                                    <span className="text-xs font-medium text-slate-400 italic">
+                                    <span className="text-xs font-medium text-fg-subtle italic">
                                       Unavailable
                                     </span>
                                   ) : (
@@ -2131,12 +2131,12 @@ export default function OrganizationDetailDrawer({
                                       {day.slots.map((slot, slotIdx) => (
                                         <div
                                           key={slotIdx}
-                                          className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50/70 border border-slate-200/70 shadow-2xs"
+                                          className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-subtle/70 border border-line/70 shadow-2xs"
                                         >
                                           {/* Start Time */}
                                           <div className="flex flex-col gap-1">
                                             <span
-                                              className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-0.5"
+                                              className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider pl-0.5"
                                               style={{ fontFamily: "Outfit, sans-serif" }}
                                             >
                                               Start Time
@@ -2149,12 +2149,12 @@ export default function OrganizationDetailDrawer({
                                             />
                                           </div>
 
-                                          <span className="text-xs text-slate-400 font-medium mt-4">–</span>
+                                          <span className="text-xs text-fg-subtle font-medium mt-4">–</span>
 
                                           {/* End Time */}
                                           <div className="flex flex-col gap-1">
                                             <span
-                                              className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-0.5"
+                                              className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider pl-0.5"
                                               style={{ fontFamily: "Outfit, sans-serif" }}
                                             >
                                               End Time
@@ -2171,7 +2171,7 @@ export default function OrganizationDetailDrawer({
                                           <button
                                             type="button"
                                             onClick={() => handleRemoveSlot(loc.id, key, slotIdx)}
-                                            className="mt-4 p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer rounded-lg hover:bg-rose-50"
+                                            className="mt-4 p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 transition-colors cursor-pointer rounded-lg hover:bg-accent-rose-50"
                                             title="Remove slot"
                                           >
                                             <Trash2 className="w-4 h-4" />
@@ -2187,7 +2187,7 @@ export default function OrganizationDetailDrawer({
                                   <button
                                     type="button"
                                     onClick={() => handleAddSlot(loc.id, key)}
-                                    className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-lg text-primary-fg-600 hover:bg-primary-50 transition-colors cursor-pointer"
                                     title={`Add slot for ${label}`}
                                   >
                                     <Plus className="w-4 h-4" />
@@ -2201,13 +2201,13 @@ export default function OrganizationDetailDrawer({
 
                       {/* Bottom Save Action for this Location */}
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-                        <p className="text-xs text-slate-400">
-                          Schedules for <span className="font-semibold text-slate-700">{loc.name}</span> apply to bookings and routing.
+                        <p className="text-xs text-fg-subtle">
+                          Schedules for <span className="font-semibold text-fg-secondary">{loc.name}</span> apply to bookings and routing.
                         </p>
                         <button
                           type="button"
                           onClick={() => handleSaveLocation(loc.id)}
-                          className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-all shadow-xs cursor-pointer active:scale-98 shrink-0"
+                          className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-semibold text-xs transition-all shadow-xs cursor-pointer active:scale-98 shrink-0"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Check className="w-4 h-4" />
@@ -2227,20 +2227,20 @@ export default function OrganizationDetailDrawer({
       {activeTab === "security" && (
         <div className="space-y-3">
           {/* Card 1: Robo Call Detection & Shielding (Direct Toggle — matching WhatsApp Agent Settings) */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+          <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-xs">
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 text-brand-fg flex items-center justify-center shrink-0">
                   <PhoneOff className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">Robo Call Detection & Shielding</span>
+                    <span className="text-xs font-bold text-fg">Robo Call Detection & Shielding</span>
                     <Tooltip text="Detects telemarketers, robocalls, and spoofed callers automatically before answering.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-pointer" />
                     </Tooltip>
                   </div>
-                  <p className="text-[11px] text-slate-500">Auto-filter malicious & automated inbound calls</p>
+                  <p className="text-[11px] text-fg-muted">Auto-filter malicious & automated inbound calls</p>
                 </div>
               </div>
 
@@ -2248,8 +2248,8 @@ export default function OrganizationDetailDrawer({
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
                     roboCallEnabled
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-success-50 text-success-fg-700 border border-success-200/60"
+                      : "bg-surface-muted text-fg-muted"
                   }`}
                 >
                   {roboCallEnabled ? "Active" : "Disabled"}
@@ -2261,39 +2261,39 @@ export default function OrganizationDetailDrawer({
                     onChange={(e) => setRoboCallEnabled(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
             </div>
           </div>
 
           {/* Card 2: Blocked Numbers */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs transition-all">
+          <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-xs transition-all">
             <div
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/60 transition-colors"
               onClick={() => toggleSecurityRow("blocked")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 text-brand-fg flex items-center justify-center shrink-0">
                   <Ban className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">Blocked Phone Numbers</span>
+                    <span className="text-xs font-bold text-fg">Blocked Phone Numbers</span>
                     <Tooltip text="Inbound calls and SMS from these numbers are instantly disconnected.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-pointer" />
                     </Tooltip>
                   </div>
-                  <p className="text-[11px] text-slate-500">Manage blacklisted numbers for this organization</p>
+                  <p className="text-[11px] text-fg-muted">Manage blacklisted numbers for this organization</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-surface-muted text-fg-secondary border border-line/70">
                   {blockedNumbers.length} Blocked
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                     expandedSecurityRow === "blocked" ? "rotate-180" : ""
                   }`}
                 />
@@ -2301,13 +2301,13 @@ export default function OrganizationDetailDrawer({
             </div>
 
             {expandedSecurityRow === "blocked" && (
-              <div className="px-5 pb-5 pt-3 border-t border-slate-100 space-y-3 bg-slate-50/30">
+              <div className="px-5 pb-5 pt-3 border-t border-line-subtle space-y-3 bg-surface-subtle/30">
                 {/* Add new number row */}
-                <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-2 bg-surface p-2.5 rounded-xl border border-line">
                   <select
                     value={newBlockedNumber.countryCode}
                     onChange={(e) => setNewBlockedNumber({ ...newBlockedNumber, countryCode: e.target.value })}
-                    className="h-8 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium"
+                    className="h-8 px-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium"
                   >
                     <option value="+1">+1 (US/CA)</option>
                     <option value="+44">+44 (UK)</option>
@@ -2319,14 +2319,14 @@ export default function OrganizationDetailDrawer({
                     placeholder="Phone number..."
                     value={newBlockedNumber.phoneNumber}
                     onChange={(e) => setNewBlockedNumber({ ...newBlockedNumber, phoneNumber: e.target.value })}
-                    className="flex-1 h-8 px-2.5 border border-slate-200 rounded-lg text-xs outline-none"
+                    className="flex-1 h-8 px-2.5 border border-line rounded-lg text-xs outline-none"
                   />
                   <input
                     type="text"
                     placeholder="Reason (optional)..."
                     value={newBlockedNumber.note}
                     onChange={(e) => setNewBlockedNumber({ ...newBlockedNumber, note: e.target.value })}
-                    className="flex-1 h-8 px-2.5 border border-slate-200 rounded-lg text-xs outline-none"
+                    className="flex-1 h-8 px-2.5 border border-line rounded-lg text-xs outline-none"
                   />
                   <Button
                     size="sm"
@@ -2347,7 +2347,7 @@ export default function OrganizationDetailDrawer({
                       setNewBlockedNumber({ countryCode: "+1", phoneNumber: "", note: "" });
                       toast.success("Phone number added to blocklist");
                     }}
-                    className="h-8 text-xs font-semibold px-3 bg-rose-600 hover:bg-rose-700 text-white shrink-0"
+                    className="h-8 text-xs font-semibold px-3 bg-accent-rose-600 hover:bg-accent-rose-700 text-fg-on-emphasis shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" />
                     Block
@@ -2359,13 +2359,13 @@ export default function OrganizationDetailDrawer({
                   {blockedNumbers.map((bn) => (
                     <div
                       key={bn.id}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 text-xs"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-surface border border-line text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-slate-800">
+                        <span className="font-mono font-bold text-fg-soft">
                           {bn.countryCode} {bn.phoneNumber}
                         </span>
-                        {bn.note && <span className="text-[11px] text-slate-400">· {bn.note}</span>}
+                        {bn.note && <span className="text-[11px] text-fg-subtle">· {bn.note}</span>}
                       </div>
                       <button
                         type="button"
@@ -2373,7 +2373,7 @@ export default function OrganizationDetailDrawer({
                           setBlockedNumbers(blockedNumbers.filter((n) => n.id !== bn.id));
                           toast.success("Number removed from blocklist");
                         }}
-                        className="text-slate-400 hover:text-rose-600 p-1 rounded-md transition-colors cursor-pointer"
+                        className="text-fg-subtle hover:text-accent-rose-fg-600 p-1 rounded-md transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -2385,23 +2385,23 @@ export default function OrganizationDetailDrawer({
           </div>
 
           {/* Card 3: Organization 2FA Policy */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs transition-all">
+          <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-xs transition-all">
             <div
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/60 transition-colors"
               onClick={() => toggleSecurityRow("twoFa")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 text-brand-fg flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">Two-Factor Authentication (2FA) Policy</span>
+                    <span className="text-xs font-bold text-fg">Two-Factor Authentication (2FA) Policy</span>
                     <Tooltip text="Mandates two-factor authentication for all clinic and organization staff.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-pointer" />
                     </Tooltip>
                   </div>
-                  <p className="text-[11px] text-slate-500">Require multi-factor login for all team members</p>
+                  <p className="text-[11px] text-fg-muted">Require multi-factor login for all team members</p>
                 </div>
               </div>
 
@@ -2409,8 +2409,8 @@ export default function OrganizationDetailDrawer({
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
                     enforce2FA
-                      ? "bg-blue-50 text-[#1456f0] border border-blue-200/60"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-primary-50 text-brand-fg border border-primary-200/60"
+                      : "bg-surface-muted text-fg-muted"
                   }`}
                 >
                   {enforce2FA ? "Enforced" : "Optional"}
@@ -2419,7 +2419,7 @@ export default function OrganizationDetailDrawer({
                   <Switch checked={enforce2FA} onCheckedChange={setEnforce2FA} />
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                     expandedSecurityRow === "twoFa" ? "rotate-180" : ""
                   }`}
                 />
@@ -2427,23 +2427,23 @@ export default function OrganizationDetailDrawer({
             </div>
 
             {expandedSecurityRow === "twoFa" && (
-              <div className="px-5 pb-5 pt-3 border-t border-slate-100 bg-slate-50/30">
+              <div className="px-5 pb-5 pt-3 border-t border-line-subtle bg-surface-subtle/30">
                 <div className="space-y-1.5 max-w-md">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                     Preferred MFA Method
                   </label>
                   <div className="relative">
                     <select
                       value={preferredMfaMethod}
                       onChange={(e) => setPreferredMfaMethod(e.target.value)}
-                      className="w-full h-10 px-3.5 pr-8 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 rounded-xl text-xs font-semibold text-slate-800 transition-colors outline-none appearance-none cursor-pointer shadow-2xs"
+                      className="w-full h-10 px-3.5 pr-8 bg-surface border border-line hover:border-line-strong focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 rounded-xl text-xs font-semibold text-fg-soft transition-colors outline-none appearance-none cursor-pointer shadow-2xs"
                     >
                       <option value="">Select option</option>
                       <option value="totp">Authenticator App (TOTP)</option>
                       <option value="sms">SMS</option>
                       <option value="email">Email</option>
                     </select>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </div>
               </div>
@@ -2451,32 +2451,32 @@ export default function OrganizationDetailDrawer({
           </div>
 
           {/* Card 4: Session Inactivity Timeout */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs transition-all">
+          <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-xs transition-all">
             <div
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/60 transition-colors"
               onClick={() => toggleSecurityRow("session")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 text-brand-fg flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">Session Inactivity Timeout</span>
+                    <span className="text-xs font-bold text-fg">Session Inactivity Timeout</span>
                     <Tooltip text="Automatically locks the workspace when inactive to protect patient HIPAA data.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-pointer" />
                     </Tooltip>
                   </div>
-                  <p className="text-[11px] text-slate-500">Auto-lock idle sessions across the organization</p>
+                  <p className="text-[11px] text-fg-muted">Auto-lock idle sessions across the organization</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-surface-muted text-fg-secondary border border-line/70">
                   {sessionTimeout}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                     expandedSecurityRow === "session" ? "rotate-180" : ""
                   }`}
                 />
@@ -2484,16 +2484,16 @@ export default function OrganizationDetailDrawer({
             </div>
 
             {expandedSecurityRow === "session" && (
-              <div className="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4 bg-slate-50/30">
-                <div className="flex items-center justify-between py-2 border-b border-slate-100">
+              <div className="px-5 pb-5 pt-2 border-t border-line-subtle space-y-4 bg-surface-subtle/30">
+                <div className="flex items-center justify-between py-2 border-b border-line-subtle">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Idle Duration</div>
-                    <div className="text-[11px] text-slate-500">Sign out or lock screen after this period of inactivity</div>
+                    <div className="text-xs font-bold text-fg-soft">Idle Duration</div>
+                    <div className="text-[11px] text-fg-muted">Sign out or lock screen after this period of inactivity</div>
                   </div>
                   <select
                     value={sessionTimeout}
                     onChange={(e) => setSessionTimeout(e.target.value)}
-                    className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none"
+                    className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary focus:outline-none"
                   >
                     <option value="15m">15 minutes</option>
                     <option value="30m">30 minutes (Recommended)</option>
@@ -2505,8 +2505,8 @@ export default function OrganizationDetailDrawer({
 
                 <div className="flex items-center justify-between py-2">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Lock Screen on Idle</div>
-                    <div className="text-[11px] text-slate-500">Require password entry to resume without losing unsubmitted data</div>
+                    <div className="text-xs font-bold text-fg-soft">Lock Screen on Idle</div>
+                    <div className="text-[11px] text-fg-muted">Require password entry to resume without losing unsubmitted data</div>
                   </div>
                   <Switch checked={lockOnIdle} onCheckedChange={setLockOnIdle} />
                 </div>
@@ -2515,32 +2515,32 @@ export default function OrganizationDetailDrawer({
           </div>
 
           {/* Card 5: Password Complexity Policy */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs transition-all">
+          <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-xs transition-all">
             <div
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/60 transition-colors"
               onClick={() => toggleSecurityRow("password")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100/80 text-brand-fg flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">Password Complexity Policy</span>
+                    <span className="text-xs font-bold text-fg">Password Complexity Policy</span>
                     <Tooltip text="Sets credential rules when creating or updating team member passwords.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-pointer" />
                     </Tooltip>
                   </div>
-                  <p className="text-[11px] text-slate-500">Enforce strong credentials across all accounts</p>
+                  <p className="text-[11px] text-fg-muted">Enforce strong credentials across all accounts</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-surface-muted text-fg-secondary border border-line/70">
                   Min {minPasswordLength} chars
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                     expandedSecurityRow === "password" ? "rotate-180" : ""
                   }`}
                 />
@@ -2548,16 +2548,16 @@ export default function OrganizationDetailDrawer({
             </div>
 
             {expandedSecurityRow === "password" && (
-              <div className="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4 bg-slate-50/30">
-                <div className="flex items-center justify-between py-2 border-b border-slate-100">
+              <div className="px-5 pb-5 pt-2 border-t border-line-subtle space-y-4 bg-surface-subtle/30">
+                <div className="flex items-center justify-between py-2 border-b border-line-subtle">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Minimum Password Length</div>
-                    <div className="text-[11px] text-slate-500">At least this many characters</div>
+                    <div className="text-xs font-bold text-fg-soft">Minimum Password Length</div>
+                    <div className="text-[11px] text-fg-muted">At least this many characters</div>
                   </div>
                   <select
                     value={minPasswordLength}
                     onChange={(e) => setMinPasswordLength(Number(e.target.value))}
-                    className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none"
+                    className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary focus:outline-none"
                   >
                     <option value={8}>8 characters</option>
                     <option value={10}>10 characters</option>
@@ -2566,18 +2566,18 @@ export default function OrganizationDetailDrawer({
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <div className="flex items-center justify-between py-2 border-b border-line-subtle">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Require Special Characters</div>
-                    <div className="text-[11px] text-slate-500">Must include at least one symbol (!@#$%^&*)</div>
+                    <div className="text-xs font-bold text-fg-soft">Require Special Characters</div>
+                    <div className="text-[11px] text-fg-muted">Must include at least one symbol (!@#$%^&*)</div>
                   </div>
                   <Switch checked={requireSpecialChars} onCheckedChange={setRequireSpecialChars} />
                 </div>
 
                 <div className="flex items-center justify-between py-2">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">Require Numbers</div>
-                    <div className="text-[11px] text-slate-500">Must include at least one numerical digit (0-9)</div>
+                    <div className="text-xs font-bold text-fg-soft">Require Numbers</div>
+                    <div className="text-[11px] text-fg-muted">Must include at least one numerical digit (0-9)</div>
                   </div>
                   <Switch checked={requireNumbers} onCheckedChange={setRequireNumbers} />
                 </div>

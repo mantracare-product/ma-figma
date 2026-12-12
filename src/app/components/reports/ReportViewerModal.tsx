@@ -60,10 +60,10 @@ interface ReportViewerModalProps {
 }
 
 const CUSTOM_TOOLTIP_STYLE = {
-  backgroundColor: "#0F172A",
+  backgroundColor: "var(--emphasis)",
   borderColor: "#1E293B",
   borderRadius: "12px",
-  color: "#F8FAFC",
+  color: "var(--surface-subtle)",
   fontSize: "12px",
   padding: "10px 14px",
   boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.2)",
@@ -403,34 +403,34 @@ export default function ReportViewerModal({
     const s = String(statusStr || "").toLowerCase();
     if (s === "paid" || s === "completed" || s === "active") {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-success-100 text-success-fg-700 border border-success-200">
           {statusStr}
         </span>
       );
     }
     if (s === "sent" || s === "scheduled" || s === "read") {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 border border-blue-200">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-100 text-primary-fg-700 border border-primary-200">
           {statusStr}
         </span>
       );
     }
     if (s === "overdue" || s === "failed" || s === "cancelled") {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent-rose-100 text-accent-rose-fg-700 border border-accent-rose-200">
           {statusStr}
         </span>
       );
     }
     if (s === "pending" || s === "partial" || s === "draft") {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 border border-amber-200">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warning-100 text-warning-fg-700 border border-warning-200">
           {statusStr}
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-muted text-fg-secondary border border-line">
         {String(statusStr)}
       </span>
     );
@@ -476,24 +476,24 @@ export default function ReportViewerModal({
       title={
         <div className="flex items-center justify-between pr-4 w-full">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+            <div className="w-10 h-10 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600">
               <BarChart3 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-xl font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-xl font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {report.name}
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 uppercase font-mono">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200 uppercase font-mono">
                   {report.dataSource}
                 </span>
                 {report.sharedWith && report.sharedWith.length > 0 && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200">
                     Shared ({report.sharedWith.length})
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {report.description || `Live records from ${report.dataSource.toUpperCase()} data source`}
               </p>
             </div>
@@ -505,14 +505,14 @@ export default function ReportViewerModal({
             onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border ${
               isFilterPanelOpen || activeConditions.length > 0
-                ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+                ? "bg-primary-600 text-fg-on-emphasis border-primary-600 shadow-xs"
+                : "bg-surface-muted text-fg-secondary border-line hover:bg-surface-strong"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeConditions.length > 0 && (
-              <span className="w-4 h-4 rounded-full bg-white text-blue-600 text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4 h-4 rounded-full bg-surface text-primary-fg-600 text-[10px] flex items-center justify-center font-bold">
                 {activeConditions.length}
               </span>
             )}
@@ -522,7 +522,7 @@ export default function ReportViewerModal({
       footer={
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-fg-muted">
               Showing <strong>{sortedRows.length}</strong> of {rawRows.length} records
             </span>
           </div>
@@ -530,14 +530,14 @@ export default function ReportViewerModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handleExportCSV}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
+              className="px-4 py-2 bg-success-600 hover:bg-success-700 text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Download className="w-4 h-4" /> Export CSV Dataset
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold transition-all"
+              className="px-4 py-2 border border-line text-fg-secondary hover:bg-surface-subtle rounded-xl text-xs font-semibold transition-all"
             >
               Close
             </button>
@@ -549,17 +549,17 @@ export default function ReportViewerModal({
         <div className="space-y-6 max-h-[76vh] overflow-y-auto pr-1">
           {/* Calculated Field Aggregations Summary Cards */}
           {calculatedAggregations.length > 0 && (
-            <div className="p-4 bg-blue-50/60 border border-blue-200 rounded-2xl space-y-2">
-              <span className="text-xs font-bold text-blue-900 uppercase tracking-wider block">
+            <div className="p-4 bg-primary-50/60 border border-primary-200 rounded-2xl space-y-2">
+              <span className="text-xs font-bold text-primary-fg-900 uppercase tracking-wider block">
                 Calculated Metrics ({calculatedAggregations.length})
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {calculatedAggregations.map((agg, idx) => (
-                  <div key={idx} className="p-3 bg-white border border-blue-200 rounded-xl space-y-1 shadow-2xs">
-                    <span className="text-[11px] font-semibold text-slate-500 block truncate">
+                  <div key={idx} className="p-3 bg-surface border border-primary-200 rounded-xl space-y-1 shadow-2xs">
+                    <span className="text-[11px] font-semibold text-fg-muted block truncate">
                       {agg.label}
                     </span>
-                    <span className="text-lg font-bold text-blue-700 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-lg font-bold text-primary-fg-700 block" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {agg.value}
                     </span>
                   </div>
@@ -570,11 +570,11 @@ export default function ReportViewerModal({
 
           {/* Visual Performance Chart (if showChart !== false) */}
           {report.showChart !== false && chartAggregation.chartData.length > 0 && (
-            <div className="p-5 bg-white border border-slate-200 rounded-2xl space-y-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-2">
+            <div className="p-5 bg-surface border border-line rounded-2xl space-y-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between border-b border-line-subtle pb-3 gap-2">
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <TrendingUp className="w-4 h-4 text-primary-fg-600" />
+                  <span className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Visual Graph Summary ({chartAggregation.chartData.length} categories · {chartAggregation.totalRecords} records)
                   </span>
                 </div>
@@ -583,15 +583,15 @@ export default function ReportViewerModal({
                 <div className="flex items-center gap-2 flex-wrap">
                   {/* Graph Axis & Series Keys Bar */}
                   <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                    <span className="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-md font-bold">
+                    <span className="px-2 py-0.5 bg-primary-50 border border-primary-200 text-primary-fg-700 rounded-md font-bold">
                       X: {chartAggregation.xAxisLabel}
                     </span>
-                    <span className="text-slate-300">vs</span>
-                    <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md font-bold">
+                    <span className="text-fg-faint">vs</span>
+                    <span className="px-2 py-0.5 bg-success-50 border border-success-200 text-success-fg-800 rounded-md font-bold">
                       Y: {chartAggregation.yAxisLabel}
                     </span>
                     {report.breakdownBy && report.breakdownBy !== "none" && (
-                      <span className="px-2 py-0.5 bg-purple-50 border border-purple-200 text-purple-700 rounded-md font-bold">
+                      <span className="px-2 py-0.5 bg-accent-purple-50 border border-accent-purple-200 text-accent-purple-fg-700 rounded-md font-bold">
                         Series: {getFieldLabel(report.breakdownBy)}
                       </span>
                     )}
@@ -599,7 +599,7 @@ export default function ReportViewerModal({
                       <button
                         type="button"
                         onClick={() => setDrillDownCategory(null)}
-                        className="px-2 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-md font-bold hover:bg-rose-100 cursor-pointer flex items-center gap-1"
+                        className="px-2 py-0.5 bg-accent-rose-50 border border-accent-rose-200 text-accent-rose-fg-700 rounded-md font-bold hover:bg-accent-rose-100 cursor-pointer flex items-center gap-1"
                       >
                         Filtered: "{drillDownCategory}" ×
                       </button>
@@ -617,13 +617,13 @@ export default function ReportViewerModal({
                     }
                     className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg border transition-all cursor-pointer shadow-2xs ${
                       isPinned
-                        ? "bg-blue-50 hover:bg-blue-100 text-[#1456f0] border-blue-200 font-bold"
-                        : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"
+                        ? "bg-primary-50 hover:bg-primary-100 text-brand-fg border-primary-200 font-bold"
+                        : "bg-surface hover:bg-surface-subtle text-fg-secondary border-line hover:border-line-strong"
                     }`}
                   >
                     <Pin
                       className={`w-3.5 h-3.5 ${
-                        isPinned ? "text-[#1456f0] fill-[#1456f0]" : "text-slate-500"
+                        isPinned ? "text-brand-fg fill-brand-fg" : "text-fg-muted"
                       }`}
                     />
                     <span>{isPinned ? "Pinned to Overview" : "Pin to Overview"}</span>
@@ -637,17 +637,17 @@ export default function ReportViewerModal({
                     <ResponsiveContainer width="100%" height="100%">
                       {report.chartType === "line" ? (
                         <LineChart data={chartAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                           <XAxis
                             dataKey="name"
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <YAxis
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                           <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
@@ -683,17 +683,17 @@ export default function ReportViewerModal({
                         </RechartsPieChart>
                       ) : (
                         <BarChart data={chartAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                           <XAxis
                             dataKey="name"
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <YAxis
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                           <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
@@ -722,16 +722,16 @@ export default function ReportViewerModal({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <TableIcon className="w-4 h-4 text-slate-500" /> Data Records ({displayRows.length} rows)
+                <span className="text-xs font-bold text-fg-soft flex items-center gap-1.5">
+                  <TableIcon className="w-4 h-4 text-fg-muted" /> Data Records ({displayRows.length} rows)
                 </span>
                 {drillDownCategory && (
-                  <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md text-[11px] font-bold flex items-center gap-1">
+                  <span className="px-2 py-0.5 bg-primary-100 text-primary-fg-800 rounded-md text-[11px] font-bold flex items-center gap-1">
                     Filtered by {chartAggregation.xAxisLabel}: "{drillDownCategory}"
                     <button
                       type="button"
                       onClick={() => setDrillDownCategory(null)}
-                      className="hover:text-blue-900 cursor-pointer font-extrabold"
+                      className="hover:text-primary-fg-900 cursor-pointer font-extrabold"
                     >
                       ×
                     </button>
@@ -739,19 +739,19 @@ export default function ReportViewerModal({
                 )}
               </div>
               {report.sortBy?.field && (
-                <span className="text-[11px] text-slate-500 font-medium">
+                <span className="text-[11px] text-fg-muted font-medium">
                   Sorted by <strong>{report.sortBy.field}</strong> ({report.sortBy.direction.toUpperCase()})
                 </span>
               )}
             </div>
 
-            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-xs">
+            <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-xs">
               {displayRows.length === 0 ? (
                 <div className="p-8 text-center space-y-3">
-                  <AlertCircle className="w-8 h-8 text-slate-300 mx-auto" />
-                  <p className="text-xs font-bold text-slate-700">No records match the configured filter criteria</p>
-                  <p className="text-[11px] text-slate-400">
-                    Active Timeframe: <strong className="text-slate-600">{activeDateRange}</strong> • Active Conditions: <strong className="text-slate-600">{activeConditions.length} rule(s)</strong>
+                  <AlertCircle className="w-8 h-8 text-fg-faint mx-auto" />
+                  <p className="text-xs font-bold text-fg-secondary">No records match the configured filter criteria</p>
+                  <p className="text-[11px] text-fg-subtle">
+                    Active Timeframe: <strong className="text-fg-tertiary">{activeDateRange}</strong> • Active Conditions: <strong className="text-fg-tertiary">{activeConditions.length} rule(s)</strong>
                   </p>
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <button
@@ -762,7 +762,7 @@ export default function ReportViewerModal({
                         setDrillDownCategory(null);
                         toast.success("Filters reset to show all records");
                       }}
-                      className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" /> Show All {rawRows.length} Records
                     </button>
@@ -779,13 +779,13 @@ export default function ReportViewerModal({
                       return colKey === "status" ? (
                         getStatusBadge(val)
                       ) : colKey === "id" ? (
-                        <span className="font-bold text-blue-600">{val}</span>
+                        <span className="font-bold text-primary-fg-600">{val}</span>
                       ) : colKey === "amount" || colKey === "cost" || colKey === "value" ? (
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-fg">
                           {typeof val === "number" ? `$${val.toFixed(2)}` : val}
                         </span>
                       ) : colKey === "timeInStage" ? (
-                        <span className="font-bold text-blue-700">{val} days</span>
+                        <span className="font-bold text-primary-fg-700">{val} days</span>
                       ) : (
                         <span>{String(val ?? "")}</span>
                       );
@@ -812,7 +812,7 @@ export default function ReportViewerModal({
                               const func = report.fieldCalculations?.[colKey];
                               if (!func) {
                                 return (
-                                  <td key={colKey} className="py-2.5 px-3.5 text-slate-400 font-normal">
+                                  <td key={colKey} className="py-2.5 px-3.5 text-fg-subtle font-normal">
                                     {colIdx === 0 ? "Totals / Summary" : "—"}
                                   </td>
                                 );
@@ -844,8 +844,8 @@ export default function ReportViewerModal({
                               }
 
                               return (
-                                <td key={colKey} className="py-2.5 px-3.5 text-blue-700">
-                                  <span className="text-[9px] uppercase tracking-wider text-slate-500 font-bold block">
+                                <td key={colKey} className="py-2.5 px-3.5 text-primary-fg-700">
+                                  <span className="text-[9px] uppercase tracking-wider text-fg-muted font-bold block">
                                     {func}:
                                   </span>
                                   {label}
@@ -865,16 +865,16 @@ export default function ReportViewerModal({
 
         {/* Collapsible Right-Side Filter Panel (Section 3g) */}
         {isFilterPanelOpen && (
-          <div className="absolute top-0 right-0 bottom-0 w-80 bg-white border-l border-slate-200 shadow-2xl p-5 z-20 flex flex-col space-y-4 rounded-r-2xl overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="absolute top-0 right-0 bottom-0 w-80 bg-surface border-l border-line shadow-2xl p-5 z-20 flex flex-col space-y-4 rounded-r-2xl overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-line-subtle pb-3">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-blue-600" />
-                <span className="font-bold text-sm text-slate-900">Filter Dataset</span>
+                <SlidersHorizontal className="w-4 h-4 text-primary-fg-600" />
+                <span className="font-bold text-sm text-fg">Filter Dataset</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFilterPanelOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-fg-subtle hover:text-fg-tertiary p-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -882,13 +882,13 @@ export default function ReportViewerModal({
 
             {/* Timeframe Selector */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                 Reporting Period
               </label>
               <select
                 value={activeDateRange}
                 onChange={(e) => setActiveDateRange(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-surface-subtle border border-line rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="all">All Time</option>
                 <option value="this_week">Last 7 Days / This Week</option>
@@ -899,10 +899,10 @@ export default function ReportViewerModal({
 
             {/* Match Type */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                 Condition Logic
               </label>
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl">
+              <div className="flex items-center bg-surface-muted p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -912,7 +912,7 @@ export default function ReportViewerModal({
                     );
                   }}
                   className={`flex-1 py-1 text-xs font-bold rounded-lg transition-all ${
-                    activeMatchType === "AND" ? "bg-white text-blue-600 shadow-xs" : "text-slate-500"
+                    activeMatchType === "AND" ? "bg-surface text-primary-fg-600 shadow-xs" : "text-fg-muted"
                   }`}
                 >
                   AND (All Match)
@@ -926,7 +926,7 @@ export default function ReportViewerModal({
                     );
                   }}
                   className={`flex-1 py-1 text-xs font-bold rounded-lg transition-all ${
-                    activeMatchType === "OR" ? "bg-white text-blue-600 shadow-xs" : "text-slate-500"
+                    activeMatchType === "OR" ? "bg-surface text-primary-fg-600 shadow-xs" : "text-fg-muted"
                   }`}
                 >
                   OR (Any Match)
@@ -936,21 +936,21 @@ export default function ReportViewerModal({
 
             {/* Conditions List */}
             <div className="space-y-2 flex-1">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                 Field Conditions ({activeConditions.length})
               </label>
 
               <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                 {activeConditions.map((cond, idx) => (
-                  <div key={cond.id} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                  <div key={cond.id} className="p-2.5 bg-surface-subtle border border-line rounded-xl space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 flex-1 min-w-0 mr-2">
                         {idx === 0 ? (
-                          <span className="px-1.5 py-0.5 bg-slate-200 text-slate-700 rounded font-bold text-[10px] uppercase flex-shrink-0">
+                          <span className="px-1.5 py-0.5 bg-surface-strong text-fg-secondary rounded font-bold text-[10px] uppercase flex-shrink-0">
                             WHERE
                           </span>
                         ) : (
-                          <div className="flex items-center bg-slate-200/80 rounded p-0.5 border border-slate-300 flex-shrink-0">
+                          <div className="flex items-center bg-surface-strong/80 rounded p-0.5 border border-line-strong flex-shrink-0">
                             <button
                               type="button"
                               onClick={() =>
@@ -962,8 +962,8 @@ export default function ReportViewerModal({
                               }
                               className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all ${
                                 (cond.logic || activeMatchType || "AND") === "AND"
-                                  ? "bg-blue-600 text-white shadow-2xs"
-                                  : "text-slate-600 hover:text-slate-900"
+                                  ? "bg-primary-600 text-fg-on-emphasis shadow-2xs"
+                                  : "text-fg-tertiary hover:text-fg"
                               }`}
                             >
                               AND
@@ -979,8 +979,8 @@ export default function ReportViewerModal({
                               }
                               className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all ${
                                 cond.logic === "OR"
-                                  ? "bg-blue-600 text-white shadow-2xs"
-                                  : "text-slate-600 hover:text-slate-900"
+                                  ? "bg-primary-600 text-fg-on-emphasis shadow-2xs"
+                                  : "text-fg-tertiary hover:text-fg"
                               }`}
                             >
                               OR
@@ -996,7 +996,7 @@ export default function ReportViewerModal({
                               )
                             )
                           }
-                          className="flex-1 px-2 py-1 bg-white border border-slate-200 rounded-lg font-bold text-xs truncate"
+                          className="flex-1 px-2 py-1 bg-surface border border-line rounded-lg font-bold text-xs truncate"
                         >
                           {columnsToDisplay.map((col) => (
                             <option key={col} value={col}>
@@ -1009,7 +1009,7 @@ export default function ReportViewerModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveConditionInPanel(cond.id)}
-                        className="text-slate-400 hover:text-rose-600 flex-shrink-0"
+                        className="text-fg-subtle hover:text-accent-rose-fg-600 flex-shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1025,7 +1025,7 @@ export default function ReportViewerModal({
                             )
                           )
                         }
-                        className="w-24 px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs text-slate-600"
+                        className="w-24 px-2 py-1 bg-surface border border-line rounded-lg text-xs text-fg-tertiary"
                       >
                         <option value="equals">equals</option>
                         <option value="contains">contains</option>
@@ -1045,7 +1045,7 @@ export default function ReportViewerModal({
                             )
                           )
                         }
-                        className="flex-1 px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs"
+                        className="flex-1 px-2 py-1 bg-surface border border-line rounded-lg text-xs"
                       />
                     </div>
                   </div>
@@ -1055,28 +1055,28 @@ export default function ReportViewerModal({
               <button
                 type="button"
                 onClick={handleAddConditionInPanel}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
+                className="w-full py-2 bg-surface-muted hover:bg-surface-strong text-fg-secondary rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Condition
               </button>
             </div>
 
             {/* Panel Actions */}
-            <div className="pt-2 border-t border-slate-200 space-y-2">
+            <div className="pt-2 border-t border-line space-y-2">
               <button
                 type="button"
                 onClick={() => {
                   setIsFilterPanelOpen(false);
                   toast.success("Filters applied!");
                 }}
-                className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs"
+                className="w-full py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs"
               >
                 Apply Filters
               </button>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="w-full py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl text-xs font-semibold flex items-center justify-center gap-1"
+                className="w-full py-2 border border-line hover:bg-surface-subtle text-fg-tertiary rounded-xl text-xs font-semibold flex items-center justify-center gap-1"
               >
                 <RefreshCw className="w-3 h-3" /> Reset Filters
               </button>

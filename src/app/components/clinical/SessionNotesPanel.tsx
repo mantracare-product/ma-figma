@@ -204,17 +204,17 @@ export default function SessionNotesPanel({
   return (
     <div className={compact ? "space-y-4" : "space-y-5"}>
       {/* Header Bar */}
-      <div className="p-4 sm:p-5 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 bg-surface rounded-xl border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-fg">
               {appointment ? "Appointment Notes" : "Notes"}
             </h3>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-surface-muted text-fg-tertiary">
               {notes.length} {notes.length === 1 ? "note" : "notes"}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-fg-muted mt-1">
             {connectedEhrs.length > 0
               ? `Connected EHR sync: ${connectedEhrs.map((t) => t.integrationName).join(", ")}`
               : "Structured clinical charting with custom note templates and AI Scribe prefill."}
@@ -257,9 +257,9 @@ export default function SessionNotesPanel({
 
       {/* Unlinked AI Scribe Drafts Banner */}
       {unlinkedScribeSessions.length > 0 && (
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 text-xs text-slate-700">
-            <Sparkles className="w-4 h-4 text-slate-700 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-surface-subtle border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 text-xs text-fg-secondary">
+            <Sparkles className="w-4 h-4 text-fg-secondary shrink-0" />
             <span>
               <span className="font-semibold">{unlinkedScribeSessions.length} AI Scribe recording</span> ready to convert into a structured note.
             </span>
@@ -267,7 +267,7 @@ export default function SessionNotesPanel({
           <button
             type="button"
             onClick={() => handleOpenNew(unlinkedScribeSessions[0])}
-            className="text-xs font-semibold text-slate-900 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+            className="text-xs font-semibold text-fg hover:underline flex items-center gap-1 cursor-pointer shrink-0"
           >
             <span>Convert Latest Scribe</span>
             <ExternalLink className="w-3 h-3" />
@@ -278,25 +278,25 @@ export default function SessionNotesPanel({
       {/* Search & Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notes, sections, or clinician..."
-            className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            className="w-full pl-9 pr-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis"
           />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/70">
+          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line/70">
             {(["all", "signed", "draft"] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize cursor-pointer transition-colors ${
-                  statusFilter === st ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+                  statusFilter === st ? "bg-surface text-fg shadow-2xs" : "text-fg-muted hover:text-fg-soft"
                 }`}
               >
                 {st}
@@ -307,7 +307,7 @@ export default function SessionNotesPanel({
           <select
             value={templateFilter}
             onChange={(e) => setTemplateFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+            className="px-3 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none focus:ring-1 focus:ring-emphasis cursor-pointer"
           >
             <option value="all">All Templates</option>
             {templates.map((tpl) => (
@@ -321,12 +321,12 @@ export default function SessionNotesPanel({
 
       {/* Chart Feed */}
       {filteredNotes.length === 0 ? (
-        <div className="p-10 text-center bg-white border border-dashed border-slate-200 rounded-xl space-y-2.5">
-          <FileText className="w-7 h-7 text-slate-300 mx-auto" />
-          <p className="text-xs font-semibold text-slate-700">
+        <div className="p-10 text-center bg-surface border border-dashed border-line rounded-xl space-y-2.5">
+          <FileText className="w-7 h-7 text-fg-faint mx-auto" />
+          <p className="text-xs font-semibold text-fg-secondary">
             {notes.length === 0 ? "No notes recorded yet" : "No notes match your filter"}
           </p>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-fg-subtle max-w-md mx-auto">
             Document structured clinical encounters, sign & lock notes, publish visit summaries, and sync with connected EHRs.
           </p>
           {notes.length === 0 && (
@@ -357,45 +357,45 @@ export default function SessionNotesPanel({
               <div
                 key={note.id}
                 onClick={() => handleOpenExisting(note)}
-                className="p-4 sm:p-5 bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition-all cursor-pointer space-y-3"
+                className="p-4 sm:p-5 bg-surface rounded-xl border border-line hover:border-line-strong transition-all cursor-pointer space-y-3"
               >
                 {/* Card Header */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-900 text-white">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emphasis text-fg-on-emphasis">
                         {spec.shortName}
                       </span>
-                      <h4 className="text-sm font-semibold text-slate-900 truncate">{note.title}</h4>
+                      <h4 className="text-sm font-semibold text-fg truncate">{note.title}</h4>
                       {isSigned ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-50 text-success-fg-700 border border-success-200">
                           <Lock className="w-3 h-3" />
                           Signed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning-50 text-warning-fg-700 border border-warning-200">
                           Draft
                         </span>
                       )}
                       {note.addendums.length > 0 && (
-                        <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                        <span className="text-[11px] font-mono text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full">
                           +{note.addendums.length} addendum
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+                    <div className="flex items-center gap-3 text-xs text-fg-muted flex-wrap">
                       <span className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-slate-400" />
+                        <User className="w-3 h-3 text-fg-subtle" />
                         {note.providerName}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-slate-400" />
+                        <Calendar className="w-3 h-3 text-fg-subtle" />
                         {new Date(note.sessionDate).toLocaleDateString()} ·{" "}
                         {new Date(note.sessionDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                       {note.appointmentTitle && !appointment && (
-                        <span className="text-slate-500 truncate max-w-[220px]">
+                        <span className="text-fg-muted truncate max-w-[220px]">
                           Visit: {note.appointmentTitle}
                         </span>
                       )}
@@ -411,7 +411,7 @@ export default function SessionNotesPanel({
                       type="button"
                       onClick={() => handleQuickPushEhr(note)}
                       disabled={syncingNoteId === note.id}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg border border-line hover:bg-surface-subtle text-xs font-medium text-fg-secondary flex items-center gap-1 cursor-pointer"
                       title="Push note to EHR"
                     >
                       <RefreshCw className={`w-3 h-3 ${syncingNoteId === note.id ? "animate-spin" : ""}`} />
@@ -422,7 +422,7 @@ export default function SessionNotesPanel({
                       <button
                         type="button"
                         onClick={() => handleQuickShareSummary(note)}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-line hover:bg-surface-subtle text-xs font-medium text-fg-secondary flex items-center gap-1 cursor-pointer"
                         title="Share Visit Summary to Patient Portal"
                       >
                         <Send className="w-3 h-3" />
@@ -434,7 +434,7 @@ export default function SessionNotesPanel({
                       <button
                         type="button"
                         onClick={() => handleDeleteDraft(note)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
                         title="Delete draft"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -449,12 +449,12 @@ export default function SessionNotesPanel({
                     {visibleSections.slice(0, 4).map((sec) => (
                       <div
                         key={sec.key}
-                        className="p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/60 space-y-0.5"
+                        className="p-2.5 rounded-lg bg-surface-subtle/80 border border-line/60 space-y-0.5"
                       >
-                        <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+                        <div className="text-[11px] font-semibold text-fg-muted uppercase tracking-wide">
                           {sec.label}
                         </div>
-                        <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-fg-secondary line-clamp-2 leading-relaxed">
                           {note.sections[sec.key]}
                         </p>
                       </div>
@@ -464,18 +464,18 @@ export default function SessionNotesPanel({
 
                 {/* Patient Share & EHR Sync Footer Strip */}
                 {(note.ehrSyncRecords.length > 0 || note.sharedToPatient) && (
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 flex-wrap text-[11px]">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle flex-wrap text-[11px]">
                     {note.sharedToPatient && (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-success-fg-700 font-medium">
                         <CheckCircle2 className="w-3 h-3" /> Summary Shared
                       </span>
                     )}
                     {note.ehrSyncRecords.map((rec) => (
                       <span
                         key={rec.integrationId}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono border border-emerald-200/70"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success-50 text-success-fg-700 font-mono border border-success-200/70"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
                         {rec.integrationName} · {rec.externalNoteId}
                       </span>
                     ))}

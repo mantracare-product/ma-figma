@@ -47,12 +47,12 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
   if (maxWidth === "voice-lib") {
     return (
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 bg-scrim/50 backdrop-blur-sm"
         style={{ zIndex }}
         onClick={onClose}
       >
         <div
-          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-lg overflow-hidden flex flex-col"
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface rounded-xl shadow-lg overflow-hidden flex flex-col"
           style={{ width: "min(720px, 90vw)", height: "min(85vh, 800px)" }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -63,7 +63,7 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
               {headerAction}
               <button
                 onClick={onClose}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-slate-100"
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-surface-muted"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -88,7 +88,7 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
   // Standard modal behavior for other sizes
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 bg-scrim/50 backdrop-blur-sm p-4 overflow-y-auto"
       style={{ zIndex }}
       onClick={onClose}
     >
@@ -103,7 +103,7 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
             <button
               onClick={onClose}
               aria-label="Close dialog"
-              className="text-muted-foreground hover:text-foreground transition-colors p-1 max-sm:p-2.5 rounded-lg hover:bg-slate-100"
+              className="text-muted-foreground hover:text-foreground transition-colors p-1 max-sm:p-2.5 rounded-lg hover:bg-surface-muted"
             >
               <X className="w-5 h-5" />
             </button>

@@ -170,13 +170,13 @@ export default function Automation() {
       render: (rule) => (
         <div className="flex flex-col py-0.5 min-w-0">
           <span
-            className="font-semibold text-gray-900 hover:text-black transition-colors cursor-pointer text-xs sm:text-sm truncate"
+            className="font-semibold text-fg-alt hover:text-black transition-colors cursor-pointer text-xs sm:text-sm truncate"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {rule.name}
           </span>
           {rule.description && (
-            <span className="text-[11px] text-gray-500 truncate max-w-md">
+            <span className="text-[11px] text-fg-muted-alt truncate max-w-md">
               {rule.description}
             </span>
           )}
@@ -199,11 +199,11 @@ export default function Automation() {
           : catalogEvt?.label || rule.trigger.label || rule.trigger.event || "Custom Trigger";
         return (
           <div className="flex flex-col py-0.5 min-w-0">
-            <span className="text-xs font-medium text-gray-900 truncate">
+            <span className="text-xs font-medium text-fg-alt truncate">
               {primaryLabel}
             </span>
             {stageName && (catalogEvt?.label || rule.trigger.label) && (
-              <span className="text-[11px] text-gray-500 truncate">
+              <span className="text-[11px] text-fg-muted-alt truncate">
                 {catalogEvt?.label || rule.trigger.label}
               </span>
             )}
@@ -220,10 +220,10 @@ export default function Automation() {
         const runCount = (rule as any).runCount ?? (rule.lastRunAt ? 1 : 0);
         return (
           <div className="flex flex-col py-0.5">
-            <span className="text-xs font-semibold text-gray-900 tabular-nums">
+            <span className="text-xs font-semibold text-fg-alt tabular-nums">
               {runCount} {runCount === 1 ? "run" : "runs"}
             </span>
-            <span className="text-[11px] text-gray-500">
+            <span className="text-[11px] text-fg-muted-alt">
               {rule.lastRunAt
                 ? `Last: ${new Date(rule.lastRunAt).toLocaleDateString([], {
                     month: "short",
@@ -244,7 +244,7 @@ export default function Automation() {
       render: (rule) => {
         const ts = rule.updatedAt || rule.createdAt;
         return (
-          <span className="text-xs text-gray-700 font-medium tabular-nums">
+          <span className="text-xs text-fg-secondary-alt font-medium tabular-nums">
             {ts
               ? new Date(ts).toLocaleDateString([], {
                   month: "short",
@@ -272,11 +272,11 @@ export default function Automation() {
             toggleRule(rule.id);
           }}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none ${
-            rule.enabled ? "bg-gray-900" : "bg-gray-200 hover:bg-gray-300"
+            rule.enabled ? "bg-emphasis-alt" : "bg-surface-strong-alt hover:bg-surface-stronger-alt"
           }`}
         >
           <span
-            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition-transform ${
               rule.enabled ? "translate-x-[18px]" : "translate-x-[3px]"
             }`}
           />
@@ -297,7 +297,7 @@ export default function Automation() {
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
       isDanger: true,
       onClick: (rule) => {
         if (confirm(`Delete rule "${rule.name}"?`)) {
@@ -309,7 +309,7 @@ export default function Automation() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
@@ -328,26 +328,26 @@ export default function Automation() {
           {/* Pill 1: Total Automations */}
           <div
             onClick={() => setStatusFilter("all")}
-            className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-slate-300 transition-colors"
+            className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-line-strong transition-colors"
           >
             <div className="flex items-center gap-1.5 shrink-0">
-              <Activity className="w-3.5 h-3.5 text-blue-500" />
+              <Activity className="w-3.5 h-3.5 text-primary-fg-500" />
               <span
                 className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap"
-                style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
               >
                 TOTAL AUTOMATIONS
               </span>
             </div>
             <span
               className="text-base font-bold flex-1 text-center"
-              style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
             >
               {stats.total}
             </span>
             <span
               className="text-[10px] shrink-0 whitespace-nowrap"
-              style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
             >
               {stats.paused > 0 ? `${stats.paused} paused` : "all active"}
             </span>
@@ -356,26 +356,26 @@ export default function Automation() {
           {/* Pill 2: Active */}
           <div
             onClick={() => setStatusFilter("active")}
-            className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-slate-300 transition-colors"
+            className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-line-strong transition-colors"
           >
             <div className="flex items-center gap-1.5 shrink-0">
-              <PlayCircle className="w-3.5 h-3.5 text-emerald-500" />
+              <PlayCircle className="w-3.5 h-3.5 text-success-fg-500" />
               <span
                 className="text-[10px] font-semibold uppercase tracking-wide shrink-0"
-                style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
               >
                 ACTIVE
               </span>
             </div>
             <span
               className="text-base font-bold flex-1 text-center"
-              style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
             >
               {stats.active}
             </span>
             <span
               className="text-[10px] shrink-0 whitespace-nowrap"
-              style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
             >
               {stats.active} live
             </span>
@@ -383,26 +383,26 @@ export default function Automation() {
 
           {/* Pill 3: Runs this week */}
           <div
-            className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 hover:border-slate-300 transition-colors"
+            className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 hover:border-line-strong transition-colors"
           >
             <div className="flex items-center gap-1.5 shrink-0">
-              <Zap className="w-3.5 h-3.5 text-blue-500" />
+              <Zap className="w-3.5 h-3.5 text-primary-fg-500" />
               <span
                 className="text-[10px] font-semibold uppercase tracking-wide shrink-0"
-                style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
               >
                 RUNS THIS WEEK
               </span>
             </div>
             <span
               className="text-base font-bold flex-1 text-center"
-              style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
             >
               {stats.runsThisWeek}
             </span>
             <span
               className="text-[10px] shrink-0 whitespace-nowrap"
-              style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
             >
               7d total
             </span>
@@ -411,13 +411,13 @@ export default function Automation() {
           {/* Pill 4: Failed Automations */}
           <div
             onClick={() => setStatusFilter("failed")}
-            className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-slate-300 transition-colors"
+            className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer hover:border-line-strong transition-colors"
           >
             <div className="flex items-center gap-1.5 shrink-0">
-              <AlertCircle className={`w-3.5 h-3.5 ${stats.failed > 0 ? "text-rose-500" : "text-gray-400"}`} />
+              <AlertCircle className={`w-3.5 h-3.5 ${stats.failed > 0 ? "text-accent-rose-fg-500" : "text-fg-subtle-alt"}`} />
               <span
                 className="text-[10px] font-semibold uppercase tracking-wide shrink-0"
-                style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}
+                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}
               >
                 FAILED
               </span>

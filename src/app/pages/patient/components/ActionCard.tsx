@@ -27,31 +27,31 @@ export default function ActionCard({
 
   const bgStyles =
     variant === "amber"
-      ? "bg-amber-50/80 border-amber-200/90"
+      ? "bg-warning-50/80 border-warning-200/90"
       : variant === "emerald"
-      ? "bg-emerald-50/80 border-emerald-200/90"
-      : "bg-blue-50/80 border-blue-200/90";
+      ? "bg-success-50/80 border-success-200/90"
+      : "bg-primary-50/80 border-primary-200/90";
 
   const iconBg =
     variant === "amber"
-      ? "bg-amber-600 text-white"
+      ? "bg-warning-600 text-fg-on-emphasis"
       : variant === "emerald"
-      ? "bg-emerald-600 text-white"
-      : "bg-blue-600 text-white";
+      ? "bg-success-600 text-fg-on-emphasis"
+      : "bg-primary-600 text-fg-on-emphasis";
 
   const labelColor =
     variant === "amber"
-      ? "text-amber-800"
+      ? "text-warning-fg-800"
       : variant === "emerald"
-      ? "text-emerald-800"
-      : "text-blue-700";
+      ? "text-success-fg-800"
+      : "text-primary-fg-700";
 
   const btnBg =
     variant === "amber"
-      ? "bg-amber-600 hover:bg-amber-700"
+      ? "bg-warning-600 hover:bg-warning-700"
       : variant === "emerald"
-      ? "bg-emerald-600 hover:bg-emerald-700"
-      : "bg-blue-600 hover:bg-blue-700";
+      ? "bg-success-600 hover:bg-success-700"
+      : "bg-primary-600 hover:bg-primary-700";
 
   return (
     <div
@@ -74,7 +74,7 @@ export default function ActionCard({
           <div className={`text-[11px] font-bold uppercase tracking-wider mb-0.5 ${labelColor}`}>
             {label}
           </div>
-          <div className="text-slate-900 font-medium text-xs sm:text-sm leading-relaxed">
+          <div className="text-fg font-medium text-xs sm:text-sm leading-relaxed">
             {description}
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function ActionCard({
       <button
         type="button"
         onClick={onAction}
-        className={`cursor-pointer transition-all active:scale-95 shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white shadow-xs ${btnBg}`}
+        className={`cursor-pointer transition-all active:scale-95 shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-fg-on-emphasis shadow-xs ${btnBg}`}
       >
         <span>{actionText}</span>
         <ArrowRight className="w-3.5 h-3.5" />

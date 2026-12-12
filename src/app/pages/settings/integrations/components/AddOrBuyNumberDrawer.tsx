@@ -311,14 +311,14 @@ export default function AddOrBuyNumberDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-xs font-semibold text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
+          className="px-4 py-2 border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt2 hover:bg-surface-subtle transition-colors cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleAddExistingSubmit}
-          className="px-5 py-2 bg-[#1E293B] hover:bg-[#0f172a] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+          className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
           Add Number
         </button>
@@ -328,14 +328,14 @@ export default function AddOrBuyNumberDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-xs font-semibold text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
+          className="px-4 py-2 border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt2 hover:bg-surface-subtle transition-colors cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleBuyStep1Continue}
-          className="px-5 py-2 bg-[#1E293B] hover:bg-[#0f172a] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+          className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
           Continue
         </button>
@@ -345,14 +345,14 @@ export default function AddOrBuyNumberDrawer({
         <button
           type="button"
           onClick={() => setBuyStep(1)}
-          className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-xs font-semibold text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
+          className="px-4 py-2 border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt2 hover:bg-surface-subtle transition-colors cursor-pointer"
         >
           Back
         </button>
         <button
           type="button"
           onClick={handleSubmitKyc}
-          className="px-5 py-2 bg-[#1E293B] hover:bg-[#0f172a] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+          className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
           Submit KYC for Review
         </button>
@@ -362,14 +362,14 @@ export default function AddOrBuyNumberDrawer({
         <button
           type="button"
           onClick={() => setBuyStep(buyCountry === "IN" && !kycSubmitted ? 2 : 1)}
-          className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-xs font-semibold text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
+          className="px-4 py-2 border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt2 hover:bg-surface-subtle transition-colors cursor-pointer"
         >
           Back
         </button>
         <button
           type="button"
           onClick={handleBuyAndActivate}
-          className="px-5 py-2 bg-[#1E293B] hover:bg-[#0f172a] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+          className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
           Buy &amp; Activate Number
         </button>
@@ -403,19 +403,19 @@ export default function AddOrBuyNumberDrawer({
       }
       width="max-w-[560px]"
       zIndex={2000}
-      bodyClassName="p-5 space-y-5 bg-white"
+      bodyClassName="p-5 space-y-5 bg-surface"
       footer={footer}
     >
       {mode === "add" ? (
         <div className="flex flex-col gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               Telephony Provider
             </label>
             <select
               value={provider}
               onChange={(e) => setProvider(e.target.value as TelephonyProviderName)}
-              className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+              className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
             >
               <option value="Twilio">Twilio</option>
               <option value="Plivo">Plivo</option>
@@ -428,12 +428,12 @@ export default function AddOrBuyNumberDrawer({
           </div>
 
           {(provider === "Plivo" || provider === "VoiceLink") && (
-            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50/80">
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border border-line bg-surface-subtle/80">
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-900">
+                <div className="text-xs font-semibold text-fg">
                   Need a new {provider} number?
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">
+                <div className="text-[11px] text-fg-muted mt-0.5">
                   Buy and activate a phone number directly via {provider}.
                 </div>
               </div>
@@ -444,7 +444,7 @@ export default function AddOrBuyNumberDrawer({
                   setBuyStep(1);
                   setMode("buy");
                 }}
-                className="h-8 px-3.5 rounded-lg bg-[#1E293B] hover:bg-[#0f172a] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="h-8 px-3.5 rounded-lg bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 Buy Number
               </button>
@@ -452,14 +452,14 @@ export default function AddOrBuyNumberDrawer({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               SIP Connection
             </label>
             {providerSips.length > 0 ? (
               <select
                 value={selectedSipId}
                 onChange={(e) => setSelectedSipId(e.target.value)}
-                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
               >
                 {providerSips.map((sip) => (
                   <option key={sip.id} value={sip.id}>
@@ -468,8 +468,8 @@ export default function AddOrBuyNumberDrawer({
                 ))}
               </select>
             ) : (
-              <div className="px-3.5 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-600">
+              <div className="px-3.5 py-3 rounded-xl border border-dashed border-line-strong bg-surface-subtle flex items-center justify-between gap-3">
+                <span className="text-xs text-fg-tertiary">
                   No SIP credentials added yet for {provider}.
                 </span>
                 {onOpenProviderConfig && (
@@ -480,7 +480,7 @@ export default function AddOrBuyNumberDrawer({
                       onClose();
                       if (providerId) onOpenProviderConfig(providerId);
                     }}
-                    className="h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-900 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    className="h-8 px-3 rounded-lg border border-line-strong bg-surface hover:bg-surface-muted text-xs font-semibold text-fg whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                   >
                     + Add SIP
                   </button>
@@ -490,13 +490,13 @@ export default function AddOrBuyNumberDrawer({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               Direction
             </label>
             <select
               value={direction}
               onChange={(e) => setDirection(e.target.value as "inbound" | "outbound")}
-              className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+              className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
             >
               <option value="outbound">Outbound</option>
               <option value="inbound">Inbound</option>
@@ -504,7 +504,7 @@ export default function AddOrBuyNumberDrawer({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               {direction === "inbound" ? "Trunk Name *" : "Label *"}
             </label>
             <input
@@ -512,18 +512,18 @@ export default function AddOrBuyNumberDrawer({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder={direction === "inbound" ? "e.g. Primary Support Line" : "e.g. US Sales Line"}
-              className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+              className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               Country
             </label>
             <select
               value={countryCode}
               onChange={(e) => setCountryCode(e.target.value)}
-              className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+              className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
             >
               <option value="US">United States (+1)</option>
               <option value="IN">India (+91)</option>
@@ -534,7 +534,7 @@ export default function AddOrBuyNumberDrawer({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
               Phone Number *
             </label>
             <input
@@ -542,7 +542,7 @@ export default function AddOrBuyNumberDrawer({
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="+1 (415) 555-0199"
-              className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800 outline-none focus:border-[#1456f0]"
+              className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-mono text-fg-soft outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -564,19 +564,19 @@ export default function AddOrBuyNumberDrawer({
                     key={step.n}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                       isActive
-                        ? "border-[#1456f0] bg-[#eff6ff] text-[#1d4ed8]"
+                        ? "border-brand bg-primary-50 text-primary-fg-700-alt"
                         : isDone
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border-slate-200 bg-white text-slate-500"
+                          ? "border-success-200 bg-success-50 text-success-fg-700"
+                          : "border-line bg-surface text-fg-muted"
                     }`}
                   >
                     <span
                       className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
                         isActive
-                          ? "bg-[#1456f0] text-white"
+                          ? "bg-brand text-fg-on-emphasis"
                           : isDone
-                            ? "bg-emerald-600 text-white"
-                            : "bg-slate-200 text-slate-600"
+                            ? "bg-success-600 text-fg-on-emphasis"
+                            : "bg-surface-strong text-fg-tertiary"
                       }`}
                     >
                       {isDone ? <Check className="w-2.5 h-2.5" /> : idx + 1}
@@ -591,7 +591,7 @@ export default function AddOrBuyNumberDrawer({
           {buyStep === 1 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-800 mb-2">
+                <label className="block text-xs font-semibold text-fg-soft mb-2">
                   Select Country
                 </label>
                 <div className="flex flex-col gap-2.5">
@@ -600,19 +600,19 @@ export default function AddOrBuyNumberDrawer({
                       code: "IN" as BuyCountryCode,
                       label: "India (+91)",
                       badge: "KYC Required",
-                      badgeStyle: "bg-amber-50 text-amber-700 border border-amber-200/80",
+                      badgeStyle: "bg-warning-50 text-warning-fg-700 border border-warning-200/80",
                     },
                     {
                       code: "US" as BuyCountryCode,
                       label: "United States (+1)",
                       badge: "Instant Activation",
-                      badgeStyle: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
+                      badgeStyle: "bg-success-50 text-success-fg-700 border border-success-200/80",
                     },
                     {
                       code: "UK" as BuyCountryCode,
                       label: "United Kingdom (+44)",
                       badge: "Instant Activation",
-                      badgeStyle: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
+                      badgeStyle: "bg-success-50 text-success-fg-700 border border-success-200/80",
                     },
                   ].map((c) => {
                     const selected = buyCountry === c.code;
@@ -623,12 +623,12 @@ export default function AddOrBuyNumberDrawer({
                         onClick={() => setBuyCountry(c.code)}
                         className={`w-full flex items-center justify-between gap-2 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                           selected
-                            ? "border-[#1456f0] bg-[#eff6ff]/40 ring-1 ring-[#1456f0]/20"
-                            : "border-slate-200 bg-white hover:border-slate-300"
+                            ? "border-brand bg-primary-50/40 ring-1 ring-brand/20"
+                            : "border-line bg-surface hover:border-line-strong"
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 text-xs font-semibold text-slate-900">
-                          <Globe className="w-4 h-4 text-[#1456f0]" />
+                        <span className="flex items-center gap-2.5 text-xs font-semibold text-fg">
+                          <Globe className="w-4 h-4 text-brand-fg" />
                           {c.label}
                         </span>
                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${c.badgeStyle}`}>
@@ -641,13 +641,13 @@ export default function AddOrBuyNumberDrawer({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-soft mb-1.5">
                   Provisioning Provider
                 </label>
                 <select
                   value={buyProvider}
                   onChange={(e) => setBuyProvider(e.target.value as TelephonyProviderName)}
-                  className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
                 >
                   <option value="VoiceLink">VoiceLink (Managed Provisioning)</option>
                   <option value="Plivo">Plivo</option>
@@ -662,13 +662,13 @@ export default function AddOrBuyNumberDrawer({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#1456f0]" />
-                  <h4 className="m-0 text-xs font-bold uppercase tracking-wider text-slate-800">
+                  <ShieldCheck className="w-4 h-4 text-brand-fg" />
+                  <h4 className="m-0 text-xs font-bold uppercase tracking-wider text-fg-soft">
                     Submit New KYC Application (India +91)
                   </h4>
                 </div>
                 {kycSubmitted && (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-success-50 text-success-fg-700">
                     Submitted
                   </span>
                 )}
@@ -676,7 +676,7 @@ export default function AddOrBuyNumberDrawer({
 
               <div className="flex flex-col gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Application Alias
                   </label>
                   <input
@@ -684,24 +684,24 @@ export default function AddOrBuyNumberDrawer({
                     value={kycAlias}
                     onChange={(e) => setKycAlias(e.target.value)}
                     placeholder="e.g. Acme India Support Line"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Entity Type
                   </label>
                   <select
                     value={kycEntityType}
                     onChange={(e) => setKycEntityType(e.target.value as "Business" | "Individual")}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0] bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand bg-surface"
                   >
                     <option value="Business">Business</option>
                     <option value="Individual">Individual</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Legal Business Name *
                   </label>
                   <input
@@ -709,11 +709,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycBusinessName}
                     onChange={(e) => setKycBusinessName(e.target.value)}
                     placeholder="Registered company name"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Authorized Contact Name *
                   </label>
                   <input
@@ -721,11 +721,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycContactName}
                     onChange={(e) => setKycContactName(e.target.value)}
                     placeholder="Full name of authorized signatory"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Contact Email *
                   </label>
                   <input
@@ -733,11 +733,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycEmail}
                     onChange={(e) => setKycEmail(e.target.value)}
                     placeholder="compliance@company.com"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Registered Address *
                   </label>
                   <input
@@ -745,11 +745,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycAddress}
                     onChange={(e) => setKycAddress(e.target.value)}
                     placeholder="Street address matching business proof"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     City *
                   </label>
                   <input
@@ -757,11 +757,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycCity}
                     onChange={(e) => setKycCity(e.target.value)}
                     placeholder="e.g. Mumbai"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     State / Province *
                   </label>
                   <input
@@ -769,11 +769,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycState}
                     onChange={(e) => setKycState(e.target.value)}
                     placeholder="e.g. Maharashtra"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Postal Code *
                   </label>
                   <input
@@ -781,11 +781,11 @@ export default function AddOrBuyNumberDrawer({
                     value={kycPostalCode}
                     onChange={(e) => setKycPostalCode(e.target.value)}
                     placeholder="e.g. 400001"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
                     Authorized Signatory Name *
                   </label>
                   <input
@@ -793,13 +793,13 @@ export default function AddOrBuyNumberDrawer({
                     value={kycSignatory}
                     onChange={(e) => setKycSignatory(e.target.value)}
                     placeholder="Name on signatory seal/letter"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#1456f0]"
+                    className="w-full h-9 px-3 rounded-xl border border-line text-xs outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted">
                   Required Compliance Documents
                 </span>
 
@@ -809,18 +809,18 @@ export default function AddOrBuyNumberDrawer({
                 ].map((doc) => (
                   <div
                     key={doc.label}
-                    className="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 bg-slate-50/50"
+                    className="border border-line rounded-xl p-3 flex items-center justify-between gap-3 bg-surface-subtle/50"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileCheck2 className="w-4 h-4 text-slate-500 shrink-0" />
+                      <FileCheck2 className="w-4 h-4 text-fg-muted shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-800">{doc.label}</div>
-                        <div className="text-[11px] text-slate-500 truncate">
+                        <div className="text-xs font-semibold text-fg-soft">{doc.label}</div>
+                        <div className="text-[11px] text-fg-muted truncate">
                           {doc.fileName || "PDF, PNG, JPEG (max 5 MB)"}
                         </div>
                       </div>
                     </div>
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer shrink-0">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg-secondary cursor-pointer shrink-0">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{doc.fileName ? "Change" : "Upload"}</span>
                       <input
@@ -843,7 +843,7 @@ export default function AddOrBuyNumberDrawer({
           {buyStep === 3 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
                   Friendly Label *
                 </label>
                 <input
@@ -851,20 +851,20 @@ export default function AddOrBuyNumberDrawer({
                   value={buyFriendlyLabel}
                   onChange={(e) => setBuyFriendlyLabel(e.target.value)}
                   placeholder="e.g. India Sales & Support"
-                  className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
                 />
               </div>
 
               {/* Three dropdowns one by one */}
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
                     1. Provider
                   </label>
                   <select
                     value={buyProvider}
                     onChange={(e) => setBuyProvider(e.target.value as TelephonyProviderName)}
-                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                    className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
                   >
                     <option value="VoiceLink">VoiceLink</option>
                     <option value="Plivo">Plivo</option>
@@ -873,7 +873,7 @@ export default function AddOrBuyNumberDrawer({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
                     2. Number Type
                   </label>
                   <select
@@ -881,7 +881,7 @@ export default function AddOrBuyNumberDrawer({
                     onChange={(e) =>
                       setBuyNumberType(e.target.value as "Local" | "Toll-Free" | "Mobile")
                     }
-                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                    className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
                   >
                     <option value="Local">Local</option>
                     <option value="Toll-Free">Toll-Free</option>
@@ -890,13 +890,13 @@ export default function AddOrBuyNumberDrawer({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
                     3. Region / Area
                   </label>
                   <select
                     value={buyRegion}
                     onChange={(e) => setBuyRegion(e.target.value)}
-                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                    className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft outline-none focus:border-brand"
                   >
                     {REGION_OPTIONS_BY_COUNTRY[buyCountry].map((reg) => (
                       <option key={reg} value={reg}>
@@ -909,20 +909,20 @@ export default function AddOrBuyNumberDrawer({
 
               {/* Area code / digits search */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={buyDigitsFilter}
                   onChange={(e) => setBuyDigitsFilter(e.target.value)}
                   placeholder="Filter by digits, area code, or city..."
-                  className="w-full h-9 pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-9 pl-9 pr-3 bg-surface-subtle border border-line rounded-xl text-xs text-fg-soft outline-none focus:border-brand"
                 />
               </div>
 
               {/* Available Numbers List */}
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {filteredBuyNumbers.length === 0 ? (
-                  <div className="border border-dashed border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+                  <div className="border border-dashed border-line rounded-xl p-6 text-center text-xs text-fg-muted">
                     No numbers match your selected filters. Try changing Number Type or Region.
                   </div>
                 ) : (
@@ -935,28 +935,28 @@ export default function AddOrBuyNumberDrawer({
                         onClick={() => setSelectedBuyNumberId(item.id)}
                         className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? "border-[#1456f0] bg-[#eff6ff]/40 ring-1 ring-[#1456f0]/20"
-                            : "border-slate-200 bg-white hover:border-slate-300"
+                            ? "border-brand bg-primary-50/40 ring-1 ring-brand/20"
+                            : "border-line bg-surface hover:border-line-strong"
                         }`}
                       >
                         <div>
                           <div
-                            className="text-xs font-semibold text-slate-900 tabular-nums"
+                            className="text-xs font-semibold text-fg tabular-nums"
                             style={{ fontFamily: "'JetBrains Mono', monospace" }}
                           >
                             {item.number}
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">{item.city}</div>
+                          <div className="text-[11px] text-fg-muted mt-0.5">{item.city}</div>
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           {item.voice && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200/80">
                               Voice
                             </span>
                           )}
                           {item.sms && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface-muted text-fg-tertiary border border-line/80">
                               SMS
                             </span>
                           )}

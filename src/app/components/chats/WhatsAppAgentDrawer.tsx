@@ -105,7 +105,7 @@ function InfoTip({ text }: { text: string }) {
         tabIndex={0}
         role="button"
         aria-label={text}
-        className="inline-flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus:text-slate-600 cursor-help transition-colors ml-1.5"
+        className="inline-flex items-center text-fg-subtle hover:text-fg-tertiary focus:outline-none focus:text-fg-tertiary cursor-help transition-colors ml-1.5"
       >
         <Info className="w-3.5 h-3.5" />
       </span>
@@ -977,7 +977,7 @@ export default function WhatsAppAgentDrawer({
                   toast.success(`Agent rule "${rule.name}" deleted`);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50 border border-accent-rose-200 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Agent Rule</span>
@@ -988,14 +988,14 @@ export default function WhatsAppAgentDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg text-fg-tertiary hover:bg-surface-muted border border-line transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{isEditing ? "Save Changes" : "Create Agent Rule"}</span>
@@ -1006,31 +1006,31 @@ export default function WhatsAppAgentDrawer({
     >
       <div className="space-y-3.5" style={{ fontFamily: "Outfit, sans-serif" }}>
         {/* ── SECTION 1: NAME & DESCRIPTION ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => handleToggleSection(1)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               openSection === 1 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">1. Name</span>
+            <span className="text-sm font-bold text-fg">1. Name</span>
             <div className="flex items-center gap-2">
-              {isSection1Valid && <Check className="w-4 h-4 text-emerald-600" />}
+              {isSection1Valid && <Check className="w-4 h-4 text-success-fg-600" />}
               {openSection === 1 ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSection === 1 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Agent name</span>
-                  <span className="text-red-500 ml-0.5">*</span>
+                  <span className="text-danger-fg-500 ml-0.5">*</span>
                   <InfoTip text="Shown in the agent list and in conversation history." />
                 </label>
                 <input
@@ -1041,15 +1041,15 @@ export default function WhatsAppAgentDrawer({
                     if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
                   }}
                   placeholder="e.g. Appointment confirmation"
-                  className={`w-full h-10 px-3 py-2 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors ${
-                    errors.name ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"
+                  className={`w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors ${
+                    errors.name ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                   }`}
                 />
-                {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                {errors.name && <p className="text-xs text-danger-fg-500 mt-1">{errors.name}</p>}
               </div>
 
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Description</span>
                   <InfoTip text="Optional description describing the role and purpose of this agent rule." />
                 </label>
@@ -1058,19 +1058,19 @@ export default function WhatsAppAgentDrawer({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Automatically handles appointment attendance and confirms clinic visit details"
-                  className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+                  className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none"
                 />
               </div>
 
               <div className="relative">
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Connected WhatsApp Account</span>
                   <InfoTip text="Choose one or more connected WhatsApp business accounts for this agent." />
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowAccountDropdown((v) => !v)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 flex items-center justify-between gap-2 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg flex items-center justify-between gap-2 hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                 >
                   <span className="truncate">
                     {selectedAccountIds.length === 0
@@ -1087,7 +1087,7 @@ export default function WhatsAppAgentDrawer({
                             })()
                           : `${selectedAccountIds.length} accounts selected`}
                   </span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAccountDropdown ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showAccountDropdown ? "rotate-180" : ""}`} />
                 </button>
 
                 {showAccountDropdown && (
@@ -1096,7 +1096,7 @@ export default function WhatsAppAgentDrawer({
                       className="fixed inset-0 z-20"
                       onClick={() => setShowAccountDropdown(false)}
                     />
-                    <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-1.5 space-y-0.5 max-h-56 overflow-y-auto">
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-30 p-1.5 space-y-0.5 max-h-56 overflow-y-auto">
                       {/* Select All Option */}
                       <button
                         type="button"
@@ -1107,14 +1107,14 @@ export default function WhatsAppAgentDrawer({
                             setSelectedAccountIds(connectedAccounts.map((a) => a.id));
                           }
                         }}
-                        className="w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold text-slate-800 hover:bg-slate-50 flex items-center justify-between gap-2 border-b border-slate-100 mb-1 cursor-pointer"
+                        className="w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold text-fg-soft hover:bg-surface-subtle flex items-center justify-between gap-2 border-b border-line-subtle mb-1 cursor-pointer"
                       >
                         <span>Select All</span>
                         <span
                           className={`w-4 h-4 rounded border flex items-center justify-center ${
                             selectedAccountIds.length === connectedAccounts.length && connectedAccounts.length > 0
-                              ? "bg-[#1456f0] border-[#1456f0] text-white"
-                              : "border-slate-300 bg-white"
+                              ? "bg-brand border-brand text-fg-on-emphasis"
+                              : "border-line-strong bg-surface"
                           }`}
                         >
                           {selectedAccountIds.length === connectedAccounts.length && connectedAccounts.length > 0 && (
@@ -1142,16 +1142,16 @@ export default function WhatsAppAgentDrawer({
                             }
                             className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                               isChecked
-                                ? "bg-slate-100 text-slate-900 font-semibold"
-                                : "text-slate-700 hover:bg-slate-50"
+                                ? "bg-surface-muted text-fg font-semibold"
+                                : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
                           >
                             <span className="truncate">{label}</span>
                             <span
                               className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                                 isChecked
-                                  ? "bg-[#1456f0] border-[#1456f0] text-white"
-                                  : "border-slate-300 bg-white"
+                                  ? "bg-brand border-brand text-fg-on-emphasis"
+                                  : "border-line-strong bg-surface"
                               }`}
                             >
                               {isChecked && <Check className="w-3 h-3" />}
@@ -1168,32 +1168,32 @@ export default function WhatsAppAgentDrawer({
         </div>
 
         {/* ── SECTION 2: WHEN IT RUNS ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => handleToggleSection(2)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               openSection === 2 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">2. When it runs</span>
+            <span className="text-sm font-bold text-fg">2. When it runs</span>
             <div className="flex items-center gap-2">
-              {isSection2Valid && <Check className="w-4 h-4 text-emerald-600" />}
+              {isSection2Valid && <Check className="w-4 h-4 text-success-fg-600" />}
               {openSection === 2 ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSection === 2 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Trigger */}
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Trigger</span>
-                  <span className="text-red-500 ml-0.5">*</span>
+                  <span className="text-danger-fg-500 ml-0.5">*</span>
                   <InfoTip text="Choose what starts this agent." />
                 </label>
                 <select
@@ -1204,7 +1204,7 @@ export default function WhatsAppAgentDrawer({
                     if (errors.templates) setErrors((prev) => ({ ...prev, templates: "" }));
                     if (errors.triggerPrompt) setErrors((prev) => ({ ...prev, triggerPrompt: "" }));
                   }}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                 >
                   <option value="template_reply">Contact replies to a template</option>
                   <option value="new_message">Contact sends a new message</option>
@@ -1216,9 +1216,9 @@ export default function WhatsAppAgentDrawer({
                 <>
                   {/* Templates (Multi-select dropdown with checkboxes) */}
                   <div>
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Templates</span>
-                      <span className="text-red-500 ml-0.5">*</span>
+                      <span className="text-danger-fg-500 ml-0.5">*</span>
                       <InfoTip text="The agent runs when a contact replies to any selected template." />
                     </label>
 
@@ -1227,31 +1227,31 @@ export default function WhatsAppAgentDrawer({
                       ref={templateButtonRef}
                       type="button"
                       onClick={toggleTemplateDropdown}
-                      className={`w-full h-10 px-3 py-2 rounded-lg border text-sm text-left flex items-center justify-between bg-white cursor-pointer transition-colors ${
+                      className={`w-full h-10 px-3 py-2 rounded-lg border text-sm text-left flex items-center justify-between bg-surface cursor-pointer transition-colors ${
                         errors.templates
-                          ? "border-red-400 bg-red-50/20"
-                          : "border-slate-200 hover:border-slate-300"
+                          ? "border-danger-400 bg-danger-50/20"
+                          : "border-line hover:border-line-strong"
                       }`}
                     >
                       <span className="truncate">
                         {selectedTemplateIds.length === 0 ? (
-                          <span className="text-slate-400">Select templates...</span>
+                          <span className="text-fg-subtle">Select templates...</span>
                         ) : selectedTemplateIds.length === 1 ? (
-                          <span className="text-slate-900 font-medium">
+                          <span className="text-fg font-medium">
                             {approvedTemplates.find((t) => t.id === selectedTemplateIds[0])?.name ||
                               "1 template selected"}
                           </span>
                         ) : (
-                          <span className="text-slate-900 font-medium">
+                          <span className="text-fg font-medium">
                             {selectedTemplateIds.length} templates selected
                           </span>
                         )}
                       </span>
-                      <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+                      <ChevronDown className="w-4 h-4 text-fg-subtle shrink-0 ml-2" />
                     </button>
 
                     {errors.templates && (
-                      <p className="text-xs text-red-500 mt-1">{errors.templates}</p>
+                      <p className="text-xs text-danger-fg-500 mt-1">{errors.templates}</p>
                     )}
 
                     {/* Searchable multi-select dropdown popover portaled to body */}
@@ -1263,7 +1263,7 @@ export default function WhatsAppAgentDrawer({
                           onClick={() => setShowTemplateDropdown(false)}
                         />
                         <div
-                          className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
+                          className="fixed bg-surface border border-line rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
                           style={{
                             top: templatePos.top,
                             left: templatePos.left,
@@ -1274,20 +1274,20 @@ export default function WhatsAppAgentDrawer({
                           }}
                         >
                           {/* Search box */}
-                          <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70 shrink-0">
-                            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <div className="p-2 border-b border-line-subtle flex items-center gap-2 bg-surface-subtle/70 shrink-0">
+                            <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                             <input
                               type="text"
                               value={templateSearchQuery}
                               onChange={(e) => setTemplateSearchQuery(e.target.value)}
                               placeholder="Search approved templates..."
-                              className="w-full text-xs bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-400"
+                              className="w-full text-xs bg-transparent border-none outline-none text-fg-soft placeholder:text-fg-subtle"
                               autoFocus
                             />
                           </div>
 
                           {/* Options list */}
-                          <div className="overflow-y-auto p-1 divide-y divide-slate-50 flex-1">
+                          <div className="overflow-y-auto p-1 divide-y divide-line-faint flex-1">
                             {approvedTemplates
                               .filter((t) =>
                                 t.name.toLowerCase().includes(templateSearchQuery.toLowerCase())
@@ -1297,7 +1297,7 @@ export default function WhatsAppAgentDrawer({
                                 return (
                                   <label
                                     key={tpl.id}
-                                    className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-md cursor-pointer transition-colors"
+                                    className="flex items-center justify-between p-2 hover:bg-surface-subtle rounded-md cursor-pointer transition-colors"
                                   >
                                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
                                       <input
@@ -1315,13 +1315,13 @@ export default function WhatsAppAgentDrawer({
                                             }
                                           }
                                         }}
-                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer"
+                                        className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-0 cursor-pointer"
                                       />
-                                      <span className="text-xs font-medium text-slate-900 truncate">
+                                      <span className="text-xs font-medium text-fg truncate">
                                         {tpl.name}
                                       </span>
                                     </div>
-                                    <span className="text-[11px] text-slate-400 shrink-0">
+                                    <span className="text-[11px] text-fg-subtle shrink-0">
                                       {tpl.category || "Utility"}
                                     </span>
                                   </label>
@@ -1329,7 +1329,7 @@ export default function WhatsAppAgentDrawer({
                               })}
 
                             {approvedTemplates.length === 0 && (
-                              <div className="p-3 text-center text-xs text-slate-400">
+                              <div className="p-3 text-center text-xs text-fg-subtle">
                                 No approved templates found.
                               </div>
                             )}
@@ -1342,7 +1342,7 @@ export default function WhatsAppAgentDrawer({
 
                   {/* Condition (dropdown) */}
                   <div>
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Condition</span>
                       <InfoTip text="Decide which replies this agent handles. Button clicks are instant and need no AI." />
                     </label>
@@ -1358,7 +1358,7 @@ export default function WhatsAppAgentDrawer({
                           keywords: "",
                         }));
                       }}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                     >
                       <option value="any">Any reply</option>
                       <option
@@ -1377,9 +1377,9 @@ export default function WhatsAppAgentDrawer({
                   {/* Clicks a button */}
                   {conditionType === "button" && (
                     <div>
-                      <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                      <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                         <span>Buttons</span>
-                        <span className="text-red-500 ml-0.5">*</span>
+                        <span className="text-danger-fg-500 ml-0.5">*</span>
                         <InfoTip
                           text={
                             availableTemplateButtons.length === 0
@@ -1394,7 +1394,7 @@ export default function WhatsAppAgentDrawer({
                           type="text"
                           disabled
                           value="Selected templates have no buttons"
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface-subtle text-fg-subtle cursor-not-allowed"
                         />
                       ) : (
                         <>
@@ -1402,22 +1402,22 @@ export default function WhatsAppAgentDrawer({
                             ref={buttonButtonRef}
                             type="button"
                             onClick={toggleButtonDropdown}
-                            className={`w-full h-10 px-3 py-2 rounded-lg border text-sm text-left flex items-center justify-between bg-white cursor-pointer transition-colors ${
-                              errors.button ? "border-red-400 bg-red-50/20" : "border-slate-200 hover:border-slate-300"
+                            className={`w-full h-10 px-3 py-2 rounded-lg border text-sm text-left flex items-center justify-between bg-surface cursor-pointer transition-colors ${
+                              errors.button ? "border-danger-400 bg-danger-50/20" : "border-line hover:border-line-strong"
                             }`}
                           >
                             <span className="truncate">
                               {selectedButtonIds.length === 0 ? (
-                                <span className="text-slate-400">Select buttons...</span>
+                                <span className="text-fg-subtle">Select buttons...</span>
                               ) : selectedButtonIds.length === 1 ? (
-                                <span className="text-slate-900 font-medium">{selectedButtonIds[0]}</span>
+                                <span className="text-fg font-medium">{selectedButtonIds[0]}</span>
                               ) : (
-                                <span className="text-slate-900 font-medium">
+                                <span className="text-fg font-medium">
                                   {selectedButtonIds.length} buttons selected
                                 </span>
                               )}
                             </span>
-                            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
+                            <ChevronDown className="w-4 h-4 text-fg-subtle shrink-0 ml-2" />
                           </button>
 
                           {showButtonDropdown && buttonPos && createPortal(
@@ -1429,7 +1429,7 @@ export default function WhatsAppAgentDrawer({
                               />
                               <div
                                 ref={buttonButtonRef as any}
-                                className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl p-1 overflow-y-auto space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
+                                className="fixed bg-surface border border-line rounded-lg shadow-2xl p-1 overflow-y-auto space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
                                 style={{
                                   top: buttonPos.top,
                                   left: buttonPos.left,
@@ -1444,7 +1444,7 @@ export default function WhatsAppAgentDrawer({
                                   return (
                                     <label
                                       key={btnLabel}
-                                      className="flex items-center gap-2.5 p-2 hover:bg-slate-50 rounded-md cursor-pointer transition-colors"
+                                      className="flex items-center gap-2.5 p-2 hover:bg-surface-subtle rounded-md cursor-pointer transition-colors"
                                     >
                                       <input
                                         type="checkbox"
@@ -1461,9 +1461,9 @@ export default function WhatsAppAgentDrawer({
                                             }
                                           }
                                         }}
-                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer"
+                                        className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-0 cursor-pointer"
                                       />
-                                      <span className="text-xs font-medium text-slate-900 truncate">
+                                      <span className="text-xs font-medium text-fg truncate">
                                         {btnLabel}
                                       </span>
                                     </label>
@@ -1475,16 +1475,16 @@ export default function WhatsAppAgentDrawer({
                           )}
                         </>
                       )}
-                      {errors.button && <p className="text-xs text-red-500 mt-1">{errors.button}</p>}
+                      {errors.button && <p className="text-xs text-danger-fg-500 mt-1">{errors.button}</p>}
                     </div>
                   )}
 
                   {/* Matches intent (AI) */}
                   {conditionType === "intent" && (
                     <div>
-                      <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                      <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                         <span>Intent</span>
-                        <span className="text-red-500 ml-0.5">*</span>
+                        <span className="text-danger-fg-500 ml-0.5">*</span>
                         <InfoTip text="Describe in plain language what the contact wants. Keep it to one intent per agent." />
                       </label>
                       <textarea
@@ -1495,11 +1495,11 @@ export default function WhatsAppAgentDrawer({
                           if (errors.intent) setErrors((prev) => ({ ...prev, intent: "" }));
                         }}
                         placeholder="e.g. Contact wants to reschedule"
-                        className={`w-full p-3 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
-                          errors.intent ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"
+                        className={`w-full p-3 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
+                          errors.intent ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                         }`}
                       />
-                      {errors.intent && <p className="text-xs text-red-500 mt-1">{errors.intent}</p>}
+                      {errors.intent && <p className="text-xs text-danger-fg-500 mt-1">{errors.intent}</p>}
                     </div>
                   )}
 
@@ -1507,9 +1507,9 @@ export default function WhatsAppAgentDrawer({
                   {conditionType === "keywords" && (
                     <div className="space-y-4">
                       <div>
-                        <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                        <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                           <span>Keywords</span>
-                          <span className="text-red-500 ml-0.5">*</span>
+                          <span className="text-danger-fg-500 ml-0.5">*</span>
                           <InfoTip text="Not case sensitive." />
                         </label>
                         <textarea
@@ -1520,24 +1520,24 @@ export default function WhatsAppAgentDrawer({
                             if (errors.keywords) setErrors((prev) => ({ ...prev, keywords: "" }));
                           }}
                           placeholder="e.g. reschedule, change date, move appointment"
-                          className={`w-full p-3 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
-                            errors.keywords ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"
+                          className={`w-full p-3 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
+                            errors.keywords ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                           }`}
                         />
                         {errors.keywords && (
-                          <p className="text-xs text-red-500 mt-1">{errors.keywords}</p>
+                          <p className="text-xs text-danger-fg-500 mt-1">{errors.keywords}</p>
                         )}
                       </div>
 
                       <div>
-                        <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                        <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                           <span>Match</span>
                           <InfoTip text="Choose whether all keywords must match or any single keyword." />
                         </label>
                         <select
                           value={keywordMatch}
                           onChange={(e) => setKeywordMatch(e.target.value as "any" | "all")}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                         >
                           <option value="any">Any keyword</option>
                           <option value="all">All keywords</option>
@@ -1551,9 +1551,9 @@ export default function WhatsAppAgentDrawer({
               {/* ── IF TRIGGER = NEW MESSAGE ── */}
               {triggerType === "new_message" && (
                 <div>
-                  <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>When should this run</span>
-                    <span className="text-red-500 ml-0.5">*</span>
+                    <span className="text-danger-fg-500 ml-0.5">*</span>
                     <InfoTip text="Describe in plain language what the contact's message should be about for this agent to run. The agent is chosen by AI based on this description." />
                   </label>
                   <textarea
@@ -1564,12 +1564,12 @@ export default function WhatsAppAgentDrawer({
                       if (errors.triggerPrompt) setErrors((prev) => ({ ...prev, triggerPrompt: "" }));
                     }}
                     placeholder="e.g. Contact asks about pricing, insurance or wants to book an appointment"
-                    className={`w-full p-3 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
-                      errors.triggerPrompt ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"
+                    className={`w-full p-3 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
+                      errors.triggerPrompt ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                     }`}
                   />
                   {errors.triggerPrompt && (
-                    <p className="text-xs text-red-500 mt-1">{errors.triggerPrompt}</p>
+                    <p className="text-xs text-danger-fg-500 mt-1">{errors.triggerPrompt}</p>
                   )}
                 </div>
               )}
@@ -1578,32 +1578,32 @@ export default function WhatsAppAgentDrawer({
         </div>
 
         {/* ── SECTION 3: AGENT REPLIES ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => handleToggleSection(3)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               openSection === 3 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">3. Agent replies</span>
+            <span className="text-sm font-bold text-fg">3. Agent replies</span>
             <div className="flex items-center gap-2">
-              {isSection3Valid && <Check className="w-4 h-4 text-emerald-600" />}
+              {isSection3Valid && <Check className="w-4 h-4 text-success-fg-600" />}
               {openSection === 3 ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSection === 3 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Reply mode selector */}
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Reply type</span>
-                  <span className="text-red-500 ml-0.5">*</span>
+                  <span className="text-danger-fg-500 ml-0.5">*</span>
                   <InfoTip text="Choose whether the agent responds dynamically with AI or sends an approved WhatsApp template." />
                 </label>
                 <select
@@ -1617,7 +1617,7 @@ export default function WhatsAppAgentDrawer({
                       setReplyTemplateId(approvedTemplates[0].id);
                     }
                   }}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                 >
                   <option value="ai_prompt">AI Prompt</option>
                   <option value="template">Reply with template</option>
@@ -1629,9 +1629,9 @@ export default function WhatsAppAgentDrawer({
                 <>
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="flex items-center text-[13px] font-medium text-slate-700">
+                      <label className="flex items-center text-[13px] font-medium text-fg-secondary">
                         <span>Agent prompt</span>
-                        <span className="text-red-500 ml-0.5">*</span>
+                        <span className="text-danger-fg-500 ml-0.5">*</span>
                         <InfoTip text="Explain how the conversation should flow: what to say first, what to ask, how to respond to different answers, and when the conversation is done. The agent follows this for the whole conversation." />
                       </label>
 
@@ -1642,10 +1642,10 @@ export default function WhatsAppAgentDrawer({
                           setActiveVariableTarget({ type: "agentPrompt" });
                           setVariableModalOpen(true);
                         }}
-                        className="h-7 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="h-7 px-2.5 text-xs font-medium text-fg-secondary bg-surface border border-line rounded-md hover:bg-surface-subtle flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                         title="Select and insert field placeholder variables"
                       >
-                        <Sparkles className="w-3 h-3 text-blue-600" />
+                        <Sparkles className="w-3 h-3 text-primary-fg-600" />
                         <span>Insert variable</span>
                       </button>
                     </div>
@@ -1659,18 +1659,18 @@ export default function WhatsAppAgentDrawer({
                         if (errors.agentPrompt) setErrors((prev) => ({ ...prev, agentPrompt: "" }));
                       }}
                       placeholder="Explain how the conversation should flow: what to say first, what to ask, how to respond to different answers, and when the conversation is done..."
-                      className={`w-full p-3 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-y ${
-                        errors.agentPrompt ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"
+                      className={`w-full p-3 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-y ${
+                        errors.agentPrompt ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                       }`}
                     />
                     {errors.agentPrompt && (
-                      <p className="text-xs text-red-500 mt-1">{errors.agentPrompt}</p>
+                      <p className="text-xs text-danger-fg-500 mt-1">{errors.agentPrompt}</p>
                     )}
                   </div>
 
                   {/* Use knowledge base switch */}
-                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 cursor-pointer">
+                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
                       <span>Use knowledge base</span>
                       <InfoTip text="Lets the agent answer using your knowledge base, for example pricing or insurance questions." />
                     </label>
@@ -1681,7 +1681,7 @@ export default function WhatsAppAgentDrawer({
                         onChange={(e) => setUseKb(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
                 </>
@@ -1691,9 +1691,9 @@ export default function WhatsAppAgentDrawer({
               {replyMode === "template" && (
                 <div className="space-y-4">
                   <div>
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Select reply template</span>
-                      <span className="text-red-500 ml-0.5">*</span>
+                      <span className="text-danger-fg-500 ml-0.5">*</span>
                       <InfoTip text="The approved WhatsApp template that will be sent automatically when this rule triggers." />
                     </label>
                     <select
@@ -1702,8 +1702,8 @@ export default function WhatsAppAgentDrawer({
                         setReplyTemplateId(e.target.value);
                         if (errors.replyTemplate) setErrors((prev) => ({ ...prev, replyTemplate: "" }));
                       }}
-                      className={`w-full h-10 px-3 py-2 text-sm rounded-lg border bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors ${
-                        errors.replyTemplate ? "border-red-400 bg-red-50/20" : "border-slate-200"
+                      className={`w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors ${
+                        errors.replyTemplate ? "border-danger-400 bg-danger-50/20" : "border-line"
                       }`}
                     >
                       <option value="">Select a template...</option>
@@ -1714,13 +1714,13 @@ export default function WhatsAppAgentDrawer({
                       ))}
                     </select>
                     {errors.replyTemplate && (
-                      <p className="text-xs text-red-500 mt-1">{errors.replyTemplate}</p>
+                      <p className="text-xs text-danger-fg-500 mt-1">{errors.replyTemplate}</p>
                     )}
                   </div>
 
                   {replyTemplateId && (
-                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600 flex items-start gap-2">
-                      <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="p-3 bg-surface-subtle border border-line rounded-lg text-xs text-fg-tertiary flex items-start gap-2">
+                      <Info className="w-4 h-4 text-primary-fg-600 shrink-0 mt-0.5" />
                       <span>
                         When triggered, the agent will send <strong>{approvedTemplates.find((t) => t.id === replyTemplateId)?.name || replyTemplateId}</strong> directly to the contact.
                       </span>
@@ -1730,8 +1730,8 @@ export default function WhatsAppAgentDrawer({
               )}
 
               {/* Send automatically toggle switch */}
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center text-[13px] font-medium text-slate-700 cursor-pointer">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Send automatically</span>
                   <InfoTip text="When enabled, the agent sends responses automatically. When disabled, replies are saved as drafts for staff approval." />
                 </label>
@@ -1742,7 +1742,7 @@ export default function WhatsAppAgentDrawer({
                     onChange={(e) => setSendMode(e.target.checked ? "auto" : "draft")}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
             </div>
@@ -1750,27 +1750,27 @@ export default function WhatsAppAgentDrawer({
         </div>
 
         {/* ── SECTION 4: HAND OFF (Multi-condition support) ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => handleToggleSection(4)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               openSection === 4 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">4. Transfer to Human</span>
+            <span className="text-sm font-bold text-fg">4. Transfer to Human</span>
             <div className="flex items-center gap-2">
-              {isSection4Valid && <Check className="w-4 h-4 text-emerald-600" />}
+              {isSection4Valid && <Check className="w-4 h-4 text-success-fg-600" />}
               {openSection === 4 ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {openSection === 4 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <HandoffConditionsSection
                 handoffEnabled={handoffEnabled}
                 onToggleHandoffEnabled={(checked) => {
@@ -1813,28 +1813,28 @@ export default function WhatsAppAgentDrawer({
         </div>
 
         {/* ── SECTION 5: AFTER REPLYING (ADVANCED) ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => handleToggleSection(5)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               openSection === 5 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">5. After replying (Advanced)</span>
+            <span className="text-sm font-bold text-fg">5. After replying (Advanced)</span>
             {openSection === 5 ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-fg-subtle" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-fg-subtle" />
             )}
           </button>
 
           {openSection === 5 && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Create a new contact switch */}
               <div className="space-y-4 pt-1">
-                <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                  <label className="flex items-center text-[13px] font-medium text-slate-700 cursor-pointer">
+                <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                  <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
                     <span>Create a new contact</span>
                     <InfoTip text="Creates a contact from this phone number if no existing contact matches. Does nothing if the contact already exists." />
                   </label>
@@ -1850,15 +1850,15 @@ export default function WhatsAppAgentDrawer({
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
 
                 {createContactEnabled && (
                   <div>
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Contact category</span>
-                      <span className="text-red-500 ml-0.5">*</span>
+                      <span className="text-danger-fg-500 ml-0.5">*</span>
                       <InfoTip text="Category assigned to newly created contacts." />
                     </label>
                     <select
@@ -1869,7 +1869,7 @@ export default function WhatsAppAgentDrawer({
                           setErrors((prev) => ({ ...prev, contactCategory: "" }));
                         }
                       }}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                     >
                       {contactCategories.map((cat) => (
                         <option key={cat} value={cat}>
@@ -1878,7 +1878,7 @@ export default function WhatsAppAgentDrawer({
                       ))}
                     </select>
                     {errors.contactCategory && (
-                      <p className="text-xs text-red-500 mt-1">{errors.contactCategory}</p>
+                      <p className="text-xs text-danger-fg-500 mt-1">{errors.contactCategory}</p>
                     )}
                   </div>
                 )}
@@ -1886,14 +1886,14 @@ export default function WhatsAppAgentDrawer({
 
               {/* Assign to process workflow */}
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Assign to process workflow</span>
                   <InfoTip text="Optionally route the conversation to an active workflow." />
                 </label>
                 <select
                   value={workflowId}
                   onChange={(e) => setWorkflowId(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                 >
                   <option value="">None / Do not assign</option>
                   {workflows.map((proc) => (
@@ -1906,7 +1906,7 @@ export default function WhatsAppAgentDrawer({
 
               {/* Resolve conversation */}
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Resolve conversation</span>
                   <InfoTip text="When the conversation is marked resolved." />
                 </label>
@@ -1919,7 +1919,7 @@ export default function WhatsAppAgentDrawer({
                       setErrors((prev) => ({ ...prev, resolveCondition: "" }));
                     }
                   }}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                 >
                   <option value="condition">When my condition is met</option>
                   <option value="transferred_to_team">If transferred to team</option>
@@ -1929,8 +1929,8 @@ export default function WhatsAppAgentDrawer({
 
               {/* If transferred to team info box */}
               {resolveMode === "transferred_to_team" && (
-                <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900 flex items-start gap-2">
-                  <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <div className="p-3 bg-primary-50/60 border border-primary-200 rounded-lg text-xs text-primary-fg-900 flex items-start gap-2">
+                  <Info className="w-4 h-4 text-primary-fg-600 shrink-0 mt-0.5" />
                   <span>
                     The conversation will be automatically marked as resolved as soon as it is handed off or transferred to a team member.
                   </span>
@@ -1940,9 +1940,9 @@ export default function WhatsAppAgentDrawer({
               {/* When my condition is met: Resolve when textarea */}
               {resolveMode === "condition" && (
                 <div>
-                  <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Resolve when</span>
-                    <span className="text-red-500 ml-0.5">*</span>
+                    <span className="text-danger-fg-500 ml-0.5">*</span>
                     <InfoTip text="Describe what the contact must say or confirm before the conversation is marked resolved." />
                   </label>
                   <textarea
@@ -1955,14 +1955,14 @@ export default function WhatsAppAgentDrawer({
                       }
                     }}
                     placeholder="e.g. Contact has confirmed their appointment or explicitly stated they do not need any further help"
-                    className={`w-full p-3 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
+                    className={`w-full p-3 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
                       errors.resolveCondition
-                        ? "border-red-400 bg-red-50/20"
-                        : "border-slate-200 text-slate-900"
+                        ? "border-danger-400 bg-danger-50/20"
+                        : "border-line text-fg"
                     }`}
                   />
                   {errors.resolveCondition && (
-                    <p className="text-xs text-red-500 mt-1">{errors.resolveCondition}</p>
+                    <p className="text-xs text-danger-fg-500 mt-1">{errors.resolveCondition}</p>
                   )}
                 </div>
               )}
@@ -1971,7 +1971,7 @@ export default function WhatsAppAgentDrawer({
               {resolveMode === "inactivity" && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Hours of no reply</span>
                       <InfoTip text="Hours of inactivity before marking the conversation resolved (maximum 24 hours)." />
                     </label>
@@ -1986,7 +1986,7 @@ export default function WhatsAppAgentDrawer({
                           setResolveAfterHours(Number(val));
                         }
                       }}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                     >
                       <option value={1}>1 hour</option>
                       <option value={2}>2 hours</option>
@@ -2000,7 +2000,7 @@ export default function WhatsAppAgentDrawer({
 
                   {isCustomHours && (
                     <div>
-                      <label className="flex items-center text-[12px] font-medium text-slate-600 mb-1">
+                      <label className="flex items-center text-[12px] font-medium text-fg-tertiary mb-1">
                         <span>Custom duration (1 to 24 hours)</span>
                         <InfoTip text="Set a custom inactivity window up to a maximum of 24 hours." />
                       </label>
@@ -2015,14 +2015,14 @@ export default function WhatsAppAgentDrawer({
                             const clamped = Math.min(24, Math.max(1, val || 1));
                             setResolveAfterHours(clamped);
                           }}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
                           placeholder="e.g. 8"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-fg-subtle font-medium">
                           hours (max 24)
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-fg-subtle mt-1">
                         Maximum inactivity period allowed is 24 hours.
                       </p>
                     </div>

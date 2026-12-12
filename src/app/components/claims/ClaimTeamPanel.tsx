@@ -37,11 +37,11 @@ function headline(c: Claim, open: number): { title: string; sub: string; tone: s
 }
 
 const TONES: Record<string, string> = {
-  amber: "border-amber-200 bg-amber-50 text-amber-900",
-  emerald: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  red: "border-red-200 bg-red-50 text-red-900",
-  blue: "border-blue-200 bg-blue-50 text-blue-900",
-  violet: "border-violet-200 bg-violet-50 text-violet-900",
+  amber: "border-warning-200 bg-warning-50 text-warning-fg-900",
+  emerald: "border-success-200 bg-success-50 text-success-fg-900",
+  red: "border-danger-200 bg-danger-50 text-danger-fg-900",
+  blue: "border-primary-200 bg-primary-50 text-primary-fg-900",
+  violet: "border-accent-violet-200 bg-accent-violet-50 text-accent-violet-fg-900",
 };
 
 /** Claims-team handoff panel shown at the top of the claim drawer's Overview tab. */
@@ -61,13 +61,13 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
   if (!raised) {
     if (closed || claim.status === "Submitted" || claim.status === "Under Review") return null;
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5" data-testid="raise-panel">
+      <div className="rounded-2xl border border-line bg-surface p-5" data-testid="raise-panel">
         <div className="flex items-center justify-between gap-6">
           <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Users className="h-4 w-4 text-[#1456f0]" /> Not raised yet
+            <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+              <Users className="h-4 w-4 text-brand-fg" /> Not raised yet
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">{readiness.done}/{readiness.total} details</p>
+            <p className="mt-0.5 text-xs text-fg-muted">{readiness.done}/{readiness.total} details</p>
           </div>
           <button
             type="button"
@@ -75,7 +75,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
               raiseClaim(claim);
               toast.success("Claim raised to the claims team");
             }}
-            className="h-10 shrink-0 rounded-lg bg-[#1456f0] px-4 text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+            className="h-10 shrink-0 rounded-lg bg-brand px-4 text-sm font-semibold text-fg-on-emphasis hover:bg-primary-800-alt3 cursor-pointer"
           >
             Raise to Mantra
           </button>
@@ -101,9 +101,9 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
           type="button"
           onClick={openClaimsTeamApp}
           title={linked ? "Linked: updates flow both ways" : "Opens the claims team's app (RCM.MA) in a new tab"}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-current/20 bg-white/70 px-3 text-xs font-semibold hover:bg-white cursor-pointer"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-current/20 bg-surface/70 px-3 text-xs font-semibold hover:bg-surface cursor-pointer"
         >
-          <span className={"h-1.5 w-1.5 rounded-full " + (linked ? "bg-emerald-500" : "bg-slate-300")} />
+          <span className={"h-1.5 w-1.5 rounded-full " + (linked ? "bg-success-500" : "bg-surface-stronger")} />
           {linked ? "Claims team view" : "Open claims team view"}
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
@@ -111,15 +111,15 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
 
       {/* Needs you */}
       {open.map((r) => (
-        <div key={r.id} className="flex items-start justify-between gap-4 rounded-xl border border-amber-200 bg-white p-4">
+        <div key={r.id} className="flex items-start justify-between gap-4 rounded-xl border border-warning-200 bg-surface p-4">
           <div className="flex gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning-fg-500" />
             <div>
-              <p className="text-sm font-semibold text-slate-900">{r.title}</p>
-              <p className="mt-0.5 text-sm text-slate-500">{r.detail}</p>
+              <p className="text-sm font-semibold text-fg">{r.title}</p>
+              <p className="mt-0.5 text-sm text-fg-muted">{r.detail}</p>
               <button
                 type="button"
-                className="mt-2 text-xs text-slate-400 underline hover:text-slate-600 cursor-pointer"
+                className="mt-2 text-xs text-fg-subtle underline hover:text-fg-tertiary cursor-pointer"
                 onClick={() => respondToRequest(claim.id, r.id, undefined, "Done")}
               >
                 Mark done
@@ -132,7 +132,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
               setUploadFor(r.id);
               fileRef.current?.click();
             }}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-emphasis px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-emphasis-soft cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" /> Upload
           </button>
@@ -156,8 +156,8 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
       />
 
       {/* Conversation and history */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5">
+      <div className="rounded-2xl border border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line-subtle px-5">
           <div className="flex gap-6" role="tablist">
             {(["timeline", "messages"] as const).map((t) => (
               <button
@@ -165,24 +165,24 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={"-mb-px border-b-2 py-3 text-sm capitalize cursor-pointer " + (tab === t ? "border-[#1456f0] font-semibold text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800")}
+                className={"-mb-px border-b-2 py-3 text-sm capitalize cursor-pointer " + (tab === t ? "border-brand font-semibold text-fg" : "border-transparent text-fg-muted hover:text-fg-soft")}
               >
                 {t}
-                {t === "messages" && (claim.claimMessages || []).length > 0 && <span className="ml-1.5 text-xs text-slate-400">{(claim.claimMessages || []).length}</span>}
+                {t === "messages" && (claim.claimMessages || []).length > 0 && <span className="ml-1.5 text-xs text-fg-subtle">{(claim.claimMessages || []).length}</span>}
               </button>
             ))}
           </div>
-          {readiness.done < readiness.total && <span className="text-xs text-slate-400">{readiness.done}/{readiness.total} details complete</span>}
+          {readiness.done < readiness.total && <span className="text-xs text-fg-subtle">{readiness.done}/{readiness.total} details complete</span>}
         </div>
 
         {tab === "timeline" ? (
           <ol className="max-h-72 space-y-3 overflow-y-auto px-5 py-4">
             {(claim.claimActivity || []).map((a) => (
               <li key={a.id} className="flex gap-3 text-sm">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-fg-faint" />
                 <div>
-                  <p className="text-slate-800">{a.text}</p>
-                  <p className="text-xs text-slate-400">{fmt(a.at)}</p>
+                  <p className="text-fg-soft">{a.text}</p>
+                  <p className="text-xs text-fg-subtle">{fmt(a.at)}</p>
                 </div>
               </li>
             ))}
@@ -190,9 +190,9 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
         ) : (
           <div className="px-5 py-4">
             <div className="max-h-60 space-y-2 overflow-y-auto">
-              {(claim.claimMessages || []).length === 0 && <p className="text-sm text-slate-400">No messages yet.</p>}
+              {(claim.claimMessages || []).length === 0 && <p className="text-sm text-fg-subtle">No messages yet.</p>}
               {(claim.claimMessages || []).map((m) => (
-                <div key={m.id} className={"max-w-[85%] rounded-xl px-3 py-2 text-sm " + (m.from === "team" ? "bg-violet-50 text-violet-950" : "ml-auto bg-slate-100 text-slate-800")}>
+                <div key={m.id} className={"max-w-[85%] rounded-xl px-3 py-2 text-sm " + (m.from === "team" ? "bg-accent-violet-50 text-accent-violet-fg-950" : "ml-auto bg-surface-muted text-fg-soft")}>
                   <p className="mb-0.5 text-[11px] font-semibold opacity-60">{m.from === "team" ? "Claims team" : "You"} · {fmt(m.at)}</p>
                   {m.text}
                 </div>
@@ -211,9 +211,9 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
                 placeholder="Message the claims team"
-                className="h-10 flex-1 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-[#1456f0]"
+                className="h-10 flex-1 rounded-lg border border-line px-3 text-sm outline-none focus:border-brand"
               />
-              <button type="submit" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white cursor-pointer">
+              <button type="submit" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emphasis px-4 text-sm font-medium text-fg-on-emphasis cursor-pointer">
                 <Send className="h-3.5 w-3.5" /> Send
               </button>
             </form>
@@ -223,18 +223,18 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
 
       {/* Demo controls (only needed when the claims team app is not linked) */}
       <div>
-        <button type="button" onClick={() => setShowDemo((v) => !v)} className="text-xs font-medium text-slate-400 hover:text-slate-700 cursor-pointer">
+        <button type="button" onClick={() => setShowDemo((v) => !v)} className="text-xs font-medium text-fg-subtle hover:text-fg-secondary cursor-pointer">
           {showDemo ? "Hide" : "Show"} demo controls {linked ? "" : "(stand in for the claims team app)"}
         </button>
         {showDemo && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {DEMO_ASKS.map((a) => (
-              <button key={a.title} type="button" onClick={() => teamAsk(claim.id, a.title, a.detail, (a as { docKind?: DocKind }).docKind)} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50 cursor-pointer">
+              <button key={a.title} type="button" onClick={() => teamAsk(claim.id, a.title, a.detail, (a as { docKind?: DocKind }).docKind)} className="rounded-md border border-line px-2.5 py-1 text-xs hover:bg-surface-subtle cursor-pointer">
                 Team asks: {a.title.split(" (")[0]}
               </button>
             ))}
             {(["submitted", "review", "paid", "rejected"] as const).map((s) => (
-              <button key={s} type="button" onClick={() => teamAdvance(claim.id, s, stages)} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50 cursor-pointer">
+              <button key={s} type="button" onClick={() => teamAdvance(claim.id, s, stages)} className="rounded-md border border-line px-2.5 py-1 text-xs hover:bg-surface-subtle cursor-pointer">
                 {{ submitted: "Team submits", review: "Insurer reviewing", paid: "Insurer pays", rejected: "Insurer rejects" }[s]}
               </button>
             ))}

@@ -158,7 +158,7 @@ export default function TestAsContactDrawer({
   return (
     <div className="fixed inset-0 z-50 flex">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={onClose} />
+      <div className="fixed inset-0 bg-scrim/40 backdrop-blur-xs" onClick={onClose} />
 
       {/* Left Drawer */}
       <div className="relative w-full max-w-md bg-background border-r border-border shadow-2xl flex flex-col h-full z-10 animate-in slide-in-from-left duration-200">
@@ -166,20 +166,20 @@ export default function TestAsContactDrawer({
         {/* Header */}
         <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-purple-500/10 text-purple-600 rounded-xl">
+            <div className="p-2 bg-accent-purple-500/10 text-accent-purple-fg-600 rounded-xl">
               <FlaskConical className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="font-semibold text-sm text-foreground">Contact Simulator</h3>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/10 text-purple-600 font-medium">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-accent-purple-500/10 text-accent-purple-fg-600 font-medium">
                   DEV
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
                 Testing as: <strong className="text-foreground">{conversation.contactName}</strong>{" "}
                 ({conversation.channel})
-                {bot && <span className="ml-1 text-purple-600">· {bot.name}</span>}
+                {bot && <span className="ml-1 text-accent-purple-fg-600">· {bot.name}</span>}
               </p>
             </div>
           </div>
@@ -210,7 +210,7 @@ export default function TestAsContactDrawer({
         <div ref={scrollRef} className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#E5DDD5]/20 dark:bg-muted/10">
           {conversation.messages.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground space-y-2">
-              <FlaskConical className="w-8 h-8 mx-auto opacity-40 text-purple-500" />
+              <FlaskConical className="w-8 h-8 mx-auto opacity-40 text-accent-purple-fg-500" />
               <p className="text-sm font-medium">No messages yet</p>
               <p className="text-xs">
                 Type a message below to test how the bot responds to{" "}
@@ -223,7 +223,7 @@ export default function TestAsContactDrawer({
               if (msg.origin === "system") {
                 return (
                   <div key={msg.id} className="flex justify-center my-2">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-center max-w-[85%]">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-warning-500/10 text-warning-fg-700 dark:text-warning-fg-400 border border-warning-500/20 text-center max-w-[85%]">
                       {msg.text}
                     </span>
                   </div>
@@ -245,7 +245,7 @@ export default function TestAsContactDrawer({
                           : "rounded-2xl"
                       } ${
                         isContact
-                          ? "bg-[#DCF8C6] dark:bg-emerald-800 text-slate-900 dark:text-white rounded-tr-xs"
+                          ? "bg-[#DCF8C6] dark:bg-success-800 text-fg dark:text-fg-on-emphasis rounded-tr-xs"
                           : "bg-background border border-border text-foreground rounded-tl-xs"
                       }`}
                     >
@@ -267,7 +267,7 @@ export default function TestAsContactDrawer({
                       <div
                         className={`flex items-center justify-between text-[10px] gap-2 ${
                           isContact
-                            ? "text-emerald-800/70 dark:text-emerald-200/70"
+                            ? "text-success-fg-800/70 dark:text-success-fg-200/70"
                             : "text-muted-foreground"
                         }`}
                       >
@@ -298,11 +298,11 @@ export default function TestAsContactDrawer({
                                   btn.actionValue,
                                 )
                               }
-                              className={`w-full px-3 py-2 text-xs font-semibold text-center text-blue-600 transition-colors flex items-center justify-center gap-1 ${
+                              className={`w-full px-3 py-2 text-xs font-semibold text-center text-primary-fg-600 transition-colors flex items-center justify-center gap-1 ${
                                 bi > 0 ? "border-t border-border" : ""
                               } ${
                                 isLatestBot && !simulatingDelay
-                                  ? "hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
+                                  ? "hover:bg-primary-50 dark:hover:bg-primary-900/20 cursor-pointer"
                                   : "cursor-not-allowed"
                               }`}
                             >
@@ -323,7 +323,7 @@ export default function TestAsContactDrawer({
 
           {simulatingDelay && (
             <div className="flex justify-center my-2 animate-pulse">
-              <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-purple-500/10 text-purple-600 border border-purple-500/20 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-accent-purple-500/10 text-accent-purple-fg-600 border border-accent-purple-500/20 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 animate-spin" />
                 Bot is typing (simulating delay)...
               </span>
@@ -351,7 +351,7 @@ export default function TestAsContactDrawer({
             <button
               type="submit"
               disabled={!input.trim() || simulatingDelay}
-              className="p-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl disabled:opacity-50 transition-colors cursor-pointer"
+              className="p-2.5 bg-accent-purple-600 hover:bg-accent-purple-700 text-fg-on-emphasis rounded-xl disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

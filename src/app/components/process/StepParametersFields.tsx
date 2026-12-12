@@ -165,21 +165,21 @@ function MultiSelectDropdown({
   return (
     <div ref={containerRef} className="relative space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-[13px] font-medium text-slate-700">{label}</label>
+        <label className="text-[13px] font-medium text-fg-secondary">{label}</label>
         {options.length > 0 && (
           <div className="flex items-center gap-2 text-[11px]">
             <button
               type="button"
               onClick={() => onChange(options.map((o) => o.value))}
-              className="text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+              className="text-fg-tertiary hover:text-fg font-medium cursor-pointer"
             >
               Select All
             </button>
-            <span className="text-slate-300">•</span>
+            <span className="text-fg-faint">•</span>
             <button
               type="button"
               onClick={() => onChange([])}
-              className="text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+              className="text-fg-muted hover:text-fg-soft font-medium cursor-pointer"
             >
               Clear
             </button>
@@ -190,18 +190,18 @@ function MultiSelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full min-h-[38px] px-3 py-1.5 rounded-[8px] border border-slate-200 hover:border-slate-300 bg-white text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+        className="w-full min-h-[38px] px-3 py-1.5 rounded-[8px] border border-line hover:border-line-strong bg-surface text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-1.5 flex-wrap flex-1 min-w-0">
           {selectedOptions.length === 0 ? (
-            <span className="text-[13px] text-slate-400 truncate">
+            <span className="text-[13px] text-fg-subtle truncate">
               {allSelectedFallbackText || placeholder}
             </span>
           ) : (
             selectedOptions.map((opt) => (
               <span
                 key={opt.value}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium bg-surface-muted text-fg-soft border border-line"
               >
                 <span className="truncate max-w-[160px]">{opt.label}</span>
                 <span
@@ -210,7 +210,7 @@ function MultiSelectDropdown({
                     e.stopPropagation();
                     toggleVal(opt.value);
                   }}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="text-fg-subtle hover:text-fg-secondary cursor-pointer"
                   title="Remove"
                 >
                   <X className="w-3 h-3" />
@@ -220,28 +220,28 @@ function MultiSelectDropdown({
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-[8px] shadow-lg overflow-hidden">
-          <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70">
-            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-surface border border-line rounded-[8px] shadow-lg overflow-hidden">
+          <div className="p-2 border-b border-line-subtle flex items-center gap-2 bg-surface-subtle/70">
+            <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${label.toLowerCase()}...`}
-              className="w-full text-xs bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-400"
+              className="w-full text-xs bg-transparent border-none outline-none text-fg-soft placeholder:text-fg-subtle"
               autoFocus
             />
           </div>
-          <div className="max-h-48 overflow-y-auto p-1 divide-y divide-slate-50">
+          <div className="max-h-48 overflow-y-auto p-1 divide-y divide-line-faint">
             {filteredOptions.length === 0 ? (
-              <div className="p-3 text-center text-xs text-slate-400">
+              <div className="p-3 text-center text-xs text-fg-subtle">
                 No matching options
               </div>
             ) : (
@@ -250,20 +250,20 @@ function MultiSelectDropdown({
                 return (
                   <label
                     key={opt.value}
-                    className="flex items-center gap-2.5 px-2.5 py-2 hover:bg-slate-50 rounded-[6px] cursor-pointer transition-colors"
+                    className="flex items-center gap-2.5 px-2.5 py-2 hover:bg-surface-subtle rounded-[6px] cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggleVal(opt.value)}
-                      className="w-3.5 h-3.5 rounded border-slate-300 text-slate-900 accent-slate-900 cursor-pointer shrink-0"
+                      className="w-3.5 h-3.5 rounded border-line-strong text-fg accent-emphasis cursor-pointer shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-medium text-slate-800 block truncate">
+                      <span className="text-xs font-medium text-fg-soft block truncate">
                         {opt.label}
                       </span>
                       {opt.sublabel && (
-                        <span className="text-[10px] text-slate-400 block truncate">
+                        <span className="text-[10px] text-fg-subtle block truncate">
                           {opt.sublabel}
                         </span>
                       )}
@@ -573,7 +573,7 @@ export default function StepParametersFields({
           <select
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] font-normal text-slate-900 focus:border-slate-400 outline-none cursor-pointer ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] font-normal text-fg focus:border-line-stronger outline-none cursor-pointer ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           >
@@ -595,7 +595,7 @@ export default function StepParametersFields({
             type="date"
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -608,7 +608,7 @@ export default function StepParametersFields({
             type="datetime-local"
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -621,7 +621,7 @@ export default function StepParametersFields({
             type="time"
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -635,7 +635,7 @@ export default function StepParametersFields({
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
             placeholder={placeholder}
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg placeholder:text-fg-subtle focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -646,14 +646,14 @@ export default function StepParametersFields({
         const symbol = CURRENCY_SYMBOLS[fieldDef?.currency || "USD"] || "$";
         return (
           <div className="relative flex items-center w-full">
-            <span className="absolute left-3 text-xs font-semibold text-gray-500">{symbol}</span>
+            <span className="absolute left-3 text-xs font-semibold text-fg-muted-alt">{symbol}</span>
             <input
               type="number"
               step="0.01"
               value={value ?? ""}
               onChange={(e) => onValChange(e.target.value)}
               placeholder="0.00"
-              className={`w-full h-9 pl-7 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-400 outline-none ${
+              className={`w-full h-9 pl-7 bg-surface border border-line rounded-[8px] text-[13px] text-fg placeholder:text-fg-subtle focus:border-line-stronger outline-none ${
                 extraTrailingAction ? "pr-9" : "pr-3"
               }`}
             />
@@ -668,7 +668,7 @@ export default function StepParametersFields({
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
             placeholder="name@example.com"
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg placeholder:text-fg-subtle focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -682,7 +682,7 @@ export default function StepParametersFields({
             value={value ?? ""}
             onChange={(e) => onValChange(e.target.value)}
             placeholder="+1 (555) 000-0000"
-            className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-400 outline-none ${
+            className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg placeholder:text-fg-subtle focus:border-line-stronger outline-none ${
               extraTrailingAction ? "pr-9" : ""
             }`}
           />
@@ -695,7 +695,7 @@ export default function StepParametersFields({
           value={value ?? ""}
           onChange={(e) => onValChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-400 outline-none ${
+          className={`w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg placeholder:text-fg-subtle focus:border-line-stronger outline-none ${
             extraTrailingAction ? "pr-9" : ""
           }`}
         />
@@ -1231,7 +1231,7 @@ export default function StepParametersFields({
   // Render method helper matching WhatsApp Agent clean label + spacing
   const renderField = (label: React.ReactNode, element: React.ReactNode) => (
     <div className="space-y-1.5">
-      <label className="block text-[13px] font-medium text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <label className="block text-[13px] font-medium text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
         {label}
       </label>
       {element}
@@ -1242,8 +1242,8 @@ export default function StepParametersFields({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between pb-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-            <Split className="w-4 h-4 text-blue-600" />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-fg-soft">
+            <Split className="w-4 h-4 text-primary-fg-600" />
             <span>{title}</span>
           </div>
           <button
@@ -1252,7 +1252,7 @@ export default function StepParametersFields({
               setFieldModalMode("conditionNodeMulti");
               setIsFieldRegistryModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Select Fields from Registry</span>
@@ -1267,9 +1267,9 @@ export default function StepParametersFields({
           const dynamicFieldDef = cond.dynamicField ? getFieldDefByKey(cond.dynamicField) : null;
 
           return (
-            <div key={cond.id || index} className="border border-border rounded-xl overflow-hidden bg-white p-3.5 space-y-3 shadow-2xs">
+            <div key={cond.id || index} className="border border-border rounded-xl overflow-hidden bg-surface p-3.5 space-y-3 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500">Condition #{index + 1}</span>
+                <span className="text-xs font-semibold text-fg-muted-alt">Condition #{index + 1}</span>
                 {conditionRules.length > 1 && (
                   <button
                     type="button"
@@ -1277,7 +1277,7 @@ export default function StepParametersFields({
                       const updated = conditionRules.filter((_, i) => i !== index);
                       onChange({ conditions: updated, triggerConditions: updated });
                     }}
-                    className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
@@ -1287,7 +1287,7 @@ export default function StepParametersFields({
               {/* Field Selection (Primary Field) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-slate-700">Primary Field</label>
+                  <label className="text-[11px] font-semibold text-fg-secondary">Primary Field</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -1295,7 +1295,7 @@ export default function StepParametersFields({
                       setFieldModalMode("conditionNodeSingle");
                       setIsFieldRegistryModalOpen(true);
                     }}
-                    className="text-[11px] text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+                    className="text-[11px] text-primary-fg-600 hover:text-primary-fg-700 font-semibold cursor-pointer"
                   >
                     {cond.field ? "Change Field" : "Select from Registry"}
                   </button>
@@ -1307,28 +1307,28 @@ export default function StepParametersFields({
                     setFieldModalMode("conditionNodeSingle");
                     setIsFieldRegistryModalOpen(true);
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 hover:bg-white hover:border-blue-400 transition-all text-left cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs border border-line rounded-lg bg-surface-subtle/70 hover:bg-surface hover:border-primary-400 transition-all text-left cursor-pointer"
                 >
                   {cond.field ? (
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary-100 text-primary-fg-700">
                         {cond.fieldSource || fieldDef?.module || "field"}
                       </span>
-                      <span className="font-semibold text-slate-900 truncate">
+                      <span className="font-semibold text-fg truncate">
                         {cond.fieldLabel || fieldDef?.label || cond.field}
                       </span>
-                      <code className="text-[10px] text-slate-400 font-mono">({cond.field})</code>
+                      <code className="text-[10px] text-fg-subtle font-mono">({cond.field})</code>
                     </div>
                   ) : (
-                    <span className="text-slate-400">Click to select primary field from registry...</span>
+                    <span className="text-fg-subtle">Click to select primary field from registry...</span>
                   )}
-                  <Sliders className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />
+                  <Sliders className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />
                 </button>
               </div>
 
               {/* Operator */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Operator</label>
+                <label className="block text-[11px] font-semibold text-fg-secondary mb-1">Operator</label>
                 <select
                   value={cond.operator || "Equal To"}
                   onChange={(e) => {
@@ -1338,7 +1338,7 @@ export default function StepParametersFields({
                     );
                     onChange({ conditions: updated, triggerConditions: updated });
                   }}
-                  className="w-full px-3 py-2 bg-white border border-border rounded-xl text-xs font-medium focus:border-blue-500 outline-none cursor-pointer"
+                  className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs font-medium focus:border-primary-500 outline-none cursor-pointer"
                 >
                   {operators.map((op) => (
                     <option key={op.value} value={op.value}>
@@ -1350,11 +1350,11 @@ export default function StepParametersFields({
 
               {/* Comparison Value (Static vs Dynamic) */}
               {!isNullaryOp && (
-                <div className="space-y-2 pt-1 border-t border-slate-100">
+                <div className="space-y-2 pt-1 border-t border-line-subtle">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-700">Comparison Value</label>
+                    <label className="text-[11px] font-semibold text-fg-secondary">Comparison Value</label>
                     {/* Segmented Toggle for Static vs Dynamic */}
-                    <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                    <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
                       <button
                         type="button"
                         onClick={() => {
@@ -1365,8 +1365,8 @@ export default function StepParametersFields({
                         }}
                         className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
                           !isDynamic
-                            ? "bg-white text-blue-700 shadow-2xs"
-                            : "text-slate-500 hover:text-slate-800"
+                            ? "bg-surface text-primary-fg-700 shadow-2xs"
+                            : "text-fg-muted hover:text-fg-soft"
                         }`}
                       >
                         Static Value
@@ -1381,8 +1381,8 @@ export default function StepParametersFields({
                         }}
                         className={`px-2 py-0.5 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
                           isDynamic
-                            ? "bg-white text-blue-700 shadow-2xs"
-                            : "text-slate-500 hover:text-slate-800"
+                            ? "bg-surface text-primary-fg-700 shadow-2xs"
+                            : "text-fg-muted hover:text-fg-soft"
                         }`}
                       >
                         Dynamic Field
@@ -1400,24 +1400,24 @@ export default function StepParametersFields({
                           setFieldModalMode("conditionNodeDynamic");
                           setIsFieldRegistryModalOpen(true);
                         }}
-                        className="w-full flex items-center justify-between px-3 py-2 text-xs border border-blue-200 rounded-lg bg-blue-50/30 hover:bg-blue-50 hover:border-blue-400 transition-all text-left cursor-pointer"
+                        className="w-full flex items-center justify-between px-3 py-2 text-xs border border-primary-200 rounded-lg bg-primary-50/30 hover:bg-primary-50 hover:border-primary-400 transition-all text-left cursor-pointer"
                       >
                         {cond.dynamicField ? (
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary-100 text-primary-fg-700">
                               {cond.dynamicFieldSource || dynamicFieldDef?.module || "field"}
                             </span>
-                            <span className="font-semibold text-slate-900 truncate">
+                            <span className="font-semibold text-fg truncate">
                               {cond.dynamicFieldLabel || dynamicFieldDef?.label || cond.dynamicField}
                             </span>
-                            <code className="text-[10px] text-slate-400 font-mono">({cond.dynamicField})</code>
+                            <code className="text-[10px] text-fg-subtle font-mono">({cond.dynamicField})</code>
                           </div>
                         ) : (
-                          <span className="text-blue-500">Select dynamic field to compare against...</span>
+                          <span className="text-primary-fg-500">Select dynamic field to compare against...</span>
                         )}
-                        <Sliders className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />
+                        <Sliders className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />
                       </button>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-fg-subtle">
                         Compares {cond.fieldLabel || cond.field || "primary field"} dynamically against {cond.dynamicFieldLabel || cond.dynamicField || "selected secondary field"}.
                       </p>
                     </div>
@@ -1449,7 +1449,7 @@ export default function StepParametersFields({
               setFieldModalMode("conditionNodeMulti");
               setIsFieldRegistryModalOpen(true);
             }}
-            className="flex-1 py-2 text-xs border border-dashed border-blue-300 text-blue-600 bg-blue-50/20 hover:bg-blue-50/50 rounded-lg flex items-center justify-center gap-1.5 font-semibold cursor-pointer transition-colors"
+            className="flex-1 py-2 text-xs border border-dashed border-primary-300 text-primary-fg-600 bg-primary-50/20 hover:bg-primary-50/50 rounded-lg flex items-center justify-center gap-1.5 font-semibold cursor-pointer transition-colors"
           >
             <Sliders className="w-3.5 h-3.5" /> Select Fields from Registry
           </button>
@@ -1470,7 +1470,7 @@ export default function StepParametersFields({
                 triggerConditions: [...conditionRules, newRule],
               });
             }}
-            className="py-2 px-3 text-xs border border-dashed border-gray-300 text-gray-600 hover:bg-gray-50 rounded-lg flex items-center justify-center gap-1 font-medium cursor-pointer transition-colors"
+            className="py-2 px-3 text-xs border border-dashed border-line-strong-alt text-fg-tertiary-alt hover:bg-surface-subtle rounded-lg flex items-center justify-center gap-1 font-medium cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Add Blank
           </button>
@@ -1685,20 +1685,20 @@ export default function StepParametersFields({
     return (
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
+        <div className="flex items-center justify-between pb-3 border-b border-line/80">
           <div>
-            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
-              <Split className="w-4 h-4 text-slate-600" />
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
+              <Split className="w-4 h-4 text-fg-tertiary" />
               <span>Condition Cases</span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               Each case branches execution from its dot. Unmatched runs flow to Else.
             </p>
           </div>
           <button
             type="button"
             onClick={handleAddCase}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] text-white text-xs font-semibold border border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(24,30,37,0.16)] transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 text-fg-on-emphasis text-xs font-semibold border border-emphasis-muted/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(24,30,37,0.16)] transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Case</span>
@@ -1714,12 +1714,12 @@ export default function StepParametersFields({
             return (
               <div
                 key={caseKey}
-                className="border border-slate-200 rounded-[10px] bg-white overflow-hidden"
+                className="border border-line rounded-[10px] bg-surface overflow-hidden"
               >
                 {/* Clean Case Header */}
-                <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50/70 border-b border-slate-200/80">
+                <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-surface-subtle/70 border-b border-line/80">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+                    <span className="text-[11px] font-semibold text-fg-muted shrink-0">
                       Case {caseNumber}
                     </span>
                     <input
@@ -1727,9 +1727,9 @@ export default function StepParametersFields({
                       value={caseItem.name || `Case ${caseNumber}`}
                       onChange={(e) => handleRenameCase(caseIndex, e.target.value)}
                       placeholder={`Case ${caseNumber} Name...`}
-                      className="px-2.5 py-1 text-[13px] font-medium text-slate-900 bg-white border border-slate-200 rounded-[6px] focus:border-slate-400 outline-none w-44 truncate"
+                      className="px-2.5 py-1 text-[13px] font-medium text-fg bg-surface border border-line rounded-[6px] focus:border-line-stronger outline-none w-44 truncate"
                     />
-                    <span className="text-[11px] text-slate-400 font-medium">
+                    <span className="text-[11px] text-fg-subtle font-medium">
                       • {caseItem.conditions.length} condition{caseItem.conditions.length === 1 ? "" : "s"}
                     </span>
                   </div>
@@ -1738,7 +1738,7 @@ export default function StepParametersFields({
                     <button
                       type="button"
                       onClick={() => handleRemoveCase(caseIndex)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-[6px] transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-[6px] transition-colors cursor-pointer shrink-0"
                       title={`Delete Case ${caseNumber}`}
                       aria-label={`Delete Case ${caseNumber}`}
                     >
@@ -1748,7 +1748,7 @@ export default function StepParametersFields({
                 </div>
 
                 {/* Case Body */}
-                <div className="p-4 space-y-3.5 bg-white">
+                <div className="p-4 space-y-3.5 bg-surface">
                   <div className="space-y-3">
                     {caseItem.conditions.map((cond, condIdx) => {
                       const fieldDef = getFieldDefByKey(cond.field);
@@ -1760,15 +1760,15 @@ export default function StepParametersFields({
 
                       return (
                         <React.Fragment key={cond.id || `cond-${condIdx}`}>
-                          <div className={`space-y-3 ${condIdx > 0 ? "pt-3 border-t border-slate-100" : ""}`}>
+                          <div className={`space-y-3 ${condIdx > 0 ? "pt-3 border-t border-line-subtle" : ""}`}>
                             <div className="flex items-center justify-between flex-wrap gap-2">
                               <div className="flex items-center gap-2.5">
-                                <span className="text-xs font-semibold text-slate-800">
+                                <span className="text-xs font-semibold text-fg-soft">
                                   Condition #{condIdx + 1}
                                 </span>
 
                                 {/* Neutral Mode Segmented Toggle */}
-                                <div className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-[7px] border border-slate-200/80">
+                                <div className="flex items-center gap-0.5 bg-surface-muted p-0.5 rounded-[7px] border border-line/80">
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -1781,8 +1781,8 @@ export default function StepParametersFields({
                                     }}
                                     className={`px-2 py-0.5 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer ${
                                       cond.kind !== "intent"
-                                        ? "bg-white text-slate-900 shadow-2xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-surface text-fg shadow-2xs"
+                                        : "text-fg-muted hover:text-fg-soft"
                                     }`}
                                   >
                                     Standard Field
@@ -1799,12 +1799,12 @@ export default function StepParametersFields({
                                     }}
                                     className={`px-2 py-0.5 text-[11px] font-medium rounded-[5px] transition-all cursor-pointer flex items-center gap-1 ${
                                       cond.kind === "intent"
-                                        ? "bg-white text-slate-900 shadow-2xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-surface text-fg shadow-2xs"
+                                        : "text-fg-muted hover:text-fg-soft"
                                     }`}
                                     title="Evaluate caller natural language intent from conversation"
                                   >
-                                    <Sparkles className="w-3 h-3 text-slate-500" />
+                                    <Sparkles className="w-3 h-3 text-fg-muted" />
                                     <span>Caller Intent</span>
                                   </button>
                                 </div>
@@ -1814,7 +1814,7 @@ export default function StepParametersFields({
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveConditionFromCase(caseIndex, condIdx)}
-                                  className="text-xs text-slate-400 hover:text-rose-600 flex items-center gap-1 cursor-pointer font-medium transition-colors"
+                                  className="text-xs text-fg-subtle hover:text-accent-rose-fg-600 flex items-center gap-1 cursor-pointer font-medium transition-colors"
                                 >
                                   <Trash2 className="w-3 h-3" /> Remove
                                 </button>
@@ -1823,7 +1823,7 @@ export default function StepParametersFields({
 
                             {cond.kind === "intent" ? (
                               <div className="space-y-1.5">
-                                <label className="text-[13px] font-medium text-slate-700 flex items-center gap-1.5">
+                                <label className="text-[13px] font-medium text-fg-secondary flex items-center gap-1.5">
                                   <span>Caller Intent Prompt</span>
                                 </label>
                                 <textarea
@@ -1836,7 +1836,7 @@ export default function StepParametersFields({
                                     })
                                   }
                                   placeholder="Describe what the caller intends or asks during the call (e.g. Caller wants to reschedule or cancel appointment)..."
-                                  className="w-full px-3 py-2 text-[13px] border border-slate-200 bg-white rounded-[8px] focus:outline-none focus:border-slate-400 text-slate-900 placeholder:text-slate-400 resize-y transition-colors"
+                                  className="w-full px-3 py-2 text-[13px] border border-line bg-surface rounded-[8px] focus:outline-none focus:border-line-stronger text-fg placeholder:text-fg-subtle resize-y transition-colors"
                                 />
                               </div>
                             ) : (
@@ -1844,7 +1844,7 @@ export default function StepParametersFields({
                                 {/* Primary Field */}
                                 <div className="space-y-1.5">
                                   <div className="flex items-center justify-between">
-                                    <label className="text-[13px] font-medium text-slate-700">
+                                    <label className="text-[13px] font-medium text-fg-secondary">
                                       Primary Field
                                     </label>
                                     <button
@@ -1855,7 +1855,7 @@ export default function StepParametersFields({
                                         setFieldModalMode("caseConditionSingle");
                                         setIsFieldRegistryModalOpen(true);
                                       }}
-                                      className="text-xs text-slate-600 hover:text-slate-900 font-medium cursor-pointer flex items-center gap-1 transition-colors"
+                                      className="text-xs text-fg-tertiary hover:text-fg font-medium cursor-pointer flex items-center gap-1 transition-colors"
                                       title="Open Field Registry Browser"
                                     >
                                       <Sliders className="w-3.5 h-3.5" />
@@ -1896,7 +1896,7 @@ export default function StepParametersFields({
                                         fieldSource: found?.module || "field",
                                       });
                                     }}
-                                    className="w-full h-9 px-3 text-[13px] font-normal rounded-[8px] border border-slate-200 bg-white text-slate-900 hover:border-slate-300 focus:border-slate-400 outline-none transition-colors cursor-pointer"
+                                    className="w-full h-9 px-3 text-[13px] font-normal rounded-[8px] border border-line bg-surface text-fg hover:border-line-strong focus:border-line-stronger outline-none transition-colors cursor-pointer"
                                   >
                                     <option value="">Select field...</option>
                                     <optgroup label="Caller Intent">
@@ -1939,13 +1939,13 @@ export default function StepParametersFields({
                                 {/* Operator & Comparison Value */}
                                 <div className={isNullaryOp ? "space-y-1.5" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
                                   <div>
-                                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                                       Operator
                                     </label>
                                     <select
                                       value={cond.operator || "Equal To"}
                                       onChange={(e) => handleUpdateConditionInCase(caseIndex, condIdx, { operator: e.target.value })}
-                                      className="w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] font-normal text-slate-900 hover:border-slate-300 focus:border-slate-400 outline-none cursor-pointer"
+                                      className="w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] font-normal text-fg hover:border-line-strong focus:border-line-stronger outline-none cursor-pointer"
                                     >
                                       {operators.map((op) => (
                                         <option key={op.value} value={op.value}>
@@ -1958,7 +1958,7 @@ export default function StepParametersFields({
                                   {!isNullaryOp && (
                                     <div>
                                       <div className="flex items-center justify-between mb-1.5">
-                                        <label className="text-[13px] font-medium text-slate-700">
+                                        <label className="text-[13px] font-medium text-fg-secondary">
                                           Comparison Value
                                         </label>
                                         {isDynamic && (
@@ -1972,7 +1972,7 @@ export default function StepParametersFields({
                                                 dynamicFieldSource: "",
                                               })
                                             }
-                                            className="text-[11px] text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+                                            className="text-[11px] text-fg-muted hover:text-fg-soft font-medium cursor-pointer"
                                           >
                                             Clear
                                           </button>
@@ -1980,12 +1980,12 @@ export default function StepParametersFields({
                                       </div>
 
                                       {isDynamic && cond.dynamicField ? (
-                                        <div className="w-full h-9 flex items-center justify-between px-3 text-xs border border-slate-200 rounded-[8px] bg-slate-50 text-left">
+                                        <div className="w-full h-9 flex items-center justify-between px-3 text-xs border border-line rounded-[8px] bg-surface-subtle text-left">
                                           <div className="flex items-center gap-1.5 min-w-0">
-                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-white border border-slate-200 text-slate-600">
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-surface border border-line text-fg-tertiary">
                                               {cond.dynamicFieldSource || dynamicFieldDef?.module || "field"}
                                             </span>
-                                            <span className="font-medium text-slate-900 truncate">
+                                            <span className="font-medium text-fg truncate">
                                               {cond.dynamicFieldLabel || dynamicFieldDef?.label || cond.dynamicField}
                                             </span>
                                           </div>
@@ -1998,7 +1998,7 @@ export default function StepParametersFields({
                                                 setFieldModalMode("caseConditionDynamic");
                                                 setIsFieldRegistryModalOpen(true);
                                               }}
-                                              className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 cursor-pointer transition-colors"
+                                              className="p-1 rounded text-fg-muted hover:text-fg-soft hover:bg-surface-strong/60 cursor-pointer transition-colors"
                                               title="Select field"
                                               aria-label="Select field"
                                             >
@@ -2014,7 +2014,7 @@ export default function StepParametersFields({
                                                   dynamicFieldSource: "",
                                                 })
                                               }
-                                              className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                                              className="p-1 rounded text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 cursor-pointer transition-colors"
                                               title="Remove dynamic field"
                                               aria-label="Remove dynamic field"
                                             >
@@ -2037,7 +2037,7 @@ export default function StepParametersFields({
                                               setFieldModalMode("caseConditionDynamic");
                                               setIsFieldRegistryModalOpen(true);
                                             }}
-                                            className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                                            className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                                             title="Compare with another CRM field"
                                             aria-label="Compare with another CRM field"
                                           >
@@ -2055,9 +2055,9 @@ export default function StepParametersFields({
                           {/* Match logic between conditions */}
                           {isNotLast && (
                             <div className="flex items-center gap-2 my-2 justify-center">
-                              <div className="h-px bg-slate-200 flex-1" />
-                              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-[7px] px-2.5 py-1">
-                                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                              <div className="h-px bg-surface-strong flex-1" />
+                              <div className="flex items-center gap-1.5 bg-surface border border-line rounded-[7px] px-2.5 py-1">
+                                <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">
                                   Match
                                 </span>
                                 <select
@@ -2066,13 +2066,13 @@ export default function StepParametersFields({
                                     const op = e.target.value as "AND" | "OR";
                                     handleToggleConditionLogicOp(caseIndex, condIdx, op);
                                   }}
-                                  className="text-xs font-semibold text-slate-800 bg-transparent border-none outline-none cursor-pointer"
+                                  className="text-xs font-semibold text-fg-soft bg-transparent border-none outline-none cursor-pointer"
                                 >
                                   <option value="AND">ALL (AND)</option>
                                   <option value="OR">ANY (OR)</option>
                                 </select>
                               </div>
-                              <div className="h-px bg-slate-200 flex-1" />
+                              <div className="h-px bg-surface-strong flex-1" />
                             </div>
                           )}
                         </React.Fragment>
@@ -2081,13 +2081,13 @@ export default function StepParametersFields({
                   </div>
 
                   {/* Clean Add Condition Action */}
-                  <div className="pt-2 border-t border-slate-100">
+                  <div className="pt-2 border-t border-line-subtle">
                     <button
                       type="button"
                       onClick={() => handleAddConditionToCase(caseIndex, "field")}
-                      className="w-full py-2 text-xs text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[8px] flex items-center justify-center gap-1.5 font-medium cursor-pointer transition-colors"
+                      className="w-full py-2 text-xs text-fg-secondary bg-surface-subtle hover:bg-surface-muted border border-line rounded-[8px] flex items-center justify-center gap-1.5 font-medium cursor-pointer transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5 text-slate-500" />
+                      <Plus className="w-3.5 h-3.5 text-fg-muted" />
                       <span>Add Condition</span>
                     </button>
                   </div>
@@ -2101,9 +2101,9 @@ export default function StepParametersFields({
         <button
           type="button"
           onClick={handleAddCase}
-          className="w-full py-2 text-xs font-medium border border-dashed border-slate-300 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-400 rounded-[8px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          className="w-full py-2 text-xs font-medium border border-dashed border-line-strong text-fg-secondary bg-surface hover:bg-surface-subtle hover:border-line-stronger rounded-[8px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
         >
-          <Plus className="w-3.5 h-3.5 text-slate-500" />
+          <Plus className="w-3.5 h-3.5 text-fg-muted" />
           <span>Add Another Case</span>
         </button>
       </div>
@@ -2168,12 +2168,12 @@ export default function StepParametersFields({
       : (effectiveProcesses[0]?.id || "");
 
     return (
-      <div className="w-full rounded-2xl border border-gray-200 bg-white p-5 shadow-xs space-y-5">
+      <div className="w-full rounded-2xl border border-line-alt bg-surface p-5 shadow-xs space-y-5">
         {/* Process Filter MUST be above Created or Updated */}
         {activeCategory === "process" && (
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
-              Choose Process <span className="text-rose-500">*</span>
+            <label className="block text-xs font-semibold text-fg-soft" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              Choose Process <span className="text-accent-rose-fg-500">*</span>
             </label>
             <select
               value={selectedProcId}
@@ -2185,7 +2185,7 @@ export default function StepParametersFields({
                   triggerProcessName: proc?.name || "",
                 });
               }}
-              className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all cursor-pointer"
             >
               {effectiveProcesses.map((proc: any) => (
                 <option key={proc.id} value={proc.id}>
@@ -2198,7 +2198,7 @@ export default function StepParametersFields({
 
         {/* Events: Created or Updated */}
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <label className="block text-xs font-bold text-fg-secondary uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
             Event: Created or Updated
           </label>
           <div className="grid grid-cols-2 gap-2.5">
@@ -2210,22 +2210,22 @@ export default function StepParametersFields({
                   onClick={() => handleEventSelect(opt)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
                     isSelected
-                      ? "bg-blue-50/80 border-blue-500 ring-2 ring-blue-500/20 shadow-2xs"
-                      : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
+                      ? "bg-primary-50/80 border-primary-500 ring-2 ring-primary-500/20 shadow-2xs"
+                      : "bg-surface border-line hover:border-line-strong hover:bg-surface-subtle/60"
                   }`}
                 >
                   <div
                     className={`mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                      isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 bg-white"
+                      isSelected ? "border-primary-600 bg-primary-600" : "border-line-strong bg-surface"
                     }`}
                   >
-                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-surface" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-xs font-bold ${isSelected ? "text-blue-900" : "text-slate-900"}`}>
+                    <p className={`text-xs font-bold ${isSelected ? "text-primary-fg-900" : "text-fg"}`}>
                       {opt.label}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                    <p className="text-[11px] text-fg-muted mt-0.5 leading-snug">
                       {opt.desc}
                     </p>
                   </div>
@@ -2271,7 +2271,7 @@ export default function StepParametersFields({
         <button
           type="button"
           onClick={onClear}
-          className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+          className="text-fg-subtle hover:text-fg-tertiary p-1 rounded-md hover:bg-surface-muted transition-colors cursor-pointer"
           title={clearTitle}
           aria-label={clearTitle}
         >
@@ -2281,7 +2281,7 @@ export default function StepParametersFields({
       <button
         type="button"
         onClick={onOpenPicker}
-        className="text-blue-600 hover:text-blue-700 p-1 rounded-md hover:bg-blue-50 transition-colors cursor-pointer"
+        className="text-primary-fg-600 hover:text-primary-fg-700 p-1 rounded-md hover:bg-primary-50 transition-colors cursor-pointer"
         title="Select Field"
         aria-label="Select Field"
       >
@@ -2330,23 +2330,23 @@ export default function StepParametersFields({
       return (
         <div
           key={f.key}
-          className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-2 transition-colors hover:border-slate-300"
+          className="p-3.5 bg-surface border border-line rounded-lg space-y-2 transition-colors hover:border-line-strong"
         >
           {/* Card Header */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 min-w-0">
               <span
-                className="text-[13px] font-medium text-slate-800 truncate"
+                className="text-[13px] font-medium text-fg-soft truncate"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {f.label}
               </span>
               {isRequired && (
-                <span className="text-red-500 font-semibold text-xs" title="Mandatory field">*</span>
+                <span className="text-danger-fg-500 font-semibold text-xs" title="Mandatory field">*</span>
               )}
             </div>
 
-            <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-slate-100 text-slate-500 font-mono shrink-0">
+            <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-surface-muted text-fg-muted font-mono shrink-0">
               {f.inputType || "text"}
             </span>
           </div>
@@ -2358,7 +2358,7 @@ export default function StepParametersFields({
               value={val}
               onChange={(e) => handleFieldValueChange(f.key, e.target.value)}
               placeholder={isRequired ? requiredPlaceholder(f) : optionalPlaceholder(f)}
-              className={`w-full h-10 pl-3 ${val ? "pr-16" : "pr-9"} py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors`}
+              className={`w-full h-10 pl-3 ${val ? "pr-16" : "pr-9"} py-2 text-sm border border-line rounded-lg bg-surface text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors`}
             />
             {renderInputTrailingIcons({
               onOpenPicker: () => handleOpenFieldModal(f.key),
@@ -2377,23 +2377,23 @@ export default function StepParametersFields({
           <div className="flex items-center justify-between pb-0.5">
             <div className="flex items-center gap-1.5">
               <span
-                className="text-xs font-bold text-slate-800 uppercase tracking-wider"
+                className="text-xs font-bold text-fg-soft uppercase tracking-wider"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Required Fields
               </span>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 leading-none">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-surface-muted text-fg-tertiary leading-none">
                 Required
               </span>
               <InfoTooltip text={requiredTooltip} />
             </div>
-            <span className="text-[11px] text-slate-400 font-medium">
+            <span className="text-[11px] text-fg-subtle font-medium">
               {requiredFields.length} {requiredFields.length === 1 ? "field" : "fields"}
             </span>
           </div>
 
           {requiredFields.length === 0 ? (
-            <div className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg text-xs text-slate-500">
+            <div className="p-3 bg-surface-subtle/70 border border-line rounded-lg text-xs text-fg-muted">
               {emptyRequiredText || "No mandatory required fields configured for this workflow."}
             </div>
           ) : (
@@ -2405,18 +2405,18 @@ export default function StepParametersFields({
 
         {/* OPTIONAL FIELDS SECTION (Rendered cleanly without dropdown accordion) */}
         {otherFields.length > 0 && (
-          <div className="pt-4 border-t border-slate-200 space-y-2.5">
+          <div className="pt-4 border-t border-line space-y-2.5">
             <div className="flex items-center justify-between pb-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span
-                  className="text-xs font-bold text-slate-800 uppercase tracking-wider"
+                  className="text-xs font-bold text-fg-soft uppercase tracking-wider"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Optional Fields
                 </span>
                 <InfoTooltip text={optionalTooltip} />
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-fg-subtle font-medium">
                 {otherFields.length} optional
               </span>
             </div>
@@ -2473,7 +2473,7 @@ export default function StepParametersFields({
       <div className="space-y-5 text-left">
         {/* Automation Name */}
         <div>
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1.5">
             Automation Name
           </label>
           <input
@@ -2481,13 +2481,13 @@ export default function StepParametersFields({
             value={params.name || params.automationName || ""}
             onChange={(e) => onChange({ name: e.target.value, automationName: e.target.value })}
             placeholder="e.g. Appointment Booking and Invoice Generation"
-            className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-gray-900"
+            className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all text-fg-alt"
           />
         </div>
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1.5">
             Description
           </label>
           <textarea
@@ -2495,13 +2495,13 @@ export default function StepParametersFields({
             onChange={(e) => onChange({ description: e.target.value, automationDescription: e.target.value })}
             placeholder="Explain why this automation exists and what it accomplishes..."
             rows={3}
-            className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-gray-900 resize-none"
+            className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all text-fg-alt resize-none"
           />
         </div>
 
         {/* Status */}
         <div>
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider mb-1.5">
             Status
           </label>
           <div className="flex items-center gap-2">
@@ -2510,11 +2510,11 @@ export default function StepParametersFields({
               onClick={() => onChange({ status: "active", automationStatus: "active" })}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 (params.status ?? params.automationStatus ?? "active") === "active"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  ? "bg-success-600 text-fg-on-emphasis shadow-xs"
+                  : "bg-surface-muted-alt text-fg-tertiary-alt hover:bg-surface-strong-alt"
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-success-400" />
               Active
             </button>
             <button
@@ -2522,11 +2522,11 @@ export default function StepParametersFields({
               onClick={() => onChange({ status: "draft", automationStatus: "draft" })}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 (params.status ?? params.automationStatus) === "draft"
-                  ? "bg-amber-600 text-white shadow-xs"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  ? "bg-warning-600 text-fg-on-emphasis shadow-xs"
+                  : "bg-surface-muted-alt text-fg-tertiary-alt hover:bg-surface-strong-alt"
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
+              <span className="w-2 h-2 rounded-full bg-warning-400" />
               Draft
             </button>
           </div>
@@ -2534,7 +2534,7 @@ export default function StepParametersFields({
 
         {/* Admin Scope Components */}
         {(isAdmin || params.isAdmin) && (
-          <div className="space-y-2 pt-2 border-t border-gray-100">
+          <div className="space-y-2 pt-2 border-t border-line-subtle-alt">
             <AdminControlAccordion
               scopingRules={params.scopingRules || scopingRules || []}
               onScopingRulesChange={(newRules) => {
@@ -2607,7 +2607,7 @@ export default function StepParametersFields({
                           const val = Math.max(0, parseInt(e.target.value, 10) || 0);
                           onChange({ delayValue: val, duration: val });
                         }}
-                        className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-white outline-none focus:border-blue-500 transition-colors"
+                        className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface outline-none focus:border-primary-500 transition-colors"
                         placeholder="e.g. 5"
                       />
                     )}
@@ -2619,7 +2619,7 @@ export default function StepParametersFields({
                         onChange={(e) => {
                           onChange({ delayUnit: e.target.value, unit: e.target.value });
                         }}
-                        className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-white outline-none focus:border-blue-500 transition-colors cursor-pointer"
+                        className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface outline-none focus:border-primary-500 transition-colors cursor-pointer"
                       >
                         {unitOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -2630,13 +2630,13 @@ export default function StepParametersFields({
                     )}
                   </div>
 
-                  <div className="p-3 bg-blue-50/60 border border-blue-200/70 rounded-xl flex items-start gap-2.5 text-blue-900 text-xs">
-                    <Clock className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+                  <div className="p-3 bg-primary-50/60 border border-primary-200/70 rounded-xl flex items-start gap-2.5 text-primary-fg-900 text-xs">
+                    <Clock className="w-4 h-4 text-primary-fg-600 mt-0.5 shrink-0" />
                     <div>
-                      <p className="font-semibold text-blue-950">
+                      <p className="font-semibold text-primary-fg-950">
                         Workflow Execution Pause
                       </p>
-                      <p className="mt-0.5 text-blue-800/80 leading-relaxed">
+                      <p className="mt-0.5 text-primary-fg-800/80 leading-relaxed">
                         Execution will pause for{" "}
                         <span className="font-bold underline">
                           {delayVal} {normalizedUnit}
@@ -2807,7 +2807,7 @@ export default function StepParametersFields({
                           updateValue: "",
                         });
                       }}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800 cursor-pointer"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft cursor-pointer"
                     >
                       <option value="processes">Processes</option>
                       <option value="appointment">Appointment</option>
@@ -2845,7 +2845,7 @@ export default function StepParametersFields({
                           updateValue: "",
                         });
                       }}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800 cursor-pointer"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft cursor-pointer"
                     >
                       <option value="">Select workflow / process...</option>
                       {currentEntityProcesses.map((p: any) => (
@@ -2870,7 +2870,7 @@ export default function StepParametersFields({
                           stepDetailStage: val,
                         });
                       }}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800 cursor-pointer"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft cursor-pointer"
                     >
                       {stages.map((s: any) => (
                         <option key={s.id || s.name} value={s.id || s.name}>
@@ -2889,15 +2889,15 @@ export default function StepParametersFields({
                       return (
                         <div
                           key={block.id || index}
-                          className="p-4 bg-white border border-slate-200 rounded-xl space-y-3.5 shadow-2xs hover:border-slate-300 transition-all"
+                          className="p-4 bg-surface border border-line rounded-xl space-y-3.5 shadow-2xs hover:border-line-strong transition-all"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 Field Update {rawBlocks.length > 1 ? `#${index + 1}` : ""}
                               </span>
                               {selectedFieldDef && (
-                                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200/80 font-mono">
+                                <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-surface-muted text-fg-tertiary border border-line/80 font-mono">
                                   {selectedFieldDef.inputType || "text"}
                                 </span>
                               )}
@@ -2906,7 +2906,7 @@ export default function StepParametersFields({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveBlock(index)}
-                                className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1 cursor-pointer font-medium"
+                                className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1 cursor-pointer font-medium"
                               >
                                 <Trash2 className="w-3.5 h-3.5" /> Remove
                               </button>
@@ -2915,8 +2915,8 @@ export default function StepParametersFields({
 
                           {/* Primary Field Selection */}
                           <div className="space-y-1.5">
-                            <label className="text-[11px] font-semibold text-slate-700">
-                              Primary Field <span className="text-red-500">*</span>
+                            <label className="text-[11px] font-semibold text-fg-secondary">
+                              Primary Field <span className="text-danger-fg-500">*</span>
                             </label>
                             <select
                               value={block.fieldToEdit || ""}
@@ -2929,7 +2929,7 @@ export default function StepParametersFields({
                                   fieldType: fDef?.module || fDef?.inputType || targetModule,
                                 });
                               }}
-                              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+                              className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-xs font-medium text-fg-soft focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all cursor-pointer"
                             >
                               <option value="">Select primary field to update...</option>
                               {availableFields.map((f: any) => (
@@ -2942,13 +2942,13 @@ export default function StepParametersFields({
 
                           {/* Operator */}
                           <div className="space-y-1.5">
-                            <label className="text-[11px] font-semibold text-slate-700">
+                            <label className="text-[11px] font-semibold text-fg-secondary">
                               Operator
                             </label>
                             <select
                               value={block.operator || "Equal To"}
                               onChange={(e) => handleBlockChange(index, { operator: e.target.value })}
-                              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer"
+                              className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-xs font-medium text-fg-soft focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all cursor-pointer"
                             >
                               <option value="Equal To">Equal To (Set Value)</option>
                               <option value="Clear Value">Clear Value (Empty)</option>
@@ -2961,7 +2961,7 @@ export default function StepParametersFields({
                           {/* Value: Static input with inline field-picker icon inside input container */}
                           {!isClearOp ? (
                             <div className="space-y-1.5">
-                              <label className="block text-[11px] font-semibold text-slate-700">
+                              <label className="block text-[11px] font-semibold text-fg-secondary">
                                 Value
                               </label>
 
@@ -2971,7 +2971,7 @@ export default function StepParametersFields({
                                   value={block.updateValue ?? ""}
                                   onChange={(e) => handleBlockChange(index, { updateValue: e.target.value })}
                                   placeholder={`Enter value or select field for ${block.fieldLabel || "value"}...`}
-                                  className={`w-full pl-3 ${block.updateValue ? "pr-16" : "pr-9"} py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-slate-800`}
+                                  className={`w-full pl-3 ${block.updateValue ? "pr-16" : "pr-9"} py-2.5 text-xs border border-line rounded-xl bg-surface-subtle/40 hover:bg-surface focus:bg-surface focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all text-fg-soft`}
                                 />
                                 {renderInputTrailingIcons({
                                   onOpenPicker: () => {
@@ -2986,7 +2986,7 @@ export default function StepParametersFields({
                               </div>
                             </div>
                           ) : (
-                            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 italic">
+                            <div className="p-3 bg-surface-subtle border border-line rounded-xl text-xs text-fg-muted italic">
                               This field will be cleared / set to empty when the automation executes.
                             </div>
                           )}
@@ -2997,7 +2997,7 @@ export default function StepParametersFields({
                     <button
                       type="button"
                       onClick={handleAddBlock}
-                      className="w-full py-2.5 border border-dashed border-slate-300 text-slate-700 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/30 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-all"
+                      className="w-full py-2.5 border border-dashed border-line-strong text-fg-secondary hover:border-primary-400 hover:text-primary-fg-600 hover:bg-primary-50/30 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-all"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Another Field Update</span>
@@ -3226,10 +3226,10 @@ export default function StepParametersFields({
               return (
                 <div className="space-y-4">
                   {/* 1. Task Title & Task Description (Unified bordered container) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-3">
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
-                        Task title <span className="text-red-500 ml-0.5">*</span>
+                      <label className="block text-[13px] font-medium text-fg-secondary">
+                        Task title <span className="text-danger-fg-500 ml-0.5">*</span>
                       </label>
                       <div className="relative flex items-center">
                         <input
@@ -3237,7 +3237,7 @@ export default function StepParametersFields({
                           value={taskTitle}
                           onChange={(e) => onChange({ taskTitle: e.target.value })}
                           placeholder="e.g. Verify Patient Insurance Eligibility for {{client_name}}"
-                          className={`w-full h-10 pl-3 ${taskTitle ? "pr-16" : "pr-9"} text-sm border border-slate-200 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors`}
+                          className={`w-full h-10 pl-3 ${taskTitle ? "pr-16" : "pr-9"} text-sm border border-line rounded-lg bg-surface text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors`}
                         />
                         {renderInputTrailingIcons({
                           onOpenPicker: () => {
@@ -3252,14 +3252,14 @@ export default function StepParametersFields({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">Task description</label>
+                      <label className="block text-[13px] font-medium text-fg-secondary">Task description</label>
                       <div className="relative">
                         <textarea
                           rows={3}
                           value={taskDescription}
                           onChange={(e) => onChange({ taskDescription: e.target.value })}
                           placeholder="Provide background context, clinical objectives, and deliverables instructions..."
-                          className={`w-full pl-3 ${taskDescription ? "pr-16" : "pr-9"} py-2.5 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-y`}
+                          className={`w-full pl-3 ${taskDescription ? "pr-16" : "pr-9"} py-2.5 text-sm border border-line rounded-lg bg-surface text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-y`}
                         />
                         {renderInputTrailingIcons({
                           onOpenPicker: () => {
@@ -3276,19 +3276,19 @@ export default function StepParametersFields({
                   </div>
 
                   {/* 3. Task Responsible (Custom | Inherit from Previous Node) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
-                    <label className="text-sm font-bold text-slate-900 block">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-3">
+                    <label className="text-sm font-bold text-fg block">
                       Task responsible
                     </label>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
+                      <label className="block text-[13px] font-medium text-fg-secondary">
                         Assignment source
                       </label>
                       <select
                         value={responsibleSource}
                         onChange={(e) => onChange({ responsibleSource: e.target.value })}
-                        className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                        className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                       >
                         <option value="inherit">Inherit from Previous Node</option>
                         <option value="custom">Choose Responsible</option>
@@ -3297,7 +3297,7 @@ export default function StepParametersFields({
 
                     {responsibleSource === "inherit" ? (
                       <div className="space-y-1.5">
-                        <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700">
+                        <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary">
                           <span>Inherit assignee type</span>
                           <InfoTooltip
                             text={
@@ -3315,7 +3315,7 @@ export default function StepParametersFields({
                               responsibleType: e.target.value,
                             })
                           }
-                          className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                          className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                         >
                           <option value="team">Team Member</option>
                           <option value="contact">Contact</option>
@@ -3324,8 +3324,8 @@ export default function StepParametersFields({
                     ) : (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-medium text-slate-700">Assignee type</span>
-                          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                          <span className="text-[13px] font-medium text-fg-secondary">Assignee type</span>
+                          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line">
                             {[
                               { id: "team", label: "Team Members" },
                               { id: "contact", label: "Contacts" },
@@ -3336,8 +3336,8 @@ export default function StepParametersFields({
                                 onClick={() => onChange({ responsibleType: tab.id })}
                                 className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                                   responsibleType === tab.id
-                                    ? "bg-white text-blue-700 shadow-2xs"
-                                    : "text-slate-600 hover:text-slate-900"
+                                    ? "bg-surface text-primary-fg-700 shadow-2xs"
+                                    : "text-fg-tertiary hover:text-fg"
                                 }`}
                               >
                                 {tab.label}
@@ -3349,7 +3349,7 @@ export default function StepParametersFields({
                         {responsibleType === "team" ? (
                           <div className="space-y-3">
                             <div className="space-y-1.5">
-                              <label className="block text-[13px] font-medium text-slate-700">Role</label>
+                              <label className="block text-[13px] font-medium text-fg-secondary">Role</label>
                               <select
                                 value={selectedRoleFilter}
                                 onChange={(e) =>
@@ -3358,7 +3358,7 @@ export default function StepParametersFields({
                                     selectedTeamMemberIds: [],
                                   })
                                 }
-                                className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                                className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                               >
                                 {roleSet.map((r) => (
                                   <option key={r} value={r}>
@@ -3395,13 +3395,13 @@ export default function StepParametersFields({
 
                             {/* Distribution Strategy: Round Robin vs Assign All Selected */}
                             <div className="space-y-1.5">
-                              <label className="block text-[13px] font-medium text-slate-700">
+                              <label className="block text-[13px] font-medium text-fg-secondary">
                                 Assignment strategy
                               </label>
                               <select
                                 value={responsibleDistribution}
                                 onChange={(e) => onChange({ responsibleDistribution: e.target.value })}
-                                className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                                className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                               >
                                 <option value="round_robin">Round Robin — Rotate evenly across selected members</option>
                                 <option value="all">Assign All Selected — Create individual tasks per member</option>
@@ -3411,7 +3411,7 @@ export default function StepParametersFields({
                         ) : (
                           <div className="space-y-3">
                             <div className="space-y-1.5">
-                              <label className="block text-[13px] font-medium text-slate-700">Category</label>
+                              <label className="block text-[13px] font-medium text-fg-secondary">Category</label>
                               <select
                                 value={selectedContactCategory}
                                 onChange={(e) =>
@@ -3420,7 +3420,7 @@ export default function StepParametersFields({
                                     selectedContactIds: [],
                                   })
                                 }
-                                className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                                className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                               >
                                 {taskContactCats.map((cat) => (
                                   <option key={cat} value={cat}>
@@ -3453,8 +3453,8 @@ export default function StepParametersFields({
                   </div>
 
                   {/* Mark as Important Toggle */}
-                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                       <span>Mark as important</span>
                       <InfoTooltip text="Flags this task with high urgency priority." />
                     </label>
@@ -3470,14 +3470,14 @@ export default function StepParametersFields({
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
 
                   {/* 4. Workflow Pipeline (from Task Workflows / DEFAULT_TASK_PROCESSES) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Stages <span className="text-red-500">*</span>
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Stages <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={selectedWorkflowId}
@@ -3488,7 +3488,7 @@ export default function StepParametersFields({
                           workflowName: wf?.name || "",
                         });
                       }}
-                      className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                      className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                     >
                       {taskPipelines.map((pipe: any) => (
                         <option key={pipe.id} value={pipe.id}>
@@ -3499,14 +3499,14 @@ export default function StepParametersFields({
                   </div>
 
                   {/* 5. Schedule (Deadline Offset & Target Time) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
-                    <label className="text-sm font-bold text-slate-900 block">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-3">
+                    <label className="text-sm font-bold text-fg block">
                       Schedule
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="block text-[13px] font-medium text-slate-700">Deadline offset</label>
+                        <label className="block text-[13px] font-medium text-fg-secondary">Deadline offset</label>
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
@@ -3516,7 +3516,7 @@ export default function StepParametersFields({
                               const v = Math.max(0, parseInt(e.target.value, 10) || 0);
                               onChange({ deadlineOffsetValue: v, taskDueValue: v });
                             }}
-                            className="w-20 h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                            className="w-20 h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                           />
                           <select
                             value={deadlineOffsetUnit}
@@ -3526,7 +3526,7 @@ export default function StepParametersFields({
                                 taskDueUnit: e.target.value,
                               })
                             }
-                            className="flex-1 h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                            className="flex-1 h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                           >
                             <option value="hours">Hours</option>
                             <option value="days">Days</option>
@@ -3536,21 +3536,21 @@ export default function StepParametersFields({
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-[13px] font-medium text-slate-700">Target time</label>
+                        <label className="block text-[13px] font-medium text-fg-secondary">Target time</label>
                         <input
                           type="time"
                           value={deadlineTime}
                           onChange={(e) => onChange({ deadlineTime: e.target.value })}
-                          className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* 6. Repeat (Recurrence) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
-                    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                      <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-3">
+                    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                      <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                         <span>Repeat (Recurrence)</span>
                         <InfoTooltip text="Auto-create recurring task instances on schedule." />
                       </label>
@@ -3561,15 +3561,15 @@ export default function StepParametersFields({
                           onChange={(e) => onChange({ repeatEnabled: e.target.checked })}
                           className="sr-only peer"
                         />
-                        <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                        <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
 
                     {repeatEnabled && (
-                      <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <div className="space-y-3 pt-2 border-t border-line-subtle">
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
-                            <label className="block text-[13px] font-medium text-slate-700">Every</label>
+                            <label className="block text-[13px] font-medium text-fg-secondary">Every</label>
                             <input
                               type="number"
                               min={1}
@@ -3577,15 +3577,15 @@ export default function StepParametersFields({
                               onChange={(e) =>
                                 onChange({ repeatInterval: Math.max(1, parseInt(e.target.value, 10) || 1) })
                               }
-                              className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <label className="block text-[13px] font-medium text-slate-700">Unit</label>
+                            <label className="block text-[13px] font-medium text-fg-secondary">Unit</label>
                             <select
                               value={repeatUnit}
                               onChange={(e) => onChange({ repeatUnit: e.target.value })}
-                              className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                              className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                             >
                               <option value="days">Days</option>
                               <option value="weeks">Weeks</option>
@@ -3596,7 +3596,7 @@ export default function StepParametersFields({
                         </div>
 
                         <div className="space-y-1.5">
-                          <label className="block text-[13px] font-medium text-slate-700">End recurrence</label>
+                          <label className="block text-[13px] font-medium text-fg-secondary">End recurrence</label>
                           <div className="grid grid-cols-3 gap-2">
                             {(["never", "count", "date"] as const).map((r) => (
                               <button
@@ -3605,8 +3605,8 @@ export default function StepParametersFields({
                                 onClick={() => onChange({ repeatStopRule: r })}
                                 className={`h-9 rounded-lg text-xs font-semibold capitalize border transition-colors cursor-pointer ${
                                   repeatStopRule === r
-                                    ? "bg-slate-900 text-white border-slate-900"
-                                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                    ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                    : "bg-surface text-fg-tertiary border-line hover:bg-surface-subtle"
                                 }`}
                               >
                                 {r}
@@ -3623,7 +3623,7 @@ export default function StepParametersFields({
                                 onChange({ repeatStopCount: Math.max(1, parseInt(e.target.value, 10) || 1) })
                               }
                               placeholder="Stop after occurrences..."
-                              className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm mt-1.5"
+                              className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm mt-1.5"
                             />
                           )}
 
@@ -3632,17 +3632,17 @@ export default function StepParametersFields({
                               type="date"
                               value={repeatStopDate}
                               onChange={(e) => onChange({ repeatStopDate: e.target.value })}
-                              className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm mt-1.5"
+                              className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm mt-1.5"
                             />
                           )}
                         </div>
 
-                        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <label className="flex items-center gap-2 text-xs text-fg-secondary cursor-pointer">
                           <input
                             type="checkbox"
                             checked={repeatSkipWeekends}
                             onChange={(e) => onChange({ repeatSkipWeekends: e.target.checked })}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer"
+                            className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-0 cursor-pointer"
                           />
                           <span>Skip weekends when scheduling occurrences</span>
                         </label>
@@ -3651,19 +3651,19 @@ export default function StepParametersFields({
                   </div>
 
                   {/* 7. Observers (Custom / Inherit + Round Robin) */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
-                    <label className="text-sm font-bold text-slate-900 block">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-3">
+                    <label className="text-sm font-bold text-fg block">
                       Observers
                     </label>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
+                      <label className="block text-[13px] font-medium text-fg-secondary">
                         Observer source
                       </label>
                       <select
                         value={observerSource}
                         onChange={(e) => onChange({ observerSource: e.target.value })}
-                        className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                        className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                       >
                         <option value="custom">Choose Observers</option>
                         <option value="inherit">Inherit from Previous Node</option>
@@ -3671,13 +3671,13 @@ export default function StepParametersFields({
                     </div>
 
                     {observerSource === "inherit" ? (
-                      <div className="px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50/50 text-xs text-slate-600 leading-relaxed">
+                      <div className="px-3 py-2.5 rounded-lg border border-line bg-surface-subtle/50 text-xs text-fg-tertiary leading-relaxed">
                         Inherits observers automatically from the previous workflow node or triggering record participants.
                       </div>
                     ) : (
                       <div className="space-y-3">
                         <div className="space-y-1.5">
-                          <label className="block text-[13px] font-medium text-slate-700">Role</label>
+                          <label className="block text-[13px] font-medium text-fg-secondary">Role</label>
                           <select
                             value={observerRoleFilter}
                             onChange={(e) =>
@@ -3686,7 +3686,7 @@ export default function StepParametersFields({
                                 selectedObserverMemberIds: [],
                               })
                             }
-                            className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                            className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                           >
                             {roleSet.map((r) => (
                               <option key={r} value={r}>
@@ -3714,13 +3714,13 @@ export default function StepParametersFields({
                         />
 
                         <div className="space-y-1.5">
-                          <label className="block text-[13px] font-medium text-slate-700">
+                          <label className="block text-[13px] font-medium text-fg-secondary">
                             Observer strategy
                           </label>
                           <select
                             value={observerDistribution}
                             onChange={(e) => onChange({ observerDistribution: e.target.value })}
-                            className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                            className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
                           >
                             <option value="round_robin">Round Robin — Rotate observer evenly across selected members</option>
                             <option value="all">Assign All Selected — Add all selected members as observers</option>
@@ -3731,10 +3731,10 @@ export default function StepParametersFields({
                   </div>
 
                   {/* 8. Task Resources & Multiple Checklists */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-4">
+                  <div className="p-4 border border-line rounded-lg bg-surface space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-bold text-fg">
                           Checklists &amp; Resources
                         </span>
                         <InfoTooltip text="Attach files/resources and organize multiple checklists on the created task." />
@@ -3742,7 +3742,7 @@ export default function StepParametersFields({
                       <button
                         type="button"
                         onClick={handleAddChecklist}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 bg-white hover:bg-blue-50 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer shrink-0 shadow-2xs transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary-200 bg-surface hover:bg-primary-50 text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer shrink-0 shadow-2xs transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Checklist</span>
@@ -3750,21 +3750,21 @@ export default function StepParametersFields({
                     </div>
 
                     {/* General Task Resources / File Attachments */}
-                    <div className="border border-slate-200 rounded-lg bg-slate-50/40 p-3 space-y-2">
+                    <div className="border border-line rounded-lg bg-surface-subtle/40 p-3 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <Paperclip className="w-4 h-4 text-slate-500 shrink-0" />
+                          <Paperclip className="w-4 h-4 text-fg-muted shrink-0" />
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-900 block">
+                            <span className="text-xs font-bold text-fg block">
                               Resources &amp; Files
                             </span>
-                            <span className="text-[11px] text-slate-500 block">
+                            <span className="text-[11px] text-fg-muted block">
                               Attach files or reference documents directly to this task.
                             </span>
                           </div>
                         </div>
-                        <label className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
-                          <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
+                        <label className="px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                          <Upload className="w-3.5 h-3.5 text-brand-fg" />
                           <span>Attach file</span>
                           <input
                             type="file"
@@ -3813,11 +3813,11 @@ export default function StepParametersFields({
                           {taskAttachments.map((att) => (
                             <span
                               key={att.id}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface text-xs text-fg-secondary"
                             >
-                              <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                              <FileText className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                               <span className="truncate max-w-[200px]">{att.name}</span>
-                              <span className="text-[10px] text-slate-400">{att.size}</span>
+                              <span className="text-[10px] text-fg-subtle">{att.size}</span>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -3825,7 +3825,7 @@ export default function StepParametersFields({
                                     taskAttachments: taskAttachments.filter((a) => a.id !== att.id),
                                   })
                                 }
-                                className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                                className="text-fg-subtle hover:text-accent-rose-fg-500 cursor-pointer ml-0.5"
                                 title="Remove resource"
                               >
                                 <X className="w-3 h-3" />
@@ -3838,7 +3838,7 @@ export default function StepParametersFields({
 
                     {/* Multiple Checklists */}
                     {studioChecklists.length === 0 ? (
-                      <div className="text-center py-4 text-xs text-slate-400 bg-slate-50/50 rounded-lg border border-dashed border-slate-200">
+                      <div className="text-center py-4 text-xs text-fg-subtle bg-surface-subtle/50 rounded-lg border border-dashed border-line">
                         No checklists added yet. Click &ldquo;+ Add Checklist&rdquo; to create checklists and attach item resources.
                       </div>
                     ) : (
@@ -3855,19 +3855,19 @@ export default function StepParametersFields({
                           return (
                             <div
                               key={chk.id}
-                              className="rounded-xl border border-slate-200 bg-slate-50/40 p-3 space-y-2.5"
+                              className="rounded-xl border border-line bg-surface-subtle/40 p-3 space-y-2.5"
                             >
-                              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                              <div className="flex items-center justify-between gap-2 pb-2 border-b border-line/70">
                                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                                  <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
+                                  <ListTodo className="w-4 h-4 text-brand-fg shrink-0" />
                                   <input
                                     type="text"
                                     value={chk.title}
                                     onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
                                     placeholder="Checklist title..."
-                                    className="flex-1 min-w-0 text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
+                                    className="flex-1 min-w-0 text-xs font-bold text-fg bg-transparent border-b border-transparent focus:border-brand outline-none py-0.5"
                                   />
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface border border-line text-fg-muted shrink-0">
                                     {chkItemsWithIdx.length}{" "}
                                     {chkItemsWithIdx.length === 1 ? "item" : "items"}
                                   </span>
@@ -3875,7 +3875,7 @@ export default function StepParametersFields({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteChecklist(chk.id)}
-                                  className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
+                                  className="p-1 rounded-lg text-fg-subtle hover:text-accent-rose-fg-500 hover:bg-surface transition-colors cursor-pointer"
                                   title="Delete checklist"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -3883,7 +3883,7 @@ export default function StepParametersFields({
                               </div>
 
                               {chkItemsWithIdx.length === 0 ? (
-                                <div className="text-center py-3 text-xs text-slate-400 bg-white/70 rounded-lg border border-dashed border-slate-200">
+                                <div className="text-center py-3 text-xs text-fg-subtle bg-surface/70 rounded-lg border border-dashed border-line">
                                   No items in this checklist yet.
                                 </div>
                               ) : (
@@ -3891,10 +3891,10 @@ export default function StepParametersFields({
                                   {chkItemsWithIdx.map(({ item, globalIdx: idx }, localIdx) => (
                           <div
                             key={item.id || idx}
-                            className="p-3 rounded-[8px] border border-slate-200 bg-white space-y-2"
+                            className="p-3 rounded-[8px] border border-line bg-surface space-y-2"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-center shrink-0">
+                              <span className="w-5 h-5 rounded bg-surface-subtle border border-line text-[11px] font-semibold text-fg-tertiary flex items-center justify-center shrink-0">
                                 {localIdx + 1}
                               </span>
                               <input
@@ -3902,25 +3902,25 @@ export default function StepParametersFields({
                                 value={item.title}
                                 onChange={(e) => updateStudioItem(idx, { title: e.target.value })}
                                 placeholder="Checklist item title..."
-                                className="flex-1 h-8 px-2.5 text-xs font-medium bg-white border border-slate-200 rounded-[6px] text-slate-900 focus:outline-none focus:border-slate-400"
+                                className="flex-1 h-8 px-2.5 text-xs font-medium bg-surface border border-line rounded-[6px] text-fg focus:outline-none focus:border-line-stronger"
                               />
                               <button
                                 type="button"
                                 onClick={() => updateStudioItem(idx, { isImportant: !item.isImportant })}
                                 className={`p-1 rounded-[6px] border cursor-pointer ${
                                   item.isImportant
-                                    ? "bg-amber-50 border-amber-200 text-amber-500"
-                                    : "bg-white border-slate-200 text-slate-300 hover:text-amber-500"
+                                    ? "bg-warning-50 border-warning-200 text-warning-fg-500"
+                                    : "bg-surface border-line text-fg-faint hover:text-warning-fg-500"
                                 }`}
                                 title="Mark checklist item as important"
                               >
-                                <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-amber-500" : ""}`} />
+                                <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-warning-fg-500" : ""}`} />
                               </button>
                               <button
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => moveStudioItem(idx, "up")}
-                                className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                className="p-1 rounded-[6px] border border-line bg-surface text-fg-subtle hover:text-fg-secondary disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 title="Move up"
                                 aria-label="Move checklist item up"
                               >
@@ -3930,7 +3930,7 @@ export default function StepParametersFields({
                                 type="button"
                                 disabled={idx === studioItems.length - 1}
                                 onClick={() => moveStudioItem(idx, "down")}
-                                className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                className="p-1 rounded-[6px] border border-line bg-surface text-fg-subtle hover:text-fg-secondary disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 title="Move down"
                                 aria-label="Move checklist item down"
                               >
@@ -3939,7 +3939,7 @@ export default function StepParametersFields({
                               <button
                                 type="button"
                                 onClick={() => removeStudioItem(idx)}
-                                className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-rose-600 cursor-pointer"
+                                className="p-1 rounded-[6px] border border-line bg-surface text-fg-subtle hover:text-accent-rose-fg-600 cursor-pointer"
                                 title="Remove checklist item"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -3950,10 +3950,10 @@ export default function StepParametersFields({
                               value={item.description || ""}
                               onChange={(e) => updateStudioItem(idx, { description: e.target.value })}
                               placeholder="Short description or instructions (optional)..."
-                              className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-[6px] text-slate-700 focus:outline-none focus:border-slate-400"
+                              className="w-full h-8 px-2.5 text-xs bg-surface border border-line rounded-[6px] text-fg-secondary focus:outline-none focus:border-line-stronger"
                             />
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[10px] font-semibold text-slate-400 uppercase mr-1">
+                              <span className="text-[10px] font-semibold text-fg-subtle uppercase mr-1">
                                 Resource:
                               </span>
                               {(["none", "file", "image", "video", "url", "html"] as const).map((rType) => (
@@ -3970,8 +3970,8 @@ export default function StepParametersFields({
                                   }
                                   className={`px-2 py-0.5 rounded-[6px] text-[11px] font-medium border cursor-pointer ${
                                     (item.resourceType || "none") === rType
-                                      ? "bg-slate-900 text-white border-slate-900"
-                                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                      ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                      : "bg-surface text-fg-tertiary border-line hover:bg-surface-subtle"
                                   }`}
                                 >
                                   {rType === "none"
@@ -3986,10 +3986,10 @@ export default function StepParametersFields({
                             </div>
 
                             {item.resourceType && item.resourceType !== "none" && (
-                              <div className="p-2.5 bg-white rounded-[8px] border border-slate-200 space-y-2">
+                              <div className="p-2.5 bg-surface rounded-[8px] border border-line space-y-2">
                                 {item.resourceType === "html" ? (
                                   <div className="space-y-1.5">
-                                    <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                    <label className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted flex items-center gap-1">
                                       <FileCode className="w-3.5 h-3.5" />
                                       <span>Monospace HTML / CSS Block (Sandboxed)</span>
                                     </label>
@@ -3998,20 +3998,20 @@ export default function StepParametersFields({
                                       value={item.resourceValue || ""}
                                       onChange={(e) => updateStudioItem(idx, { resourceValue: e.target.value })}
                                       placeholder="<div style='padding: 12px;'>Custom HTML/CSS block...</div>"
-                                      className="w-full p-2 text-xs font-mono bg-slate-900 text-emerald-400 border border-slate-700 rounded-[6px] focus:outline-none"
+                                      className="w-full p-2 text-xs font-mono bg-emphasis text-success-fg-400 border border-emphasis-muted rounded-[6px] focus:outline-none"
                                     />
                                   </div>
                                 ) : (
                                   <div className="space-y-2">
                                     {item.resourceType !== "url" && (
-                                      <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 border border-slate-200 rounded-[7px] text-[11px] font-medium">
+                                      <div className="inline-flex items-center gap-1 p-0.5 bg-surface-muted border border-line rounded-[7px] text-[11px] font-medium">
                                         <button
                                           type="button"
                                           onClick={() => updateStudioItem(idx, { resourceSource: "upload" })}
                                           className={`px-2.5 py-0.5 rounded-[5px] transition-all cursor-pointer ${
                                             item.resourceSource === "upload" || !item.resourceSource
-                                              ? "bg-white text-slate-900 shadow-2xs"
-                                              : "text-slate-600 hover:text-slate-900"
+                                              ? "bg-surface text-fg shadow-2xs"
+                                              : "text-fg-tertiary hover:text-fg"
                                           }`}
                                         >
                                           Direct Upload (max 1MB)
@@ -4021,8 +4021,8 @@ export default function StepParametersFields({
                                           onClick={() => updateStudioItem(idx, { resourceSource: "url" })}
                                           className={`px-2.5 py-0.5 rounded-[5px] transition-all cursor-pointer ${
                                             item.resourceSource === "url"
-                                              ? "bg-white text-slate-900 shadow-2xs"
-                                              : "text-slate-600 hover:text-slate-900"
+                                              ? "bg-surface text-fg shadow-2xs"
+                                              : "text-fg-tertiary hover:text-fg"
                                           }`}
                                         >
                                           Online URL
@@ -4033,8 +4033,8 @@ export default function StepParametersFields({
                                     {item.resourceType !== "url" &&
                                     (item.resourceSource === "upload" || !item.resourceSource) ? (
                                       <div className="flex items-center gap-2 flex-wrap">
-                                        <label className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-[7px] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
-                                          <Upload className="w-3.5 h-3.5 text-slate-500" />
+                                        <label className="px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted border border-line text-fg-secondary rounded-[7px] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                                          <Upload className="w-3.5 h-3.5 text-fg-muted" />
                                           <span>
                                             {item.resourceValue && item.resourceName
                                               ? "Replace File"
@@ -4058,12 +4058,12 @@ export default function StepParametersFields({
                                           />
                                         </label>
                                         {item.resourceName && (
-                                          <div className="flex items-center gap-1.5 px-2 py-1 rounded-[6px] bg-slate-50 border border-slate-200 text-xs">
-                                            <span className="font-mono text-slate-700 truncate max-w-[160px]">
+                                          <div className="flex items-center gap-1.5 px-2 py-1 rounded-[6px] bg-surface-subtle border border-line text-xs">
+                                            <span className="font-mono text-fg-secondary truncate max-w-[160px]">
                                               {item.resourceName}
                                             </span>
                                             {item.resourceSize && (
-                                              <span className="text-[10px] text-slate-400">
+                                              <span className="text-[10px] text-fg-subtle">
                                                 ({item.resourceSize})
                                               </span>
                                             )}
@@ -4076,7 +4076,7 @@ export default function StepParametersFields({
                                                   resourceSize: "",
                                                 })
                                               }
-                                              className="hover:text-rose-600 p-0.5 cursor-pointer text-slate-400"
+                                              className="hover:text-accent-rose-fg-600 p-0.5 cursor-pointer text-fg-subtle"
                                               title="Remove file"
                                             >
                                               <X className="w-3 h-3" />
@@ -4090,7 +4090,7 @@ export default function StepParametersFields({
                                         value={item.resourceValue || ""}
                                         onChange={(e) => updateStudioItem(idx, { resourceValue: e.target.value })}
                                         placeholder="https://example.com/asset..."
-                                        className="w-full h-8 px-2.5 text-xs font-mono bg-white border border-slate-200 rounded-[6px] text-slate-800 focus:outline-none focus:border-slate-400"
+                                        className="w-full h-8 px-2.5 text-xs font-mono bg-surface border border-line rounded-[6px] text-fg-soft focus:outline-none focus:border-line-stronger"
                                       />
                                     )}
                                   </div>
@@ -4098,19 +4098,19 @@ export default function StepParametersFields({
 
                                 {/* Mini Resource Preview */}
                                 {item.resourceValue && (
-                                  <div className="pt-2 border-t border-slate-100">
+                                  <div className="pt-2 border-t border-line-subtle">
                                     {item.resourceType === "image" && (
                                       <img
                                         src={item.resourceValue}
                                         alt={item.title}
-                                        className="w-full max-w-[220px] h-28 object-cover rounded-[6px] border border-slate-200"
+                                        className="w-full max-w-[220px] h-28 object-cover rounded-[6px] border border-line"
                                       />
                                     )}
                                     {item.resourceType === "video" && (
                                       <video
                                         src={item.resourceValue}
                                         controls
-                                        className="w-full max-w-[240px] max-h-32 rounded-[6px] bg-black"
+                                        className="w-full max-w-[240px] max-h-32 rounded-[6px] bg-scrim"
                                       />
                                     )}
                                     {item.resourceType === "url" && (
@@ -4118,15 +4118,15 @@ export default function StepParametersFields({
                                         href={item.resourceValue}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 text-xs text-slate-700 hover:underline font-mono truncate max-w-full"
+                                        className="inline-flex items-center gap-1.5 text-xs text-fg-secondary hover:underline font-mono truncate max-w-full"
                                       >
                                         <LinkIcon className="w-3 h-3 shrink-0" />
                                         <span className="truncate">{item.resourceValue}</span>
                                       </a>
                                     )}
                                     {item.resourceType === "file" && (
-                                      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                                        <FileText className="w-3.5 h-3.5 text-slate-500" />
+                                      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-surface-subtle border border-line text-xs text-fg-secondary">
+                                        <FileText className="w-3.5 h-3.5 text-fg-muted" />
                                         <span className="font-mono">{item.resourceName || "Attachment"}</span>
                                       </div>
                                     )}
@@ -4135,7 +4135,7 @@ export default function StepParametersFields({
                                         srcDoc={item.resourceValue}
                                         sandbox="allow-same-origin"
                                         title="HTML Preview"
-                                        className="w-full h-28 border border-slate-200 rounded-[6px]"
+                                        className="w-full h-28 border border-line rounded-[6px]"
                                       />
                                     )}
                                   </div>
@@ -4151,7 +4151,7 @@ export default function StepParametersFields({
                                 <button
                                   type="button"
                                   onClick={() => addStudioItem(chk.id)}
-                                  className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                                  className="text-xs font-semibold text-brand-fg hover:text-primary-fg-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
                                   <span>Add Item</span>
@@ -4288,10 +4288,10 @@ export default function StepParametersFields({
                 <div className="space-y-4">
                   {/* Assignment Scope Segmented Toggle */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
+                    <label className="block text-[13px] font-medium text-fg-secondary">
                       Assign By
                     </label>
-                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-[8px] border border-slate-200/80">
+                    <div className="flex items-center gap-1 p-1 bg-surface-muted rounded-[8px] border border-line/80">
                       {[
                         { id: "department", label: "Department & Roles", icon: Building2 },
                         { id: "user", label: "Team Members", icon: Users },
@@ -4310,11 +4310,11 @@ export default function StepParametersFields({
                             }
                             className={`flex-1 py-1.5 px-3 rounded-[6px] text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                               isSelected
-                                ? "bg-white text-slate-900 shadow-2xs"
-                                : "text-slate-600 hover:text-slate-900"
+                                ? "bg-surface text-fg shadow-2xs"
+                                : "text-fg-tertiary hover:text-fg"
                             }`}
                           >
-                            <Icon className="w-3.5 h-3.5 text-slate-500" />
+                            <Icon className="w-3.5 h-3.5 text-fg-muted" />
                             <span>{tab.label}</span>
                           </button>
                         );
@@ -4389,13 +4389,13 @@ export default function StepParametersFields({
 
                   {/* Distribution Method (Round Robin / Random only — Strict Priority removed) */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
+                    <label className="block text-[13px] font-medium text-fg-secondary">
                       Distribution Method
                     </label>
                     <select
                       value={distributionPriority}
                       onChange={(e) => onChange({ distributionPriority: e.target.value })}
-                      className="w-full h-9 px-3 bg-white border border-slate-200 rounded-[8px] text-[13px] text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 bg-surface border border-line rounded-[8px] text-[13px] text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="round_robin">Round Robin — Cycles evenly across matching members</option>
                       <option value="random">Random — Distributes randomly across matching members</option>
@@ -4423,7 +4423,7 @@ export default function StepParametersFields({
                           onChange={() => onChange({ callActionTransferType: opt.v })}
                           className="accent-primary"
                         />
-                        <span className="text-sm font-medium" style={{ color: "#020817", fontFamily: "Outfit, sans-serif" }}>{opt.l}</span>
+                        <span className="text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "Outfit, sans-serif" }}>{opt.l}</span>
                       </label>
                     ))}
                   </div>
@@ -4436,7 +4436,7 @@ export default function StepParametersFields({
                       <select
                         value={callActionCountryCode}
                         onChange={e => onChange({ callActionCountryCode: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                        className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                       >
                         <option value="+1">+1 (US/CA)</option>
                         <option value="+44">+44 (UK)</option>
@@ -4452,7 +4452,7 @@ export default function StepParametersFields({
                         value={callActionPhoneNumber}
                         onChange={e => onChange({ callActionPhoneNumber: e.target.value })}
                         placeholder="5551234567"
-                        className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                        className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                       />
                     )}
                   </div>
@@ -4479,8 +4479,8 @@ export default function StepParametersFields({
                           className="accent-primary"
                         />
                         <div className="flex-1">
-                          <p className="text-sm font-medium" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>{agent.number}</p>
-                          <p className="text-xs" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>{agent.process} · {agent.stage}</p>
+                          <p className="text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>{agent.number}</p>
+                          <p className="text-xs" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>{agent.process} · {agent.stage}</p>
                         </div>
                       </label>
                     ))}
@@ -4493,7 +4493,7 @@ export default function StepParametersFields({
                     type="text"
                     value={callActionVoiceResponse}
                     onChange={e => onChange({ callActionVoiceResponse: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   />
                 )}
 
@@ -4504,7 +4504,7 @@ export default function StepParametersFields({
                     value={callActionReason}
                     onChange={e => onChange({ callActionReason: e.target.value })}
                     placeholder="Why this call is being transferred..."
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   />
                 )}
               </div>
@@ -4516,8 +4516,8 @@ export default function StepParametersFields({
                 <div className="space-y-4">
                   {/* Connected WhatsApp Account */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Connected Account <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Connected Account <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={whatsappConnectedAccount}
@@ -4528,7 +4528,7 @@ export default function StepParametersFields({
                           whatsappConnectedNumber: acc?.displayPhoneNumber || "",
                         });
                       }}
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="">Select WhatsApp account...</option>
                       {whatsappNumbers.map((num) => (
@@ -4541,8 +4541,8 @@ export default function StepParametersFields({
 
                   {/* Select Sender */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Select Sender <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Select Sender <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={whatsappSenderType}
@@ -4552,7 +4552,7 @@ export default function StepParametersFields({
                           ...(e.target.value !== "static" ? { whatsappStaticPhone: "" } : {}),
                         })
                       }
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="client">Client</option>
                       <option value="static">Static Phone Number</option>
@@ -4561,16 +4561,16 @@ export default function StepParametersFields({
 
                   {whatsappSenderType === "static" && (
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
-                        Phone Number <span className="text-red-500">*</span>
+                      <label className="block text-[13px] font-medium text-fg-secondary">
+                        Phone Number <span className="text-danger-fg-500">*</span>
                       </label>
-                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                      <div className="rounded-[8px] border border-line bg-surface px-3 h-9 flex items-center focus-within:border-line-stronger">
                         <input
                           type="tel"
                           value={whatsappStaticPhone}
                           onChange={(e) => onChange({ whatsappStaticPhone: e.target.value })}
                           placeholder="e.g. +1 (555) 123-4567"
-                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                          className="w-full text-[13px] bg-transparent text-fg focus:outline-none"
                         />
                       </div>
                     </div>
@@ -4579,18 +4579,18 @@ export default function StepParametersFields({
                   {/* WhatsApp Template */}
                   {whatsappTemplates.length === 0 ? (
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">Template</label>
-                      <div className="text-xs text-slate-500 p-3 bg-slate-50 rounded-[8px] border border-dashed border-slate-200 flex flex-col gap-1.5">
+                      <label className="block text-[13px] font-medium text-fg-secondary">Template</label>
+                      <div className="text-xs text-fg-muted p-3 bg-surface-subtle rounded-[8px] border border-dashed border-line flex flex-col gap-1.5">
                         <span>No templates yet — create one in Chats → Template Builder</span>
-                        <Link to="/chats?tab=templates" className="text-xs text-slate-800 hover:underline font-semibold w-fit">
+                        <Link to="/chats?tab=templates" className="text-xs text-fg-soft hover:underline font-semibold w-fit">
                           Manage Templates →
                         </Link>
                       </div>
                     </div>
                   ) : (
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
-                        Template <span className="text-red-500">*</span>
+                      <label className="block text-[13px] font-medium text-fg-secondary">
+                        Template <span className="text-danger-fg-500">*</span>
                       </label>
                       <select
                         value={whatsappTemplate}
@@ -4605,7 +4605,7 @@ export default function StepParametersFields({
                             whatsappMessage: tpl?.bodyText || "",
                           });
                         }}
-                        className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                        className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                       >
                         <option value="">Select Template...</option>
                         {whatsappTemplates.map((t) => (
@@ -4618,11 +4618,11 @@ export default function StepParametersFields({
                   )}
 
                   {selectedTpl?.bodyText && (
-                    <div className="p-3 rounded-[8px] border border-slate-200 bg-slate-50/70 space-y-1">
-                      <span className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <div className="p-3 rounded-[8px] border border-line bg-surface-subtle/70 space-y-1">
+                      <span className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                         Template Preview
                       </span>
-                      <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+                      <p className="text-xs text-fg-secondary whitespace-pre-line leading-relaxed">
                         {selectedTpl.bodyText}
                       </p>
                     </div>
@@ -4637,13 +4637,13 @@ export default function StepParametersFields({
                 <div className="space-y-4">
                   {/* Connected SMS Number */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Connected Account <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Connected Account <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={smsConnectedAccount}
                       onChange={(e) => onChange({ smsConnectedAccount: e.target.value })}
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="">Select SMS number...</option>
                       {smsNumbers.map((num) => (
@@ -4656,8 +4656,8 @@ export default function StepParametersFields({
 
                   {/* Select Sender */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Select Sender <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Select Sender <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={smsSenderType}
@@ -4667,7 +4667,7 @@ export default function StepParametersFields({
                           ...(e.target.value !== "static" ? { smsStaticPhone: "" } : {}),
                         })
                       }
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="client">Client</option>
                       <option value="static">Static Phone Number</option>
@@ -4676,16 +4676,16 @@ export default function StepParametersFields({
 
                   {smsSenderType === "static" && (
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
-                        Phone Number <span className="text-red-500">*</span>
+                      <label className="block text-[13px] font-medium text-fg-secondary">
+                        Phone Number <span className="text-danger-fg-500">*</span>
                       </label>
-                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                      <div className="rounded-[8px] border border-line bg-surface px-3 h-9 flex items-center focus-within:border-line-stronger">
                         <input
                           type="tel"
                           value={smsStaticPhone}
                           onChange={(e) => onChange({ smsStaticPhone: e.target.value })}
                           placeholder="e.g. +1 (555) 123-4567"
-                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                          className="w-full text-[13px] bg-transparent text-fg focus:outline-none"
                         />
                       </div>
                     </div>
@@ -4693,8 +4693,8 @@ export default function StepParametersFields({
 
                   {/* SMS Template Only */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Template <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Template <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={smsTemplate}
@@ -4707,7 +4707,7 @@ export default function StepParametersFields({
                           smsMessage: tpl?.bodyText || "",
                         });
                       }}
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="">Select SMS Template...</option>
                       {smsTemplates.map((t) => (
@@ -4719,11 +4719,11 @@ export default function StepParametersFields({
                   </div>
 
                   {selectedTpl?.bodyText && (
-                    <div className="p-3 rounded-[8px] border border-slate-200 bg-slate-50/70 space-y-1">
-                      <span className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <div className="p-3 rounded-[8px] border border-line bg-surface-subtle/70 space-y-1">
+                      <span className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                         Template Preview
                       </span>
-                      <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+                      <p className="text-xs text-fg-secondary whitespace-pre-line leading-relaxed">
                         {selectedTpl.bodyText}
                       </p>
                     </div>
@@ -4738,13 +4738,13 @@ export default function StepParametersFields({
                 <div className="space-y-4">
                   {/* Connected Email Account */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Connected Account <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Connected Account <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={emailConnectedAccount}
                       onChange={(e) => onChange({ emailConnectedAccount: e.target.value })}
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="">Select email account...</option>
                       {mailboxAccounts.map((acc) => (
@@ -4757,8 +4757,8 @@ export default function StepParametersFields({
 
                   {/* Select Sender */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Select Sender <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Select Sender <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={emailSenderType}
@@ -4768,7 +4768,7 @@ export default function StepParametersFields({
                           ...(e.target.value !== "literal" ? { emailLiteralAddress: "" } : {}),
                         })
                       }
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="client">Client Email</option>
                       <option value="literal">Literal Email</option>
@@ -4777,16 +4777,16 @@ export default function StepParametersFields({
 
                   {emailSenderType === "literal" && (
                     <div className="space-y-1.5">
-                      <label className="block text-[13px] font-medium text-slate-700">
-                        Email Address <span className="text-red-500">*</span>
+                      <label className="block text-[13px] font-medium text-fg-secondary">
+                        Email Address <span className="text-danger-fg-500">*</span>
                       </label>
-                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                      <div className="rounded-[8px] border border-line bg-surface px-3 h-9 flex items-center focus-within:border-line-stronger">
                         <input
                           type="email"
                           value={emailLiteralAddress}
                           onChange={(e) => onChange({ emailLiteralAddress: e.target.value })}
                           placeholder="e.g. specialist@mantra.care"
-                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                          className="w-full text-[13px] bg-transparent text-fg focus:outline-none"
                         />
                       </div>
                     </div>
@@ -4794,8 +4794,8 @@ export default function StepParametersFields({
 
                   {/* Email Template */}
                   <div className="space-y-1.5">
-                    <label className="block text-[13px] font-medium text-slate-700">
-                      Template <span className="text-red-500">*</span>
+                    <label className="block text-[13px] font-medium text-fg-secondary">
+                      Template <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={emailTemplate}
@@ -4810,7 +4810,7 @@ export default function StepParametersFields({
                           emailRichBody: tpl?.bodyText || "",
                         });
                       }}
-                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                     >
                       <option value="">Select Email Template...</option>
                       {emailTemplates.map((t) => (
@@ -4822,20 +4822,20 @@ export default function StepParametersFields({
                   </div>
 
                   {selectedTpl && (
-                    <div className="p-3 rounded-[8px] border border-slate-200 bg-slate-50/70 space-y-2">
+                    <div className="p-3 rounded-[8px] border border-line bg-surface-subtle/70 space-y-2">
                       <div>
-                        <span className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <span className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                           Subject
                         </span>
-                        <p className="text-xs font-medium text-slate-900 mt-0.5">
+                        <p className="text-xs font-medium text-fg mt-0.5">
                           {selectedTpl.subject}
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-slate-200/70">
-                        <span className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                      <div className="pt-2 border-t border-line/70">
+                        <span className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                           Body Preview
                         </span>
-                        <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed mt-0.5">
+                        <p className="text-xs text-fg-secondary whitespace-pre-line leading-relaxed mt-0.5">
                           {selectedTpl.bodyText}
                         </p>
                       </div>
@@ -4848,13 +4848,13 @@ export default function StepParametersFields({
             {(stepKey === "app_notification" || stepKey === "send-app-notification") && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-medium text-slate-700">
-                    Recipient <span className="text-red-500">*</span>
+                  <label className="block text-[13px] font-medium text-fg-secondary">
+                    Recipient <span className="text-danger-fg-500">*</span>
                   </label>
                   <select
                     value={appNotificationRecipient}
                     onChange={(e) => onChange({ appNotificationRecipient: e.target.value })}
-                    className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                    className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger cursor-pointer"
                   >
                     <option value="client">Client (Companion App)</option>
                     <option value="assigned_user">Assigned Team Member</option>
@@ -4863,8 +4863,8 @@ export default function StepParametersFields({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-medium text-slate-700">
-                    Notification Title <span className="text-red-500">*</span>
+                  <label className="block text-[13px] font-medium text-fg-secondary">
+                    Notification Title <span className="text-danger-fg-500">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -4872,7 +4872,7 @@ export default function StepParametersFields({
                       value={appNotificationTitle}
                       onChange={(e) => onChange({ appNotificationTitle: e.target.value })}
                       placeholder="e.g. Upcoming Appointment Reminder for {{client_name}}"
-                      className={`w-full h-9 pl-3 ${appNotificationTitle ? "pr-16" : "pr-9"} text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400`}
+                      className={`w-full h-9 pl-3 ${appNotificationTitle ? "pr-16" : "pr-9"} text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger`}
                     />
                     {renderInputTrailingIcons({
                       onOpenPicker: () => {
@@ -4887,8 +4887,8 @@ export default function StepParametersFields({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-medium text-slate-700">
-                    Notification Message <span className="text-red-500">*</span>
+                  <label className="block text-[13px] font-medium text-fg-secondary">
+                    Notification Message <span className="text-danger-fg-500">*</span>
                   </label>
                   <div className="relative">
                     <textarea
@@ -4896,7 +4896,7 @@ export default function StepParametersFields({
                       value={appNotificationBody}
                       onChange={(e) => onChange({ appNotificationBody: e.target.value })}
                       placeholder="e.g. Hi {{client_name}}, your session starts in 30 minutes."
-                      className={`w-full pl-3 ${appNotificationBody ? "pr-16" : "pr-9"} py-2.5 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 resize-none`}
+                      className={`w-full pl-3 ${appNotificationBody ? "pr-16" : "pr-9"} py-2.5 text-[13px] rounded-[8px] border border-line bg-surface text-fg focus:outline-none focus:border-line-stronger resize-none`}
                     />
                     {renderInputTrailingIcons({
                       onOpenPicker: () => {
@@ -4916,14 +4916,14 @@ export default function StepParametersFields({
             {stepKey === "crmupdate" && (
               <div className="space-y-4">
                 {renderField("CRM Platform",
-                  <select value={crmName} onChange={e => onChange({ crmName: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={crmName} onChange={e => onChange({ crmName: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select CRM...</option>
                     <option>Salesforce</option>
                     <option>HubSpot</option>
                   </select>
                 )}
                 {renderField("Field to Update",
-                  <select value={crmField} onChange={e => onChange({ crmField: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={crmField} onChange={e => onChange({ crmField: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select field...</option>
                     <option>Status</option>
                     <option>Stage</option>
@@ -4942,14 +4942,14 @@ export default function StepParametersFields({
             {stepKey === "ehrupdate" && (
               <div className="space-y-4">
                 {renderField("EHR Platform",
-                  <select value={ehrName} onChange={e => onChange({ ehrName: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={ehrName} onChange={e => onChange({ ehrName: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select EHR...</option>
                     <option>Epic</option>
                     <option>Cerner</option>
                   </select>
                 )}
                 {renderField("Field to Update",
-                  <select value={ehrField} onChange={e => onChange({ ehrField: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={ehrField} onChange={e => onChange({ ehrField: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select field...</option>
                     <option>Patient Status</option>
                     <option>Visit Type</option>
@@ -4966,13 +4966,13 @@ export default function StepParametersFields({
             )}
 
             {(stepKey === "wh_trigger" || stepKey === "api") && (
-              <div className="space-y-4 border p-4 rounded-xl bg-white shadow-sm">
+              <div className="space-y-4 border p-4 rounded-xl bg-surface shadow-sm">
                 {customApiIntegrations.length === 0 ? (
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-semibold text-[#020817]">Select Integration</label>
-                    <div className="text-sm text-gray-500 italic p-3 bg-gray-50 rounded-lg border border-dashed flex flex-col gap-1.5 bg-white">
+                    <label className="block text-sm font-semibold text-fg-max-alt">Select Integration</label>
+                    <div className="text-sm text-fg-muted-alt italic p-3 bg-surface-subtle rounded-lg border border-dashed flex flex-col gap-1.5 bg-surface">
                       <span>No API integrations yet — create one in Settings → Integrations</span>
-                      <Link to="/settings?tab=integrations" className="text-xs text-blue-600 hover:underline font-semibold w-fit">
+                      <Link to="/settings?tab=integrations" className="text-xs text-primary-fg-600 hover:underline font-semibold w-fit">
                         CRM/Data Source → Custom API
                       </Link>
                     </div>
@@ -4992,7 +4992,7 @@ export default function StepParametersFields({
                           apiDeleteField: ""
                         });
                       }}
-                      className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                      className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                     >
                       <option value="">Select integration...</option>
                       {customApiIntegrations.map(i => (
@@ -5041,7 +5041,7 @@ export default function StepParametersFields({
                               apiDeleteField: ""
                             });
                           }}
-                          className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                          className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                         >
                           <option value="">Select action...</option>
                           {allowedMethodsList.map((m: string) => {
@@ -5055,17 +5055,17 @@ export default function StepParametersFields({
                       {/* ───────────── CREATE — freeform key/value, unrelated to existing schema ───────────── */}
                       {apiAction === "create" && (
                         <div className="space-y-3">
-                          <div className="text-xs text-gray-500 italic">
+                          <div className="text-xs text-fg-muted-alt italic">
                             Define new field(s) to add to the created record. These are custom key/value pairs — they don't need to match existing integration fields.
                           </div>
                           {apiCreateFields.map((field: any, index: number) => (
-                            <div key={index} className="p-3 border rounded-lg space-y-3 bg-white">
+                            <div key={index} className="p-3 border rounded-lg space-y-3 bg-surface">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-gray-500">Field #{index + 1}</span>
+                                <span className="text-xs font-semibold text-fg-muted-alt">Field #{index + 1}</span>
                                 <button
                                   type="button"
                                   onClick={() => onChange({ apiCreateFields: apiCreateFields.filter((_: any, i: number) => i !== index) })}
-                                  className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1"
+                                  className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" /> Remove
                                 </button>
@@ -5087,7 +5087,7 @@ export default function StepParametersFields({
                                 )}
                                 <div>
                                   <div className="flex items-center justify-between mb-1.5">
-                                    <label className="text-xs font-semibold text-[#020817]">Value</label>
+                                    <label className="text-xs font-semibold text-fg-max-alt">Value</label>
                                     <VariablePickerButton
                                       targetRef={getRefForField(`create-${index}`)}
                                       value={field.value}
@@ -5116,7 +5116,7 @@ export default function StepParametersFields({
                           <button
                             type="button"
                             onClick={() => onChange({ apiCreateFields: [...apiCreateFields, { fieldKey: "", fieldLabel: "", value: "" }] })}
-                            className="w-full py-2 text-xs border border-dashed border-gray-300 text-blue-600 rounded-md hover:bg-blue-50/20 flex items-center justify-center gap-1 font-semibold"
+                            className="w-full py-2 text-xs border border-dashed border-line-strong-alt text-primary-fg-600 rounded-md hover:bg-primary-50/20 flex items-center justify-center gap-1 font-semibold"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add Field
                           </button>
@@ -5126,21 +5126,21 @@ export default function StepParametersFields({
                       {/* ───────────── UPDATE — pick from existing integration fields, set new value ───────────── */}
                       {apiAction === "update" && (
                         <div className="space-y-3">
-                          <div className="text-xs text-gray-500 italic">Choose an existing field on this integration and set its new value.</div>
+                          <div className="text-xs text-fg-muted-alt italic">Choose an existing field on this integration and set its new value.</div>
                           {integrationFields.length === 0 ? (
-                            <div className="text-xs text-amber-700 italic p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                            <div className="text-xs text-warning-fg-700 italic p-3 bg-warning-50 border border-warning-200 rounded-lg">
                               No fields defined for this integration — add them in Settings → Integrations → Custom API
                             </div>
                           ) : (
                             <>
                               {apiUpdateFields.map((field: any, index: number) => (
-                                <div key={index} className="p-3 border rounded-lg space-y-3 bg-white">
+                                <div key={index} className="p-3 border rounded-lg space-y-3 bg-surface">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-gray-500">Field #{index + 1}</span>
+                                    <span className="text-xs font-semibold text-fg-muted-alt">Field #{index + 1}</span>
                                     <button
                                       type="button"
                                       onClick={() => onChange({ apiUpdateFields: apiUpdateFields.filter((_: any, i: number) => i !== index) })}
-                                      className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1"
+                                      className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" /> Remove
                                     </button>
@@ -5155,7 +5155,7 @@ export default function StepParametersFields({
                                         );
                                         onChange({ apiUpdateFields: updated });
                                       }}
-                                      className="w-full px-3 py-2 text-xs border rounded-md bg-white"
+                                      className="w-full px-3 py-2 text-xs border rounded-md bg-surface"
                                     >
                                       <option value="">Select field...</option>
                                       {integrationFields.map(fm => (
@@ -5165,7 +5165,7 @@ export default function StepParametersFields({
                                   )}
                                   <div>
                                     <div className="flex items-center justify-between mb-1.5">
-                                      <label className="text-xs font-semibold text-[#020817]">Value</label>
+                                      <label className="text-xs font-semibold text-fg-max-alt">Value</label>
                                       <VariablePickerButton
                                         targetRef={getRefForField(`update-${index}`)}
                                         value={field.value}
@@ -5193,7 +5193,7 @@ export default function StepParametersFields({
                               <button
                                 type="button"
                                 onClick={() => onChange({ apiUpdateFields: [...apiUpdateFields, { fieldKey: "", fieldLabel: "", value: "" }] })}
-                                className="w-full py-2 text-xs border border-dashed border-gray-300 text-blue-600 rounded-md hover:bg-blue-50/20 flex items-center justify-center gap-1 font-semibold"
+                                className="w-full py-2 text-xs border border-dashed border-line-strong-alt text-primary-fg-600 rounded-md hover:bg-primary-50/20 flex items-center justify-center gap-1 font-semibold"
                               >
                                 <Plus className="w-3.5 h-3.5" /> Add Field to Update
                               </button>
@@ -5205,17 +5205,17 @@ export default function StepParametersFields({
                       {/* ───────────── REPLACE — pick existing field, replace with existing field OR new field ───────────── */}
                       {apiAction === "replace" && (
                         <div className="space-y-3">
-                          <div className="text-xs text-gray-500 italic">Select an existing field, then choose what to replace it with.</div>
+                          <div className="text-xs text-fg-muted-alt italic">Select an existing field, then choose what to replace it with.</div>
                           {apiReplaceFields.map((row: any, index: number) => {
                             const replaceMode = row.replaceMode ?? "existing"; // "existing" | "new"
                             return (
-                              <div key={index} className="p-3 border rounded-lg space-y-3 bg-white">
+                              <div key={index} className="p-3 border rounded-lg space-y-3 bg-surface">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-xs font-semibold text-gray-500">Replacement #{index + 1}</span>
+                                  <span className="text-xs font-semibold text-fg-muted-alt">Replacement #{index + 1}</span>
                                   <button
                                     type="button"
                                     onClick={() => onChange({ apiReplaceFields: apiReplaceFields.filter((_: any, i: number) => i !== index) })}
-                                    className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1"
+                                    className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" /> Remove
                                   </button>
@@ -5228,7 +5228,7 @@ export default function StepParametersFields({
                                       const updated = apiReplaceFields.map((r: any, i: number) => i === index ? { ...r, existingFieldKey: e.target.value } : r);
                                       onChange({ apiReplaceFields: updated });
                                     }}
-                                    className="w-full px-3 py-2 text-xs border rounded-md bg-white"
+                                    className="w-full px-3 py-2 text-xs border rounded-md bg-surface"
                                   >
                                     <option value="">Select field...</option>
                                     {integrationFields.map(fm => (
@@ -5238,7 +5238,7 @@ export default function StepParametersFields({
                                 )}
 
                                 <div className="flex items-center gap-2 pt-1">
-                                  <span className="text-xs font-semibold text-gray-500">Replace with:</span>
+                                  <span className="text-xs font-semibold text-fg-muted-alt">Replace with:</span>
                                   <InfoTooltip text="Existing Field copies data into another field already on this integration. New Field creates a brand-new key/value pair." />
                                   <div className="inline-flex rounded-md border border-border overflow-hidden">
                                     {[{ v: "existing", l: "Existing Field" }, { v: "new", l: "New Field" }].map(opt => (
@@ -5251,7 +5251,7 @@ export default function StepParametersFields({
                                           );
                                           onChange({ apiReplaceFields: updated });
                                         }}
-                                        className={`px-3 py-1.5 text-xs font-semibold ${replaceMode === opt.v ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}
+                                        className={`px-3 py-1.5 text-xs font-semibold ${replaceMode === opt.v ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface text-fg-tertiary-alt"}`}
                                       >
                                         {opt.l}
                                       </button>
@@ -5267,7 +5267,7 @@ export default function StepParametersFields({
                                         const updated = apiReplaceFields.map((r: any, i: number) => i === index ? { ...r, newFieldName: e.target.value } : r);
                                         onChange({ apiReplaceFields: updated });
                                       }}
-                                      className="w-full px-3 py-2 text-xs border rounded-md bg-white"
+                                      className="w-full px-3 py-2 text-xs border rounded-md bg-surface"
                                     >
                                       <option value="">Select field...</option>
                                       {integrationFields
@@ -5293,7 +5293,7 @@ export default function StepParametersFields({
                                     )}
                                     <div>
                                       <div className="flex items-center justify-between mb-1.5">
-                                        <label className="text-xs font-semibold text-[#020817]">Value</label>
+                                        <label className="text-xs font-semibold text-fg-max-alt">Value</label>
                                         <VariablePickerButton
                                           targetRef={getRefForField(`replace-${index}`)}
                                           value={row.newValue}
@@ -5324,7 +5324,7 @@ export default function StepParametersFields({
                           <button
                             type="button"
                             onClick={() => onChange({ apiReplaceFields: [...apiReplaceFields, { existingFieldKey: "", replaceMode: "existing", newFieldName: "", newValue: "" }] })}
-                            className="w-full py-2 text-xs border border-dashed border-gray-300 text-blue-600 rounded-md hover:bg-blue-50/20 flex items-center justify-center gap-1 font-semibold"
+                            className="w-full py-2 text-xs border border-dashed border-line-strong-alt text-primary-fg-600 rounded-md hover:bg-primary-50/20 flex items-center justify-center gap-1 font-semibold"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add Replacement Row
                           </button>
@@ -5334,12 +5334,12 @@ export default function StepParametersFields({
                       {/* ───────────── DELETE — pick existing field to remove ───────────── */}
                       {apiAction === "delete" && (
                         <div className="space-y-3">
-                          <div className="text-xs text-gray-500 italic">Select the existing field to delete from the matched record.</div>
+                          <div className="text-xs text-fg-muted-alt italic">Select the existing field to delete from the matched record.</div>
                           {renderField("Select Field to Delete",
                             <select
                               value={params.apiDeleteField ?? ""}
                               onChange={e => onChange({ apiDeleteField: e.target.value })}
-                              className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                              className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                             >
                               <option value="">Select field...</option>
                               {integrationFields.map(fm => (
@@ -5356,14 +5356,14 @@ export default function StepParametersFields({
             )}
 
             {(stepKey === "webhook_trigger" || stepKey === "webhook") && (
-              <div className="space-y-5 bg-white">
+              <div className="space-y-5 bg-surface">
                 {/* Row 1: Name & Target URL */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Name */}
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5">
-                      <Pencil className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                      <label className="text-xs font-bold text-gray-700 tracking-wide">Name</label>
+                      <Pencil className="w-3.5 h-3.5 text-primary-fg-500 shrink-0" />
+                      <label className="text-xs font-bold text-fg-secondary-alt tracking-wide">Name</label>
                       <InfoTooltip text="A recognizable name for this webhook." />
                     </div>
                     <input
@@ -5371,15 +5371,15 @@ export default function StepParametersFields({
                       value={params.name || params.webhookName || ""}
                       onChange={(e) => onChange({ name: e.target.value, webhookName: e.target.value })}
                       placeholder="e.g. Sync to CRM"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface text-xs font-medium text-fg-soft-alt2 placeholder-fg-subtle-alt focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all"
                     />
                   </div>
 
                   {/* Target URL */}
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                      <label className="text-xs font-bold text-gray-700 tracking-wide">Target URL</label>
+                      <Link2 className="w-3.5 h-3.5 text-success-fg-500 shrink-0" />
+                      <label className="text-xs font-bold text-fg-secondary-alt tracking-wide">Target URL</label>
                       <InfoTooltip text="The endpoint URL that will receive the payload." />
                     </div>
                     <input
@@ -5387,7 +5387,7 @@ export default function StepParametersFields({
                       value={params.targetUrl || params.url || params.webhookUrl || ""}
                       onChange={(e) => onChange({ targetUrl: e.target.value, url: e.target.value, webhookUrl: e.target.value })}
                       placeholder="https://api.example.com/webhook"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface text-xs font-medium text-fg-soft-alt2 placeholder-fg-subtle-alt focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all font-mono"
                     />
                   </div>
                 </div>
@@ -5448,14 +5448,14 @@ export default function StepParametersFields({
                       {/* Parameters Header */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <Split className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                          <label className="text-xs font-bold text-gray-700 tracking-wide">Parameters</label>
+                          <Split className="w-3.5 h-3.5 text-primary-fg-500 shrink-0" />
+                          <label className="text-xs font-bold text-fg-secondary-alt tracking-wide">Parameters</label>
                           <InfoTooltip text="Key-value pairs to append to the target URL." />
                         </div>
                         <button
                           type="button"
                           onClick={handleAddWebhookParam}
-                          className="px-3 py-1 rounded-full border border-gray-900 hover:bg-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1 cursor-pointer transition-colors"
+                          className="px-3 py-1 rounded-full border border-emphasis-alt hover:bg-surface-muted-alt text-[11px] font-bold uppercase tracking-wider text-fg-alt flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <Plus className="w-3 h-3" />
                           <span>Add Parameter</span>
@@ -5471,22 +5471,22 @@ export default function StepParametersFields({
                               placeholder="Key"
                               value={param.key}
                               onChange={(e) => handleWebhookParamKeyChange(index, e.target.value)}
-                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface text-xs font-medium text-fg-soft-alt2 placeholder-fg-subtle-alt focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all"
                             />
                             <button
                               type="button"
                               onClick={() => setWebhookFieldModalIndex(index)}
-                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-medium flex items-center justify-between cursor-pointer hover:border-blue-400 hover:bg-blue-50/20 transition-all text-left"
+                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface text-xs font-medium flex items-center justify-between cursor-pointer hover:border-primary-400 hover:bg-primary-50/20 transition-all text-left"
                             >
-                              <span className={param.value ? "text-blue-600 font-mono font-medium truncate" : "text-gray-400"}>
+                              <span className={param.value ? "text-primary-fg-600 font-mono font-medium truncate" : "text-fg-subtle-alt"}>
                                 {param.value || "Variable"}
                               </span>
-                              <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0 ml-1.5" />
+                              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0 ml-1.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRemoveWebhookParam(index)}
-                              className="p-2 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors shrink-0"
+                              className="p-2 text-accent-rose-fg-400 hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg cursor-pointer transition-colors shrink-0"
                               title="Delete parameter"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -5498,15 +5498,15 @@ export default function StepParametersFields({
                       {/* URL Preview */}
                       <div className="space-y-1.5 pt-2">
                         <div className="flex items-center gap-1.5">
-                          <Link2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <label className="text-xs font-bold text-gray-700 tracking-wide">URL Preview</label>
+                          <Link2 className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
+                          <label className="text-xs font-bold text-fg-secondary-alt tracking-wide">URL Preview</label>
                           <InfoTooltip text="The final endpoint with all parameters attached." />
                         </div>
-                        <div className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50/70 text-xs font-mono text-gray-700 min-h-[42px] flex items-center break-all select-all">
+                        <div className="w-full px-3.5 py-2.5 rounded-xl border border-line-alt bg-surface-subtle/70 text-xs font-mono text-fg-secondary-alt min-h-[42px] flex items-center break-all select-all">
                           {urlPreview ? (
-                            <span className="text-gray-900">{urlPreview}</span>
+                            <span className="text-fg-alt">{urlPreview}</span>
                           ) : (
-                            <span className="text-gray-400 font-sans">URL Preview</span>
+                            <span className="text-fg-subtle-alt font-sans">URL Preview</span>
                           )}
                         </div>
                       </div>
@@ -5537,7 +5537,7 @@ export default function StepParametersFields({
             {(stepKey === "fetchavailability" || stepKey === "fetch-availability") && (
               <div className="space-y-4">
                 {renderField("Calendar User",
-                  <select value={fetchAvailCalendarUser} onChange={e => onChange({ fetchAvailCalendarUser: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={fetchAvailCalendarUser} onChange={e => onChange({ fetchAvailCalendarUser: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select user...</option>
                     <option value="u1">John Smith — Google Calendar</option>
                     <option value="u2">Sarah Johnson — Outlook</option>
@@ -5560,14 +5560,14 @@ export default function StepParametersFields({
             {(stepKey === "fetchfieldvalue" || stepKey === "fetch-field-value") && (
               <div className="space-y-4">
                 {renderField("Field Source",
-                  <select value={fetchFieldSource} onChange={e => onChange({ fetchFieldSource: e.target.value, fetchFieldSelected: "" })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={fetchFieldSource} onChange={e => onChange({ fetchFieldSource: e.target.value, fetchFieldSelected: "" })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select source...</option>
                     <option value="system">System Fields</option>
                     <option value="call-log">Call Log Fields</option>
                   </select>
                 )}
                 {fetchFieldSource && renderField("Field Selector",
-                  <select value={fetchFieldSelected} onChange={e => onChange({ fetchFieldSelected: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={fetchFieldSelected} onChange={e => onChange({ fetchFieldSelected: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select field...</option>
                     {fetchFieldSource === "system" ? (
                       <>
@@ -5595,7 +5595,7 @@ export default function StepParametersFields({
                         key={mode}
                         type="button"
                         onClick={() => onChange({ calendarMode: mode })}
-                        className={`flex-1 py-2 rounded-lg border text-sm font-semibold ${calendarMode === mode ? "bg-blue-600 text-white" : "bg-white text-gray-500"}`}
+                        className={`flex-1 py-2 rounded-lg border text-sm font-semibold ${calendarMode === mode ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface text-fg-muted-alt"}`}
                       >
                         {mode.toUpperCase()}
                       </button>
@@ -5606,7 +5606,7 @@ export default function StepParametersFields({
                   <input type="text" value={calendarMeetingId} onChange={e => onChange({ calendarMeetingId: e.target.value })} className="w-full px-3 py-2.5 border rounded-md" />
                 )}
                 {renderField("Connected Calendar",
-                  <select value={calendarConnected} onChange={e => onChange({ calendarConnected: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-white">
+                  <select value={calendarConnected} onChange={e => onChange({ calendarConnected: e.target.value })} className="w-full px-3 py-2.5 border rounded-md bg-surface">
                     <option value="">Select calendar...</option>
                     <option value="c1">John Smith — Google Calendar</option>
                   </select>
@@ -5673,16 +5673,16 @@ export default function StepParametersFields({
                   {/* Source process context / override for Duplicate Process */}
                   {isDuplicate && (
                     contextSourceProc && !params.sourceProcessId ? (
-                      <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+                      <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-lg flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <span className="block text-[11px] font-medium text-slate-500">
+                          <span className="block text-[11px] font-medium text-fg-muted">
                             Duplicating From (Trigger Process)
                           </span>
-                          <span className="text-sm font-medium text-slate-900 truncate block mt-0.5">
+                          <span className="text-sm font-medium text-fg truncate block mt-0.5">
                             {contextSourceProc.name}
                           </span>
                         </div>
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200 shrink-0">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface text-fg-tertiary border border-line shrink-0">
                           Source
                         </span>
                       </div>
@@ -5698,7 +5698,7 @@ export default function StepParametersFields({
                               sourceProcessName: src?.name || "",
                             });
                           }}
-                          className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-slate-900"
+                          className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors text-fg"
                         >
                           <option value="">Trigger Process (Common / Global Fields)</option>
                           {effectiveClientProcesses.map((p: any) => (
@@ -5729,7 +5729,7 @@ export default function StepParametersFields({
                           stepDetailStage: firstStage?.id || firstStage?.name || "",
                         });
                       }}
-                      className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-slate-900"
+                      className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors text-fg"
                     >
                       <option value="">Select process...</option>
                       {effectiveClientProcesses.map((p: any) => (
@@ -5754,7 +5754,7 @@ export default function StepParametersFields({
                           stepDetailStage: val,
                         });
                       }}
-                      className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-slate-900"
+                      className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors text-fg"
                     >
                       {stages.length === 0 ? (
                         <option value="">No stages defined for this process</option>
@@ -5771,24 +5771,24 @@ export default function StepParametersFields({
                   {/* 3. Duplicate Process: Auto-copied shared fields + Unique fields to fill */}
                   {isDuplicate && selectedProc && (
                     <div className="space-y-4">
-                      <div className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-2.5">
+                      <div className="p-3.5 bg-surface border border-line rounded-lg space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            <Copy className="w-3.5 h-3.5 text-fg-muted shrink-0" />
                             <span
-                              className="text-xs font-bold text-slate-800 uppercase tracking-wider"
+                              className="text-xs font-bold text-fg-soft uppercase tracking-wider"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               Copied Shared Fields
                             </span>
                             <InfoTooltip text="Fields present in both the trigger process and the target process are automatically copied over." />
                           </div>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface-muted text-fg-tertiary shrink-0">
                             {sharedProcessFields.length} auto-copied
                           </span>
                         </div>
                         {sharedProcessFields.length === 0 ? (
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-fg-muted">
                             No shared fields detected between source and target processes.
                           </p>
                         ) : (
@@ -5796,9 +5796,9 @@ export default function StepParametersFields({
                             {sharedProcessFields.map((sf) => (
                               <span
                                 key={sf.key}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-subtle border border-line text-xs font-medium text-fg-secondary"
                               >
-                                <Check className="w-3 h-3 text-slate-500 shrink-0" />
+                                <Check className="w-3 h-3 text-fg-muted shrink-0" />
                                 {sf.label}
                               </span>
                             ))}
@@ -5807,13 +5807,13 @@ export default function StepParametersFields({
                       </div>
 
                       {uniqueProcessFields.length === 0 ? (
-                        <div className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg text-xs text-slate-500">
+                        <div className="p-3 bg-surface-subtle/70 border border-line rounded-lg text-xs text-fg-muted">
                           All fields for {selectedProc.name} already match the source process and will be copied automatically.
                         </div>
                       ) : (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500">
+                            <span className="text-xs font-medium text-fg-muted">
                               Unique Fields for {selectedProc.name} ({uniqueProcessFields.length})
                             </span>
                           </div>
@@ -5922,7 +5922,7 @@ export default function StepParametersFields({
                           stageName: nextStageName,
                         });
                       }}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                     >
                       <option value="processes">Processes</option>
                       <option value="appointment">Appointment</option>
@@ -5951,7 +5951,7 @@ export default function StepParametersFields({
                               stageName: defaultStage?.name || "",
                             });
                           }}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                          className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                         >
                           <option value="">Select process...</option>
                           {effectiveClientProcesses.map((p: any) => (
@@ -5976,7 +5976,7 @@ export default function StepParametersFields({
                                   stageName: targetStage?.name || val,
                                 });
                               }}
-                              className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                              className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                             >
                               {clientStages.length === 0 ? (
                                 <option value="">No stages defined for this process</option>
@@ -5991,12 +5991,12 @@ export default function StepParametersFields({
                           )}
 
                           {/* Optional Toggle to End Current Process */}
-                          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-4">
+                          <div className="p-4 bg-surface-subtle border border-line rounded-xl flex items-center justify-between gap-4">
                             <div>
-                              <span className="text-xs font-bold text-slate-800">
+                              <span className="text-xs font-bold text-fg-soft">
                                 End current process before moving
                               </span>
-                              <p className="text-[11px] text-slate-500 mt-0.5">
+                              <p className="text-[11px] text-fg-muted mt-0.5">
                                 Terminate the active process when transitioning the record to the new process / stage.
                               </p>
                             </div>
@@ -6007,7 +6007,7 @@ export default function StepParametersFields({
                                 onChange={(e) => onChange({ stepEndCurrentProcess: e.target.checked })}
                                 className="sr-only peer"
                               />
-                              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                              <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                             </label>
                           </div>
 
@@ -6038,7 +6038,7 @@ export default function StepParametersFields({
                               stageName: defaultStage?.name || "",
                             });
                           }}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                          className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                         >
                           {effectiveApptProcesses.map((p: any) => (
                             <option key={p.id} value={p.id}>
@@ -6065,7 +6065,7 @@ export default function StepParametersFields({
                               stageName: targetStage?.name || val,
                             });
                           }}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                          className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                         >
                           {apptStages.length === 0 ? (
                             <option value="">No stages defined for this process</option>
@@ -6104,7 +6104,7 @@ export default function StepParametersFields({
                               stageName: defaultStage?.name || "",
                             });
                           }}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                          className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                         >
                           {effectiveInvProcesses.map((p: any) => (
                             <option key={p.id} value={p.id}>
@@ -6131,7 +6131,7 @@ export default function StepParametersFields({
                               stageName: targetStage?.name || val,
                             });
                           }}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                          className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                         >
                           {invStages.length === 0 ? (
                             <option value="">No stages defined for this process</option>
@@ -6159,7 +6159,7 @@ export default function StepParametersFields({
                 onChange={e => onChange({ greetingPhrase: e.target.value })}
                 rows={3}
                 placeholder="Hi, this is Alex..."
-                className="w-full p-3 border rounded-md bg-white"
+                className="w-full p-3 border rounded-md bg-surface"
               />
             )}
 
@@ -6170,7 +6170,7 @@ export default function StepParametersFields({
                   <button
                     type="button"
                     onClick={() => onChange({ bypassStepNumbers: [...bypassStepNumbers, { id: Date.now(), phoneNumber: "", countryCode: "+1" }] })}
-                    className="text-xs text-blue-600 font-semibold flex items-center gap-1"
+                    className="text-xs text-primary-fg-600 font-semibold flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Number
                   </button>
@@ -6180,7 +6180,7 @@ export default function StepParametersFields({
                     <select
                       value={entry.countryCode}
                       onChange={e => onChange({ bypassStepNumbers: bypassStepNumbers.map((n: any) => n.id === entry.id ? { ...n, countryCode: e.target.value } : n) })}
-                      className="px-2 border rounded-md bg-white"
+                      className="px-2 border rounded-md bg-surface"
                     >
                       <option value="+1">+1</option>
                       <option value="+91">+91</option>
@@ -6195,7 +6195,7 @@ export default function StepParametersFields({
                     <button
                       type="button"
                       onClick={() => onChange({ bypassStepNumbers: bypassStepNumbers.filter((n: any) => n.id !== entry.id) })}
-                      className="text-red-500 hover:text-red-600"
+                      className="text-danger-fg-500 hover:text-danger-fg-600"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -6207,14 +6207,14 @@ export default function StepParametersFields({
             {stepKey === "liveintaketicket" && (
               <div className="space-y-4">
                 {ticketEntries.map((entry: any, index: number) => (
-                  <div key={index} className="border p-3 rounded-lg space-y-3 bg-white">
+                  <div key={index} className="border p-3 rounded-lg space-y-3 bg-surface">
                     <div className="flex justify-between">
-                      <span className="text-xs font-semibold text-gray-500">Ticket #{index + 1}</span>
+                      <span className="text-xs font-semibold text-fg-muted-alt">Ticket #{index + 1}</span>
                       {ticketEntries.length > 1 && (
                         <button
                           type="button"
                           onClick={() => onChange({ ticketEntries: ticketEntries.filter((_: any, i: number) => i !== index) })}
-                          className="text-xs text-red-500"
+                          className="text-xs text-danger-fg-500"
                         >
                           Remove
                         </button>
@@ -6223,7 +6223,7 @@ export default function StepParametersFields({
                     {renderField("Task Name", <input type="text" value={entry.taskName} onChange={e => onChange({ ticketEntries: ticketEntries.map((t: any, i: number) => i === index ? { ...t, taskName: e.target.value } : t) })} className="w-full px-3 py-2 border rounded-md" />)}
                     {renderField("Task Description", <textarea value={entry.taskDesc} onChange={e => onChange({ ticketEntries: ticketEntries.map((t: any, i: number) => i === index ? { ...t, taskDesc: e.target.value } : t) })} className="w-full px-3 py-2 border rounded-md" />)}
                     {renderField("Assignee",
-                      <select value={entry.assignee} onChange={e => onChange({ ticketEntries: ticketEntries.map((t: any, i: number) => i === index ? { ...t, assignee: e.target.value } : t) })} className="w-full px-3 py-2 border rounded-md bg-white">
+                      <select value={entry.assignee} onChange={e => onChange({ ticketEntries: ticketEntries.map((t: any, i: number) => i === index ? { ...t, assignee: e.target.value } : t) })} className="w-full px-3 py-2 border rounded-md bg-surface">
                         <option value="">Select team member...</option>
                         {availableEmployees.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
                       </select>
@@ -6239,7 +6239,7 @@ export default function StepParametersFields({
                       checklist: [{ id: `check-${Date.now()}`, text: "" }]
                     }]
                   })}
-                  className="w-full py-2 border border-dashed border-gray-300 text-blue-600 rounded-md hover:bg-blue-50/20"
+                  className="w-full py-2 border border-dashed border-line-strong-alt text-primary-fg-600 rounded-md hover:bg-primary-50/20"
                 >
                   + Add Ticket
                 </button>
@@ -6252,19 +6252,19 @@ export default function StepParametersFields({
                 <button
                   type="button"
                   onClick={() => setShowCollectInfoDropdown(!showCollectInfoDropdown)}
-                  className="w-full px-3 py-2 border rounded-md bg-white text-left flex justify-between"
+                  className="w-full px-3 py-2 border rounded-md bg-surface text-left flex justify-between"
                 >
                   <span>{collectInfoSelectedForm || "Select a form template..."}</span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
                 {showCollectInfoDropdown && (
-                  <div className="absolute top-full left-0 right-0 border rounded-md bg-white shadow-lg z-50">
+                  <div className="absolute top-full left-0 right-0 border rounded-md bg-surface shadow-lg z-50">
                     {FORM_TEMPLATES.map(t => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => { onChange({ collectInfoSelectedForm: t.name }); setShowCollectInfoDropdown(false); }}
-                        className="w-full text-left px-4 py-2 hover:bg-gray-50 text-xs bg-white"
+                        className="w-full text-left px-4 py-2 hover:bg-surface-subtle text-xs bg-surface"
                       >
                         {t.name}
                       </button>
@@ -6298,7 +6298,7 @@ export default function StepParametersFields({
                           title: appointmentTitle || `${s?.name || "New"} Appointment`,
                         });
                       }}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 transition-colors font-medium text-slate-800"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 transition-colors font-medium text-fg-soft"
                     >
                       <option value="">Select service...</option>
                       {services.map((srv) => (
@@ -6318,7 +6318,7 @@ export default function StepParametersFields({
                         value={params.title ?? ""}
                         onChange={(e) => onChange({ title: e.target.value })}
                         placeholder="e.g. Initial Consultation - {{client_name}}"
-                        className={`w-full pl-3.5 ${params.title ? "pr-16" : "pr-9"} py-2 border border-slate-200 rounded-xl bg-white text-xs focus:outline-none focus:border-blue-500`}
+                        className={`w-full pl-3.5 ${params.title ? "pr-16" : "pr-9"} py-2 border border-line rounded-xl bg-surface text-xs focus:outline-none focus:border-primary-500`}
                       />
                       {renderInputTrailingIcons({
                         onOpenPicker: () => {
@@ -6333,15 +6333,15 @@ export default function StepParametersFields({
                   )}
 
                   {/* Logical Date & Time Scheduling */}
-                  <div className="space-y-3 p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl">
+                  <div className="space-y-3 p-3.5 bg-surface-subtle/70 border border-line rounded-xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                        <span className="text-xs font-semibold text-slate-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                          Appointment Schedule (Date & Time) <span className="text-rose-500">*</span>
+                        <Calendar className="w-3.5 h-3.5 text-primary-fg-600" />
+                        <span className="text-xs font-semibold text-fg-soft" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Appointment Schedule (Date & Time) <span className="text-accent-rose-fg-500">*</span>
                         </span>
                       </div>
-                      <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold text-primary-fg-700 bg-primary-50 border border-primary-200 px-2 py-0.5 rounded-full">
                         Logical Timing
                       </span>
                     </div>
@@ -6349,21 +6349,21 @@ export default function StepParametersFields({
                     {/* Offset Value + Unit + Direction */}
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">Time Amount</label>
+                        <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">Time Amount</label>
                         <input
                           type="number"
                           min={0}
                           value={params.scheduleOffsetValue ?? 1}
                           onChange={(e) => onChange({ scheduleOffsetValue: Math.max(0, parseInt(e.target.value) || 0) })}
-                          className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                          className="w-full px-3 py-1.5 border border-line rounded-lg bg-surface text-xs font-medium text-fg focus:outline-none focus:border-primary-500"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">Time Unit</label>
+                        <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">Time Unit</label>
                         <select
                           value={params.scheduleOffsetUnit || "days"}
                           onChange={(e) => onChange({ scheduleOffsetUnit: e.target.value })}
-                          className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500 cursor-pointer"
+                          className="w-full px-2.5 py-1.5 border border-line rounded-lg bg-surface text-xs font-medium text-fg focus:outline-none focus:border-primary-500 cursor-pointer"
                         >
                           <option value="hours">Hours</option>
                           <option value="days">Days</option>
@@ -6372,11 +6372,11 @@ export default function StepParametersFields({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">Timing</label>
+                        <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">Timing</label>
                         <select
                           value={params.scheduleDirection || "after"}
                           onChange={(e) => onChange({ scheduleDirection: e.target.value })}
-                          className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500 cursor-pointer"
+                          className="w-full px-2.5 py-1.5 border border-line rounded-lg bg-surface text-xs font-medium text-fg focus:outline-none focus:border-primary-500 cursor-pointer"
                         >
                           <option value="after">After</option>
                           <option value="before">Before</option>
@@ -6387,7 +6387,7 @@ export default function StepParametersFields({
                     {/* Relative Baseline / Anchor */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="block text-[11px] font-semibold text-slate-600">
+                        <label className="block text-[11px] font-semibold text-fg-tertiary">
                           Relative To (Reference Event)
                         </label>
                         {params.scheduleAnchor === "field_token" && (
@@ -6398,7 +6398,7 @@ export default function StepParametersFields({
                               setFieldModalMode("assignProcessFieldToken");
                               setIsFieldRegistryModalOpen(true);
                             }}
-                            className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                            className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                           >
                             Select Date Field
                           </button>
@@ -6407,7 +6407,7 @@ export default function StepParametersFields({
                       <select
                         value={params.scheduleAnchor || "client_created"}
                         onChange={(e) => onChange({ scheduleAnchor: e.target.value })}
-                        className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500 cursor-pointer"
+                        className="w-full px-3 py-2 border border-line rounded-lg bg-surface text-xs font-medium text-fg focus:outline-none focus:border-primary-500 cursor-pointer"
                       >
                         <option value="client_created">Client Created (Intake Date)</option>
                         <option value="process_enrolled">Process Enrolled Date</option>
@@ -6421,7 +6421,7 @@ export default function StepParametersFields({
                           value={params.scheduleAnchorField || ""}
                           onChange={(e) => onChange({ scheduleAnchorField: e.target.value })}
                           placeholder="e.g. {{client.date_of_birth}} or {{process.due_date}}"
-                          className="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-500"
+                          className="w-full px-3 py-1.5 border border-line rounded-lg bg-surface text-xs font-mono text-fg focus:outline-none focus:border-primary-500"
                         />
                       )}
                     </div>
@@ -6435,7 +6435,7 @@ export default function StepParametersFields({
                     <select
                       value={params.locationType || "in-person"}
                       onChange={(e) => onChange({ locationType: e.target.value })}
-                      className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-xs focus:outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-xs focus:outline-none focus:border-primary-500"
                     >
                       <option value="in-person">In-Person Clinic</option>
                       <option value="video">Telehealth / Video Call</option>
@@ -6449,7 +6449,7 @@ export default function StepParametersFields({
                     <select
                       value={params.assignedTo || ""}
                       onChange={(e) => onChange({ assignedTo: e.target.value })}
-                      className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-xs focus:outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-xs focus:outline-none focus:border-primary-500"
                     >
                       <option value="">Any Available Staff</option>
                       {availableEmployees.map((emp) => (
@@ -6483,7 +6483,7 @@ export default function StepParametersFields({
                     <select
                       value={selectedContactType}
                       onChange={(e) => onChange({ contactType: e.target.value })}
-                      className="w-full h-10 px-3 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-slate-900"
+                      className="w-full h-10 px-3 py-2 border border-line rounded-lg bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors text-fg"
                     >
                       {contactCategories.map((cat) => (
                         <option key={cat} value={cat}>
@@ -6493,8 +6493,8 @@ export default function StepParametersFields({
                     </select>
                   )}
 
-                  <div className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg flex items-start gap-2.5 text-xs text-slate-600">
-                    <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                  <div className="p-3 bg-surface-subtle/70 border border-line rounded-lg flex items-start gap-2.5 text-xs text-fg-tertiary">
+                    <Info className="w-4 h-4 text-fg-subtle shrink-0 mt-0.5" />
                     <span>
                       Map contact parameters below or use the field picker icon inside each input. Any fields left blank fall back to the trigger payload automatically.
                     </span>
@@ -6519,7 +6519,7 @@ export default function StepParametersFields({
                   <select
                     value={params.appointmentBookingMethod || ""}
                     onChange={e => onChange({ appointmentBookingMethod: e.target.value })}
-                    className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                    className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                   >
                     <option value="">Select a booking method...</option>
                     <option value="text-link">Text Booking Link</option>
@@ -6529,28 +6529,28 @@ export default function StepParametersFields({
                 )}
 
                 {/* PRD 4.2: Auto-generate invoice on booking toggle */}
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                <div className="p-3 bg-surface-subtle border border-line rounded-lg space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold text-slate-800">Auto-generate invoice on booking</p>
-                      <p className="text-[11px] text-slate-500">Automatically creates an invoice when the AI books this appointment</p>
+                      <p className="text-xs font-semibold text-fg-soft">Auto-generate invoice on booking</p>
+                      <p className="text-[11px] text-fg-muted">Automatically creates an invoice when the AI books this appointment</p>
                     </div>
                     <input
                       type="checkbox"
                       checked={params.autoGenerateInvoice ?? true}
                       onChange={e => onChange({ autoGenerateInvoice: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 rounded cursor-pointer"
+                      className="w-4 h-4 text-primary-fg-600 rounded cursor-pointer"
                     />
                   </div>
 
                   {(params.autoGenerateInvoice ?? true) && (
-                    <div className="space-y-3 pt-1 border-t border-slate-200">
+                    <div className="space-y-3 pt-1 border-t border-line">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">Service to bill *</label>
+                        <label className="block text-xs font-medium text-fg-secondary mb-1">Service to bill *</label>
                         <select
                           value={params.serviceToBillId || "srv-1"}
                           onChange={e => onChange({ serviceToBillId: e.target.value })}
-                          className="w-full px-3 py-2 border border-slate-200 rounded-md bg-white text-xs"
+                          className="w-full px-3 py-2 border border-line rounded-md bg-surface text-xs"
                         >
                           {MOCK_SERVICES.map(srv => (
                             <option key={srv.id} value={srv.id}>
@@ -6561,13 +6561,13 @@ export default function StepParametersFields({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">Flat Fee Override ($)</label>
+                        <label className="block text-xs font-medium text-fg-secondary mb-1">Flat Fee Override ($)</label>
                         <input
                           type="number"
                           placeholder="Default service price"
                           value={params.serviceFeeOverride || ""}
                           onChange={e => onChange({ serviceFeeOverride: parseFloat(e.target.value) || 0 })}
-                          className="w-full px-3 py-1.5 border border-slate-200 rounded-md bg-white text-xs"
+                          className="w-full px-3 py-1.5 border border-line rounded-md bg-surface text-xs"
                         />
                       </div>
                     </div>
@@ -6583,7 +6583,7 @@ export default function StepParametersFields({
                   <select
                     value={params.invoiceChannel || "whatsapp"}
                     onChange={e => onChange({ invoiceChannel: e.target.value })}
-                    className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                    className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                   >
                     <option value="whatsapp">WhatsApp (Recommended)</option>
                     <option value="sms">SMS Text</option>
@@ -6593,12 +6593,12 @@ export default function StepParametersFields({
                 )}
 
                 {renderField("Payment Link Template",
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1 text-xs">
-                    <div className="font-semibold text-slate-800">lib-tpl-invoice-payment</div>
-                    <div className="text-slate-600 italic">
+                  <div className="p-3 bg-surface-subtle border border-line rounded-lg space-y-1 text-xs">
+                    <div className="font-semibold text-fg-soft">lib-tpl-invoice-payment</div>
+                    <div className="text-fg-tertiary italic">
                       "Hi &#123;&#123;contact_name&#125;&#125;, your invoice &#123;&#123;invoice_number&#125;&#125; for &#123;&#123;invoice_amount&#125;&#125; is ready. Due &#123;&#123;due_date&#125;&#125;."
                     </div>
-                    <div className="text-blue-600 font-medium text-[11px] pt-1">
+                    <div className="text-primary-fg-600 font-medium text-[11px] pt-1">
                       Button: [Pay Invoice Now] (URL: &#123;&#123;payment_link&#125;&#125;)
                     </div>
                   </div>
@@ -6718,7 +6718,7 @@ export default function StepParametersFields({
                     <select
                       value={currentBillFor}
                       onChange={(e) => handleBillForChange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all font-medium text-slate-800"
+                      className="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all font-medium text-fg-soft"
                     >
                       <option value="appointment" disabled={!canSupplyAppointment}>
                         Appointment's service {!canSupplyAppointment ? "(Unavailable - no appointment in trigger)" : ""}
@@ -6732,35 +6732,35 @@ export default function StepParametersFields({
 
                   {/* Quantity and Discount per type */}
                   {currentBillFor === "appointment" && (
-                    <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl space-y-3">
-                      <p className="text-xs text-slate-500">Service automatically pulled from the appointment.</p>
+                    <div className="p-3.5 bg-surface-subtle border border-line/90 rounded-xl space-y-3">
+                      <p className="text-xs text-fg-muted">Service automatically pulled from the appointment.</p>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Quantity</label>
                           <input
                             type="number"
                             value={1}
                             disabled
                             readOnly
-                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-slate-100 text-slate-500 font-semibold cursor-not-allowed text-sm"
+                            className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface-muted text-fg-muted font-semibold cursor-not-allowed text-sm"
                           />
-                          <span className="text-[10px] text-slate-400 mt-0.5 block">Fixed to 1 for appointment</span>
+                          <span className="text-[10px] text-fg-subtle mt-0.5 block">Fixed to 1 for appointment</span>
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Discount</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Discount</label>
                           <div className="flex items-center gap-1.5">
                             <input
                               type="number"
                               min={0}
                               value={params.discount ?? 0}
                               onChange={(e) => onChange({ discount: Math.max(0, parseFloat(e.target.value) || 0) })}
-                              className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                               placeholder="0"
                             />
                             <select
                               value={params.discountType || "%"}
                               onChange={(e) => onChange({ discountType: e.target.value })}
-                              className="px-2.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-700 focus:outline-none"
+                              className="px-2.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-secondary focus:outline-none"
                             >
                               <option value="%">%</option>
                               <option value="$">$</option>
@@ -6772,34 +6772,34 @@ export default function StepParametersFields({
                   )}
 
                   {currentBillFor === "client" && (
-                    <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl space-y-3">
-                      <p className="text-xs text-slate-500">Service automatically pulled from the client profile.</p>
+                    <div className="p-3.5 bg-surface-subtle border border-line/90 rounded-xl space-y-3">
+                      <p className="text-xs text-fg-muted">Service automatically pulled from the client profile.</p>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Quantity</label>
                           <input
                             type="number"
                             min={1}
                             value={params.quantity || 1}
                             onChange={(e) => onChange({ quantity: Math.max(1, parseInt(e.target.value) || 1) })}
-                            className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Discount</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Discount</label>
                           <div className="flex items-center gap-1.5">
                             <input
                               type="number"
                               min={0}
                               value={params.discount ?? 0}
                               onChange={(e) => onChange({ discount: Math.max(0, parseFloat(e.target.value) || 0) })}
-                              className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                               placeholder="0"
                             />
                             <select
                               value={params.discountType || "%"}
                               onChange={(e) => onChange({ discountType: e.target.value })}
-                              className="px-2.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-700 focus:outline-none"
+                              className="px-2.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-secondary focus:outline-none"
                             >
                               <option value="%">%</option>
                               <option value="$">$</option>
@@ -6812,18 +6812,18 @@ export default function StepParametersFields({
 
                   {currentBillFor === "choose" && (
                     <div className="space-y-3">
-                      <label className="block text-sm font-semibold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-sm font-semibold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Services
                       </label>
                       {selectedServices.map((item: any, idx: number) => (
-                        <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl space-y-3">
+                        <div key={idx} className="p-3.5 bg-surface-subtle border border-line/90 rounded-xl space-y-3">
                           <div className="flex items-center gap-2">
                             <div className="flex-1">
-                              <label className="block text-xs font-semibold text-slate-700 mb-1">Service</label>
+                              <label className="block text-xs font-semibold text-fg-secondary mb-1">Service</label>
                               <select
                                 value={item.serviceId}
                                 onChange={(e) => handleSelectServiceChange(idx, e.target.value)}
-                                className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3.5 py-2 bg-surface border border-line rounded-xl text-sm font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                               >
                                 {MOCK_SERVICES.map(s => (
                                   <option key={s.id} value={s.id}>
@@ -6836,7 +6836,7 @@ export default function StepParametersFields({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveService(idx)}
-                                className="mt-5 p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                className="mt-5 p-2 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors"
                                 title="Remove service"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -6846,30 +6846,30 @@ export default function StepParametersFields({
 
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+                              <label className="block text-xs font-semibold text-fg-secondary mb-1">Quantity</label>
                               <input
                                 type="number"
                                 min={1}
                                 value={item.quantity || 1}
                                 onChange={(e) => handleUpdateServiceQty(idx, Math.max(1, parseInt(e.target.value) || 1))}
-                                className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1">Discount</label>
+                              <label className="block text-xs font-semibold text-fg-secondary mb-1">Discount</label>
                               <div className="flex items-center gap-1.5">
                                 <input
                                   type="number"
                                   min={0}
                                   value={item.discount ?? 0}
                                   onChange={(e) => handleUpdateServiceDiscount(idx, Math.max(0, parseFloat(e.target.value) || 0))}
-                                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                                   placeholder="0"
                                 />
                                 <select
                                   value={item.discountType || "%"}
                                   onChange={(e) => handleUpdateServiceDiscountType(idx, e.target.value)}
-                                  className="px-2.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-700 focus:outline-none"
+                                  className="px-2.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-secondary focus:outline-none"
                                 >
                                   <option value="%">%</option>
                                   <option value="$">$</option>
@@ -6883,7 +6883,7 @@ export default function StepParametersFields({
                       <button
                         type="button"
                         onClick={handleAddService}
-                        className="w-full py-2 px-3 border border-dashed border-slate-300 hover:border-blue-400 rounded-xl text-xs font-semibold text-blue-600 hover:bg-blue-50/50 flex items-center justify-center gap-1.5 transition-colors"
+                        className="w-full py-2 px-3 border border-dashed border-line-strong hover:border-primary-400 rounded-xl text-xs font-semibold text-primary-fg-600 hover:bg-primary-50/50 flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add another service
@@ -6901,9 +6901,9 @@ export default function StepParametersFields({
                           max={365}
                           value={dueDays}
                           onChange={(e) => onChange({ dueDays: Math.max(0, parseInt(e.target.value) || 0) })}
-                          className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
-                        <span className="text-sm font-medium text-slate-600 shrink-0">days</span>
+                        <span className="text-sm font-medium text-fg-tertiary shrink-0">days</span>
                       </div>
                     )}
 
@@ -6911,7 +6911,7 @@ export default function StepParametersFields({
                       <select
                         value={paymentMode}
                         onChange={(e) => onChange({ paymentMode: e.target.value })}
-                        className="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3.5 py-2 border border-line rounded-xl bg-surface text-sm font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                       >
                         <option value="Bank Transfer">Bank Transfer (Clinic default)</option>
                         <option value="Card">Card</option>
@@ -6927,12 +6927,12 @@ export default function StepParametersFields({
             {/* Stage Entry Action: Send Payment (Records category) */}
             {stepKey === "send_payment" && (
               <div className="space-y-4">
-                <div className="p-3 bg-blue-50/60 border border-blue-200/80 rounded-xl space-y-1 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-blue-900">
+                <div className="p-3 bg-primary-50/60 border border-primary-200/80 rounded-xl space-y-1 text-xs">
+                  <div className="flex items-center gap-2 font-semibold text-primary-fg-900">
                     <span>Send Payment Link</span>
                     <InfoTooltip text="Sends a secure payment collection link directly to the contact." />
                   </div>
-                  <p className="text-blue-700/80 text-[11px]">
+                  <p className="text-primary-fg-700/80 text-[11px]">
                     Dispatches the client's current outstanding balance or invoice link.
                   </p>
                 </div>
@@ -6941,7 +6941,7 @@ export default function StepParametersFields({
                   <select
                     value={params.channel || "whatsapp"}
                     onChange={e => onChange({ channel: e.target.value })}
-                    className="w-full px-3 py-2.5 border rounded-md bg-white text-sm"
+                    className="w-full px-3 py-2.5 border rounded-md bg-surface text-sm"
                   >
                     <option value="whatsapp">WhatsApp</option>
                     <option value="sms">SMS Text</option>
@@ -6987,7 +6987,7 @@ export default function StepParametersFields({
                         setSmartAnalysisTrackWhat("");
                         setSmartAnalysisCaptureDesc("");
                       }}
-                      className="w-full py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700"
+                      className="w-full py-2 bg-primary-600 text-fg-on-emphasis rounded-md font-semibold hover:bg-primary-700"
                     >
                       Add Scenario
                     </button>
@@ -6995,15 +6995,15 @@ export default function StepParametersFields({
                 )}
                 <div className="space-y-2">
                   {callAnalysisScenarios.map((scenario: any, i: number) => (
-                    <div key={scenario.id} className="p-3 border rounded bg-gray-50 flex justify-between items-center text-xs text-left">
+                    <div key={scenario.id} className="p-3 border rounded bg-surface-subtle flex justify-between items-center text-xs text-left">
                       <div>
                         <p className="font-semibold">{scenario.name}</p>
-                        <p className="text-gray-500">{scenario.description}</p>
+                        <p className="text-fg-muted-alt">{scenario.description}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onChange({ callAnalysisScenarios: callAnalysisScenarios.filter((x: any) => x.id !== scenario.id) })}
-                        className="text-red-500"
+                        className="text-danger-fg-500"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -7028,7 +7028,7 @@ export default function StepParametersFields({
                 value={callHangupMessage}
                 onChange={e => onChange({ callHangupMessage: e.target.value })}
                 placeholder="Goodbye..."
-                className="w-full p-3 border rounded-md bg-white"
+                className="w-full p-3 border rounded-md bg-surface"
               />
             )}
 
@@ -7043,7 +7043,7 @@ export default function StepParametersFields({
 
             {stepKey === "endworkflow" && (
               <div className="space-y-2">
-                <p className="text-sm text-gray-500">Terminates the workflow immediately.</p>
+                <p className="text-sm text-fg-muted-alt">Terminates the workflow immediately.</p>
               </div>
             )}
 
@@ -7055,7 +7055,7 @@ export default function StepParametersFields({
                   <select
                     value={params.paymentProvider || "stripe"}
                     onChange={(e) => onChange({ paymentProvider: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   >
                     <option value="stripe">Online Payment Link (Stripe Hosted)</option>
                     <option value="clinic_portal">Patient Portal Direct Pay</option>
@@ -7065,7 +7065,7 @@ export default function StepParametersFields({
                   <select
                     value={params.deliveryChannel || "whatsapp_sms"}
                     onChange={(e) => onChange({ deliveryChannel: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   >
                     <option value="whatsapp_sms">WhatsApp & SMS Notification</option>
                     <option value="whatsapp">WhatsApp Only</option>
@@ -7079,7 +7079,7 @@ export default function StepParametersFields({
                     onChange={(e) => onChange({ customMessage: e.target.value })}
                     placeholder="Hi {client_name}, here is your secure checkout link for your session..."
                     rows={2}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   />
                 )}
               </div>
@@ -7091,7 +7091,7 @@ export default function StepParametersFields({
                   <select
                     value={params.channel || "whatsapp"}
                     onChange={(e) => onChange({ channel: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   >
                     <option value="whatsapp">WhatsApp</option>
                     <option value="email">Email</option>
@@ -7104,9 +7104,9 @@ export default function StepParametersFields({
                     id="includePdfAttachment"
                     checked={params.includePdf !== false}
                     onChange={(e) => onChange({ includePdf: e.target.checked })}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500"
                   />
-                  <label htmlFor="includePdfAttachment" className="text-xs text-gray-700 font-medium">
+                  <label htmlFor="includePdfAttachment" className="text-xs text-fg-secondary-alt font-medium">
                     Attach downloadable PDF invoice statement
                   </label>
                 </div>
@@ -7126,7 +7126,7 @@ export default function StepParametersFields({
                         value={params.duration || 5}
                         onChange={(e) => onChange({ duration: parseInt(e.target.value) || 1 })}
                         min={1}
-                        className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                        className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                       />
                     )}
                   </div>
@@ -7135,7 +7135,7 @@ export default function StepParametersFields({
                       <select
                         value={params.unit || "minutes"}
                         onChange={(e) => onChange({ unit: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                        className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                       >
                         <option value="seconds">Seconds</option>
                         <option value="minutes">Minutes</option>
@@ -7157,7 +7157,7 @@ export default function StepParametersFields({
                     min={2}
                     max={6}
                     onChange={(e) => onChange({ branchCount: Math.min(6, Math.max(2, parseInt(e.target.value) || 2)) })}
-                    className="w-full px-3 py-2 bg-white border border-border rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm"
                   />
                 )}
               </div>
@@ -7220,8 +7220,8 @@ export default function StepParametersFields({
                   {/* Select Entity Dice */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-semibold text-gray-700">Select Entity *</label>
-                      <span className="text-[11px] text-gray-400">Target entity for template</span>
+                      <label className="text-xs font-semibold text-fg-secondary-alt">Select Entity *</label>
+                      <span className="text-[11px] text-fg-subtle-alt">Target entity for template</span>
                     </div>
                     <div className="grid grid-cols-4 gap-2">
                       {ENTITY_CONFIG.map(({ key, label, icon: Icon }) => {
@@ -7236,15 +7236,15 @@ export default function StepParametersFields({
                             onClick={() => handleEntityChange(key)}
                             className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1.5 ${
                               isSelected
-                                ? "bg-blue-50/80 border-blue-500 text-blue-700 shadow-sm ring-1 ring-blue-500/30 font-semibold"
-                                : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                                ? "bg-primary-50/80 border-primary-500 text-primary-fg-700 shadow-sm ring-1 ring-primary-500/30 font-semibold"
+                                : "bg-surface border-line text-fg-tertiary hover:border-line-strong hover:bg-surface-subtle"
                             }`}
                           >
-                            <Icon className={`w-4 h-4 ${isSelected ? "text-blue-600" : "text-slate-400"}`} />
+                            <Icon className={`w-4 h-4 ${isSelected ? "text-primary-fg-600" : "text-fg-subtle"}`} />
                             <span className="text-xs leading-none">{label}</span>
                             <span
                               className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-full ${
-                                isSelected ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500"
+                                isSelected ? "bg-primary-100 text-primary-fg-700" : "bg-surface-muted text-fg-muted"
                               }`}
                             >
                               {entityCount}
@@ -7257,26 +7257,26 @@ export default function StepParametersFields({
 
                   {/* Scope Feedback Badge */}
                   {activeRule ? (
-                    <div className="flex items-center justify-between px-3 py-2 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs text-amber-900">
+                    <div className="flex items-center justify-between px-3 py-2 bg-warning-50/80 border border-warning-200/80 rounded-xl text-xs text-warning-fg-900">
                       <div className="flex items-center gap-2">
-                        <Sliders className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <Sliders className="w-3.5 h-3.5 text-warning-fg-600 shrink-0" />
                         <span className="font-medium text-[11px]">
-                          Filtered by Scope: <strong className="font-bold text-amber-950">{activeRule.industryCategory}</strong>
+                          Filtered by Scope: <strong className="font-bold text-warning-fg-950">{activeRule.industryCategory}</strong>
                           {activeRule.industries && activeRule.industries.length > 0 && ` • ${activeRule.industries.join(", ")}`}
                           {activeRule.locations && activeRule.locations.length > 0 && ` • ${activeRule.locations.join(", ")}`}
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold bg-amber-100/90 text-amber-800 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold bg-warning-100/90 text-warning-fg-800 px-2 py-0.5 rounded-md">
                         {availableTemplates.length} matching
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
-                      <span className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                    <div className="flex items-center justify-between px-3 py-2 bg-surface-subtle border border-line rounded-xl text-xs text-fg-tertiary">
+                      <span className="text-[11px] text-fg-muted flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-success-500 inline-block" />
                         Global Scope (All industries & locations)
                       </span>
-                      <span className="text-[10px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                      <span className="text-[10px] font-semibold text-fg-muted bg-surface px-2 py-0.5 rounded-md border border-line">
                         {availableTemplates.length} templates
                       </span>
                     </div>
@@ -7288,14 +7288,14 @@ export default function StepParametersFields({
                       {renderField(
                         <div className="flex items-center justify-between">
                           <span>Select Template ({selectedEntity.toUpperCase()})</span>
-                          <span className="text-[11px] text-gray-500 font-normal">
+                          <span className="text-[11px] text-fg-muted-alt font-normal">
                             {availableTemplates.length} available
                           </span>
                         </div>,
                         <select
                           value={currentTemplateId}
                           onChange={(e) => handleTemplateSelect(e.target.value)}
-                          className="w-full px-3 py-2.5 bg-white border border-border rounded-xl text-xs font-medium focus:border-blue-500 outline-none"
+                          className="w-full px-3 py-2.5 bg-surface border border-border rounded-xl text-xs font-medium focus:border-primary-500 outline-none"
                         >
                           {availableTemplates.map((tpl) => (
                             <option key={tpl.id} value={tpl.id}>
@@ -7307,11 +7307,11 @@ export default function StepParametersFields({
 
                       {/* Selected Template Description Card */}
                       {activeTemplate && (
-                        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-2.5">
-                          <FileCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div className="p-3 bg-surface-subtle border border-line rounded-xl flex items-start gap-2.5">
+                          <FileCheck className="w-4 h-4 text-primary-fg-600 shrink-0 mt-0.5" />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-800">{activeTemplate.name}</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
+                            <p className="text-xs font-bold text-fg-soft">{activeTemplate.name}</p>
+                            <p className="text-[11px] text-fg-muted mt-0.5">
                               {activeTemplate.extractedFields?.length || 0} fillable fields mapped • Category: {activeTemplate.category}
                               {activeTemplate.scopingRules && activeTemplate.scopingRules.length > 0
                                 ? ` • Scoped to ${activeTemplate.scopingRules.map((r) => r.industryCategory).filter(Boolean).join(", ")}`
@@ -7322,16 +7322,16 @@ export default function StepParametersFields({
                       )}
                     </>
                   ) : (
-                    <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center space-y-2">
-                      <FileCheck className="w-6 h-6 text-slate-400 mx-auto" />
-                      <p className="text-xs font-semibold text-slate-700">No {selectedEntity} templates match this scope</p>
-                      <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                    <div className="p-4 bg-surface-subtle border border-dashed border-line-strong rounded-xl text-center space-y-2">
+                      <FileCheck className="w-6 h-6 text-fg-subtle mx-auto" />
+                      <p className="text-xs font-semibold text-fg-secondary">No {selectedEntity} templates match this scope</p>
+                      <p className="text-[11px] text-fg-muted max-w-sm mx-auto">
                         No templates for entity "{selectedEntity}" match the active scope rule ({activeRule?.industryCategory || "specified scope"}).
                       </p>
                       <Link
                         to="/admin/document-templates"
                         target="_blank"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 underline pt-1"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 underline pt-1"
                       >
                         Manage Document Templates <ExternalLink className="w-3 h-3" />
                       </Link>
@@ -7341,7 +7341,7 @@ export default function StepParametersFields({
                   {/* Document Name / Title */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-gray-700">Document Title / File Name</label>
+                      <label className="text-xs font-semibold text-fg-secondary-alt">Document Title / File Name</label>
                       <VariablePickerButton
                         targetRef={getRefForField("docNameInput")}
                         value={docName}
@@ -7355,7 +7355,7 @@ export default function StepParametersFields({
                       value={docName}
                       onChange={(e) => onChange({ documentName: e.target.value })}
                       placeholder="e.g. {client_name} - Consultation Intake Document"
-                      className="w-full px-3 py-2 bg-white border border-border rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs"
                     />
                   </div>
 
@@ -7365,7 +7365,7 @@ export default function StepParametersFields({
                       <select
                         value={params.fileType || "pdf"}
                         onChange={(e) => onChange({ fileType: e.target.value })}
-                        className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                       >
                         <option value="pdf">PDF Document (.pdf)</option>
                         <option value="doc">Word Document (.docx)</option>

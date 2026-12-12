@@ -192,8 +192,8 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
             ) : (
               <User className="w-5 h-5 text-primary" />
             )}
-            <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-white rounded-full flex items-center justify-center border border-gray-200 shadow-xs">
-              <svg className="w-2 h-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-surface rounded-full flex items-center justify-center border border-line-alt shadow-xs">
+              <svg className="w-2 h-2 text-fg-tertiary-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -201,8 +201,8 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
           </div>
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-sm font-bold text-[#020817] leading-tight truncate">{personalInfo.fullName}</h3>
-          <p className="text-xs text-[#6B7280] leading-tight truncate mt-0.5">{personalInfo.email}</p>
+          <h3 className="text-sm font-bold text-fg-max-alt leading-tight truncate">{personalInfo.fullName}</h3>
+          <p className="text-xs text-fg-muted-alt4 leading-tight truncate mt-0.5">{personalInfo.email}</p>
         </div>
       </div>
     </div>
@@ -219,7 +219,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
       <div className="relative">
         <div className="space-y-6 pb-20">
           {/* Tabs */}
-          <div className="border-b border-gray-200 relative">
+          <div className="border-b border-line-alt relative">
             <div className="overflow-x-auto relative" style={{ scrollbarWidth: 'thin' }}>
               <div className="flex items-center gap-1 whitespace-nowrap">
                 <button
@@ -227,7 +227,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "personal-info"
                       ? "border-primary text-primary"
-                      : "border-transparent text-gray-600 hover:text-gray-900"
+                      : "border-transparent text-fg-tertiary-alt hover:text-fg-alt"
                   }`}
                 >
                   Personal Info
@@ -237,7 +237,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "calendar"
                       ? "border-primary text-primary"
-                      : "border-transparent text-gray-600 hover:text-gray-900"
+                      : "border-transparent text-fg-tertiary-alt hover:text-fg-alt"
                   }`}
                 >
                   Calendar
@@ -247,13 +247,13 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === "security"
                       ? "border-primary text-primary"
-                      : "border-transparent text-gray-600 hover:text-gray-900"
+                      : "border-transparent text-fg-tertiary-alt hover:text-fg-alt"
                   }`}
                 >
                   Security
                 </button>
               </div>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent pointer-events-none" />
+              <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-surface to-transparent pointer-events-none" />
             </div>
           </div>
 
@@ -263,7 +263,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               <div className="grid grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Full Name</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Full Name</label>
                   <Input
                     value={personalInfo.fullName}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, fullName: e.target.value })}
@@ -273,7 +273,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Email */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Email</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Email</label>
                   <Input
                     type="email"
                     value={personalInfo.email}
@@ -284,7 +284,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Phone */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Phone</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Phone</label>
                   <Input
                     type="tel"
                     value={personalInfo.phone}
@@ -295,7 +295,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Gender */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Gender</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Gender</label>
                   <Select value={personalInfo.gender} onValueChange={(value) => setPersonalInfo({ ...personalInfo, gender: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -311,7 +311,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Date of Birth */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Date of Birth</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Date of Birth</label>
                   <Input
                     type="date"
                     value={personalInfo.dateOfBirth}
@@ -322,7 +322,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Role */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Role</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Role</label>
                   <Select value={personalInfo.role} onValueChange={(value) => setPersonalInfo({ ...personalInfo, role: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -338,7 +338,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Language */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Language</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Language</label>
                   <Select value={personalInfo.language} onValueChange={(value) => setPersonalInfo({ ...personalInfo, language: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -355,7 +355,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Country */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Country</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Country</label>
                   <Select value={personalInfo.country} onValueChange={(value) => setPersonalInfo({ ...personalInfo, country: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -372,7 +372,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Timezone */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Timezone</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Timezone</label>
                   <Select value={personalInfo.timezone} onValueChange={(value) => setPersonalInfo({ ...personalInfo, timezone: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -389,13 +389,13 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
                 {/* Status */}
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Status</label>
+                  <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">Status</label>
                   <div className="flex items-center gap-2 h-9">
                     <Switch
                       checked={personalInfo.status}
                       onCheckedChange={(checked) => setPersonalInfo({ ...personalInfo, status: checked })}
                     />
-                    <span className="text-sm text-gray-700">{personalInfo.status ? "Active" : "Inactive"}</span>
+                    <span className="text-sm text-fg-secondary-alt">{personalInfo.status ? "Active" : "Inactive"}</span>
                   </div>
                 </div>
               </div>
@@ -404,7 +404,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               {customPersonalFields.map((field) => (
                 <div key={field.id} className="grid grid-cols-2 gap-4">
                   <div className="col-span-1">
-                    <label className="block text-xs font-medium text-gray-700 mb-1.5">{field.label}</label>
+                    <label className="block text-xs font-medium text-fg-secondary-alt mb-1.5">{field.label}</label>
                     <Input
                       value={field.value}
                       onChange={(e) => {
@@ -419,12 +419,12 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               ))}
 
               {/* Add Field Actions */}
-              <div className="pt-6 mt-6 border-t border-gray-200">
+              <div className="pt-6 mt-6 border-t border-line-alt">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setShowSelectFieldModal(true)}
                     className="text-sm font-medium transition-colors cursor-pointer"
-                    style={{ color: "#4F8EF7", fontFamily: "Outfit, sans-serif", fontSize: "14px", borderBottom: "1px dashed #4F8EF7", paddingBottom: "2px" }}
+                    style={{ color: "var(--link-alt)", fontFamily: "Outfit, sans-serif", fontSize: "14px", borderBottom: "1px dashed #4F8EF7", paddingBottom: "2px" }}
                   >
                     Select field
                   </button>
@@ -437,29 +437,29 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
           {activeTab === "calendar" && (
             <div className="space-y-6">
               {/* Sync with Calendar Hero Section */}
-              <div className="flex items-start gap-6 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
-                  <Calendar className="w-10 h-10 text-white" />
+              <div className="flex items-start gap-6 p-6 bg-gradient-to-br from-primary-50 to-accent-indigo-50 rounded-xl border border-primary-100">
+                <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-accent-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <Calendar className="w-10 h-10 text-fg-on-emphasis" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">Sync with your Calendar</h3>
-                  <p className="text-sm text-gray-600">
+                  <h3 className="text-lg font-bold text-fg-alt mb-2">Sync with your Calendar</h3>
+                  <p className="text-sm text-fg-tertiary-alt">
                     Connect your calendar accounts to automatically sync appointments and prevent double bookings across all your platforms.
                   </p>
                 </div>
               </div>
 
               {/* Full Calendar View */}
-              <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+              <div className="border border-line-alt rounded-lg overflow-hidden bg-surface">
                 {/* Calendar Header */}
-                <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+                <div className="p-4 border-b border-line-alt flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setCalendarView("day")}
                       className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                         calendarView === "day"
-                          ? "bg-primary text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          ? "bg-primary text-fg-on-emphasis"
+                          : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                       }`}
                     >
                       Day
@@ -468,8 +468,8 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       onClick={() => setCalendarView("week")}
                       className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                         calendarView === "week"
-                          ? "bg-primary text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          ? "bg-primary text-fg-on-emphasis"
+                          : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                       }`}
                     >
                       Week
@@ -478,8 +478,8 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       onClick={() => setCalendarView("month")}
                       className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                         calendarView === "month"
-                          ? "bg-primary text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          ? "bg-primary text-fg-on-emphasis"
+                          : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                       }`}
                     >
                       Month
@@ -488,8 +488,8 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       onClick={() => setCalendarView("schedule")}
                       className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                         calendarView === "schedule"
-                          ? "bg-primary text-white"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          ? "bg-primary text-fg-on-emphasis"
+                          : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                       }`}
                     >
                       Schedule
@@ -510,20 +510,20 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   {calendarView === "month" ? (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between mb-4">
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronLeft className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
-                        <div className="text-center text-sm font-semibold text-gray-900">
+                        <div className="text-center text-sm font-semibold text-fg-alt">
                           May 2026
                         </div>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronRight className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
                       </div>
                       {/* Day headers */}
                       <div className="grid grid-cols-7 gap-1 mb-2">
                         {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                          <div key={day} className="text-center text-xs font-semibold text-gray-700 py-2">
+                          <div key={day} className="text-center text-xs font-semibold text-fg-secondary-alt py-2">
                             {day}
                           </div>
                         ))}
@@ -546,18 +546,18 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                           return (
                             <div
                               key={i}
-                              className={`min-h-[80px] p-1 flex flex-col items-start text-sm rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100 ${
-                                isCurrentMonth ? "bg-white" : "bg-gray-50"
+                              className={`min-h-[80px] p-1 flex flex-col items-start text-sm rounded-lg hover:bg-surface-subtle cursor-pointer border border-line-subtle-alt ${
+                                isCurrentMonth ? "bg-surface" : "bg-surface-subtle"
                               } ${dayNum === 27 ? "border-primary border-2" : ""}`}
                             >
-                              <div className={`text-xs font-semibold mb-1 ${isCurrentMonth ? "text-gray-900" : "text-gray-400"} ${dayNum === 27 ? "text-primary" : ""}`}>
+                              <div className={`text-xs font-semibold mb-1 ${isCurrentMonth ? "text-fg-alt" : "text-fg-subtle-alt"} ${dayNum === 27 ? "text-primary" : ""}`}>
                                 {dayDate}
                               </div>
                               <div className="w-full space-y-0.5">
                                 {dayEvents.slice(0, 2).map(event => (
                                   <div
                                     key={event.id}
-                                    className="text-xs px-1 py-0.5 rounded truncate text-white"
+                                    className="text-xs px-1 py-0.5 rounded truncate text-fg-on-emphasis"
                                     style={{ backgroundColor: event.color }}
                                     title={event.name}
                                   >
@@ -565,7 +565,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                                   </div>
                                 ))}
                                 {dayEvents.length > 2 && (
-                                  <div className="text-xs text-gray-500 px-1">
+                                  <div className="text-xs text-fg-muted-alt px-1">
                                     +{dayEvents.length - 2} more
                                   </div>
                                 )}
@@ -578,14 +578,14 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   ) : calendarView === "week" ? (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between mb-4">
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronLeft className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
-                        <div className="text-center text-sm font-semibold text-gray-900">
+                        <div className="text-center text-sm font-semibold text-fg-alt">
                           May 19 - May 25, 2026
                         </div>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronRight className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
                       </div>
                       {/* Week View with Day Rows */}
@@ -594,11 +594,11 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                           const dateNum = 19 + idx;
                           return (
                           <div key={day} className="flex items-start gap-3">
-                            <div className="w-24 flex-shrink-0 text-sm font-semibold text-gray-900 pt-2">
+                            <div className="w-24 flex-shrink-0 text-sm font-semibold text-fg-alt pt-2">
                               {day}
-                              <div className="text-xs text-gray-500 font-normal">May {dateNum}</div>
+                              <div className="text-xs text-fg-muted-alt font-normal">May {dateNum}</div>
                             </div>
-                            <div className="flex-1 min-h-[80px] bg-gray-50 rounded-lg border border-gray-200 p-3 relative">
+                            <div className="flex-1 min-h-[80px] bg-surface-subtle rounded-lg border border-line-alt p-3 relative">
                               {calendarEvents
                                 .filter((event) => {
                                   const eventDate = new Date(event.start);
@@ -609,7 +609,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                                 .map((event) => (
                                   <div
                                     key={event.id}
-                                    className="p-2 rounded text-xs font-medium text-white mb-1"
+                                    className="p-2 rounded text-xs font-medium text-fg-on-emphasis mb-1"
                                     style={{ backgroundColor: event.color }}
                                   >
                                     {event.name}
@@ -623,23 +623,23 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                     </div>
                   ) : calendarView === "schedule" ? (
                     <div className="space-y-3">
-                      <div className="text-center text-sm font-semibold text-gray-900 mb-4">
+                      <div className="text-center text-sm font-semibold text-fg-alt mb-4">
                         Upcoming Events
                       </div>
                       {calendarEvents.length === 0 ? (
-                        <div className="text-center py-12 text-gray-500">
-                          <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                        <div className="text-center py-12 text-fg-muted-alt">
+                          <Calendar className="w-12 h-12 mx-auto mb-3 text-fg-subtle-alt" />
                           <p className="text-sm">No scheduled events</p>
                         </div>
                       ) : (
                         <div className="space-y-3">
                           {calendarEvents.map((event) => (
                             <div key={event.id} className="border-l-4 pl-4 py-2" style={{ borderColor: event.color }}>
-                              <div className="text-xs font-semibold text-gray-500 mb-1">
+                              <div className="text-xs font-semibold text-fg-muted-alt mb-1">
                                 {new Date(event.start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                               </div>
-                              <div className="text-sm font-semibold text-gray-900">{event.name}</div>
-                              <div className="text-xs text-gray-600 mt-1">
+                              <div className="text-sm font-semibold text-fg-alt">{event.name}</div>
+                              <div className="text-xs text-fg-tertiary-alt mt-1">
                                 {new Date(event.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} –{" "}
                                 {new Date(event.end).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                               </div>
@@ -651,21 +651,21 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   ) : (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between mb-4">
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronLeft className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
-                        <div className="text-center text-sm font-semibold text-gray-900">
+                        <div className="text-center text-sm font-semibold text-fg-alt">
                           May 27, 2026
                         </div>
-                        <button className="p-1 hover:bg-gray-100 rounded">
-                          <ChevronRight className="w-5 h-5 text-gray-600" />
+                        <button className="p-1 hover:bg-surface-muted-alt rounded">
+                          <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                         </button>
                       </div>
                       <div className="grid grid-cols-1 gap-2">
                         {Array.from({ length: 12 }, (_, i) => i + 8).map((hour) => (
-                          <div key={hour} className="flex items-start gap-2 border-t border-gray-100 pt-2">
-                            <div className="w-16 text-xs text-gray-500">{hour}:00 {hour < 12 ? 'AM' : 'PM'}</div>
-                            <div className="flex-1 h-12 bg-gray-50 rounded relative">
+                          <div key={hour} className="flex items-start gap-2 border-t border-line-subtle-alt pt-2">
+                            <div className="w-16 text-xs text-fg-muted-alt">{hour}:00 {hour < 12 ? 'AM' : 'PM'}</div>
+                            <div className="flex-1 h-12 bg-surface-subtle rounded relative">
                               {calendarEvents
                                 .filter((event) => {
                                   const eventDate = new Date(event.start);
@@ -677,7 +677,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                                 .map((event) => (
                                   <div
                                     key={event.id}
-                                    className="absolute inset-x-0 top-0 p-2 rounded text-xs font-medium text-white"
+                                    className="absolute inset-x-0 top-0 p-2 rounded text-xs font-medium text-fg-on-emphasis"
                                     style={{ backgroundColor: event.color }}
                                   >
                                     {event.name}
@@ -696,37 +696,37 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               </div>
 
               {/* Account Settings Section */}
-              <div className="border-t border-gray-300 pt-6">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">Account Settings</h3>
+              <div className="border-t border-line-strong-alt pt-6">
+                <h3 className="text-sm font-semibold text-fg-alt mb-4">Account Settings</h3>
                 <Accordion type="single" collapsible className="w-full">
-                  <AccordionItem value="connected-accounts" className="border border-gray-200 rounded-lg mb-3 px-4">
-                    <AccordionTrigger className="text-sm font-medium text-gray-900">
+                  <AccordionItem value="connected-accounts" className="border border-line-alt rounded-lg mb-3 px-4">
+                    <AccordionTrigger className="text-sm font-medium text-fg-alt">
                       Connected Accounts
                     </AccordionTrigger>
                     <AccordionContent>
                       <div className="space-y-3 pt-2">
-                        <div className="flex items-center gap-4 p-3 border border-gray-200 rounded-lg bg-white">
-                          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-                            <span className="text-white text-sm font-bold">G</span>
+                        <div className="flex items-center gap-4 p-3 border border-line-alt rounded-lg bg-surface">
+                          <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-fg-on-emphasis text-sm font-bold">G</span>
                           </div>
                           <div className="flex-1">
-                            <div className="text-sm font-semibold text-gray-900">Google</div>
-                            <div className="text-xs text-gray-500">admin@healthcare.com</div>
+                            <div className="text-sm font-semibold text-fg-alt">Google</div>
+                            <div className="text-xs text-fg-muted-alt">admin@healthcare.com</div>
                           </div>
-                          <button className="text-sm font-medium text-red-600 hover:text-red-700">
+                          <button className="text-sm font-medium text-danger-fg-600 hover:text-danger-fg-700">
                             Disconnect
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-4 p-3 border border-gray-200 rounded-lg bg-white">
-                          <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
-                            <span className="text-white text-sm font-bold">O</span>
+                        <div className="flex items-center gap-4 p-3 border border-line-alt rounded-lg bg-surface">
+                          <div className="w-8 h-8 bg-accent-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-fg-on-emphasis text-sm font-bold">O</span>
                           </div>
                           <div className="flex-1">
-                            <div className="text-sm font-semibold text-gray-900">Outlook</div>
-                            <div className="text-xs text-gray-500">admin@outlook.com</div>
+                            <div className="text-sm font-semibold text-fg-alt">Outlook</div>
+                            <div className="text-xs text-fg-muted-alt">admin@outlook.com</div>
                           </div>
-                          <button className="text-sm font-medium text-red-600 hover:text-red-700">
+                          <button className="text-sm font-medium text-danger-fg-600 hover:text-danger-fg-700">
                             Disconnect
                           </button>
                         </div>
@@ -734,30 +734,30 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                     </AccordionContent>
                   </AccordionItem>
 
-                  <AccordionItem value="connect-new" className="border border-gray-200 rounded-lg px-4">
-                    <AccordionTrigger className="text-sm font-medium text-gray-900">
+                  <AccordionItem value="connect-new" className="border border-line-alt rounded-lg px-4">
+                    <AccordionTrigger className="text-sm font-medium text-fg-alt">
                       Connect New Account
                     </AccordionTrigger>
                     <AccordionContent>
                       <div className="grid grid-cols-2 gap-3 pt-2">
-                        <button className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="w-6 h-6 bg-blue-700 rounded"></div>
-                          <span className="text-sm font-medium text-gray-900">Microsoft</span>
+                        <button className="flex items-center gap-3 p-3 border border-line-alt rounded-lg bg-surface hover:bg-surface-subtle transition-colors">
+                          <div className="w-6 h-6 bg-primary-700 rounded"></div>
+                          <span className="text-sm font-medium text-fg-alt">Microsoft</span>
                         </button>
 
-                        <button className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="w-6 h-6 bg-black rounded-full"></div>
-                          <span className="text-sm font-medium text-gray-900">Apple iCloud</span>
+                        <button className="flex items-center gap-3 p-3 border border-line-alt rounded-lg bg-surface hover:bg-surface-subtle transition-colors">
+                          <div className="w-6 h-6 bg-scrim rounded-full"></div>
+                          <span className="text-sm font-medium text-fg-alt">Apple iCloud</span>
                         </button>
 
-                        <button className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="w-6 h-6 bg-blue-600 rounded-full"></div>
-                          <span className="text-sm font-medium text-gray-900">Google</span>
+                        <button className="flex items-center gap-3 p-3 border border-line-alt rounded-lg bg-surface hover:bg-surface-subtle transition-colors">
+                          <div className="w-6 h-6 bg-primary-600 rounded-full"></div>
+                          <span className="text-sm font-medium text-fg-alt">Google</span>
                         </button>
 
-                        <button className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors">
-                          <div className="w-6 h-6 bg-blue-500 rounded"></div>
-                          <span className="text-sm font-medium text-gray-900">Outlook</span>
+                        <button className="flex items-center gap-3 p-3 border border-line-alt rounded-lg bg-surface hover:bg-surface-subtle transition-colors">
+                          <div className="w-6 h-6 bg-primary-500 rounded"></div>
+                          <span className="text-sm font-medium text-fg-alt">Outlook</span>
                         </button>
                       </div>
                     </AccordionContent>
@@ -771,11 +771,11 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
           {activeTab === "security" && (
             <div className="space-y-4">
               {/* Password Section */}
-              <div className="border border-gray-200 rounded-lg p-4 bg-white">
+              <div className="border border-line-alt rounded-lg p-4 bg-surface">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h4 className="text-sm font-semibold text-gray-900">Password</h4>
-                    <p className="text-xs text-gray-500 mt-1">Last changed 30 days ago</p>
+                    <h4 className="text-sm font-semibold text-fg-alt">Password</h4>
+                    <p className="text-xs text-fg-muted-alt mt-1">Last changed 30 days ago</p>
                   </div>
                   <Button variant="outline" className="text-sm">
                     Change Password
@@ -784,11 +784,11 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               </div>
 
               {/* Two-Factor Authentication Section */}
-              <div className="border border-gray-200 rounded-lg p-4 bg-white">
+              <div className="border border-line-alt rounded-lg p-4 bg-surface">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h4 className="text-sm font-semibold text-gray-900">Two-Factor Authentication</h4>
-                    <p className="text-xs text-gray-500 mt-1">Add an extra layer of security</p>
+                    <h4 className="text-sm font-semibold text-fg-alt">Two-Factor Authentication</h4>
+                    <p className="text-xs text-fg-muted-alt mt-1">Add an extra layer of security</p>
                   </div>
                   <Button variant="outline" className="text-sm">
                     Enable 2FA
@@ -797,11 +797,11 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
               </div>
 
               {/* Active Sessions Section */}
-              <div className="border border-gray-200 rounded-lg p-4 bg-white">
+              <div className="border border-line-alt rounded-lg p-4 bg-surface">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h4 className="text-sm font-semibold text-gray-900">Active Sessions</h4>
-                    <p className="text-xs text-gray-500 mt-1">Manage your active sessions</p>
+                    <h4 className="text-sm font-semibold text-fg-alt">Active Sessions</h4>
+                    <p className="text-xs text-fg-muted-alt mt-1">Manage your active sessions</p>
                   </div>
                   <Button variant="outline" className="text-sm">
                     View Sessions
@@ -815,24 +815,24 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
         {/* Drawer-scoped modals */}
         {/* Select Field Modal */}
         {showSelectFieldModal && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-            <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
-              <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">Select fields</h3>
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+            <div className="bg-surface rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+              <div className="sticky top-0 bg-surface border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-fg-alt">Select fields</h3>
                 <button
                   onClick={() => {
                     setShowSelectFieldModal(false);
                     setSelectFieldSearch("");
                     setSelectedFields([]);
                   }}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-fg-subtle-alt hover:text-fg-tertiary-alt"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="p-6 space-y-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
                   <Input
                     value={selectFieldSearch}
                     onChange={(e) => setSelectFieldSearch(e.target.value)}
@@ -841,7 +841,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-gray-700 mb-3">About Team Member</h4>
+                  <h4 className="text-xs font-semibold text-fg-secondary-alt mb-3">About Team Member</h4>
                   <div className="grid grid-cols-2 gap-3">
                     {availableFields
                       .filter(field => field.toLowerCase().includes(selectFieldSearch.toLowerCase()))
@@ -857,14 +857,14 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                                 setSelectedFields(selectedFields.filter(f => f !== field));
                               }
                             }}
-                            className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                            className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                           />
-                          <span className="text-sm text-gray-700">{field}</span>
+                          <span className="text-sm text-fg-secondary-alt">{field}</span>
                         </label>
                       ))}
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div className="flex items-center justify-between pt-4 border-t border-line-alt">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -876,9 +876,9 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                           setSelectedFields([]);
                         }
                       }}
-                      className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                     />
-                    <span className="text-sm text-gray-700">Select all</span>
+                    <span className="text-sm text-fg-secondary-alt">Select all</span>
                   </label>
                   <div className="flex gap-2">
                     <Button
@@ -921,10 +921,10 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
         {/* Create Field Modal */}
         {showCreateFieldModal && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-            <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
-              <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">Create Custom Field</h3>
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+            <div className="bg-surface rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+              <div className="sticky top-0 bg-surface border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-fg-alt">Create Custom Field</h3>
                 <button
                   onClick={() => {
                     setShowCreateFieldModal(false);
@@ -937,14 +937,14 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       visibleToSelected: false
                     });
                   }}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-fg-subtle-alt hover:text-fg-tertiary-alt"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Field Name</label>
+                  <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Field Name</label>
                   <Input
                     value={newCustomField.label}
                     onChange={(e) => setNewCustomField({ ...newCustomField, label: e.target.value })}
@@ -953,7 +953,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Field Type</label>
+                  <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Field Type</label>
                   <Select value={newCustomField.type} onValueChange={(value) => setNewCustomField({ ...newCustomField, type: value })}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -980,36 +980,36 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       type="checkbox"
                       checked={newCustomField.multiple}
                       onChange={(e) => setNewCustomField({ ...newCustomField, multiple: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                     />
-                    <span className="text-sm text-gray-700">Multiple</span>
+                    <span className="text-sm text-fg-secondary-alt">Multiple</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={newCustomField.showAlways}
                       onChange={(e) => setNewCustomField({ ...newCustomField, showAlways: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                     />
-                    <span className="text-sm text-gray-700">Show always</span>
+                    <span className="text-sm text-fg-secondary-alt">Show always</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={newCustomField.enableTooltip}
                       onChange={(e) => setNewCustomField({ ...newCustomField, enableTooltip: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                     />
-                    <span className="text-sm text-gray-700">Enable field tooltip</span>
+                    <span className="text-sm text-fg-secondary-alt">Enable field tooltip</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={newCustomField.visibleToSelected}
                       onChange={(e) => setNewCustomField({ ...newCustomField, visibleToSelected: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                     />
-                    <span className="text-sm text-gray-700">Make visible to selected users only</span>
+                    <span className="text-sm text-fg-secondary-alt">Make visible to selected users only</span>
                   </label>
                 </div>
                 <div className="flex gap-2 pt-4">
@@ -1066,10 +1066,10 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
 
         {/* Create Event Modal */}
         {showCreateEventModal && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-            <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
-              <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">New Event</h3>
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+            <div className="bg-surface rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+              <div className="sticky top-0 bg-surface border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-fg-alt">New Event</h3>
                 <button
                   onClick={() => {
                     setShowCreateEventModal(false);
@@ -1086,14 +1086,14 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                       attendees: [],
                     });
                   }}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-fg-subtle-alt hover:text-fg-tertiary-alt"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Event Name</label>
+                  <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Event Name</label>
                   <Input
                     value={newEvent.name}
                     onChange={(e) => setNewEvent({ ...newEvent, name: e.target.value })}
@@ -1103,7 +1103,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Start Date</label>
+                    <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Start Date</label>
                     <Input
                       type="date"
                       value={newEvent.startDate}
@@ -1112,7 +1112,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Start Time</label>
+                    <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Start Time</label>
                     <Input
                       type="time"
                       value={newEvent.startTime}
@@ -1123,7 +1123,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">End Date</label>
+                    <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">End Date</label>
                     <Input
                       type="date"
                       value={newEvent.endDate}
@@ -1132,7 +1132,7 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">End Time</label>
+                    <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">End Time</label>
                     <Input
                       type="time"
                       value={newEvent.endTime}
@@ -1146,9 +1146,9 @@ export default function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
                     type="checkbox"
                     checked={newEvent.allDay}
                     onChange={(e) => setNewEvent({ ...newEvent, allDay: e.target.checked })}
-                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    className="w-4 h-4 rounded border-line-strong-alt text-primary focus:ring-primary"
                   />
-                  <span className="text-sm text-gray-700">All day</span>
+                  <span className="text-sm text-fg-secondary-alt">All day</span>
                 </label>
                 <div className="flex gap-2 pt-4">
                   <Button

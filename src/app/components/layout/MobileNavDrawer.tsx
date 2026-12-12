@@ -94,7 +94,7 @@ export default function MobileNavDrawer({
       <div
         aria-hidden="true"
         onClick={() => setMobileNavOpen(false)}
-        className={`lg:hidden fixed inset-0 z-[60] bg-slate-900/50 transition-opacity duration-200 motion-reduce:transition-none ${
+        className={`lg:hidden fixed inset-0 z-[60] bg-emphasis/50 transition-opacity duration-200 motion-reduce:transition-none ${
           open ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />
@@ -108,7 +108,7 @@ export default function MobileNavDrawer({
         className={[
           "lg:contents",
           "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-[70] max-lg:flex max-lg:h-dvh max-lg:w-64 max-lg:max-w-[85vw]",
-          "max-lg:bg-white max-lg:shadow-2xl max-lg:outline-none max-lg:pl-[env(safe-area-inset-left)]",
+          "max-lg:bg-surface max-lg:shadow-2xl max-lg:outline-none max-lg:pl-[env(safe-area-inset-left)]",
           "max-lg:transition-transform max-lg:duration-200 motion-reduce:max-lg:transition-none",
           open ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
         ].join(" ")}

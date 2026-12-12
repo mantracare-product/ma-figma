@@ -203,13 +203,13 @@ export default function OrganizationSwitcher() {
       <div className="relative">
         <button
           onClick={() => setShowOrgMenu(!showOrgMenu)}
-          className="flex items-center gap-2 px-3.5 py-2 bg-white/80 hover:bg-white border border-slate-200/80 rounded-full shadow-2xs transition-colors text-xs font-semibold text-[#222222] cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 bg-surface/80 hover:bg-surface border border-line/80 rounded-full shadow-2xs transition-colors text-xs font-semibold text-fg-display cursor-pointer"
         >
-          <div className="w-5 h-5 rounded-full bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold text-[10px]">
+          <div className="w-5 h-5 rounded-full bg-primary-50 text-brand-fg flex items-center justify-center font-bold text-[10px]">
             <Building2 className="w-3 h-3" />
           </div>
           <span className="truncate max-w-[140px]">{activeOrganization.name}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronDown className="w-3.5 h-3.5 text-fg-subtle" />
         </button>
 
         {showOrgMenu && (
@@ -218,30 +218,30 @@ export default function OrganizationSwitcher() {
               className="fixed inset-0 z-40"
               onClick={() => setShowOrgMenu(false)}
             />
-            <div className="absolute right-0 mt-2 w-60 bg-white/95 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-xl py-1.5 z-50 text-xs overflow-hidden">
-              <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+            <div className="absolute right-0 mt-2 w-60 bg-surface/95 backdrop-blur-xl border border-line/80 rounded-2xl shadow-xl py-1.5 z-50 text-xs overflow-hidden">
+              <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-fg-subtle border-b border-line-subtle">
                 Organizations
               </div>
               {organizations.map((org) => (
                 <button
                   key={org.id}
                   onClick={() => handleSelectOrganization(org)}
-                  className={`w-full px-3.5 py-2 text-left text-xs hover:bg-blue-50 transition-colors flex items-center justify-between font-medium cursor-pointer ${
+                  className={`w-full px-3.5 py-2 text-left text-xs hover:bg-primary-50 transition-colors flex items-center justify-between font-medium cursor-pointer ${
                     activeOrganization.id === org.id
-                      ? "bg-blue-50/60 text-[#1456f0] font-bold"
-                      : "text-[#222222]"
+                      ? "bg-primary-50/60 text-brand-fg font-bold"
+                      : "text-fg-display"
                   }`}
                 >
                   <span className="truncate">{org.name}</span>
                   {activeOrganization.id === org.id && (
-                    <Check className="w-3.5 h-3.5 text-[#1456f0]" />
+                    <Check className="w-3.5 h-3.5 text-brand-fg" />
                   )}
                 </button>
               ))}
-              <div className="border-t border-slate-100 my-1" />
+              <div className="border-t border-line-subtle my-1" />
               <button
                 onClick={handleOpenAddModal}
-                className="w-full px-3.5 py-2 text-left text-xs hover:bg-slate-50 transition-colors text-[#1456f0] font-bold flex items-center gap-2 cursor-pointer"
+                className="w-full px-3.5 py-2 text-left text-xs hover:bg-surface-subtle transition-colors text-brand-fg font-bold flex items-center gap-2 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Organization
@@ -271,8 +271,8 @@ export default function OrganizationSwitcher() {
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
                     currentStep >= step
-                      ? "bg-primary text-white"
-                      : "bg-gray-200 text-gray-500"
+                      ? "bg-primary text-fg-on-emphasis"
+                      : "bg-surface-strong-alt text-fg-muted-alt"
                   }`}
                 >
                   {currentStep > step ? <Check className="w-4 h-4" /> : step}
@@ -280,7 +280,7 @@ export default function OrganizationSwitcher() {
                 {step < 3 && (
                   <div
                     className={`h-1 flex-1 mx-2 rounded-full transition-all ${
-                      currentStep > step ? "bg-primary" : "bg-gray-200"
+                      currentStep > step ? "bg-primary" : "bg-surface-strong-alt"
                     }`}
                   />
                 )}
@@ -348,11 +348,11 @@ export default function OrganizationSwitcher() {
                   <span className="font-medium text-sm">More Settings / Detailed View</span>
                   <div
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      showMoreSettings ? "bg-primary" : "bg-gray-300"
+                      showMoreSettings ? "bg-primary" : "bg-surface-stronger-alt"
                     }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                         showMoreSettings ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
@@ -512,21 +512,21 @@ export default function OrganizationSwitcher() {
                       onClick={() => toggleProcessSelection(template.id)}
                       className={`p-4 border-2 rounded-xl text-left transition-all ${
                         isSelected
-                          ? "border-primary bg-blue-50"
-                          : "border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50"
+                          ? "border-primary bg-primary-50"
+                          : "border-line-alt hover:border-line-strong-alt bg-surface hover:bg-surface-subtle"
                       }`}
                     >
                       <div className="flex items-start justify-between mb-2">
-                        <h4 className={`font-semibold text-sm ${isSelected ? "text-primary" : "text-gray-900"}`}>
+                        <h4 className={`font-semibold text-sm ${isSelected ? "text-primary" : "text-fg-alt"}`}>
                           {template.name}
                         </h4>
                         {isSelected && (
                           <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                         )}
                       </div>
-                      <p className="text-xs text-gray-600 mb-2">{template.description}</p>
+                      <p className="text-xs text-fg-tertiary-alt mb-2">{template.description}</p>
                       <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        isSelected ? "bg-primary/10 text-primary" : "bg-gray-100 text-gray-700"
+                        isSelected ? "bg-primary/10 text-primary" : "bg-surface-muted-alt text-fg-secondary-alt"
                       }`}>
                         {template.stages} stages
                       </span>

@@ -68,7 +68,7 @@ export function TaskDescriptionSection({
   const isCompleted = task.status === "completed";
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs space-y-4">
+    <div className="bg-surface rounded-2xl border border-line p-6 shadow-xs space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           {isEditingTitle ? (
@@ -77,13 +77,13 @@ export function TaskDescriptionSection({
                 type="text"
                 value={titleText}
                 onChange={(e) => setTitleText(e.target.value)}
-                className="flex-1 text-sm font-bold text-slate-900 p-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white"
+                className="flex-1 text-sm font-bold text-fg p-2 bg-surface-subtle border border-line rounded-xl focus:bg-surface"
                 autoFocus
               />
               <button
                 type="button"
                 onClick={handleSaveTitle}
-                className="px-3 py-1.5 bg-[#1E293B] text-white rounded-xl text-xs font-semibold cursor-pointer"
+                className="px-3 py-1.5 bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Save
               </button>
@@ -93,7 +93,7 @@ export function TaskDescriptionSection({
                   setTitleText(task.title);
                   setIsEditingTitle(false);
                 }}
-                className="px-3 py-1.5 border border-gray-200 text-slate-600 rounded-xl text-xs cursor-pointer"
+                className="px-3 py-1.5 border border-line-alt text-fg-tertiary rounded-xl text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -101,7 +101,7 @@ export function TaskDescriptionSection({
           ) : (
             <div className="group flex items-center gap-2">
               <h2
-                className="text-base sm:text-lg font-bold text-slate-900 tracking-tight"
+                className="text-base sm:text-lg font-bold text-fg tracking-tight"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {task.title}
@@ -109,7 +109,7 @@ export function TaskDescriptionSection({
               <button
                 type="button"
                 onClick={() => setIsEditingTitle(true)}
-                className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-slate-700 transition-opacity cursor-pointer"
+                className="opacity-0 group-hover:opacity-100 p-1 text-fg-subtle hover:text-fg-secondary transition-opacity cursor-pointer"
                 title="Edit title"
               >
                 <Edit2 className="w-3.5 h-3.5" />
@@ -117,8 +117,8 @@ export function TaskDescriptionSection({
             </div>
           )}
 
-          <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
-            <span className="font-mono text-slate-700 font-semibold">{task.code}</span>
+          <div className="flex items-center gap-3 mt-1.5 text-xs text-fg-muted">
+            <span className="font-mono text-fg-secondary font-semibold">{task.code}</span>
             <span>•</span>
             <span>Created by {task.creator?.name || "System"}</span>
             <span>•</span>
@@ -129,8 +129,8 @@ export function TaskDescriptionSection({
         <span
           className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
             isCompleted
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-              : "bg-blue-50 text-blue-700 border border-blue-200/80"
+              ? "bg-success-50 text-success-fg-700 border border-success-200/80"
+              : "bg-primary-50 text-primary-fg-700 border border-primary-200/80"
           }`}
         >
           {isCompleted ? "Completed" : task.stageName || "In Progress"}
@@ -138,16 +138,16 @@ export function TaskDescriptionSection({
       </div>
 
       {/* Description */}
-      <div className="pt-2 border-t border-gray-100">
+      <div className="pt-2 border-t border-line-subtle-alt">
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          <label className="text-xs font-bold text-fg-soft uppercase tracking-wider">
             Description &amp; Guidelines
           </label>
           {!isEditingDesc && (
             <button
               type="button"
               onClick={() => setIsEditingDesc(true)}
-              className="text-xs text-slate-500 hover:text-slate-800 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+              className="text-xs text-fg-muted hover:text-fg-soft hover:underline flex items-center gap-1 cursor-pointer font-medium"
             >
               <Edit2 className="w-3 h-3" />
               <span>Edit</span>
@@ -161,7 +161,7 @@ export function TaskDescriptionSection({
               rows={4}
               value={descText}
               onChange={(e) => setDescText(e.target.value)}
-              className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white resize-none leading-relaxed text-slate-900"
+              className="w-full text-xs p-3 bg-surface-subtle border border-line rounded-xl focus:bg-surface resize-none leading-relaxed text-fg"
             />
             <div className="flex items-center gap-2 justify-end">
               <button
@@ -170,21 +170,21 @@ export function TaskDescriptionSection({
                   setDescText(task.description || "");
                   setIsEditingDesc(false);
                 }}
-                className="px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
+                className="px-3 py-1.5 border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveDesc}
-                className="px-4 py-1.5 bg-[#1E293B] text-white rounded-xl text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Save Description
               </button>
             </div>
           </div>
         ) : (
-          <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50/70 p-3.5 rounded-xl border border-gray-200/60">
+          <p className="text-xs text-fg-secondary leading-relaxed whitespace-pre-wrap bg-surface-subtle/70 p-3.5 rounded-xl border border-line-alt/60">
             {task.description || "No description provided."}
           </p>
         )}
@@ -218,18 +218,18 @@ export function TaskChecklistsSection({
   const [activeItemMenuId, setActiveItemMenuId] = useState<string | null>(null);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+    <div className="bg-surface rounded-2xl border border-line p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
         <div className="flex items-center gap-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg">
             Checklists ({task.checklists?.length || 0})
           </h3>
-          <label className="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+          <label className="flex items-center gap-1.5 text-xs text-fg-muted cursor-pointer">
             <input
               type="checkbox"
               checked={hideCompleted}
               onChange={(e) => setHideCompleted(e.target.checked)}
-              className="w-3.5 h-3.5 rounded text-slate-900"
+              className="w-3.5 h-3.5 rounded text-fg"
             />
             <span>Hide completed</span>
           </label>
@@ -238,7 +238,7 @@ export function TaskChecklistsSection({
         <button
           type="button"
           onClick={() => onAddChecklist(task.id, `Checklist ${(task.checklists?.length || 0) + 1}`)}
-          className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer flex items-center gap-1 font-medium"
+          className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer flex items-center gap-1 font-medium"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>+ Add Checklist</span>
@@ -252,11 +252,11 @@ export function TaskChecklistsSection({
         const completedCount = chk.items.filter((it) => it.isCompleted).length;
 
         return (
-          <div key={chk.id} className="p-4 bg-slate-50/80 rounded-xl border border-gray-200/80 space-y-3">
+          <div key={chk.id} className="p-4 bg-surface-subtle/80 rounded-xl border border-line-alt/80 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-900">{chk.title}</span>
-                <span className="text-[11px] text-slate-500 font-mono tabular-nums">
+                <span className="text-xs font-bold text-fg">{chk.title}</span>
+                <span className="text-[11px] text-fg-muted font-mono tabular-nums">
                   ({completedCount}/{chk.items.length})
                 </span>
               </div>
@@ -264,7 +264,7 @@ export function TaskChecklistsSection({
                 <button
                   type="button"
                   onClick={() => onDeleteChecklist(task.id, chk.id)}
-                  className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                  className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded transition-colors cursor-pointer"
                   title="Delete Checklist"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -279,8 +279,8 @@ export function TaskChecklistsSection({
                   key={it.id}
                   className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-colors ${
                     it.isCompleted
-                      ? "bg-slate-100/70 border-slate-200/60 opacity-70"
-                      : "bg-white border-gray-200/70 shadow-2xs"
+                      ? "bg-surface-muted/70 border-line/60 opacity-70"
+                      : "bg-surface border-line-alt/70 shadow-2xs"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -288,10 +288,10 @@ export function TaskChecklistsSection({
                       type="checkbox"
                       checked={it.isCompleted}
                       onChange={() => onToggleChecklistItem(task.id, chk.id, it.id)}
-                      className="w-4 h-4 rounded text-slate-900 cursor-pointer"
+                      className="w-4 h-4 rounded text-fg cursor-pointer"
                     />
                     {it.isImportant && (
-                      <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0" />
+                      <Star className="w-3.5 h-3.5 fill-warning-fg-500 text-warning-fg-500 shrink-0" />
                     )}
 
                     {editingItemId === it.id ? (
@@ -300,7 +300,7 @@ export function TaskChecklistsSection({
                           type="text"
                           value={editingItemText}
                           onChange={(e) => setEditingItemText(e.target.value)}
-                          className="flex-1 text-xs p-1 bg-slate-50 border border-gray-200 rounded text-slate-900"
+                          className="flex-1 text-xs p-1 bg-surface-subtle border border-line-alt rounded text-fg"
                           autoFocus
                         />
                         <button
@@ -312,22 +312,22 @@ export function TaskChecklistsSection({
                               setEditingItemId(null);
                             }
                           }}
-                          className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                          className="p-1 text-success-fg-600 hover:bg-success-50 rounded cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingItemId(null)}
-                          className="p-1 text-slate-400 hover:bg-slate-100 rounded cursor-pointer"
+                          className="p-1 text-fg-subtle hover:bg-surface-muted rounded cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ) : (
                       <span
-                        className={`text-slate-800 font-medium truncate ${
-                          it.isCompleted ? "line-through text-slate-400" : ""
+                        className={`text-fg-soft font-medium truncate ${
+                          it.isCompleted ? "line-through text-fg-subtle" : ""
                         }`}
                       >
                         {it.text}
@@ -341,7 +341,7 @@ export function TaskChecklistsSection({
                       onClick={() =>
                         setActiveItemMenuId(activeItemMenuId === it.id ? null : it.id)
                       }
-                      className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded cursor-pointer transition-colors"
+                      className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded cursor-pointer transition-colors"
                     >
                       <MoreVertical className="w-3.5 h-3.5" />
                     </button>
@@ -352,18 +352,18 @@ export function TaskChecklistsSection({
                           className="fixed inset-0 z-30"
                           onClick={() => setActiveItemMenuId(null)}
                         />
-                        <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-40 py-1 text-xs">
+                        <div className="absolute right-0 top-full mt-1 w-44 bg-surface border border-line-alt rounded-xl shadow-lg z-40 py-1 text-xs">
                           <button
                             type="button"
                             onClick={() => {
                               onToggleItemImportance(task.id, chk.id, it.id);
                               setActiveItemMenuId(null);
                             }}
-                            className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+                            className="w-full text-left px-3 py-1.5 hover:bg-surface-subtle flex items-center gap-2 text-fg-secondary cursor-pointer"
                           >
                             <Star
                               className={`w-3.5 h-3.5 ${
-                                it.isImportant ? "fill-amber-500 text-amber-500" : "text-slate-400"
+                                it.isImportant ? "fill-warning-fg-500 text-warning-fg-500" : "text-fg-subtle"
                               }`}
                             />
                             <span>{it.isImportant ? "Unmark Important" : "Mark Important"}</span>
@@ -375,21 +375,21 @@ export function TaskChecklistsSection({
                               setEditingItemText(it.text);
                               setActiveItemMenuId(null);
                             }}
-                            className="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+                            className="w-full text-left px-3 py-1.5 hover:bg-surface-subtle flex items-center gap-2 text-fg-secondary cursor-pointer"
                           >
-                            <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+                            <Edit2 className="w-3.5 h-3.5 text-fg-subtle" />
                             <span>Edit Item Text</span>
                           </button>
-                          <div className="my-1 border-t border-gray-100" />
+                          <div className="my-1 border-t border-line-subtle-alt" />
                           <button
                             type="button"
                             onClick={() => {
                               onDeleteChecklistItem(task.id, chk.id, it.id);
                               setActiveItemMenuId(null);
                             }}
-                            className="w-full text-left px-3 py-1.5 hover:bg-red-50 flex items-center gap-2 text-red-600 cursor-pointer"
+                            className="w-full text-left px-3 py-1.5 hover:bg-danger-50 flex items-center gap-2 text-danger-fg-600 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                            <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />
                             <span>Delete Item</span>
                           </button>
                         </div>
@@ -419,7 +419,7 @@ export function TaskChecklistsSection({
                   }
                 }}
                 placeholder="Add checklist item..."
-                className="flex-1 text-xs p-2 bg-white border border-gray-200 rounded-xl text-slate-900"
+                className="flex-1 text-xs p-2 bg-surface border border-line-alt rounded-xl text-fg"
               />
               <button
                 type="button"
@@ -430,7 +430,7 @@ export function TaskChecklistsSection({
                     setNewItemTexts((prev) => ({ ...prev, [chk.id]: "" }));
                   }
                 }}
-                className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer font-medium px-2 py-1"
+                className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer font-medium px-2 py-1"
               >
                 + Add Item
               </button>
@@ -462,9 +462,9 @@ export function TaskSubtasksSection({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+    <div className="bg-surface rounded-2xl border border-line p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg">
           Subtasks ({task.subtasks?.length || 0})
         </h3>
       </div>
@@ -474,31 +474,31 @@ export function TaskSubtasksSection({
           {task.subtasks.map((st) => (
             <div
               key={st.id}
-              className="p-3 bg-slate-50/80 rounded-xl border border-gray-200 flex items-center justify-between text-xs"
+              className="p-3 bg-surface-subtle/80 rounded-xl border border-line-alt flex items-center justify-between text-xs"
             >
               <div className="flex items-center gap-2.5">
                 <input
                   type="checkbox"
                   checked={st.isCompleted}
                   onChange={() => onToggleSubtask(task.id, st.id)}
-                  className="w-4 h-4 rounded text-slate-900 cursor-pointer"
+                  className="w-4 h-4 rounded text-fg cursor-pointer"
                 />
                 <span
                   className={`font-semibold ${
-                    st.isCompleted ? "line-through text-slate-400" : "text-slate-800"
+                    st.isCompleted ? "line-through text-fg-subtle" : "text-fg-soft"
                   }`}
                 >
                   {st.title}
                 </span>
               </div>
               {st.assigneeName && (
-                <span className="text-[11px] text-slate-500">{st.assigneeName}</span>
+                <span className="text-[11px] text-fg-muted">{st.assigneeName}</span>
               )}
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-slate-400 italic">No subtasks defined.</p>
+        <p className="text-xs text-fg-subtle italic">No subtasks defined.</p>
       )}
 
       <div className="flex items-center gap-2 pt-1">
@@ -513,12 +513,12 @@ export function TaskSubtasksSection({
             }
           }}
           placeholder="New subtask title..."
-          className="flex-1 text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl text-slate-900"
+          className="flex-1 text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-fg"
         />
         <button
           type="button"
           onClick={handleAdd}
-          className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors shadow-2xs"
+          className="px-3.5 py-2 rounded-xl bg-surface border border-line-alt hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer transition-colors shadow-2xs"
         >
           + Add Subtask
         </button>
@@ -545,15 +545,15 @@ export function TaskAttachmentsSection({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+    <div className="bg-surface rounded-2xl border border-line p-6 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg">
           Files &amp; Attachments ({task.attachments?.length || 0})
         </h3>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer flex items-center gap-1 font-medium"
+          className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer flex items-center gap-1 font-medium"
         >
           <Paperclip className="w-3.5 h-3.5" />
           <span>+ Add File</span>
@@ -565,20 +565,20 @@ export function TaskAttachmentsSection({
           {task.attachments.map((att) => (
             <div
               key={att.id}
-              className="p-3 bg-slate-50/80 rounded-xl border border-gray-200 flex items-center justify-between text-xs"
+              className="p-3 bg-surface-subtle/80 rounded-xl border border-line-alt flex items-center justify-between text-xs"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-4 h-4 text-slate-500 shrink-0" />
+                <FileText className="w-4 h-4 text-fg-muted shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-bold text-slate-900 truncate">{att.name}</p>
-                  <p className="text-[10px] text-slate-400 font-mono tabular-nums">{att.size}</p>
+                  <p className="font-bold text-fg truncate">{att.name}</p>
+                  <p className="text-[10px] text-fg-subtle font-mono tabular-nums">{att.size}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => toast.info(`Downloading ${att.name}`)}
-                  className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                  className="p-1 text-fg-muted hover:text-fg-soft cursor-pointer"
                   title="Download file"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -586,7 +586,7 @@ export function TaskAttachmentsSection({
                 <button
                   type="button"
                   onClick={() => handleRemove(att.id)}
-                  className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                  className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer"
                   title="Remove file"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -596,7 +596,7 @@ export function TaskAttachmentsSection({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-slate-400 italic">No attachments uploaded.</p>
+        <p className="text-xs text-fg-subtle italic">No attachments uploaded.</p>
       )}
     </div>
   );
@@ -613,13 +613,13 @@ export function TaskStageSection({
   onUpdateStage: (id: string, stageName: string, stageId?: string) => void;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-          <Layers className="w-3.5 h-3.5 text-slate-500" />
+    <div className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+          <Layers className="w-3.5 h-3.5 text-fg-muted" />
           <span>Workflow &amp; Stage</span>
         </h3>
-        <span className="text-[11px] font-medium text-slate-500">
+        <span className="text-[11px] font-medium text-fg-muted">
           {task.workflowName || task.project || "Clinical & Operational Tasks"}
         </span>
       </div>
@@ -638,7 +638,7 @@ export function TaskStageSection({
       </div>
 
       <div>
-        <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+        <label className="text-[11px] font-semibold text-fg-muted block mb-1">
           Select Stage
         </label>
         <select
@@ -649,7 +649,7 @@ export function TaskStageSection({
             onUpdateStage(task.id, newStageName, found?.id);
             toast.success(`Moved to ${newStageName}`);
           }}
-          className="w-full text-xs font-bold text-slate-900 bg-slate-50 border border-gray-200 rounded-xl p-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20"
+          className="w-full text-xs font-bold text-fg bg-surface-subtle border border-line-alt rounded-xl p-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/20"
         >
           {taskStages.map((stg) => (
             <option key={stg.id} value={stg.name}>
@@ -673,19 +673,19 @@ export function TaskAssignmentSection({
   onOpenShare?: () => void;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5 text-slate-500" />
+    <div className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-3">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+          <Users className="w-3.5 h-3.5 text-fg-muted" />
           <span>Assignment &amp; Scoping</span>
         </h3>
         {onOpenShare && (
           <button
             type="button"
             onClick={onOpenShare}
-            className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer flex items-center gap-1 font-medium"
+            className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer flex items-center gap-1 font-medium"
           >
-            <Share2 className="w-3.5 h-3.5 text-slate-400" />
+            <Share2 className="w-3.5 h-3.5 text-fg-subtle" />
             <span>Share</span>
           </button>
         )}
@@ -694,15 +694,15 @@ export function TaskAssignmentSection({
       <div className="space-y-3 text-xs">
         {isAdmin ? (
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-0.5">
+            <label className="text-[11px] font-semibold text-fg-muted block mb-0.5">
               Target Organization &amp; Role
             </label>
-            <p className="font-bold text-slate-900">{task.assignee?.orgName || "Demo Mantra Care"}</p>
-            <p className="text-slate-600 mt-0.5">
-              Target Role: <span className="font-semibold text-slate-800">{task.assignee?.roleName || "All Roles"}</span>
+            <p className="font-bold text-fg">{task.assignee?.orgName || "Demo Mantra Care"}</p>
+            <p className="text-fg-tertiary mt-0.5">
+              Target Role: <span className="font-semibold text-fg-soft">{task.assignee?.roleName || "All Roles"}</span>
             </p>
             {task.assignee?.adminScopeName && (
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 Multi-Tenant Scope: {task.assignee.adminScopeName}
               </p>
             )}
@@ -711,7 +711,7 @@ export function TaskAssignmentSection({
                 {task.scopingRules.map((rule, idx) => (
                   <span
                     key={idx}
-                    className="inline-block px-2 py-0.5 rounded bg-slate-100 text-[10px] text-slate-600 font-mono"
+                    className="inline-block px-2 py-0.5 rounded bg-surface-muted text-[10px] text-fg-tertiary font-mono"
                   >
                     {rule.industryCategory || "Industry Rule"}
                   </span>
@@ -721,7 +721,7 @@ export function TaskAssignmentSection({
           </div>
         ) : (
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-0.5">
+            <label className="text-[11px] font-semibold text-fg-muted block mb-0.5">
               Responsible Assignee(s)
             </label>
             {task.assignees && task.assignees.length > 0 ? (
@@ -729,42 +729,42 @@ export function TaskAssignmentSection({
                 {task.assignees.map((a, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-50 border border-gray-200 rounded-lg text-xs font-semibold text-slate-800"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-subtle border border-line-alt rounded-lg text-xs font-semibold text-fg-soft"
                   >
                     <span>{a.assigneeName}</span>
                     {a.roleName && (
-                      <span className="text-[10px] text-slate-400 font-normal">({a.roleName})</span>
+                      <span className="text-[10px] text-fg-subtle font-normal">({a.roleName})</span>
                     )}
                   </span>
                 ))}
               </div>
             ) : (
               <div>
-                <p className="font-bold text-slate-900">{task.assignee?.assigneeName || "Unassigned"}</p>
+                <p className="font-bold text-fg">{task.assignee?.assigneeName || "Unassigned"}</p>
                 {task.assignee?.roleName && (
-                  <p className="text-slate-500 text-[11px]">{task.assignee.roleName}</p>
+                  <p className="text-fg-muted text-[11px]">{task.assignee.roleName}</p>
                 )}
               </div>
             )}
           </div>
         )}
 
-        <div className="pt-2 border-t border-gray-100">
-          <label className="text-[11px] font-semibold text-slate-500 block mb-0.5">
+        <div className="pt-2 border-t border-line-subtle-alt">
+          <label className="text-[11px] font-semibold text-fg-muted block mb-0.5">
             Owner / Creator
           </label>
-          <p className="font-bold text-slate-900">{task.creator?.name || "System"}</p>
-          <p className="text-[11px] text-slate-500">{task.creator?.role || "Staff"}</p>
+          <p className="font-bold text-fg">{task.creator?.name || "System"}</p>
+          <p className="text-[11px] text-fg-muted">{task.creator?.role || "Staff"}</p>
         </div>
 
         {onOpenShare && (
-          <div className="pt-2 border-t border-gray-100">
+          <div className="pt-2 border-t border-line-subtle-alt">
             <button
               type="button"
               onClick={onOpenShare}
-              className="w-full py-2 px-3 bg-slate-50 hover:bg-slate-100 border border-gray-200 rounded-xl text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              className="w-full py-2 px-3 bg-surface-subtle hover:bg-surface-muted border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <Share2 className="w-3.5 h-3.5 text-slate-500" />
+              <Share2 className="w-3.5 h-3.5 text-fg-muted" />
               <span>Share Task (SMS, WhatsApp, Email, Portal)</span>
             </button>
           </div>
@@ -822,17 +822,17 @@ export function TaskPlanningSection({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-slate-500" />
+    <div className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-3">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-fg-muted" />
           <span>Schedule &amp; Planning</span>
         </h3>
         {!isEditingDate ? (
           <button
             type="button"
             onClick={() => setIsEditingDate(true)}
-            className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer font-medium"
+            className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer font-medium"
           >
             Edit Date
           </button>
@@ -840,7 +840,7 @@ export function TaskPlanningSection({
           <button
             type="button"
             onClick={handleSaveDeadline}
-            className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+            className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
           >
             Save
           </button>
@@ -849,7 +849,7 @@ export function TaskPlanningSection({
 
       <div className="space-y-2 text-xs">
         <div>
-          <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+          <label className="text-[11px] font-semibold text-fg-muted block mb-1">
             Deadline
           </label>
           {isEditingDate ? (
@@ -859,18 +859,18 @@ export function TaskPlanningSection({
                   type="date"
                   value={deadlineDate}
                   onChange={(e) => setDeadlineDate(e.target.value)}
-                  className="w-full text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 cursor-pointer"
+                  className="w-full text-xs p-2 bg-surface-subtle border border-line-alt rounded-xl text-fg cursor-pointer"
                 />
                 <input
                   type="time"
                   value={deadlineTime}
                   onChange={(e) => setDeadlineTime(e.target.value)}
-                  className="w-full text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 cursor-pointer"
+                  className="w-full text-xs p-2 bg-surface-subtle border border-line-alt rounded-xl text-fg cursor-pointer"
                 />
               </div>
             </div>
           ) : (
-            <p className="p-2.5 bg-slate-50 border border-gray-200 rounded-xl font-mono text-slate-800 font-semibold">
+            <p className="p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono text-fg-soft font-semibold">
               {task.deadline || "No deadline set"}
             </p>
           )}
@@ -880,13 +880,13 @@ export function TaskPlanningSection({
           <button
             type="button"
             onClick={onOpenRecurrence}
-            className="p-2.5 rounded-xl border border-gray-200 hover:bg-slate-50 flex items-center justify-between text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl border border-line-alt hover:bg-surface-subtle flex items-center justify-between text-xs font-semibold text-fg-soft transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-1.5">
-              <Repeat className="w-3.5 h-3.5 text-slate-500" />
+              <Repeat className="w-3.5 h-3.5 text-fg-muted" />
               <span>Repeat</span>
             </div>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-fg-muted">
               {task.recurrence?.enabled ? "On" : "Off"}
             </span>
           </button>
@@ -894,13 +894,13 @@ export function TaskPlanningSection({
           <button
             type="button"
             onClick={onOpenTimePlanning}
-            className="p-2.5 rounded-xl border border-gray-200 hover:bg-slate-50 flex items-center justify-between text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl border border-line-alt hover:bg-surface-subtle flex items-center justify-between text-xs font-semibold text-fg-soft transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <Clock className="w-3.5 h-3.5 text-fg-muted" />
               <span>Duration</span>
             </div>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-fg-muted">
               {task.timePlanning?.durationDays ? `${task.timePlanning.durationDays}d` : "None"}
             </span>
           </button>
@@ -925,16 +925,16 @@ export function TaskObserversSection({
   const [showObserverPicker, setShowObserverPicker] = useState(false);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-          <Eye className="w-3.5 h-3.5 text-slate-500" />
+    <div className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-3">
+      <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+          <Eye className="w-3.5 h-3.5 text-fg-muted" />
           <span>Observers ({task.observers?.length || 0})</span>
         </h3>
         <button
           type="button"
           onClick={() => setShowObserverPicker((prev) => !prev)}
-          className="text-xs text-slate-500 hover:text-slate-800 hover:underline cursor-pointer flex items-center gap-1 font-medium"
+          className="text-xs text-fg-muted hover:text-fg-soft hover:underline cursor-pointer flex items-center gap-1 font-medium"
         >
           <UserPlus className="w-3.5 h-3.5" />
           <span>+ Add</span>
@@ -942,18 +942,18 @@ export function TaskObserversSection({
       </div>
 
       {showObserverPicker && (
-        <div className="p-3 bg-slate-50 rounded-xl border border-gray-200 space-y-2">
-          <span className="text-[11px] font-semibold text-slate-700 block">
+        <div className="p-3 bg-surface-subtle rounded-xl border border-line-alt space-y-2">
+          <span className="text-[11px] font-semibold text-fg-secondary block">
             Select Team Member:
           </span>
-          <div className="divide-y divide-gray-100 max-h-36 overflow-y-auto">
+          <div className="divide-y divide-line-subtle-alt max-h-36 overflow-y-auto">
             {teamMembers
               .filter((m) => !(task.observers || []).some((o) => o.name === m.name))
               .map((m) => (
                 <div key={m.id} className="py-1.5 flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-slate-800">{m.name}</p>
-                    <p className="text-[10px] text-slate-500">{m.role}</p>
+                    <p className="text-xs font-semibold text-fg-soft">{m.name}</p>
+                    <p className="text-[10px] text-fg-muted">{m.role}</p>
                   </div>
                   <button
                     type="button"
@@ -962,7 +962,7 @@ export function TaskObserversSection({
                       setShowObserverPicker(false);
                       toast.success(`Added ${m.name} as observer`);
                     }}
-                    className="text-xs font-bold text-slate-700 px-2 py-0.5 rounded bg-white border border-gray-200 hover:bg-slate-100 cursor-pointer"
+                    className="text-xs font-bold text-fg-secondary px-2 py-0.5 rounded bg-surface border border-line-alt hover:bg-surface-muted cursor-pointer"
                   >
                     Add
                   </button>
@@ -977,13 +977,13 @@ export function TaskObserversSection({
           {task.observers.map((obs) => (
             <div
               key={obs.id}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 border border-gray-200 rounded-lg text-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-subtle border border-line-alt rounded-lg text-xs"
             >
-              <span className="font-semibold text-slate-800">{obs.name}</span>
+              <span className="font-semibold text-fg-soft">{obs.name}</span>
               <button
                 type="button"
                 onClick={() => onRemoveObserver(task.id, obs.id)}
-                className="p-0.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                className="p-0.5 text-fg-subtle hover:text-danger-fg-600 cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -991,7 +991,7 @@ export function TaskObserversSection({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-slate-400 italic">No observers assigned.</p>
+        <p className="text-xs text-fg-subtle italic">No observers assigned.</p>
       )}
     </div>
   );

@@ -279,13 +279,13 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
 
   if (!stages || stages.length === 0) {
     return (
-      <div className={`w-full flex items-center justify-between py-2.5 px-3.5 border border-dashed border-gray-200 rounded-xl bg-gray-50/60 text-xs text-gray-400 ${className}`}>
+      <div className={`w-full flex items-center justify-between py-2.5 px-3.5 border border-dashed border-line-alt rounded-xl bg-surface-subtle/60 text-xs text-fg-subtle-alt ${className}`}>
         <span>No stages defined for this process</span>
         {showAddButton && onAddStage && (
           <button
             type="button"
             onClick={() => onAddStage()}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-gray-200 text-xs font-semibold cursor-pointer shadow-2xs transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-primary-50 text-primary-fg-600 border border-line-alt text-xs font-semibold cursor-pointer shadow-2xs transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Stage</span>
@@ -332,10 +332,10 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
             isFirst ? "rounded-l-md" : ""
           } ${
             isActive
-              ? "brightness-105 shadow-md ring-2 ring-blue-500/80 z-20 scale-[1.01]"
+              ? "brightness-105 shadow-md ring-2 ring-primary-500/80 z-20 scale-[1.01]"
               : isCompleted
               ? "opacity-90 hover:opacity-100 hover:z-10"
-              : "hover:bg-slate-300/80 hover:text-slate-900 hover:z-10"
+              : "hover:bg-surface-stronger/80 hover:text-fg hover:z-10"
           }`}
           style={{
             backgroundColor: displayColor,
@@ -365,11 +365,11 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
 
           <div
             className={`p-0.5 -ml-1 mr-1 shrink-0 ${
-              isActive || isCompleted ? "text-white/90" : "text-slate-400 group-hover:text-slate-600"
+              isActive || isCompleted ? "text-fg-on-emphasis/90" : "text-fg-subtle group-hover:text-fg-tertiary"
             }`}
           >
             {isCompleted && !isActive ? (
-              <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+              <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
             ) : (
               <GripVertical className="w-3.5 h-3.5 opacity-60" />
             )}
@@ -377,7 +377,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
 
           <span
             className={`text-xs font-semibold tracking-wide truncate flex-1 text-center pr-1 flex items-center justify-center gap-1 ${
-              isActive || isCompleted ? "text-white" : "text-slate-600 group-hover:text-slate-900"
+              isActive || isCompleted ? "text-fg-on-emphasis" : "text-fg-tertiary group-hover:text-fg"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
@@ -419,8 +419,8 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
             isFirst ? "rounded-l-md" : ""
           } ${
             hasOutcomeSelected
-              ? "brightness-105 shadow-md ring-2 ring-blue-500/80 z-20 scale-[1.01]"
-              : "hover:bg-slate-300/80 hover:text-slate-900 hover:z-10"
+              ? "brightness-105 shadow-md ring-2 ring-primary-500/80 z-20 scale-[1.01]"
+              : "hover:bg-surface-stronger/80 hover:text-fg hover:z-10"
           }`}
           style={{
             backgroundColor: outcomeColor,
@@ -439,14 +439,14 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
           {/* Left Icon */}
           <div
             className={`p-0.5 -ml-1 mr-1 shrink-0 ${
-              hasOutcomeSelected ? "text-white" : "text-slate-400 group-hover:text-slate-600"
+              hasOutcomeSelected ? "text-fg-on-emphasis" : "text-fg-subtle group-hover:text-fg-tertiary"
             }`}
           >
             {hasOutcomeSelected ? (
               isCurrentOutcomeWon ? (
-                <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
               ) : (
-                <X className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                <X className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
               )
             ) : (
               <Sparkles className="w-3.5 h-3.5 opacity-60" />
@@ -456,7 +456,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
           {/* Label */}
           <span
             className={`text-xs font-semibold tracking-wide truncate flex-1 text-center px-1 flex items-center justify-center gap-1 ${
-              hasOutcomeSelected ? "text-white" : "text-slate-600 group-hover:text-slate-900"
+              hasOutcomeSelected ? "text-fg-on-emphasis" : "text-fg-tertiary group-hover:text-fg"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
@@ -468,7 +468,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${
                 isOutcomePopupOpen ? "rotate-180" : ""
-              } ${hasOutcomeSelected ? "text-white/90" : "text-slate-500 group-hover:text-slate-700"}`}
+              } ${hasOutcomeSelected ? "text-fg-on-emphasis/90" : "text-fg-muted group-hover:text-fg-secondary"}`}
             />
           </div>
         </button>
@@ -477,7 +477,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
         {isOutcomePopupOpen && popupCoords && typeof document !== "undefined" && createPortal(
           <div
             ref={popupRef}
-            className="fixed z-[99999] w-[280px] max-h-[min(380px,calc(100vh-20px))] overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 py-2.5 px-2.5 text-left animate-in fade-in zoom-in-95 duration-150"
+            className="fixed z-[99999] w-[280px] max-h-[min(380px,calc(100vh-20px))] overflow-y-auto bg-surface rounded-xl shadow-2xl border border-line py-2.5 px-2.5 text-left animate-in fade-in zoom-in-95 duration-150"
             style={{
               top: `${popupCoords.top}px`,
               left: `${popupCoords.left}px`,
@@ -488,15 +488,15 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
             {outcomeStep === "choose_category" ? (
               <div>
                 {/* Header */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                   <div>
-                    <p className="text-xs font-bold text-slate-800">Select Outcome</p>
-                    <p className="text-[10px] text-slate-500">Was this Won or Lost?</p>
+                    <p className="text-xs font-bold text-fg-soft">Select Outcome</p>
+                    <p className="text-[10px] text-fg-muted">Was this Won or Lost?</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsOutcomePopupOpen(false)}
-                    className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                    className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                     title="Close"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -509,61 +509,61 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
                   <button
                     type="button"
                     onClick={() => setOutcomeStep("won_stages")}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-emerald-200/90 bg-emerald-50/60 hover:bg-emerald-100/70 transition-all text-left cursor-pointer group"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-success-200/90 bg-success-50/60 hover:bg-success-100/70 transition-all text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-600/10 flex items-center justify-center shrink-0">
-                        <Trophy className="w-4 h-4 text-emerald-600" />
+                      <div className="w-8 h-8 rounded-lg bg-success-600/10 flex items-center justify-center shrink-0">
+                        <Trophy className="w-4 h-4 text-success-fg-600" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-success-fg-950 flex items-center gap-1.5">
                           Won
                           {isCurrentOutcomeWon && (
-                            <span className="text-[9px] px-1 py-0.2 bg-emerald-200/70 text-emerald-800 rounded font-semibold">Current</span>
+                            <span className="text-[9px] px-1 py-0.2 bg-success-200/70 text-success-fg-800 rounded font-semibold">Current</span>
                           )}
                         </p>
-                        <p className="text-[10px] text-emerald-700/80">
+                        <p className="text-[10px] text-success-fg-700/80">
                           {wonStages.length} {wonStages.length === 1 ? "stage" : "stages"} available
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-emerald-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-success-fg-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </button>
 
                   {/* Lost Choice */}
                   <button
                     type="button"
                     onClick={() => setOutcomeStep("lost_stages")}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-rose-200/90 bg-rose-50/60 hover:bg-rose-100/70 transition-all text-left cursor-pointer group"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-accent-rose-200/90 bg-accent-rose-50/60 hover:bg-accent-rose-100/70 transition-all text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-rose-600/10 flex items-center justify-center shrink-0">
-                        <XCircle className="w-4 h-4 text-rose-600" />
+                      <div className="w-8 h-8 rounded-lg bg-accent-rose-600/10 flex items-center justify-center shrink-0">
+                        <XCircle className="w-4 h-4 text-accent-rose-fg-600" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-rose-950 flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-accent-rose-fg-950 flex items-center gap-1.5">
                           Lost
                           {isCurrentOutcomeLost && (
-                            <span className="text-[9px] px-1 py-0.2 bg-rose-200/70 text-rose-800 rounded font-semibold">Current</span>
+                            <span className="text-[9px] px-1 py-0.2 bg-accent-rose-200/70 text-accent-rose-fg-800 rounded font-semibold">Current</span>
                           )}
                         </p>
-                        <p className="text-[10px] text-rose-700/80">
+                        <p className="text-[10px] text-accent-rose-fg-700/80">
                           {lostStages.length} {lostStages.length === 1 ? "stage" : "stages"} available
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-rose-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-accent-rose-fg-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </button>
                 </div>
               </div>
             ) : outcomeStep === "won_stages" ? (
               <div>
                 {/* Header with Back button */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                   <button
                     type="button"
                     onClick={() => setOutcomeStep("choose_category")}
-                    className="flex items-center gap-1 text-slate-600 hover:text-slate-900 text-xs font-semibold cursor-pointer group"
+                    className="flex items-center gap-1 text-fg-tertiary hover:text-fg text-xs font-semibold cursor-pointer group"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                     <span>Won Stages</span>
@@ -571,7 +571,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsOutcomePopupOpen(false)}
-                    className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                    className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                     title="Close"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -600,32 +600,32 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
                           }}
                           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-emerald-50/90 text-emerald-950 font-semibold ring-1 ring-emerald-400"
-                              : "hover:bg-slate-50 text-slate-700"
+                              ? "bg-success-50/90 text-success-fg-950 font-semibold ring-1 ring-success-400"
+                              : "hover:bg-surface-subtle text-fg-secondary"
                           }`}
                         >
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white shadow-2xs"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-line-surface shadow-2xs"
                             style={{ backgroundColor: stgColor }}
                           />
                           <span className="text-xs truncate flex-1 font-medium">{stg.name}</span>
-                          {isSelected && <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />}
+                          {isSelected && <Check className="w-4 h-4 text-success-fg-600 shrink-0 stroke-[2.5]" />}
                         </button>
                       );
                     })
                   ) : (
-                    <p className="text-xs text-slate-400 px-2 py-3 text-center italic">No Won stages configured</p>
+                    <p className="text-xs text-fg-subtle px-2 py-3 text-center italic">No Won stages configured</p>
                   )}
                 </div>
               </div>
             ) : (
               <div>
                 {/* Header with Back button */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                   <button
                     type="button"
                     onClick={() => setOutcomeStep("choose_category")}
-                    className="flex items-center gap-1 text-slate-600 hover:text-slate-900 text-xs font-semibold cursor-pointer group"
+                    className="flex items-center gap-1 text-fg-tertiary hover:text-fg text-xs font-semibold cursor-pointer group"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                     <span>Lost Stages</span>
@@ -633,7 +633,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsOutcomePopupOpen(false)}
-                    className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                    className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                     title="Close"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -662,21 +662,21 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
                           }}
                           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-rose-50/90 text-rose-950 font-semibold ring-1 ring-rose-400"
-                              : "hover:bg-slate-50 text-slate-700"
+                              ? "bg-accent-rose-50/90 text-accent-rose-fg-950 font-semibold ring-1 ring-accent-rose-400"
+                              : "hover:bg-surface-subtle text-fg-secondary"
                           }`}
                         >
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white shadow-2xs"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-line-surface shadow-2xs"
                             style={{ backgroundColor: stgColor }}
                           />
                           <span className="text-xs truncate flex-1 font-medium">{stg.name}</span>
-                          {isSelected && <Check className="w-4 h-4 text-rose-600 shrink-0 stroke-[2.5]" />}
+                          {isSelected && <Check className="w-4 h-4 text-accent-rose-fg-600 shrink-0 stroke-[2.5]" />}
                         </button>
                       );
                     })
                   ) : (
-                    <p className="text-xs text-slate-400 px-2 py-3 text-center italic">No Lost stages configured</p>
+                    <p className="text-xs text-fg-subtle px-2 py-3 text-center italic">No Lost stages configured</p>
                   )}
                 </div>
               </div>
@@ -707,7 +707,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
           <button
             type="button"
             onClick={() => onAddStage()}
-            className="flex items-center justify-center w-8 h-10 rounded-md bg-gray-50 hover:bg-blue-50 text-gray-500 hover:text-blue-600 border border-gray-200 hover:border-blue-300 transition-all shadow-2xs hover:shadow-xs flex-shrink-0 cursor-pointer ml-1.5"
+            className="flex items-center justify-center w-8 h-10 rounded-md bg-surface-subtle hover:bg-primary-50 text-fg-muted-alt hover:text-primary-fg-600 border border-line-alt hover:border-primary-300 transition-all shadow-2xs hover:shadow-xs flex-shrink-0 cursor-pointer ml-1.5"
             title="Add stage"
           >
             <Plus className="w-4 h-4" />

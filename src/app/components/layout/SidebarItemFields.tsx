@@ -6,18 +6,18 @@ import { URL_ERROR, normalizeExternalUrl, type SidebarLinkType } from "../../../
 /** Shared form controls for "add a sidebar item": used by the client dialog and the admin layout editor. */
 
 const CONTROL =
-  "w-full h-11 px-3.5 rounded-xl border bg-white text-sm text-left flex items-center justify-between gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]";
+  "w-full h-11 px-3.5 rounded-xl border bg-surface text-sm text-left flex items-center justify-between gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 export function LinkTypeSelect({ value, onChange }: { value: SidebarLinkType; onChange: (v: SidebarLinkType) => void }) {
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-semibold text-slate-700">Link type</label>
+      <label htmlFor={id} className="block text-xs font-semibold text-fg-secondary">Link type</label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as SidebarLinkType)}
-        className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/15"
+        className="w-full h-11 px-3.5 rounded-xl border border-line bg-surface text-sm text-fg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
       >
         <option value="internal">Internal page</option>
         <option value="external">External link</option>
@@ -32,7 +32,7 @@ export function ExternalUrlField({ value, onChange }: { value: string; onChange:
   const invalid = touched && value.trim() !== "" && normalizeExternalUrl(value) === null;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-semibold text-slate-700">Link URL</label>
+      <label htmlFor={id} className="block text-xs font-semibold text-fg-secondary">Link URL</label>
       <input
         id={id}
         type="text"
@@ -50,11 +50,11 @@ export function ExternalUrlField({ value, onChange }: { value: string; onChange:
         }}
         placeholder="https://example.com"
         aria-invalid={invalid}
-        className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-          invalid ? "border-red-400 focus:ring-red-200" : "border-slate-200 focus:border-[#1456f0] focus:ring-[#1456f0]/15"
+        className={`w-full h-11 px-3.5 rounded-xl border bg-surface text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 ${
+          invalid ? "border-danger-400 focus:ring-danger-200" : "border-line focus:border-brand focus:ring-brand/15"
         }`}
       />
-      {invalid ? <p className="m-0 text-[11px] text-red-600">{URL_ERROR}</p> : <p className="m-0 text-[11px] text-slate-500">Opens in a new tab.</p>}
+      {invalid ? <p className="m-0 text-[11px] text-danger-fg-600">{URL_ERROR}</p> : <p className="m-0 text-[11px] text-fg-muted">Opens in a new tab.</p>}
     </div>
   );
 }
@@ -148,7 +148,7 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
 
   return (
     <div className="space-y-1.5">
-      <span id={label} className="block text-xs font-semibold text-slate-700">Icon</span>
+      <span id={label} className="block text-xs font-semibold text-fg-secondary">Icon</span>
       <button
         ref={btnRef}
         type="button"
@@ -162,13 +162,13 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
             close();
           }
         }}
-        className={`${CONTROL} ${open ? "border-[#1456f0] ring-2 ring-[#1456f0]/15" : "border-slate-200 hover:border-slate-300"}`}
+        className={`${CONTROL} ${open ? "border-brand ring-2 ring-brand/15" : "border-line hover:border-line-strong"}`}
       >
-        <span className="flex items-center gap-2.5 min-w-0 text-slate-900 font-medium">
-          <CurrentIcon className="w-5 h-5 shrink-0 text-slate-600" />
+        <span className="flex items-center gap-2.5 min-w-0 text-fg font-medium">
+          <CurrentIcon className="w-5 h-5 shrink-0 text-fg-tertiary" />
           <span className="truncate">{current.label}</span>
         </span>
-        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && rect &&
@@ -178,7 +178,7 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
             onKeyDown={onGridKey}
             role="listbox"
             aria-label="Icons"
-            className="fixed z-[100000] bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden flex flex-col"
+            className="fixed z-[100000] bg-surface rounded-xl border border-line shadow-xl overflow-hidden flex flex-col"
             style={{
               left: Math.max(8, rect.left),
               width: Math.min(rect.width, window.innerWidth - 16),
@@ -187,8 +187,8 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
             }}
           >
             {showSearch && (
-              <div className="p-2 border-b border-slate-100 flex items-center gap-2 shrink-0">
-                <Search className="w-3.5 h-3.5 text-slate-400 ml-1" />
+              <div className="p-2 border-b border-line-subtle flex items-center gap-2 shrink-0">
+                <Search className="w-3.5 h-3.5 text-fg-subtle ml-1" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -204,7 +204,7 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
               </div>
             )}
             <div className="p-3 grid grid-cols-6 gap-2 overflow-y-auto">
-              {shown.length === 0 && <div className="col-span-6 py-4 text-center text-xs text-slate-400">No icons match.</div>}
+              {shown.length === 0 && <div className="col-span-6 py-4 text-center text-xs text-fg-subtle">No icons match.</div>}
               {shown.map(({ name, label: lbl, Icon }, i) => {
                 const selected = name === value;
                 return (
@@ -217,10 +217,10 @@ export function IconDropdown({ icons, value, onChange }: { icons: IconChoice[]; 
                     tabIndex={i === active ? 0 : -1}
                     title={lbl}
                     onClick={() => choose(name)}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       selected
-                        ? "bg-blue-50 text-[#1456f0] ring-2 ring-[#1456f0]"
-                        : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                        ? "bg-primary-50 text-brand-fg ring-2 ring-brand"
+                        : "bg-surface text-fg-tertiary border border-line hover:border-line-strong hover:text-fg"
                     }`}
                   >
                     {selected && <Check className="sr-only" />}
