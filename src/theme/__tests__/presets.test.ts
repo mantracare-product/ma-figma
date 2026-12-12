@@ -9,12 +9,12 @@ import { effectiveScrim, backgroundCss } from "../background";
 import { contrastHex } from "../color";
 import { checkTokens, checkGlass, over } from "../../../scripts/theme/contrast-lib.mjs";
 
-const IDS = ["crystal", "classic", "slate", "mint", "ember", "midnight", "noir", "volt", "orchid", "indigo"];
+const IDS = ["classic", "slate", "crystal", "mint", "ember", "midnight", "noir", "volt", "orchid", "indigo"];
 const image = { type: "image" as const, blur: 0, dim: 0, glass: true };
 const every = PRESETS.flatMap((p) => presetModes(p).map((mode) => [p.id, mode] as const));
 
 describe("preset registry", () => {
-  it("registers all ten, Crystal first", () => {
+  it("registers all ten, Classic first", () => {
     expect(PRESETS.map((p) => p.id)).toEqual(IDS);
   });
   it("declares the intended modes", () => {

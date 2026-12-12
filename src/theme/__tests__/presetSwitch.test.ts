@@ -10,8 +10,8 @@ describe("switching preset", () => {
   });
   it("gives glass themes their ambient light and takes it away again", () => {
     const glass = withPreset(config, "crystal");
-    expect(glass.background).toMatchObject({ type: "ambient", glass: true });
-    expect(withPreset(glass, "slate").background).toMatchObject({ type: "none", glass: false });
+    expect(glass.background).toMatchObject({ type: "ambient" });
+    expect(withPreset(glass, "slate").background).toMatchObject({ type: "none" });
   });
   it("falls back to Classic for unknown ids", () => {
     expect(withPreset(config, "gone").preset).toBe("classic");

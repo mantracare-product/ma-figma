@@ -3,11 +3,13 @@ import { X } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose } from "../ui/sheet";
 import { useMediaQuery } from "../../../hooks/useMediaQuery";
 import AppearanceSettings from "./AppearanceSettings";
+import ThemeTransferDrawer, { type TransferTab } from "./ThemeTransferDrawer";
 import { OPEN_APPEARANCE_EVENT } from "../../../theme/events";
 
 /** Appearance for every role, opened from the profile menu. A side drawer; a bottom sheet on phones. */
 export default function AppearanceDrawer() {
   const [open, setOpen] = useState(false);
+  const [transfer, setTransfer] = useState<TransferTab | null>(null);
   const phone = useMediaQuery("(max-width: 639px)");
   useEffect(() => {
     const show = () => setOpen(true);
@@ -15,6 +17,8 @@ export default function AppearanceDrawer() {
     return () => window.removeEventListener(OPEN_APPEARANCE_EVENT, show);
   }, []);
   return (
+    <>
+    <ThemeTransferDrawer tab={transfer} onTab={setTransfer} onClose={() => setTransfer(null)} />
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side={phone ? "bottom" : "right"}
@@ -30,9 +34,10 @@ export default function AppearanceDrawer() {
           </SheetClose>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <AppearanceSettings compact />
+          <AppearanceSettings compact onTransfer={(t) => { setOpen(false); setTransfer(t); }} />
         </div>
       </SheetContent>
     </Sheet>
+    </>
   );
 }

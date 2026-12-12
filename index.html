@@ -15,7 +15,10 @@
         var json = function (k) { try { return JSON.parse(get(k)); } catch (e) { return null; } };
         var cfg = json("mantraassist-theme-config");
         var p = (cfg && cfg.mode) || get("mantraassist-theme");
-        if (p !== "light" && p !== "dark" && p !== "system") p = "system";
+        /* Before config v3 "system" was the untouched default; it now means light. */
+        var bg = (cfg && cfg.background) || {};
+        if (p === "system" && (!cfg || (cfg.version !== 3 && (cfg.preset || "classic") === "classic" && !cfg.primary && !cfg.secondary && (bg.type || "none") === "none" && !bg.blur && !bg.dim && !bg.glass))) p = "light";
+        if (p !== "dark" && p !== "system") p = "light";
         var boot = json("mantraassist-theme-boot");
         if (!boot || boot.v !== 2 || !/^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) boot = null;
         var dark = p === "dark" || (p === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);

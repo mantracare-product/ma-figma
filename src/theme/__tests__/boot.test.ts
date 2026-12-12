@@ -30,8 +30,13 @@ const stored = (raw: object) => {
 describe("no-flash bootstrap", () => {
   it("honours the v1 key and the OS setting", () => {
     expect(boot({ "mantraassist-theme": "dark" }).attrs["data-theme"]).toBe("dark");
-    expect(boot({}, true).attrs["data-theme"]).toBe("dark");
     expect(boot({}).attrs["data-theme"]).toBe("light");
+  });
+  it("is light until System is chosen", () => {
+    expect(boot({}, true).attrs["data-theme"]).toBe("light");
+    expect(boot({ "mantraassist-theme": "system" }, true).attrs["data-theme"]).toBe("light");
+    expect(boot({ "mantraassist-theme-config": JSON.stringify({ version: 2, mode: "system", preset: "classic" }) }, true).attrs["data-theme"]).toBe("light");
+    expect(boot(stored({ version: 3, mode: "system", preset: "classic" }), true).attrs["data-theme"]).toBe("dark");
   });
   it("applies preset, custom colours and background before paint", () => {
     const r = boot(stored({ mode: "light", preset: "mint", primary: "#b5470b", background: { type: "pattern", value: "noise" } }));

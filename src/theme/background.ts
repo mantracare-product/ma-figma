@@ -131,6 +131,6 @@ function withStore<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBR
   });
 }
 
-export const saveImage = (blob: Blob) => withStore<void>("readwrite", (s) => s.put(blob, KEY));
-export const loadImage = () => withStore<Blob | undefined>("readonly", (s) => s.get(KEY)).catch(() => undefined);
-export const deleteImage = () => withStore<void>("readwrite", (s) => s.delete(KEY)).catch(() => undefined);
+export const saveImage = (blob: Blob, key = KEY) => withStore<void>("readwrite", (s) => s.put(blob, key));
+export const loadImage = (key = KEY) => withStore<Blob | undefined>("readonly", (s) => s.get(key)).catch(() => undefined);
+export const deleteImage = (key = KEY) => withStore<void>("readwrite", (s) => s.delete(key)).catch(() => undefined);

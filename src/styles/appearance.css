@@ -33,29 +33,10 @@ html[data-bg] .app-canvas .min-h-screen.bg-canvas {
 /* Faint text placed directly on the canvas is raised to the level the scrim guarantees. */
 html[data-bg] .app-canvas .min-h-screen.bg-canvas { --fg-subtle: var(--fg-secondary); --fg-muted: var(--fg-secondary); }
 
-/* ── Optional glass sidebar/header (solid without backdrop-filter support) ── */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  html[data-glass][data-bg] .app-sidebar {
-    background-color: color-mix(in srgb, var(--sidebar-bg) 80%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-  html[data-glass][data-bg] .app-header {
-    background-color: color-mix(in srgb, var(--header-bg) 80%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  html[data-glass][data-bg] .app-sidebar { background-color: var(--sidebar-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  html[data-glass][data-bg] .app-header { background-color: var(--header-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 /* High-contrast / forced colours: the system palette wins; no custom decoration. */
 @media (forced-colors: active) {
   html[data-bg] body::before,
   html[data-bg] body::after { display: none; }
-  html[data-glass][data-bg] .app-sidebar,
-  html[data-glass][data-bg] .app-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media print {
   html[data-bg] body::before,

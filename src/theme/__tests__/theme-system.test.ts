@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseConfig, loadConfig, saveConfig, exportConfig, importConfig, DEFAULT_CONFIG, CONFIG_KEY } from "../config";
+import { parseConfig, loadConfig, saveConfig, DEFAULT_CONFIG, CONFIG_KEY } from "../config";
 import { buildOverrides, adjustedForReadability } from "../customize";
 import { backgroundCss, requiredScrim, effectiveScrim, worstCaseColors, scaledSize, validateImageFile, GRADIENTS, PATTERNS } from "../background";
 import { buildTokens, variantNames, allTokenNames } from "../tokens";
@@ -14,7 +14,7 @@ const mem = (init: Record<string, string> = {}) => {
 describe("theme config", () => {
   it("migrates the v1 mode string", () => {
     expect(loadConfig(mem({ "mantraassist-theme": "dark" }))).toEqual({ ...DEFAULT_CONFIG, mode: "dark" });
-    expect(loadConfig(mem({ "mantraassist-theme": "junk" })).mode).toBe("system");
+    expect(loadConfig(mem({ "mantraassist-theme": "junk" })).mode).toBe("light");
     expect(loadConfig(mem())).toEqual(DEFAULT_CONFIG);
   });
   it("survives corrupt or throwing storage", () => {
@@ -24,15 +24,8 @@ describe("theme config", () => {
   });
   it("rejects invalid fields one by one", () => {
     const c = parseConfig({ mode: "x", preset: "nope", primary: "red", secondary: "#ABC", background: { type: "gradient", value: "a);x", blur: 999, dim: -4, glass: "yes" } });
-    expect(c).toEqual({ version: 2, mode: "system", preset: "classic", secondary: "#aabbcc", background: { type: "none", blur: 24, dim: 0, glass: false } });
+    expect(c).toEqual({ version: 3, mode: "light", preset: "classic", secondary: "#aabbcc", background: { type: "none", blur: 24, dim: 0 } });
     expect(parseConfig({ background: { type: "color", value: "url(x)" } }).background.type).toBe("none");
-  });
-  it("round-trips export/import and refuses foreign files", () => {
-    const cfg = parseConfig({ preset: "mint", primary: "#123456", background: { type: "pattern", value: "dots", dim: 10 } });
-    expect(importConfig(exportConfig(cfg))).toEqual(cfg);
-    expect(importConfig("{}")).toBeNull();
-    expect(importConfig("not json")).toBeNull();
-    expect(importConfig(exportConfig(parseConfig({ background: { type: "image" } })))!.background.type).toBe("none");
   });
 });
 
@@ -88,9 +81,9 @@ describe("custom colours", () => {
 
 describe("backgrounds", () => {
   it("builds CSS for every curated option", () => {
-    for (const g of GRADIENTS) expect(backgroundCss({ type: "gradient", value: g.id, blur: 0, dim: 0, glass: false })).toContain("linear-gradient");
-    for (const p of PATTERNS) expect(backgroundCss({ type: "pattern", value: p.id, blur: 0, dim: 0, glass: false })).toBeTruthy();
-    expect(backgroundCss({ type: "none", blur: 0, dim: 0, glass: false })).toBeNull();
+    for (const g of GRADIENTS) expect(backgroundCss({ type: "gradient", value: g.id, blur: 0, dim: 0 })).toContain("linear-gradient");
+    for (const p of PATTERNS) expect(backgroundCss({ type: "pattern", value: p.id, blur: 0, dim: 0 })).toBeTruthy();
+    expect(backgroundCss({ type: "none", blur: 0, dim: 0 })).toBeNull();
   });
   it("chooses a scrim that keeps canvas text at 4.5:1 over black and white images", () => {
     for (const p of PRESETS) for (const mode of presetModes(p)) {

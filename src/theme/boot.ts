@@ -22,6 +22,7 @@ export interface BootCache {
   preset: string;
   /** Set when the preset has a single mode (Midnight). */
   only: Mode | null;
+  /** Glass chrome belongs to the preset (Crystal). */
   glass: boolean;
   light: ModeBoot;
   dark: ModeBoot;
@@ -54,7 +55,7 @@ export function buildBootCache(config: ThemeConfig): BootCache {
     v: 2,
     preset: preset.id,
     only: modes.length === 1 ? modes[0] : null,
-    glass: config.background.glass,
+    glass: !!preset.glass,
     light: modeBoot(config, "light"),
     dark: modeBoot(config, "dark"),
   };
