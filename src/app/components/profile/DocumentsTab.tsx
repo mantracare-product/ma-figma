@@ -65,6 +65,7 @@ export default function DocumentsTab({
   entityType,
   entityId,
   invoiceData,
+  claimData,
   hideClientDefaultDocs,
 }: DocumentsTabProps) {
   const [documents, setDocuments] = useState<StoredClientDocument[]>([]);
@@ -521,6 +522,10 @@ export default function DocumentsTab({
       });
     }
 
+    if (effectiveType === "claim") {
+      return availableTemplates.filter((t) => t.entities?.includes("claim"));
+    }
+
     if (effectiveType === "process") {
       return availableTemplates.filter((t) => {
         const cat = (t.category || "").toLowerCase();
@@ -960,6 +965,7 @@ export default function DocumentsTab({
           entityType={entityType}
           entityId={entityId}
           invoiceData={invoiceData}
+          claimData={claimData}
           onToggleStatus={handleToggleDocStatus}
         />
       )}
@@ -977,6 +983,7 @@ export default function DocumentsTab({
           entityType={entityType}
           entityId={entityId}
           invoiceData={invoiceData}
+          claimData={claimData}
           onDocumentGenerated={(doc) => {
             const docWithFlag = { ...doc, showToPatient: doc.showToPatient ?? true };
             saveClientDocument(docWithFlag);

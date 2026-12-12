@@ -5,6 +5,8 @@ import { useFieldRegistry } from "./FieldRegistryContext";
 import { DEFAULT_ENTITY_PROCESSES } from "../../lib/useProcessStore";
 import { mapInvoiceStatusToCategory, findStageForCategory } from "../../lib/entityMigration";
 import { invoiceService } from "../../lib/invoiceService";
+import { migratePayments } from "../../lib/claimInvoiceMigration";
+import { fmtMoney } from "../../lib/regionMoney";
 
 export function ensureInvoiceStage(inv: ClientInvoice): ClientInvoice {
   return inv;
@@ -340,9 +342,12 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            setPayments(parsed);
+            setPayments(migratePayments(parsed));
           }
         }
+        // Credits can change outside this context (linking a payment), so take the stored balance
+        const cr = JSON.parse(localStorage.getItem("mantra_client_credits_v1") || "null");
+        if (cr && typeof cr === "object") setClientCredits((cur) => (JSON.stringify(cur) === JSON.stringify(cr) ? cur : cr));
       } catch {}
     };
 
@@ -389,7 +394,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const saved = localStorage.getItem("mantra_payments_v1");
     if (saved) {
       try {
-        return JSON.parse(saved);
+        return migratePayments(JSON.parse(saved));
       } catch {}
     }
     return [];
@@ -405,15 +410,33 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return INITIAL_REPORTS;
   });
 
+  const first_invoices = React.useRef(true);
   useEffect(() => {
+    // On the first run, do not overwrite what another part of the app saved while this was mounting
+    if (first_invoices.current) {
+      first_invoices.current = false;
+      if (localStorage.getItem("mantra_invoices_v1") !== null) return;
+    }
     localStorage.setItem("mantra_invoices_v1", JSON.stringify(invoices));
   }, [invoices]);
 
+  const first_payments = React.useRef(true);
   useEffect(() => {
+    // On the first run, do not overwrite what another part of the app saved while this was mounting
+    if (first_payments.current) {
+      first_payments.current = false;
+      if (localStorage.getItem("mantra_payments_v1") !== null) return;
+    }
     localStorage.setItem("mantra_payments_v1", JSON.stringify(payments));
   }, [payments]);
 
+  const first_clientCredits = React.useRef(true);
   useEffect(() => {
+    // On the first run, do not overwrite what another part of the app saved while this was mounting
+    if (first_clientCredits.current) {
+      first_clientCredits.current = false;
+      if (localStorage.getItem("mantra_client_credits_v1") !== null) return;
+    }
     localStorage.setItem("mantra_client_credits_v1", JSON.stringify(clientCredits));
   }, [clientCredits]);
 
@@ -445,7 +468,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       status: "success",
       refId: "CREDIT-ACC",
       details: {
-        primary: `Account credit added: +$${amount.toFixed(2)}`,
+        primary: `Account credit added: +${fmtMoney(amount)}`,
         secondary: note ? `Reason: ${note}` : `Unallocated payment credited to client account balance`,
       },
     });
@@ -467,7 +490,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       status: "success",
       refId: invoiceId || "CREDIT-ACC",
       details: {
-        primary: `Account credit applied: -$${amount.toFixed(2)}`,
+        primary: `Account credit applied: -${fmtMoney(amount)}`,
         secondary: invoiceId ? `Applied towards Invoice ${invoiceId}` : `Applied from client credit balance`,
       },
     });
@@ -552,7 +575,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           status: "success",
           refId: "PAYMENT-UNLINKED",
           details: {
-            primary: `Unlinked payment of $${p.amount.toFixed(2)} received`,
+            primary: `Unlinked payment of ${fmtMoney(p.amount)} received`,
             secondary: `Method: ${p.method.replace("_", " ").toUpperCase()} · Added to client credit balance${p.receiptNumber ? ` · Ref: ${p.receiptNumber}` : ""}`,
           },
         });
@@ -569,7 +592,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           refId: p.invoiceId !== "UNLINKED" ? p.invoiceId : "UNLINKED",
           details: {
             primary: `Receipt uploaded: ${p.receiptFileName}`,
-            secondary: `Payment receipt (${p.receiptNumber || p.method.replace("_", " ").toUpperCase()}) · $${p.amount.toFixed(2)}`,
+            secondary: `Payment receipt (${p.receiptNumber || p.method.replace("_", " ").toUpperCase()}) · ${fmtMoney(p.amount)}`,
           },
         });
       }
@@ -637,8 +660,8 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
             status: "success",
             refId: updated.id,
             details: {
-              primary: `Invoice ${updated.id}: $${totalNewPaid.toFixed(2)} recorded via ${methodFormatted}`,
-              secondary: `Status: ${newStatus.toUpperCase()} · Remaining: $${Math.max(0, updated.total - newAmountPaid).toFixed(2)}${excessCredit > 0 ? ` (+$${excessCredit.toFixed(2)} credited to client balance)` : ""}`,
+              primary: `Invoice ${updated.id}: ${fmtMoney(totalNewPaid)} recorded via ${methodFormatted}`,
+              secondary: `Status: ${newStatus.toUpperCase()} · Remaining: ${fmtMoney(Math.max(0, updated.total - newAmountPaid))}${excessCredit > 0 ? ` (+${fmtMoney(excessCredit)} credited to client balance)` : ""}`,
             },
           });
         }
@@ -651,7 +674,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     createdPayments.forEach((p) => {
       if (p.invoiceId && p.invoiceId !== "UNLINKED") {
         try {
-          invoiceService.recordPayment(p.invoiceId, p.amount, p.method, p.note);
+          invoiceService.recordPayment(p.invoiceId, p.amount, p.method, p.note, p);
         } catch (err) {
           console.warn("[InvoiceContext] Error forwarding payment to invoiceService:", err);
         }
@@ -665,7 +688,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const getPaymentsByInvoice = (invoiceId: string) => {
     try {
       const raw = localStorage.getItem("mantra_payments_v1");
-      const storedList: Payment[] = raw ? JSON.parse(raw) : [];
+      const storedList: Payment[] = raw ? migratePayments(JSON.parse(raw)) : [];
       const map = new Map<string, Payment>();
       payments.forEach((p) => map.set(p.id, p));
       storedList.forEach((p) => map.set(p.id, p));
@@ -678,7 +701,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const getPaymentsByClient = (clientId: string) => {
     try {
       const raw = localStorage.getItem("mantra_payments_v1");
-      const storedList: Payment[] = raw ? JSON.parse(raw) : [];
+      const storedList: Payment[] = raw ? migratePayments(JSON.parse(raw)) : [];
       const map = new Map<string, Payment>();
       payments.forEach((p) => map.set(p.id, p));
       storedList.forEach((p) => map.set(p.id, p));
@@ -747,15 +770,15 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         return {
           kpis: [
-            { label: "Total Invoiced", value: `$${totalInvoiced.toFixed(2)}` },
-            { label: "Total Collected", value: `$${totalCollected.toFixed(2)}` },
-            { label: "Outstanding Balance", value: `$${totalOutstanding.toFixed(2)}` },
+            { label: "Total Invoiced", value: `${fmtMoney(totalInvoiced)}` },
+            { label: "Total Collected", value: `${fmtMoney(totalCollected)}` },
+            { label: "Outstanding Balance", value: `${fmtMoney(totalOutstanding)}` },
             { label: "Overdue Invoices", value: `${overdueCount}` },
           ],
           table: invoices.map(i => ({
             id: i.id,
             client: i.clientName,
-            amount: `$${i.total.toFixed(2)}`,
+            amount: `${fmtMoney(i.total)}`,
             status: i.status,
             dueDate: i.dueDate,
             created: i.createdAt.split("T")[0],

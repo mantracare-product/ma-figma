@@ -16,6 +16,7 @@ import { ProcessTemplateProvider } from "./context/ProcessTemplateContext";
 import { InvoiceProvider } from "./context/InvoiceContext";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import LinkPaymentHost from "./components/payments/LinkPaymentDrawer";
 import ClaimsBridge from "./components/claims/ClaimsBridge";
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
                               <RouterProvider router={router} />
                               <Toaster position="top-right" />
                               <ClaimsBridge />
+                              <LinkPaymentHost />
                             </DndProvider>
                           </InvoiceProvider>
                         </ClientFieldsProvider>

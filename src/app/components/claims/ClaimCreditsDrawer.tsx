@@ -1,3 +1,4 @@
+import { fmtDateTime } from "../../../lib/dateFmt";
 import { useEffect, useState } from "react";
 import { X, Coins } from "lucide-react";
 import {
@@ -12,7 +13,7 @@ import {
 import { getStoredClaims } from "../../../lib/claimsStore";
 import { useClaimAccess } from "../../../lib/claimAccess";
 
-const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const when = (iso: string) => fmtDateTime(iso);
 
 /** Credits for self-managed claims: balance, top up, which paid steps are on, and what was spent. */
 export default function ClaimCreditsDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {

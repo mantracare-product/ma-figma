@@ -1,3 +1,4 @@
+import { fmtDateTime } from "../../../lib/dateFmt";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Check, ExternalLink, Send, Upload, Users } from "lucide-react";
@@ -17,7 +18,7 @@ import { isLinked, onLinkChange, openClaimsTeamApp } from "../../../lib/mantraBr
 import { useSyncExternalStore } from "react";
 
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  fmtDateTime(iso);
 
 const DEMO_ASKS = [
   { title: "Need the insurance card (front and back)", detail: "Please upload a clear photo.", docKind: "card" as const },

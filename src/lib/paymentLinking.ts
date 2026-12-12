@@ -1,0 +1,186 @@
+import type { ClientInvoice, Payment } from "../app/types/invoiceTypes";
+import { isFreshWorkspace } from "./onboardingWorkspace";
+import { migratePayments, isUnlinkedPayment } from "./claimInvoiceMigration";
+
+/**
+ * Link, unlink and split payments. This is the only place that moves payment money between the pool of
+ * unlinked payments and an invoice, so money is never counted twice:
+ *   - linking part of a payment shrinks the unlinked record and adds a child record on the invoice;
+ *   - linking all of it re-points the record;
+ *   - unlinking puts the amount back (into the parent when there is one).
+ * Invoice `amountPaid`, status and the client credit balance are updated in the same step.
+ */
+const PAYMENTS_KEY = "mantra_payments_v1";
+const CREDITS_KEY = "mantra_client_credits_v1";
+const INVOICES_KEY = "mantra_invoices_v1";
+const round = (n: number) => parseFloat(n.toFixed(2));
+
+const invKey = () => (isFreshWorkspace() ? `invoices_${localStorage.getItem("signup_org_id") || "signup"}` : INVOICES_KEY);
+const read = <T,>(k: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch { return d; } };
+const payments = (): Payment[] => migratePayments(read<unknown>(PAYMENTS_KEY, []));
+const invoices = (): ClientInvoice[] => read<ClientInvoice[]>(invKey(), []);
+const credits = (): Record<string, number> => read<Record<string, number>>(CREDITS_KEY, {});
+
+function commit(p: Payment[], inv: ClientInvoice[], cr: Record<string, number>) {
+  localStorage.setItem(PAYMENTS_KEY, JSON.stringify(p));
+  localStorage.setItem(invKey(), JSON.stringify(inv));
+  localStorage.setItem(CREDITS_KEY, JSON.stringify(cr));
+  // Let the invoice screens reload: they keep their own copy of invoices and credits
+  window.dispatchEvent(new CustomEvent("mantra_invoices_changed", { detail: inv }));
+  window.dispatchEvent(new Event("mantra_payments_changed"));
+  window.dispatchEvent(new Event("storage"));
+}
+
+const setPaid = (inv: ClientInvoice, delta: number): ClientInvoice => {
+  const paid = Math.max(0, round((inv.amountPaid || 0) + delta));
+  const full = paid >= inv.total && inv.total > 0;
+  return {
+    ...inv,
+    amountPaid: paid,
+    status: full ? "paid" : paid > 0 ? "partial" : (inv.status === "paid" || inv.status === "partial" ? "sent" : inv.status),
+    paidAt: full ? inv.paidAt || new Date().toISOString() : undefined,
+  } as ClientInvoice;
+};
+
+export const unlinkedPayments = (list: Payment[] = payments()) => list.filter(isUnlinkedPayment);
+export const unlinkedTotal = (clientId?: string) =>
+  round(unlinkedPayments().filter((p) => !clientId || p.clientId === clientId).reduce((s, p) => s + p.amount, 0));
+
+export type LinkResult = { ok: true } | { ok: false; error: string };
+
+export function linkPayment(paymentId: string, invoiceId: string, amount?: number): LinkResult {
+  const all = payments();
+  const p = all.find((x) => x.id === paymentId);
+  const invs = invoices();
+  const inv = invs.find((i) => i.id === invoiceId);
+  if (!p) return { ok: false, error: "Payment not found" };
+  if (!inv) return { ok: false, error: "Invoice not found" };
+  if (p.invoiceId && p.invoiceId !== "UNLINKED") return { ok: false, error: "Already linked" };
+  const take = round(amount ?? p.amount);
+  const due = round(inv.total - (inv.amountPaid || 0));
+  if (!(take > 0)) return { ok: false, error: "Enter an amount" };
+  if (take > p.amount) return { ok: false, error: "More than the payment" };
+  if (take > due) return { ok: false, error: "More than the invoice balance" };
+
+  const now = new Date().toISOString();
+  let next: Payment[];
+  if (take === p.amount) {
+    next = all.map((x) => (x.id === p.id ? { ...x, invoiceId, linkedAt: now, isUnlinked: false } : x));
+  } else {
+    const child: Payment = {
+      ...p, id: `${p.id}-p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
+      invoiceId, amount: take, parentPaymentId: p.id, linkedAt: now, isUnlinked: false, createdAt: now,
+    };
+    next = [child, ...all.map((x) => (x.id === p.id ? { ...x, amount: round(p.amount - take) } : x))];
+  }
+  const cr = credits();
+  // Money linked to an invoice leaves the client's credit balance (only payments that built it, i.e. patient ones)
+  if (!p.claimId && p.clientId) cr[p.clientId] = Math.max(0, round((cr[p.clientId] || 0) - take));
+  commit(next, invs.map((i) => (i.id === invoiceId ? setPaid(i, take) : i)), cr);
+  return { ok: true };
+}
+
+export function unlinkPayment(paymentId: string): LinkResult {
+  const all = payments();
+  const p = all.find((x) => x.id === paymentId);
+  if (!p || !p.invoiceId || p.invoiceId === "UNLINKED") return { ok: false, error: "Not linked" };
+  const invs = invoices();
+  const parent = p.parentPaymentId ? all.find((x) => x.id === p.parentPaymentId && (!x.invoiceId || x.invoiceId === "UNLINKED")) : undefined;
+  let next: Payment[];
+  if (parent) {
+    next = all.filter((x) => x.id !== p.id).map((x) => (x.id === parent.id ? { ...x, amount: round(x.amount + p.amount) } : x));
+  } else {
+    next = all.map((x) => (x.id === p.id ? { ...x, invoiceId: "UNLINKED", linkedAt: undefined, parentPaymentId: undefined, isUnlinked: !x.claimId } : x));
+  }
+  const cr = credits();
+  if (!p.claimId && p.clientId) cr[p.clientId] = round((cr[p.clientId] || 0) + p.amount);
+  commit(next, invs.map((i) => (i.id === p.invoiceId ? setPaid(i, -p.amount) : i)), cr);
+  return { ok: true };
+}
+
+/** Split an unlinked payment in two, e.g. before linking each part to a different invoice. */
+export function splitPayment(paymentId: string, firstAmount: number): LinkResult {
+  const all = payments();
+  const p = all.find((x) => x.id === paymentId);
+  if (!p) return { ok: false, error: "Payment not found" };
+  if (!isUnlinkedPayment(p) && p.invoiceId !== "UNLINKED") return { ok: false, error: "Already linked" };
+  const a = round(firstAmount);
+  if (!(a > 0) || a >= p.amount) return { ok: false, error: "Amount must be less than the payment" };
+  const now = new Date().toISOString();
+  const rest: Payment = { ...p, id: `${p.id}-s${Date.now().toString(36)}`, amount: round(p.amount - a), parentPaymentId: p.id, createdAt: now };
+  commit([rest, ...all.map((x) => (x.id === p.id ? { ...x, amount: a } : x))], invoices(), credits());
+  return { ok: true };
+}
+
+/** Attach an unlinked payment to a claim (it stops being free client credit). */
+export function linkPaymentToClaim(paymentId: string, claimId: string, invoiceId?: string): LinkResult {
+  const all = payments();
+  const p = all.find((x) => x.id === paymentId);
+  if (!p || !isUnlinkedPayment(p)) return { ok: false, error: "Payment not available" };
+  const cr = credits();
+  if (p.clientId) cr[p.clientId] = Math.max(0, round((cr[p.clientId] || 0) - p.amount));
+  commit(all.map((x) => (x.id === paymentId ? { ...x, claimId, isUnlinked: false, linkedAt: new Date().toISOString() } : x)), invoices(), cr);
+  // The claim's invoice gets the money too (as much as it still owes); the rest stays on the claim
+  const inv = invoiceId ? invoices().find((i) => i.id === invoiceId) : undefined;
+  if (inv) {
+    const due = round(inv.total - (inv.amountPaid || 0));
+    if (due > 0) return linkPayment(paymentId, inv.id, Math.min(p.amount, due));
+  }
+  return { ok: true };
+}
+
+/**
+ * Add one payment as unlinked money (client credit goes up when there is a client).
+ * Link it afterwards with linkPayment / linkPaymentToClaim. Returns the stored payment.
+ */
+export function createPayment(input: Omit<Payment, "id" | "createdAt" | "invoiceId" | "isUnlinked">): Payment {
+  const now = new Date().toISOString();
+  const pay: Payment = {
+    ...input,
+    id: `pmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    invoiceId: "UNLINKED",
+    isUnlinked: !input.claimId,
+    createdAt: now,
+  } as Payment;
+  const cr = credits();
+  if (pay.clientId && pay.isUnlinked) cr[pay.clientId] = round((cr[pay.clientId] || 0) + pay.amount);
+  commit([pay, ...payments()], invoices(), cr);
+  return pay;
+}
+
+/** Link part (or all) of an unlinked payment to a claim. What is left stays unlinked. */
+export function linkPaymentPartToClaim(paymentId: string, claimId: string, amount: number, invoiceId?: string): LinkResult {
+  const p = payments().find((x) => x.id === paymentId);
+  if (!p) return { ok: false, error: "Payment not found" };
+  const take = round(amount);
+  if (!(take > 0)) return { ok: false, error: "Enter an amount" };
+  if (take > p.amount) return { ok: false, error: "More than the payment" };
+  if (take < p.amount) {
+    const s = splitPayment(paymentId, take); // the original keeps `take`, a new record holds the rest
+    if (s.ok === false) return s;
+  }
+  return linkPaymentToClaim(paymentId, claimId, invoiceId);
+}
+
+/** Take a payment off its claim (and its invoice) and put it back with the client's unlinked money. */
+export function unlinkFromClaim(paymentId: string): LinkResult {
+  let p = payments().find((x) => x.id === paymentId);
+  if (!p) return { ok: false, error: "Payment not found" };
+  if (p.invoiceId && p.invoiceId !== "UNLINKED") {
+    const r = unlinkPayment(paymentId);
+    if (r.ok === false) return r;
+    const after = payments();
+    p = after.find((x) => x.id === paymentId) || after.find((x) => x.id === p!.parentPaymentId);
+    if (!p) return { ok: true };
+  }
+  if (!p.claimId) return { ok: true };
+  const all = payments();
+  const cr = credits();
+  const t = p;
+  if (t.clientId) cr[t.clientId] = round((cr[t.clientId] || 0) + t.amount);
+  commit(all.map((x) => (x.id === t.id ? { ...x, claimId: undefined, isUnlinked: true, linkedAt: undefined } : x)), invoices(), cr);
+  return { ok: true };
+}
+
+/** One call for any "Unlink" button: invoice-linked, claim-linked or both. */
+export const unlinkAny = (paymentId: string): LinkResult => unlinkFromClaim(paymentId);

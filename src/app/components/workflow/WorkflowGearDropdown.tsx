@@ -49,6 +49,8 @@ export interface WorkflowGearDropdownProps {
   align?: "start" | "end" | "center";
   /** System workflows (managed by Mantra) cannot be edited by a clinic. */
   readOnly?: boolean;
+  /** Extra entries shown above the standard ones (e.g. a page's own settings). */
+  extraItems?: Array<{ label: string; onClick: () => void; testId?: string }>;
 }
 
 export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
@@ -59,6 +61,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
   buttonClassName,
   align = "end",
   readOnly = false,
+  extraItems,
 }) => {
   const navigate = useNavigate();
   const {
@@ -311,6 +314,16 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
             sideOffset={6}
             className="w-52 p-1 rounded-xl shadow-lg border border-line/90 bg-surface z-[99999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
           >
+            {(extraItems || []).map((it) => (
+              <DropdownMenuItem
+                key={it.label}
+                onClick={it.onClick}
+                data-testid={it.testId}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100 hover:bg-slate-100 data-[highlighted]:bg-slate-100 rounded-lg cursor-pointer transition-colors outline-none"
+              >
+                <span className="whitespace-nowrap">{it.label}</span>
+              </DropdownMenuItem>
+            ))}
             {/* 1. Edit workflow */}
             {readOnly ? (
               <DropdownMenuItem

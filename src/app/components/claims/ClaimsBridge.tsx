@@ -1,3 +1,5 @@
+import { addClaimPayment, getAllClaimPayments } from "../../../lib/claimPayments";
+import { linkPayment } from "../../../lib/paymentLinking";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { BRIDGE, adoptWindow, sendToRcm } from "../../../lib/mantraBridge";
@@ -10,36 +12,45 @@ import { useInvoices } from "../../context/InvoiceContext";
  * applies the team's updates to the claims, and tells the clinic when the team asks for something.
  */
 export default function ClaimsBridge() {
-  const { invoices, updateInvoice } = useInvoices();
+  const { invoices } = useInvoices();
 
   // When the insurer pays a claim, post the payment to its invoice (once) and note what the patient still owes.
   useEffect(() => {
     const settle = () => {
       for (const c of getStoredClaims()) {
-        if (c.status !== "Paid" || !c.invoiceId || c.settledAt) continue;
-        const inv = invoices.find((i) => String(i.id) === String(c.invoiceId));
-        if (!inv) continue;
+        if (c.status !== "Paid" || c.settledAt) continue;
+        // With an invoice: wait until it has loaded. Without one: the payment still belongs on the claim.
+        const inv = c.invoiceId ? invoices.find((i) => String(i.id) === String(c.invoiceId)) : undefined;
+        if (c.invoiceId && !inv) continue;
         const received = c.amountPaid || c.totalCharge || 0;
-        const paid = Math.min(inv.total, (inv.amountPaid || 0) + received);
-        const balance = Math.max(0, inv.total - paid);
         const at = new Date().toISOString();
-        updateInvoice(inv.id, { amountPaid: paid, status: balance === 0 ? "paid" : "partial", paymentMode: "Insurance" as any, paidAt: balance === 0 ? at : inv.paidAt });
+        // One insurer payment per claim, linked to its invoice. Nothing is written onto the invoice directly.
+        const pid = `pmt-claim-${c.id}`;
+        const existing = getAllClaimPayments().filter((p) => p.claimId === c.id);
+        const covered = existing.reduce((n, p) => n + p.amount, 0);
+        const need = inv ? Math.max(0, Math.min(received - covered, inv.total - (inv.amountPaid || 0))) : 0;
+        if (!existing.some((p) => p.id === pid) && covered < received) {
+          addClaimPayment(c, { amount: received - covered, date: at.slice(0, 10), method: "bank_transfer", note: "Paid via RCM.MA", id: pid } as any);
+          if (inv && need > 0) linkPayment(pid, inv.id, need);
+        }
+        const paid = inv ? Math.min(inv.total, (inv.amountPaid || 0) + need) : received;
+        const balance = inv ? Math.max(0, inv.total - paid) : 0;
         saveClaim({
           ...c,
           settledAt: at,
           patientResponsibility: balance,
           claimActivity: [
-            { id: `settle-${Date.now()}`, at, text: `${claimMoney(c, received)} posted to invoice ${c.invoiceNumber || inv.id}${balance ? `. Patient owes ${claimMoney(c, balance)}` : ""}` },
+            { id: `settle-${Date.now()}`, at, text: inv ? `${claimMoney(c, received)} posted to invoice ${c.invoiceNumber || inv.id}${balance ? `. Patient owes ${claimMoney(c, balance)}` : ""}` : `${claimMoney(c, received)} received from the insurer` },
             ...(c.claimActivity || []),
           ],
         });
-        toast.success(`Insurance payment posted to invoice ${c.invoiceNumber || inv.id}`);
+        toast.success(inv ? `Insurance payment posted to invoice ${c.invoiceNumber || inv.id}` : "Insurance payment recorded");
       }
     };
     settle();
     window.addEventListener(CLAIMS_CHANGED_EVENT, settle);
     return () => window.removeEventListener(CLAIMS_CHANGED_EVENT, settle);
-  }, [invoices, updateInvoice]);
+  }, [invoices]);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rcm-ma",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/MantraAssist/rcm-ma/node_modules/vite/bin/vite.js", "C:/MantraAssist/rcm-ma", "--port", "5174", "--strictPort"],
+      "port": 5174
+    },
+    {
+      "name": "ma",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/MantraAssist/MantraAssist/node_modules/vite/bin/vite.js", "C:/MantraAssist/MantraAssist", "--port", "5173", "--strictPort"],
+      "port": 5173
+    }
+  ]
+}

@@ -9,6 +9,7 @@
  *   appendActivity(entry)               — write + notify
  *   subscribeToActivity(clientId, cb)   — live update
  */
+import { fmtDateTime } from "./dateFmt";
 
 export const ACTIVITY_ENGINE_EVENT = "activityEngine_updated";
 const STORAGE_KEY = "activityEngine_v1";
@@ -515,14 +516,7 @@ export function formatTimestamp(ts: string): string {
   if (!ts) return "";
   const d = new Date(ts);
   if (isNaN(d.getTime())) return ts;
-  return d.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
+  return fmtDateTime(d);
 }
 
 export function markActivityFilledWithAi(scribeSessionId: string): void {

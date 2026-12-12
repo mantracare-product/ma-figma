@@ -1,4 +1,5 @@
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
+import { statusForStage } from "./claimStatus";
 
 export type ClaimStatus =
   | "Draft"
@@ -8,7 +9,8 @@ export type ClaimStatus =
   | "Under Review"
   | "Paid"
   | "Denied"
-  | "Rejected";
+  | "Rejected"
+  | "Cancelled";
 
 
 export interface ClaimPayer {
@@ -46,6 +48,7 @@ export interface Claim {
   patientGender: "Male" | "Female" | "Other";
   patientAddress: string;
   patientPhone: string;
+  patientEmail?: string;
   insuredId: string; // Member / Policy ID
   groupNumber?: string;
   payer: ClaimPayer;
@@ -101,6 +104,38 @@ export interface Claim {
   /** When the insurer's payment was posted to the linked invoice. */
   settledAt?: string;
 
+  // Insurance (India: insurer + optional TPA). `insuredId` stays the policy / card number.
+  /** Policy chosen from the client's saved policies (clientInsuranceStore). */
+  insuranceId?: string;
+  tpaName?: string;
+  secondaryInsuranceId?: string;
+  /** Eligibility is a badge, not a stage. */
+  eligibility?: { verified: boolean; at: string };
+  /** Who the claim is for when it started from the client page, before any appointment or invoice. */
+  clientId?: string;
+
+  // Visit
+  facility?: string;
+  supervisingProviderName?: string;
+  referringProviderName?: string;
+  admissionDate?: string;
+  dischargeDate?: string;
+
+  // Amounts. Claimed = totalCharge. Received is the sum of this claim's payments, not stored here.
+  initialApprovedAmount?: number;
+  finalBillAmount?: number;
+  finalApprovedAmount?: number;
+  insurerClaimNo?: string;
+  /** Signed preauth form, uploaded after it is generated. */
+  signedPreauth?: ClaimDocument;
+  initialApprovalLetter?: ClaimDocument;
+  finalApprovalLetter?: ClaimDocument;
+
+  preauthDetails?: PreauthDetails;
+  queries?: ClaimQuery[];
+  courier?: { date?: string; trackingNo?: string };
+  closure?: { reason: ClaimClosureReason; note?: string };
+
   // Raised to Mantra's claims team (RCM.MA)
   raisedAt?: string;
   teamRequests?: ClaimTeamRequest[];
@@ -114,9 +149,57 @@ export interface Claim {
   updatedAt: string;
 }
 
+export type ClaimClosureReason =
+  | "Cancelled by patient" | "Not covered by policy" | "Denied by insurer" | "Raised by mistake" | "Other";
+
+export interface ClaimQuery {
+  id: string;
+  round: "preauth" | "final";
+  askedOn: string;
+  asked: string;
+  reply?: string;
+  repliedOn?: string;
+  attachments?: ClaimDocument[];
+}
+
+export type ChronicIllness =
+  | "diabetes" | "heart_disease" | "hypertension" | "hyperlipidaemia" | "osteoarthritis"
+  | "asthma_copd" | "cancer" | "alcohol_drug_use" | "hiv_std" | "other";
+
+/** What the preauth request form (IRDAI Part C) needs, beyond the rest of the claim. All optional. */
+export interface PreauthDetails {
+  complaintAndFindings?: string;
+  durationDays?: number;
+  firstConsultationDate?: string;
+  pastHistory?: string;
+  chronicIllness?: Partial<Record<ChronicIllness, { present: boolean; since?: string }>>;
+  lineOfTreatment?: Array<"medical" | "surgical" | "intensive_care" | "investigation" | "non_allopathic">;
+  surgeryName?: string;
+  procedureCode?: string;
+  doctorPhone?: string;
+  doctorQualification?: string;
+  doctorRegistrationNo?: string;
+  admissionType?: "planned" | "emergency";
+  admissionTime?: string;
+  roomType?: string;
+  expectedDays?: number;
+  icuDays?: number;
+  estimate?: {
+    roomPerDay?: number; investigations?: number; icu?: number; ot?: number;
+    professionalFees?: number; medicines?: number; other?: number; package?: number;
+  };
+  attendantPhone?: string;
+  occupation?: string;
+  employeeIdOrCorporate?: string;
+  otherHealthInsurance?: boolean;
+  familyPhysician?: string;
+  accident?: { dateOfInjury?: string; reportedToPolice?: boolean; firNo?: string; alcoholOrSubstance?: boolean };
+  maternity?: { g?: number; p?: number; l?: number; a?: number; expectedDeliveryDate?: string };
+}
+
 export type DocKind =
   | "card" | "kyc" | "prescription" | "reports" | "discharge" | "bill" | "preauth_form" | "claim_form"
-  | "consent" | "cheque" | "implant" | "referral" | "eob" | "other";
+  | "consent" | "cheque" | "implant" | "referral" | "eob" | "pan" | "other";
 
 /** Shared with RCM.MA. */
 export interface BridgeDoc {
@@ -188,267 +271,83 @@ export const INDIA_PAYERS: ClaimPayer[] = [
 export const CLAIMS_STORAGE_KEY = "mantra_claims_v1";
 export const CLAIMS_CHANGED_EVENT = "mantra_claims_changed";
 
+/** Demo claims (India, dummy data). Status always agrees with the stage. */
+const seedClaim = (o: Partial<Claim> & Pick<Claim, "id" | "claimNumber" | "patientId" | "patientName" | "payer" | "status" | "currentStageId" | "workflowId" | "totalCharge" | "serviceDate">, desc: string, created: string): Claim => ({
+  patientDob: "1985-06-12",
+  patientGender: "Female",
+  patientAddress: "Mumbai, Maharashtra",
+  patientPhone: "9800000000",
+  insuredId: "POL-" + o.claimNumber.slice(-4),
+  renderingProviderName: "Dr. Anil Mehta",
+  renderingProviderNpi: "",
+  billingProviderName: "MantraCare Eye & Surgical Centre",
+  billingProviderNpi: "",
+  placeOfService: "",
+  facility: "MantraCare Eye & Surgical Centre",
+  region: "IN",
+  claimType: "Cashless",
+  diagnosisCodes: [],
+  lines: [{ id: o.id + "-l1", serviceDate: o.serviceDate, cptCode: "", description: desc, diagnosisPointer: "A", units: 1, chargeAmount: o.totalCharge }],
+  amountPaid: 0,
+  createdAt: created,
+  updatedAt: created,
+  ...o,
+});
+
+const SELF_CASHLESS_ID = "wf-claims-cashless-self";
+const SELF_REIMB_ID = "wf-claims-reimbursement-self";
+
 const SEED_CLAIMS: Claim[] = [
-  {
-    id: "clm-101",
-    claimNumber: "CLM-2026-0041",
-    patientId: "CL-001",
-    patientName: "Sarah Johnson",
-    patientDob: "1992-04-15",
-    patientGender: "Female",
-    patientAddress: "742 Evergreen Terr, Springfield, IL 62704",
-    patientPhone: "+1 (555) 123-4567",
-    insuredId: "BCBS-98421003",
-    groupNumber: "GRP-8812",
-    payer: POPULAR_PAYERS[0], // BCBS
-    appointmentId: "apt-101",
-    scribeSessionId: "scribe-101",
-    renderingProviderName: "Dr. Priya Sharma",
-    renderingProviderNpi: "1487920194",
-    billingProviderName: "MantraCare Health Center LLC",
-    billingProviderNpi: "1932840192",
-    billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
-    placeOfService: "11 - Office",
-    serviceDate: "2026-08-24",
-    diagnosisCodes: [
-      { pointer: "A", code: "H25.11", description: "Age-related nuclear cataract, right eye" },
-      { pointer: "B", code: "E11.9", description: "Type 2 diabetes mellitus without complications" },
-    ],
-    lines: [
-      {
-        id: "line-1",
-        serviceDate: "2026-08-24",
-        cptCode: "92004",
-        description: "Comprehensive eye exam, new patient",
-        diagnosisPointer: "A, B",
-        units: 1,
-        chargeAmount: 220.0,
-      },
-      {
-        id: "line-2",
-        serviceDate: "2026-08-24",
-        cptCode: "76519",
-        description: "Ophthalmic biometry A-scan with IOL calculation",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 185.0,
-      },
-    ],
-    totalCharge: 405.0,
-    amountPaid: 324.0,
-    contractualAdjustment: 81.0,
-    patientResponsibility: 0.0,
-    status: "Paid",
-    submissionMethod: "clearinghouse",
-    clearinghouseTrackingId: "MTR-837P-992418-OK",
-    clearinghouseBatchId: "BATCH-20260824-01",
-    ediControlNumber: "000049182",
-    createdAt: "2026-08-24T11:30:00.000Z",
-    submittedAt: "2026-08-24T14:10:00.000Z",
-    updatedAt: "2026-08-28T09:20:00.000Z",
-  },
-  {
-    id: "clm-102",
-    claimNumber: "CLM-2026-0042",
-    patientId: "CL-002",
-    patientName: "Michael Chen",
-    patientDob: "1984-08-22",
-    patientGender: "Male",
-    patientAddress: "128 Willow Creek Rd, Naperville, IL 60540",
-    patientPhone: "+1 (555) 234-5678",
-    insuredId: "AET-44910281",
-    groupNumber: "GRP-3310",
-    payer: POPULAR_PAYERS[1], // Aetna
-    appointmentId: "apt-102",
-    scribeSessionId: "scribe-102",
-    renderingProviderName: "Dr. Ananya Sen",
-    renderingProviderNpi: "1629401923",
-    billingProviderName: "MantraCare Health Center LLC",
-    billingProviderNpi: "1932840192",
-    billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
-    placeOfService: "11 - Office",
-    serviceDate: "2026-08-24",
-    diagnosisCodes: [
-      { pointer: "A", code: "J20.9", description: "Acute bronchitis, unspecified" },
-      { pointer: "B", code: "I10", description: "Essential (primary) hypertension" },
-    ],
-    lines: [
-      {
-        id: "line-1",
-        serviceDate: "2026-08-24",
-        cptCode: "99214",
-        description: "Office/outpatient visit, established patient, moderate MDM (30-39 min)",
-        diagnosisPointer: "A, B",
-        units: 1,
-        chargeAmount: 175.0,
-      },
-      {
-        id: "line-2",
-        serviceDate: "2026-08-24",
-        cptCode: "71046",
-        description: "Radiologic examination, chest; 2 views",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 110.0,
-      },
-    ],
-    totalCharge: 285.0,
-    amountPaid: 0.0,
-    status: "Submitted",
-    submissionMethod: "clearinghouse",
-    clearinghouseTrackingId: "MTR-837P-992811-PD",
-    clearinghouseBatchId: "BATCH-20260824-02",
-    ediControlNumber: "000049219",
-    createdAt: "2026-08-24T12:00:00.000Z",
-    submittedAt: "2026-08-24T15:00:00.000Z",
-    updatedAt: "2026-08-24T15:00:00.000Z",
-  },
-  {
-    id: "clm-103",
-    claimNumber: "CLM-2026-0043",
-    patientId: "CL-003",
-    patientName: "Emily Davis",
-    patientDob: "1988-11-03",
-    patientGender: "Female",
-    patientAddress: "510 Elmwood Ave, Oak Park, IL 60301",
-    patientPhone: "+1 (555) 345-6789",
-    insuredId: "UHC-77192038",
-    payer: POPULAR_PAYERS[2], // UnitedHealthcare
-    appointmentId: "apt-103",
-    scribeSessionId: "scribe-103",
-    renderingProviderName: "Dr. Rohan Mehta",
-    renderingProviderNpi: "1839201948",
-    billingProviderName: "MantraCare Health Center LLC",
-    billingProviderNpi: "1932840192",
-    billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
-    placeOfService: "11 - Office",
-    serviceDate: "2026-08-23",
-    diagnosisCodes: [
-      { pointer: "A", code: "M17.0", description: "Bilateral primary osteoarthritis of knee" },
-    ],
-    lines: [
-      {
-        id: "line-1",
-        serviceDate: "2026-08-23",
-        cptCode: "99213",
-        description: "Office/outpatient visit, established patient, low MDM (20-29 min)",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 130.0,
-      },
-      {
-        id: "line-2",
-        serviceDate: "2026-08-23",
-        cptCode: "97110",
-        description: "Therapeutic exercises, 1 or more areas, each 15 minutes",
-        diagnosisPointer: "A",
-        units: 2,
-        chargeAmount: 160.0,
-      },
-    ],
-    totalCharge: 290.0,
-    amountPaid: 0.0,
-    status: "Accepted",
-    submissionMethod: "clearinghouse",
-    clearinghouseTrackingId: "MTR-837P-991730-AC",
-    clearinghouseBatchId: "BATCH-20260823-01",
-    ediControlNumber: "000049104",
-    clearinghouseNotes: "999 Implementation Ack & 277CA Accepted for adjudication by UHC Payer Engine.",
-    createdAt: "2026-08-23T14:20:00.000Z",
-    submittedAt: "2026-08-23T16:00:00.000Z",
-    updatedAt: "2026-08-24T08:15:00.000Z",
-  },
-  {
-    id: "clm-104",
-    claimNumber: "CLM-2026-0044",
-    patientId: "CL-004",
-    patientName: "Robert Wilson",
-    patientDob: "1981-06-19",
-    patientGender: "Male",
-    patientAddress: "904 Lakewood Blvd, Evanston, IL 60201",
-    patientPhone: "+1 (555) 456-7890",
-    insuredId: "CIG-38910492",
-    payer: POPULAR_PAYERS[3], // Cigna
-    renderingProviderName: "Dr. Vikram Malhotra",
-    renderingProviderNpi: "1394019283",
-    billingProviderName: "MantraCare Health Center LLC",
-    billingProviderNpi: "1932840192",
-    billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
-    placeOfService: "11 - Office",
-    serviceDate: "2026-08-22",
-    diagnosisCodes: [
-      { pointer: "A", code: "F41.1", description: "Generalized anxiety disorder" },
-    ],
-    lines: [
-      {
-        id: "line-1",
-        serviceDate: "2026-08-22",
-        cptCode: "90834",
-        description: "Psychotherapy, 45 minutes with patient",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 180.0,
-      },
-    ],
-    totalCharge: 180.0,
-    amountPaid: 0.0,
-    status: "Ready to Submit",
-    createdAt: "2026-08-22T10:00:00.000Z",
-    updatedAt: "2026-08-22T10:00:00.000Z",
-  },
-  {
-    id: "clm-105",
-    claimNumber: "CLM-2026-0045",
-    patientId: "CL-005",
-    patientName: "Jessica Taylor",
-    patientDob: "1995-02-14",
-    patientGender: "Female",
-    patientAddress: "320 N Michigan Ave, Chicago, IL 60601",
-    patientPhone: "+1 (555) 567-8901",
-    insuredId: "MC-8840192",
-    payer: POPULAR_PAYERS[4], // Medicare
-    renderingProviderName: "Dr. Priya Sharma",
-    renderingProviderNpi: "1487920194",
-    billingProviderName: "MantraCare Health Center LLC",
-    billingProviderNpi: "1932840192",
-    billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
-    placeOfService: "11 - Office",
-    serviceDate: "2026-08-21",
-    diagnosisCodes: [
-      { pointer: "A", code: "H40.1130", description: "Primary open-angle glaucoma, bilateral, unspecified stage" },
-    ],
-    lines: [
-      {
-        id: "line-1",
-        serviceDate: "2026-08-21",
-        cptCode: "92014",
-        description: "Comprehensive eye exam, established patient",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 175.0,
-      },
-      {
-        id: "line-2",
-        serviceDate: "2026-08-21",
-        cptCode: "92083",
-        description: "Visual field examination, bilateral, extended",
-        diagnosisPointer: "A",
-        units: 1,
-        chargeAmount: 120.0,
-      },
-    ],
-    totalCharge: 295.0,
-    amountPaid: 0.0,
-    status: "Draft",
-    createdAt: "2026-08-21T15:30:00.000Z",
-    updatedAt: "2026-08-21T15:30:00.000Z",
-  }
+  seedClaim({
+    id: "clm-101", claimNumber: "CLM-2026-0041", patientId: "CL-013", patientName: "Priya Sharma", payer: INDIA_PAYERS[0], tpaName: "Medi Assist",
+    status: "Accepted", currentStageId: "initial_approval", statusLabel: "Approved", workflowId: SELF_CASHLESS_ID, totalCharge: 40000, serviceDate: "2026-12-05",
+    packageName: "Cataract surgery (phaco + IOL)", initialApprovedAmount: 25000, insurerClaimNo: "SH-CLM-77120", eligibility: { verified: true, at: "2026-12-02T09:00:00.000Z" },
+    diagnosisCodes: [{ pointer: "A", code: "H25.1", description: "Age-related nuclear cataract" }], invoiceId: "", appointmentId: "",
+  }, "Cataract surgery (phaco + IOL)", "2026-12-01T09:00:00.000Z"),
+  seedClaim({
+    id: "clm-102", claimNumber: "CLM-2026-0042", patientId: "CL-017", patientName: "Sneha Gupta", payer: INDIA_PAYERS[1],
+    status: "Under Review", currentStageId: "query", statusLabel: "Query", workflowId: SELF_CASHLESS_ID, totalCharge: 240000, serviceDate: "2026-12-12",
+    packageName: "Total knee replacement", patientGender: "Female",
+    queries: [{ id: "q-1", round: "preauth", askedOn: "2026-12-08", asked: "Please share the knee X-ray and the surgeon's recommendation note." }],
+  }, "Total knee replacement", "2026-12-03T10:30:00.000Z"),
+  seedClaim({
+    id: "clm-103", claimNumber: "CLM-2026-0043", patientId: "CL-020", patientName: "Rohan Kumar", payer: INDIA_PAYERS[3], patientGender: "Male",
+    status: "Submitted", currentStageId: "final_approval", statusLabel: "Final OK", workflowId: SELF_CASHLESS_ID, totalCharge: 95000, serviceDate: "2026-11-28",
+    packageName: "Inguinal hernia repair", initialApprovedAmount: 85000, finalBillAmount: 95000, finalApprovedAmount: 90000, dischargeDate: "2026-11-30",
+    insurerClaimNo: "IL-CLM-5521", courier: { date: "2026-12-06", trackingNo: "DTDC-889201" },
+  }, "Inguinal hernia repair", "2026-11-25T11:00:00.000Z"),
+  seedClaim({
+    id: "clm-104", claimNumber: "CLM-2026-0044", patientId: "CL-021", patientName: "Deepika Nair", payer: INDIA_PAYERS[4],
+    status: "Draft", currentStageId: "draft", statusLabel: "New", workflowId: SELF_CASHLESS_ID, totalCharge: 38000, serviceDate: "2026-12-15",
+    packageName: "Cataract surgery (phaco + IOL)",
+  }, "Cataract surgery (phaco + IOL)", "2026-12-09T08:15:00.000Z"),
+  seedClaim({
+    id: "clm-105", claimNumber: "CLM-2026-0045", patientId: "CL-014", patientName: "Rahul Patel", payer: INDIA_PAYERS[5], patientGender: "Male", claimType: "Reimbursement",
+    status: "Accepted", currentStageId: "final_approval", statusLabel: "Approved", workflowId: SELF_REIMB_ID, totalCharge: 70000, serviceDate: "2026-11-20",
+    packageName: "Appendectomy", finalBillAmount: 70000, finalApprovedAmount: 62000, dischargeDate: "2026-11-23", insurerClaimNo: "CH-RB-3310",
+  }, "Appendectomy", "2026-11-24T14:00:00.000Z"),
+  seedClaim({
+    id: "clm-106", claimNumber: "CLM-2026-0046", patientId: "CL-031", patientName: "Sunita Rao", payer: INDIA_PAYERS[0],
+    status: "Paid", currentStageId: "paid", statusLabel: "Payment received", workflowId: SELF_CASHLESS_ID, totalCharge: 180000, serviceDate: "2026-11-05",
+    packageName: "Coronary angioplasty", initialApprovedAmount: 160000, finalBillAmount: 180000, finalApprovedAmount: 160000, dischargeDate: "2026-11-08",
+    insurerClaimNo: "SH-CLM-66004", amountPaid: 160000, settledAt: "2026-12-04T10:00:00.000Z",
+  }, "Coronary angioplasty", "2026-11-02T09:30:00.000Z"),
 ];
+
+/** The one payment that goes with the seeded paid claim, so Received agrees with the Payments tab. */
+function seedPayments() {
+  try {
+    const key = "mantra_payments_v1";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(list) && list.some((p: any) => p.id === "pmt-seed-clm-106")) return;
+    list.unshift({
+      id: "pmt-seed-clm-106", invoiceId: "UNLINKED", clientId: "CL-031", claimId: "clm-106", amount: 160000, method: "bank_transfer",
+      paymentType: "insurance", payerType: "insurer", insurerName: "Star Health", insurancePayer: "Star Health", utr: "UTR202612040001",
+      paymentDate: "2026-12-04", bankName: "HDFC Bank", createdAt: "2026-12-04T10:00:00.000Z",
+    });
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch { }
+}
 
 export function getStoredClaims(): Claim[] {
   try {
@@ -463,6 +362,7 @@ export function getStoredClaims(): Claim[] {
     const raw = typeof window !== "undefined" ? localStorage.getItem(CLAIMS_STORAGE_KEY) : null;
     if (!raw) {
       localStorage.setItem(CLAIMS_STORAGE_KEY, JSON.stringify(SEED_CLAIMS));
+      seedPayments();
       return SEED_CLAIMS;
     }
     const parsed = JSON.parse(raw);
@@ -490,6 +390,8 @@ export function saveClaim(claim: Claim): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent(CLAIMS_CHANGED_EVENT, { detail: claim }));
+    // Every stage change, from any screen, raises one in-app alert
+    if (index >= 0 && current[index].currentStageId !== claim.currentStageId) notifyStageChange(claim);
     return true;
   } catch (e) {
     console.error("Failed to persist claim (storage full?), retrying without file contents:", e);
@@ -558,25 +460,13 @@ export function submitClaimElectronically(claimId: string): Promise<Claim> {
   });
 }
 
-export function moveClaimToStage(claimId: string, stageId: string, stageName?: string): Claim | null {
+export function moveClaimToStage(claimId: string, stageId: string, stageName?: string, systemCategory?: string): Claim | null {
   const current = getStoredClaims();
   const claim = current.find((c) => c.id === claimId);
   if (!claim) return null;
 
-  // Map known stage names/categories to ClaimStatus
-  let newStatus = claim.status;
-  const lower = (stageName || "").toLowerCase();
-  if (lower.includes("paid") || lower.includes("settled")) {
-    newStatus = "Paid";
-  } else if (lower.includes("denied") || lower.includes("reject") || lower.includes("failed")) {
-    newStatus = "Denied";
-  } else if (lower.includes("submit")) {
-    newStatus = "Submitted";
-  } else if (lower.includes("draft") || lower.includes("intake")) {
-    newStatus = "Draft";
-  } else if (lower.includes("review") || lower.includes("verified")) {
-    newStatus = "Ready to Submit";
-  }
+  // Category first (when the caller knows it), then the stage name
+  const newStatus = statusForStage(systemCategory ? { name: stageName, systemCategory } : { name: stageName }, claim.status);
 
   const updated: Claim = {
     ...claim,
@@ -590,9 +480,33 @@ export function moveClaimToStage(claimId: string, stageId: string, stageName?: s
   return updated;
 }
 
+/** In-app alert on every stage change: patient, new stage, amount. Best effort; never blocks the move. */
+function notifyStageChange(c: Claim) {
+  try {
+    void import("./notificationsStore").then(({ addNotification }) =>
+      addNotification({
+        type: "process",
+        title: `Claim ${c.claimNumber}: ${c.statusLabel || c.status}`,
+        message: `${c.patientName} · ${claimMoney(c, c.totalCharge)}`,
+        link: `/claims?claim=${c.id}`,
+        module: "claims",
+        meta: { clientId: c.patientId },
+      }),
+    ).catch(() => {});
+  } catch { /* alerts are optional */ }
+}
+
+
+/** The clinic's region: India or US, as chosen in Claims (default India). */
+export const currentRegion = (): "IN" | "US" => {
+  try { return localStorage.getItem("mantra_claim_region") === "US" ? "US" : "IN"; } catch { return "IN"; }
+};
+
+/** Money for a region: India ₹1,25,000, US $1,250.00. */
+export const money = (region: "IN" | "US", n: number): string => claimMoney({ region }, n);
 
 /** Format an amount in the claim's own currency (rupees for India, dollars for US). */
 export function claimMoney(c: Pick<Claim, "region">, n: number): string {
   const v = Number(n) || 0;
-  return c.region === "IN" ? "₹" + v.toLocaleString("en-IN") : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return c.region === "IN" ? "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
