@@ -355,21 +355,21 @@ export default function LabelRuleDrawer({
   const getLabelColorClasses = (c: EmailLabel["color"]) => {
     switch (c) {
       case "blue":
-        return "bg-blue-600 text-white";
+        return "bg-primary-600 text-fg-on-emphasis";
       case "amber":
-        return "bg-amber-400 text-amber-950";
+        return "bg-warning-400 text-warning-fg-950";
       case "purple":
-        return "bg-purple-600 text-white";
+        return "bg-accent-purple-600 text-fg-on-emphasis";
       case "cyan":
-        return "bg-sky-500 text-white";
+        return "bg-info-500 text-fg-on-emphasis";
       case "rose":
-        return "bg-rose-500 text-white";
+        return "bg-accent-rose-500 text-fg-on-emphasis";
       case "orange":
-        return "bg-orange-500 text-white";
+        return "bg-accent-orange-500 text-fg-on-emphasis";
       case "emerald":
-        return "bg-emerald-600 text-white";
+        return "bg-success-600 text-fg-on-emphasis";
       default:
-        return "bg-slate-700 text-white";
+        return "bg-emphasis-muted text-fg-on-emphasis";
     }
   };
 
@@ -394,7 +394,7 @@ export default function LabelRuleDrawer({
                     onClose();
                   }
                 }}
-                className="px-3 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-2 text-xs font-semibold text-accent-rose-fg-600 hover:text-accent-rose-fg-700 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer"
               >
                 Delete Rule
               </button>
@@ -407,7 +407,7 @@ export default function LabelRuleDrawer({
                   setDraftingRule(label?.draftingRule || "");
                   toast.info("Reset to initial values");
                 }}
-                className="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg hover:bg-surface-muted rounded-lg transition-colors cursor-pointer"
               >
                 Reset
               </button>
@@ -418,14 +418,14 @@ export default function LabelRuleDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg text-fg-tertiary hover:bg-surface-muted border border-line transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSubmit}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 shadow-sm transition-colors cursor-pointer"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 shadow-sm transition-colors cursor-pointer"
             >
               Save Rule
             </button>
@@ -435,39 +435,39 @@ export default function LabelRuleDrawer({
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         {/* DROPDOWN 1: Label & Classification */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setLabelDropdownOpen(!labelDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               labelDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-fg">
                 Label &amp; Classification
               </span>
               <Tooltip text="Configure label identity, color badge, connected email account, and classification criteria.">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             {labelDropdownOpen ? (
-              <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+              <ChevronUp className="w-4 h-4 text-fg-subtle shrink-0" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+              <ChevronDown className="w-4 h-4 text-fg-subtle shrink-0" />
             )}
           </button>
 
           {labelDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Label Name input */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[13px] font-medium text-slate-700">
+                  <label className="text-[13px] font-medium text-fg-secondary">
                     Label Name
                   </label>
                   <Tooltip text="Display name used for classification badges and email tags.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </div>
                 <input
@@ -475,18 +475,18 @@ export default function LabelRuleDrawer({
                   placeholder="e.g. VIP Client, Urgent Lab, Billing"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 />
               </div>
 
               {/* Badge Color */}
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
-                  <label className="text-[13px] font-medium text-slate-700">
+                  <label className="text-[13px] font-medium text-fg-secondary">
                     Badge Color
                   </label>
                   <Tooltip text="Visual color theme assigned to email tags and filters across the workspace.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -498,7 +498,7 @@ export default function LabelRuleDrawer({
                       className={`w-6 h-6 rounded-full ${getLabelColorClasses(
                         c
                       )} flex items-center justify-center transition-transform cursor-pointer ${
-                        color === c ? "ring-2 ring-offset-2 ring-slate-400 scale-110" : "opacity-80 hover:opacity-100"
+                        color === c ? "ring-2 ring-offset-2 ring-line-stronger scale-110" : "opacity-80 hover:opacity-100"
                       }`}
                     />
                   ))}
@@ -508,11 +508,11 @@ export default function LabelRuleDrawer({
               {/* Connected Email Account */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-[13px] font-medium text-slate-700">
+                  <label className="text-[13px] font-medium text-fg-secondary">
                     Connected Email Account
                   </label>
                   <Tooltip text="Associate this label with a specific mailbox. Available signatures reflect this account.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </div>
                 <select
@@ -521,7 +521,7 @@ export default function LabelRuleDrawer({
                     setConnectedEmailAccount(e.target.value);
                     setAssignedSignatureId("none");
                   }}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                 >
                   {AVAILABLE_CONNECTED_ACCOUNTS.map((acc) => (
                     <option key={acc.email} value={acc.email}>
@@ -535,23 +535,23 @@ export default function LabelRuleDrawer({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <label className="text-[13px] font-medium text-slate-700 truncate">
+                    <label className="text-[13px] font-medium text-fg-secondary truncate">
                       Classification Criteria
                     </label>
                     <Tooltip text="Choose whether to classify emails using an AI natural-language prompt or structured email filter rules.">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help shrink-0" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help shrink-0" />
                     </Tooltip>
                   </div>
 
                   {/* Mode Selector Toggle */}
-                  <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line shrink-0">
                     <button
                       type="button"
                       onClick={() => setCriteriaType("prompt")}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                         criteriaType === "prompt"
-                          ? "bg-white text-blue-700 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? "bg-surface text-primary-fg-700 shadow-2xs"
+                          : "text-fg-tertiary hover:text-fg"
                       }`}
                     >
                       AI Prompt
@@ -561,8 +561,8 @@ export default function LabelRuleDrawer({
                       onClick={() => setCriteriaType("filters")}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                         criteriaType === "filters"
-                          ? "bg-white text-blue-700 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? "bg-surface text-primary-fg-700 shadow-2xs"
+                          : "text-fg-tertiary hover:text-fg"
                       }`}
                     >
                       Email Filters
@@ -578,9 +578,9 @@ export default function LabelRuleDrawer({
                       placeholder="Describe criteria when this label should be applied to incoming emails..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
+                      className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
                     />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-fg-muted">
                       Ava AI will automatically evaluate incoming emails against this prompt to classify and tag them.
                     </p>
                   </div>
@@ -588,75 +588,75 @@ export default function LabelRuleDrawer({
 
                 {/* CRITERIA OPTION 2: EMAIL FILTERS */}
                 {criteriaType === "filters" && (
-                  <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-lg space-y-2.5 text-xs">
+                  <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-lg space-y-2.5 text-xs">
                     {/* From */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">From</span>
+                      <span className="text-xs font-medium text-fg-tertiary">From</span>
                       <input
                         type="text"
                         value={fromFilter}
                         onChange={(e) => setFromFilter(e.target.value)}
                         placeholder="e.g. billing@vendor.com or @company.com"
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
 
                     {/* To */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">To</span>
+                      <span className="text-xs font-medium text-fg-tertiary">To</span>
                       <input
                         type="text"
                         value={toFilter}
                         onChange={(e) => setToFilter(e.target.value)}
                         placeholder="e.g. care@mantracare.com"
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
 
                     {/* Subject */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Subject</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Subject</span>
                       <input
                         type="text"
                         value={subjectFilter}
                         onChange={(e) => setSubjectFilter(e.target.value)}
                         placeholder="e.g. Urgent, Invoice, Lab Results, Appointment"
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
 
                     {/* Has the words */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Has the words</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Has the words</span>
                       <input
                         type="text"
                         value={hasWordsFilter}
                         onChange={(e) => setHasWordsFilter(e.target.value)}
                         placeholder="e.g. emergency, payment, prescription"
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
 
                     {/* Doesn't have */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Doesn't have</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Doesn't have</span>
                       <input
                         type="text"
                         value={doesntHaveFilter}
                         onChange={(e) => setDoesntHaveFilter(e.target.value)}
                         placeholder="e.g. unsubscribe, newsletter, digest"
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
 
                     {/* Size */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Size</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Size</span>
                       <div className="flex items-center gap-2">
                         <select
                           value={sizeComparison}
                           onChange={(e) => setSizeComparison(e.target.value as any)}
-                          className="h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                          className="h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                         >
                           <option value="greater_than">greater than</option>
                           <option value="less_than">less than</option>
@@ -667,12 +667,12 @@ export default function LabelRuleDrawer({
                           value={sizeValue}
                           onChange={(e) => setSizeValue(e.target.value)}
                           placeholder="e.g. 10"
-                          className="w-20 h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                          className="w-20 h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                         />
                         <select
                           value={sizeUnit}
                           onChange={(e) => setSizeUnit(e.target.value as any)}
-                          className="h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                          className="h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                         >
                           <option value="MB">MB</option>
                           <option value="KB">KB</option>
@@ -683,12 +683,12 @@ export default function LabelRuleDrawer({
 
                     {/* Date within */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Date within</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Date within</span>
                       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                         <select
                           value={dateWithin}
                           onChange={(e) => setDateWithin(e.target.value)}
-                          className="h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                          className="h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                         >
                           <option value="1 day">1 day</option>
                           <option value="3 days">3 days</option>
@@ -703,18 +703,18 @@ export default function LabelRuleDrawer({
                           type="date"
                           value={dateSpecific}
                           onChange={(e) => setDateSpecific(e.target.value)}
-                          className="flex-1 h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 cursor-pointer"
+                          className="flex-1 h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg cursor-pointer"
                         />
                       </div>
                     </div>
 
                     {/* Search in */}
                     <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs font-medium text-slate-600">Search</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Search</span>
                       <select
                         value={searchFolder}
                         onChange={(e) => setSearchFolder(e.target.value)}
-                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                        className="w-full h-9 px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                       >
                         <option value="All Mail">All Mail</option>
                         <option value="Inbox">Inbox</option>
@@ -727,15 +727,15 @@ export default function LabelRuleDrawer({
                     </div>
 
                     {/* Has attachment & Reset */}
-                    <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between">
+                    <div className="pt-2 border-t border-line/70 flex items-center justify-between">
                       <label className="flex items-center gap-2 cursor-pointer select-none">
                         <input
                           type="checkbox"
                           checked={hasAttachment}
                           onChange={(e) => setHasAttachment(e.target.checked)}
-                          className="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500/20 cursor-pointer"
+                          className="w-3.5 h-3.5 text-primary-fg-600 rounded border-line-strong focus:ring-primary-500/20 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-slate-700">
+                        <span className="text-xs font-medium text-fg-secondary">
                           Has attachment
                         </span>
                       </label>
@@ -753,7 +753,7 @@ export default function LabelRuleDrawer({
                           setHasAttachment(false);
                           toast.info("Filter fields cleared");
                         }}
-                        className="text-xs text-slate-500 hover:text-slate-700 underline cursor-pointer"
+                        className="text-xs text-fg-muted hover:text-fg-secondary underline cursor-pointer"
                       >
                         Clear filters
                       </button>
@@ -766,44 +766,44 @@ export default function LabelRuleDrawer({
         </div>
 
         {/* DROPDOWN 2: Reply Rules */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setDraftingDropdownOpen(!draftingDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               draftingDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-fg">
                 Reply Rules
               </span>
               <Tooltip text="Configure AI reply composition guidelines and email signature assignment.">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {autoDraftEnabled ? "Enabled" : "Disabled"}
               </span>
               {draftingDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {draftingDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Enable Auto-Reply Drafting Toggle */}
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-slate-700">
+                  <span className="text-[13px] font-medium text-fg-secondary">
                     Enable Auto-Reply Drafting
                   </span>
                   <Tooltip text="When enabled, Ava automatically drafts AI responses for incoming emails matching this label.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -813,7 +813,7 @@ export default function LabelRuleDrawer({
                     checked={autoDraftEnabled}
                     onChange={(e) => setAutoDraftEnabled(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
 
@@ -823,14 +823,14 @@ export default function LabelRuleDrawer({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <label className="text-[13px] font-medium text-slate-700">
+                        <label className="text-[13px] font-medium text-fg-secondary">
                           Drafting Instructions
                         </label>
                         <Tooltip text="Direct prompt guidelines for how the AI should compose suggested replies.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                         </Tooltip>
                       </div>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono text-fg-subtle">
                         {draftingRule.length}/1000
                       </span>
                     </div>
@@ -840,7 +840,7 @@ export default function LabelRuleDrawer({
                       placeholder="How should the AI compose the reply? e.g. Maintain polite clinical empathy, answer query directly, include booking link..."
                       value={draftingRule}
                       onChange={(e) => setDraftingRule(e.target.value)}
-                      className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none leading-relaxed"
+                      className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none leading-relaxed"
                     />
                   </div>
 
@@ -848,14 +848,14 @@ export default function LabelRuleDrawer({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <label className="text-[13px] font-medium text-slate-700">
+                        <label className="text-[13px] font-medium text-fg-secondary">
                           Assign Signature
                         </label>
                         <Tooltip text="Select the email signature automatically attached to AI replies for this mailbox.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                         </Tooltip>
                       </div>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-fg-subtle">
                         {connectedEmailAccount === "all" ? "All Accounts" : connectedEmailAccount}
                       </span>
                     </div>
@@ -863,7 +863,7 @@ export default function LabelRuleDrawer({
                     <select
                       value={assignedSignatureId}
                       onChange={(e) => setAssignedSignatureId(e.target.value)}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                     >
                       <option value="none">None (No signature)</option>
                       {filteredSignatures.map((sig) => (
@@ -874,7 +874,7 @@ export default function LabelRuleDrawer({
                     </select>
 
                     {assignedSignatureId !== "none" && (
-                      <div className="mt-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 font-mono whitespace-pre-line leading-relaxed">
+                      <div className="mt-2 p-2.5 rounded-lg bg-surface-subtle border border-line text-xs text-fg-tertiary font-mono whitespace-pre-line leading-relaxed">
                         {filteredSignatures.find((s) => s.id === assignedSignatureId)?.body || ""}
                       </div>
                     )}
@@ -886,44 +886,44 @@ export default function LabelRuleDrawer({
         </div>
 
         {/* DROPDOWN 3: Auto Contact Creation */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setContactDropdownOpen(!contactDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               contactDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-fg">
                 Auto Contact Creation
               </span>
               <Tooltip text="Automatically generate CRM records and assign pipeline workflows upon matching this label.">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {autoCreateContact ? "Enabled" : "Disabled"}
               </span>
               {contactDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {contactDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* Enable Auto Contact Creation toggle */}
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-slate-700">
+                  <span className="text-[13px] font-medium text-fg-secondary">
                     Enable Auto Contact Creation
                   </span>
                   <Tooltip text="Create a new CRM record when an incoming email matches this label.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -933,7 +933,7 @@ export default function LabelRuleDrawer({
                     checked={autoCreateContact}
                     onChange={(e) => setAutoCreateContact(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
 
@@ -942,11 +942,11 @@ export default function LabelRuleDrawer({
                   {/* Entity Selection */}
                   <div>
                     <div className="flex items-center gap-1.5 mb-2">
-                      <label className="text-[13px] font-medium text-slate-700">
+                      <label className="text-[13px] font-medium text-fg-secondary">
                         Entity Selection
                       </label>
                       <Tooltip text="Select which CRM record type to create in the system.">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                        <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                       </Tooltip>
                     </div>
                     <div className="grid grid-cols-4 gap-2">
@@ -957,8 +957,8 @@ export default function LabelRuleDrawer({
                           onClick={() => setEntityType(ent)}
                           className={`h-9 px-2 rounded-lg text-xs font-semibold transition-colors text-center cursor-pointer ${
                             entityType === ent
-                              ? "bg-slate-900 text-white"
-                              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                              ? "bg-emphasis text-fg-on-emphasis"
+                              : "bg-surface border border-line text-fg-secondary hover:bg-surface-subtle"
                           }`}
                         >
                           {ent}
@@ -972,11 +972,11 @@ export default function LabelRuleDrawer({
                     {/* Process Selection */}
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-[13px] font-medium text-slate-700">
+                        <label className="text-[13px] font-medium text-fg-secondary">
                           Workflow (Process Entity)
                         </label>
                         <Tooltip text="Select a pipeline workflow to route this contact into.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                         </Tooltip>
                       </div>
                       <select
@@ -987,8 +987,8 @@ export default function LabelRuleDrawer({
                           setSelectedStageId("none");
                         }}
                         disabled={autoAssignWorkflowByDescription}
-                        className={`w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer truncate ${
-                          autoAssignWorkflowByDescription ? "opacity-50 cursor-not-allowed bg-slate-100" : ""
+                        className={`w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer truncate ${
+                          autoAssignWorkflowByDescription ? "opacity-50 cursor-not-allowed bg-surface-muted" : ""
                         }`}
                       >
                         <option value="none">
@@ -1005,20 +1005,20 @@ export default function LabelRuleDrawer({
                     {/* Stage Selection */}
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <label className="text-[13px] font-medium text-slate-700">
+                        <label className="text-[13px] font-medium text-fg-secondary">
                           Stage Selection
                         </label>
                         <Tooltip text="Initial stage in the pipeline workflow. Optional.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                         </Tooltip>
                       </div>
                       <select
                         value={selectedStageId}
                         onChange={(e) => setSelectedStageId(e.target.value)}
                         disabled={selectedProcessId === "none" || autoMapStageByDescription}
-                        className={`w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer truncate ${
+                        className={`w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer truncate ${
                           selectedProcessId === "none" || autoMapStageByDescription
-                            ? "opacity-50 cursor-not-allowed bg-slate-100"
+                            ? "opacity-50 cursor-not-allowed bg-surface-muted"
                             : ""
                         }`}
                       >
@@ -1034,13 +1034,13 @@ export default function LabelRuleDrawer({
 
                   {/* Auto-Assign Stage Based on Description */}
                   {(selectedProcessId !== "none" || autoAssignWorkflowByDescription) && (
-                    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
+                    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[13px] font-medium text-slate-700">
+                        <span className="text-[13px] font-medium text-fg-secondary">
                           Auto-Assign Stage Based on Description
                         </span>
                         <Tooltip text="Automatically route to stage by matching email intent with stage descriptions.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                         </Tooltip>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1054,19 +1054,19 @@ export default function LabelRuleDrawer({
                             if (checked) setSelectedStageId("none");
                           }}
                         />
-                        <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                        <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                       </label>
                     </div>
                   )}
 
                   {/* Assign Workflow Based on Description */}
-                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
+                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[13px] font-medium text-slate-700">
+                      <span className="text-[13px] font-medium text-fg-secondary">
                         Assign Workflow Based on Description
                       </span>
                       <Tooltip text="Automatically select the best matching pipeline workflow based on process descriptions.">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                        <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                       </Tooltip>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1080,7 +1080,7 @@ export default function LabelRuleDrawer({
                           if (checked) setSelectedProcessId("none");
                         }}
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                     </label>
                   </div>
                 </>
@@ -1090,36 +1090,36 @@ export default function LabelRuleDrawer({
         </div>
 
         {/* DROPDOWN 4: Handoff & Forwarding */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setHandoffDropdownOpen(!handoffDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               handoffDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-fg">
                 Handoff &amp; Forwarding
               </span>
               <Tooltip text="Automatically forward emails or escalate cases to team members.">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {handoffEnabled ? "Enabled" : "Disabled"}
               </span>
               {handoffDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {handoffDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <HandoffConditionsSection
                 handoffEnabled={handoffEnabled}
                 onToggleHandoffEnabled={(checked) => {

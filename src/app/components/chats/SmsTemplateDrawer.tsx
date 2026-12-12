@@ -101,14 +101,14 @@ export default function SmsTemplateDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="h-9 px-4 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="h-9 px-4 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-xs font-semibold text-white shadow-xs cursor-pointer"
+            className="h-9 px-4 rounded-lg bg-brand hover:bg-primary-800-alt text-xs font-semibold text-fg-on-emphasis shadow-xs cursor-pointer"
           >
             {template ? "Save Changes" : "Create Template"}
           </button>
@@ -117,26 +117,26 @@ export default function SmsTemplateDrawer({
     >
       <form onSubmit={handleSave} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Template Name <span className="text-red-500">*</span>
+          <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
+            Template Name <span className="text-danger-fg-500">*</span>
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Appointment Reminder"
-            className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
             Category
           </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+            className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -148,15 +148,15 @@ export default function SmsTemplateDrawer({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-slate-700">
-              SMS Message <span className="text-red-500">*</span>
+            <label className="text-xs font-semibold text-fg-secondary">
+              SMS Message <span className="text-danger-fg-500">*</span>
             </label>
             <button
               type="button"
               onClick={() => setVariableModalOpen(true)}
-              className="h-7 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+              className="h-7 px-2.5 text-xs font-medium text-fg-secondary bg-surface border border-line rounded-md hover:bg-surface-subtle flex items-center gap-1.5 cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-blue-600" />
+              <Sparkles className="w-3 h-3 text-primary-fg-600" />
               <span>Insert variable</span>
             </button>
           </div>
@@ -166,11 +166,11 @@ export default function SmsTemplateDrawer({
             value={bodyText}
             onChange={(e) => setBodyText(e.target.value)}
             placeholder="Hi {{client_name}}, reminder for your appointment on {{appointment_date}}..."
-            className="w-full p-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
+            className="w-full p-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
           />
-          <div className="flex items-center justify-between mt-1.5 text-[11px] text-slate-500">
+          <div className="flex items-center justify-between mt-1.5 text-[11px] text-fg-muted">
             <span className="inline-flex items-center gap-1">
-              <MessageSquare className="w-3 h-3 text-emerald-600" />
+              <MessageSquare className="w-3 h-3 text-success-fg-600" />
               <span>Standard SMS GSM-7</span>
             </span>
             <span>

@@ -102,88 +102,88 @@ const NODE_STYLE: Record<
   { bg: string; border: string; text: string; iconBg: string; activeBorder: string }
 > = {
   entryRouter: {
-    bg: "bg-amber-50 dark:bg-amber-950/20",
-    border: "border-amber-400",
-    activeBorder: "border-amber-600",
-    text: "text-amber-700 dark:text-amber-400",
-    iconBg: "bg-amber-100"
+    bg: "bg-warning-50 dark:bg-warning-950/20",
+    border: "border-warning-400",
+    activeBorder: "border-warning-600",
+    text: "text-warning-fg-700 dark:text-warning-fg-400",
+    iconBg: "bg-warning-100"
   },
   message: {
-    bg: "bg-blue-50 dark:bg-blue-950/20",
-    border: "border-blue-300",
-    activeBorder: "border-blue-500",
-    text: "text-blue-700 dark:text-blue-400",
-    iconBg: "bg-blue-100"
+    bg: "bg-primary-50 dark:bg-primary-950/20",
+    border: "border-primary-300",
+    activeBorder: "border-primary-500",
+    text: "text-primary-fg-700 dark:text-primary-fg-400",
+    iconBg: "bg-primary-100"
   },
   question: {
-    bg: "bg-blue-50 dark:bg-blue-950/20",
-    border: "border-blue-300",
-    activeBorder: "border-blue-500",
-    text: "text-blue-700 dark:text-blue-400",
-    iconBg: "bg-blue-100"
+    bg: "bg-primary-50 dark:bg-primary-950/20",
+    border: "border-primary-300",
+    activeBorder: "border-primary-500",
+    text: "text-primary-fg-700 dark:text-primary-fg-400",
+    iconBg: "bg-primary-100"
   },
   template: {
-    bg: "bg-indigo-50 dark:bg-indigo-950/20",
-    border: "border-indigo-300",
-    activeBorder: "border-indigo-500",
-    text: "text-indigo-700 dark:text-indigo-400",
-    iconBg: "bg-indigo-100"
+    bg: "bg-accent-indigo-50 dark:bg-accent-indigo-950/20",
+    border: "border-accent-indigo-300",
+    activeBorder: "border-accent-indigo-500",
+    text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400",
+    iconBg: "bg-accent-indigo-100"
   },
   condition: {
-    bg: "bg-violet-50 dark:bg-violet-950/20",
-    border: "border-violet-300",
-    activeBorder: "border-violet-500",
-    text: "text-violet-700 dark:text-violet-400",
-    iconBg: "bg-violet-100"
+    bg: "bg-accent-violet-50 dark:bg-accent-violet-950/20",
+    border: "border-accent-violet-300",
+    activeBorder: "border-accent-violet-500",
+    text: "text-accent-violet-fg-700 dark:text-accent-violet-fg-400",
+    iconBg: "bg-accent-violet-100"
   },
   humanHandoff: {
-    bg: "bg-indigo-50 dark:bg-indigo-950/20",
-    border: "border-indigo-300",
-    activeBorder: "border-indigo-500",
-    text: "text-indigo-700 dark:text-indigo-400",
-    iconBg: "bg-indigo-100"
+    bg: "bg-accent-indigo-50 dark:bg-accent-indigo-950/20",
+    border: "border-accent-indigo-300",
+    activeBorder: "border-accent-indigo-500",
+    text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400",
+    iconBg: "bg-accent-indigo-100"
   },
   assignHuman: {
-    bg: "bg-indigo-50 dark:bg-indigo-950/20",
-    border: "border-indigo-300",
-    activeBorder: "border-indigo-500",
-    text: "text-indigo-700 dark:text-indigo-400",
-    iconBg: "bg-indigo-100"
+    bg: "bg-accent-indigo-50 dark:bg-accent-indigo-950/20",
+    border: "border-accent-indigo-300",
+    activeBorder: "border-accent-indigo-500",
+    text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400",
+    iconBg: "bg-accent-indigo-100"
   },
   updateChatStatus: {
-    bg: "bg-purple-50 dark:bg-purple-950/20",
-    border: "border-purple-300",
-    activeBorder: "border-purple-500",
-    text: "text-purple-700 dark:text-purple-400",
-    iconBg: "bg-purple-100"
+    bg: "bg-accent-purple-50 dark:bg-accent-purple-950/20",
+    border: "border-accent-purple-300",
+    activeBorder: "border-accent-purple-500",
+    text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400",
+    iconBg: "bg-accent-purple-100"
   },
   setTags: {
-    bg: "bg-purple-50 dark:bg-purple-950/20",
-    border: "border-purple-300",
-    activeBorder: "border-purple-500",
-    text: "text-purple-700 dark:text-purple-400",
-    iconBg: "bg-purple-100"
+    bg: "bg-accent-purple-50 dark:bg-accent-purple-950/20",
+    border: "border-accent-purple-300",
+    activeBorder: "border-accent-purple-500",
+    text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400",
+    iconBg: "bg-accent-purple-100"
   },
   timeDelay: {
-    bg: "bg-slate-50 dark:bg-slate-900/20",
-    border: "border-slate-300",
-    activeBorder: "border-slate-500",
-    text: "text-slate-700 dark:text-slate-400",
-    iconBg: "bg-slate-200"
+    bg: "bg-surface-subtle dark:bg-emphasis/20",
+    border: "border-line-strong",
+    activeBorder: "border-line-max",
+    text: "text-fg-secondary dark:text-fg-subtle",
+    iconBg: "bg-surface-strong"
   },
   connectChatbot: {
-    bg: "bg-indigo-50 dark:bg-indigo-950/20",
-    border: "border-indigo-300",
-    activeBorder: "border-indigo-500",
-    text: "text-indigo-700 dark:text-indigo-400",
-    iconBg: "bg-indigo-100"
+    bg: "bg-accent-indigo-50 dark:bg-accent-indigo-950/20",
+    border: "border-accent-indigo-300",
+    activeBorder: "border-accent-indigo-500",
+    text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400",
+    iconBg: "bg-accent-indigo-100"
   },
   fieldUpdate: {
-    bg: "bg-teal-50 dark:bg-teal-950/20",
-    border: "border-teal-300",
-    activeBorder: "border-teal-500",
-    text: "text-teal-700 dark:text-teal-400",
-    iconBg: "bg-teal-100"
+    bg: "bg-accent-teal-50 dark:bg-accent-teal-950/20",
+    border: "border-accent-teal-300",
+    activeBorder: "border-accent-teal-500",
+    text: "text-accent-teal-fg-700 dark:text-accent-teal-fg-400",
+    iconBg: "bg-accent-teal-100"
   }
 };
 
@@ -204,18 +204,18 @@ const PORT_COLOR: Record<string, string> = {
 };
 
 const NODE_ICONS: Record<ChatbotFlowNode["type"], React.ReactNode> = {
-  entryRouter: <Activity className="w-4 h-4 text-amber-600" />,
-  message: <MessageCircle className="w-4 h-4 text-blue-600" />,
-  question: <HelpCircle className="w-4 h-4 text-blue-600" />,
-  template: <FileText className="w-4 h-4 text-indigo-600" />,
-  condition: <GitBranch className="w-4 h-4 text-violet-600" />,
-  humanHandoff: <UserCheck className="w-4 h-4 text-indigo-600" />,
-  assignHuman: <UserCheck className="w-4 h-4 text-indigo-600" />,
-  updateChatStatus: <RefreshCw className="w-4 h-4 text-purple-600" />,
-  setTags: <Tag className="w-4 h-4 text-purple-600" />,
+  entryRouter: <Activity className="w-4 h-4 text-warning-fg-600" />,
+  message: <MessageCircle className="w-4 h-4 text-primary-fg-600" />,
+  question: <HelpCircle className="w-4 h-4 text-primary-fg-600" />,
+  template: <FileText className="w-4 h-4 text-accent-indigo-fg-600" />,
+  condition: <GitBranch className="w-4 h-4 text-accent-violet-fg-600" />,
+  humanHandoff: <UserCheck className="w-4 h-4 text-accent-indigo-fg-600" />,
+  assignHuman: <UserCheck className="w-4 h-4 text-accent-indigo-fg-600" />,
+  updateChatStatus: <RefreshCw className="w-4 h-4 text-accent-purple-fg-600" />,
+  setTags: <Tag className="w-4 h-4 text-accent-purple-fg-600" />,
   timeDelay: <Clock className="w-4 h-4 text-slate-650" />,
-  connectChatbot: <BotIcon className="w-4 h-4 text-indigo-600" />,
-  fieldUpdate: <Pencil className="w-4 h-4 text-teal-600" />
+  connectChatbot: <BotIcon className="w-4 h-4 text-accent-indigo-fg-600" />,
+  fieldUpdate: <Pencil className="w-4 h-4 text-accent-teal-fg-600" />
 };
 
 const NODE_LABELS: Record<ChatbotFlowNode["type"], string> = {
@@ -234,11 +234,11 @@ const NODE_LABELS: Record<ChatbotFlowNode["type"], string> = {
 };
 
 const CHANNEL_CLASSES: Record<ChannelType, string> = {
-  whatsapp: "bg-green-50 border border-green-200 text-green-700 hover:bg-green-100",
-  sms: "bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100",
-  website: "bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100",
-  email: "bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100",
-  companion: "bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100",
+  whatsapp: "bg-accent-green-50 border border-accent-green-200 text-accent-green-fg-700 hover:bg-accent-green-100",
+  sms: "bg-primary-50 border border-primary-200 text-primary-fg-700 hover:bg-primary-100",
+  website: "bg-accent-purple-50 border border-accent-purple-200 text-accent-purple-fg-700 hover:bg-accent-purple-100",
+  email: "bg-info-50 border border-info-200 text-info-fg-700 hover:bg-info-100",
+  companion: "bg-accent-indigo-50 border border-accent-indigo-200 text-accent-indigo-fg-700 hover:bg-accent-indigo-100",
 };
 
 const CHANNEL_LABELS: Record<ChannelType, string> = {
@@ -920,14 +920,14 @@ export default function ChatbotFlowBuilder({
   };
 
   return (
-    <div className="flex h-[calc(100vh-140px)] flex-col bg-slate-50 overflow-hidden select-none">
+    <div className="flex h-[calc(100vh-140px)] flex-col bg-surface-subtle overflow-hidden select-none">
       {/* ── TOP HEADER ── */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white z-15 shrink-0 shadow-sm">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-line-alt bg-surface z-15 shrink-0 shadow-sm">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -938,7 +938,7 @@ export default function ChatbotFlowBuilder({
                 type="text"
                 value={botName}
                 onChange={(e) => setBotName(e.target.value)}
-                className="px-3 py-1.5 border border-gray-300 rounded-lg text-lg font-bold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-1.5 border border-line-strong-alt rounded-lg text-lg font-bold bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500"
                 onBlur={() => setIsEditingName(false)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") setIsEditingName(false);
@@ -948,20 +948,20 @@ export default function ChatbotFlowBuilder({
               <button
                 type="button"
                 onClick={() => setIsEditingName(false)}
-                className="p-1 text-green-600 hover:bg-green-50 rounded"
+                className="p-1 text-accent-green-fg-600 hover:bg-accent-green-50 rounded"
               >
                 <Check className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h1 className="text-xl font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {botName}
               </h1>
               <button
                 type="button"
                 onClick={() => setIsEditingName(true)}
-                className="p-1 text-gray-400 hover:text-gray-600 rounded hover:bg-gray-150 transition-colors"
+                className="p-1 text-fg-subtle-alt hover:text-fg-tertiary-alt rounded hover:bg-gray-150 transition-colors"
               >
                 <Pencil className="w-4 h-4" />
               </button>
@@ -969,7 +969,7 @@ export default function ChatbotFlowBuilder({
           )}
 
           {/* Channels selection row */}
-          <div className="flex items-center gap-2 border-l pl-4 border-gray-200">
+          <div className="flex items-center gap-2 border-l pl-4 border-line-alt">
             {(["whatsapp", "website"] as const).map((ch) => {
               const isActive = activeChannels.includes(ch);
               return (
@@ -983,7 +983,7 @@ export default function ChatbotFlowBuilder({
                   }}
                   className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all cursor-pointer ${isActive
                       ? CHANNEL_CLASSES[ch] + " border-transparent scale-[1.02] shadow-sm font-bold"
-                      : "bg-white border-gray-200 text-gray-400 hover:bg-gray-50"
+                      : "bg-surface border-line-alt text-fg-subtle-alt hover:bg-surface-subtle"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -998,7 +998,7 @@ export default function ChatbotFlowBuilder({
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <span
-              className="text-xs text-gray-500 font-semibold uppercase tracking-wider"
+              className="text-xs text-fg-muted-alt font-semibold uppercase tracking-wider"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Active Status
@@ -1010,14 +1010,14 @@ export default function ChatbotFlowBuilder({
                 checked={botActive}
                 onChange={(e) => setBotActive(e.target.checked)}
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500" />
+              <div className="w-11 h-6 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-green-500" />
             </label>
           </div>
 
           <button
             type="button"
             onClick={() => setTestDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-accent-purple-fg-700 bg-accent-purple-50 border border-accent-purple-200 rounded-lg hover:bg-accent-purple-100 transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <FlaskConical className="w-4 h-4" />
@@ -1026,7 +1026,7 @@ export default function ChatbotFlowBuilder({
           <button
             type="button"
             onClick={() => setAdvanceDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-fg-secondary-alt bg-surface-subtle border border-line-alt rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Settings className="w-4 h-4" />
@@ -1042,9 +1042,9 @@ export default function ChatbotFlowBuilder({
       {/* ── MAIN WORKSPACE ── */}
       <div className="flex flex-1 overflow-hidden relative">
         {/* ── LEFT SIDEBAR: Node palette ── */}
-        <div className="w-60 bg-white border-r border-gray-200 flex flex-col shrink-0 overflow-hidden">
-          <div className="p-4 border-b border-gray-100">
-            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+        <div className="w-60 bg-surface border-r border-line-alt flex flex-col shrink-0 overflow-hidden">
+          <div className="p-4 border-b border-line-subtle-alt">
+            <label className="block text-xs font-bold text-fg-subtle-alt uppercase tracking-wider mb-2">
               Add Steps
             </label>
             <input
@@ -1052,7 +1052,7 @@ export default function ChatbotFlowBuilder({
               placeholder="Search steps..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-gray-50 focus:outline-none focus:bg-white"
+              className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface-subtle focus:outline-none focus:bg-surface"
             />
           </div>
 
@@ -1069,7 +1069,7 @@ export default function ChatbotFlowBuilder({
               if (nodesFiltered.length === 0) return null;
 
               return (
-                <div key={section.id} className="border-b border-gray-100">
+                <div key={section.id} className="border-b border-line-subtle-alt">
                   {section.collapsible ? (
                     <button
                       onClick={() =>
@@ -1079,20 +1079,20 @@ export default function ChatbotFlowBuilder({
                           return n;
                         })
                       }
-                      className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-gray-50 text-left cursor-pointer"
+                      className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-surface-subtle text-left cursor-pointer"
                     >
-                      <span className="text-xs font-bold text-gray-400 uppercase tracking-wider font-semibold">
+                      <span className="text-xs font-bold text-fg-subtle-alt uppercase tracking-wider font-semibold">
                         {section.label}
                       </span>
                       {collapsed ? (
-                        <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+                        <ChevronRight className="w-3.5 h-3.5 text-fg-subtle-alt" />
                       ) : (
-                        <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt" />
                       )}
                     </button>
                   ) : (
                     <div className="px-4 py-2.5">
-                      <span className="text-xs font-bold text-gray-400 uppercase tracking-wider font-semibold">
+                      <span className="text-xs font-bold text-fg-subtle-alt uppercase tracking-wider font-semibold">
                         {section.label}
                       </span>
                     </div>
@@ -1104,16 +1104,16 @@ export default function ChatbotFlowBuilder({
                         <button
                           key={n.type}
                           onClick={() => addNode(n.type)}
-                          className="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-blue-50/50 hover:text-blue-600 transition-colors group cursor-pointer"
+                          className="w-full text-left flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-primary-50/50 hover:text-primary-fg-600 transition-colors group cursor-pointer"
                         >
-                          <span className="flex-shrink-0 p-1.5 rounded-md bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+                          <span className="flex-shrink-0 p-1.5 rounded-md bg-surface-muted-alt text-fg-muted-alt group-hover:bg-primary-100 group-hover:text-primary-fg-600 transition-colors">
                             {n.icon}
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-gray-700 group-hover:text-blue-700 transition-colors">
+                            <p className="text-xs font-bold text-fg-secondary-alt group-hover:text-primary-fg-700 transition-colors">
                               {n.label}
                             </p>
-                            <p className="text-[10px] text-gray-400 truncate leading-snug">
+                            <p className="text-[10px] text-fg-subtle-alt truncate leading-snug">
                               {n.desc}
                             </p>
                           </div>
@@ -1130,14 +1130,14 @@ export default function ChatbotFlowBuilder({
         {/* ── CENTER CANVAS ── */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
           {/* Zoom/Arrange toolbar */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 bg-white rounded-xl border border-gray-200 shadow-lg p-1.5 z-20">
+          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 bg-surface rounded-xl border border-line-alt shadow-lg p-1.5 z-20">
             <button
               onClick={undo}
               disabled={!history.length}
               title="Undo"
               className="p-1.5 rounded hover:bg-gray-150 disabled:opacity-30 transition-colors cursor-pointer"
             >
-              <Undo2 className="w-4 h-4 text-gray-600" />
+              <Undo2 className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
             <button
               onClick={redo}
@@ -1145,17 +1145,17 @@ export default function ChatbotFlowBuilder({
               title="Redo"
               className="p-1.5 rounded hover:bg-gray-150 disabled:opacity-30 transition-colors cursor-pointer"
             >
-              <Redo2 className="w-4 h-4 text-gray-600" />
+              <Redo2 className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
-            <div className="w-px h-4 bg-gray-200 mx-1" />
+            <div className="w-px h-4 bg-surface-strong-alt mx-1" />
             <button
               onClick={() => setZoom((z) => Math.min(2, z * 1.2))}
               title="Zoom In"
               className="p-1.5 rounded hover:bg-gray-150 transition-colors cursor-pointer"
             >
-              <ZoomIn className="w-4 h-4 text-gray-600" />
+              <ZoomIn className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
-            <span className="text-xs text-gray-500 w-10 text-center font-medium">
+            <span className="text-xs text-fg-muted-alt w-10 text-center font-medium">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -1163,36 +1163,36 @@ export default function ChatbotFlowBuilder({
               title="Zoom Out"
               className="p-1.5 rounded hover:bg-gray-150 transition-colors cursor-pointer"
             >
-              <ZoomOut className="w-4 h-4 text-gray-600" />
+              <ZoomOut className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
             <button
               onClick={fitToScreen}
               title="Fit to Screen"
               className="p-1.5 rounded hover:bg-gray-150 transition-colors cursor-pointer"
             >
-              <Maximize2 className="w-4 h-4 text-gray-600" />
+              <Maximize2 className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
             <button
               onClick={autoArrange}
               title="Auto Arrange Nodes"
               className="p-1.5 rounded hover:bg-gray-150 transition-colors cursor-pointer"
             >
-              <RefreshCw className="w-4 h-4 text-gray-600" />
+              <RefreshCw className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
             <button
               onClick={() => setIsHandToolActive(!isHandToolActive)}
               title="Hand Tool (Hold Space)"
-              className={`p-1.5 rounded transition-colors cursor-pointer ${isHandToolActive ? "bg-blue-50 text-blue-600" : "hover:bg-gray-150"
+              className={`p-1.5 rounded transition-colors cursor-pointer ${isHandToolActive ? "bg-primary-50 text-primary-fg-600" : "hover:bg-gray-150"
                 }`}
             >
-              <Hand className="w-4 h-4 text-gray-600" />
+              <Hand className="w-4 h-4 text-fg-tertiary-alt" />
             </button>
           </div>
 
           {/* Actual Canvas */}
           <div
             ref={canvasRef}
-            className={`flex-1 relative overflow-hidden bg-[#F8FAFC] select-none ${isHandToolActive || isSpacePressed ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"
+            className={`flex-1 relative overflow-hidden bg-surface-subtle select-none ${isHandToolActive || isSpacePressed ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"
               }`}
             style={{
               background: "radial-gradient(circle, #e2e8f0 1px, transparent 1px) 0 0 / 20px 20px"
@@ -1302,7 +1302,7 @@ export default function ChatbotFlowBuilder({
                     {!isEntry && (
                       <div
                         data-port="input"
-                        className="w-3.5 h-3.5 bg-white border-2 border-indigo-500 rounded-full cursor-crosshair absolute left-1/2 -translate-x-1/2 -translate-y-1.5 z-2 transition-all hover:scale-125"
+                        className="w-3.5 h-3.5 bg-surface border-2 border-accent-indigo-500 rounded-full cursor-crosshair absolute left-1/2 -translate-x-1/2 -translate-y-1.5 z-2 transition-all hover:scale-125"
                         onMouseUp={() => {
                           if (drawingConn) {
                             addConnection(drawingConn.fromId, drawingConn.fromPort, node.id);
@@ -1313,36 +1313,36 @@ export default function ChatbotFlowBuilder({
 
                     {/* Node floating starting tag for entry point */}
                     {isEntry && (
-                      <div className="absolute top-[-26px] left-1/2 -translate-x-1/2 bg-gray-900 text-white font-bold text-[9px] px-2 py-0.5 rounded uppercase tracking-wider shadow-sm flex items-center gap-1 select-none pointer-events-none">
+                      <div className="absolute top-[-26px] left-1/2 -translate-x-1/2 bg-emphasis-alt text-fg-on-emphasis font-bold text-[9px] px-2 py-0.5 rounded uppercase tracking-wider shadow-sm flex items-center gap-1 select-none pointer-events-none">
                         <span>Entry Point</span>
-                        <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-gray-900 rotate-45" />
+                        <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-emphasis-alt rotate-45" />
                       </div>
                     )}
 
                     {/* Node Card */}
                     <div
-                      className={`rounded-xl border-[2px] bg-white shadow-sm transition-all select-none cursor-move ${isEntry ? "border-[3px] " + style.border : style.border
+                      className={`rounded-xl border-[2px] bg-surface shadow-sm transition-all select-none cursor-move ${isEntry ? "border-[3px] " + style.border : style.border
                         } ${isSelected
-                          ? `ring-2 ring-blue-500 ring-offset-2 ${style.activeBorder}`
+                          ? `ring-2 ring-primary-500 ring-offset-2 ${style.activeBorder}`
                           : "hover:shadow-md"
                         }`}
                       style={{ minHeight: NODE_H }}
                     >
                       <div className="px-3 py-2.5 flex items-center gap-2.5">
                         <span
-                          className={`flex-shrink-0 p-1.5 rounded-lg text-gray-700 ${style.iconBg}`}
+                          className={`flex-shrink-0 p-1.5 rounded-lg text-fg-secondary-alt ${style.iconBg}`}
                         >
                           {NODE_ICONS[node.type]}
                         </span>
                         <div className="flex-1 min-w-0">
                           <p
-                            className="text-xs font-bold text-gray-800 truncate"
+                            className="text-xs font-bold text-fg-soft-alt2 truncate"
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           >
                             {node.label}
                           </p>
                           <p
-                            className="text-[10px] text-gray-400 truncate mt-0.5"
+                            className="text-[10px] text-fg-subtle-alt truncate mt-0.5"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {node.type === "message"
@@ -1375,7 +1375,7 @@ export default function ChatbotFlowBuilder({
                               e.stopPropagation();
                               deleteNode(node.id);
                             }}
-                            className="flex-shrink-0 p-0.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                            className="flex-shrink-0 p-0.5 rounded text-fg-subtle-alt hover:text-danger-fg-500 hover:bg-danger-50 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1384,7 +1384,7 @@ export default function ChatbotFlowBuilder({
 
                       {isSelected && (
                         <div
-                          className="px-3 pb-2 text-[10px] text-blue-500 font-semibold cursor-pointer hover:text-blue-700"
+                          className="px-3 pb-2 text-[10px] text-primary-fg-500 font-semibold cursor-pointer hover:text-primary-fg-700"
                           onClick={() => setConfigNode(node)}
                         >
                           Double-click to configure →
@@ -1400,7 +1400,7 @@ export default function ChatbotFlowBuilder({
                           <div
                             key={p.port}
                             data-port={p.port}
-                            className="w-3.5 h-3.5 bg-white border-2 rounded-full cursor-crosshair relative transition-all hover:scale-125 pointer-events-auto"
+                            className="w-3.5 h-3.5 bg-surface border-2 rounded-full cursor-crosshair relative transition-all hover:scale-125 pointer-events-auto"
                             style={{ borderColor: color }}
                             onMouseDown={(e) => {
                               e.stopPropagation();
@@ -1416,7 +1416,7 @@ export default function ChatbotFlowBuilder({
                           >
                             {p.label && (
                               <span
-                                className="absolute top-[16px] left-1/2 -translate-x-1/2 text-[8px] font-bold tracking-tight bg-white/80 px-1 py-0.5 rounded border border-gray-100"
+                                className="absolute top-[16px] left-1/2 -translate-x-1/2 text-[8px] font-bold tracking-tight bg-surface/80 px-1 py-0.5 rounded border border-line-subtle-alt"
                                 style={{ color }}
                               >
                                 {p.label}
@@ -1436,22 +1436,22 @@ export default function ChatbotFlowBuilder({
         {/* ── RIGHT CONFIG PANEL ── */}
         {configNode && (
           <>
-            <div className="fixed inset-0 bg-black/30 z-40" onClick={() => setConfigNode(null)} />
-            <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-white border-l border-gray-200 shadow-2xl overflow-hidden" style={{ width: "40vw" }}>
+            <div className="fixed inset-0 bg-scrim/30 z-40" onClick={() => setConfigNode(null)} />
+            <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl overflow-hidden" style={{ width: "40vw" }}>
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-150 flex-shrink-0 bg-slate-50">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-150 flex-shrink-0 bg-surface-subtle">
                 <div>
-                  <p className="text-sm font-bold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <p className="text-sm font-bold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Configure Step
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5">{configNode.label}</p>
+                  <p className="text-xs text-fg-muted-alt mt-0.5">{configNode.label}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfigNode(null)}
-                  className="p-1 rounded hover:bg-gray-200 transition-colors"
+                  className="p-1 rounded hover:bg-surface-strong-alt transition-colors"
                 >
-                  <X className="w-5 h-5 text-gray-400" />
+                  <X className="w-5 h-5 text-fg-subtle-alt" />
                 </button>
               </div>
 
@@ -1461,7 +1461,7 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "entryRouter" && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
                         Direction
                       </label>
                       {(() => {
@@ -1487,19 +1487,19 @@ export default function ChatbotFlowBuilder({
                                   type="button"
                                   onClick={() => updateNodeConfig(configNode.id, { direction: opt.value })}
                                   className={`text-left p-4 rounded-xl border-2 transition-all ${isActive
-                                      ? "border-amber-500 bg-amber-50 shadow-sm"
-                                      : "border-gray-200 bg-white hover:border-gray-300"
+                                      ? "border-warning-500 bg-warning-50 shadow-sm"
+                                      : "border-line-alt bg-surface hover:border-line-strong-alt"
                                     }`}
                                 >
                                   <p
-                                    className={`text-sm font-bold leading-snug ${isActive ? "text-amber-700" : "text-gray-800"
+                                    className={`text-sm font-bold leading-snug ${isActive ? "text-warning-fg-700" : "text-fg-soft-alt2"
                                       }`}
                                     style={{ fontFamily: "DM Sans, sans-serif" }}
                                   >
                                     {opt.title}
                                   </p>
                                   <p
-                                    className="text-[11px] text-gray-500 mt-1 leading-relaxed"
+                                    className="text-[11px] text-fg-muted-alt mt-1 leading-relaxed"
                                     style={{ fontFamily: "Outfit, sans-serif" }}
                                   >
                                     {opt.desc}
@@ -1518,13 +1518,13 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "message" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Message Type
                       </label>
                       <select
                         value={configNode.config.messageType || "text"}
                         onChange={(e) => updateNodeConfig(configNode.id, { messageType: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option value="text">Text Message</option>
                         <option value="image">Image Attachment</option>
@@ -1536,7 +1536,7 @@ export default function ChatbotFlowBuilder({
 
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                           {configNode.config.messageType === "text" ? "Message Body Text" : "Caption / Body Text"}
                         </label>
                         <VariablePickerButton
@@ -1553,13 +1553,13 @@ export default function ChatbotFlowBuilder({
                         value={configNode.config.text || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { text: e.target.value })}
                         placeholder="Type chatbot reply..."
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs font-medium focus:ring-1 focus:ring-blue-500 resize-none text-gray-700 bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs font-medium focus:ring-1 focus:ring-primary-500 resize-none text-fg-secondary-alt bg-surface"
                       />
                     </div>
 
                     {configNode.config.messageType !== "text" && (
                       <div className="space-y-2">
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                           Media Asset URL
                         </label>
                         <input
@@ -1567,7 +1567,7 @@ export default function ChatbotFlowBuilder({
                           value={configNode.config.mediaUrl || ""}
                           onChange={(e) => updateNodeConfig(configNode.id, { mediaUrl: e.target.value })}
                           placeholder="https://example.com/file.jpg"
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-700 bg-white"
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs text-fg-secondary-alt bg-surface"
                         />
                         {configNode.config.messageType === "document" && (
                           <input
@@ -1575,7 +1575,7 @@ export default function ChatbotFlowBuilder({
                             value={configNode.config.fileName || ""}
                             onChange={(e) => updateNodeConfig(configNode.id, { fileName: e.target.value })}
                             placeholder="File display name (e.g. Invoice.pdf)"
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-700 bg-white"
+                            className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs text-fg-secondary-alt bg-surface"
                           />
                         )}
                       </div>
@@ -1596,13 +1596,13 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "question" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Question Type
                       </label>
                       <select
                         value={configNode.config.questionType || "open"}
                         onChange={(e) => updateNodeConfig(configNode.id, { questionType: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option value="open">Open Question (free text)</option>
                         <option value="buttons">Buttons (max 3 choices)</option>
@@ -1612,7 +1612,7 @@ export default function ChatbotFlowBuilder({
 
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                           Question Prompt Text
                         </label>
                         <VariablePickerButton
@@ -1630,7 +1630,7 @@ export default function ChatbotFlowBuilder({
                         value={configNode.config.text || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { text: e.target.value })}
                         placeholder="Type question prompt..."
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs font-medium focus:ring-1 focus:ring-blue-500 resize-none text-gray-700 bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs font-medium focus:ring-1 focus:ring-primary-500 resize-none text-fg-secondary-alt bg-surface"
                       />
                     </div>
 
@@ -1640,12 +1640,12 @@ export default function ChatbotFlowBuilder({
                         {/* Segmented control */}
                         <div>
                           <div className="flex items-center justify-between mb-2">
-                            <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                            <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                               Option Source
                             </label>
                             <InfoTooltip text="Static lets you type manual choices. Available fetches options dynamically from real-time resources." />
                           </div>
-                          <div className="flex p-1 bg-slate-100 rounded-lg border border-slate-200">
+                          <div className="flex p-1 bg-surface-muted rounded-lg border border-line">
                             {(["static", "available"] as const).map((m) => (
                               <button
                                 key={m}
@@ -1670,8 +1670,8 @@ export default function ChatbotFlowBuilder({
                                 }}
                                 className={`flex-1 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer capitalize ${(m === "static" && (!configNode.config.optionsSource || configNode.config.optionsSource?.mode === "static")) ||
                                     (m !== "static" && configNode.config.optionsSource?.mode === m)
-                                    ? "bg-white text-gray-800 shadow-sm border border-gray-200"
-                                    : "text-gray-500 hover:text-gray-700"
+                                    ? "bg-surface text-fg-soft-alt2 shadow-sm border border-line-alt"
+                                    : "text-fg-muted-alt hover:text-fg-secondary-alt"
                                   }`}
                               >
                                 {m}
@@ -1704,7 +1704,7 @@ export default function ChatbotFlowBuilder({
 
                             {configNode.config.questionType === "list" && (
                               <div className="space-y-2">
-                                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">List Options</label>
+                                <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider">List Options</label>
                                 {(configNode.config.listItems || []).map((item: string, idx: number) => (
                                   <div key={idx} className="flex gap-2">
                                     <input
@@ -1716,7 +1716,7 @@ export default function ChatbotFlowBuilder({
                                         updateNodeConfig(configNode.id, { listItems: list });
                                       }}
                                       placeholder={`Item ${idx + 1}`}
-                                      className="flex-1 px-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-white"
+                                      className="flex-1 px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
                                     />
                                     <button
                                       type="button"
@@ -1724,7 +1724,7 @@ export default function ChatbotFlowBuilder({
                                         const list = (configNode.config.listItems || []).filter((_: any, i: number) => i !== idx);
                                         updateNodeConfig(configNode.id, { listItems: list });
                                       }}
-                                      className="p-1.5 text-red-500 hover:bg-red-50 rounded animate-none cursor-pointer"
+                                      className="p-1.5 text-danger-fg-500 hover:bg-danger-50 rounded animate-none cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
                                     </button>
@@ -1734,7 +1734,7 @@ export default function ChatbotFlowBuilder({
                                   <button
                                     type="button"
                                     onClick={() => updateNodeConfig(configNode.id, { listItems: [...(configNode.config.listItems || []), ""] })}
-                                    className="w-full py-1.5 border border-dashed text-[11px] font-bold text-blue-600 rounded-lg hover:bg-blue-50/50"
+                                    className="w-full py-1.5 border border-dashed text-[11px] font-bold text-primary-fg-600 rounded-lg hover:bg-primary-50/50"
                                   >
                                     + Add List Option
                                   </button>
@@ -1761,10 +1761,10 @@ export default function ChatbotFlowBuilder({
                             .filter(g => g.fields.length > 0);
 
                           return (
-                            <div className="space-y-3 p-3 bg-slate-50 border border-gray-200 rounded-xl">
+                            <div className="space-y-3 p-3 bg-surface-subtle border border-line-alt rounded-xl">
                               {/* Source Module selector */}
                               <div>
-                                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+                                <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1.5">
                                   Source Module
                                 </label>
                                 <div className="relative">
@@ -1782,11 +1782,11 @@ export default function ChatbotFlowBuilder({
                                         }
                                       }
                                     }}
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-800 flex items-center justify-between shadow-sm hover:border-gray-300 transition-colors"
+                                    className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-fg-soft-alt2 flex items-center justify-between shadow-sm hover:border-line-strong-alt transition-colors"
                                     style={{ fontFamily: "Outfit, sans-serif" }}
                                   >
-                                    <span className="font-medium text-gray-700">{getSelectedLabel()}</span>
-                                    <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                                    <span className="font-medium text-fg-secondary-alt">{getSelectedLabel()}</span>
+                                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt" />
                                   </button>
 
                                   {moduleDropdownOpen && moduleDropdownPos && createPortal(
@@ -1794,11 +1794,11 @@ export default function ChatbotFlowBuilder({
                                       <div className="fixed inset-0 cursor-default" style={{ zIndex: 9998 }} onClick={() => setModuleDropdownOpen(false)} />
                                       <div
                                         ref={moduleDropdownPanelRef}
-                                        className="bg-white rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-gray-200 overflow-hidden"
+                                        className="bg-surface rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-line-alt overflow-hidden"
                                         style={{ position: "absolute", top: moduleDropdownPos.top + 4, left: moduleDropdownPos.left, width: moduleDropdownPos.width, maxHeight: 280, zIndex: 9999, overflowY: "auto" }}
                                       >
                                         {/* Live Registries */}
-                                        <div className="px-3 py-1.5 text-[10px] font-bold text-gray-500 bg-gray-50 border-b border-gray-100 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                        <div className="px-3 py-1.5 text-[10px] font-bold text-fg-muted-alt bg-surface-subtle border-b border-line-subtle-alt uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                                           Live Registries
                                         </div>
                                         {LIVE_REGISTRIES.map(item => (
@@ -1819,7 +1819,7 @@ export default function ChatbotFlowBuilder({
                                               });
                                               setModuleDropdownOpen(false);
                                             }}
-                                            className={`w-full text-left px-4 py-1.5 text-xs font-medium transition-colors ${currentModule === item.value ? "bg-blue-50 text-blue-600" : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"}`}
+                                            className={`w-full text-left px-4 py-1.5 text-xs font-medium transition-colors ${currentModule === item.value ? "bg-primary-50 text-primary-fg-600" : "text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600"}`}
                                             style={{ fontFamily: "Outfit, sans-serif" }}
                                           >
                                             {item.label}
@@ -1829,12 +1829,12 @@ export default function ChatbotFlowBuilder({
                                         {/* Custom Fields */}
                                         {customFieldGroups.length > 0 && (
                                           <>
-                                            <div className="px-3 py-1.5 text-[10px] font-bold text-gray-500 bg-gray-50 border-y border-gray-100 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                            <div className="px-3 py-1.5 text-[10px] font-bold text-fg-muted-alt bg-surface-subtle border-y border-line-subtle-alt uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                                               Custom Fields
                                             </div>
                                             {customFieldGroups.map(g => (
                                               <div key={g.mod}>
-                                                <div className="px-5 py-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>{g.label}</div>
+                                                <div className="px-5 py-1 text-[9px] font-bold text-fg-subtle-alt uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>{g.label}</div>
                                                 {g.fields.map(field => (
                                                   <button
                                                     key={field.key}
@@ -1853,7 +1853,7 @@ export default function ChatbotFlowBuilder({
                                                       });
                                                       setModuleDropdownOpen(false);
                                                     }}
-                                                    className={`w-full text-left px-6 py-1.5 text-xs transition-colors ${currentModule === field.key ? "bg-blue-50 text-blue-600 font-bold" : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"}`}
+                                                    className={`w-full text-left px-6 py-1.5 text-xs transition-colors ${currentModule === field.key ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600"}`}
                                                     style={{ fontFamily: "Outfit, sans-serif" }}
                                                   >
                                                     {field.label}
@@ -1876,7 +1876,7 @@ export default function ChatbotFlowBuilder({
                                   <label className="block text-[10px] font-bold text-gray-450 uppercase tracking-wider mb-1">
                                     Provider Availability
                                   </label>
-                                  <p className="text-[11px] text-gray-500 italic leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                  <p className="text-[11px] text-fg-muted-alt italic leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
                                     Fetches this provider's live availability at conversation time.
                                   </p>
                                   {!nodes.some(n =>
@@ -1884,24 +1884,24 @@ export default function ChatbotFlowBuilder({
                                     n.type === "question" &&
                                     (n.config?.optionsSource?.module === "teamMembers" || n.config?.saveResponseField === "client.responsible")
                                   ) && (
-                                      <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[10px] text-amber-800 font-medium leading-relaxed">
+                                      <div className="p-2 bg-warning-50 border border-warning-200 rounded-lg text-[10px] text-warning-fg-800 font-medium leading-relaxed">
                                         ⚠️ No team member question found earlier in this flow — add one that saves to a Team Member field before this step.
                                       </div>
                                     )}
                                 </div>
                               ) : (
                                 <div>
-                                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                                  <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">
                                     Source Preview
                                   </label>
-                                  <div className="flex flex-wrap gap-1.5 p-2.5 bg-white border rounded-lg max-h-28 overflow-y-auto">
+                                  <div className="flex flex-wrap gap-1.5 p-2.5 bg-surface border rounded-lg max-h-28 overflow-y-auto">
                                     {(() => {
                                       const opts = getDynamicOptions(currentModule);
                                       return opts.length > 0
                                         ? opts.map((opt, i) => (
-                                          <span key={i} className="text-[10px] font-medium bg-slate-100 border px-2 py-0.5 rounded text-gray-600">{opt.label}</span>
+                                          <span key={i} className="text-[10px] font-medium bg-surface-muted border px-2 py-0.5 rounded text-fg-tertiary-alt">{opt.label}</span>
                                         ))
-                                        : <span className="text-xs text-gray-400 italic">No options found</span>;
+                                        : <span className="text-xs text-fg-subtle-alt italic">No options found</span>;
                                     })()}
                                   </div>
                                 </div>
@@ -1950,13 +1950,13 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "template" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Choose Global Template
                       </label>
                       <select
                         value={configNode.config.templateId || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { templateId: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option value="">Select template...</option>
                         {templates.filter(t => !t.approvalStatus || t.approvalStatus === "approved").map((tpl) => (
@@ -1979,7 +1979,7 @@ export default function ChatbotFlowBuilder({
                     </div>
 
                     {(configNode.config.conditions || []).map((cond: any, idx: number) => (
-                      <div key={idx} className="p-3 border rounded-xl bg-slate-50 space-y-2 relative">
+                      <div key={idx} className="p-3 border rounded-xl bg-surface-subtle space-y-2 relative">
                         <button
                           type="button"
                           onClick={() => {
@@ -1988,13 +1988,13 @@ export default function ChatbotFlowBuilder({
                             );
                             updateNodeConfig(configNode.id, { conditions: list });
                           }}
-                          className="absolute top-2 right-2 text-gray-400 hover:text-red-500 rounded p-1 hover:bg-red-50"
+                          className="absolute top-2 right-2 text-fg-subtle-alt hover:text-danger-fg-500 rounded p-1 hover:bg-danger-50"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
 
                         <div>
-                          <label className="block text-[10px] font-bold text-gray-500 mb-1">
+                          <label className="block text-[10px] font-bold text-fg-muted-alt mb-1">
                             Variable
                           </label>
                           <select
@@ -2004,7 +2004,7 @@ export default function ChatbotFlowBuilder({
                               list[idx] = { ...list[idx], variable: e.target.value };
                               updateNodeConfig(configNode.id, { conditions: list });
                             }}
-                            className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs"
+                            className="w-full px-2 py-1 bg-surface border border-line-alt rounded text-xs"
                           >
                             <option value="name">Client Name</option>
                             <option value="email">Client Email</option>
@@ -2016,7 +2016,7 @@ export default function ChatbotFlowBuilder({
 
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="block text-[10px] font-bold text-gray-500">
+                            <label className="block text-[10px] font-bold text-fg-muted-alt">
                               Operator
                             </label>
                             <InfoTooltip text="Choose how to compare the variable against the value (e.g. Contains matches partial text)." />
@@ -2028,7 +2028,7 @@ export default function ChatbotFlowBuilder({
                               list[idx] = { ...list[idx], operator: e.target.value };
                               updateNodeConfig(configNode.id, { conditions: list });
                             }}
-                            className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs"
+                            className="w-full px-2 py-1 bg-surface border border-line-alt rounded text-xs"
                           >
                             <option value="equals">Equals</option>
                             <option value="contains">Contains</option>
@@ -2041,7 +2041,7 @@ export default function ChatbotFlowBuilder({
                         {cond.operator !== "is_empty" && (
                           <div>
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-[10px] font-bold text-gray-500">
+                              <label className="block text-[10px] font-bold text-fg-muted-alt">
                                 Value
                               </label>
                               <VariablePickerButton
@@ -2066,7 +2066,7 @@ export default function ChatbotFlowBuilder({
                                 updateNodeConfig(configNode.id, { conditions: list });
                               }}
                               placeholder="criteria filter..."
-                              className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs"
+                              className="w-full px-2 py-1 bg-surface border border-line-alt rounded text-xs"
                             />
                           </div>
                         )}
@@ -2082,7 +2082,7 @@ export default function ChatbotFlowBuilder({
                         ];
                         updateNodeConfig(configNode.id, { conditions: list });
                       }}
-                      className="w-full py-1.5 border border-dashed text-[11px] font-bold text-blue-600 rounded-lg hover:bg-blue-50/50"
+                      className="w-full py-1.5 border border-dashed text-[11px] font-bold text-primary-fg-600 rounded-lg hover:bg-primary-50/50"
                     >
                       + Add criteria rule
                     </button>
@@ -2093,13 +2093,13 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "assignHuman" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Assign routed contacts to
                       </label>
                       <select
                         value={configNode.config.employeeId || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { employeeId: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option value="">Select team member...</option>
                         {employees.map((emp) => (
@@ -2116,11 +2116,11 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "fieldUpdate" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Field to Update
                       </label>
                       <div className="flex gap-2 items-center">
-                        <div className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-xs bg-gray-50 text-gray-700 min-h-[34px] flex items-center font-medium truncate">
+                        <div className="flex-1 px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface-subtle text-fg-secondary-alt min-h-[34px] flex items-center font-medium truncate">
                           {getFieldLabel(configNode.config.fieldKey)}
                         </div>
                         <Button
@@ -2133,14 +2133,14 @@ export default function ChatbotFlowBuilder({
                           Select Field...
                         </Button>
                       </div>
-                      <p className="text-[10px] text-gray-400 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-[10px] text-fg-subtle-alt mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Writes the value below into this field when the flow reaches this node.
                       </p>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                           New Value
                         </label>
                         <VariablePickerButton
@@ -2158,7 +2158,7 @@ export default function ChatbotFlowBuilder({
                         value={configNode.config.value || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { value: e.target.value })}
                         placeholder="Static text or {{variable}} from prior question..."
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs font-medium focus:ring-1 focus:ring-teal-500 resize-none text-gray-700 bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs font-medium focus:ring-1 focus:ring-accent-teal-500 resize-none text-fg-secondary-alt bg-surface"
                       />
                     </div>
                   </div>
@@ -2168,13 +2168,13 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "updateChatStatus" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         New status category
                       </label>
                       <select
                         value={configNode.config.status || "Open"}
                         onChange={(e) => updateNodeConfig(configNode.id, { status: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option>Open</option>
                         <option>Resolved</option>
@@ -2188,10 +2188,10 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "setTags" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Tag Chips list
                       </label>
-                      <p className="text-[10px] text-gray-400 mb-2 leading-relaxed">
+                      <p className="text-[10px] text-fg-subtle-alt mb-2 leading-relaxed">
                         Comma separated tags to affix onto target contact records.
                       </p>
                       <input
@@ -2202,7 +2202,7 @@ export default function ChatbotFlowBuilder({
                           updateNodeConfig(configNode.id, { tags: splitted });
                         }}
                         placeholder="Support, VIP, High Priority"
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-800"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-fg-soft-alt2"
                       />
                     </div>
                   </div>
@@ -2213,7 +2213,7 @@ export default function ChatbotFlowBuilder({
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                           Duration
                         </label>
                         <input
@@ -2225,17 +2225,17 @@ export default function ChatbotFlowBuilder({
                               duration: parseInt(e.target.value) || 1
                             })
                           }
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                        <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                           Unit
                         </label>
                         <select
                           value={configNode.config.unit || "Minute"}
                           onChange={(e) => updateNodeConfig(configNode.id, { unit: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                         >
                           <option>Second</option>
                           <option>Minute</option>
@@ -2251,7 +2251,7 @@ export default function ChatbotFlowBuilder({
                 {configNode.type === "humanHandoff" && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider mb-2">
                         Handoff Question
                       </label>
                       <textarea
@@ -2259,15 +2259,15 @@ export default function ChatbotFlowBuilder({
                         value={configNode.config.handoffQuestionText || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { handoffQuestionText: e.target.value })}
                         placeholder="Would you like to speak with a human agent?"
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white resize-none"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface resize-none"
                       />
                     </div>
-                    <div className="p-3 border border-green-200 rounded-xl bg-green-50 space-y-2">
-                      <label className="block text-[10px] font-bold text-green-700 uppercase tracking-wider">✓ Yes Branch — Assign to Human</label>
+                    <div className="p-3 border border-accent-green-200 rounded-xl bg-accent-green-50 space-y-2">
+                      <label className="block text-[10px] font-bold text-accent-green-fg-700 uppercase tracking-wider">✓ Yes Branch — Assign to Human</label>
                       <select
                         value={configNode.config.yesPersonId || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { yesPersonId: e.target.value })}
-                        className="w-full px-3 py-2 border border-green-200 rounded-lg text-xs bg-white"
+                        className="w-full px-3 py-2 border border-accent-green-200 rounded-lg text-xs bg-surface"
                       >
                         <option value="">Select team member…</option>
                         {employees.map(emp => (
@@ -2275,12 +2275,12 @@ export default function ChatbotFlowBuilder({
                         ))}
                       </select>
                     </div>
-                    <div className="p-3 border border-red-100 rounded-xl bg-red-50 space-y-2">
-                      <label className="block text-[10px] font-bold text-red-600 uppercase tracking-wider">✗ No Branch — Response</label>
+                    <div className="p-3 border border-danger-100 rounded-xl bg-danger-50 space-y-2">
+                      <label className="block text-[10px] font-bold text-danger-fg-600 uppercase tracking-wider">✗ No Branch — Response</label>
                       <select
                         value={configNode.config.noResponse?.type || "message"}
                         onChange={(e) => updateNodeConfig(configNode.id, { noResponse: { type: e.target.value, text: "", templateId: "", targetBotId: "" } })}
-                        className="w-full px-3 py-2 border border-red-100 rounded-lg text-xs bg-white"
+                        className="w-full px-3 py-2 border border-danger-100 rounded-lg text-xs bg-surface"
                       >
                         <option value="message">Send a Message</option>
                         <option value="template">Send a Template</option>
@@ -2292,14 +2292,14 @@ export default function ChatbotFlowBuilder({
                           value={configNode.config.noResponse?.text || ""}
                           onChange={(e) => updateNodeConfig(configNode.id, { noResponse: { ...configNode.config.noResponse, type: "message", text: e.target.value } })}
                           placeholder="Okay, let's continue here."
-                          className="w-full px-3 py-2 border border-red-100 rounded-lg text-xs bg-white resize-none"
+                          className="w-full px-3 py-2 border border-danger-100 rounded-lg text-xs bg-surface resize-none"
                         />
                       )}
                       {(configNode.config.noResponse?.type) === "template" && (
                         <select
                           value={configNode.config.noResponse?.templateId || ""}
                           onChange={(e) => updateNodeConfig(configNode.id, { noResponse: { ...configNode.config.noResponse, templateId: e.target.value } })}
-                          className="w-full px-3 py-2 border border-red-100 rounded-lg text-xs bg-white"
+                          className="w-full px-3 py-2 border border-danger-100 rounded-lg text-xs bg-surface"
                         >
                           <option value="">Select template…</option>
                           {templates.filter(t => !t.approvalStatus || t.approvalStatus === "approved").map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -2309,14 +2309,14 @@ export default function ChatbotFlowBuilder({
                         <select
                           value={configNode.config.noResponse?.targetBotId || ""}
                           onChange={(e) => updateNodeConfig(configNode.id, { noResponse: { ...configNode.config.noResponse, targetBotId: e.target.value } })}
-                          className="w-full px-3 py-2 border border-red-100 rounded-lg text-xs bg-white"
+                          className="w-full px-3 py-2 border border-danger-100 rounded-lg text-xs bg-surface"
                         >
                           <option value="">Select chatbot…</option>
                           {otherBots.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                         </select>
                       )}
                     </div>
-                    <p className="text-[10px] text-gray-400 italic leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <p className="text-[10px] text-fg-subtle-alt italic leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
                       The bot will ask the question above. If the contact replies Yes, the conversation is assigned to the selected person. If No, the configured response is sent.
                     </p>
                   </div>
@@ -2327,7 +2327,7 @@ export default function ChatbotFlowBuilder({
                   <div className="space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                        <label className="block text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
                           Target Chatbot
                         </label>
                         <InfoTooltip text="Hands off conversation to another bot. Note: flow engine simulation has limited support for multi-bot tracking in test drawer." />
@@ -2335,7 +2335,7 @@ export default function ChatbotFlowBuilder({
                       <select
                         value={configNode.config.targetBotId || ""}
                         onChange={(e) => updateNodeConfig(configNode.id, { targetBotId: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm bg-surface"
                       >
                         <option value="">Choose target bot...</option>
                         {otherBots.map((b) => (
@@ -2344,7 +2344,7 @@ export default function ChatbotFlowBuilder({
                           </option>
                         ))}
                       </select>
-                      <p className="text-[10px] text-gray-400 mt-2 leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-[10px] text-fg-subtle-alt mt-2 leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
                         The conversation will continue entirely inside the selected bot — nothing after this step will run.
                       </p>
                     </div>
@@ -2353,7 +2353,7 @@ export default function ChatbotFlowBuilder({
               </div>
 
               {/* Config Footer */}
-              <div className="p-4 border-t border-gray-250 bg-slate-50 flex gap-2.5">
+              <div className="p-4 border-t border-gray-250 bg-surface-subtle flex gap-2.5">
                 <Button
                   variant="outline"
                   size="sm"

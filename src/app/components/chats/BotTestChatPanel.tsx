@@ -420,11 +420,11 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
   };
 
   // ── Styling helpers ───────────────────────────────────────────────────────
-  let counterBg = "bg-gray-100 text-gray-700";
+  let counterBg = "bg-surface-muted-alt text-fg-secondary-alt";
   if (userTurnCount >= 20) {
-    counterBg = "bg-red-100 text-red-700 font-bold border border-red-200 animate-pulse";
+    counterBg = "bg-danger-100 text-danger-fg-700 font-bold border border-danger-200 animate-pulse";
   } else if (userTurnCount >= 15) {
-    counterBg = "bg-amber-100 text-amber-700 font-bold border border-amber-200";
+    counterBg = "bg-warning-100 text-warning-fg-700 font-bold border border-warning-200";
   }
 
   const isInheritedHours = (bot.businessHoursMode ?? "inherit") === "inherit";
@@ -434,13 +434,13 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full relative overflow-hidden bg-white">
+    <div className="flex flex-col h-full relative overflow-hidden bg-surface">
       {/* Direction badge */}
-      <div className={`px-4 py-1.5 border-b flex items-center gap-2 flex-shrink-0 ${direction === "outbound" ? "bg-violet-50 border-violet-100" : "bg-emerald-50 border-emerald-100"}`}>
-        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${direction === "outbound" ? "bg-violet-100 text-violet-700" : "bg-emerald-100 text-emerald-700"}`}>
+      <div className={`px-4 py-1.5 border-b flex items-center gap-2 flex-shrink-0 ${direction === "outbound" ? "bg-accent-violet-50 border-accent-violet-100" : "bg-success-50 border-success-100"}`}>
+        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${direction === "outbound" ? "bg-accent-violet-100 text-accent-violet-fg-700" : "bg-success-100 text-success-fg-700"}`}>
           {direction === "outbound" ? "⚡ Outbound" : "📨 Inbound"}
         </span>
-        <span className="text-[10px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-[10px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {direction === "outbound" ? "Bot initiates — simulating auto-trigger" : "Waiting for client message"}
         </span>
       </div>
@@ -449,21 +449,21 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
       {bot.businessHoursEnabled && (
         <>
           {orgHoursMissing ? (
-            <div className="bg-amber-50 border-b border-amber-100 px-4 py-2 flex items-start gap-1.5 flex-shrink-0">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
-              <span className="text-[11px] text-amber-800 leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="bg-warning-50 border-b border-warning-100 px-4 py-2 flex items-start gap-1.5 flex-shrink-0">
+              <AlertTriangle className="w-3.5 h-3.5 text-warning-fg-700 shrink-0 mt-0.5" />
+              <span className="text-[11px] text-warning-fg-800 leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Organization business hours not configured — bot will behave as always online.
               </span>
             </div>
           ) : (
-            <div className="bg-amber-50/50 border-b border-amber-100 px-4 py-2 flex items-center gap-2 flex-shrink-0">
-              <span className="text-xs text-amber-800 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>Simulate:</span>
+            <div className="bg-warning-50/50 border-b border-warning-100 px-4 py-2 flex items-center gap-2 flex-shrink-0">
+              <span className="text-xs text-warning-fg-800 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>Simulate:</span>
               <button type="button" onClick={() => setWithinHours(true)}
-                className={`text-xs px-2.5 py-1 rounded-md transition-colors ${withinHours ? "bg-amber-600 text-white font-medium" : "text-amber-700 hover:bg-amber-100/50"}`}>
+                className={`text-xs px-2.5 py-1 rounded-md transition-colors ${withinHours ? "bg-warning-600 text-fg-on-emphasis font-medium" : "text-warning-fg-700 hover:bg-warning-100/50"}`}>
                 Within hours
               </button>
               <button type="button" onClick={() => setWithinHours(false)}
-                className={`text-xs px-2.5 py-1 rounded-md transition-colors ${!withinHours ? "bg-amber-600 text-white font-medium" : "text-amber-700 hover:bg-amber-100/50"}`}>
+                className={`text-xs px-2.5 py-1 rounded-md transition-colors ${!withinHours ? "bg-warning-600 text-fg-on-emphasis font-medium" : "text-warning-fg-700 hover:bg-warning-100/50"}`}>
                 Outside hours
               </button>
             </div>
@@ -472,10 +472,10 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
       )}
 
       {/* Message List */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto bg-gray-50/30">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto bg-surface-subtle/30">
         {turns.length === 0 && !sending ? (
           <div className="flex h-full items-center justify-center px-6 py-8">
-            <p className="text-xs text-gray-400 text-center leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-subtle-alt text-center leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
               {direction === "outbound"
                 ? "Outbound flow starting automatically…"
                 : "Type a message below to simulate an inbound contact — the flow will respond exactly as it would on a real channel."}
@@ -494,26 +494,26 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
                     <div className="max-w-[85%]">
                       <div
                         className={`rounded-xl shadow-sm px-3.5 py-2 text-sm leading-relaxed ${t.role === "user"
-                          ? "bg-blue-600 text-white rounded-tr-none"
+                          ? "bg-primary-600 text-fg-on-emphasis rounded-tr-none"
                           : t.role === "system"
                             ? isSystemInfo
-                              ? "bg-green-50 border border-green-200 text-green-800 text-xs font-medium"
+                              ? "bg-accent-green-50 border border-accent-green-200 text-accent-green-fg-800 text-xs font-medium"
                               : isDelayChip
-                                ? "bg-slate-100 border border-slate-300 text-slate-600 text-xs font-medium flex items-center gap-1.5"
+                                ? "bg-surface-muted border border-line-strong text-fg-tertiary text-xs font-medium flex items-center gap-1.5"
                                 : isHandoffChip
-                                  ? "bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium"
-                                  : "bg-slate-100 border border-slate-200 text-slate-700 italic text-xs"
-                            : "bg-white rounded-tl-none text-gray-800 border border-gray-100"
+                                  ? "bg-accent-indigo-50 border border-accent-indigo-200 text-accent-indigo-fg-700 text-xs font-medium"
+                                  : "bg-surface-muted border border-line text-fg-secondary italic text-xs"
+                            : "bg-surface rounded-tl-none text-fg-soft-alt2 border border-line-subtle-alt"
                           }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        {isDelayChip && <Clock className="w-3 h-3 shrink-0 text-slate-500" />}
+                        {isDelayChip && <Clock className="w-3 h-3 shrink-0 text-fg-muted" />}
                         {t.text}
                       </div>
 
                       {/* WhatsApp-style buttons */}
                       {t.buttons && t.buttons.length > 0 && (
-                        <div className={`bg-white rounded-b-xl shadow-sm border border-t-0 border-gray-100 overflow-hidden mt-0.5 ${!isLatestBotTurn ? "opacity-50" : ""}`}>
+                        <div className={`bg-surface rounded-b-xl shadow-sm border border-t-0 border-line-subtle-alt overflow-hidden mt-0.5 ${!isLatestBotTurn ? "opacity-50" : ""}`}>
                           {t.buttons.map((btn, bi) => {
                             const isTerminal = btn.actionType && btn.actionType !== "quick_reply";
                             return (
@@ -522,10 +522,10 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
                                 type="button"
                                 disabled={!isLatestBotTurn || isDisabled}
                                 onClick={() => send(btn.label, btn.nextNodeId, btn.actionType, (btn as any).actionValue)}
-                                className={`w-full px-3 py-2 text-xs font-semibold text-center text-blue-600 transition-colors flex items-center justify-center gap-1 ${bi > 0 ? "border-t border-gray-100" : ""} ${isLatestBotTurn && !isDisabled ? "hover:bg-blue-50 cursor-pointer" : "cursor-not-allowed"}`}
+                                className={`w-full px-3 py-2 text-xs font-semibold text-center text-primary-fg-600 transition-colors flex items-center justify-center gap-1 ${bi > 0 ? "border-t border-line-subtle-alt" : ""} ${isLatestBotTurn && !isDisabled ? "hover:bg-primary-50 cursor-pointer" : "cursor-not-allowed"}`}
                               >
                                 {btn.label}
-                                {isTerminal && <span className="text-[9px] text-gray-400 ml-1">↗</span>}
+                                {isTerminal && <span className="text-[9px] text-fg-subtle-alt ml-1">↗</span>}
                               </button>
                             );
                           })}
@@ -538,11 +538,11 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
             })}
             {sending && (
               <div className="flex justify-start">
-                <div className="bg-white border border-gray-100 rounded-xl rounded-tl-none px-4 py-2 shadow-sm">
+                <div className="bg-surface border border-line-subtle-alt rounded-xl rounded-tl-none px-4 py-2 shadow-sm">
                   <div className="flex gap-1 items-center">
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "120ms" }} />
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "240ms" }} />
+                    <span className="w-1.5 h-1.5 bg-neutral-solid-muted-alt rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="w-1.5 h-1.5 bg-neutral-solid-muted-alt rounded-full animate-bounce" style={{ animationDelay: "120ms" }} />
+                    <span className="w-1.5 h-1.5 bg-neutral-solid-muted-alt rounded-full animate-bounce" style={{ animationDelay: "240ms" }} />
                   </div>
                 </div>
               </div>
@@ -552,26 +552,26 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
       </div>
 
       {error && (
-        <div className="px-4 py-2 text-xs text-red-600 bg-red-50 border-t border-red-100 flex-shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="px-4 py-2 text-xs text-danger-fg-600 bg-danger-50 border-t border-danger-100 flex-shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
           {error}
         </div>
       )}
 
       {/* Input locked banner */}
       {inputLocked && (
-        <div className="px-4 py-2 text-xs text-slate-600 bg-slate-50 border-t border-slate-200 flex-shrink-0 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="px-4 py-2 text-xs text-fg-tertiary bg-surface-subtle border-t border-line flex-shrink-0 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
           <Clock className="w-3.5 h-3.5 animate-spin" />
           Simulating delay — input locked…
         </div>
       )}
 
       {/* Text input — hidden for outbound until flow has started */}
-      <div className="bg-white px-4 py-3 flex items-center gap-2 border-t border-gray-200 flex-shrink-0">
+      <div className="bg-surface px-4 py-3 flex items-center gap-2 border-t border-line-alt flex-shrink-0">
         <button
           type="button"
           onClick={reset}
           title="Reset conversation"
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0"
+          className="w-9 h-9 flex items-center justify-center rounded-lg text-fg-subtle-alt hover:text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors flex-shrink-0"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
@@ -591,7 +591,7 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
                   ? "Flow initiating…"
                   : "Type as a test customer…"
           }
-          className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+          className="flex-1 bg-surface-subtle border border-line-alt rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50"
           disabled={isDisabled || (direction === "outbound" && turns.length === 0 && !error)}
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
@@ -599,9 +599,9 @@ export default function BotTestChatPanel({ bot, employees, templates }: BotTestC
           type="button"
           onClick={() => send(undefined, undefined)}
           disabled={isDisabled || !input.trim()}
-          className="w-9 h-9 bg-blue-600 disabled:opacity-40 rounded-lg flex items-center justify-center text-white hover:bg-blue-700 transition-colors"
+          className="w-9 h-9 bg-primary-600 disabled:opacity-40 rounded-lg flex items-center justify-center text-fg-on-emphasis hover:bg-primary-700 transition-colors"
         >
-          <Send className="w-4 h-4 text-white" />
+          <Send className="w-4 h-4 text-fg-on-emphasis" />
         </button>
       </div>
     </div>

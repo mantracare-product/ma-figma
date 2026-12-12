@@ -164,11 +164,11 @@ export const SEED_BOTS: Bot[] = [
 ];
 
 const CHANNEL_CLASSES: Record<ChannelType, string> = {
-  whatsapp: "bg-green-50 border border-green-200 text-green-700",
-  sms: "bg-blue-50 border border-blue-200 text-blue-700",
-  website: "bg-purple-50 border border-purple-200 text-purple-700",
-  email: "bg-sky-50 border border-sky-200 text-sky-700",
-  companion: "bg-indigo-50 border border-indigo-200 text-indigo-700",
+  whatsapp: "bg-accent-green-50 border border-accent-green-200 text-accent-green-fg-700",
+  sms: "bg-primary-50 border border-primary-200 text-primary-fg-700",
+  website: "bg-accent-purple-50 border border-accent-purple-200 text-accent-purple-fg-700",
+  email: "bg-info-50 border border-info-200 text-info-fg-700",
+  companion: "bg-accent-indigo-50 border border-accent-indigo-200 text-accent-indigo-fg-700",
 };
 
 const CHANNEL_LABELS: Record<ChannelType, string> = {
@@ -326,23 +326,23 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
           {/* Page Header Row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h2 className="text-xl font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 Chatbots
               </h2>
-              <span className="bg-blue-50 text-blue-600 text-xs font-semibold px-2.5 py-1 rounded-full border border-blue-100">
+              <span className="bg-primary-50 text-primary-fg-600 text-xs font-semibold px-2.5 py-1 rounded-full border border-primary-100">
                 {bots.length} {bots.length === 1 ? "bot" : "bots"}
               </span>
             </div>
             <div className="flex items-center gap-3">
               {/* Search */}
               <div className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-fg-subtle-alt absolute left-3 top-2.5" />
                 <input
                   type="text"
                   placeholder="Search bots..."
                   value={botSearchQuery}
                   onChange={(e) => setBotSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all text-gray-900 w-56"
+                  className="pl-9 pr-4 py-2 border border-line-alt rounded-xl text-xs bg-surface focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition-all text-fg-alt w-56"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
@@ -350,17 +350,17 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
               <button
                 type="button"
                 onClick={() => setShowChatbotLibrary(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-xs cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 bg-surface border border-line-alt text-fg-secondary-alt rounded-xl text-sm font-semibold hover:bg-surface-subtle transition-all shadow-xs cursor-pointer"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
-                <LibraryBig className="w-4 h-4 text-gray-500" />
+                <LibraryBig className="w-4 h-4 text-fg-muted-alt" />
                 Browse Library
               </button>
               {/* Create Chatbot Button */}
               <button
                 type="button"
                 onClick={handleCreateBot}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-all shadow-sm hover:shadow-md cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-fg-on-emphasis rounded-xl text-sm font-semibold hover:bg-primary-700 transition-all shadow-sm hover:shadow-md cursor-pointer"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 <Plus className="w-4 h-4" />
@@ -384,30 +384,30 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
 
             if (bots.length === 0) {
               return (
-                <div className="py-16 text-center bg-white rounded-xl border border-gray-200">
-                  <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mx-auto mb-4 shadow-inner">
-                    <Bot className="w-8 h-8 text-blue-400" />
+                <div className="py-16 text-center bg-surface rounded-xl border border-line-alt">
+                  <div className="w-16 h-16 rounded-full bg-primary-50 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <Bot className="w-8 h-8 text-primary-fg-400" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-lg font-bold text-fg-alt mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     No chatbots yet
                   </h3>
-                  <p className="text-xs text-gray-500 max-w-xs mx-auto mb-5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <p className="text-xs text-fg-muted-alt max-w-xs mx-auto mb-5" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Build your first automated chatbot to handle inbound messages across WhatsApp and your website.
                   </p>
                   <div className="flex items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => setShowChatbotLibrary(true)}
-                      className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-50 transition-all shadow-xs cursor-pointer"
+                      className="flex items-center gap-2 px-4 py-2 bg-surface border border-line-alt text-fg-secondary-alt rounded-xl text-xs font-semibold hover:bg-surface-subtle transition-all shadow-xs cursor-pointer"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
-                      <LibraryBig className="w-4 h-4 text-gray-500" />
+                      <LibraryBig className="w-4 h-4 text-fg-muted-alt" />
                       Browse Chatbot Library
                     </button>
                     <button
                       type="button"
                       onClick={handleCreateBot}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-all shadow-sm cursor-pointer"
+                      className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-fg-on-emphasis rounded-xl text-xs font-semibold hover:bg-primary-700 transition-all shadow-sm cursor-pointer"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       <Plus className="w-4 h-4" />
@@ -425,14 +425,14 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
                 align: "left",
                 render: (bot) => (
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center flex-shrink-0 shadow-sm">
-                      <Bot className="w-4.5 h-4.5 text-blue-600" />
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-100 to-accent-indigo-100 flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <Bot className="w-4.5 h-4.5 text-primary-fg-600" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <p className="text-sm font-bold text-fg-alt group-hover:text-primary-fg-600 transition-colors" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         {bot.name}
                       </p>
-                      <p className="text-[11px] text-gray-400 truncate max-w-[200px]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-[11px] text-fg-subtle-alt truncate max-w-[200px]" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {bot.description}
                       </p>
                     </div>
@@ -445,7 +445,7 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
                 render: (bot) => {
                   const displayChannels = (bot.channels || []).filter((ch) => ch !== "sms");
                   if (displayChannels.length === 0) {
-                    return <span className="text-xs text-gray-400 italic">No channels</span>;
+                    return <span className="text-xs text-fg-subtle-alt italic">No channels</span>;
                   }
                   return (
                     <div className="flex flex-wrap gap-1.5">
@@ -478,8 +478,8 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
                         toast.success(e.target.checked ? `"${bot.name}" enabled` : `"${bot.name}" disabled`);
                       }}
                     />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500 relative" />
-                    <span className={`text-xs font-semibold ${bot.active ? "text-green-600" : "text-gray-400"}`}>
+                    <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent-green-500 relative" />
+                    <span className={`text-xs font-semibold ${bot.active ? "text-accent-green-fg-600" : "text-fg-subtle-alt"}`}>
                       {bot.active ? "Active" : "Inactive"}
                     </span>
                   </label>
@@ -492,10 +492,10 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
                   const nodeCount = bot.flow?.nodes?.length ?? 0;
                   return (
                     <div className="flex items-center justify-center gap-1.5">
-                      <span className={`text-xs font-bold ${nodeCount > 1 ? "text-blue-600" : "text-gray-400"}`}>
+                      <span className={`text-xs font-bold ${nodeCount > 1 ? "text-primary-fg-600" : "text-fg-subtle-alt"}`}>
                         {nodeCount}
                       </span>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-fg-subtle-alt">
                         {nodeCount === 1 ? "node" : "nodes"}
                       </span>
                     </div>
@@ -513,12 +513,12 @@ export default function ChatbotTab({ campaigns, employees, templates = [], statu
                 rowActions={[
                   {
                     label: "Edit Flow Builder",
-                    icon: <Pencil className="w-4 h-4 text-gray-500" />,
+                    icon: <Pencil className="w-4 h-4 text-fg-muted-alt" />,
                     onClick: (bot) => setFlowBuilderBotId(bot.id),
                   },
                   {
                     label: "Delete Chatbot",
-                    icon: <Trash2 className="w-4 h-4 text-red-500" />,
+                    icon: <Trash2 className="w-4 h-4 text-danger-fg-500" />,
                     isDanger: true,
                     onClick: (bot) => {
                       if (confirm(`Delete "${bot.name}"? This cannot be undone.`)) {

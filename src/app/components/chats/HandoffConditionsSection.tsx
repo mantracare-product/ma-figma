@@ -64,8 +64,8 @@ interface HandoffConditionsSectionProps {
 function SectionInfoTip({ text }: { text: string }) {
   return (
     <span className="relative group/infotip inline-flex items-center ml-1.5 align-middle">
-      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
-      <span className="pointer-events-none opacity-0 group-hover/infotip:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-50 w-56 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-normal leading-snug shadow-lg text-left">
+      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-help" />
+      <span className="pointer-events-none opacity-0 group-hover/infotip:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-50 w-56 px-2.5 py-1.5 rounded-lg bg-emphasis text-fg-on-emphasis text-[11px] font-normal leading-snug shadow-lg text-left">
         {text}
       </span>
     </span>
@@ -251,7 +251,7 @@ export default function HandoffConditionsSection({
       {/* Toggle Switch: Hand off to team */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <span className="text-[13px] font-medium text-slate-700">{toggleLabel}</span>
+          <span className="text-[13px] font-medium text-fg-secondary">{toggleLabel}</span>
           <SectionInfoTip text={toggleTooltip} />
         </div>
         <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -261,23 +261,23 @@ export default function HandoffConditionsSection({
             onChange={(e) => onToggleHandoffEnabled(e.target.checked)}
             className="sr-only peer"
           />
-          <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
+          <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600" />
         </label>
       </div>
 
       {/* Multi-condition Container */}
       {handoffEnabled && (
         <div className="space-y-3.5 pt-1">
-          <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50/40">
+          <div className="border border-line rounded-lg overflow-hidden bg-surface-subtle/40">
             {/* Collapsible header */}
-            <div className="flex items-center justify-between p-3 bg-slate-50/90 border-b border-slate-200">
+            <div className="flex items-center justify-between p-3 bg-surface-subtle/90 border-b border-line">
               <button
                 type="button"
                 onClick={() => onToggleConditionsOpen(!handoffConditionsOpen)}
-                className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-blue-600 transition-colors cursor-pointer"
+                className="flex items-center gap-2 text-xs font-bold text-fg-soft hover:text-primary-fg-600 transition-colors cursor-pointer"
               >
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-500 transition-transform ${
+                  className={`w-4 h-4 text-fg-muted transition-transform ${
                     handoffConditionsOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -286,7 +286,7 @@ export default function HandoffConditionsSection({
               <button
                 type="button"
                 onClick={handleAddCondition}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 bg-white border border-blue-200 rounded-md transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50 bg-surface border border-primary-200 rounded-md transition-colors cursor-pointer shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add condition</span>
@@ -294,7 +294,7 @@ export default function HandoffConditionsSection({
             </div>
 
             {handoffConditionsOpen && (
-              <div className="p-3 space-y-3 bg-white">
+              <div className="p-3 space-y-3 bg-surface">
                 {handoffConditions.map((cond, index) => {
                   const promptErr = errors[`handoff_prompt_${cond.id}`];
                   const assigneeErr = errors[`handoff_assignee_${cond.id}`];
@@ -309,11 +309,11 @@ export default function HandoffConditionsSection({
                   return (
                     <div
                       key={cond.id}
-                      className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/30 space-y-3 relative transition-all"
+                      className="border border-line rounded-lg p-3.5 bg-surface-subtle/30 space-y-3 relative transition-all"
                     >
                       {/* Condition Top Bar */}
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                        <span className="text-xs font-bold text-slate-800">
+                      <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
+                        <span className="text-xs font-bold text-fg-soft">
                           Condition {index + 1}
                         </span>
                         {handoffConditions.length > 1 && (
@@ -322,7 +322,7 @@ export default function HandoffConditionsSection({
                             onClick={() =>
                               onChangeConditions((prev) => prev.filter((c) => c.id !== cond.id))
                             }
-                            className="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 transition-colors cursor-pointer"
+                            className="text-fg-subtle hover:text-accent-rose-fg-600 p-1 rounded hover:bg-accent-rose-50 transition-colors cursor-pointer"
                             title="Remove this condition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -332,9 +332,9 @@ export default function HandoffConditionsSection({
 
                       {/* 1. Hand off when */}
                       <div>
-                        <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                        <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                           <span>Transfer when</span>
-                          <span className="text-red-500 ml-0.5">*</span>
+                          <span className="text-danger-fg-500 ml-0.5">*</span>
                           <SectionInfoTip text="Describe in plain language when the agent should trigger transfer for this condition." />
                         </label>
                         <textarea
@@ -348,32 +348,32 @@ export default function HandoffConditionsSection({
                             if (promptErr) onClearError?.(`handoff_prompt_${cond.id}`);
                           }}
                           placeholder={promptPlaceholder}
-                          className={`w-full p-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
+                          className={`w-full p-2.5 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
                             promptErr
-                              ? "border-red-400 bg-red-50/20"
-                              : "border-slate-200 text-slate-900"
+                              ? "border-danger-400 bg-danger-50/20"
+                              : "border-line text-fg"
                           }`}
                         />
-                        {promptErr && <p className="text-xs text-red-500 mt-1">{promptErr}</p>}
+                        {promptErr && <p className="text-xs text-danger-fg-500 mt-1">{promptErr}</p>}
                       </div>
 
                       {/* 2. Assign responsible */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
-                          <label className="flex items-center text-[13px] font-medium text-slate-700">
+                          <label className="flex items-center text-[13px] font-medium text-fg-secondary">
                             <span>Assign responsible</span>
-                            <span className="text-red-500 ml-0.5">*</span>
+                            <span className="text-danger-fg-500 ml-0.5">*</span>
                             <SectionInfoTip text="Assign responsible team members or departments to handle this transfer." />
                           </label>
 
-                          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line">
                             <button
                               type="button"
                               onClick={() => handleSetAssigneeLevel(cond.id, "user")}
                               className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                                 currentLevel === "user"
-                                  ? "bg-white text-blue-700 shadow-2xs"
-                                  : "text-slate-600 hover:text-slate-900"
+                                  ? "bg-surface text-primary-fg-700 shadow-2xs"
+                                  : "text-fg-tertiary hover:text-fg"
                               }`}
                             >
                               <User className="w-3 h-3" />
@@ -384,8 +384,8 @@ export default function HandoffConditionsSection({
                               onClick={() => handleSetAssigneeLevel(cond.id, "department")}
                               className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                                 currentLevel === "department"
-                                  ? "bg-white text-purple-700 shadow-2xs"
-                                  : "text-slate-600 hover:text-slate-900"
+                                  ? "bg-surface text-accent-purple-fg-700 shadow-2xs"
+                                  : "text-fg-tertiary hover:text-fg"
                               }`}
                             >
                               <Building2 className="w-3 h-3" />
@@ -397,8 +397,8 @@ export default function HandoffConditionsSection({
                                 onClick={() => handleSetAssigneeLevel(cond.id, "role")}
                                 className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
                                   currentLevel === "role"
-                                    ? "bg-white text-emerald-700 shadow-2xs"
-                                    : "text-slate-600 hover:text-slate-900"
+                                    ? "bg-surface text-success-fg-700 shadow-2xs"
+                                    : "text-fg-tertiary hover:text-fg"
                                 }`}
                               >
                                 <Shield className="w-3 h-3" />
@@ -414,21 +414,21 @@ export default function HandoffConditionsSection({
                           }}
                           type="button"
                           onClick={() => toggleAssigneeDropdown(cond.id)}
-                          className={`w-full min-h-[42px] px-3 py-1.5 rounded-lg border text-sm text-left flex items-center justify-between bg-white cursor-pointer transition-colors ${
+                          className={`w-full min-h-[42px] px-3 py-1.5 rounded-lg border text-sm text-left flex items-center justify-between bg-surface cursor-pointer transition-colors ${
                             assigneeErr
-                              ? "border-red-400 bg-red-50/20"
-                              : "border-slate-200 hover:border-slate-300"
+                              ? "border-danger-400 bg-danger-50/20"
+                              : "border-line hover:border-line-strong"
                           }`}
                         >
                           <div className="flex items-center gap-1.5 flex-wrap flex-1 mr-2">
                             {selectedAssignees.length === 0 ? (
-                              <div className="flex items-center gap-2 text-slate-400">
+                              <div className="flex items-center gap-2 text-fg-subtle">
                                 {currentLevel === "user" ? (
-                                  <User className="w-4 h-4 text-slate-400 shrink-0" />
+                                  <User className="w-4 h-4 text-fg-subtle shrink-0" />
                                 ) : currentLevel === "role" ? (
-                                  <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
+                                  <Shield className="w-4 h-4 text-success-fg-500 shrink-0" />
                                 ) : (
-                                  <Building2 className="w-4 h-4 text-purple-400 shrink-0" />
+                                  <Building2 className="w-4 h-4 text-accent-purple-fg-400 shrink-0" />
                                 )}
                                 <span className="text-sm">
                                   {currentLevel === "user"
@@ -444,18 +444,18 @@ export default function HandoffConditionsSection({
                                   key={`${assignee.type}-${assignee.id}`}
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                                     assignee.type === "department"
-                                      ? "bg-purple-50 text-purple-700 border-purple-200"
+                                      ? "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200"
                                       : assignee.type === "role"
-                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                        : "bg-blue-50 text-blue-700 border-blue-200"
+                                        ? "bg-success-50 text-success-fg-700 border-success-200"
+                                        : "bg-primary-50 text-primary-fg-700 border-primary-200"
                                   }`}
                                 >
                                   {assignee.type === "department" ? (
-                                    <Building2 className="w-3 h-3 text-purple-600 shrink-0" />
+                                    <Building2 className="w-3 h-3 text-accent-purple-fg-600 shrink-0" />
                                   ) : assignee.type === "role" ? (
-                                    <Shield className="w-3 h-3 text-emerald-600 shrink-0" />
+                                    <Shield className="w-3 h-3 text-success-fg-600 shrink-0" />
                                   ) : (
-                                    <User className="w-3 h-3 text-blue-600 shrink-0" />
+                                    <User className="w-3 h-3 text-primary-fg-600 shrink-0" />
                                   )}
                                   <span>{assignee.name}</span>
                                   <span
@@ -464,7 +464,7 @@ export default function HandoffConditionsSection({
                                       e.stopPropagation();
                                       handleToggleAssigneeItem(cond.id, assignee);
                                     }}
-                                    className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                    className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                                     title="Remove"
                                   >
                                     <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -475,19 +475,19 @@ export default function HandoffConditionsSection({
                           </div>
 
                           <ChevronDown
-                            className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                            className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${
                               openAssigneeDropdownId === cond.id ? "rotate-180" : ""
                             }`}
                           />
                         </button>
                         {assigneeErr && (
-                          <p className="text-xs text-red-500 mt-1">{assigneeErr}</p>
+                          <p className="text-xs text-danger-fg-500 mt-1">{assigneeErr}</p>
                         )}
                       </div>
 
                       {/* 3. Distribution Rule */}
                       <div>
-                        <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                        <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                           <span>Distribution rule</span>
                           <SectionInfoTip text="Choose how escalated conversations are distributed across the assigned users or departments." />
                         </label>
@@ -501,7 +501,7 @@ export default function HandoffConditionsSection({
                               )
                             );
                           }}
-                          className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                          className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                         >
                           <option value="round_robin">Round Robin</option>
                           <option value="sequential">Sequential Distribution</option>
@@ -511,19 +511,19 @@ export default function HandoffConditionsSection({
                       {/* 4. Hand off message */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="flex items-center text-[13px] font-medium text-slate-700">
+                          <label className="flex items-center text-[13px] font-medium text-fg-secondary">
                             <span>Transfer message</span>
-                            <span className="text-red-500 ml-0.5">*</span>
+                            <span className="text-danger-fg-500 ml-0.5">*</span>
                             <SectionInfoTip text="Sent to the contact when this specific condition triggers transfer." />
                           </label>
                           {onInsertVariable && (
                             <button
                               type="button"
                               onClick={() => onInsertVariable(cond.id)}
-                              className="h-7 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                              className="h-7 px-2.5 text-xs font-medium text-fg-secondary bg-surface border border-line rounded-md hover:bg-surface-subtle flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                               title="Adds a placeholder filled in with real data when the message is sent."
                             >
-                              <Sparkles className="w-3 h-3 text-blue-600" />
+                              <Sparkles className="w-3 h-3 text-primary-fg-600" />
                               <span>Insert variable</span>
                             </button>
                           )}
@@ -542,14 +542,14 @@ export default function HandoffConditionsSection({
                             if (messageErr) onClearError?.(`handoff_message_${cond.id}`);
                           }}
                           placeholder={messagePlaceholder}
-                          className={`w-full p-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none ${
+                          className={`w-full p-2.5 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none ${
                             messageErr
-                              ? "border-red-400 bg-red-50/20"
-                              : "border-slate-200 text-slate-900"
+                              ? "border-danger-400 bg-danger-50/20"
+                              : "border-line text-fg"
                           }`}
                         />
                         {messageErr && (
-                          <p className="text-xs text-red-500 mt-1">{messageErr}</p>
+                          <p className="text-xs text-danger-fg-500 mt-1">{messageErr}</p>
                         )}
                       </div>
                     </div>
@@ -597,7 +597,7 @@ export default function HandoffConditionsSection({
                   onClick={() => setOpenAssigneeDropdownId(null)}
                 />
                 <div
-                  className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
+                  className="fixed bg-surface border border-line rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
                   style={{
                     top: assigneeDropdownPos.top,
                     left: assigneeDropdownPos.left,
@@ -607,8 +607,8 @@ export default function HandoffConditionsSection({
                     fontFamily: "Outfit, sans-serif",
                   }}
                 >
-                  <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70 shrink-0">
-                    <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <div className="p-2 border-b border-line-subtle flex items-center gap-2 bg-surface-subtle/70 shrink-0">
+                    <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                     <input
                       type="text"
                       value={assigneeSearchQuery}
@@ -620,23 +620,23 @@ export default function HandoffConditionsSection({
                             ? "Search scoped roles..."
                             : "Search departments..."
                       }
-                      className="w-full text-xs bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-400"
+                      className="w-full text-xs bg-transparent border-none outline-none text-fg-soft placeholder:text-fg-subtle"
                       autoFocus
                     />
                     {assigneeSearchQuery && (
                       <button
                         type="button"
                         onClick={() => setAssigneeSearchQuery("")}
-                        className="text-slate-400 hover:text-slate-600 text-xs px-1 cursor-pointer"
+                        className="text-fg-subtle hover:text-fg-tertiary text-xs px-1 cursor-pointer"
                       >
                         ✕
                       </button>
                     )}
                   </div>
 
-                  <div className="overflow-y-auto p-1 divide-y divide-slate-50 flex-1">
+                  <div className="overflow-y-auto p-1 divide-y divide-line-faint flex-1">
                     {filteredCandidates.length === 0 ? (
-                      <div className="p-3 text-center text-xs text-slate-400">
+                      <div className="p-3 text-center text-xs text-fg-subtle">
                         {currentLevel === "user"
                           ? emptyUsersText
                           : currentLevel === "role"
@@ -666,28 +666,28 @@ export default function HandoffConditionsSection({
                                       : "Department",
                               })
                             }
-                            className={`w-full px-2.5 py-2 text-left text-xs flex items-center justify-between rounded hover:bg-slate-50 transition-colors cursor-pointer ${
-                              isSelected ? "bg-blue-50/40 text-blue-900 font-medium" : "text-slate-700"
+                            className={`w-full px-2.5 py-2 text-left text-xs flex items-center justify-between rounded hover:bg-surface-subtle transition-colors cursor-pointer ${
+                              isSelected ? "bg-primary-50/40 text-primary-fg-900 font-medium" : "text-fg-secondary"
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <div
                                 className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
                                   isSelected
-                                    ? "bg-blue-600 border-blue-600 text-white"
-                                    : "border-slate-300 bg-white"
+                                    ? "bg-primary-600 border-primary-600 text-fg-on-emphasis"
+                                    : "border-line-strong bg-surface"
                                 }`}
                               >
                                 {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate font-medium text-slate-800">{item.name}</p>
+                                <p className="truncate font-medium text-fg-soft">{item.name}</p>
                                 {currentLevel === "user" ? (
-                                  <p className="text-[11px] text-slate-400 truncate">
+                                  <p className="text-[11px] text-fg-subtle truncate">
                                     {(item as any).role || (item as any).department || "Team Member"}
                                   </p>
                                 ) : (
-                                  <p className="text-[11px] text-slate-400 truncate">
+                                  <p className="text-[11px] text-fg-subtle truncate">
                                     {(item as any).description || "Department"}
                                   </p>
                                 )}
