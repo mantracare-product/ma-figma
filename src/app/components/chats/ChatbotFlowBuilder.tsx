@@ -1192,11 +1192,8 @@ export default function ChatbotFlowBuilder({
           {/* Actual Canvas */}
           <div
             ref={canvasRef}
-            className={`flex-1 relative overflow-hidden bg-surface-subtle select-none ${isHandToolActive || isSpacePressed ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"
+            className={`flow-canvas flow-canvas-dense flex-1 relative overflow-hidden bg-surface-subtle select-none ${isHandToolActive || isSpacePressed ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"
               }`}
-            style={{
-              background: "radial-gradient(circle, #e2e8f0 1px, transparent 1px) 0 0 / 20px 20px"
-            }}
             onMouseDown={handleCanvasMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}

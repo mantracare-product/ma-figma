@@ -12,7 +12,7 @@ export interface MessageThreadListProps {
 }
 
 const WHATSAPP_WALLPAPER_STYLE: React.CSSProperties = {
-  backgroundColor: "#efeae2",
+  backgroundColor: "var(--chat-wallpaper)",
   backgroundImage: `url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23bfb4a3' stroke-width='1.1' stroke-opacity='0.32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 22h14a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H23l-5 4v-4a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z'/%3E%3Ccircle cx='78' cy='24' r='7'/%3E%3Cpath d='M75.5 23h.01M80.5 23h.01M75 26.5c1 1.3 5 1.3 6 0'/%3E%3Cpath d='M22 72l4-4 6 6-4 4c-3-1-5-3-6-6z'/%3E%3Cpath d='M84 68l10-4-4 10-2-4-4-2z'/%3E%3Ccircle cx='50' cy='52' r='4'/%3E%3Cpath d='M48 92c2-3 6-3 8 0s6 3 8 0'/%3E%3Cpath d='M98 96a6 6 0 1 1-6-6'/%3E%3Cpath d='M14 96l3-3m0 3l-3-3'/%3E%3Cpath d='M54 14l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z'/%3E%3C/g%3E%3C/svg%3E")`,
 };
 

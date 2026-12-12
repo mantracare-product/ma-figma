@@ -2737,8 +2737,7 @@ export default function FlowBuilderTab({
         {/* Canvas area */}
         <div
           ref={canvasRef}
-          className={`flex-1 relative overflow-hidden ${(isHandToolActive || isSpacePressed) ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`}
-          style={{ background: "radial-gradient(circle, #e5e7eb 1px, transparent 1px) 0 0 / 24px 24px" }}
+          className={`flow-canvas flex-1 relative overflow-hidden ${(isHandToolActive || isSpacePressed) ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`}
           onMouseDown={handleCanvasMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}

@@ -2,14 +2,15 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Sun, Moon, Monitor, Upload, Trash2, RotateCcw, Download, FileUp, Check } from "lucide-react";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme, type ThemePreference } from "../../context/ThemeContext";
+import ThemePreview from "./ThemePreview";
 import { PRESETS, getPreset, effectiveMode, presetModes } from "../../../theme/presets";
 import { buildTokens, type Mode, type PresetDefinition } from "../../../theme/tokens";
 import { PRIMARY_SWATCHES, SECONDARY_SWATCHES, adjustedForReadability } from "../../../theme/customize";
 import { exportConfig, importConfig, normalizeHex, type BackgroundType } from "../../../theme/config";
 import { GRADIENTS, PATTERNS, backgroundCss, effectiveScrim, ACCEPTED_TYPES } from "../../../theme/background";
 
-const card = "rounded-2xl border border-line bg-card p-4 sm:p-5";
-const heading = "text-sm font-bold text-fg";
+const card = "rounded-3xl border border-line bg-card p-4 shadow-xs sm:p-5";
+const heading = "text-xs font-bold uppercase tracking-wider text-fg";
 const help = "mt-1 text-xs text-fg-muted";
 const actionBtn =
   "inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-xs font-semibold text-fg-secondary hover:bg-surface-muted cursor-pointer disabled:opacity-50 disabled:cursor-default";
@@ -101,9 +102,9 @@ function ColorField({ which, label, value, swatches, current }: { which: "primar
   );
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function Section({ title, description, className = "", children }: { title: string; description?: string; className?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className={card}>
+    <section aria-label={title} className={`${card} ${className}`}>
       <h3 className={heading}>{title}</h3>
       {description && <p className={help}>{description}</p>}
       <div className="mt-3">{children}</div>
@@ -128,6 +129,8 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
   const tokens = useMemo(() => buildTokens(preset, effectiveMode(preset, resolvedTheme), config), [preset, resolvedTheme, config]);
   const scrim = effectiveScrim(bg, tokens);
   const darkOnly = presetModes(preset).length === 1;
+  const [view, setView] = useState<"settings" | "preview">("settings");
+  const reset = () => { theme.resetTheme(); setTab("none"); setMessage({ text: "Theme reset." }); };
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
@@ -155,10 +158,32 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
   };
 
   const tabs: Array<[BackgroundType, string]> = [["none", "None"], ["color", "Colour"], ["gradient", "Gradient"], ["pattern", "Pattern"], ["image", "Image"]];
-  const grid = compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3";
+  const grid = compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5";
 
   return (
-    <div className={`space-y-4 ${compact ? "" : "max-w-3xl"}`}>
+    <div className="space-y-4">
+      {!compact && (
+        <div className="flex flex-col justify-between gap-4 pb-2 lg:flex-row lg:items-center">
+          <div className="min-w-0">
+            <h2 className="truncate text-2xl font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>Appearance</h2>
+            <p className="mt-0.5 text-xs text-fg-muted sm:text-sm">{preset.name} · {darkOnly ? "Dark only" : MODES.find((m) => m.value === config.mode)?.label} · saved on this device</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start lg:self-auto">
+            <div role="tablist" aria-label="Appearance view" className="inline-flex gap-1 rounded-full border border-line bg-surface-muted p-1">
+              {(["settings", "preview"] as const).map((v) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                  className={`min-h-11 cursor-pointer rounded-full px-4 text-xs capitalize sm:min-h-8 ${view === v ? "bg-surface font-semibold text-fg shadow-xs" : "font-medium text-fg-muted hover:text-fg"}`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}>{v}</button>
+              ))}
+            </div>
+            <button type="button" onClick={reset} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-emphasis px-3.5 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-emphasis-soft-alt3 sm:min-h-9">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />Reset all
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!compact && view === "preview" ? <ThemePreview /> : (<>
       <Section title="Mode" description={darkOnly ? `${preset.name} is a dark-only theme.` : "Choose light, dark, or follow your device."}>
         <RadioGroupPrimitive.Root value={config.mode} onValueChange={(v) => theme.setPreference(v as ThemePreference)} aria-label="Mode" className="grid grid-cols-3 gap-2">
           {MODES.map(({ value, label, description, Icon }) => (
@@ -170,9 +195,11 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
         </RadioGroupPrimitive.Root>
       </Section>
 
-      <Section title="Preview">
-        <div className="overflow-hidden rounded-xl border border-line"><MiniMock large /></div>
-      </Section>
+      {compact && (
+        <Section title="Preview">
+          <div className="overflow-hidden rounded-xl border border-line"><MiniMock large /></div>
+        </Section>
+      )}
 
       <Section title="Theme" description="Each theme has its own surfaces, borders and accents.">
         <RadioGroupPrimitive.Root value={config.preset} onValueChange={theme.setPreset} aria-label="Theme" className={`grid gap-3 ${grid}`}>
@@ -187,7 +214,7 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
       </Section>
 
       <Section title="Colours" description="Primary colours buttons and links. Secondary colours the focal navigation and headers.">
-        <div className="space-y-3">
+        <div className={compact ? "space-y-3" : "grid gap-5 xl:grid-cols-2"}>
           <ColorField which="primary" label="Primary" value={config.primary} swatches={PRIMARY_SWATCHES} current={tokens.primary} />
           <ColorField which="secondary" label="Secondary" value={config.secondary} swatches={SECONDARY_SWATCHES} current={tokens["brand-navy"]} />
         </div>
@@ -256,11 +283,13 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
         </label>
       </Section>
 
-      <Section title="Reset and share">
+      <Section title={compact ? "Reset and share" : "Import and export"}>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={actionBtn} onClick={() => { theme.resetTheme(); setTab("none"); setMessage({ text: "Theme reset." }); }}>
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />Reset all
-          </button>
+          {compact && (
+            <button type="button" className={actionBtn} onClick={reset}>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />Reset all
+            </button>
+          )}
           <button type="button" className={actionBtn} onClick={doExport}><Download className="h-4 w-4" aria-hidden="true" />Export theme</button>
           <input ref={importRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => { void doImport(e.target.files?.[0]); e.target.value = ""; }} />
@@ -270,6 +299,7 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
       </Section>
 
       <p role="status" className={`min-h-4 text-xs ${message?.error ? "text-danger-fg" : "text-fg-muted"}`}>{message?.text}</p>
+      </>)}
     </div>
   );
 }

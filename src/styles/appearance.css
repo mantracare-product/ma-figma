@@ -86,3 +86,36 @@ html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-s
 html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-warning { color: var(--warning-fg); }
 /* Timestamps in incoming chat bubbles sit on a dark surface in dark mode. */
 html[data-theme="dark"] .rounded-tl-xs [class*="text-[#667781]"] { color: var(--fg-muted); }
+
+/* ── Chat wallpaper: the doodle pattern stays, its ground colour follows the theme ── */
+:root { --chat-wallpaper: #efeae2; --chat-bar: #f0f2f5; }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --chat-wallpaper: color-mix(in srgb, var(--primary) 9%, var(--surface-subtle));
+  --chat-bar: var(--surface-muted);
+}
+
+/* ── Workflow builder canvases (dot grid) ── */
+.flow-canvas { background: radial-gradient(circle, #e5e7eb 1px, transparent 1px) 0 0 / 24px 24px; }
+.flow-canvas-dense { background: radial-gradient(circle, #e2e8f0 1px, transparent 1px) 0 0 / 20px 20px; }
+/* Dark: faint, soft-edged dots so the grid recedes behind the nodes and connectors. */
+html[data-theme="dark"] .flow-canvas {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--fg-muted) 24%, transparent) 0, transparent 2px);
+}
+
+/* ── Appearance preview: shows the chosen canvas background inside the mock ── */
+html[data-bg] .preview-canvas::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--app-blur, 0px) * -2);
+  z-index: -2;
+  background: var(--app-bg);
+  filter: blur(var(--app-blur, 0px));
+}
+html[data-bg] .preview-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--canvas);
+  opacity: var(--app-scrim, 0);
+}

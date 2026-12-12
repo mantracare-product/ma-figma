@@ -144,7 +144,7 @@ export default function MessageComposerBar({
     <div
       className={`shrink-0 relative ${
         isWhatsApp
-          ? "px-4 py-2.5 border-t border-line-alt4 bg-[#f0f2f5]"
+          ? "px-4 py-2.5 border-t border-line-alt4 bg-[var(--chat-bar)]"
           : "p-4 border-t border-line-alt bg-surface"
       }`}
     >

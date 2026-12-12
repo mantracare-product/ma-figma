@@ -4401,7 +4401,7 @@ export default function Settings() {
       case "numbers":
         return "Manage virtual phone numbers, routing, and telephony configurations";
       case "appearance":
-        return "Choose a light, dark, or system theme for this device";
+        return "Theme, colours and background for this device";
       case "custom-fields":
         return "Manage layout, custom fields, and client profile schema";
       case "integrations":
