@@ -24,19 +24,19 @@ export default function GettingStartedHero({
   return (
     <section
       aria-label="Integrations overview"
-      className="bg-gradient-to-br from-[#181e25] to-[#2c3e50] rounded-[20px] p-7 text-white flex flex-col gap-[22px]"
+      className="bg-gradient-to-br from-brand-navy to-brand-navy-2 rounded-[20px] p-7 text-fg-on-emphasis flex flex-col gap-[22px]"
     >
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#93c5fd]">
+        <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-primary-fg-300-alt">
           INTEGRATIONS
         </span>
         <h2
-          className="text-2xl font-semibold text-white m-0"
+          className="text-2xl font-semibold text-fg-on-emphasis m-0"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           Your tools, working together with MantraAssist
         </h2>
-        <p className="text-sm text-[#cbd5e1] m-0">
+        <p className="text-sm text-fg-faint m-0">
           Pick a category to see everything you can connect.
         </p>
       </div>
@@ -51,13 +51,13 @@ export default function GettingStartedHero({
           return (
             <div
               key={cat.id}
-              className="rounded-[14px] p-4 flex flex-col gap-3 bg-white/[0.07] border border-white/[0.14]"
+              className="rounded-[14px] p-4 flex flex-col gap-3 bg-fg-on-emphasis/[0.07] border border-line-on-emphasis/[0.14]"
             >
               <div className="flex items-center">
                 {previewStack.map((item) => (
                   <div
                     key={item.id}
-                    className="-ml-2 first:ml-0 rounded-[9px] border-2 border-[#26343f] overflow-hidden"
+                    className="-ml-2 first:ml-0 rounded-[9px] border-2 border-emphasis-soft-alt9 overflow-hidden"
                   >
                     <IntegrationLogo id={item.id} name={item.name} size="xs" />
                   </div>
@@ -65,10 +65,10 @@ export default function GettingStartedHero({
               </div>
 
               <div className="flex flex-col gap-1 flex-1">
-                <span className="text-[15px] font-semibold text-white leading-snug">
+                <span className="text-[15px] font-semibold text-fg-on-emphasis leading-snug">
                   {cat.label}
                 </span>
-                <span className="text-xs text-[#cbd5e1] leading-[1.45]">
+                <span className="text-xs text-fg-faint leading-[1.45]">
                   {description}
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default function GettingStartedHero({
               <button
                 type="button"
                 onClick={() => onViewCategory(cat.id)}
-                className="self-start h-[30px] px-3 rounded-[10px] text-xs font-semibold border border-white/40 bg-transparent text-white hover:bg-white/10 hover:brightness-110 transition-all cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+                className="self-start h-[30px] px-3 rounded-[10px] text-xs font-semibold border border-line-on-emphasis/40 bg-transparent text-fg-on-emphasis hover:bg-fg-on-emphasis/10 hover:brightness-110 transition-all cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 View all {count}
               </button>

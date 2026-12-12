@@ -256,25 +256,25 @@ function MappedFieldSelector({
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-xl text-left hover:border-slate-400 focus:outline-none transition-all cursor-pointer shadow-2xs"
+        className="w-full flex items-center justify-between px-3 py-2 bg-surface border border-line rounded-xl text-left hover:border-line-stronger focus:outline-none transition-all cursor-pointer shadow-2xs"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         <div className="flex items-center gap-2 overflow-hidden">
-          <span className="text-xs font-bold text-slate-900 truncate">
+          <span className="text-xs font-bold text-fg truncate">
             {selectedOpt.label}
           </span>
-          <span className="text-[11px] font-mono text-slate-400 font-medium shrink-0">
+          <span className="text-[11px] font-mono text-fg-subtle font-medium shrink-0">
             ({selectedOpt.key})
           </span>
         </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
           <div
-            className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden text-left p-1.5 animate-in fade-in-50 zoom-in-95 duration-100 max-h-72 overflow-y-auto"
+            className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden text-left p-1.5 animate-in fade-in-50 zoom-in-95 duration-100 max-h-72 overflow-y-auto"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <div className="space-y-1">
@@ -283,16 +283,16 @@ function MappedFieldSelector({
                 const hasSelected = group.fields.some((f) => f.key === value);
 
                 return (
-                  <div key={group.module} className="border border-slate-100 rounded-xl overflow-hidden">
+                  <div key={group.module} className="border border-line-subtle rounded-xl overflow-hidden">
                     {/* Category Header Button */}
                     <button
                       type="button"
                       onClick={() => setExpandedCategory(isExpanded ? null : group.module)}
                       className={`w-full px-2.5 py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${isExpanded
-                          ? "bg-slate-100 text-slate-900 font-bold"
+                          ? "bg-surface-muted text-fg font-bold"
                           : hasSelected
-                            ? "bg-slate-50 text-slate-800 font-semibold hover:bg-slate-100/80"
-                            : "bg-white text-slate-600 hover:bg-slate-50"
+                            ? "bg-surface-subtle text-fg-soft font-semibold hover:bg-surface-muted/80"
+                            : "bg-surface text-fg-tertiary hover:bg-surface-subtle"
                         }`}
                     >
                       <div className="flex items-center gap-2">
@@ -301,14 +301,14 @@ function MappedFieldSelector({
                         </span>
                       </div>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${isExpanded ? "rotate-180 text-slate-700" : ""
+                        className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-150 ${isExpanded ? "rotate-180 text-fg-secondary" : ""
                           }`}
                       />
                     </button>
 
                     {/* Fields List (ONLY shown when category is selected / expanded) */}
                     {isExpanded && (
-                      <div className="p-1 space-y-0.5 bg-slate-50/50 border-t border-slate-100 animate-in fade-in-50 duration-100">
+                      <div className="p-1 space-y-0.5 bg-surface-subtle/50 border-t border-line-subtle animate-in fade-in-50 duration-100">
                         {group.fields.map((opt) => {
                           const isSelected = value === opt.key;
                           return (
@@ -320,18 +320,18 @@ function MappedFieldSelector({
                                 setIsOpen(false);
                               }}
                               className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-all flex items-center justify-between group cursor-pointer ${isSelected
-                                  ? "bg-[#1F2937] text-white font-bold shadow-xs"
-                                  : "hover:bg-slate-200/60 text-slate-800"
+                                  ? "bg-emphasis-soft-alt text-fg-on-emphasis font-bold shadow-xs"
+                                  : "hover:bg-surface-strong/60 text-fg-soft"
                                 }`}
                             >
-                              <span className={`text-xs font-semibold ${isSelected ? "text-white" : "text-slate-900"}`}>
+                              <span className={`text-xs font-semibold ${isSelected ? "text-fg-on-emphasis" : "text-fg"}`}>
                                 {opt.label}
                               </span>
                               <div className="flex items-center gap-1.5">
-                                <span className={`text-[11px] font-mono ${isSelected ? "text-slate-300" : "text-slate-400 group-hover:text-slate-600"}`}>
+                                <span className={`text-[11px] font-mono ${isSelected ? "text-fg-faint" : "text-fg-subtle group-hover:text-fg-tertiary"}`}>
                                   ({opt.key})
                                 </span>
-                                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                                {isSelected && <Check className="w-3.5 h-3.5 text-success-fg-400 shrink-0" />}
                               </div>
                             </button>
                           );
@@ -372,10 +372,10 @@ function FieldTooltip({ text }: { text: string }) {
       onMouseEnter={handleEnter}
       onMouseLeave={() => setVisible(false)}
     >
-      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-700" />
+      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-secondary" />
       {visible && (
         <span
-          className="fixed -translate-x-1/2 w-56 p-2.5 bg-slate-900 text-white text-[11px] font-normal rounded-xl shadow-2xl pointer-events-none text-center font-outfit leading-snug whitespace-normal border border-slate-700/80"
+          className="fixed -translate-x-1/2 w-56 p-2.5 bg-emphasis text-fg-on-emphasis text-[11px] font-normal rounded-xl shadow-2xl pointer-events-none text-center font-outfit leading-snug whitespace-normal border border-emphasis-muted/80"
           style={{ top: pos.top, left: pos.left, zIndex: 999999 }}
         >
           {text}
@@ -827,7 +827,7 @@ export default function AddDocumentTemplateDrawer({
         isOpen={isOpen}
         onClose={onClose}
         title="Add Document Template"
-        icon={<FileText className="w-5 h-5 text-slate-700" />}
+        icon={<FileText className="w-5 h-5 text-fg-secondary" />}
         width="max-w-3xl"
         zIndex={700}
         footer={
@@ -835,7 +835,7 @@ export default function AddDocumentTemplateDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+              className="px-4 py-2 border border-line rounded-lg text-sm font-medium text-fg-tertiary hover:bg-surface-muted transition-colors"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Cancel
@@ -843,7 +843,7 @@ export default function AddDocumentTemplateDrawer({
             <button
               type="button"
               onClick={() => handleSave()}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-slate-800 text-white rounded-lg text-sm font-medium transition-colors shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors shadow-xs cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -856,7 +856,7 @@ export default function AddDocumentTemplateDrawer({
           {/* Template Name */}
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Template Name *
               </label>
               <FieldTooltip text="Enter the official display name for this document template" />
@@ -867,7 +867,7 @@ export default function AddDocumentTemplateDrawer({
               placeholder="e.g. Patient Onboarding Agreement"
               value={templateName}
               onChange={(e) => setTemplateName(e.target.value)}
-              className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-slate-500"
+              className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:border-line-max"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             />
           </div>
@@ -889,7 +889,7 @@ export default function AddDocumentTemplateDrawer({
           {/* Assign Category Section */}
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Assign Category *
               </label>
               <FieldTooltip text="Select or type a custom category to group this template (e.g. Prescription, Session Notes, Consent forms, Patient Intake form)" />
@@ -898,11 +898,11 @@ export default function AddDocumentTemplateDrawer({
               <button
                 type="button"
                 onClick={() => setCategoryDropdownOpen((v) => !v)}
-                className="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-xl text-left hover:border-slate-400 focus:outline-none transition-all cursor-pointer shadow-2xs"
+                className="w-full flex items-center justify-between px-3 py-2 bg-surface border border-line rounded-xl text-left hover:border-line-stronger focus:outline-none transition-all cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <span className="text-xs font-bold text-slate-900">{category || "Select Category"}</span>
-                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${categoryDropdownOpen ? "rotate-180" : ""}`} />
+                <span className="text-xs font-bold text-fg">{category || "Select Category"}</span>
+                <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${categoryDropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {/* Custom Popover Dropdown Menu for Categories */}
@@ -910,17 +910,17 @@ export default function AddDocumentTemplateDrawer({
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setCategoryDropdownOpen(false)} />
                   <div
-                    className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                    className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <div className="relative mb-1">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle" />
                       <input
                         type="text"
                         placeholder="Search or enter category name..."
                         value={categorySearchQuery}
                         onChange={(e) => setCategorySearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-slate-500"
+                        className="w-full pl-8 pr-3 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:border-line-max"
                         autoFocus
                       />
                     </div>
@@ -941,14 +941,14 @@ export default function AddDocumentTemplateDrawer({
                               }}
                               className={`w-full text-left px-3 py-2 rounded-lg transition-all flex items-center justify-between group cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#1F2937] text-white font-bold shadow-xs"
-                                  : "hover:bg-slate-100 text-slate-800"
+                                  ? "bg-emphasis-soft-alt text-fg-on-emphasis font-bold shadow-xs"
+                                  : "hover:bg-surface-muted text-fg-soft"
                               }`}
                             >
-                              <span className={`text-xs ${isSelected ? "text-white font-bold" : "text-slate-800 font-medium"}`}>
+                              <span className={`text-xs ${isSelected ? "text-fg-on-emphasis font-bold" : "text-fg-soft font-medium"}`}>
                                 {cat}
                               </span>
-                              {isSelected && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                              {isSelected && <Check className="w-4 h-4 text-success-fg-400 shrink-0" />}
                             </button>
                           );
                         })}
@@ -968,10 +968,10 @@ export default function AddDocumentTemplateDrawer({
                                 toast.success(`Category "${newCat}" added!`);
                               }
                             }}
-                            className="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 text-slate-900 transition-all flex items-center gap-2 cursor-pointer mt-1"
+                            className="w-full text-left px-3 py-2 rounded-lg bg-surface-subtle hover:bg-surface-muted border border-dashed border-line-strong text-fg transition-all flex items-center gap-2 cursor-pointer mt-1"
                           >
-                            <Plus className="w-3.5 h-3.5 text-slate-700" />
-                            <span className="text-xs font-bold text-slate-900">
+                            <Plus className="w-3.5 h-3.5 text-fg-secondary" />
+                            <span className="text-xs font-bold text-fg">
                               + Add "{categorySearchQuery.trim()}"
                             </span>
                           </button>
@@ -986,7 +986,7 @@ export default function AddDocumentTemplateDrawer({
           {/* Custom Modern Dropdown for Template Source & Method */}
           <div>
             <div className="flex items-center gap-1 mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Choose Template Source & Method
               </label>
               <FieldTooltip text="Choose how to create this template: Upload a Word doc, import a WebForm structure, or build using Canvas" />
@@ -995,7 +995,7 @@ export default function AddDocumentTemplateDrawer({
               <button
                 type="button"
                 onClick={() => setModeDropdownOpen((v) => !v)}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-left hover:border-slate-400 focus:outline-none transition-all cursor-pointer shadow-2xs"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 bg-surface border border-line rounded-xl text-left hover:border-line-stronger focus:outline-none transition-all cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {(() => {
@@ -1003,14 +1003,14 @@ export default function AddDocumentTemplateDrawer({
                   const IconComp = currentOpt.icon;
                   return (
                     <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-800">
+                      <div className="w-7 h-7 rounded-lg bg-surface-muted border border-line flex items-center justify-center shrink-0 text-fg-soft">
                         <IconComp className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-xs font-bold text-slate-900">{currentOpt.title}</span>
+                      <span className="text-xs font-bold text-fg">{currentOpt.title}</span>
                     </div>
                   );
                 })()}
-                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${modeDropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${modeDropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {/* Custom Popover Dropdown Menu */}
@@ -1018,7 +1018,7 @@ export default function AddDocumentTemplateDrawer({
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setModeDropdownOpen(false)} />
                   <div
-                    className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                    className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <div className="space-y-1">
@@ -1034,20 +1034,20 @@ export default function AddDocumentTemplateDrawer({
                               setModeDropdownOpen(false);
                             }}
                             className={`w-full text-left px-3 py-2 rounded-xl transition-all flex items-center justify-between group cursor-pointer ${isSelected
-                                ? "bg-slate-900 text-white font-bold shadow-xs"
-                                : "hover:bg-slate-100 text-slate-800"
+                                ? "bg-emphasis text-fg-on-emphasis font-bold shadow-xs"
+                                : "hover:bg-surface-muted text-fg-soft"
                               }`}
                           >
                             <div className="flex items-center gap-3">
                               <div
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700 group-hover:bg-white"
+                                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-emphasis-soft text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary group-hover:bg-surface"
                                   }`}
                               >
                                 <IconComp className="w-3.5 h-3.5" />
                               </div>
-                              <span className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-900"}`}>{opt.title}</span>
+                              <span className={`text-xs font-bold ${isSelected ? "text-fg-on-emphasis" : "text-fg"}`}>{opt.title}</span>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-success-fg-400 shrink-0" />}
                           </button>
                         );
                       })}
@@ -1062,24 +1062,24 @@ export default function AddDocumentTemplateDrawer({
           {templateMode === "device" && (
             <div>
               <div className="flex items-center gap-1 mb-1">
-                <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Upload Word / Text Document (.docx / .txt)
                 </label>
                 <FieldTooltip text="Upload .docx or .txt files. Placeholders like {client_name} are auto-extracted into fillable fields" />
               </div>
-              <label className="p-5 border-2 border-dashed border-slate-200 hover:border-slate-400 rounded-xl bg-slate-50/60 hover:bg-slate-100/50 flex flex-col items-center justify-center cursor-pointer transition-colors">
+              <label className="p-5 border-2 border-dashed border-line hover:border-line-stronger rounded-xl bg-surface-subtle/60 hover:bg-surface-muted/50 flex flex-col items-center justify-center cursor-pointer transition-colors">
                 {isExtracting ? (
-                  <div className="flex flex-col items-center py-2 text-slate-700">
-                    <Loader2 className="w-6 h-6 animate-spin mb-1 text-slate-800" />
+                  <div className="flex flex-col items-center py-2 text-fg-secondary">
+                    <Loader2 className="w-6 h-6 animate-spin mb-1 text-fg-soft" />
                     <span className="text-xs font-semibold">Extracting document content...</span>
                   </div>
                 ) : (
                   <>
-                    <UploadCloud className="w-7 h-7 text-slate-700 mb-1.5" />
-                    <span className="text-xs font-bold text-slate-900">
+                    <UploadCloud className="w-7 h-7 text-fg-secondary mb-1.5" />
+                    <span className="text-xs font-bold text-fg">
                       {fileName ? `Loaded: ${fileName}` : "Click to browse or drop Word / Text file"}
                     </span>
-                    <span className="text-[11px] text-slate-500 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-[11px] text-fg-muted mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Extracts fillable {"{fields}"} automatically into template content
                     </span>
                   </>
@@ -1093,8 +1093,8 @@ export default function AddDocumentTemplateDrawer({
                 />
               </label>
               {fileError && (
-                <div className="mt-2 p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2 text-xs text-rose-700">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <div className="mt-2 p-3 bg-accent-rose-50 border border-accent-rose-200 rounded-lg flex items-center gap-2 text-xs text-accent-rose-fg-700">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-accent-rose-fg-600" />
                   <span>{fileError}</span>
                 </div>
               )}
@@ -1103,9 +1103,9 @@ export default function AddDocumentTemplateDrawer({
 
           {/* MODE 2: IMPORT FROM WEBFORMS (Custom Popover Selector) */}
           {templateMode === "webforms" && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-4 bg-surface-subtle border border-line rounded-xl space-y-3">
               <div className="flex items-center gap-1">
-                <label className="block text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Select Available WebForm
                 </label>
                 <FieldTooltip text="Import layout and fillable fields from one of your active WebForms" />
@@ -1114,7 +1114,7 @@ export default function AddDocumentTemplateDrawer({
                 <button
                   type="button"
                   onClick={() => setWebformDropdownOpen((v) => !v)}
-                  className="w-full flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl text-left hover:border-slate-400 focus:outline-none transition-all cursor-pointer shadow-2xs"
+                  className="w-full flex items-center justify-between p-3 bg-surface border border-line rounded-xl text-left hover:border-line-stronger focus:outline-none transition-all cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {(() => {
@@ -1122,23 +1122,23 @@ export default function AddDocumentTemplateDrawer({
                     if (selectedWf) {
                       return (
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-800">
+                          <div className="w-8 h-8 rounded-lg bg-surface-muted border border-line flex items-center justify-center shrink-0 text-fg-soft">
                             <Layers className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-900">{selectedWf.title}</p>
-                            <p className="text-[11px] text-slate-500">{selectedWf.category} • {selectedWf.fields.length} fillable fields</p>
+                            <p className="text-xs font-bold text-fg">{selectedWf.title}</p>
+                            <p className="text-[11px] text-fg-muted">{selectedWf.category} • {selectedWf.fields.length} fillable fields</p>
                           </div>
                         </div>
                       );
                     }
                     return (
-                      <span className="text-xs font-semibold text-slate-400">
+                      <span className="text-xs font-semibold text-fg-subtle">
                         Select a webform to generate document template...
                       </span>
                     );
                   })()}
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${webformDropdownOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${webformDropdownOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {/* Popover Dropdown Menu */}
@@ -1146,7 +1146,7 @@ export default function AddDocumentTemplateDrawer({
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setWebformDropdownOpen(false)} />
                     <div
-                      className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                      className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <div className="space-y-1">
@@ -1161,25 +1161,25 @@ export default function AddDocumentTemplateDrawer({
                                 setWebformDropdownOpen(false);
                               }}
                               className={`w-full text-left p-2.5 rounded-xl transition-all flex items-center justify-between group cursor-pointer ${isSelected
-                                  ? "bg-slate-900 text-white font-bold shadow-xs"
-                                  : "hover:bg-slate-100 text-slate-800"
+                                  ? "bg-emphasis text-fg-on-emphasis font-bold shadow-xs"
+                                  : "hover:bg-surface-muted text-fg-soft"
                                 }`}
                             >
                               <div className="flex items-center gap-3">
                                 <div
-                                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700 group-hover:bg-white"
+                                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? "bg-emphasis-soft text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary group-hover:bg-surface"
                                     }`}
                                 >
                                   <Layers className="w-4 h-4" />
                                 </div>
                                 <div>
-                                  <p className={`text-xs font-bold ${isSelected ? "text-white" : "text-slate-900"}`}>{wf.title}</p>
-                                  <p className={`text-[11px] ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                                  <p className={`text-xs font-bold ${isSelected ? "text-fg-on-emphasis" : "text-fg"}`}>{wf.title}</p>
+                                  <p className={`text-[11px] ${isSelected ? "text-fg-faint" : "text-fg-muted"}`}>
                                     {wf.category} • {wf.fields.length} fillable fields
                                   </p>
                                 </div>
                               </div>
-                              {isSelected && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                              {isSelected && <Check className="w-4 h-4 text-success-fg-400 shrink-0" />}
                             </button>
                           );
                         })}
@@ -1196,19 +1196,19 @@ export default function AddDocumentTemplateDrawer({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <label className="block text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <label className="block text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Document Template Content *
                   </label>
 
                   {/* Two Tabs: HTML and Preview */}
-                  <div className="flex items-center p-0.5 bg-slate-100 border border-slate-200/80 rounded-lg">
+                  <div className="flex items-center p-0.5 bg-surface-muted border border-line/80 rounded-lg">
                     <button
                       type="button"
                       onClick={() => setEditorTab("html")}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                         editorTab === "html"
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-surface text-fg shadow-xs"
+                          : "text-fg-muted hover:text-fg-soft"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -1225,8 +1225,8 @@ export default function AddDocumentTemplateDrawer({
                       }}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                         editorTab === "preview"
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-surface text-fg shadow-xs"
+                          : "text-fg-muted hover:text-fg-soft"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -1242,12 +1242,12 @@ export default function AddDocumentTemplateDrawer({
                     <button
                       type="button"
                       onClick={() => setFieldDropdownOpen((v) => !v)}
-                      className="px-2.5 py-1 bg-white hover:bg-slate-50 text-blue-600 border border-slate-200 rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      className="px-2.5 py-1 bg-surface hover:bg-surface-subtle text-primary-fg-600 border border-line rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <span className="font-mono text-blue-600 font-bold">{"{ }"}</span>
+                      <span className="font-mono text-primary-fg-600 font-bold">{"{ }"}</span>
                       <span>Select Fields</span>
-                      <ChevronDown className={`w-3 h-3 text-blue-600 transition-transform ${fieldDropdownOpen ? "rotate-180" : ""}`} />
+                      <ChevronDown className={`w-3 h-3 text-primary-fg-600 transition-transform ${fieldDropdownOpen ? "rotate-180" : ""}`} />
                     </button>
 
                     {/* Form Builder Style Select Fields Dropdown Popover */}
@@ -1255,56 +1255,56 @@ export default function AddDocumentTemplateDrawer({
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => setFieldDropdownOpen(false)} />
                         <div
-                          className="absolute right-0 top-full mt-1.5 w-[460px] max-w-[85vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100 flex flex-col max-h-[480px]"
+                          className="absolute right-0 top-full mt-1.5 w-[460px] max-w-[85vw] bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100 flex flex-col max-h-[480px]"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {/* Dropdown Header */}
-                          <div className="p-3.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between flex-shrink-0">
+                          <div className="p-3.5 border-b border-line-subtle bg-surface-subtle/80 flex items-center justify-between flex-shrink-0">
                             <div>
-                              <h4 className="font-bold text-xs text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                              <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                                 Select Fields
                               </h4>
-                              <p className="text-[10px] text-slate-500">Insert placeholder variables into your HTML template</p>
+                              <p className="text-[10px] text-fg-muted">Insert placeholder variables into your HTML template</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => setFieldDropdownOpen(false)}
-                              className="text-slate-400 hover:text-slate-700 text-xs p-1 rounded hover:bg-slate-100 cursor-pointer"
+                              className="text-fg-subtle hover:text-fg-secondary text-xs p-1 rounded hover:bg-surface-muted cursor-pointer"
                             >
                               ✕
                             </button>
                           </div>
 
                           {/* Search Input */}
-                          <div className="p-2.5 border-b border-slate-100 flex-shrink-0 bg-white">
+                          <div className="p-2.5 border-b border-line-subtle flex-shrink-0 bg-surface">
                             <div className="relative">
-                              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
                               <input
                                 type="text"
                                 value={fieldSearchQuery}
                                 onChange={(e) => setFieldSearchQuery(e.target.value)}
                                 placeholder="Search fields across all categories..."
-                                className="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500 bg-slate-50/50"
+                                className="w-full pl-8 pr-3 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:border-primary-500 bg-surface-subtle/50"
                                 style={{ fontFamily: "DM Sans, sans-serif" }}
                               />
                             </div>
                           </div>
 
                           {/* Collapsible Modules List */}
-                          <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-[#fafafa]">
+                          <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-canvas">
                             {groupedFieldsList.map((group) => {
                               const isCollapsed = !!collapsedDropdownSections[group.module];
                               return (
-                                <div key={group.module} className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs bg-white">
+                                <div key={group.module} className="border border-line rounded-xl overflow-hidden shadow-2xs bg-surface">
                                   <button
                                     type="button"
                                     onClick={() => toggleDropdownSection(group.module)}
-                                    className="w-full flex items-center justify-between px-3 py-2 bg-slate-50/70 hover:bg-slate-100/70 transition-colors border-b border-slate-100 text-left cursor-pointer"
+                                    className="w-full flex items-center justify-between px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted/70 transition-colors border-b border-line-subtle text-left cursor-pointer"
                                   >
-                                    <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                    <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                                       {group.label} ({group.fields.length})
                                     </span>
-                                    <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                                    <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                                   </button>
 
                                   {!isCollapsed && (
@@ -1316,7 +1316,7 @@ export default function AddDocumentTemplateDrawer({
                                             <label
                                               key={`${group.module}-${f.key}`}
                                               className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors border select-none ${
-                                                isChecked ? "bg-blue-50/70 border-blue-200" : "hover:bg-slate-50 border-transparent"
+                                                isChecked ? "bg-primary-50/70 border-primary-200" : "hover:bg-surface-subtle border-transparent"
                                               }`}
                                             >
                                               <input
@@ -1329,13 +1329,13 @@ export default function AddDocumentTemplateDrawer({
                                                     setSelectedFieldsForDropdown((prev) => prev.filter((k) => k !== f.key));
                                                   }
                                                 }}
-                                                className="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer"
+                                                className="w-3.5 h-3.5 rounded text-primary-fg-600 accent-primary-600 cursor-pointer"
                                               />
                                               <div className="flex flex-col min-w-0 flex-1">
-                                                <span className="text-[11px] font-semibold text-slate-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                                <span className="text-[11px] font-semibold text-fg-soft truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
                                                   {f.label}
                                                 </span>
-                                                <span className="text-[9px] text-slate-400 font-mono">
+                                                <span className="text-[9px] text-fg-subtle font-mono">
                                                   {"{"}{f.key}{"}"}
                                                 </span>
                                               </div>
@@ -1344,11 +1344,11 @@ export default function AddDocumentTemplateDrawer({
                                         })}
                                       </div>
 
-                                      <div className="pt-1.5 border-t border-slate-100 flex justify-end">
+                                      <div className="pt-1.5 border-t border-line-subtle flex justify-end">
                                         <button
                                           type="button"
                                           onClick={() => setCreateFieldModalOpenFor(group.module as FieldModule)}
-                                          className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded border border-dashed border-blue-200 transition-colors cursor-pointer"
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50 rounded border border-dashed border-primary-200 transition-colors cursor-pointer"
                                         >
                                           <Plus className="w-3 h-3" />
                                           <span>Create Field</span>
@@ -1361,15 +1361,15 @@ export default function AddDocumentTemplateDrawer({
                             })}
 
                             {totalFilteredCount === 0 && (
-                              <div className="text-center py-6 text-xs text-slate-400">
+                              <div className="text-center py-6 text-xs text-fg-subtle">
                                 No fields found matching your search.
                               </div>
                             )}
                           </div>
 
                           {/* Footer */}
-                          <div className="p-3 border-t border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
-                            <span className="text-xs text-slate-600 font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          <div className="p-3 border-t border-line bg-surface flex items-center justify-between flex-shrink-0">
+                            <span className="text-xs text-fg-tertiary font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
                               {selectedFieldsForDropdown.length} selected
                             </span>
 
@@ -1377,7 +1377,7 @@ export default function AddDocumentTemplateDrawer({
                               <button
                                 type="button"
                                 onClick={() => setFieldDropdownOpen(false)}
-                                className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+                                className="px-3 py-1.5 border border-line hover:bg-surface-muted rounded-lg text-xs font-semibold text-fg-tertiary transition-colors cursor-pointer"
                                 style={{ fontFamily: "DM Sans, sans-serif" }}
                               >
                                 CANCEL
@@ -1388,8 +1388,8 @@ export default function AddDocumentTemplateDrawer({
                                 disabled={selectedFieldsForDropdown.length === 0}
                                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                                   selectedFieldsForDropdown.length > 0
-                                    ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-xs"
-                                    : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                                    ? "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis cursor-pointer shadow-xs"
+                                    : "bg-surface-strong text-fg-subtle cursor-not-allowed"
                                 }`}
                                 style={{ fontFamily: "DM Sans, sans-serif" }}
                               >
@@ -1405,15 +1405,15 @@ export default function AddDocumentTemplateDrawer({
               </div>
 
               {/* Editor Block: HTML Tab vs Live Preview Tab */}
-              <div className="rounded-xl border border-slate-200 overflow-hidden shadow-xs bg-white">
+              <div className="rounded-xl border border-line overflow-hidden shadow-xs bg-surface">
                 {editorTab === "html" ? (
                   <>
                     {/* Minimal label bar for HTML */}
-                    <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-50 border-b border-slate-200">
-                      <span className="text-[11px] font-semibold text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <div className="flex items-center justify-between px-3.5 py-1.5 bg-surface-subtle border-b border-line">
+                      <span className="text-[11px] font-semibold text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Write your HTML template source below
                       </span>
-                      <span className="px-2 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-200 rounded font-mono">HTML</span>
+                      <span className="px-2 py-0.5 text-[10px] font-bold text-fg-muted bg-surface-strong rounded font-mono">HTML</span>
                     </div>
                     <textarea
                       rows={10}
@@ -1421,23 +1421,23 @@ export default function AddDocumentTemplateDrawer({
                       placeholder={`<p>Dear <strong>{client_name}</strong>,</p>\n<p>Email: {email} | Phone: {phone}</p>\n<p>Date: {date}</p>`}
                       value={templateText}
                       onChange={(e) => setTemplateText(e.target.value)}
-                      className="w-full px-4 py-3 bg-white text-slate-800 text-xs font-mono focus:outline-none leading-relaxed resize-none"
+                      className="w-full px-4 py-3 bg-surface text-fg-soft text-xs font-mono focus:outline-none leading-relaxed resize-none"
                       spellCheck={false}
                     />
                   </>
                 ) : (
                   <>
                     {/* Live Editable Preview */}
-                    <div className="flex items-center justify-between px-3.5 py-1.5 bg-slate-50 border-b border-slate-200">
+                    <div className="flex items-center justify-between px-3.5 py-1.5 bg-surface-subtle border-b border-line">
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-[11px] font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Live Editable Preview
                         </span>
-                        <span className="text-[10px] text-slate-400 font-normal">
+                        <span className="text-[10px] text-fg-subtle font-normal">
                           (Click and edit text directly — changes sync to HTML)
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-100 rounded font-mono">
+                      <span className="px-2 py-0.5 text-[10px] font-bold text-success-fg-700 bg-success-100 rounded font-mono">
                         PREVIEW
                       </span>
                     </div>
@@ -1453,7 +1453,7 @@ export default function AddDocumentTemplateDrawer({
                         const html = e.currentTarget.innerHTML;
                         setTemplateText(html);
                       }}
-                      className="w-full min-h-[220px] max-h-[380px] overflow-y-auto overflow-x-auto px-5 py-4 bg-white text-slate-900 text-sm focus:outline-none leading-relaxed font-sans cursor-text prose prose-slate max-w-full break-words [&_*]:max-w-full [&_table]:w-full [&_table]:table-auto [&_td]:break-all [&_th]:break-words [&_pre]:overflow-x-auto [&_code]:break-all"
+                      className="w-full min-h-[220px] max-h-[380px] overflow-y-auto overflow-x-auto px-5 py-4 bg-surface text-fg text-sm focus:outline-none leading-relaxed font-sans cursor-text prose prose-slate max-w-full break-words [&_*]:max-w-full [&_table]:w-full [&_table]:table-auto [&_td]:break-all [&_th]:break-words [&_pre]:overflow-x-auto [&_code]:break-all"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
                   </>
@@ -1465,29 +1465,29 @@ export default function AddDocumentTemplateDrawer({
 
           {/* Field Mapping Table (Only visible when Import from Device is selected) */}
           {templateMode === "device" && (
-            <div className="space-y-3 pt-2 border-t border-slate-200">
+            <div className="space-y-3 pt-2 border-t border-line">
               <div>
                 <div className="flex items-center gap-1">
-                  <h3 className="font-bold text-sm text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="font-bold text-sm text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Extracted Fillable Fields ({fieldMappings.length})
                   </h3>
                   <FieldTooltip text="Placeholders formatted with curly brackets {field_name} in the document. Map each to client profile fields" />
                 </div>
-                <p className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <p className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Map each extracted template field to system or custom client profile fields
                 </p>
               </div>
 
               {fieldMappings.length === 0 ? (
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2 text-xs text-slate-700">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-slate-500" />
-                  <span>No {"{fields}"} detected yet. Add <code className="bg-slate-200 px-1 rounded font-bold">{"{field_name}"}</code> placeholders in the template content above.</span>
+                <div className="p-4 bg-surface-subtle border border-line rounded-xl flex items-center gap-2 text-xs text-fg-secondary">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-fg-muted" />
+                  <span>No {"{fields}"} detected yet. Add <code className="bg-surface-strong px-1 rounded font-bold">{"{field_name}"}</code> placeholders in the template content above.</span>
                 </div>
               ) : (
-                <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                <div className="border border-line rounded-xl overflow-hidden shadow-xs">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr style={{ backgroundColor: "#1F2937", height: "40px" }} className="text-white">
+                      <tr style={{ backgroundColor: "var(--emphasis-soft-alt)", height: "40px" }} className="text-fg-on-emphasis">
                         <th className="px-3 py-2 text-left font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
                           <div className="flex items-center gap-1">
                             <span>Extracted Placeholder</span>
@@ -1504,8 +1504,8 @@ export default function AddDocumentTemplateDrawer({
                     </thead>
                     <tbody>
                       {fieldMappings.map((m, idx) => (
-                        <tr key={m.templateField} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}>
-                          <td className="px-3 py-2 font-mono text-slate-900 font-bold">
+                        <tr key={m.templateField} className={idx % 2 === 0 ? "bg-surface" : "bg-surface-subtle/50"}>
+                          <td className="px-3 py-2 font-mono text-fg font-bold">
                             {"{"}{m.templateField}{"}"}
                           </td>
                           <td className="px-3 py-2">
@@ -1532,65 +1532,65 @@ export default function AddDocumentTemplateDrawer({
           )}
 
           {/* ─── Advance Settings Section ─── */}
-          <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-xs">
+          <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-xs">
             {/* Main Advance Settings Header */}
             <button
               type="button"
               onClick={() => setSettingsOpen((v) => !v)}
-              className="w-full flex items-center justify-between px-4 py-3.5 bg-slate-50 hover:bg-slate-100/70 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-3.5 bg-surface-subtle hover:bg-surface-muted/70 transition-colors cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-[#1F2937] flex items-center justify-center shadow-xs">
-                  <Settings className="w-3.5 h-3.5 text-white" />
+                <div className="w-7 h-7 rounded-lg bg-emphasis-soft-alt flex items-center justify-center shadow-xs">
+                  <Settings className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </div>
                 <div className="text-left">
                   <div className="flex items-center gap-1">
-                    <p className="text-xs font-bold text-slate-900">Advance Settings</p>
+                    <p className="text-xs font-bold text-fg">Advance Settings</p>
                     <FieldTooltip text="Configure template security roles and automated sequence numbering" />
                   </div>
-                  <p className="text-[11px] text-slate-500">Configure template access permissions & document auto-numbering</p>
+                  <p className="text-[11px] text-fg-muted">Configure template access permissions & document auto-numbering</p>
                 </div>
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`}
+                className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`}
               />
             </button>
 
             {/* Advance Settings Dropdown Content */}
             {settingsOpen && (
-              <div className="p-4 space-y-3.5 border-t border-slate-200 bg-slate-50/50 animate-in fade-in-50 duration-150">
+              <div className="p-4 space-y-3.5 border-t border-line bg-surface-subtle/50 animate-in fade-in-50 duration-150">
 
                 {/* ── Auto-Numbering Settings (Opens small drawer) ── */}
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+                <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
                   <div
                     onClick={() => setAutoNumberDrawerOpen(true)}
-                    className="w-full flex items-center justify-between p-3.5 bg-white hover:bg-slate-50/80 transition-colors cursor-pointer select-none group"
+                    className="w-full flex items-center justify-between p-3.5 bg-surface hover:bg-surface-subtle/80 transition-colors cursor-pointer select-none group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                      <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0 text-slate-700 group-hover:bg-[#1F2937] group-hover:text-white transition-colors">
+                      <div className="w-7 h-7 rounded-lg bg-surface-muted border border-line/80 flex items-center justify-center shrink-0 text-fg-secondary group-hover:bg-emphasis-soft-alt group-hover:text-fg-on-emphasis transition-colors">
                         <Hash className="w-3.5 h-3.5" />
                       </div>
                       <div className="text-left">
                         <div className="flex items-center gap-2">
-                          <p className="text-xs font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <p className="text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Auto-Numbering Settings
                           </p>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60 truncate max-w-[120px]">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-muted text-fg-secondary border border-line/60 truncate max-w-[120px]">
                             {numberFormat || "{NUMBER}"}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-[11px] text-fg-muted truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Configure automated document numbering format, counters & rules
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] font-semibold text-slate-600 group-hover:text-slate-900 hidden sm:inline-block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-[11px] font-semibold text-fg-tertiary group-hover:text-fg hidden sm:inline-block" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Configure
                       </span>
-                      <div className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-slate-800 group-hover:bg-slate-100 transition-colors">
+                      <div className="w-6 h-6 rounded-lg bg-surface-subtle border border-line/80 flex items-center justify-center text-fg-subtle group-hover:text-fg-soft group-hover:bg-surface-muted transition-colors">
                         <ChevronRight className="w-3.5 h-3.5" />
                       </div>
                     </div>
@@ -1609,7 +1609,7 @@ export default function AddDocumentTemplateDrawer({
         onClose={() => setAutoNumberDrawerOpen(false)}
         title="Auto-Numbering Settings"
         subtitle="Configure sequential document numbering for this template"
-        icon={<Hash className="w-5 h-5 text-slate-700" />}
+        icon={<Hash className="w-5 h-5 text-fg-secondary" />}
         width="max-w-md"
         zIndex={800}
         footer={
@@ -1617,7 +1617,7 @@ export default function AddDocumentTemplateDrawer({
             <button
               type="button"
               onClick={() => setAutoNumberDrawerOpen(false)}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-fg-tertiary hover:text-fg hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Cancel
@@ -1628,7 +1628,7 @@ export default function AddDocumentTemplateDrawer({
                 setAutoNumberDrawerOpen(false);
                 toast.success("Auto-numbering settings applied");
               }}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="px-4 py-2 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Save Settings
@@ -1639,19 +1639,19 @@ export default function AddDocumentTemplateDrawer({
         <div className="space-y-5" style={{ fontFamily: "Outfit, sans-serif" }}>
           
           {/* Subtle Output Preview Card */}
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+          <div className="p-4 bg-surface-subtle border border-line rounded-xl space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+              <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wide">
                 Generated Number Preview
               </span>
-              <span className="text-[10px] font-medium text-slate-400">
+              <span className="text-[10px] font-medium text-fg-subtle">
                 Live Output
               </span>
             </div>
-            <div className="font-mono text-sm font-semibold text-slate-900 py-1 tracking-wide">
+            <div className="font-mono text-sm font-semibold text-fg py-1 tracking-wide">
               {getSimulatedNumber(numberFormat, startNumber, numberLength, paddingChar)}
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-fg-muted">
               Next document created with this template will follow this format.
             </p>
           </div>
@@ -1659,14 +1659,14 @@ export default function AddDocumentTemplateDrawer({
           {/* Number Format Pattern */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-800">
+              <label className="text-xs font-semibold text-fg-soft">
                 Number Format Pattern
               </label>
               {numberFormat !== "DOC-{YEAR}-{NUMBER}" && (
                 <button
                   type="button"
                   onClick={() => setNumberFormat("DOC-{YEAR}-{NUMBER}")}
-                  className="text-[11px] text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+                  className="text-[11px] text-fg-muted hover:text-fg-soft font-medium cursor-pointer"
                 >
                   Reset to default
                 </button>
@@ -1678,12 +1678,12 @@ export default function AddDocumentTemplateDrawer({
               value={numberFormat}
               onChange={(e) => setNumberFormat(e.target.value)}
               placeholder="DOC-{YEAR}-{NUMBER}"
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-slate-400 text-slate-900 bg-white shadow-2xs"
+              className="w-full px-3 py-2 border border-line rounded-xl text-xs font-mono focus:outline-none focus:border-line-stronger text-fg bg-surface shadow-2xs"
             />
 
             {/* Subtle Variable Badges */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] text-slate-500 font-medium block">
+              <span className="text-[11px] text-fg-muted font-medium block">
                 Insert variables:
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -1692,7 +1692,7 @@ export default function AddDocumentTemplateDrawer({
                     key={token.id}
                     type="button"
                     onClick={() => handleInsertToken(token.token)}
-                    className="px-2 py-1 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg text-[11px] font-mono transition-colors cursor-pointer shadow-2xs"
+                    className="px-2 py-1 bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg border border-line rounded-lg text-[11px] font-mono transition-colors cursor-pointer shadow-2xs"
                   >
                     + {token.token}
                   </button>
@@ -1703,7 +1703,7 @@ export default function AddDocumentTemplateDrawer({
 
           {/* Quick Presets */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-800 block">
+            <label className="text-xs font-semibold text-fg-soft block">
               Format Presets
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -1721,8 +1721,8 @@ export default function AddDocumentTemplateDrawer({
                     onClick={() => setNumberFormat(preset.format)}
                     className={`px-3 py-2 rounded-xl border text-left text-xs transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-slate-100 border-slate-400 text-slate-900 font-semibold"
-                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "bg-surface-muted border-line-stronger text-fg font-semibold"
+                        : "bg-surface border-line text-fg-tertiary hover:bg-surface-subtle"
                     }`}
                   >
                     {preset.label}
@@ -1733,40 +1733,40 @@ export default function AddDocumentTemplateDrawer({
           </div>
 
           {/* Sequence & Step Counter */}
-          <div className="space-y-3 pt-2 border-t border-slate-100">
-            <label className="text-xs font-semibold text-slate-800 block">
+          <div className="space-y-3 pt-2 border-t border-line-subtle">
+            <label className="text-xs font-semibold text-fg-soft block">
               Sequence & Digits
             </label>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <span className="text-[11px] text-slate-600 block">Start Number</span>
+                <span className="text-[11px] text-fg-tertiary block">Start Number</span>
                 <input
                   type="number"
                   min="0"
                   value={startNumber}
                   onChange={(e) => setStartNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-400 text-slate-900 bg-white"
+                  className="w-full px-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-stronger text-fg bg-surface"
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] text-slate-600 block">Increment By</span>
+                <span className="text-[11px] text-fg-tertiary block">Increment By</span>
                 <input
                   type="number"
                   min="1"
                   value={incrementBy}
                   onChange={(e) => setIncrementBy(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-400 text-slate-900 bg-white"
+                  className="w-full px-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-stronger text-fg bg-surface"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <span className="text-[11px] text-slate-600 block">Minimum Digits (Padding)</span>
+                <span className="text-[11px] text-fg-tertiary block">Minimum Digits (Padding)</span>
                 <select
                   value={numberLength}
                   onChange={(e) => setNumberLength(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-400 text-slate-900 bg-white cursor-pointer"
+                  className="w-full px-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-stronger text-fg bg-surface cursor-pointer"
                 >
                   <option value="0">No padding (1, 2...)</option>
                   <option value="3">3 digits (001, 002...)</option>
@@ -1776,28 +1776,28 @@ export default function AddDocumentTemplateDrawer({
                 </select>
               </div>
               <div className="space-y-1">
-                <span className="text-[11px] text-slate-600 block">Padding Character</span>
+                <span className="text-[11px] text-fg-tertiary block">Padding Character</span>
                 <input
                   type="text"
                   maxLength={1}
                   value={paddingChar}
                   onChange={(e) => setPaddingChar(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-400 text-slate-900 bg-white"
+                  className="w-full px-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-stronger text-fg bg-surface"
                 />
               </div>
             </div>
           </div>
 
           {/* Reset Period & Scope */}
-          <div className="space-y-3 pt-2 border-t border-slate-100">
+          <div className="space-y-3 pt-2 border-t border-line-subtle">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-800 block">
+              <label className="text-xs font-semibold text-fg-soft block">
                 Reset Frequency
               </label>
               <select
                 value={activityPeriod}
                 onChange={(e) => setActivityPeriod(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-slate-400 text-slate-900 bg-white cursor-pointer"
+                className="w-full px-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-line-stronger text-fg bg-surface cursor-pointer"
               >
                 <option value="Continuously">Continuously (Never reset sequence)</option>
                 <option value="Daily">Daily (Reset each day)</option>
@@ -1812,9 +1812,9 @@ export default function AddDocumentTemplateDrawer({
                 type="checkbox"
                 checked={crossCompany}
                 onChange={(e) => setCrossCompany(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 accent-slate-900 cursor-pointer shrink-0"
+                className="w-4 h-4 rounded border-line-strong accent-emphasis cursor-pointer shrink-0"
               />
-              <span className="text-xs text-slate-700">
+              <span className="text-xs text-fg-secondary">
                 Use continuous numbering across all my companies
               </span>
             </label>

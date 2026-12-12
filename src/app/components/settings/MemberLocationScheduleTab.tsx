@@ -709,18 +709,18 @@ export default function MemberLocationScheduleTab({
   // If team member is not eligible for appointments
   if (!isEligibleForBooking) {
     return (
-      <div className="p-8 text-center bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
-        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+      <div className="p-8 text-center bg-surface-subtle border border-line/80 rounded-2xl space-y-3">
+        <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center mx-auto text-fg-subtle">
           <CalendarOff className="w-6 h-6" />
         </div>
         <h4
-          className="text-sm font-bold text-slate-800"
+          className="text-sm font-bold text-fg-soft"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           Appointment Booking Not Enabled
         </h4>
         <p
-          className="text-xs text-slate-500 max-w-md mx-auto"
+          className="text-xs text-fg-muted max-w-md mx-auto"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {memberName} is not marked as eligible for appointment booking. Enable appointment booking in their profile settings to configure working hours and days off.
@@ -732,16 +732,16 @@ export default function MemberLocationScheduleTab({
   return (
     <div className="space-y-5">
       {/* Location Selector Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-line/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h4
-            className="text-sm font-bold text-slate-900"
+            className="text-sm font-bold text-fg"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             Location Availability
           </h4>
           <p
-            className="text-xs text-slate-400 mt-0.5"
+            className="text-xs text-fg-subtle mt-0.5"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Select location to set {memberName}&apos;s schedule and availability
@@ -754,7 +754,7 @@ export default function MemberLocationScheduleTab({
             <select
               value={selectedLocationId}
               onChange={(e) => setSelectedLocationId(e.target.value)}
-              className="w-full sm:w-auto min-w-[200px] appearance-none pl-9 pr-9 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-slate-800 cursor-pointer shadow-2xs"
+              className="w-full sm:w-auto min-w-[200px] appearance-none pl-9 pr-9 py-2 text-xs font-semibold bg-surface border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-fg-soft cursor-pointer shadow-2xs"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {userAvailableLocations.map((loc) => (
@@ -763,8 +763,8 @@ export default function MemberLocationScheduleTab({
                 </option>
               ))}
             </select>
-            <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Building2 className="w-4 h-4 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* + Add Location Dropdown/Button for Other Clinic Locations */}
@@ -773,7 +773,7 @@ export default function MemberLocationScheduleTab({
               <button
                 type="button"
                 onClick={() => setShowAddLocationMenu(!showAddLocationMenu)}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-primary-50 text-primary-fg-600 hover:bg-primary-100/80 border border-primary-200 rounded-xl transition-all cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -782,23 +782,23 @@ export default function MemberLocationScheduleTab({
               </button>
 
               {showAddLocationMenu && (
-                <div className="absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100">
-                  <div className="px-3 py-1.5 border-b border-slate-100 bg-slate-50/70">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Other Clinic Locations</p>
+                <div className="absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-64 bg-surface border border-line rounded-xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100">
+                  <div className="px-3 py-1.5 border-b border-line-subtle bg-surface-subtle/70">
+                    <p className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider">Other Clinic Locations</p>
                   </div>
-                  <div className="max-h-48 overflow-y-auto divide-y divide-slate-50">
+                  <div className="max-h-48 overflow-y-auto divide-y divide-line-faint">
                     {unassignedOrgLocations.map((loc) => (
                       <button
                         key={loc.id}
                         type="button"
                         onClick={() => handleAddLocationToMember(loc)}
-                        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 transition-colors cursor-pointer group"
+                        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-surface-subtle transition-colors cursor-pointer group"
                       >
                         <div className="min-w-0 pr-2">
-                          <p className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 truncate">{loc.name}</p>
-                          <p className="text-[10px] text-slate-400">Click to add to {memberName}</p>
+                          <p className="text-xs font-semibold text-fg-soft group-hover:text-primary-fg-600 truncate">{loc.name}</p>
+                          <p className="text-[10px] text-fg-subtle">Click to add to {memberName}</p>
                         </div>
-                        <Plus className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <Plus className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                       </button>
                     ))}
                   </div>
@@ -812,7 +812,7 @@ export default function MemberLocationScheduleTab({
             <button
               type="button"
               onClick={() => handleRemoveLocationFromMember(selectedLocationId)}
-              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-transparent hover:border-rose-200 transition-all cursor-pointer"
+              className="p-2 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-xl border border-transparent hover:border-accent-rose-200 transition-all cursor-pointer"
               title={`Remove ${selectedLocation.name} from ${memberName}'s schedule`}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -830,8 +830,8 @@ export default function MemberLocationScheduleTab({
               onClick={() => setActiveSubTab("slots")}
               className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${
                 activeSubTab === "slots"
-                  ? "bg-[#1A73E8] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-[#1A73E8] text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
@@ -843,8 +843,8 @@ export default function MemberLocationScheduleTab({
               onClick={() => setActiveSubTab("days-off")}
               className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${
                 activeSubTab === "days-off"
-                  ? "bg-[#1A73E8] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-[#1A73E8] text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
@@ -856,7 +856,7 @@ export default function MemberLocationScheduleTab({
           {activeSubTab === "slots" && (
             <div className="space-y-4">
               {/* 7-Day Availability List (Days View) */}
-              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
+              <div className="bg-surface rounded-2xl border border-line/80 shadow-xs divide-y divide-line-subtle overflow-hidden">
                 {WEEKDAYS.map(({ key, label }) => {
                   const day = weekSlots[key] || { enabled: false, slots: [] };
                   const hasSlots = day.enabled && day.slots.length > 0;
@@ -868,10 +868,10 @@ export default function MemberLocationScheduleTab({
                       key={key}
                       className={`flex flex-col md:flex-row md:items-start p-4 sm:p-4.5 gap-4 transition-colors ${
                         isLocClosed
-                          ? "bg-slate-100/50 opacity-75"
+                          ? "bg-surface-muted/50 opacity-75"
                           : hasSlots
-                          ? "bg-white hover:bg-slate-50/40"
-                          : "bg-slate-50/30 hover:bg-slate-50/60"
+                          ? "bg-surface hover:bg-surface-subtle/40"
+                          : "bg-surface-subtle/30 hover:bg-surface-subtle/60"
                       }`}
                     >
                       {/* Left Column: Day info & Checkbox (NO slot count badge) */}
@@ -882,7 +882,7 @@ export default function MemberLocationScheduleTab({
                           checked={hasSlots && !isLocClosed}
                           disabled={isLocClosed}
                           onChange={(e) => handleToggleDayEnabled(key, e.target.checked)}
-                          className={`w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 ${
+                          className={`w-4 h-4 rounded border-line-strong text-primary focus:ring-primary/20 ${
                             isLocClosed ? "cursor-not-allowed opacity-40" : "cursor-pointer"
                           }`}
                         />
@@ -890,14 +890,14 @@ export default function MemberLocationScheduleTab({
                           <label
                             htmlFor={`drawer-toggle-${key}`}
                             className={`text-sm font-bold select-none ${
-                              isLocClosed ? "text-slate-400 cursor-not-allowed" : "text-slate-800 cursor-pointer"
+                              isLocClosed ? "text-fg-subtle cursor-not-allowed" : "text-fg-soft cursor-pointer"
                             }`}
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           >
                             {label}
                           </label>
                           {locDay && (
-                            <span className="text-[10px] text-slate-400 font-medium">
+                            <span className="text-[10px] text-fg-subtle font-medium">
                               {locDay.enabled ? `Open ${locDay.start}–${locDay.end}` : "Location Closed"}
                             </span>
                           )}
@@ -907,11 +907,11 @@ export default function MemberLocationScheduleTab({
                       {/* Middle Column: In front of the day, show slots */}
                       <div className="flex-1 min-w-0">
                         {isLocClosed ? (
-                          <span className="text-xs font-medium text-slate-400 italic">
+                          <span className="text-xs font-medium text-fg-subtle italic">
                             Location Closed on this day
                           </span>
                         ) : !hasSlots ? (
-                          <span className="text-xs font-medium text-slate-400 italic">
+                          <span className="text-xs font-medium text-fg-subtle italic">
                             Unavailable
                           </span>
                         ) : (
@@ -929,7 +929,7 @@ export default function MemberLocationScheduleTab({
                                   }
                                 />
 
-                                <span className="text-xs text-slate-400 font-medium">–</span>
+                                <span className="text-xs text-fg-subtle font-medium">–</span>
 
                                 {/* End Time Clock Picker */}
                                 <ClockTimePicker
@@ -943,7 +943,7 @@ export default function MemberLocationScheduleTab({
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveSlot(key, slotIdx)}
-                                  className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                  className="p-1.5 text-fg-subtle hover:text-danger-fg-500 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                                   title="Delete Slot"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -960,7 +960,7 @@ export default function MemberLocationScheduleTab({
                           <button
                             type="button"
                             onClick={() => handleAddSlot(key)}
-                            className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-primary-fg-600 hover:bg-primary-50 transition-colors cursor-pointer"
                             title={`Add slot for ${label}`}
                           >
                             <Plus className="w-4 h-4" />
@@ -994,13 +994,13 @@ export default function MemberLocationScheduleTab({
               <div className="flex items-center justify-between">
                 <div>
                   <h4
-                    className="text-xs font-bold text-slate-800"
+                    className="text-xs font-bold text-fg-soft"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     Scheduled Days Off
                   </h4>
                   <p
-                    className="text-[11px] text-slate-400 mt-0.5"
+                    className="text-[11px] text-fg-subtle mt-0.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Days when {memberName} will not be available for appointments
@@ -1022,10 +1022,10 @@ export default function MemberLocationScheduleTab({
 
               {/* Inline Add Day Off Form */}
               {showAddDayOffInline && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div className="bg-surface rounded-2xl border border-line p-4 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
                     <span
-                      className="text-xs font-bold text-slate-800"
+                      className="text-xs font-bold text-fg-soft"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       New Day Off
@@ -1036,7 +1036,7 @@ export default function MemberLocationScheduleTab({
                         resetDayOffDraft();
                         setShowAddDayOffInline(false);
                       }}
-                      className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="text-fg-subtle hover:text-fg-tertiary cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1044,32 +1044,32 @@ export default function MemberLocationScheduleTab({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-1">Start Date *</span>
+                      <span className="text-[11px] text-fg-muted block mb-1">Start Date *</span>
                       <input
                         type="date"
                         value={draftStartDate}
                         onChange={(e) => setDraftStartDate(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-900"
+                        className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-fg"
                       />
                     </div>
 
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-1">End Date (Optional)</span>
+                      <span className="text-[11px] text-fg-muted block mb-1">End Date (Optional)</span>
                       <input
                         type="date"
                         value={draftEndDate}
                         min={draftStartDate || undefined}
                         onChange={(e) => setDraftEndDate(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-900"
+                        className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-fg"
                       />
                     </div>
 
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-1">Duration</span>
+                      <span className="text-[11px] text-fg-muted block mb-1">Duration</span>
                       <select
                         value={draftDuration}
                         onChange={(e) => setDraftDuration(e.target.value as any)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-900 cursor-pointer"
+                        className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-fg cursor-pointer"
                       >
                         <option value="All Day">All Day</option>
                         <option value="Morning (Until 1 PM)">Morning (Until 1 PM)</option>
@@ -1079,13 +1079,13 @@ export default function MemberLocationScheduleTab({
                   </div>
 
                   <div>
-                    <span className="text-[11px] text-slate-500 block mb-1">Reason (Optional)</span>
+                    <span className="text-[11px] text-fg-muted block mb-1">Reason (Optional)</span>
                     <input
                       type="text"
                       placeholder="e.g., Vacation, Personal leave, Holiday"
                       value={draftReason}
                       onChange={(e) => setDraftReason(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-fg"
                     />
                   </div>
 
@@ -1115,16 +1115,16 @@ export default function MemberLocationScheduleTab({
 
               {/* Days Off List */}
               {daysOff.length === 0 ? (
-                <div className="text-center py-8 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                  <CalendarOff className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                <div className="text-center py-8 border border-dashed border-line rounded-xl bg-surface-subtle/50">
+                  <CalendarOff className="w-8 h-8 text-fg-faint mx-auto mb-2" />
                   <p
-                    className="text-xs font-semibold text-slate-600"
+                    className="text-xs font-semibold text-fg-tertiary"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     No days off scheduled
                   </p>
                   <p
-                    className="text-[11px] text-slate-400 mt-0.5"
+                    className="text-[11px] text-fg-subtle mt-0.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Click &quot;Add Day Off&quot; to add holidays or absences.
@@ -1135,23 +1135,23 @@ export default function MemberLocationScheduleTab({
                   {daysOff.map((day) => (
                     <div
                       key={day.id}
-                      className="p-3 bg-white border border-slate-200 rounded-xl flex items-center justify-between shadow-2xs"
+                      className="p-3 bg-surface border border-line rounded-xl flex items-center justify-between shadow-2xs"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-danger-50 text-danger-fg-600 flex items-center justify-center shrink-0">
                           <Calendar className="w-4 h-4" />
                         </div>
                         <div>
                           <div
-                            className="text-xs font-bold text-slate-900"
+                            className="text-xs font-bold text-fg"
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           >
                             {day.date.includes(" to ")
                               ? `${formatDateText(day.date.split(" to ")[0])} – ${formatDateText(day.date.split(" to ")[1])}`
                               : formatDateText(day.date)}
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mt-0.5">
-                            <span className="px-1.5 py-0.2 rounded bg-slate-100 font-medium text-slate-600">
+                          <div className="flex items-center gap-1.5 text-[10px] text-fg-muted mt-0.5">
+                            <span className="px-1.5 py-0.2 rounded bg-surface-muted font-medium text-fg-tertiary">
                               {day.duration}
                             </span>
                             {day.reason && <span>• {day.reason}</span>}
@@ -1162,7 +1162,7 @@ export default function MemberLocationScheduleTab({
                       <button
                         type="button"
                         onClick={() => handleRemoveDayOff(day.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                         title="Remove day off"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

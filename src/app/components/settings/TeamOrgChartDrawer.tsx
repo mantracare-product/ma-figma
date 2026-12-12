@@ -338,7 +338,7 @@ export default function TeamOrgChartDrawer({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+          className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs"
         />
 
         {/* Drawer Panel (Same width & style as Automation Drawer) */}
@@ -347,14 +347,14 @@ export default function TeamOrgChartDrawer({
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="relative h-screen bg-white shadow-2xl flex flex-col z-50 border-l border-slate-200/80 outline-none w-[88vw] min-w-[85vw] max-w-[1550px] overflow-visible"
+          className="relative h-screen bg-surface shadow-2xl flex flex-col z-50 border-l border-line/80 outline-none w-[88vw] min-w-[85vw] max-w-[1550px] overflow-visible"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           {/* Floating Outside-Left Close Button */}
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -362,16 +362,16 @@ export default function TeamOrgChartDrawer({
           </button>
 
           {/* Pearl-White Header */}
-          <div className="flex-shrink-0 px-6 py-4 border-b border-slate-100 bg-[#FCFCFD] flex items-center justify-between gap-4">
+          <div className="flex-shrink-0 px-6 py-4 border-b border-line-subtle bg-surface-subtle-alt flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">
+                <h2 className="text-[17px] font-bold text-fg truncate leading-snug">
                   Organization &amp; Team Flowchart
                 </h2>
-                <p className="text-xs text-slate-400 truncate mt-0.5">
+                <p className="text-xs text-fg-subtle truncate mt-0.5">
                   {organizationName} · {departments.length} Department{departments.length === 1 ? "" : "s"} ·{" "}
                   {uniqueUsers.length} Unique User{uniqueUsers.length === 1 ? "" : "s"}
                 </p>
@@ -380,22 +380,22 @@ export default function TeamOrgChartDrawer({
 
             {/* Zoom & Fit Controls */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="inline-flex items-center rounded-full border border-slate-200 bg-white p-0.5 shadow-2xs">
+              <div className="inline-flex items-center rounded-full border border-line bg-surface p-0.5 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.1).toFixed(2))))}
-                  className="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-surface-muted text-fg-tertiary flex items-center justify-center cursor-pointer transition-colors"
                   title="Zoom out"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-2.5 text-xs font-semibold text-slate-700 tabular-nums">
+                <span className="px-2.5 text-xs font-semibold text-fg-secondary tabular-nums">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
-                  className="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-surface-muted text-fg-tertiary flex items-center justify-center cursor-pointer transition-colors"
                   title="Zoom in"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -405,10 +405,10 @@ export default function TeamOrgChartDrawer({
               <button
                 type="button"
                 onClick={handleFitToView}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary shadow-2xs cursor-pointer transition-colors"
                 title="Fit to screen"
               >
-                <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
+                <Maximize2 className="w-3.5 h-3.5 text-fg-muted" />
                 <span>Fit</span>
               </button>
 
@@ -419,10 +419,10 @@ export default function TeamOrgChartDrawer({
                   setPan({ x: 0, y: 0 });
                   setNodeOffsets({});
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary shadow-2xs cursor-pointer transition-colors"
                 title="Reset view"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                <RotateCcw className="w-3.5 h-3.5 text-fg-muted" />
                 <span>Reset</span>
               </button>
             </div>
@@ -474,7 +474,7 @@ export default function TeamOrgChartDrawer({
               setIsPanning(false);
               panStartRef.current = null;
             }}
-            className={`flex-1 overflow-auto relative bg-[#FAFBFD] ${
+            className={`flex-1 overflow-auto relative bg-surface-subtle-alt3 ${
               connectingFromDept ? "cursor-crosshair" : isPanning ? "cursor-grabbing" : "cursor-grab"
             }`}
             style={{
@@ -483,8 +483,8 @@ export default function TeamOrgChartDrawer({
             }}
           >
             {onToggleUserDepartment && (
-              <div className="sticky top-3 left-4 z-20 inline-flex items-center gap-2 ml-4 mt-3 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200 shadow-xs text-[11px] font-medium text-slate-600 pointer-events-none">
-                <span className="w-2 h-2 rounded-full bg-[#1456f0]" />
+              <div className="sticky top-3 left-4 z-20 inline-flex items-center gap-2 ml-4 mt-3 px-3 py-1.5 rounded-full bg-surface/95 border border-line shadow-xs text-[11px] font-medium text-fg-tertiary pointer-events-none">
+                <span className="w-2 h-2 rounded-full bg-brand" />
                 <span>Drag from a department&apos;s + port to a user, or click any node/line to assign or unassign</span>
               </div>
             )}
@@ -638,24 +638,24 @@ export default function TeamOrgChartDrawer({
                     width: layout.orgNode.w,
                     height: layout.orgNode.h,
                   }}
-                  className={`absolute rounded-2xl bg-white border px-4 py-3 shadow-sm flex items-center gap-3.5 transition-shadow select-none cursor-grab active:cursor-grabbing ${
+                  className={`absolute rounded-2xl bg-surface border px-4 py-3 shadow-sm flex items-center gap-3.5 transition-shadow select-none cursor-grab active:cursor-grabbing ${
                     hoveredNodeId === layout.orgNode.id
-                      ? "border-[#1456f0] ring-2 ring-blue-500/15 shadow-md"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-brand ring-2 ring-primary-500/15 shadow-md"
+                      : "border-line hover:border-line-strong"
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#1E293B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center shrink-0 shadow-xs">
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1456f0]">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-fg">
                       Organization
                     </span>
-                    <p className="text-sm font-bold text-slate-900 truncate mt-0.5">
+                    <p className="text-sm font-bold text-fg truncate mt-0.5">
                       {organizationName}
                     </p>
                     {organizationSubtitle && (
-                      <p className="text-[11px] text-slate-400 truncate">{organizationSubtitle}</p>
+                      <p className="text-[11px] text-fg-subtle truncate">{organizationSubtitle}</p>
                     )}
                   </div>
                 </div>
@@ -700,30 +700,30 @@ export default function TeamOrgChartDrawer({
                         width: dn.w,
                         height: dn.h,
                       }}
-                      className={`absolute rounded-2xl bg-white border px-4 py-3 shadow-sm flex flex-col justify-between transition-shadow select-none cursor-grab active:cursor-grabbing ${
+                      className={`absolute rounded-2xl bg-surface border px-4 py-3 shadow-sm flex flex-col justify-between transition-shadow select-none cursor-grab active:cursor-grabbing ${
                         isHighlighted || isDeptOpen
-                          ? "border-[#1456f0] ring-2 ring-blue-500/15 shadow-md"
-                          : "border-slate-200 hover:border-slate-300"
+                          ? "border-brand ring-2 ring-primary-500/15 shadow-md"
+                          : "border-line hover:border-line-strong"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-primary-50 text-brand-fg flex items-center justify-center shrink-0">
                           <Layers className="w-3.5 h-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                             Department
                           </span>
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                          <p className="text-xs font-bold text-fg truncate">
                             {dn.dept.name}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                        <span className="text-[11px] text-slate-400 truncate">
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line-subtle">
+                        <span className="text-[11px] text-fg-subtle truncate">
                           {dn.dept.description || "Team department"}
                         </span>
-                        <span className="text-[11px] font-semibold text-[#1456f0] shrink-0">
+                        <span className="text-[11px] font-semibold text-brand-fg shrink-0">
                           {dn.memberCount} {dn.memberCount === 1 ? "user" : "users"}
                         </span>
                       </div>
@@ -754,7 +754,7 @@ export default function TeamOrgChartDrawer({
                             setSelectedDeptId((prev) => (prev === dn.nodeId ? null : dn.nodeId));
                           }}
                           title={`Click to assign users or drag to a user in ${dn.dept.name}`}
-                          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white border-2 border-[#1456f0] text-[#1456f0] hover:bg-[#1456f0] hover:text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer z-10"
+                          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-surface border-2 border-brand text-brand-fg hover:bg-brand hover:text-fg-on-emphasis flex items-center justify-center shadow-xs transition-colors cursor-pointer z-10"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -765,16 +765,16 @@ export default function TeamOrgChartDrawer({
                         <div
                           data-flow-popover
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute top-full left-0 mt-3 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 z-30"
+                          className="absolute top-full left-0 mt-3 w-64 rounded-2xl bg-surface border border-line shadow-xl p-3 z-30"
                         >
-                          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
-                            <span className="text-[11px] font-bold text-slate-800 truncate">
+                          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-line-subtle">
+                            <span className="text-[11px] font-bold text-fg-soft truncate">
                               Assign Users to {dn.dept.name}
                             </span>
                             <button
                               type="button"
                               onClick={() => setSelectedDeptId(null)}
-                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                              className="text-fg-subtle hover:text-fg-secondary cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -798,16 +798,16 @@ export default function TeamOrgChartDrawer({
                                   }}
                                   className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                                     isAssigned
-                                      ? "bg-blue-50/80 text-slate-900 font-semibold"
-                                      : "hover:bg-slate-50 text-slate-600"
+                                      ? "bg-primary-50/80 text-fg font-semibold"
+                                      : "hover:bg-surface-subtle text-fg-tertiary"
                                   }`}
                                 >
                                   <span className="truncate">{u.name}</span>
                                   <span
                                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                                       isAssigned
-                                        ? "bg-[#1456f0] border-[#1456f0] text-white"
-                                        : "border-slate-300 bg-white"
+                                        ? "bg-brand border-brand text-fg-on-emphasis"
+                                        : "border-line-strong bg-surface"
                                     }`}
                                   >
                                     {isAssigned && <Check className="w-2.5 h-2.5" />}
@@ -817,14 +817,14 @@ export default function TeamOrgChartDrawer({
                             })}
                           </div>
                           {onAddUser && (
-                            <div className="mt-2 pt-2 border-t border-slate-100">
+                            <div className="mt-2 pt-2 border-t border-line-subtle">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setSelectedDeptId(null);
                                   onAddUser(dn.dept.name);
                                 }}
-                                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50/70 hover:bg-blue-50 text-[#1456f0] text-xs font-semibold transition-colors cursor-pointer"
+                                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-primary-50/70 hover:bg-primary-50 text-brand-fg text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 <UserPlus className="w-3.5 h-3.5" />
                                 <span>Add New User</span>
@@ -916,21 +916,21 @@ export default function TeamOrgChartDrawer({
                       }}
                       className={`absolute rounded-2xl border px-3.5 py-2.5 shadow-sm flex items-center gap-3 transition-shadow select-none cursor-grab active:cursor-grabbing ${
                         isInactive
-                          ? "bg-slate-50/95 border-slate-200/80 opacity-80"
-                          : "bg-white"
+                          ? "bg-surface-subtle/95 border-line/80 opacity-80"
+                          : "bg-surface"
                       } ${
                         connectingFromDept
-                          ? "hover:border-[#1456f0] hover:ring-4 hover:ring-blue-500/20"
+                          ? "hover:border-brand hover:ring-4 hover:ring-primary-500/20"
                           : isHighlighted || isUserOpen
-                            ? "border-[#1456f0] ring-2 ring-blue-500/15 shadow-md"
-                            : "border-slate-200 hover:border-slate-300"
+                            ? "border-brand ring-2 ring-primary-500/15 shadow-md"
+                            : "border-line hover:border-line-strong"
                       }`}
                     >
                       <div
                         className={`w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
                           isInactive
-                            ? "bg-slate-200 text-slate-500"
-                            : "bg-[#1456f0] text-white"
+                            ? "bg-surface-strong text-fg-muted"
+                            : "bg-brand text-fg-on-emphasis"
                         }`}
                       >
                         {initials || <UserIcon className="w-4 h-4" />}
@@ -939,19 +939,19 @@ export default function TeamOrgChartDrawer({
                         <div className="flex items-center gap-1.5">
                           <p
                             className={`text-xs font-bold truncate ${
-                              isInactive ? "text-slate-500" : "text-slate-900"
+                              isInactive ? "text-fg-muted" : "text-fg"
                             }`}
                           >
                             {un.user.name}
                           </p>
                           {isInactive ? (
-                            <span className="px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-500 text-[9px] font-semibold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-full bg-surface-strong/80 text-fg-muted text-[9px] font-semibold shrink-0">
                               {isPendingInvite ? "Invited" : "Inactive"}
                             </span>
                           ) : (
                             isMultiDept && (
                               <span
-                                className="px-1.5 py-0.5 rounded-full bg-blue-50 text-[#1456f0] text-[9px] font-bold shrink-0"
+                                className="px-1.5 py-0.5 rounded-full bg-primary-50 text-brand-fg text-[9px] font-bold shrink-0"
                                 title={un.user.departments.join(", ")}
                               >
                                 {un.linkedDeptIds.length} depts
@@ -959,7 +959,7 @@ export default function TeamOrgChartDrawer({
                             )
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] text-fg-subtle truncate mt-0.5">
                           {un.user.role || un.user.email || "Team Member"}
                         </p>
                       </div>
@@ -969,16 +969,16 @@ export default function TeamOrgChartDrawer({
                         <div
                           data-flow-popover
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute bottom-full left-0 mb-3 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 z-30"
+                          className="absolute bottom-full left-0 mb-3 w-64 rounded-2xl bg-surface border border-line shadow-xl p-3 z-30"
                         >
-                          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
-                            <span className="text-[11px] font-bold text-slate-800 truncate">
+                          <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-line-subtle">
+                            <span className="text-[11px] font-bold text-fg-soft truncate">
                               Departments for {un.user.name}
                             </span>
                             <button
                               type="button"
                               onClick={() => setSelectedUserId(null)}
-                              className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                              className="text-fg-subtle hover:text-fg-secondary cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -1002,16 +1002,16 @@ export default function TeamOrgChartDrawer({
                                   }}
                                   className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs transition-colors cursor-pointer ${
                                     isAssigned
-                                      ? "bg-blue-50/80 text-slate-900 font-semibold"
-                                      : "hover:bg-slate-50 text-slate-600"
+                                      ? "bg-primary-50/80 text-fg font-semibold"
+                                      : "hover:bg-surface-subtle text-fg-tertiary"
                                   }`}
                                 >
                                   <span className="truncate">{dept.name}</span>
                                   <span
                                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                                       isAssigned
-                                        ? "bg-[#1456f0] border-[#1456f0] text-white"
-                                        : "border-slate-300 bg-white"
+                                        ? "bg-brand border-brand text-fg-on-emphasis"
+                                        : "border-line-strong bg-surface"
                                     }`}
                                   >
                                     {isAssigned && <Check className="w-2.5 h-2.5" />}

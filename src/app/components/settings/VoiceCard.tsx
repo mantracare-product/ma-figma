@@ -23,7 +23,7 @@ export default function VoiceCard({
 }: VoiceCardProps) {
   return (
     <div
-      className="relative bg-white rounded-lg p-4"
+      className="relative bg-surface rounded-lg p-4"
       style={{
         border: isSelected ? "2px solid #1A73E8" : "1px solid #E5E7EB",
         backgroundColor: isSelected ? "#EFF6FF" : "#FFFFFF",
@@ -40,7 +40,7 @@ export default function VoiceCard({
             backgroundColor: "#1A73E8",
           }}
         >
-          <Check className="w-3.5 h-3.5" style={{ color: "#FFFFFF" }} />
+          <Check className="w-3.5 h-3.5" style={{ color: "var(--fg-on-emphasis)" }} />
         </div>
       )}
 
@@ -49,7 +49,7 @@ export default function VoiceCard({
         style={{
           fontSize: "15px",
           fontWeight: "bold",
-          color: "#111827",
+          color: "var(--fg-alt)",
           fontFamily: "DM Sans, sans-serif",
           marginBottom: "4px",
         }}
@@ -61,7 +61,7 @@ export default function VoiceCard({
       <p
         style={{
           fontSize: "13px",
-          color: "#6B7280",
+          color: "var(--fg-muted-alt4)",
           fontFamily: "Outfit, sans-serif",
           marginBottom: "8px",
         }}
@@ -75,8 +75,8 @@ export default function VoiceCard({
           <span
             key={index}
             style={{
-              backgroundColor: "#F3F4F6",
-              color: "#374151",
+              backgroundColor: "var(--surface-muted-alt)",
+              color: "var(--fg-secondary-alt2)",
               fontSize: "11px",
               borderRadius: "4px",
               padding: "4px 6px",
@@ -101,7 +101,7 @@ export default function VoiceCard({
             style={{
               height: "36px",
               backgroundColor: isSelected ? "#22C55E" : "#1A73E8",
-              color: "#FFFFFF",
+              color: "var(--fg-on-emphasis)",
               borderRadius: "8px",
               border: "none",
               fontSize: "13px",
@@ -116,11 +116,11 @@ export default function VoiceCard({
         )}
         <button
           onClick={onPreview}
-          className={`${showSelectButton ? 'flex-1' : 'w-full'} flex items-center justify-center gap-1.5 hover:bg-gray-50 transition-colors`}
+          className={`${showSelectButton ? 'flex-1' : 'w-full'} flex items-center justify-center gap-1.5 hover:bg-surface-subtle transition-colors`}
           style={{
             height: "36px",
-            backgroundColor: "#FFFFFF",
-            color: "#374151",
+            backgroundColor: "var(--surface)",
+            color: "var(--fg-secondary-alt2)",
             borderRadius: "8px",
             border: "1px solid #E5E7EB",
             fontSize: "13px",

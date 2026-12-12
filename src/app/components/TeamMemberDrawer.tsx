@@ -534,15 +534,15 @@ export function TeamMemberDrawer({
 
   // Connected Calendar Accounts State
   const [connectedAccounts, setConnectedAccounts] = useState([
-    { id: "google", provider: "Google", email: "john.smith@healthcare.com", initial: "G", color: "bg-blue-600" },
-    { id: "outlook", provider: "Outlook", email: "john.smith@outlook.com", initial: "O", color: "bg-orange-500" },
+    { id: "google", provider: "Google", email: "john.smith@healthcare.com", initial: "G", color: "bg-primary-600" },
+    { id: "outlook", provider: "Outlook", email: "john.smith@outlook.com", initial: "O", color: "bg-accent-orange-500" },
   ]);
 
   const connectableProviders = [
-    { id: "microsoft", name: "Microsoft", color: "bg-blue-700", rounded: "rounded" },
-    { id: "apple", name: "Apple iCloud", color: "bg-black", rounded: "rounded-full" },
-    { id: "google", name: "Google", color: "bg-blue-600", rounded: "rounded-full" },
-    { id: "outlook", name: "Outlook", color: "bg-blue-500", rounded: "rounded" },
+    { id: "microsoft", name: "Microsoft", color: "bg-primary-700", rounded: "rounded" },
+    { id: "apple", name: "Apple iCloud", color: "bg-scrim", rounded: "rounded-full" },
+    { id: "google", name: "Google", color: "bg-primary-600", rounded: "rounded-full" },
+    { id: "outlook", name: "Outlook", color: "bg-primary-500", rounded: "rounded" },
   ];
 
   const handleDisconnectAccount = (id: string) => {
@@ -565,7 +565,7 @@ export function TeamMemberDrawer({
         provider: providerName,
         email: `${(member?.name || "user").toLowerCase().replace(/\s+/g, ".")}@${providerId}.com`,
         initial: providerName.charAt(0),
-        color: provider?.color || "bg-gray-600",
+        color: provider?.color || "bg-neutral-solid-strong-alt",
       },
     ]);
     setHasUnsavedChanges(true);
@@ -751,17 +751,17 @@ export function TeamMemberDrawer({
                 <div
                   onClick={() => profilePictureInputRef.current?.click()}
                   className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden transition-all group-hover:opacity-90 cursor-pointer shadow-sm"
-                  style={{ backgroundColor: "#1F2937" }}
+                  style={{ backgroundColor: "var(--emphasis-soft-alt)" }}
                 >
                   {profilePicture ? (
                     <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-white text-sm font-bold select-none">
+                    <span className="text-fg-on-emphasis text-sm font-bold select-none">
                       {(member?.name || "?").split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
                     </span>
                   )}
-                  <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-white rounded-full flex items-center justify-center border border-gray-200 shadow-xs">
-                    <svg className="w-2 h-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-surface rounded-full flex items-center justify-center border border-line-alt shadow-xs">
+                    <svg className="w-2 h-2 text-fg-tertiary-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -769,8 +769,8 @@ export function TeamMemberDrawer({
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-[17px] font-bold text-slate-900 leading-snug truncate">{member?.name}</h3>
-                <p className="text-xs text-slate-400 leading-tight truncate mt-0.5">{member?.email}</p>
+                <h3 className="text-[17px] font-bold text-fg leading-snug truncate">{member?.name}</h3>
+                <p className="text-xs text-fg-subtle leading-tight truncate mt-0.5">{member?.email}</p>
               </div>
             </div>
           </div>
@@ -782,68 +782,68 @@ export function TeamMemberDrawer({
                 <button
                   onClick={() => setActiveTab("personal-info")}
                   className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "personal-info"
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Personal Info
                   {activeTab === "personal-info" && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
                 <button
                   onClick={() => setActiveTab("calendar")}
                   className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "calendar"
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Calendar
                   {activeTab === "calendar" && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
                 {isBookable && (
                   <button
                     onClick={() => setActiveTab("availability")}
                     className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "availability" || activeTab === "days-off"
-                        ? "text-[#1456f0] font-semibold"
-                        : "text-slate-400 hover:text-slate-700 font-medium"
+                        ? "text-brand-fg font-semibold"
+                        : "text-fg-subtle hover:text-fg-secondary font-medium"
                       }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Availability &amp; Days Off
                     {(activeTab === "availability" || activeTab === "days-off") && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                     )}
                   </button>
                 )}
                 <button
                   onClick={() => setActiveTab("services")}
                   className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "services"
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Services
                   {activeTab === "services" && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
                 <button
                   onClick={() => setActiveTab("security")}
                   className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "security"
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Security
                   {activeTab === "security" && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
               </div>
@@ -860,28 +860,28 @@ export function TeamMemberDrawer({
                 {/* Left Column: Identity Card (Sticky across all tabs) */}
                 <div className="space-y-4 md:sticky md:top-0 md:max-h-[calc(100vh-140px)] md:overflow-y-auto">
                   {/* Mobile/Tablet Compact View */}
-                  <div className="md:hidden bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs flex items-center gap-4">
+                  <div className="md:hidden bg-surface rounded-2xl border border-line p-4 shadow-xs flex items-center gap-4">
                     <div
                       onClick={() => profilePictureInputRef.current?.click()}
-                      className="w-14 h-14 rounded-full border border-slate-200 flex items-center justify-center relative overflow-hidden shrink-0 cursor-pointer shadow-2xs bg-[#1F2937] group"
+                      className="w-14 h-14 rounded-full border border-line flex items-center justify-center relative overflow-hidden shrink-0 cursor-pointer shadow-2xs bg-emphasis-soft-alt group"
                     >
                       {profilePicture ? (
                         <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-white text-base font-bold select-none">
+                        <span className="text-fg-on-emphasis text-base font-bold select-none">
                           {(personalInfo.fullName || member?.name || "?").split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
                         </span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-sm font-bold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {personalInfo.fullName || member?.name || "Team Member"}
                       </h3>
                       <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs text-slate-500 font-medium">{personalInfo.department || "General"}</span>
+                        <span className="text-xs text-fg-muted font-medium">{personalInfo.department || "General"}</span>
                         {(personalInfo.role || member?.role || "").toLowerCase().includes("admin") && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[9px] font-bold uppercase tracking-wider">
-                            <ChevronsRight className="w-2.5 h-2.5 text-blue-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emphasis text-fg-on-emphasis text-[9px] font-bold uppercase tracking-wider">
+                            <ChevronsRight className="w-2.5 h-2.5 text-primary-fg-400" />
                             ADMIN
                           </span>
                         )}
@@ -890,11 +890,11 @@ export function TeamMemberDrawer({
                   </div>
 
                   {/* Desktop Full Structured Card */}
-                  <div className="hidden md:flex flex-col bg-white rounded-2xl border border-[#E2E8F0] shadow-xs divide-y divide-slate-100 overflow-hidden relative">
+                  <div className="hidden md:flex flex-col bg-surface rounded-2xl border border-line shadow-xs divide-y divide-line-subtle overflow-hidden relative">
                     {/* Admin Corner Chevron Ribbon (when admin) */}
                     {(personalInfo.role || member?.role || "").toLowerCase().includes("admin") && (
                       <div className="absolute top-0 right-0 overflow-hidden w-20 h-20 pointer-events-none rounded-tr-2xl z-10">
-                        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[8px] font-extrabold uppercase py-0.5 tracking-wider text-center rotate-45 transform translate-x-5 translate-y-3 shadow-xs flex items-center justify-center gap-0.5">
+                        <div className="bg-gradient-to-r from-primary-600 to-accent-indigo-600 text-fg-on-emphasis text-[8px] font-extrabold uppercase py-0.5 tracking-wider text-center rotate-45 transform translate-x-5 translate-y-3 shadow-xs flex items-center justify-center gap-0.5">
                           <ChevronsRight className="w-2.5 h-2.5" />
                           <span>ADMIN</span>
                         </div>
@@ -906,17 +906,17 @@ export function TeamMemberDrawer({
                       <div className="relative group">
                         <div
                           onClick={() => profilePictureInputRef.current?.click()}
-                          className="w-24 h-24 rounded-full border-2 border-slate-200 flex items-center justify-center relative overflow-hidden transition-all hover:opacity-95 cursor-pointer shadow-sm bg-[#1F2937]"
+                          className="w-24 h-24 rounded-full border-2 border-line flex items-center justify-center relative overflow-hidden transition-all hover:opacity-95 cursor-pointer shadow-sm bg-emphasis-soft-alt"
                           title="Click to change profile picture"
                         >
                           {profilePicture ? (
                             <img src={profilePicture} alt="Profile" className="w-full h-full object-cover" />
                           ) : (
-                            <span className="text-white text-2xl font-bold select-none tracking-tight">
+                            <span className="text-fg-on-emphasis text-2xl font-bold select-none tracking-tight">
                               {(personalInfo.fullName || member?.name || "?").split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
                             </span>
                           )}
-                          <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-white text-[10px] font-semibold">
+                          <div className="absolute inset-0 bg-scrim/45 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-fg-on-emphasis text-[10px] font-semibold">
                             <Camera className="w-5 h-5 mb-0.5" />
                             <span>Change</span>
                           </div>
@@ -928,7 +928,7 @@ export function TeamMemberDrawer({
                             e.stopPropagation();
                             profilePictureInputRef.current?.click();
                           }}
-                          className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md border-2 border-white hover:bg-blue-700 cursor-pointer transition-transform hover:scale-105"
+                          className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary-600 text-fg-on-emphasis flex items-center justify-center shadow-md border-2 border-line-surface hover:bg-primary-700 cursor-pointer transition-transform hover:scale-105"
                           title="Upload photo"
                         >
                           <Camera className="w-3.5 h-3.5" />
@@ -942,7 +942,7 @@ export function TeamMemberDrawer({
                               setProfilePicture(null);
                               toast.success("Profile photo removed");
                             }}
-                            className="block mx-auto mt-2 text-[11px] font-medium text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                            className="block mx-auto mt-2 text-[11px] font-medium text-accent-rose-fg-600 hover:text-accent-rose-fg-700 hover:underline cursor-pointer"
                           >
                             Remove photo
                           </button>
@@ -952,7 +952,7 @@ export function TeamMemberDrawer({
                       {/* Name */}
                       <div className="mt-3 w-full px-2">
                         <Tooltip content={personalInfo.fullName || member?.name || "Team Member"}>
-                          <h3 className="text-base font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <h3 className="text-base font-bold text-fg truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
                             {personalInfo.fullName || member?.name || "Team Member"}
                           </h3>
                         </Tooltip>
@@ -960,8 +960,8 @@ export function TeamMemberDrawer({
 
                       {/* Admin Chevron Ribbon on the Profile */}
                       {(personalInfo.role || member?.role || "").toLowerCase().includes("admin") && (
-                        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold tracking-wider uppercase shadow-xs border border-slate-700">
-                          <ChevronsRight className="w-3.5 h-3.5 text-blue-400" />
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emphasis text-fg-on-emphasis text-[10px] font-bold tracking-wider uppercase shadow-xs border border-emphasis-muted">
+                          <ChevronsRight className="w-3.5 h-3.5 text-primary-fg-400" />
                           <span>ADMINISTRATOR</span>
                         </div>
                       )}
@@ -971,12 +971,12 @@ export function TeamMemberDrawer({
                     <div className="p-4 space-y-3 text-xs text-left">
                       {/* Department */}
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-5 h-5 rounded-md bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 mt-0.5 border border-purple-200">
+                        <div className="w-5 h-5 rounded-md bg-accent-purple-50 text-accent-purple-fg-600 flex items-center justify-center shrink-0 mt-0.5 border border-accent-purple-200">
                           <Building2 className="w-3 h-3" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Department</div>
-                          <div className="text-slate-800 font-semibold truncate">
+                          <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Department</div>
+                          <div className="text-fg-soft font-semibold truncate">
                             {personalInfo.department || member?.department || "General"}
                           </div>
                         </div>
@@ -984,12 +984,12 @@ export function TeamMemberDrawer({
 
                       {/* Phone */}
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                           <Phone className="w-3 h-3" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Phone</div>
-                          <div className="text-slate-800 font-medium truncate font-mono text-[11px]">
+                          <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Phone</div>
+                          <div className="text-fg-soft font-medium truncate font-mono text-[11px]">
                             {personalInfo.phone || member?.phone || "+1 (555) 000-0000"}
                           </div>
                         </div>
@@ -997,12 +997,12 @@ export function TeamMemberDrawer({
 
                       {/* Email */}
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-5 h-5 rounded-md bg-surface-muted text-fg-muted flex items-center justify-center shrink-0 mt-0.5">
                           <Mail className="w-3 h-3" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Email</div>
-                          <div className="text-slate-800 font-medium truncate" title={personalInfo.email || member?.email}>
+                          <div className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">Email</div>
+                          <div className="text-fg-soft font-medium truncate" title={personalInfo.email || member?.email}>
                             {personalInfo.email || member?.email || "user@mantra.care"}
                           </div>
                         </div>
@@ -1010,16 +1010,16 @@ export function TeamMemberDrawer({
                     </div>
 
                     {/* 3. Quick Actions */}
-                    <div className="p-4 space-y-2 bg-white">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-2">Quick Actions</p>
+                    <div className="p-4 space-y-2 bg-surface">
+                      <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider mb-2">Quick Actions</p>
 
                       {/* Reset Password */}
                       <button
                         type="button"
                         onClick={() => toast.success(`Password reset link sent to ${personalInfo.email || member?.email}`)}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                        <RotateCcw className="w-3.5 h-3.5 text-fg-muted" />
                         <span>Reset password</span>
                       </button>
 
@@ -1028,9 +1028,9 @@ export function TeamMemberDrawer({
                         <button
                           type="button"
                           onClick={() => toast.success(`Invitation email resent to ${personalInfo.email}`)}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/60 text-blue-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-200 bg-primary-50/50 hover:bg-primary-100/60 text-primary-fg-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                         >
-                          <Send className="w-3.5 h-3.5 text-blue-600" />
+                          <Send className="w-3.5 h-3.5 text-primary-fg-600" />
                           <span>Resend invite</span>
                         </button>
                       )}
@@ -1045,8 +1045,8 @@ export function TeamMemberDrawer({
                         }}
                         className={`w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs transition-colors cursor-pointer ${
                           personalInfo.status
-                            ? "border-amber-200 bg-amber-50/40 hover:bg-amber-100/60 text-amber-800"
-                            : "border-emerald-200 bg-emerald-50/40 hover:bg-emerald-100/60 text-emerald-800"
+                            ? "border-warning-200 bg-warning-50/40 hover:bg-warning-100/60 text-warning-fg-800"
+                            : "border-success-200 bg-success-50/40 hover:bg-success-100/60 text-success-fg-800"
                         }`}
                       >
                         <span>{personalInfo.status ? "Suspend account" : "Reactivate account"}</span>
@@ -1057,9 +1057,9 @@ export function TeamMemberDrawer({
                         <button
                           type="button"
                           onClick={handleRemoveMember}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50/40 hover:bg-rose-100/60 text-rose-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-accent-rose-200 bg-accent-rose-50/40 hover:bg-accent-rose-100/60 text-accent-rose-fg-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                          <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />
                           <span>Remove team member</span>
                         </button>
                       )}
@@ -1073,11 +1073,11 @@ export function TeamMemberDrawer({
                   {activeTab === "personal-info" && (
                     <div className="space-y-4">
                     {/* SECTION 1: BASIC INFO */}
-                    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
+                    <div className="bg-surface rounded-2xl border border-line p-5 shadow-xs">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
-                          <GripVertical className="w-3.5 h-3.5 text-slate-300" />
-                          <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                          <GripVertical className="w-3.5 h-3.5 text-fg-faint" />
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                             BASIC INFO
                           </h3>
                         </div>
@@ -1087,100 +1087,100 @@ export function TeamMemberDrawer({
                       {/* Full Name */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             FULL NAME
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <input
                             type="text"
                             value={personalInfo.fullName}
                             onChange={(e) => updatePersonalInfo({ fullName: e.target.value })}
                             placeholder="Enter full name"
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                           />
-                          <User className="w-4 h-4 text-slate-400" />
+                          <User className="w-4 h-4 text-fg-subtle" />
                         </div>
                       </div>
 
                       {/* Email */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             EMAIL
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <input
                             type="email"
                             value={personalInfo.email}
                             onChange={(e) => updatePersonalInfo({ email: e.target.value })}
                             placeholder="name@healthcare.com"
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                           />
-                          <Mail className="w-4 h-4 text-slate-400" />
+                          <Mail className="w-4 h-4 text-fg-subtle" />
                         </div>
                       </div>
 
                       {/* Phone */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             PHONE
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <input
                             type="tel"
                             value={personalInfo.phone}
                             onChange={(e) => updatePersonalInfo({ phone: e.target.value })}
                             placeholder="+1 (555) 000-0000"
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                           />
-                          <Phone className="w-4 h-4 text-slate-400" />
+                          <Phone className="w-4 h-4 text-fg-subtle" />
                         </div>
                       </div>
 
                       {/* Gender */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             GENDER
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <select
                             value={personalInfo.gender}
                             onChange={(e) => updatePersonalInfo({ gender: e.target.value })}
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                           >
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                             <option value="Other">Other</option>
                             <option value="Prefer not to say">Prefer not to say</option>
                           </select>
-                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                          <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                         </div>
                       </div>
 
                       {/* Date of Birth */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             DATE OF BIRTH
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <input
                             type="date"
                             value={personalInfo.dateOfBirth}
                             onChange={(e) => updatePersonalInfo({ dateOfBirth: e.target.value })}
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer"
                           />
                         </div>
                       </div>
@@ -1189,8 +1189,8 @@ export function TeamMemberDrawer({
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-1.5">
-                            <GripVertical className="w-3 h-3 text-slate-300" />
-                            <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                            <GripVertical className="w-3 h-3 text-fg-faint" />
+                            <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                               DEPARTMENTS
                             </label>
                           </div>
@@ -1201,7 +1201,7 @@ export function TeamMemberDrawer({
                               ? personalInfo.department.split(",").map((s) => s.trim()).filter(Boolean)
                               : [];
                             return cur.length > 0 ? (
-                              <span className="text-[10px] text-purple-600 font-semibold">
+                              <span className="text-[10px] text-accent-purple-fg-600 font-semibold">
                                 {cur.length} assigned
                               </span>
                             ) : null;
@@ -1221,14 +1221,14 @@ export function TeamMemberDrawer({
                               {cur.map((d) => (
                                 <span
                                   key={d}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-xs font-semibold text-purple-800 shadow-2xs"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-purple-50 border border-accent-purple-200 text-xs font-semibold text-accent-purple-fg-800 shadow-2xs"
                                 >
-                                  <Building2 className="w-3 h-3 text-purple-600 shrink-0" />
+                                  <Building2 className="w-3 h-3 text-accent-purple-fg-600 shrink-0" />
                                   <span>{d}</span>
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveDept(d)}
-                                    className="text-purple-400 hover:text-rose-500 cursor-pointer p-0.5 rounded hover:bg-purple-100 transition-colors"
+                                    className="text-accent-purple-fg-400 hover:text-accent-rose-fg-500 cursor-pointer p-0.5 rounded hover:bg-accent-purple-100 transition-colors"
                                     title={`Remove ${d}`}
                                   >
                                     <X className="w-3 h-3" />
@@ -1243,31 +1243,31 @@ export function TeamMemberDrawer({
                           <button
                             type="button"
                             onClick={() => setDeptComboboxOpen((v) => !v)}
-                            className="w-full flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus:outline-none transition-all cursor-pointer"
+                            className="w-full flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus:outline-none transition-all cursor-pointer"
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span className={personalInfo.department ? "text-xs font-medium text-[#1E293B] truncate" : "text-xs text-gray-400"}>
+                              <Building2 className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                              <span className={personalInfo.department ? "text-xs font-medium text-fg-soft-alt truncate" : "text-xs text-fg-subtle-alt"}>
                                 {personalInfo.department || "Assign departments..."}
                               </span>
                             </div>
-                            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${deptComboboxOpen ? "rotate-180" : ""}`} />
+                            <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${deptComboboxOpen ? "rotate-180" : ""}`} />
                           </button>
 
                           {deptComboboxOpen && (
-                            <div className="absolute z-50 top-full mt-1.5 left-0 w-full bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
-                              <div className="p-2 border-b border-slate-100 bg-slate-50/50 relative flex items-center">
-                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-4" />
+                            <div className="absolute z-50 top-full mt-1.5 left-0 w-full bg-surface border border-line rounded-xl shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+                              <div className="p-2 border-b border-line-subtle bg-surface-subtle/50 relative flex items-center">
+                                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-4" />
                                 <input
                                   type="text"
                                   value={deptSearch}
                                   onChange={(e) => setDeptSearch(e.target.value)}
                                   placeholder="Type or search department..."
-                                  className="w-full pl-7 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500"
+                                  className="w-full pl-7 pr-3 py-1.5 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:border-accent-indigo-500"
                                   autoFocus
                                 />
                               </div>
-                              <div className="max-h-48 overflow-y-auto divide-y divide-slate-50 p-1">
+                              <div className="max-h-48 overflow-y-auto divide-y divide-line-faint p-1">
                                 {(() => {
                                   const currentDepts: string[] = Array.isArray(personalInfo.departments)
                                     ? personalInfo.departments
@@ -1293,16 +1293,16 @@ export function TeamMemberDrawer({
                                             onClick={() => handleToggleDept(d)}
                                             className={`w-full text-left px-3 py-2 text-xs rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
                                               isChecked
-                                                ? "bg-purple-50 text-purple-900 font-semibold"
-                                                : "hover:bg-slate-100 text-slate-700"
+                                                ? "bg-accent-purple-50 text-accent-purple-fg-900 font-semibold"
+                                                : "hover:bg-surface-muted text-fg-secondary"
                                             }`}
                                           >
                                             <div className="flex items-center gap-2">
                                               <div
                                                 className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                                                   isChecked
-                                                    ? "bg-purple-600 border-purple-600 text-white"
-                                                    : "border-slate-300 bg-white"
+                                                    ? "bg-accent-purple-600 border-accent-purple-600 text-fg-on-emphasis"
+                                                    : "border-line-strong bg-surface"
                                                 }`}
                                               >
                                                 {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -1310,7 +1310,7 @@ export function TeamMemberDrawer({
                                               <span>{d}</span>
                                             </div>
                                             {isChecked && (
-                                              <span className="text-[10px] text-purple-600 font-medium">Assigned</span>
+                                              <span className="text-[10px] text-accent-purple-fg-600 font-medium">Assigned</span>
                                             )}
                                           </button>
                                         );
@@ -1319,14 +1319,14 @@ export function TeamMemberDrawer({
                                         <button
                                           type="button"
                                           onClick={() => handleCreateAndSelectDept(deptSearch.trim())}
-                                          className="w-full text-left px-3 py-2 text-xs font-bold text-indigo-600 bg-indigo-50/70 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 transition-colors mt-1 cursor-pointer"
+                                          className="w-full text-left px-3 py-2 text-xs font-bold text-accent-indigo-fg-600 bg-accent-indigo-50/70 hover:bg-accent-indigo-100 rounded-lg flex items-center gap-1.5 transition-colors mt-1 cursor-pointer"
                                         >
                                           <Plus className="w-3.5 h-3.5" />
                                           + Add "{deptSearch.trim()}" Department
                                         </button>
                                       )}
                                       {filtered.length === 0 && exactMatch && (
-                                        <div className="px-3 py-3 text-xs text-slate-400 italic text-center">
+                                        <div className="px-3 py-3 text-xs text-fg-subtle italic text-center">
                                           No departments found
                                         </div>
                                       )}
@@ -1334,16 +1334,16 @@ export function TeamMemberDrawer({
                                   );
                                 })()}
                               </div>
-                              <div className="p-2 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-[11px]">
+                              <div className="p-2 border-t border-line-subtle bg-surface-subtle flex items-center justify-between text-[11px]">
                                 {(() => {
                                   const count = (personalInfo.departments || []).length;
                                   return (
                                     <>
-                                      <span className="text-slate-500 font-medium">{count} department(s) selected</span>
+                                      <span className="text-fg-muted font-medium">{count} department(s) selected</span>
                                       <button
                                         type="button"
                                         onClick={() => setDeptComboboxOpen(false)}
-                                        className="px-2.5 py-1 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                                        className="px-2.5 py-1 text-xs font-semibold bg-emphasis text-fg-on-emphasis rounded-lg hover:bg-emphasis-soft transition-colors cursor-pointer"
                                       >
                                         Done
                                       </button>
@@ -1359,16 +1359,16 @@ export function TeamMemberDrawer({
                       {/* Language */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             LANGUAGE
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <select
                             value={personalInfo.language}
                             onChange={(e) => updatePersonalInfo({ language: e.target.value })}
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                           >
                             <option value="English">English</option>
                             <option value="Hindi">Hindi</option>
@@ -1376,23 +1376,23 @@ export function TeamMemberDrawer({
                             <option value="French">French</option>
                             <option value="German">German</option>
                           </select>
-                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                          <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                         </div>
                       </div>
 
                       {/* Country */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             COUNTRY
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <select
                             value={personalInfo.country}
                             onChange={(e) => updatePersonalInfo({ country: e.target.value })}
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                           >
                             <option value="India">India</option>
                             <option value="USA">USA</option>
@@ -1400,23 +1400,23 @@ export function TeamMemberDrawer({
                             <option value="Canada">Canada</option>
                             <option value="Australia">Australia</option>
                           </select>
-                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                          <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                         </div>
                       </div>
 
                       {/* Timezone */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             TIMEZONE
                           </label>
                         </div>
-                        <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                           <select
                             value={personalInfo.timezone}
                             onChange={(e) => updatePersonalInfo({ timezone: e.target.value })}
-                            className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
                           >
                             <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                             <option value="UTC">UTC</option>
@@ -1424,20 +1424,20 @@ export function TeamMemberDrawer({
                             <option value="America/Los_Angeles">America/Los_Angeles (PST)</option>
                             <option value="Europe/London">Europe/London (GMT)</option>
                           </select>
-                          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                          <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                         </div>
                       </div>
 
                       {/* Status */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <GripVertical className="w-3 h-3 text-slate-300" />
-                          <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                             STATUS
                           </label>
                         </div>
-                        <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2">
-                          <span className="text-xs text-gray-700 font-medium">{personalInfo.status ? "Active" : "Inactive"}</span>
+                        <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2">
+                          <span className="text-xs text-fg-secondary-alt font-medium">{personalInfo.status ? "Active" : "Inactive"}</span>
                           <Switch
                             checked={personalInfo.status}
                             onCheckedChange={(checked) => updatePersonalInfo({ status: checked })}
@@ -1453,8 +1453,8 @@ export function TeamMemberDrawer({
                           <div key={fieldKey}>
                             <div className="flex items-center justify-between mb-1.5">
                               <div className="flex items-center gap-1.5">
-                                <GripVertical className="w-3 h-3 text-slate-300" />
-                                <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                                <GripVertical className="w-3 h-3 text-fg-faint" />
+                                <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                                   {fieldLabel}
                                 </label>
                               </div>
@@ -1463,7 +1463,7 @@ export function TeamMemberDrawer({
                                   <button
                                     type="button"
                                     onClick={() => setEditingFieldDef(fieldDef)}
-                                    className="text-[10px] text-slate-400 hover:text-blue-600 p-0.5 rounded cursor-pointer"
+                                    className="text-[10px] text-fg-subtle hover:text-primary-fg-600 p-0.5 rounded cursor-pointer"
                                     title="Edit field settings"
                                   >
                                     <Edit3 className="w-3 h-3" />
@@ -1472,24 +1472,24 @@ export function TeamMemberDrawer({
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveFieldFromSection("sec_basic", fieldKey)}
-                                  className="text-[10px] text-slate-300 hover:text-red-500 cursor-pointer"
+                                  className="text-[10px] text-fg-faint hover:text-danger-fg-500 cursor-pointer"
                                   title="Remove from section"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
-                            <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                            <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                               <input
                                 type="text"
                                 value={customFieldValues[fieldKey] ?? ""}
                                 onChange={(e) =>
                                   handleCustomFieldValueChange(fieldKey, e.target.value)
                                 }
-                                className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                                className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                                 placeholder={`Enter ${fieldLabel.toLowerCase()}...`}
                               />
-                              <Tag className="w-4 h-4 text-slate-400" />
+                              <Tag className="w-4 h-4 text-fg-subtle" />
                             </div>
                           </div>
                         );
@@ -1501,7 +1501,7 @@ export function TeamMemberDrawer({
                       <button
                         type="button"
                         onClick={() => handleOpenAddField("sec_basic")}
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                        className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add Field
@@ -1518,17 +1518,17 @@ export function TeamMemberDrawer({
                     return (
                       <div
                         key={section.id}
-                        className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs"
+                        className="bg-surface rounded-2xl border border-line p-5 shadow-xs"
                       >
                         <div className="flex items-center justify-between mb-4">
                           <div className="flex items-center gap-2">
-                            <GripVertical className="w-3.5 h-3.5 text-slate-300" />
+                            <GripVertical className="w-3.5 h-3.5 text-fg-faint" />
                             <div>
-                              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt">
                                 {section.title}
                               </h3>
                               {section.description && (
-                                <p className="text-[11px] text-gray-500 font-normal">{section.description}</p>
+                                <p className="text-[11px] text-fg-muted-alt font-normal">{section.description}</p>
                               )}
                             </div>
                           </div>
@@ -1539,7 +1539,7 @@ export function TeamMemberDrawer({
                                 setEditingSectionDef(section);
                                 setAddSectionDrawerOpen(true);
                               }}
-                              className="p-1 text-slate-400 hover:text-blue-600 rounded-md transition-colors cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-primary-fg-600 rounded-md transition-colors cursor-pointer"
                               title="Edit section"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -1551,7 +1551,7 @@ export function TeamMemberDrawer({
                                 setHasUnsavedChanges(true);
                                 toast.success("Section removed");
                               }}
-                              className="p-1 text-slate-400 hover:text-red-500 rounded-md transition-colors cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-danger-fg-500 rounded-md transition-colors cursor-pointer"
                               title="Delete section"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1560,8 +1560,8 @@ export function TeamMemberDrawer({
                         </div>
 
                         {sectionFields.length === 0 ? (
-                          <div className="py-4 text-center border border-dashed border-slate-200 rounded-xl">
-                            <p className="text-xs text-slate-400">No fields in this section yet.</p>
+                          <div className="py-4 text-center border border-dashed border-line rounded-xl">
+                            <p className="text-xs text-fg-subtle">No fields in this section yet.</p>
                           </div>
                         ) : (
                           <div className="space-y-3.5">
@@ -1569,8 +1569,8 @@ export function TeamMemberDrawer({
                               <div key={field.id || field.key}>
                                 <div className="flex items-center justify-between mb-1.5">
                                   <div className="flex items-center gap-1.5">
-                                    <GripVertical className="w-3 h-3 text-slate-300" />
-                                    <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                                    <GripVertical className="w-3 h-3 text-fg-faint" />
+                                    <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                                       {field.label}
                                     </label>
                                   </div>
@@ -1578,7 +1578,7 @@ export function TeamMemberDrawer({
                                     <button
                                       type="button"
                                       onClick={() => setEditingFieldDef(field)}
-                                      className="text-[10px] text-slate-400 hover:text-blue-600 p-0.5 rounded cursor-pointer"
+                                      className="text-[10px] text-fg-subtle hover:text-primary-fg-600 p-0.5 rounded cursor-pointer"
                                       title="Edit field settings"
                                     >
                                       <Edit3 className="w-3 h-3" />
@@ -1586,24 +1586,24 @@ export function TeamMemberDrawer({
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveFieldFromSection(section.id, field.key)}
-                                      className="text-[10px] text-slate-300 hover:text-red-500 cursor-pointer"
+                                      className="text-[10px] text-fg-faint hover:text-danger-fg-500 cursor-pointer"
                                       title="Remove from section"
                                     >
                                       <X className="w-3.5 h-3.5" />
                                     </button>
                                   </div>
                                 </div>
-                                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+                                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
                                   <input
                                     type="text"
                                     value={customFieldValues[field.key] ?? ""}
                                     onChange={(e) =>
                                       handleCustomFieldValueChange(field.key, e.target.value)
                                     }
-                                    className="flex-1 text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none"
+                                    className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                                     placeholder={`Enter ${field.label.toLowerCase()}...`}
                                   />
-                                  <Tag className="w-4 h-4 text-slate-400" />
+                                  <Tag className="w-4 h-4 text-fg-subtle" />
                                 </div>
                               </div>
                             ))}
@@ -1615,7 +1615,7 @@ export function TeamMemberDrawer({
                           <button
                             type="button"
                             onClick={() => handleOpenAddField(section.id)}
-                            className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                            className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Add Field
@@ -1633,7 +1633,7 @@ export function TeamMemberDrawer({
                         setEditingSectionDef(null);
                         setAddSectionDrawerOpen(true);
                       }}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                      className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add Section
@@ -1653,28 +1653,28 @@ export function TeamMemberDrawer({
               {activeTab === "calendar" && (
                 <div className="space-y-6">
                   {/* Sync with Calendar Hero Section */}
-                  <div className="flex items-start gap-6 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
-                    <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
-                      <Calendar className="w-10 h-10 text-white" />
+                  <div className="flex items-start gap-6 p-6 bg-gradient-to-br from-primary-50 to-accent-indigo-50 rounded-xl border border-primary-100">
+                    <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-accent-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                      <Calendar className="w-10 h-10 text-fg-on-emphasis" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">Sync with your Calendar</h3>
-                      <p className="text-sm text-gray-600">
+                      <h3 className="text-lg font-bold text-fg-alt mb-2">Sync with your Calendar</h3>
+                      <p className="text-sm text-fg-tertiary-alt">
                         Connect your calendar accounts to automatically sync appointments and prevent double bookings across all your platforms.
                       </p>
                     </div>
                   </div>
 
                   {/* Full Calendar View */}
-                  <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                  <div className="border border-line-alt rounded-lg overflow-hidden bg-surface">
                     {/* Calendar Header */}
-                    <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+                    <div className="p-4 border-b border-line-alt flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setCalendarView("day")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${calendarView === "day"
-                              ? "bg-primary text-white"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              ? "bg-primary text-fg-on-emphasis"
+                              : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                             }`}
                         >
                           Day
@@ -1682,8 +1682,8 @@ export function TeamMemberDrawer({
                         <button
                           onClick={() => setCalendarView("week")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${calendarView === "week"
-                              ? "bg-primary text-white"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              ? "bg-primary text-fg-on-emphasis"
+                              : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                             }`}
                         >
                           Week
@@ -1691,8 +1691,8 @@ export function TeamMemberDrawer({
                         <button
                           onClick={() => setCalendarView("month")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${calendarView === "month"
-                              ? "bg-primary text-white"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              ? "bg-primary text-fg-on-emphasis"
+                              : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                             }`}
                         >
                           Month
@@ -1700,8 +1700,8 @@ export function TeamMemberDrawer({
                         <button
                           onClick={() => setCalendarView("schedule")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${calendarView === "schedule"
-                              ? "bg-primary text-white"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              ? "bg-primary text-fg-on-emphasis"
+                              : "bg-surface-muted-alt text-fg-secondary-alt hover:bg-surface-strong-alt"
                             }`}
                         >
                           Schedule
@@ -1725,20 +1725,20 @@ export function TeamMemberDrawer({
                       {calendarView === "month" ? (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between mb-4">
-                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronLeft className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
-                            <div className="text-center text-sm font-semibold text-gray-900">
+                            <div className="text-center text-sm font-semibold text-fg-alt">
                               {monthLabel}
                             </div>
-                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronRight className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
                           </div>
                           {/* Day headers */}
                           <div className="grid grid-cols-7 gap-1 mb-2">
                             {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                              <div key={day} className="text-center text-xs font-semibold text-gray-700 py-2">
+                              <div key={day} className="text-center text-xs font-semibold text-fg-secondary-alt py-2">
                                 {day}
                               </div>
                             ))}
@@ -1756,17 +1756,17 @@ export function TeamMemberDrawer({
                                     setViewDate(cell.date);
                                     openCreateEventForDate(cell.date);
                                   }}
-                                  className={`min-h-[80px] p-1 flex flex-col items-start text-sm rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100 ${cell.isCurrentMonth ? "bg-white" : "bg-gray-50"
+                                  className={`min-h-[80px] p-1 flex flex-col items-start text-sm rounded-lg hover:bg-surface-subtle cursor-pointer border border-line-subtle-alt ${cell.isCurrentMonth ? "bg-surface" : "bg-surface-subtle"
                                     } ${isSelected ? "border-primary border-2" : ""}`}
                                 >
-                                  <div className={`text-xs font-semibold mb-1 ${cell.isCurrentMonth ? "text-gray-900" : "text-gray-400"} ${isSelected ? "text-primary" : ""}`}>
+                                  <div className={`text-xs font-semibold mb-1 ${cell.isCurrentMonth ? "text-fg-alt" : "text-fg-subtle-alt"} ${isSelected ? "text-primary" : ""}`}>
                                     {cell.date.getDate()}
                                   </div>
                                   <div className="w-full space-y-0.5">
                                     {dayEvents.slice(0, 2).map(event => (
                                       <div
                                         key={event.id}
-                                        className="text-xs px-1 py-0.5 rounded truncate text-white"
+                                        className="text-xs px-1 py-0.5 rounded truncate text-fg-on-emphasis"
                                         style={{ backgroundColor: event.color }}
                                         title={event.name}
                                       >
@@ -1774,7 +1774,7 @@ export function TeamMemberDrawer({
                                       </div>
                                     ))}
                                     {dayEvents.length > 2 && (
-                                      <div className="text-xs text-gray-500 px-1">
+                                      <div className="text-xs text-fg-muted-alt px-1">
                                         +{dayEvents.length - 2} more
                                       </div>
                                     )}
@@ -1787,34 +1787,34 @@ export function TeamMemberDrawer({
                       ) : calendarView === "week" ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between mb-4">
-                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronLeft className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
-                            <div className="text-center text-sm font-semibold text-gray-900">
+                            <div className="text-center text-sm font-semibold text-fg-alt">
                               {weekLabel}
                             </div>
-                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronRight className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
                           </div>
                           {/* Week View with Day Rows */}
                           <div className="space-y-2">
                             {weekDates.map((date, idx) => (
                               <div key={idx} className="flex items-start gap-3">
-                                <div className="w-24 flex-shrink-0 text-sm font-semibold text-gray-900 pt-2">
+                                <div className="w-24 flex-shrink-0 text-sm font-semibold text-fg-alt pt-2">
                                   {WEEKDAY_NAMES[(date.getDay() + 6) % 7]}
-                                  <div className="text-xs text-gray-500 font-normal">
+                                  <div className="text-xs text-fg-muted-alt font-normal">
                                     {date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                                   </div>
                                 </div>
                                 <div
                                   onClick={() => openCreateEventForDate(date)}
-                                  className="flex-1 min-h-[80px] bg-gray-50 rounded-lg border border-gray-200 p-3 relative cursor-pointer hover:bg-gray-100"
+                                  className="flex-1 min-h-[80px] bg-surface-subtle rounded-lg border border-line-alt p-3 relative cursor-pointer hover:bg-surface-muted-alt"
                                 >
                                   {eventsForDate(date).map((event) => (
                                     <div
                                       key={event.id}
-                                      className="p-2 rounded text-xs font-medium text-white mb-1"
+                                      className="p-2 rounded text-xs font-medium text-fg-on-emphasis mb-1"
                                       style={{ backgroundColor: event.color }}
                                     >
                                       {event.name}
@@ -1827,12 +1827,12 @@ export function TeamMemberDrawer({
                         </div>
                       ) : calendarView === "schedule" ? (
                         <div className="space-y-3">
-                          <div className="text-center text-sm font-semibold text-gray-900 mb-4">
+                          <div className="text-center text-sm font-semibold text-fg-alt mb-4">
                             Upcoming Events
                           </div>
                           {calendarEvents.length === 0 ? (
-                            <div className="text-center py-12 text-gray-500">
-                              <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                            <div className="text-center py-12 text-fg-muted-alt">
+                              <Calendar className="w-12 h-12 mx-auto mb-3 text-fg-subtle-alt" />
                               <p className="text-sm">No scheduled events</p>
                             </div>
                           ) : (
@@ -1842,11 +1842,11 @@ export function TeamMemberDrawer({
                                 .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
                                 .map((event) => (
                                   <div key={event.id} className="border-l-4 pl-4 py-2 group relative" style={{ borderColor: event.color }}>
-                                    <div className="text-xs font-semibold text-gray-500 mb-1">
+                                    <div className="text-xs font-semibold text-fg-muted-alt mb-1">
                                       {new Date(event.start).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                                     </div>
-                                    <div className="text-sm font-semibold text-gray-900">{event.name}</div>
-                                    <div className="text-xs text-gray-600 mt-1">
+                                    <div className="text-sm font-semibold text-fg-alt">{event.name}</div>
+                                    <div className="text-xs text-fg-tertiary-alt mt-1">
                                       {new Date(event.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} –{" "}
                                       {new Date(event.end).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                                     </div>
@@ -1855,7 +1855,7 @@ export function TeamMemberDrawer({
                                         setCalendarEvents((prev) => prev.filter((e) => e.id !== event.id));
                                         toast.success("Event removed");
                                       }}
-                                      className="absolute top-2 right-0 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                                      className="absolute top-2 right-0 text-fg-subtle-alt hover:text-danger-fg-500 opacity-0 group-hover:opacity-100 transition-opacity"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
@@ -1867,20 +1867,20 @@ export function TeamMemberDrawer({
                       ) : (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between mb-4">
-                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronLeft className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(-1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronLeft className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
-                            <div className="text-center text-sm font-semibold text-gray-900">
+                            <div className="text-center text-sm font-semibold text-fg-alt">
                               {dayLabel}
                             </div>
-                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-gray-100 rounded">
-                              <ChevronRight className="w-5 h-5 text-gray-600" />
+                            <button onClick={() => navigateCalendar(1)} className="p-1 hover:bg-surface-muted-alt rounded">
+                              <ChevronRight className="w-5 h-5 text-fg-tertiary-alt" />
                             </button>
                           </div>
                           <div className="grid grid-cols-1 gap-2">
                             {Array.from({ length: 12 }, (_, i) => i + 8).map((hour) => (
-                              <div key={hour} className="flex items-start gap-2 border-t border-gray-100 pt-2">
-                                <div className="w-16 text-xs text-gray-500">{hour}:00 {hour < 12 ? 'AM' : 'PM'}</div>
+                              <div key={hour} className="flex items-start gap-2 border-t border-line-subtle-alt pt-2">
+                                <div className="w-16 text-xs text-fg-muted-alt">{hour}:00 {hour < 12 ? 'AM' : 'PM'}</div>
                                 <div
                                   onClick={() => {
                                     setNewEvent((prev) => ({
@@ -1890,7 +1890,7 @@ export function TeamMemberDrawer({
                                     }));
                                     setShowCreateEventModal(true);
                                   }}
-                                  className="flex-1 h-12 bg-gray-50 rounded relative cursor-pointer hover:bg-gray-100"
+                                  className="flex-1 h-12 bg-surface-subtle rounded relative cursor-pointer hover:bg-surface-muted-alt"
                                 >
                                   {calendarEvents
                                     .filter((event) => {
@@ -1900,7 +1900,7 @@ export function TeamMemberDrawer({
                                     .map((event) => (
                                       <div
                                         key={event.id}
-                                        className="absolute inset-x-0 top-0 p-2 rounded text-xs font-medium text-white"
+                                        className="absolute inset-x-0 top-0 p-2 rounded text-xs font-medium text-fg-on-emphasis"
                                         style={{ backgroundColor: event.color }}
                                       >
                                         {event.name}
@@ -1920,30 +1920,30 @@ export function TeamMemberDrawer({
                   </div>
 
                   {/* Account Settings Section */}
-                  <div className="border-t border-gray-300 pt-6">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-4">Account Settings</h3>
+                  <div className="border-t border-line-strong-alt pt-6">
+                    <h3 className="text-sm font-semibold text-fg-alt mb-4">Account Settings</h3>
                     <Accordion type="single" collapsible className="w-full">
-                      <AccordionItem value="connected-accounts" className="border border-gray-200 rounded-lg mb-3 px-4">
-                        <AccordionTrigger className="text-sm font-medium text-gray-900">
+                      <AccordionItem value="connected-accounts" className="border border-line-alt rounded-lg mb-3 px-4">
+                        <AccordionTrigger className="text-sm font-medium text-fg-alt">
                           Connected Accounts
                         </AccordionTrigger>
                         <AccordionContent>
                           <div className="space-y-3 pt-2">
                             {connectedAccounts.length === 0 && (
-                              <p className="text-sm text-gray-500 py-2">No accounts connected yet.</p>
+                              <p className="text-sm text-fg-muted-alt py-2">No accounts connected yet.</p>
                             )}
                             {connectedAccounts.map((account) => (
-                              <div key={account.id} className="flex items-center gap-4 p-3 border border-gray-200 rounded-lg bg-white">
+                              <div key={account.id} className="flex items-center gap-4 p-3 border border-line-alt rounded-lg bg-surface">
                                 <div className={`w-8 h-8 ${account.color} rounded-full flex items-center justify-center flex-shrink-0`}>
-                                  <span className="text-white text-sm font-bold">{account.initial}</span>
+                                  <span className="text-fg-on-emphasis text-sm font-bold">{account.initial}</span>
                                 </div>
                                 <div className="flex-1">
-                                  <div className="text-sm font-semibold text-gray-900">{account.provider}</div>
-                                  <div className="text-xs text-gray-500">{account.email}</div>
+                                  <div className="text-sm font-semibold text-fg-alt">{account.provider}</div>
+                                  <div className="text-xs text-fg-muted-alt">{account.email}</div>
                                 </div>
                                 <button
                                   onClick={() => handleDisconnectAccount(account.id)}
-                                  className="text-sm font-medium text-red-600 hover:text-red-700"
+                                  className="text-sm font-medium text-danger-fg-600 hover:text-danger-fg-700"
                                 >
                                   Disconnect
                                 </button>
@@ -1953,8 +1953,8 @@ export function TeamMemberDrawer({
                         </AccordionContent>
                       </AccordionItem>
 
-                      <AccordionItem value="connect-new" className="border border-gray-200 rounded-lg px-4">
-                        <AccordionTrigger className="text-sm font-medium text-gray-900">
+                      <AccordionItem value="connect-new" className="border border-line-alt rounded-lg px-4">
+                        <AccordionTrigger className="text-sm font-medium text-fg-alt">
                           Connect New Account
                         </AccordionTrigger>
                         <AccordionContent>
@@ -1966,11 +1966,11 @@ export function TeamMemberDrawer({
                                   key={provider.id}
                                   onClick={() => handleConnectAccount(provider.id, provider.name)}
                                   disabled={isConnected}
-                                  className={`flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white transition-colors ${isConnected ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-50"
+                                  className={`flex items-center gap-3 p-3 border border-line-alt rounded-lg bg-surface transition-colors ${isConnected ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-subtle"
                                     }`}
                                 >
                                   <div className={`w-6 h-6 ${provider.color} ${provider.rounded}`}></div>
-                                  <span className="text-sm font-medium text-gray-900">
+                                  <span className="text-sm font-medium text-fg-alt">
                                     {provider.name}{isConnected ? " (connected)" : ""}
                                   </span>
                                 </button>
@@ -1996,13 +1996,13 @@ export function TeamMemberDrawer({
               {/* Services Tab */}
               {activeTab === "services" && (
                 <div className="space-y-6">
-                  <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
-                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                      <Package className="w-5 h-5 text-blue-600" />
+                  <div className="flex items-center gap-3 p-4 bg-primary-50 rounded-lg">
+                    <div className="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center">
+                      <Package className="w-5 h-5 text-primary-fg-600" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-base font-semibold text-gray-900">Assigned Services</h3>
-                      <p className="text-xs text-gray-600">Select services this team member can provide</p>
+                      <h3 className="text-base font-semibold text-fg-alt">Assigned Services</h3>
+                      <p className="text-xs text-fg-tertiary-alt">Select services this team member can provide</p>
                     </div>
                   </div>
 
@@ -2011,25 +2011,25 @@ export function TeamMemberDrawer({
                       <div
                         key={service.id}
                         onClick={() => toggleService(service.id)}
-                        className={`p-4 border-2 rounded-xl cursor-pointer transition-colors ${service.selected ? "border-blue-400 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"
+                        className={`p-4 border-2 rounded-xl cursor-pointer transition-colors ${service.selected ? "border-primary-400 bg-primary-50" : "border-line-alt bg-surface hover:bg-surface-subtle"
                           }`}
                       >
                         <div className="flex items-start gap-4">
-                          <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 ${service.selected ? "bg-blue-600 border-blue-600" : "bg-white border-gray-300"
+                          <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 ${service.selected ? "bg-primary-600 border-primary-600" : "bg-surface border-line-strong-alt"
                             }`}>
-                            {service.selected && <CheckCircle className="w-4 h-4 text-white" />}
+                            {service.selected && <CheckCircle className="w-4 h-4 text-fg-on-emphasis" />}
                           </div>
                           <div className="flex-1">
                             <div className="flex items-start justify-between mb-2">
                               <div>
-                                <h4 className="text-sm font-semibold text-gray-900">{service.name}</h4>
-                                <span className="inline-block mt-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                                <h4 className="text-sm font-semibold text-fg-alt">{service.name}</h4>
+                                <span className="inline-block mt-1 px-2 py-0.5 bg-primary-100 text-primary-fg-700 rounded text-xs font-medium">
                                   {service.category}
                                 </span>
                               </div>
                               <div className="text-right">
-                                <div className="text-sm font-bold text-blue-600">${service.price}</div>
-                                <div className="text-xs text-gray-500">{service.duration} min</div>
+                                <div className="text-sm font-bold text-primary-fg-600">${service.price}</div>
+                                <div className="text-xs text-fg-muted-alt">{service.duration} min</div>
                               </div>
                             </div>
                           </div>
@@ -2045,10 +2045,10 @@ export function TeamMemberDrawer({
 
             {/* Create Event Modal */}
             {showCreateEventModal && (
-              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-                <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
-                  <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-gray-900">New Event</h3>
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+                <div className="bg-surface rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+                  <div className="sticky top-0 bg-surface border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-fg-alt">New Event</h3>
                     <button
                       onClick={() => {
                         setShowCreateEventModal(false);
@@ -2065,14 +2065,14 @@ export function TeamMemberDrawer({
                           attendees: [],
                         });
                       }}
-                      className="text-gray-400 hover:text-gray-600"
+                      className="text-fg-subtle-alt hover:text-fg-tertiary-alt"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
                   <div className="p-6 space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Event name</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Event name</label>
                       <Input
                         value={newEvent.name}
                         onChange={(e) => setNewEvent({ ...newEvent, name: e.target.value })}
@@ -2082,7 +2082,7 @@ export function TeamMemberDrawer({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Start date</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Start date</label>
                         <Input
                           type="date"
                           value={newEvent.startDate}
@@ -2091,7 +2091,7 @@ export function TeamMemberDrawer({
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Start time</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Start time</label>
                         <Input
                           type="time"
                           value={newEvent.startTime}
@@ -2103,7 +2103,7 @@ export function TeamMemberDrawer({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">End date</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">End date</label>
                         <Input
                           type="date"
                           value={newEvent.endDate}
@@ -2112,7 +2112,7 @@ export function TeamMemberDrawer({
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">End time</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">End time</label>
                         <Input
                           type="time"
                           value={newEvent.endTime}
@@ -2127,10 +2127,10 @@ export function TeamMemberDrawer({
                         checked={newEvent.allDay}
                         onCheckedChange={(checked) => setNewEvent({ ...newEvent, allDay: checked })}
                       />
-                      <span className="text-sm text-gray-700">All day</span>
+                      <span className="text-sm text-fg-secondary-alt">All day</span>
                     </label>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Location</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Location</label>
                       <Input
                         value={newEvent.location}
                         onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
@@ -2140,7 +2140,7 @@ export function TeamMemberDrawer({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Calendar</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Calendar</label>
                         <Select value={newEvent.calendar} onValueChange={(value) => setNewEvent({ ...newEvent, calendar: value })}>
                           <SelectTrigger className="w-full">
                             <SelectValue />
@@ -2153,7 +2153,7 @@ export function TeamMemberDrawer({
                         </Select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Repeat</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Repeat</label>
                         <Select value={newEvent.repeat} onValueChange={(value) => setNewEvent({ ...newEvent, repeat: value })}>
                           <SelectTrigger className="w-full">
                             <SelectValue />
@@ -2167,7 +2167,7 @@ export function TeamMemberDrawer({
                         </Select>
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-line-alt">
                       <Button
                         variant="outline"
                         onClick={() => {
@@ -2248,17 +2248,17 @@ export function TeamMemberDrawer({
 
             {/* Add Time Slot Modal */}
             {showAddSlotModal && (
-              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-                <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                  <div className="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-gray-900">Add Time Slot</h3>
-                    <button onClick={() => setShowAddSlotModal(false)} className="text-gray-400 hover:text-gray-600">
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+                <div className="bg-surface rounded-lg shadow-xl max-w-md w-full mx-4">
+                  <div className="border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-fg-alt">Add Time Slot</h3>
+                    <button onClick={() => setShowAddSlotModal(false)} className="text-fg-subtle-alt hover:text-fg-tertiary-alt">
                       <X className="w-5 h-5" />
                     </button>
                   </div>
                   <div className="p-6 space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Day</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Day</label>
                       <Select value={newSlot.day} onValueChange={(value) => setNewSlot({ ...newSlot, day: value })}>
                         <SelectTrigger className="w-full">
                           <SelectValue />
@@ -2272,7 +2272,7 @@ export function TeamMemberDrawer({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Start time</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Start time</label>
                         <Input
                           type="time"
                           value={newSlot.start}
@@ -2281,7 +2281,7 @@ export function TeamMemberDrawer({
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">End time</label>
+                        <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">End time</label>
                         <Input
                           type="time"
                           value={newSlot.end}
@@ -2290,7 +2290,7 @@ export function TeamMemberDrawer({
                         />
                       </div>
                     </div>
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-line-alt">
                       <Button variant="outline" onClick={() => setShowAddSlotModal(false)} className="text-sm">
                         Cancel
                       </Button>
@@ -2305,17 +2305,17 @@ export function TeamMemberDrawer({
 
             {/* Add Day Off Modal */}
             {showAddDayOffModal && (
-              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-                <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                  <div className="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-gray-900">Add Day Off</h3>
-                    <button onClick={() => setShowAddDayOffModal(false)} className="text-gray-400 hover:text-gray-600">
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/30">
+                <div className="bg-surface rounded-lg shadow-xl max-w-md w-full mx-4">
+                  <div className="border-b border-line-alt px-6 py-4 flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-fg-alt">Add Day Off</h3>
+                    <button onClick={() => setShowAddDayOffModal(false)} className="text-fg-subtle-alt hover:text-fg-tertiary-alt">
                       <X className="w-5 h-5" />
                     </button>
                   </div>
                   <div className="p-6 space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Date</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Date</label>
                       <Input
                         type="date"
                         value={newDayOff.date}
@@ -2324,7 +2324,7 @@ export function TeamMemberDrawer({
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Duration</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Duration</label>
                       <Select value={newDayOff.duration} onValueChange={(value) => setNewDayOff({ ...newDayOff, duration: value })}>
                         <SelectTrigger className="w-full">
                           <SelectValue />
@@ -2337,7 +2337,7 @@ export function TeamMemberDrawer({
                       </Select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Repeat</label>
+                      <label className="block text-sm font-medium text-fg-secondary-alt mb-1.5">Repeat</label>
                       <Select value={newDayOff.repeat} onValueChange={(value) => setNewDayOff({ ...newDayOff, repeat: value })}>
                         <SelectTrigger className="w-full">
                           <SelectValue />
@@ -2349,7 +2349,7 @@ export function TeamMemberDrawer({
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-end gap-2 pt-4 border-t border-line-alt">
                       <Button variant="outline" onClick={() => setShowAddDayOffModal(false)} className="text-sm">
                         Cancel
                       </Button>
@@ -2368,11 +2368,11 @@ export function TeamMemberDrawer({
 
         {/* Fixed Save / Action Footer at Bottom */}
         {member && (
-          <div className="absolute bottom-0 left-0 right-0 px-6 py-3 bg-white border-t border-gray-200 flex items-center justify-end gap-3 z-20 shadow-md">
+          <div className="absolute bottom-0 left-0 right-0 px-6 py-3 bg-surface border-t border-line-alt flex items-center justify-end gap-3 z-20 shadow-md">
             <Button
               variant="outline"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 border-gray-300 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-fg-secondary-alt hover:bg-surface-subtle border-line-strong-alt rounded-lg cursor-pointer"
             >
               Cancel
             </Button>
@@ -2436,7 +2436,7 @@ export function TeamMemberDrawer({
                 setTimeout(() => setSaveStatus("idle"), 2500);
               }}
               className={`px-5 py-2 text-sm font-medium rounded-lg shadow-sm cursor-pointer transition-all flex items-center gap-1.5 ${
-                hasUnsavedChanges ? "bg-[#1F2937] hover:bg-gray-800 text-white" : "bg-[#1F2937]/80 hover:bg-[#1F2937] text-white"
+                hasUnsavedChanges ? "bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis" : "bg-emphasis-soft-alt/80 hover:bg-emphasis-soft-alt text-fg-on-emphasis"
               }`}
             >
               {saveStatus === "saved" ? (

@@ -285,12 +285,12 @@ export default function IntegrationsPage({
       {/* 1. Header */}
       <div className="flex flex-col gap-1">
         <h1
-          className="m-0 text-[28px] font-semibold text-[#1E293B]"
+          className="m-0 text-[28px] font-semibold text-fg-soft-alt"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           Connect your business stack
         </h1>
-        <p className="m-0 text-sm text-[#475569] max-w-[680px] leading-[1.5]">
+        <p className="m-0 text-sm text-fg-tertiary-alt2 max-w-[680px] leading-[1.5]">
           Integrate the tools you use daily with Mantra assist
         </p>
       </div>
@@ -317,11 +317,11 @@ export default function IntegrationsPage({
       {hasQuery && (
         <section
           aria-label="Search results"
-          className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+          className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
         >
           <div className="flex justify-between items-center gap-3 flex-wrap">
             <h3
-              className="m-0 text-[16px] font-semibold text-[#1E293B]"
+              className="m-0 text-[16px] font-semibold text-fg-soft-alt"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Search results
@@ -329,16 +329,16 @@ export default function IntegrationsPage({
             <button
               type="button"
               onClick={handleClearSearch}
-              className="border-0 bg-transparent text-[#1d4ed8] text-xs font-semibold hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] rounded"
+              className="border-0 bg-transparent text-primary-fg-700-alt text-xs font-semibold hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
             >
               Clear search
             </button>
           </div>
 
           {searchResults.length === 0 ? (
-            <div className="border-[1.5px] border-dashed border-[#CBD5E1] rounded-xl p-9 text-center text-[#475569] flex flex-col gap-2.5 items-center bg-[#f8fafc]/60">
+            <div className="border-[1.5px] border-dashed border-line-strong rounded-xl p-9 text-center text-fg-tertiary-alt2 flex flex-col gap-2.5 items-center bg-surface-subtle/60">
               <span
-                className="text-base font-semibold text-[#1E293B]"
+                className="text-base font-semibold text-fg-soft-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Nothing matches your search
@@ -349,7 +349,7 @@ export default function IntegrationsPage({
               <button
                 type="button"
                 onClick={() => setShowRequestModal(true)}
-                className="mt-1 h-[34px] px-3.5 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+                className="mt-1 h-[34px] px-3.5 rounded-xl border-0 bg-emphasis-soft-alt3 hover:brightness-110 text-fg-on-emphasis text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Request an integration
               </button>
@@ -395,10 +395,10 @@ export default function IntegrationsPage({
       {showTelephony && (
         <section
           aria-label="Phone numbers and routing"
-          className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-3"
+          className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-3"
         >
           {phoneNumbersTableNode}
-          <p className="m-0 text-xs text-[#64748b]">
+          <p className="m-0 text-xs text-fg-muted-alt2">
             Test numbers cannot be deleted, but you can turn them off once your own number is live.
           </p>
         </section>
@@ -408,16 +408,16 @@ export default function IntegrationsPage({
       {showAll && (
         <section
           aria-label="Recommended to get started"
-          className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+          className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
         >
           <div>
             <h3
-              className="m-0 text-[16px] font-semibold text-[#1E293B]"
+              className="m-0 text-[16px] font-semibold text-fg-soft-alt"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Recommended to get started
             </h3>
-            <p className="m-0 mt-0.5 text-xs text-[#64748b]">
+            <p className="m-0 mt-0.5 text-xs text-fg-muted-alt2">
               Most clinics connect one of these first to unlock scheduling and patient follow-ups.
             </p>
           </div>
@@ -446,21 +446,21 @@ export default function IntegrationsPage({
       {showAll && includedInPlanItems.length > 0 && (
         <section
           aria-label="Included in your plan"
-          className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+          className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h3
-                className="m-0 text-[16px] font-semibold text-[#1E293B]"
+                className="m-0 text-[16px] font-semibold text-fg-soft-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Included in your plan
               </h3>
-              <p className="m-0 mt-0.5 text-xs text-[#64748b]">
+              <p className="m-0 mt-0.5 text-xs text-fg-muted-alt2">
                 Ready to connect at no extra charge with your current subscription.
               </p>
             </div>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] tabular-nums">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-success-50 text-success-fg-700-alt tabular-nums">
               {includedInPlanItems.length} included
             </span>
           </div>
@@ -492,14 +492,14 @@ export default function IntegrationsPage({
           {!showTelephony && (
             <section
               aria-label={`Your ${activeCategoryLabel} integrations`}
-              className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs"
+              className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
             >
               {connectedInCategory.length === 0 ? (
-                <div className="border-[1.5px] border-dashed border-[#CBD5E1] rounded-xl p-6 text-center bg-[#f8fafc]/70 flex flex-col items-center gap-1">
-                  <span className="text-sm font-semibold text-[#1E293B]">
+                <div className="border-[1.5px] border-dashed border-line-strong rounded-xl p-6 text-center bg-surface-subtle/70 flex flex-col items-center gap-1">
+                  <span className="text-sm font-semibold text-fg-soft-alt">
                     No {activeCategoryLabel} integrations connected yet
                   </span>
-                  <span className="text-xs text-[#64748b]">
+                  <span className="text-xs text-fg-muted-alt2">
                     Select any integration below to review details and connect your account.
                   </span>
                 </div>
@@ -531,18 +531,18 @@ export default function IntegrationsPage({
                 ? "Connect your own telephony provider"
                 : `Available ${activeCategoryLabel} integrations`
             }
-            className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+            className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
           >
             <div>
               <h3
-                className="m-0 text-[16px] font-semibold text-[#1E293B]"
+                className="m-0 text-[16px] font-semibold text-fg-soft-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {showTelephony
                   ? "Connect your own telephony provider"
                   : `Available ${activeCategoryLabel} integrations`}
               </h3>
-              <p className="m-0 mt-0.5 text-xs text-[#64748b]">
+              <p className="m-0 mt-0.5 text-xs text-fg-muted-alt2">
                 {showTelephony
                   ? "Bring your existing SIP trunk or cloud telephony account."
                   : "Built-in connections ready to configure in a few minutes."}
@@ -551,15 +551,15 @@ export default function IntegrationsPage({
 
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
               {showTelephony && (
-                <div className="border-[1.5px] border-dashed border-[#CBD5E1] rounded-xl p-4 flex flex-col gap-3 justify-between bg-[#f8fafc] h-full">
+                <div className="border-[1.5px] border-dashed border-line-strong rounded-xl p-4 flex flex-col gap-3 justify-between bg-surface-subtle h-full">
                   <div className="flex flex-col gap-1">
                     <span
-                      className="text-[15px] font-semibold text-[#1E293B]"
+                      className="text-[15px] font-semibold text-fg-soft-alt"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Don't have a number yet? Get one today.
                     </span>
-                    <span className="text-xs text-[#475569] leading-[1.5]">
+                    <span className="text-xs text-fg-tertiary-alt2 leading-[1.5]">
                       Buy a new number in minutes and let your AI agents start taking and making calls right away.
                     </span>
                   </div>
@@ -568,7 +568,7 @@ export default function IntegrationsPage({
                     <button
                       type="button"
                       onClick={onBuyNumber}
-                      className="h-8 px-4 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+                      className="h-8 px-4 rounded-xl border-0 bg-emphasis-soft-alt3 hover:brightness-110 text-fg-on-emphasis text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       Buy number
                     </button>

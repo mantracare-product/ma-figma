@@ -191,21 +191,21 @@ const SignatureDrawingPad: React.FC<{
 
   if (!isEditing && value) {
     return (
-      <div className="border border-slate-200 rounded-xl p-3 bg-white space-y-2">
+      <div className="border border-line rounded-xl p-3 bg-surface space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <PenTool className="w-3.5 h-3.5 text-blue-600" />
+          <span className="text-xs font-semibold text-fg-secondary flex items-center gap-1.5">
+            <PenTool className="w-3.5 h-3.5 text-primary-fg-600" />
             {label}
           </span>
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="text-xs font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
+            className="text-xs font-medium text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
           >
             Redraw
           </button>
         </div>
-        <div className="border border-slate-100 rounded-lg p-2 bg-slate-50/50 flex items-center justify-center min-h-[70px]">
+        <div className="border border-line-subtle rounded-lg p-2 bg-surface-subtle/50 flex items-center justify-center min-h-[70px]">
           <img src={value} alt="Signature" className="max-h-16 object-contain" />
         </div>
       </div>
@@ -213,17 +213,17 @@ const SignatureDrawingPad: React.FC<{
   }
 
   return (
-    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-200">
-        <div className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold">
-          <PenTool className="w-3.5 h-3.5 text-blue-600" />
+    <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
+      <div className="flex items-center justify-between px-3 py-2 bg-surface-subtle border-b border-line">
+        <div className="flex items-center gap-1.5 text-xs text-fg-secondary font-semibold">
+          <PenTool className="w-3.5 h-3.5 text-primary-fg-600" />
           <span>{label}</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={clearCanvas}
-            className="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1 font-medium transition-colors cursor-pointer"
+            className="text-xs text-fg-subtle hover:text-fg-secondary flex items-center gap-1 font-medium transition-colors cursor-pointer"
           >
             <Eraser className="w-3 h-3" /> Clear
           </button>
@@ -231,14 +231,14 @@ const SignatureDrawingPad: React.FC<{
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="text-xs text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+              className="text-xs text-fg-tertiary hover:text-fg font-medium cursor-pointer"
             >
               Done
             </button>
           )}
         </div>
       </div>
-      <div className="relative p-2 bg-white">
+      <div className="relative p-2 bg-surface">
         <canvas
           ref={canvasRef}
           width={360}
@@ -250,10 +250,10 @@ const SignatureDrawingPad: React.FC<{
           onTouchStart={startDrawing}
           onTouchMove={draw}
           onTouchEnd={stopDrawing}
-          className="w-full h-[90px] bg-slate-50/60 rounded-lg border border-dashed border-slate-200 cursor-crosshair touch-none"
+          className="w-full h-[90px] bg-surface-subtle/60 rounded-lg border border-dashed border-line cursor-crosshair touch-none"
         />
         {!hasDrawn && !value && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-xs text-slate-400 italic">
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-xs text-fg-subtle italic">
             Draw signature / sketch here...
           </div>
         )}
@@ -1219,25 +1219,25 @@ export default function DraggableOverviewSections({
         style={columns === 2 && isFullWidthField && !isExplicitHalf ? { gridColumn: "1 / -1" } : undefined}
         className={`group relative rounded-lg transition-all ${isThisFieldMenuOpen ? "relative z-40" : ""} ${
           isRequiredMissing
-            ? "bg-amber-50/40 border border-amber-300 shadow-2xs"
-            : "hover:bg-slate-50/70"
+            ? "bg-warning-50/40 border border-warning-300 shadow-2xs"
+            : "hover:bg-surface-subtle/70"
         } p-2 ${fieldColSpan}`}
       >
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <label className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
+            <label className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider truncate flex items-center gap-1">
               <span>{label}</span>
               {regField?.formulaConfig?.mode === "formula" && (
-                <span className="text-[9px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1 py-0.2 rounded shadow-2xs tracking-normal lowercase font-mono" title="Calculated via formula">
+                <span className="text-[9px] font-bold text-primary-fg-700 bg-primary-50 border border-primary-200 px-1 py-0.2 rounded shadow-2xs tracking-normal lowercase font-mono" title="Calculated via formula">
                   fx
                 </span>
               )}
               {regField?.tooltip && (
                 <InfoTooltip text={regField.tooltip} size="sm" />
               )}
-              {(regField?.required || section?.requiredFieldKeys?.includes(key)) && <span className="text-red-500 font-bold">*</span>}
+              {(regField?.required || section?.requiredFieldKeys?.includes(key)) && <span className="text-danger-fg-500 font-bold">*</span>}
               {isRequiredMissing && (
-                <span className="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded shadow-2xs tracking-normal">
+                <span className="text-[9px] font-bold text-warning-fg-800 bg-warning-100 border border-warning-300 px-1.5 py-0.5 rounded shadow-2xs tracking-normal">
                   Required
                 </span>
               )}
@@ -1259,7 +1259,7 @@ export default function DraggableOverviewSections({
                       setShowConfigureSubmenu(true);
                     }
                   }}
-                  className="p-0.5 text-slate-300 hover:text-blue-600 hover:rotate-45 rounded transition-all cursor-pointer"
+                  className="p-0.5 text-fg-faint hover:text-primary-fg-600 hover:rotate-45 rounded transition-all cursor-pointer"
                   title="Field settings"
                 >
                   <SettingsIcon className="w-3 h-3" />
@@ -1276,34 +1276,34 @@ export default function DraggableOverviewSections({
                       }}
                     />
                     <div
-                      className="absolute right-0 top-full mt-1.5 w-72 max-w-[90vw] max-h-[min(520px,80vh)] overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-2xl py-1 z-50 text-left animate-in fade-in zoom-in-95 duration-100"
+                      className="absolute right-0 top-full mt-1.5 w-72 max-w-[90vw] max-h-[min(520px,80vh)] overflow-y-auto bg-surface rounded-xl border border-line shadow-2xl py-1 z-50 text-left animate-in fade-in zoom-in-95 duration-100"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* 1. Configure (Admin Only) */}
                       {isUserAdmin && (
-                        <div className="border-b border-slate-100 pb-1 mb-1">
+                        <div className="border-b border-line-subtle pb-1 mb-1">
                           <button
                             type="button"
                             onClick={() => setShowConfigureSubmenu((v) => !v)}
-                            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-fg-soft hover:bg-surface-subtle transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-2">
-                              <SettingsIcon className="w-3.5 h-3.5 text-blue-600" />
+                              <SettingsIcon className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Configure</span>
                             </div>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${showConfigureSubmenu ? "rotate-180" : ""
+                              className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-150 ${showConfigureSubmenu ? "rotate-180" : ""
                                 }`}
                             />
                           </button>
 
                           {/* Configure Submenu */}
                           {showConfigureSubmenu && (
-                            <div className="px-2.5 py-2 mx-1.5 my-1 bg-slate-50/90 rounded-lg border border-slate-200/80 space-y-2.5 animate-in fade-in duration-100">
+                            <div className="px-2.5 py-2 mx-1.5 my-1 bg-surface-subtle/90 rounded-lg border border-line/80 space-y-2.5 animate-in fade-in duration-100">
                               {/* Marked as Required */}
                               <div className="space-y-1.5">
-                                <label className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                                <label className="flex items-center justify-between gap-2 text-[11px] font-semibold text-fg-secondary cursor-pointer select-none">
                                   <span>Marked as required</span>
                                   <input
                                     type="checkbox"
@@ -1322,18 +1322,18 @@ export default function DraggableOverviewSections({
                                         toast.success(`Field marked as ${isReq ? "required" : "optional"}`);
                                       }
                                     }}
-                                    className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                   />
                                 </label>
 
                                 {/* Multi-select Pipeline Stages when Marked as Required is checked */}
                                 {Boolean(regField?.required) && availablePipelineStages.length > 0 && (
-                                  <div className="pt-2 border-t border-slate-200/80 space-y-1.5 animate-in fade-in duration-150">
+                                  <div className="pt-2 border-t border-line/80 space-y-1.5 animate-in fade-in duration-150">
                                     <div className="flex items-center justify-between">
-                                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                      <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider">
                                         Required on Stages
                                       </label>
-                                      <span className="text-[10px] text-blue-600 font-semibold">
+                                      <span className="text-[10px] text-primary-fg-600 font-semibold">
                                         {(!regField.requiredStages || regField.requiredStages.length === 0 || regField.requiredStages.includes("all") || regField.requiredStages.length === availablePipelineStages.length)
                                           ? "All stages"
                                           : `${regField.requiredStages.length} of ${availablePipelineStages.length}`}
@@ -1341,7 +1341,7 @@ export default function DraggableOverviewSections({
                                     </div>
 
                                     {/* All Stages Toggle */}
-                                    <label className="flex items-center gap-2 px-2 py-1 rounded bg-slate-100/90 hover:bg-slate-200/70 text-[11px] font-semibold text-slate-800 cursor-pointer select-none transition-colors">
+                                    <label className="flex items-center gap-2 px-2 py-1 rounded bg-surface-muted/90 hover:bg-surface-strong/70 text-[11px] font-semibold text-fg-soft cursor-pointer select-none transition-colors">
                                       <input
                                         type="checkbox"
                                         checked={Boolean(
@@ -1360,13 +1360,13 @@ export default function DraggableOverviewSections({
                                             });
                                           }
                                         }}
-                                        className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                        className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                       />
                                       <span>All Stages</span>
                                     </label>
 
                                     {/* Individual Stage Checkboxes (Multi-select) */}
-                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-slate-100 bg-white p-1 rounded-lg border border-slate-200/60">
+                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-line-subtle bg-surface p-1 rounded-lg border border-line/60">
                                       {availablePipelineStages.map((stgName) => {
                                         const isAll = !regField.requiredStages || regField.requiredStages.length === 0 || regField.requiredStages.includes("all");
                                         const isChecked = isAll || regField.requiredStages.some((s) => s.toLowerCase() === stgName.toLowerCase());
@@ -1374,7 +1374,7 @@ export default function DraggableOverviewSections({
                                         return (
                                           <label
                                             key={stgName}
-                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded cursor-pointer select-none"
+                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-fg-secondary hover:text-fg hover:bg-surface-subtle rounded cursor-pointer select-none"
                                           >
                                             <input
                                               type="checkbox"
@@ -1407,7 +1407,7 @@ export default function DraggableOverviewSections({
                                                   });
                                                 }
                                               }}
-                                              className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                              className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                             />
                                             <span className="truncate">{stgName}</span>
                                           </label>
@@ -1419,7 +1419,7 @@ export default function DraggableOverviewSections({
                               </div>
 
                               {/* Fill with AI Scribe (No sparkle icon) */}
-                              <label className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-700 cursor-pointer select-none">
+                              <label className="flex items-center justify-between gap-2 text-[11px] font-medium text-fg-secondary cursor-pointer select-none">
                                 <span>Fill with AI Scribe</span>
                                 <input
                                   type="checkbox"
@@ -1430,17 +1430,17 @@ export default function DraggableOverviewSections({
                                       toast.success(`AI Scribe auto-fill ${e.target.checked ? "enabled" : "disabled"}`);
                                     }
                                   }}
-                                  className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                 />
                               </label>
 
                               {/* User Visibility Section */}
-                              <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                              <div className="pt-2 border-t border-line/80 space-y-2">
                                 <div className="flex items-center justify-between">
-                                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                                  <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider block">
                                     User Visibility
                                   </label>
-                                  <span className="text-[10px] font-medium text-blue-600">
+                                  <span className="text-[10px] font-medium text-primary-fg-600">
                                     {(() => {
                                       const vType = regField?.visibilityType || ((regField?.visibleToDepartmentIds && regField.visibleToDepartmentIds.length > 0) ? "department" : (regField?.visibleToUserIds && regField.visibleToUserIds.length > 0) ? "user" : "all");
                                       if (vType === "department") {
@@ -1471,7 +1471,7 @@ export default function DraggableOverviewSections({
                                       toast.success(`Field visibility: ${newType === "all" ? "All Users" : newType === "department" ? "By Department" : "By User"}`);
                                     }
                                   }}
-                                  className="w-full h-7 px-2 bg-white border border-slate-200 rounded text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 cursor-pointer"
+                                  className="w-full h-7 px-2 bg-surface border border-line rounded text-[11px] font-medium text-fg-secondary outline-none focus:border-primary-500 cursor-pointer"
                                 >
                                   <option value="all">All Users</option>
                                   <option value="department">By Department (Department Level)</option>
@@ -1482,7 +1482,7 @@ export default function DraggableOverviewSections({
                                 {(regField?.visibilityType === "department" || (!regField?.visibilityType && regField?.visibleToDepartmentIds && regField.visibleToDepartmentIds.length > 0)) && (
                                   <div className="pt-1.5 space-y-1.5 animate-in fade-in duration-150">
                                     <div className="flex items-center justify-between text-[10px]">
-                                      <span className="font-semibold text-slate-600">Select Departments:</span>
+                                      <span className="font-semibold text-fg-tertiary">Select Departments:</span>
                                       <div className="flex items-center gap-1.5 text-[10px]">
                                         <button
                                           type="button"
@@ -1496,11 +1496,11 @@ export default function DraggableOverviewSections({
                                               } as any);
                                             }
                                           }}
-                                          className="text-blue-600 hover:underline font-medium cursor-pointer"
+                                          className="text-primary-fg-600 hover:underline font-medium cursor-pointer"
                                         >
                                           Select all
                                         </button>
-                                        <span className="text-slate-300">|</span>
+                                        <span className="text-fg-faint">|</span>
                                         <button
                                           type="button"
                                           onClick={() => {
@@ -1512,14 +1512,14 @@ export default function DraggableOverviewSections({
                                               } as any);
                                             }
                                           }}
-                                          className="text-slate-500 hover:underline font-medium cursor-pointer"
+                                          className="text-fg-muted hover:underline font-medium cursor-pointer"
                                         >
                                           Clear
                                         </button>
                                       </div>
                                     </div>
 
-                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-slate-100 bg-white p-1 rounded-lg border border-slate-200/60">
+                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-line-subtle bg-surface p-1 rounded-lg border border-line/60">
                                       {getStoredDepartments().map((dept) => {
                                         const deptIds = regField?.visibleToDepartmentIds || [];
                                         const isChecked = deptIds.some(
@@ -1528,7 +1528,7 @@ export default function DraggableOverviewSections({
                                         return (
                                           <label
                                             key={dept.id}
-                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded cursor-pointer select-none"
+                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-fg-secondary hover:text-fg hover:bg-surface-subtle rounded cursor-pointer select-none"
                                           >
                                             <input
                                               type="checkbox"
@@ -1548,7 +1548,7 @@ export default function DraggableOverviewSections({
                                                   } as any);
                                                 }
                                               }}
-                                              className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                              className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                             />
                                             <span className="truncate" title={dept.description || dept.name}>
                                               {dept.name}
@@ -1557,7 +1557,7 @@ export default function DraggableOverviewSections({
                                         );
                                       })}
                                     </div>
-                                    <p className="text-[10px] text-slate-400 italic">
+                                    <p className="text-[10px] text-fg-subtle italic">
                                       All users in selected departments (any role) can see this field.
                                     </p>
                                   </div>
@@ -1567,7 +1567,7 @@ export default function DraggableOverviewSections({
                                 {(regField?.visibilityType === "user" || (!regField?.visibilityType && regField?.visibleToUserIds && regField.visibleToUserIds.length > 0)) && (
                                   <div className="pt-1.5 space-y-1.5 animate-in fade-in duration-150">
                                     <div className="flex items-center justify-between text-[10px]">
-                                      <span className="font-semibold text-slate-600">Select Users:</span>
+                                      <span className="font-semibold text-fg-tertiary">Select Users:</span>
                                       <div className="flex items-center gap-1.5 text-[10px]">
                                         <button
                                           type="button"
@@ -1581,11 +1581,11 @@ export default function DraggableOverviewSections({
                                               } as any);
                                             }
                                           }}
-                                          className="text-blue-600 hover:underline font-medium cursor-pointer"
+                                          className="text-primary-fg-600 hover:underline font-medium cursor-pointer"
                                         >
                                           Select all
                                         </button>
-                                        <span className="text-slate-300">|</span>
+                                        <span className="text-fg-faint">|</span>
                                         <button
                                           type="button"
                                           onClick={() => {
@@ -1597,14 +1597,14 @@ export default function DraggableOverviewSections({
                                               } as any);
                                             }
                                           }}
-                                          className="text-slate-500 hover:underline font-medium cursor-pointer"
+                                          className="text-fg-muted hover:underline font-medium cursor-pointer"
                                         >
                                           Clear
                                         </button>
                                       </div>
                                     </div>
 
-                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-slate-100 bg-white p-1 rounded-lg border border-slate-200/60">
+                                    <div className="max-h-36 overflow-y-auto space-y-1 pr-1 divide-y divide-line-subtle bg-surface p-1 rounded-lg border border-line/60">
                                       {getStoredTeamMembers().map((member) => {
                                         const memberIdStr = String(member.id);
                                         const userIds = regField?.visibleToUserIds || [];
@@ -1614,7 +1614,7 @@ export default function DraggableOverviewSections({
                                         return (
                                           <label
                                             key={memberIdStr}
-                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded cursor-pointer select-none"
+                                            className="flex items-center gap-2 pt-1 pb-0.5 px-1 text-[11px] font-medium text-fg-secondary hover:text-fg hover:bg-surface-subtle rounded cursor-pointer select-none"
                                           >
                                             <input
                                               type="checkbox"
@@ -1634,12 +1634,12 @@ export default function DraggableOverviewSections({
                                                   } as any);
                                                 }
                                               }}
-                                              className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                              className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                             />
                                             <div className="flex items-center justify-between w-full min-w-0 pr-1">
                                               <span className="truncate font-medium">{member.name}</span>
                                               {member.role && (
-                                                <span className="text-[10px] text-slate-400 truncate ml-1 shrink-0">
+                                                <span className="text-[10px] text-fg-subtle truncate ml-1 shrink-0">
                                                   {member.role}
                                                 </span>
                                               )}
@@ -1648,7 +1648,7 @@ export default function DraggableOverviewSections({
                                         );
                                       })}
                                     </div>
-                                    <p className="text-[10px] text-slate-400 italic">
+                                    <p className="text-[10px] text-fg-subtle italic">
                                       Only selected users and organization administrators can see this field.
                                     </p>
                                   </div>
@@ -1668,13 +1668,13 @@ export default function DraggableOverviewSections({
                             setShowConfigureSubmenu(false);
                             setEditingFieldDef(regField);
                           }}
-                          className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer border-b border-slate-100 pb-1 mb-1"
+                          className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-fg-soft hover:bg-surface-subtle transition-colors cursor-pointer border-b border-line-subtle pb-1 mb-1"
                         >
                           <div className="flex items-center gap-2">
-                            <Sliders className="w-3.5 h-3.5 text-blue-600" />
+                            <Sliders className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>Advanced Settings</span>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                          <ArrowRight className="w-3.5 h-3.5 text-fg-subtle" />
                         </button>
                       )}
 
@@ -1687,9 +1687,9 @@ export default function DraggableOverviewSections({
                           handleRemoveFieldFromSection(sectionId, key);
                           toast.success(`Field "${regField?.label || key}" hidden`);
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
                       >
-                        <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                        <EyeOff className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>Hide</span>
                       </button>
 
@@ -1705,13 +1705,13 @@ export default function DraggableOverviewSections({
                             toast.success(`Field "${regField.label || key}" ${nextVal ? "set to show always" : "will auto-hide when empty"}`);
                           }
                         }}
-                        className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2">
-                          <Eye className="w-3.5 h-3.5 text-slate-400" />
+                          <Eye className="w-3.5 h-3.5 text-fg-subtle" />
                           <span>Show always</span>
                         </div>
-                        {regField?.showAlways && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                        {regField?.showAlways && <Check className="w-3.5 h-3.5 text-success-fg-600" />}
                       </button>
                     </div>
                   </>
@@ -1722,7 +1722,7 @@ export default function DraggableOverviewSections({
               <button
                 type="button"
                 onClick={() => handleRemoveFieldFromSection(sectionId, key)}
-                className="p-0.5 text-slate-300 hover:text-rose-500 rounded transition-colors cursor-pointer"
+                className="p-0.5 text-fg-faint hover:text-accent-rose-fg-500 rounded transition-colors cursor-pointer"
                 title="Remove field from section"
               >
                 <X className="w-3 h-3" />
@@ -1745,76 +1745,76 @@ export default function DraggableOverviewSections({
             value={rawVal || ""}
             onChange={(e) => setVal(e.target.value)}
             placeholder={mode === "service" ? (regField?.placeholder || "e.g. Initial Consultation") : "Enter full name"}
-            className="w-full px-3 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+            className="w-full px-3 py-1.5 bg-surface-subtle/70 border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:bg-surface focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         ) : key === "email" || key === "email_id" ? (
-          <div className="flex items-center justify-between bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium">
+          <div className="flex items-center justify-between bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5 text-fg-soft font-medium">
             <input
               type="email"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="client@email.com"
-              className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft focus:outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <button
               type="button"
               onClick={() => handleCopy(rawVal || "", "Email")}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded transition-colors shrink-0 cursor-pointer"
+              className="p-1 text-fg-subtle hover:text-fg-tertiary rounded transition-colors shrink-0 cursor-pointer"
               title="Copy email"
             >
               {copiedKey === "Email" ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                <Check className="w-3.5 h-3.5 text-success-fg-500" />
               ) : (
                 <Mail className="w-3.5 h-3.5" />
               )}
             </button>
           </div>
         ) : key === "phone" ? (
-          <div className="flex items-center justify-between bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium">
+          <div className="flex items-center justify-between bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5 text-fg-soft font-medium">
             <input
               type="tel"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="+1 (555) 000-0000"
-              className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft focus:outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <button
               type="button"
               onClick={() => handleCopy(rawVal || "", "Phone number")}
-              className="p-1 text-slate-400 hover:text-slate-600 rounded transition-colors shrink-0 cursor-pointer"
+              className="p-1 text-fg-subtle hover:text-fg-tertiary rounded transition-colors shrink-0 cursor-pointer"
               title="Copy phone"
             >
               {copiedKey === "Phone number" ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                <Check className="w-3.5 h-3.5 text-success-fg-500" />
               ) : (
                 <PhoneOutgoing className="w-3.5 h-3.5" />
               )}
             </button>
           </div>
         ) : key === "location" ? (
-          <div className="flex items-center gap-1.5 bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5">
+            <MapPin className="w-3 h-3 text-fg-subtle shrink-0" />
             <input
               type="text"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="City, State"
-              className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft focus:outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
         ) : key === "country" ? (
-          <div className="flex items-center gap-1.5 bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <Globe className="w-3 h-3 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5">
+            <Globe className="w-3 h-3 text-fg-subtle shrink-0" />
             <input
               type="text"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="Country"
-              className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft focus:outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
@@ -1822,7 +1822,7 @@ export default function DraggableOverviewSections({
           <select
             value={rawVal || "Active"}
             onChange={(e) => setVal(e.target.value)}
-            className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+            className="w-full px-3 py-1.5 bg-surface border border-line rounded-lg text-xs font-semibold text-fg-soft focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <option value="Active">Active</option>
@@ -1835,17 +1835,17 @@ export default function DraggableOverviewSections({
           <div className="relative">
             <div
               onClick={() => setResponsibleDropdownOpen(!responsibleDropdownOpen)}
-              className="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 cursor-pointer hover:border-blue-400 transition-all"
+              className="flex items-center justify-between bg-surface border border-line rounded-lg px-3 py-1.5 cursor-pointer hover:border-primary-400 transition-all"
             >
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px]">
+                <div className="w-5 h-5 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[10px]">
                   {(rawVal || "Unassigned").charAt(0).toUpperCase()}
                 </div>
-                <span className="text-xs font-semibold text-slate-800">
+                <span className="text-xs font-semibold text-fg-soft">
                   {rawVal || "Unassigned"}
                 </span>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle" />
             </div>
 
             {responsibleDropdownOpen && (
@@ -1854,7 +1854,7 @@ export default function DraggableOverviewSections({
                   className="fixed inset-0 z-40"
                   onClick={() => setResponsibleDropdownOpen(false)}
                 />
-                <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-white rounded-xl shadow-xl border border-slate-200 py-1 overflow-hidden">
+                <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-surface rounded-xl shadow-xl border border-line py-1 overflow-hidden">
                   {teamMembers.map((person) => (
                     <button
                       key={person}
@@ -1864,12 +1864,12 @@ export default function DraggableOverviewSections({
                         setResponsibleDropdownOpen(false);
                         toast.success(`Assigned to ${person}`);
                       }}
-                      className="w-full px-3 py-2 text-left hover:bg-blue-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left hover:bg-primary-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px]">
+                      <div className="w-5 h-5 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[10px]">
                         {person.charAt(0)}
                       </div>
-                      <span className="text-xs font-medium text-slate-800">{person}</span>
+                      <span className="text-xs font-medium text-fg-soft">{person}</span>
                     </button>
                   ))}
                 </div>
@@ -1882,7 +1882,7 @@ export default function DraggableOverviewSections({
               selectedProcesses.map((proc, pIdx) => (
                 <div
                   key={pIdx}
-                  className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-lg shadow-2xs select-none"
+                  className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary-50 border border-primary-200 text-primary-fg-700 text-xs font-semibold rounded-lg shadow-2xs select-none"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <span>{proc}</span>
@@ -1892,7 +1892,7 @@ export default function DraggableOverviewSections({
                       const updated = selectedProcesses.filter((_, i) => i !== pIdx);
                       onSelectedProcessesChange(updated);
                     }}
-                    className="w-3.5 h-3.5 rounded-full hover:bg-blue-100 flex items-center justify-center text-blue-400 hover:text-blue-700 transition-colors cursor-pointer"
+                    className="w-3.5 h-3.5 rounded-full hover:bg-primary-100 flex items-center justify-center text-primary-fg-400 hover:text-primary-fg-700 transition-colors cursor-pointer"
                     title="Remove process"
                   >
                     <X className="w-2.5 h-2.5" />
@@ -1908,7 +1908,7 @@ export default function DraggableOverviewSections({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 px-2 py-0.5 border border-dashed border-slate-300 text-slate-600 hover:border-blue-400 hover:text-blue-600 text-xs rounded-md font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 border border-dashed border-line-strong text-fg-tertiary hover:border-primary-400 hover:text-primary-fg-600 text-xs rounded-md font-medium transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Plus className="w-3 h-3" />
@@ -1985,11 +1985,11 @@ export default function DraggableOverviewSections({
                   {medsList.map((med: any, mIdx: number) => (
                     <div
                       key={med.id || mIdx}
-                      className="p-3 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2.5 hover:border-slate-300 transition-colors"
+                      className="p-3 bg-surface border border-line rounded-xl shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
                     >
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          <span className="w-5 h-5 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-[10px] font-bold">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-line-subtle">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <span className="w-5 h-5 rounded-full bg-primary-50 text-primary-fg-700 flex items-center justify-center text-[10px] font-bold">
                             {mIdx + 1}
                           </span>
                           <span>Medication {mIdx + 1}</span>
@@ -2002,7 +2002,7 @@ export default function DraggableOverviewSections({
                               setVal(updated);
                               toast.success(`Medication ${mIdx + 1} removed`);
                             }}
-                            className="p-1 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
+                            className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded-md hover:bg-danger-50 transition-colors cursor-pointer"
                             title="Remove medication"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2012,7 +2012,7 @@ export default function DraggableOverviewSections({
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="col-span-2">
-                          <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
+                          <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-0.5">
                             Medicine Name
                           </label>
                           <input
@@ -2024,13 +2024,13 @@ export default function DraggableOverviewSections({
                               setVal(updated);
                             }}
                             placeholder="e.g. Paracetamol, Cetirizine"
-                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-blue-500"
+                            className="w-full px-2.5 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:bg-surface focus:border-primary-500"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
+                          <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-0.5">
                             Strength
                           </label>
                           <input
@@ -2042,13 +2042,13 @@ export default function DraggableOverviewSections({
                               setVal(updated);
                             }}
                             placeholder="e.g. 500 mg, 10 mg"
-                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:bg-white focus:border-blue-500"
+                            className="w-full px-2.5 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:bg-surface focus:border-primary-500"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5">
+                          <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider mb-0.5">
                             Form
                           </label>
                           <select
@@ -2058,7 +2058,7 @@ export default function DraggableOverviewSections({
                               updated[mIdx] = { ...updated[mIdx], form: e.target.value };
                               setVal(updated);
                             }}
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                            className="w-full px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             <option value="Tablet">Tablet</option>
@@ -2089,7 +2089,7 @@ export default function DraggableOverviewSections({
                       setVal([...medsList, newMed]);
                       toast.success(`Medication ${medsList.length + 1} added`);
                     }}
-                    className="w-full py-2 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 hover:border-slate-400 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                    className="w-full py-2 bg-surface-subtle hover:bg-surface-muted border border-dashed border-line-strong hover:border-line-stronger rounded-xl text-xs font-semibold text-fg-secondary flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Medication
@@ -2124,7 +2124,7 @@ export default function DraggableOverviewSections({
           regField?.key === "patient_precautions" ||
           (Array.isArray(rawVal) && (rawVal.length === 0 || typeof rawVal[0] === "string")) ? (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5 min-h-[30px] p-2 bg-slate-50/70 border border-slate-200 rounded-lg">
+            <div className="flex flex-wrap items-center gap-1.5 min-h-[30px] p-2 bg-surface-subtle/70 border border-line rounded-lg">
               {(() => {
                 const currentArr: string[] = Array.isArray(rawVal)
                   ? (rawVal as string[])
@@ -2146,7 +2146,7 @@ export default function DraggableOverviewSections({
                 return currentArr.map((item: string, idx: number) => (
                   <div
                     key={idx}
-                    className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg shadow-2xs select-none hover:border-blue-400 transition-colors"
+                    className="group relative inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface border border-line-strong text-fg-soft text-xs font-semibold rounded-lg shadow-2xs select-none hover:border-primary-400 transition-colors"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <span>{typeof item === "string" ? item : JSON.stringify(item)}</span>
@@ -2156,7 +2156,7 @@ export default function DraggableOverviewSections({
                         const updated = currentArr.filter((_: any, i: number) => i !== idx);
                         setVal(updated);
                       }}
-                      className="w-3.5 h-3.5 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+                      className="w-3.5 h-3.5 rounded-full hover:bg-surface-muted flex items-center justify-center text-fg-subtle hover:text-danger-fg-600 transition-colors cursor-pointer"
                       title="Remove"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -2187,7 +2187,7 @@ export default function DraggableOverviewSections({
                     (e.target as HTMLInputElement).value = "";
                   }
                 }}
-                className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                className="flex-1 px-3 py-1.5 text-xs bg-surface border border-line rounded-lg outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
               <button
@@ -2208,7 +2208,7 @@ export default function DraggableOverviewSections({
                     input.value = "";
                   }
                 }}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-surface-muted hover:bg-surface-strong text-fg-secondary text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Add
@@ -2217,8 +2217,8 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField?.inputType === "money" ? (
           /* ── Currency / Money Field ── */
-          <div className="flex items-center bg-slate-50/70 border border-slate-200 rounded-lg overflow-hidden focus-within:bg-white focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
-            <span className="px-3 py-1.5 text-xs font-bold text-slate-500 bg-slate-100 border-r border-slate-200 select-none">
+          <div className="flex items-center bg-surface-subtle/70 border border-line rounded-lg overflow-hidden focus-within:bg-surface focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 transition-all">
+            <span className="px-3 py-1.5 text-xs font-bold text-fg-muted bg-surface-muted border-r border-line select-none">
               {CURRENCY_SYMBOLS[regField?.currency || "INR"] || regField?.currency || "₹"}
             </span>
             <input
@@ -2226,7 +2226,7 @@ export default function DraggableOverviewSections({
               value={rawVal ?? ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="0.00"
-              className="w-full px-3 py-1.5 bg-transparent text-xs font-medium text-slate-800 outline-none"
+              className="w-full px-3 py-1.5 bg-transparent text-xs font-medium text-fg-soft outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
@@ -2237,26 +2237,26 @@ export default function DraggableOverviewSections({
               type="button"
               onClick={() => setVal(rawVal === "Yes" ? "No" : "Yes")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${rawVal === "Yes"
-                ? "bg-emerald-600 text-white shadow-xs"
+                ? "bg-success-600 text-fg-on-emphasis shadow-xs"
                 : rawVal === "No"
-                  ? "bg-rose-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-accent-rose-600 text-fg-on-emphasis shadow-xs"
+                  : "bg-surface-muted text-fg-tertiary hover:bg-surface-strong"
                 }`}
             >
               {rawVal || "Select (Yes / No)"}
             </button>
-            <span className="text-xs text-slate-400">Click to toggle</span>
+            <span className="text-xs text-fg-subtle">Click to toggle</span>
           </div>
         ) : regField?.inputType === "link" ? (
           /* ── Link Field ── */
-          <div className="flex items-center justify-between bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
-            <LinkIcon className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-1.5" />
+          <div className="flex items-center justify-between bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5 focus-within:bg-surface focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 transition-all">
+            <LinkIcon className="w-3.5 h-3.5 text-fg-subtle shrink-0 mr-1.5" />
             <input
               type="url"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="https://example.com"
-              className="w-full bg-transparent text-xs text-slate-800 outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             {rawVal && (
@@ -2264,7 +2264,7 @@ export default function DraggableOverviewSections({
                 href={rawVal.startsWith("http") ? rawVal : `https://${rawVal}`}
                 target="_blank"
                 rel="noreferrer"
-                className="p-1 text-blue-600 hover:text-blue-700 rounded transition-colors shrink-0"
+                className="p-1 text-primary-fg-600 hover:text-primary-fg-700 rounded transition-colors shrink-0"
                 title="Open link in new tab"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -2273,14 +2273,14 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField?.inputType === "whatsapp_link" ? (
           /* ── WhatsApp Link Field ── */
-          <div className="flex items-center justify-between bg-slate-50/70 border border-slate-200 rounded-lg px-2.5 py-1.5 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all">
-            <span className="text-xs font-bold text-slate-500 mr-1">+91</span>
+          <div className="flex items-center justify-between bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5 focus-within:bg-surface focus-within:border-success-500 focus-within:ring-1 focus-within:ring-success-500 transition-all">
+            <span className="text-xs font-bold text-fg-muted mr-1">+91</span>
             <input
               type="tel"
               value={rawVal || ""}
               onChange={(e) => setVal(e.target.value)}
               placeholder="9876543210"
-              className="w-full bg-transparent text-xs text-slate-800 outline-none"
+              className="w-full bg-transparent text-xs text-fg-soft outline-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             {rawVal && (
@@ -2288,7 +2288,7 @@ export default function DraggableOverviewSections({
                 href={`https://wa.me/${rawVal.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-2 py-0.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded text-[10px] font-bold shrink-0 transition-colors"
+                className="px-2 py-0.5 bg-success-50 text-success-fg-700 hover:bg-success-100 rounded text-[10px] font-bold shrink-0 transition-colors"
               >
                 Chat ↗
               </a>
@@ -2296,12 +2296,12 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField?.inputType === "file" ? (
           /* ── File / Attachment Field ── */
-          <div className="border-2 border-dashed border-slate-200 rounded-xl p-3 bg-slate-50/40 hover:bg-slate-50 hover:border-blue-400 transition-all text-center cursor-pointer">
-            <Paperclip className="w-4 h-4 text-slate-400 mx-auto mb-1" />
-            <p className="text-xs font-semibold text-slate-600">
+          <div className="border-2 border-dashed border-line rounded-xl p-3 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-all text-center cursor-pointer">
+            <Paperclip className="w-4 h-4 text-fg-subtle mx-auto mb-1" />
+            <p className="text-xs font-semibold text-fg-tertiary">
               {rawVal || `Upload ${label.toLowerCase()}`}
             </p>
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-fg-subtle mt-0.5">
               {regField.mediaConfig?.acceptedFormats && regField.mediaConfig.acceptedFormats.length > 0
                 ? regField.mediaConfig.acceptedFormats.join(", ")
                 : "PDF, DOCX, JPG"}
@@ -2313,18 +2313,18 @@ export default function DraggableOverviewSections({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-semibold text-slate-800 transition-all cursor-pointer shadow-2xs outline-none group text-left"
+                className="w-full flex items-center justify-between px-3 py-2 bg-surface border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-semibold text-fg-soft transition-all cursor-pointer shadow-2xs outline-none group text-left"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <span className={effectiveVal ? "text-slate-800 truncate" : "text-slate-400 font-normal truncate"}>
+                <span className={effectiveVal ? "text-fg-soft truncate" : "text-fg-subtle font-normal truncate"}>
                   {regField.options?.find(o => o.value === effectiveVal)?.label || effectiveVal || `Select ${label}...`}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 ml-2 transition-transform duration-150" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg-tertiary shrink-0 ml-2 transition-transform duration-150" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              className="w-72 max-h-64 overflow-y-auto p-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 animate-in fade-in-80 zoom-in-95"
+              className="w-72 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-50 animate-in fade-in-80 zoom-in-95"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {regField.options && regField.options.length > 0 ? (
@@ -2335,12 +2335,12 @@ export default function DraggableOverviewSections({
                       key={opt.id}
                       onClick={() => setVal(opt.value)}
                       className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${isSelected
-                        ? "bg-blue-50 text-blue-700 font-semibold"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                        : "text-fg-secondary hover:bg-surface-subtle hover:text-fg"
                         }`}
                     >
                       <span className="truncate">{opt.label}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />}
                     </DropdownMenuItem>
                   );
                 })
@@ -2352,19 +2352,19 @@ export default function DraggableOverviewSections({
                       key={optVal}
                       onClick={() => setVal(optVal)}
                       className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${isSelected
-                        ? "bg-blue-50 text-blue-700 font-semibold"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                        : "text-fg-secondary hover:bg-surface-subtle hover:text-fg"
                         }`}
                     >
                       <span className="truncate">{optVal}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />}
                     </DropdownMenuItem>
                   );
                 })
               )}
               {regField && regField.permissions?.canAddOptions !== false && (
-                <div className="pt-1.5 mt-1 border-t border-slate-100 px-1">
-                  <div className="flex items-center gap-1.5 p-1 bg-slate-50 rounded-lg">
+                <div className="pt-1.5 mt-1 border-t border-line-subtle px-1">
+                  <div className="flex items-center gap-1.5 p-1 bg-surface-subtle rounded-lg">
                     <input
                       type="text"
                       placeholder="+ Add option..."
@@ -2381,7 +2381,7 @@ export default function DraggableOverviewSections({
                         }
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      className="flex-1 min-w-0 bg-white border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                      className="flex-1 min-w-0 bg-surface border border-line rounded px-2 py-1 text-[11px] text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:border-primary-500"
                     />
                     <button
                       type="button"
@@ -2389,7 +2389,7 @@ export default function DraggableOverviewSections({
                         e.stopPropagation();
                         handleAddOptionToField(regField);
                       }}
-                      className="px-2 py-1 bg-blue-600 text-white rounded text-[11px] font-semibold hover:bg-blue-700 cursor-pointer shrink-0"
+                      className="px-2 py-1 bg-primary-600 text-fg-on-emphasis rounded text-[11px] font-semibold hover:bg-primary-700 cursor-pointer shrink-0"
                     >
                       Add
                     </button>
@@ -2412,7 +2412,7 @@ export default function DraggableOverviewSections({
             onChange={(e) => setVal(e.target.value)}
             placeholder={regField?.placeholder || `Enter ${label.toLowerCase()}`}
             rows={2}
-            className="w-full px-3 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all resize-y"
+            className="w-full px-3 py-1.5 bg-surface-subtle/70 border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:bg-surface focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all resize-y"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         ) : (
@@ -2431,7 +2431,7 @@ export default function DraggableOverviewSections({
             value={effectiveVal ?? ""}
             onChange={(e) => setVal(e.target.value)}
             placeholder={regField?.placeholder || `Enter ${label.toLowerCase()}`}
-            className="w-full px-3 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+            className="w-full px-3 py-1.5 bg-surface-subtle/70 border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:bg-surface focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         )}
@@ -2462,20 +2462,20 @@ export default function DraggableOverviewSections({
               onDragStart={(e) => handleSectionDragStart(e, sIdx)}
               onDragOver={(e) => handleSectionDragOver(e, sIdx)}
               onDrop={(e) => handleSectionDrop(e, sIdx)}
-              className={`bg-white rounded-xl border transition-all shadow-xs ${isThisSectionActive ? "overflow-visible relative z-30" : "overflow-hidden relative z-0"
+              className={`bg-surface rounded-xl border transition-all shadow-xs ${isThisSectionActive ? "overflow-visible relative z-30" : "overflow-hidden relative z-0"
                 } ${isSectionDragged
-                  ? "opacity-30 border-2 border-dashed border-blue-500"
+                  ? "opacity-30 border-2 border-dashed border-primary-500"
                   : isSectionDragOver
-                    ? "border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/30"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-primary-500 ring-2 ring-primary-500/20 bg-primary-50/30"
+                    : "border-line hover:border-line-strong"
                 }`}
             >
               {/* Section Header */}
-              <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-white">
+              <div className="p-4 border-b border-line-subtle flex items-center justify-between gap-3 bg-surface">
                 <div className="flex items-center gap-2 min-w-0">
                   {/* Grip Handle for Section Reordering */}
                   <span
-                    className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 transition-colors p-1 -ml-1 rounded"
+                    className="cursor-grab active:cursor-grabbing text-fg-faint hover:text-fg-tertiary transition-colors p-1 -ml-1 rounded"
                     title="Drag to reorder this section"
                   >
                     <GripVertical className="w-4 h-4" />
@@ -2493,12 +2493,12 @@ export default function DraggableOverviewSections({
                           if (e.key === "Escape") setEditingSectionId(null);
                         }}
                         autoFocus
-                        className="text-xs font-bold px-2 py-0.5 border border-blue-500 rounded bg-white text-slate-900 focus:outline-none"
+                        className="text-xs font-bold px-2 py-0.5 border border-primary-500 rounded bg-surface text-fg focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleSaveSectionTitle(section.id)}
-                        className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                        className="p-1 text-success-fg-600 hover:bg-success-50 rounded"
                         title="Save title"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -2506,7 +2506,7 @@ export default function DraggableOverviewSections({
                       <button
                         type="button"
                         onClick={() => setEditingSectionId(null)}
-                        className="p-1 text-slate-400 hover:bg-slate-100 rounded"
+                        className="p-1 text-fg-subtle hover:bg-surface-muted rounded"
                         title="Cancel"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -2516,7 +2516,7 @@ export default function DraggableOverviewSections({
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <h3
-                          className="text-xs font-bold text-slate-700 uppercase tracking-wider truncate"
+                          className="text-xs font-bold text-fg-secondary uppercase tracking-wider truncate"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {section.title}
@@ -2528,7 +2528,7 @@ export default function DraggableOverviewSections({
                               setEditingSectionId(section.id);
                               setEditingSectionTitle(section.title);
                             }}
-                            className="p-0.5 text-slate-300 hover:text-slate-600 rounded opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity"
+                            className="p-0.5 text-fg-faint hover:text-fg-tertiary rounded opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity"
                             title="Rename section"
                           >
                             <Pencil className="w-3 h-3" />
@@ -2536,7 +2536,7 @@ export default function DraggableOverviewSections({
                         )}
                       </div>
                       {section.description && (
-                        <p className="text-[11px] text-slate-400 font-normal leading-tight truncate">
+                        <p className="text-[11px] text-fg-subtle font-normal leading-tight truncate">
                           {section.description}
                         </p>
                       )}
@@ -2559,7 +2559,7 @@ export default function DraggableOverviewSections({
                             [section.id]: !isSectionCollapsed,
                           }))
                         }
-                        className="p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="p-1 text-fg-subtle hover:text-primary-fg-600 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                         title={isSectionCollapsed ? "Expand section" : "Collapse section"}
                       >
                         <ChevronDown
@@ -2575,7 +2575,7 @@ export default function DraggableOverviewSections({
                   <button
                     type="button"
                     onClick={() => setCustomizeSection(section)}
-                    className="p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="p-1 text-fg-subtle hover:text-primary-fg-600 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                     title="Customize layout & fields"
                   >
                     <SettingsIcon className="w-3.5 h-3.5" />
@@ -2586,7 +2586,7 @@ export default function DraggableOverviewSections({
                     <button
                       type="button"
                       onClick={() => handleDeleteSection(section.id)}
-                      className="p-1 text-slate-300 hover:text-rose-500 rounded hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="p-1 text-fg-faint hover:text-accent-rose-fg-500 rounded hover:bg-accent-rose-50 transition-colors cursor-pointer"
                       title="Delete section"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -2608,7 +2608,7 @@ export default function DraggableOverviewSections({
 
                 return (
                   <div
-                    className={`p-3 bg-white min-h-[50px] ${gridContainerClass}`}
+                    className={`p-3 bg-surface min-h-[50px] ${gridContainerClass}`}
                     style={
                       isMultiCol && sectionGridCols > 1
                         ? {
@@ -2635,17 +2635,17 @@ export default function DraggableOverviewSections({
                       </div>
                     ) : section.fieldKeys.length === 0 ? (
                       <div
-                        className={`py-5 px-3 flex items-center justify-between border border-dashed border-slate-200 rounded-lg bg-slate-50/50 ${spanAllClass}`}
+                        className={`py-5 px-3 flex items-center justify-between border border-dashed border-line rounded-lg bg-surface-subtle/50 ${spanAllClass}`}
                         style={isMultiCol ? { gridColumn: "1 / -1" } : undefined}
                       >
-                        <p className="text-xs text-slate-400 font-medium">
+                        <p className="text-xs text-fg-subtle font-medium">
                           No fields in this section yet
                         </p>
                         {canAddFields && (
                           <button
                             type="button"
                             onClick={() => handleOpenSelectFieldForSection(section.id)}
-                            className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 transition-colors cursor-pointer"
+                            className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 transition-colors cursor-pointer"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             <Plus className="w-3 h-3" /> Add Field
@@ -2661,16 +2661,16 @@ export default function DraggableOverviewSections({
                           if (visibleKeys.length === 0) {
                             return (
                               <div
-                                className={`py-4 px-3 text-center border border-dashed border-slate-200 rounded-lg bg-slate-50/50 ${spanAllClass}`}
+                                className={`py-4 px-3 text-center border border-dashed border-line rounded-lg bg-surface-subtle/50 ${spanAllClass}`}
                                 style={isMultiCol ? { gridColumn: "1 / -1" } : undefined}
                               >
-                                <p className="text-xs text-slate-400 font-medium">
+                                <p className="text-xs text-fg-subtle font-medium">
                                   All fields in this section are currently hidden
                                 </p>
                                 <button
                                   type="button"
                                   onClick={() => setCustomizeSection(section)}
-                                  className="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                  className="mt-1 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline inline-flex items-center gap-1 transition-colors cursor-pointer"
                                 >
                                   <SettingsIcon className="w-3 h-3" /> Customize Layout
                                 </button>
@@ -2684,7 +2684,7 @@ export default function DraggableOverviewSections({
                             <button
                               type="button"
                               onClick={() => handleOpenSelectFieldForSection(section.id)}
-                              className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
+                              className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -2720,7 +2720,7 @@ export default function DraggableOverviewSections({
         <button
           type="button"
           onClick={() => setAddSectionModalOpen(true)}
-          className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
+          className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -2958,30 +2958,30 @@ function CustomizeLayoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emphasis/40 backdrop-blur-xs animate-in fade-in duration-150">
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150"
+        className="bg-surface rounded-2xl shadow-2xl border border-line-subtle w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header matching screenshot */}
-        <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3 border-b border-slate-100/80">
+        <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3 border-b border-line-subtle/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <SlidersHorizontal className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
+              <SlidersHorizontal className="w-5 h-5 text-primary-fg-600" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 leading-snug">
+              <h3 className="text-base font-bold text-fg leading-snug">
                 Customize Layout
               </h3>
-              <p className="text-xs text-slate-500 leading-tight">
-                {section.title} <span className="text-slate-400">(only visible to you)</span>
+              <p className="text-xs text-fg-muted leading-tight">
+                {section.title} <span className="text-fg-subtle">(only visible to you)</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 text-fg-subtle hover:text-fg-tertiary rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -2989,16 +2989,16 @@ function CustomizeLayoutModal({
         </div>
 
         {/* Section Grid Selection for Expanded View */}
-        <div className="px-5 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div className="px-5 py-3 bg-surface-subtle/80 border-b border-line-subtle flex items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-semibold text-slate-800 block">
+            <span className="text-xs font-semibold text-fg-soft block">
               Number of Columns
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-fg-subtle">
               Columns layout in expanded view
             </span>
           </div>
-          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-2xs">
+          <div className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-1.5 shadow-2xs">
             <input
               type="number"
               min={1}
@@ -3010,22 +3010,22 @@ function CustomizeLayoutModal({
                   setGridColumns(val);
                 }
               }}
-              className="w-12 text-center text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded bg-slate-50 py-1 border border-slate-200"
+              className="w-12 text-center text-xs font-bold text-fg-soft focus:outline-none focus:ring-1 focus:ring-primary-500 rounded bg-surface-subtle py-1 border border-line"
               title="Number of columns"
             />
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-fg-muted">
               {gridColumns === 1 ? "column" : "columns"}
             </span>
           </div>
         </div>
 
         {/* Collapsed by default Toggle */}
-        <label className="px-5 py-3 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between gap-3 cursor-pointer">
+        <label className="px-5 py-3 bg-surface-subtle/50 border-b border-line-subtle flex items-center justify-between gap-3 cursor-pointer">
           <div>
-            <span className="text-xs font-semibold text-slate-800 block">
+            <span className="text-xs font-semibold text-fg-soft block">
               Collapsed by default
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-fg-subtle">
               Start with this section closed when opening this view
             </span>
           </div>
@@ -3033,19 +3033,19 @@ function CustomizeLayoutModal({
             type="checkbox"
             checked={showAsDropdown}
             onChange={(e) => setShowAsDropdown(e.target.checked)}
-            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+            className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
           />
         </label>
 
         {/* Instruction text */}
-        <div className="px-5 py-2.5 text-xs text-slate-500 leading-relaxed bg-slate-50/50 border-b border-slate-100">
+        <div className="px-5 py-2.5 text-xs text-fg-muted leading-relaxed bg-surface-subtle/50 border-b border-line-subtle">
           Drag items to reorder how fields appear for you.
         </div>
 
         {/* List of field cards */}
         <div className="p-4 space-y-2.5 overflow-y-auto flex-1 custom-scrollbar">
           {orderedKeys.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            <div className="py-8 text-center text-xs text-fg-subtle border border-dashed border-line rounded-xl">
               No fields in this section to customize.
             </div>
           ) : (
@@ -3068,22 +3068,22 @@ function CustomizeLayoutModal({
                   onDragEnd={handleDragEnd}
                   className={`group rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-all select-none ${
                     isDragging
-                      ? "opacity-30 border-dashed border-blue-400 bg-blue-50/40"
+                      ? "opacity-30 border-dashed border-primary-400 bg-primary-50/40"
                       : isOver
-                      ? "border-blue-400 bg-blue-50/30 ring-2 ring-blue-300/40"
-                      : "border-slate-200 bg-white hover:border-slate-300 shadow-2xs"
+                      ? "border-primary-400 bg-primary-50/30 ring-2 ring-primary-300/40"
+                      : "border-line bg-surface hover:border-line-strong shadow-2xs"
                   }`}
                 >
                   {/* Left: Drag grip, label */}
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <span
-                      className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-0.5 shrink-0"
+                      className="cursor-grab active:cursor-grabbing text-fg-subtle hover:text-fg-tertiary p-0.5 shrink-0"
                       title="Drag to reorder"
                     >
                       <GripVertical className="w-4 h-4" />
                     </span>
                     <span
-                      className="text-xs sm:text-sm font-semibold truncate text-slate-800"
+                      className="text-xs sm:text-sm font-semibold truncate text-fg-soft"
                       title={label}
                     >
                       {label}
@@ -3091,7 +3091,7 @@ function CustomizeLayoutModal({
                   </div>
 
                   {/* Right: Field type badge */}
-                  <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-500 uppercase shrink-0">
+                  <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded bg-surface-muted text-fg-muted uppercase shrink-0">
                     {badgeType}
                   </span>
                 </div>
@@ -3101,13 +3101,13 @@ function CustomizeLayoutModal({
         </div>
 
         {/* Footer matching screenshot */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-surface-subtle border-t border-line-subtle flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onReset}
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer py-1.5 px-2 rounded-lg hover:bg-slate-200/50"
+            className="text-xs font-semibold text-fg-tertiary hover:text-fg flex items-center gap-1.5 transition-colors cursor-pointer py-1.5 px-2 rounded-lg hover:bg-surface-strong/50"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+            <RotateCcw className="w-3.5 h-3.5 text-fg-muted" />
             <span>Reset to default</span>
           </button>
 
@@ -3115,16 +3115,16 @@ function CustomizeLayoutModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/50 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-strong/50 rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => onSave(orderedKeys, hiddenKeys, fieldWidths, requiredKeys, gridColumns, showAsDropdown)}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm shadow-blue-500/20 transition-all cursor-pointer"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm shadow-primary-500/20 transition-all cursor-pointer"
             >
-              <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+              <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
               <span>Save Layout</span>
             </button>
           </div>

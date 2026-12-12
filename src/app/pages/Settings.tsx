@@ -323,7 +323,7 @@ const DraggableVoiceColumnHeader: React.FC<DraggableVoiceColumnHeaderProps> = ({
       ref={ref}
       className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap cursor-move"
       style={{
-        color: '#FFFFFF',
+        color: 'var(--fg-on-emphasis)',
         fontFamily: 'Outfit, sans-serif',
         opacity: isDragging ? 0.5 : 1,
       }}
@@ -601,13 +601,13 @@ const getCountryIsoCode = (countryOrCode?: string, phoneNumber?: string): string
 function CountryFlagIcon({ country, phoneNumber }: { country?: string; phoneNumber?: string }) {
   const iso = getCountryIsoCode(country, phoneNumber);
   if (iso === "all") {
-    return <Globe className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />;
+    return <Globe className="w-3.5 h-3.5 text-primary-fg-500 flex-shrink-0" />;
   }
   return (
     <img
       src={`https://flagcdn.com/w40/${iso}.png`}
       alt={iso.toUpperCase()}
-      className="w-4 h-3 object-cover rounded-[2px] border border-black/10 flex-shrink-0"
+      className="w-4 h-3 object-cover rounded-[2px] border border-scrim/10 flex-shrink-0"
       loading="lazy"
     />
   );
@@ -3805,7 +3805,7 @@ export default function Settings() {
     switch (provider) {
       case "Google":
         return (
-          <div className="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-surface border border-line-subtle-alt flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -3816,7 +3816,7 @@ export default function Settings() {
         );
       case "OpenAI":
         return (
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-success-50 text-success-fg-800 border border-success-100 flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
               <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1683a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4947zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1683a.0757.0757 0 0 1-.071 0l-4.8303-2.7866A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.6669zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1635a.0804.0804 0 0 1-.038-.0567V6.0748a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.4598a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.6069 1.4997-2.602-1.4997z" />
             </svg>
@@ -3824,7 +3824,7 @@ export default function Settings() {
         );
       case "Anthropic":
         return (
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#cc785c] border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-warning-50 text-[#cc785c] border border-warning-100 flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
               <path d="M17.472 4.25h-3.414L21.6 20.25h3.414L17.472 4.25zm-10.944 0L0 20.25h3.486l1.378-3.232h6.586l1.378 3.232h3.486L9.77 4.25H6.528zm-.33 9.773L8.148 9.17l1.95 4.853H6.198z" />
             </svg>
@@ -3832,7 +3832,7 @@ export default function Settings() {
         );
       case "DeepSeek":
         return (
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="9.5" fill="#1D4ED8" />
               <path d="M7 14.5C8.5 12 11 11 13 11C15 11 16.5 12 17.5 13.5C18 12.5 18 11.5 17.5 10.5C16.5 8.5 14 7.5 11.5 8C9 8.5 7.5 10.5 7 12.5V14.5Z" fill="white" />
@@ -3842,7 +3842,7 @@ export default function Settings() {
         );
       case "Meta":
         return (
-          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-info-50 text-info-fg-600 border border-info-100 flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
               <path d="M16.924 3.013c-2.483 0-4.664 1.472-5.717 3.633-1.054-2.161-3.234-3.633-5.717-3.633C2.457 3.013 0 5.485 0 8.528c0 3.327 2.051 6.574 5.378 9.387 2.071 1.752 4.417 3.072 5.829 3.072.167 0 .333-.018.494-.055.67-.156 1.401-.527 2.166-1.077 1.258-.905 2.502-2.115 3.524-3.488 2.302-3.097 3.609-6.31 3.609-7.839 0-3.043-2.457-5.515-5.076-5.515zm-11.434 2c1.968 0 3.692 1.344 4.195 3.267-.798 1.109-1.688 2.336-2.607 3.593-1.636 2.235-3.153 3.967-4.148 4.793C1.656 15.602 1 14.17 1 12.515c0-2.49 2.001-4.502 4.49-4.502zm11.434 11.974c-1.353 0-3.236-1.503-5.093-3.665.918-1.257 1.808-2.484 2.607-3.593.8-1.11 1.639-2.039 2.486-2.716 1.968 0 3.566 1.598 3.566 3.566 0 1.968-1.598 3.566-3.566 3.566z" />
             </svg>
@@ -3850,7 +3850,7 @@ export default function Settings() {
         );
       default:
         return (
-          <div className="w-10 h-10 rounded-xl bg-gray-50 text-gray-700 border border-gray-200 flex items-center justify-center shrink-0 shadow-2xs font-bold text-sm">
+          <div className="w-10 h-10 rounded-xl bg-surface-subtle text-fg-secondary-alt border border-line-alt flex items-center justify-center shrink-0 shadow-2xs font-bold text-sm">
             {provider.charAt(0)}
           </div>
         );
@@ -4442,7 +4442,7 @@ export default function Settings() {
         render: (routing) => (
           <div className="flex items-center gap-2 whitespace-nowrap">
             <CountryFlagIcon country={routing.country} phoneNumber={routing.phoneNumber} />
-            <span className="text-xs font-semibold text-slate-900">
+            <span className="text-xs font-semibold text-fg">
               {routing.phoneNumber}
             </span>
           </div>
@@ -4454,7 +4454,7 @@ export default function Settings() {
         minWidth: "140px",
         render: (routing) => (
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="text-xs font-medium text-slate-800">
+            <span className="text-xs font-medium text-fg-soft">
               {routing.label || "—"}
             </span>
           </div>
@@ -4465,7 +4465,7 @@ export default function Settings() {
         header: "Provider",
         minWidth: "110px",
         render: (routing) => (
-          <span className="text-xs text-slate-700 whitespace-nowrap">
+          <span className="text-xs text-fg-secondary whitespace-nowrap">
             {routing.provider}
           </span>
         ),
@@ -4477,7 +4477,7 @@ export default function Settings() {
             header: "Priority",
             minWidth: "110px",
             render: (routing: CountryRouting) => (
-              <div className="inline-flex items-center border border-slate-200 rounded-md bg-white overflow-hidden h-8">
+              <div className="inline-flex items-center border border-line rounded-md bg-surface overflow-hidden h-8">
                 <input
                   type="number"
                   value={routing.priority}
@@ -4489,7 +4489,7 @@ export default function Settings() {
                       )
                     );
                   }}
-                  className="w-11 px-2 text-xs font-semibold text-slate-800 text-center bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-11 px-2 text-xs font-semibold text-fg-soft text-center bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   min="0"
                 />
                 <div className="flex flex-col h-full">
@@ -4502,7 +4502,7 @@ export default function Settings() {
                         )
                       )
                     }
-                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-surface-muted text-fg-muted hover:text-fg-soft transition-colors cursor-pointer"
                     title="Increase priority"
                   >
                     <ChevronUp className="w-2.5 h-2.5" />
@@ -4518,7 +4518,7 @@ export default function Settings() {
                         )
                       )
                     }
-                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-surface-muted text-fg-muted hover:text-fg-soft transition-colors cursor-pointer"
                     title="Decrease priority"
                   >
                     <ChevronDown className="w-2.5 h-2.5" />
@@ -4553,25 +4553,25 @@ export default function Settings() {
                         setOpenCountriesDropdownId(routing.id);
                       }
                     }}
-                    className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white hover:border-slate-300 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                    className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-line rounded-md bg-surface hover:border-line-strong text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-1.5 flex-1 min-w-0">
                       {selectedCountries.length > 0 ? (
                         <>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 truncate">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-fg-soft truncate">
                             {selectedCountries[0]}
                           </span>
                           {selectedCountries.length > 1 && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 whitespace-nowrap">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-surface-strong/80 text-fg-secondary whitespace-nowrap">
                               +{selectedCountries.length - 1} more
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="text-[11px] text-slate-400">Select countries...</span>
+                        <span className="text-[11px] text-fg-subtle">Select countries...</span>
                       )}
                     </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle flex-shrink-0" />
                   </button>
                   {isOpen && dropdownAnchorRect && createPortal(
                     <>
@@ -4583,7 +4583,7 @@ export default function Settings() {
                         }}
                       />
                       <div
-                        className="fixed bg-white border border-slate-200 rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
+                        className="fixed bg-surface border border-line rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
                         style={{
                           top: Math.min(dropdownAnchorRect.top, window.innerHeight - 250),
                           left: dropdownAnchorRect.left,
@@ -4595,7 +4595,7 @@ export default function Settings() {
                           .map((country) => (
                             <label
                               key={country}
-                              className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
+                              className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-surface-subtle cursor-pointer text-xs text-fg-secondary"
                             >
                               <input
                                 type="checkbox"
@@ -4610,7 +4610,7 @@ export default function Settings() {
                                     )
                                   );
                                 }}
-                                className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
+                                className="w-3.5 h-3.5 rounded border-line-strong accent-emphasis-soft"
                               />
                               <span>{country}</span>
                             </label>
@@ -4650,25 +4650,25 @@ export default function Settings() {
                     setOpenProcessesDropdownId(routing.id);
                   }
                 }}
-                className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white hover:border-slate-300 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-line rounded-md bg-surface hover:border-line-strong text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 flex-1 min-w-0">
                   {routing.processes.length > 0 ? (
                     <>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 truncate">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-fg-soft truncate">
                         {routing.processes[0]}
                       </span>
                       {routing.processes.length > 1 && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 whitespace-nowrap">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-surface-strong/80 text-fg-secondary whitespace-nowrap">
                           +{routing.processes.length - 1} more
                         </span>
                       )}
                     </>
                   ) : (
-                    <span className="text-[11px] text-slate-400">Assign processes...</span>
+                    <span className="text-[11px] text-fg-subtle">Assign processes...</span>
                   )}
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle flex-shrink-0" />
               </button>
               {isOpen && dropdownAnchorRect && createPortal(
                 <>
@@ -4680,7 +4680,7 @@ export default function Settings() {
                     }}
                   />
                   <div
-                    className="fixed bg-white border border-slate-200 rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
+                    className="fixed bg-surface border border-line rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
                     style={{
                       top: Math.min(dropdownAnchorRect.top, window.innerHeight - 250),
                       left: dropdownAnchorRect.left,
@@ -4690,7 +4690,7 @@ export default function Settings() {
                     {availableProcesses.map((process) => (
                       <label
                         key={process.id}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-surface-subtle cursor-pointer text-xs text-fg-secondary"
                       >
                         <input
                           type="checkbox"
@@ -4705,7 +4705,7 @@ export default function Settings() {
                               )
                             );
                           }}
-                          className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
+                          className="w-3.5 h-3.5 rounded border-line-strong accent-emphasis-soft"
                         />
                         <span>{process.label}</span>
                       </label>
@@ -4732,7 +4732,7 @@ export default function Settings() {
                 );
                 toast.success(checked ? "Number activated" : "Number deactivated");
               }}
-              className="data-[state=checked]:bg-slate-700 data-[state=unchecked]:bg-slate-200"
+              className="data-[state=checked]:bg-emphasis-muted data-[state=unchecked]:bg-surface-strong"
               aria-label={`Toggle ${routing.phoneNumber} status`}
             />
           </div>
@@ -4745,7 +4745,7 @@ export default function Settings() {
         return [
           {
             label: "Save Changes",
-            icon: <Check className="w-3.5 h-3.5 text-emerald-600" />,
+            icon: <Check className="w-3.5 h-3.5 text-success-fg-600" />,
             onClick: () => handleSaveEditedRow(),
           },
           {
@@ -4806,7 +4806,7 @@ export default function Settings() {
         {/* Outbound / Inbound Segmented Tabs + Search via PageTopBar */}
         <PageTopBar
           leftElement={
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70 w-fit">
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-muted/90 border border-line/70 w-fit">
               <button
                 type="button"
                 onClick={() => {
@@ -4815,8 +4815,8 @@ export default function Settings() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   numbersDirectionTab === "outbound"
-                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                 }`}
               >
                 <PhoneOutgoing className="w-3.5 h-3.5" />
@@ -4830,8 +4830,8 @@ export default function Settings() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   numbersDirectionTab === "inbound"
-                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                 }`}
               >
                 <PhoneIncoming className="w-3.5 h-3.5" />
@@ -4852,7 +4852,7 @@ export default function Settings() {
                   setAddOrBuyProvider("Twilio");
                   setShowAddCountryModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                className="inline-flex items-center gap-1.5 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Number
@@ -4878,26 +4878,26 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] flex items-start max-lg:flex-col max-lg:items-stretch">
+    <div className="min-h-screen bg-canvas flex items-start max-lg:flex-col max-lg:items-stretch">
       {/* Hanging, Separate Rounded Settings Left Sidebar (below lg: a horizontally scrollable tab strip) */}
       <aside
         className={`${
           settingsSidebarCollapsed ? "w-[64px]" : "w-60"
-        } bg-white border border-slate-200/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
+        } bg-surface border border-line/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
         <button
           type="button"
           onClick={() => setSettingsSidebarCollapsed((c) => !c)}
-          className="max-lg:hidden absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
+          className="max-lg:hidden absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-surface border border-line-alt/90 shadow-xs hover:shadow-sm flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-subtle transition-all z-40 cursor-pointer"
           title={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
           aria-label={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
         >
           {settingsSidebarCollapsed ? (
-            <ChevronRight className="w-3 h-3 text-gray-600" />
+            <ChevronRight className="w-3 h-3 text-fg-tertiary-alt" />
           ) : (
-            <ChevronLeft className="w-3 h-3 text-gray-600" />
+            <ChevronLeft className="w-3 h-3 text-fg-tertiary-alt" />
           )}
         </button>
 
@@ -4978,13 +4978,13 @@ export default function Settings() {
                     settingsSidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
                   } py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isItemActive
-                      ? "bg-[#1E293B] text-white font-semibold shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-emphasis-soft-alt3 text-fg-on-emphasis font-semibold shadow-xs"
+                      : "text-fg-tertiary hover:bg-surface-muted hover:text-fg"
                   }`}
                 >
                   <IconComp
                     className={`w-4 h-4 shrink-0 ${
-                      isItemActive ? "text-white" : "text-slate-500"
+                      isItemActive ? "text-fg-on-emphasis" : "text-fg-muted"
                     }`}
                   />
                   {!settingsSidebarCollapsed && (
@@ -5002,7 +5002,7 @@ export default function Settings() {
           title={getSettingsPageTitle()}
           subtitle={getSettingsPageSubtitle()}
           badge={
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               System Admin
             </span>
           }
@@ -5113,7 +5113,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => setShowTeamOrgChartDrawer(true)}
-                  className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1456f0] border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
+                  className="w-[36px] h-[36px] bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-brand-fg border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
                   title="Organization & Team Flowchart"
                   aria-label="Organization & Team Flowchart"
                 >
@@ -5199,7 +5199,7 @@ export default function Settings() {
                         setEditingDepartment(dept);
                         setIsDepartmentDrawerOpen(true);
                       }}
-                      className="text-xs font-semibold text-slate-900 hover:text-blue-600 hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
+                      className="text-xs font-semibold text-fg hover:text-primary-fg-600 hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {dept.name}
@@ -5211,7 +5211,7 @@ export default function Settings() {
                   header: "DESCRIPTION",
                   align: "left",
                   render: (dept) => (
-                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs text-fg-tertiary" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {dept.description || "Ã¢â‚¬â€"}
                     </span>
                   ),
@@ -5227,7 +5227,7 @@ export default function Settings() {
                     });
                     if (deptUsers.length === 0) {
                       return (
-                        <span className="text-xs text-slate-400 italic">No users assigned</span>
+                        <span className="text-xs text-fg-subtle italic">No users assigned</span>
                       );
                     }
                     return (
@@ -5235,14 +5235,14 @@ export default function Settings() {
                         {deptUsers.slice(0, 4).map((u) => (
                           <span
                             key={u.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
                           >
-                            <User className="w-3 h-3 text-blue-500" />
+                            <User className="w-3 h-3 text-primary-fg-500" />
                             <span>{u.name}</span>
                           </span>
                         ))}
                         {deptUsers.length > 4 && (
-                          <span className="text-[11px] font-bold text-slate-500">
+                          <span className="text-[11px] font-bold text-fg-muted">
                             +{deptUsers.length - 4} more
                           </span>
                         )}
@@ -5311,7 +5311,7 @@ export default function Settings() {
                         setEditingClientRole(r);
                         setShowRolesDrawer(true);
                       }}
-                      className="text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 flex items-center gap-1.5"
+                      className="text-xs font-semibold text-fg hover:text-primary-fg-600-alt hover:underline cursor-pointer bg-transparent border-none p-0 flex items-center gap-1.5"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {r.name}
@@ -5327,8 +5327,8 @@ export default function Settings() {
                     return (
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${isObserver
-                            ? "bg-amber-50 text-amber-700 border border-amber-200"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            ? "bg-warning-50 text-warning-fg-700 border border-warning-200"
+                            : "bg-success-50 text-success-fg-700 border border-success-200"
                           }`}
                       >
                         {isObserver ? "Observer (View & Monitor)" : "Responsible (Full Access)"}
@@ -5341,7 +5341,7 @@ export default function Settings() {
                   header: "DESCRIPTION",
                   align: "left",
                   render: (r) => (
-                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs text-fg-tertiary" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {r.description || "Custom permissions"}
                     </span>
                   ),
@@ -5407,7 +5407,7 @@ export default function Settings() {
                         setSelectedTeamMember(u);
                         setIsTeamDrawerOpen(true);
                       }}
-                      className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
+                      className="text-xs font-semibold text-primary-fg-600-alt hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {u.name}
@@ -5421,20 +5421,20 @@ export default function Settings() {
                   render: (u) => {
                     const userDepts = getUserDepartments(u);
                     if (userDepts.length === 0) {
-                      return <span className="text-xs text-slate-400 italic">Unassigned</span>;
+                      return <span className="text-xs text-fg-subtle italic">Unassigned</span>;
                     }
                     return (
                       <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
                         {userDepts.slice(0, 3).map((deptName) => (
                           <span
                             key={deptName}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-2xs"
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200 shadow-2xs"
                           >
                             <span>{deptName}</span>
                           </span>
                         ))}
                         {userDepts.length > 3 && (
-                          <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                          <span className="text-[11px] font-bold text-fg-muted bg-surface-muted px-1.5 py-0.5 rounded-md">
                             +{userDepts.length - 3} more
                           </span>
                         )}
@@ -5447,7 +5447,7 @@ export default function Settings() {
                   header: "EMAIL",
                   align: "left",
                   render: (u) => (
-                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs text-fg-tertiary" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {u.email}
                     </span>
                   ),
@@ -5457,7 +5457,7 @@ export default function Settings() {
                   header: "CREATED AT",
                   align: "center",
                   render: (u) => (
-                    <span className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {(u as any).createdAt || "Oct 1, 2026"}
                     </span>
                   ),
@@ -5467,8 +5467,8 @@ export default function Settings() {
                   header: "STATUS",
                   align: "center",
                   render: (u) => (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-50 text-success-fg-700 border border-success-200/60">
+                      <span className="w-1.5 h-1.5 rounded-full bg-success-500"></span>
                       {u.status === false ? "Inactive" : "Active"}
                     </span>
                   ),
@@ -5478,8 +5478,8 @@ export default function Settings() {
                   header: "CREDITS",
                   align: "center",
                   render: (u) => (
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      <span className="text-amber-500">Ã°Å¸â€â€˜</span> {(u as any).credits || "0 / 0"}
+                    <span className="inline-flex items-center gap-1 text-xs text-fg-tertiary font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-warning-fg-500">Ã°Å¸â€â€˜</span> {(u as any).credits || "0 / 0"}
                     </span>
                   ),
                 },
@@ -5489,13 +5489,13 @@ export default function Settings() {
                   align: "center",
                   render: (u) => (
                     <div className="flex items-center gap-2 max-w-[120px] mx-auto">
-                      <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="flex-1 h-1.5 bg-surface-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-emerald-500 rounded-full"
+                          className="h-full bg-success-500 rounded-full"
                           style={{ width: `${(u as any).usagePercent || 0}%` }}
                         />
                       </div>
-                      <span className="text-[11px] text-slate-400 font-medium">
+                      <span className="text-[11px] text-fg-subtle font-medium">
                         {(u as any).usagePercent || 0}%
                       </span>
                     </div>
@@ -5577,7 +5577,7 @@ export default function Settings() {
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2
-                  className="text-2xl font-bold text-slate-900"
+                  className="text-2xl font-bold text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && "Plan Overview & Payment"}
@@ -5585,13 +5585,13 @@ export default function Settings() {
                   {billingSubTab === "credit-usage" && "Credit Usage"}
                 </h2>
                 <p
-                  className="text-xs sm:text-sm text-slate-500 mt-0.5"
+                  className="text-xs sm:text-sm text-fg-muted mt-0.5"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && (
                     <>
                       Manage included quotas, seats, payment methods, and billing details for{" "}
-                      <strong className="text-slate-800">{activeOrganization?.name || "Demo Mantra Care"}</strong>.
+                      <strong className="text-fg-soft">{activeOrganization?.name || "Demo Mantra Care"}</strong>.
                     </>
                   )}
                   {billingSubTab === "plans" && "Configure your organization plans, seats, and flexible add-ons."}
@@ -5599,7 +5599,7 @@ export default function Settings() {
                 </p>
               </div>
 
-              <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 self-start lg:self-auto shrink-0 flex-wrap gap-1">
+              <div className="inline-flex p-1 bg-surface-muted/90 rounded-full border border-line/70 self-start lg:self-auto shrink-0 flex-wrap gap-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -5607,8 +5607,8 @@ export default function Settings() {
                     navigate("/settings/billing/overview");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
-                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5621,8 +5621,8 @@ export default function Settings() {
                     navigate("/settings/billing/plans");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "plans"
-                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5635,8 +5635,8 @@ export default function Settings() {
                     navigate("/settings/billing/credit-usage");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "credit-usage"
-                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5664,10 +5664,10 @@ export default function Settings() {
                 {/* Merged Payment Methods & Billing Address Section */}
                 <div className="space-y-6 pt-4">
                   {/* Card 1: Payment Methods */}
-                  <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
+                  <div className="bg-surface rounded-xl border border-line/90 shadow-2xs p-6">
                     <div className="mb-5">
                       <h3
-                        className="text-base sm:text-lg font-bold text-slate-900"
+                        className="text-base sm:text-lg font-bold text-fg"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Payment Methods
@@ -5675,13 +5675,13 @@ export default function Settings() {
                     </div>
 
                     {savedPaymentMethods.length === 0 ? (
-                      <div className="py-8 text-center space-y-3 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                        <CreditCard className="w-8 h-8 text-slate-400 mx-auto" />
-                        <p className="text-xs text-slate-500 font-medium">No payment methods added yet.</p>
+                      <div className="py-8 text-center space-y-3 border border-dashed border-line rounded-xl bg-surface-subtle/50">
+                        <CreditCard className="w-8 h-8 text-fg-subtle mx-auto" />
+                        <p className="text-xs text-fg-muted font-medium">No payment methods added yet.</p>
                         <button
                           type="button"
                           onClick={() => setShowAddPaymentModal(true)}
-                          className="px-4 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors shadow-xs"
+                          className="px-4 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-xl text-xs font-bold cursor-pointer transition-colors shadow-xs"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           Add Payment Method
@@ -5692,11 +5692,11 @@ export default function Settings() {
                         {savedPaymentMethods.map((pm) => (
                           <div
                             key={pm.id}
-                            className="border border-slate-200/90 rounded-xl p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition-colors"
+                            className="border border-line/90 rounded-xl p-4 sm:p-5 bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-line-strong transition-colors"
                           >
                             <div className="flex items-center gap-3.5">
                               <div
-                                className={`w-11 h-7 rounded flex items-center justify-center text-white text-[10px] font-black shadow-xs shrink-0 tracking-wider italic ${pm.provider.toLowerCase() === "mastercard"
+                                className={`w-11 h-7 rounded flex items-center justify-center text-fg-on-emphasis text-[10px] font-black shadow-xs shrink-0 tracking-wider italic ${pm.provider.toLowerCase() === "mastercard"
                                     ? "bg-[#EB001B]"
                                     : pm.provider.toLowerCase() === "amex"
                                       ? "bg-[#006FCF]"
@@ -5714,16 +5714,16 @@ export default function Settings() {
                                       : "VISA"}
                               </div>
                               <div>
-                                <p className="text-sm font-semibold text-slate-900">
+                                <p className="text-sm font-semibold text-fg">
                                   {pm.provider} ending in {pm.last4}
                                 </p>
-                                <p className="text-xs text-slate-500 mt-0.5">Expires {pm.expiryDate}</p>
+                                <p className="text-xs text-fg-muted mt-0.5">Expires {pm.expiryDate}</p>
                               </div>
                             </div>
 
                             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                               {pm.isDefault ? (
-                                <span className="px-2.5 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-md">
+                                <span className="px-2.5 py-0.5 bg-surface-muted text-fg-muted text-xs font-medium rounded-md">
                                   Default
                                 </span>
                               ) : (
@@ -5737,7 +5737,7 @@ export default function Settings() {
                                     });
                                     toast.success("Set as default payment method");
                                   }}
-                                  className="text-xs font-medium text-[#1E293B] hover:underline cursor-pointer transition-colors"
+                                  className="text-xs font-medium text-fg-soft-alt hover:underline cursor-pointer transition-colors"
                                 >
                                   Make Default
                                 </button>
@@ -5752,7 +5752,7 @@ export default function Settings() {
                                   });
                                   toast.success("Payment method removed");
                                 }}
-                                className="text-xs font-medium text-red-500 hover:text-red-700 cursor-pointer transition-colors"
+                                className="text-xs font-medium text-danger-fg-500 hover:text-danger-fg-700 cursor-pointer transition-colors"
                               >
                                 Remove
                               </button>
@@ -5765,7 +5765,7 @@ export default function Settings() {
                           <button
                             type="button"
                             onClick={() => setShowAddPaymentModal(true)}
-                            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
+                            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-soft-alt hover:text-fg cursor-pointer transition-colors"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             <Plus className="w-4 h-4" />
@@ -5777,10 +5777,10 @@ export default function Settings() {
                   </div>
 
                   {/* Card 2: Billing Address (Max 2 rows) */}
-                  <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
+                  <div className="bg-surface rounded-xl border border-line/90 shadow-2xs p-6">
                     <div className="flex items-center justify-between mb-5">
                       <h3
-                        className="text-base sm:text-lg font-bold text-slate-900"
+                        className="text-base sm:text-lg font-bold text-fg"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Billing Address
@@ -5793,7 +5793,7 @@ export default function Settings() {
                             setEditBillingAddress(billingAddress);
                             setIsEditingBillingAddress(true);
                           }}
-                          className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
+                          className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-fg-soft-alt hover:text-fg cursor-pointer transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -5811,7 +5811,7 @@ export default function Settings() {
                               setIsEditingBillingAddress(false);
                               toast.success("Billing address updated successfully");
                             }}
-                            className="px-3 py-1 bg-[#1E293B] text-white rounded-lg text-xs font-bold hover:bg-slate-900 cursor-pointer transition-colors"
+                            className="px-3 py-1 bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-lg text-xs font-bold hover:bg-emphasis cursor-pointer transition-colors"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             Save
@@ -5822,7 +5822,7 @@ export default function Settings() {
                               setEditBillingAddress(billingAddress);
                               setIsEditingBillingAddress(false);
                             }}
-                            className="px-3 py-1 border border-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer transition-colors"
+                            className="px-3 py-1 border border-line text-fg-secondary rounded-lg text-xs font-bold hover:bg-surface-subtle cursor-pointer transition-colors"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             Cancel
@@ -5833,30 +5833,30 @@ export default function Settings() {
 
                     {!isEditingBillingAddress ? (
                       !billingAddress.street && !billingAddress.city && !billingAddress.postalCode ? (
-                        <div className="py-4 text-xs text-slate-500 font-medium">
+                        <div className="py-4 text-xs text-fg-muted font-medium">
                           No billing address added yet. Click Edit to add your billing details.
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
                           <div>
-                            <p className="text-xs font-medium text-slate-500">Street Address</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street || "Ã¢â‚¬â€"}</p>
+                            <p className="text-xs font-medium text-fg-muted">Street Address</p>
+                            <p className="text-sm font-medium text-fg mt-1">{billingAddress.street || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-slate-500">City</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city || "Ã¢â‚¬â€"}</p>
+                            <p className="text-xs font-medium text-fg-muted">City</p>
+                            <p className="text-sm font-medium text-fg mt-1">{billingAddress.city || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-slate-500">State / Province</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state || "Ã¢â‚¬â€"}</p>
+                            <p className="text-xs font-medium text-fg-muted">State / Province</p>
+                            <p className="text-sm font-medium text-fg mt-1">{billingAddress.state || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-slate-500">Postal Code</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode || "Ã¢â‚¬â€"}</p>
+                            <p className="text-xs font-medium text-fg-muted">Postal Code</p>
+                            <p className="text-sm font-medium text-fg mt-1">{billingAddress.postalCode || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-slate-500">Country</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country || "Ã¢â‚¬â€"}</p>
+                            <p className="text-xs font-medium text-fg-muted">Country</p>
+                            <p className="text-sm font-medium text-fg mt-1">{billingAddress.country || "Ã¢â‚¬â€"}</p>
                           </div>
                         </div>
                       )
@@ -5864,7 +5864,7 @@ export default function Settings() {
                       <div className="space-y-4 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
+                            <label className="block text-xs font-semibold text-fg-secondary mb-1">Street Address</label>
                             <Input
                               value={editBillingAddress.street}
                               onChange={(e) => setEditBillingAddress({ ...editBillingAddress, street: e.target.value })}
@@ -5872,7 +5872,7 @@ export default function Settings() {
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
+                            <label className="block text-xs font-semibold text-fg-secondary mb-1">City</label>
                             <Input
                               value={editBillingAddress.city}
                               onChange={(e) => setEditBillingAddress({ ...editBillingAddress, city: e.target.value })}
@@ -5880,7 +5880,7 @@ export default function Settings() {
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province</label>
+                            <label className="block text-xs font-semibold text-fg-secondary mb-1">State / Province</label>
                             <Input
                               value={editBillingAddress.state}
                               onChange={(e) => setEditBillingAddress({ ...editBillingAddress, state: e.target.value })}
@@ -5890,7 +5890,7 @@ export default function Settings() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">Postal Code</label>
+                            <label className="block text-xs font-semibold text-fg-secondary mb-1">Postal Code</label>
                             <Input
                               value={editBillingAddress.postalCode}
                               onChange={(e) => setEditBillingAddress({ ...editBillingAddress, postalCode: e.target.value })}
@@ -5898,7 +5898,7 @@ export default function Settings() {
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
+                            <label className="block text-xs font-semibold text-fg-secondary mb-1">Country</label>
                             <Select
                               value={editBillingAddress.country}
                               onValueChange={(value) => setEditBillingAddress({ ...editBillingAddress, country: value })}
@@ -5921,7 +5921,7 @@ export default function Settings() {
                   </div>
 
                   {/* Transaction History Table */}
-                  <h3 className="text-lg font-bold text-slate-900 pt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <h3 className="text-lg font-bold text-fg pt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Transaction History
                   </h3>
                   {(() => {
@@ -5935,7 +5935,7 @@ export default function Settings() {
                         width: "15%",
                         minWidth: "125px",
                         render: (tx) => (
-                          <span className="text-xs font-mono font-medium text-slate-700">{tx.transactionId}</span>
+                          <span className="text-xs font-mono font-medium text-fg-secondary">{tx.transactionId}</span>
                         ),
                       },
                       {
@@ -5944,7 +5944,7 @@ export default function Settings() {
                         align: "left",
                         width: "13%",
                         minWidth: "105px",
-                        render: (tx) => <span className="text-xs text-slate-700">{tx.date}</span>,
+                        render: (tx) => <span className="text-xs text-fg-secondary">{tx.date}</span>,
                       },
                       {
                         key: "category",
@@ -5955,10 +5955,10 @@ export default function Settings() {
                         render: (tx) => (
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tx.category === "Plan"
-                                ? "bg-blue-50 text-blue-700 border-blue-200/60"
+                                ? "bg-primary-50 text-primary-fg-700 border-primary-200/60"
                                 : tx.category === "Credit Packs"
-                                  ? "bg-purple-50 text-purple-700 border-purple-200/60"
-                                  : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                                  ? "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200/60"
+                                  : "bg-success-50 text-success-fg-700 border-success-200/60"
                               }`}
                           >
                             {tx.category}
@@ -5971,7 +5971,7 @@ export default function Settings() {
                         align: "left",
                         width: "24%",
                         minWidth: "190px",
-                        render: (tx) => <span className="text-xs font-semibold text-slate-900">{tx.description}</span>,
+                        render: (tx) => <span className="text-xs font-semibold text-fg">{tx.description}</span>,
                       },
                       {
                         key: "amount",
@@ -5979,7 +5979,7 @@ export default function Settings() {
                         align: "right",
                         width: "10%",
                         minWidth: "80px",
-                        render: (tx) => <span className="text-xs font-extrabold text-slate-900 font-mono">{tx.amount}</span>,
+                        render: (tx) => <span className="text-xs font-extrabold text-fg font-mono">{tx.amount}</span>,
                       },
                       {
                         key: "status",
@@ -5988,8 +5988,8 @@ export default function Settings() {
                         width: "10%",
                         minWidth: "85px",
                         render: (tx) => (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
+                            <CheckCircle2 className="w-3 h-3 text-success-fg-600" />
                             {tx.status}
                           </span>
                         ),
@@ -6001,7 +6001,7 @@ export default function Settings() {
                         width: "12%",
                         minWidth: "115px",
                         render: (tx) => (
-                          <span className="text-xs font-mono font-medium text-slate-700">{tx.invoiceId}</span>
+                          <span className="text-xs font-mono font-medium text-fg-secondary">{tx.invoiceId}</span>
                         ),
                       },
                     ];
@@ -6009,7 +6009,7 @@ export default function Settings() {
                     const txRowActions: TableRowAction<typeof txData[0]>[] = [
                       {
                         label: "Download Invoice",
-                        icon: <Download className="w-3.5 h-3.5 text-slate-500" />,
+                        icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
                         onClick: (tx) => {
                           toast.success(`Downloading invoice ${tx.invoiceId}...`);
                         },
@@ -6045,12 +6045,12 @@ export default function Settings() {
               <div className="space-y-0">
                 {/* Page Header */}
                 <div className="mb-4">
-                  <h2 className="text-[22px] font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Credit Usage</h2>
-                  <p className="text-sm mt-1 text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Manage and monitor your credit balance and usage.</p>
+                  <h2 className="text-[22px] font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>Credit Usage</h2>
+                  <p className="text-sm mt-1 text-fg-muted-alt4" style={{ fontFamily: 'Outfit, sans-serif' }}>Manage and monitor your credit balance and usage.</p>
                 </div>
 
                 {/* Sub-Tab Bar */}
-                <div className="border-b border-[#E5E7EB] mb-6">
+                <div className="border-b border-line-alt mb-6">
                   <div className="flex gap-0 overflow-x-auto scrollbar-none" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
                     {(["overview", "team-usage", "credit-transactions", "how-it-works"] as const).map((tab) => {
                       const labels: Record<string, string> = { "overview": "Overview", "team-usage": "Team Usage", "credit-transactions": "Credit Transactions", "how-it-works": "How it works" };
@@ -6083,46 +6083,46 @@ export default function Settings() {
                     {/* Three Credit Cards in Single Row */}
                     <div className="grid grid-cols-3 gap-4">
                       {/* Free Credits Card */}
-                      <div style={{ backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px" }}>
-                        <label style={{ display: "block", fontSize: "13px", color: "#6B7280", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
+                      <div style={{ backgroundColor: "var(--surface)", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px" }}>
+                        <label style={{ display: "block", fontSize: "13px", color: "var(--fg-muted-alt4)", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
                           Free Credits
                         </label>
-                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "#111827", fontFamily: "DM Sans, sans-serif", marginBottom: "8px" }}>
+                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "var(--fg-alt)", fontFamily: "DM Sans, sans-serif", marginBottom: "8px" }}>
                           {creditsData.freeCredits}
                         </p>
                         <div className="flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5" style={{ color: "#9CA3AF" }} />
-                          <span style={{ fontSize: "12px", color: "#9CA3AF", fontFamily: "Outfit, sans-serif" }}>
+                          <Clock className="w-3.5 h-3.5" style={{ color: "var(--fg-subtle-alt3)" }} />
+                          <span style={{ fontSize: "12px", color: "var(--fg-subtle-alt3)", fontFamily: "Outfit, sans-serif" }}>
                             Resets on {creditsData.freeCreditsResetDate}
                           </span>
                         </div>
                       </div>
 
                       {/* Purchased Credits Card */}
-                      <div style={{ backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px" }}>
-                        <label style={{ display: "block", fontSize: "13px", color: "#6B7280", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
+                      <div style={{ backgroundColor: "var(--surface)", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px" }}>
+                        <label style={{ display: "block", fontSize: "13px", color: "var(--fg-muted-alt4)", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
                           Purchased Credits
                         </label>
-                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "#111827", fontFamily: "DM Sans, sans-serif", marginBottom: "8px" }}>
+                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "var(--fg-alt)", fontFamily: "DM Sans, sans-serif", marginBottom: "8px" }}>
                           {creditsData.purchasedCredits}
                         </p>
                         <div className="flex items-center gap-2">
-                          <Info className="w-3.5 h-3.5" style={{ color: "#9CA3AF" }} />
-                          <span style={{ fontSize: "12px", color: "#9CA3AF", fontFamily: "Outfit, sans-serif" }}>Never expires</span>
+                          <Info className="w-3.5 h-3.5" style={{ color: "var(--fg-subtle-alt3)" }} />
+                          <span style={{ fontSize: "12px", color: "var(--fg-subtle-alt3)", fontFamily: "Outfit, sans-serif" }}>Never expires</span>
                         </div>
                       </div>
 
                       {/* Total Credits Available Card */}
-                      <div style={{ backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column" }}>
-                        <label style={{ display: "block", fontSize: "13px", color: "#6B7280", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
+                      <div style={{ backgroundColor: "var(--surface)", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column" }}>
+                        <label style={{ display: "block", fontSize: "13px", color: "var(--fg-muted-alt4)", fontFamily: "Outfit, sans-serif", marginBottom: "8px" }}>
                           Total Credits Available
                         </label>
-                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "#111827", fontFamily: "DM Sans, sans-serif", marginBottom: "auto" }}>
+                        <p style={{ fontSize: "32px", fontWeight: "bold", color: "var(--fg-alt)", fontFamily: "DM Sans, sans-serif", marginBottom: "auto" }}>
                           {creditsData.freeCredits + creditsData.purchasedCredits}
                         </p>
                         <div className="flex justify-end mt-4">
                           <button
-                            style={{ width: "120px", height: "36px", backgroundColor: "#1A73E8", color: "#FFFFFF", fontSize: "13px", fontWeight: "bold", fontFamily: "Outfit, sans-serif", borderRadius: "6px", border: "none", cursor: "pointer" }}
+                            style={{ width: "120px", height: "36px", backgroundColor: "#1A73E8", color: "var(--fg-on-emphasis)", fontSize: "13px", fontWeight: "bold", fontFamily: "Outfit, sans-serif", borderRadius: "6px", border: "none", cursor: "pointer" }}
                             className="hover:opacity-90 transition-opacity"
                             onClick={() => {
                               setBuyCreditsExpanded(true);
@@ -6138,19 +6138,19 @@ export default function Settings() {
                     </div>
 
                     {/* Credit Usage Breakdown Accordion */}
-                    <div className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+                    <div className="bg-surface rounded-xl border border-line-alt overflow-hidden">
                       <div
                         className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/10 transition-colors"
                         onClick={() => setCreditBreakdownExpanded(!creditBreakdownExpanded)}
                       >
-                        <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Credit usage breakdown</h3>
+                        <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>Credit usage breakdown</h3>
                         <ChevronDown
                           className={`w-5 h-5 text-muted-foreground transition-transform ${creditBreakdownExpanded ? "rotate-180" : ""
                             }`}
                         />
                       </div>
                       {creditBreakdownExpanded && (
-                        <div className="border-t border-[#E5E7EB] p-4">
+                        <div className="border-t border-line-alt p-4">
                           {(() => {
                             const services = [
                               { label: "Voice Calls", used: 134200, total: 200000, Icon: Phone },
@@ -6167,19 +6167,19 @@ export default function Settings() {
                                   return (
                                     <div
                                       key={item.label}
-                                      className={`border border-[#E5E7EB] rounded-xl p-5 bg-white flex flex-col gap-3${item.fullWidth ? " col-span-2" : ""}`}
+                                      className={`border border-line-alt rounded-xl p-5 bg-surface flex flex-col gap-3${item.fullWidth ? " col-span-2" : ""}`}
                                     >
-                                      <item.Icon className="w-5 h-5 text-[#2563EB]" strokeWidth={1.5} />
+                                      <item.Icon className="w-5 h-5 text-primary-fg-600-alt" strokeWidth={1.5} />
                                       <div>
-                                        <p className="text-[11px] font-medium text-[#6B7280] mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>{item.label}</p>
-                                        <p className="text-[24px] font-bold text-[#111827] leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>{item.used.toLocaleString()}</p>
-                                        <p className="text-[12px] text-[#9CA3AF] mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>of {item.total.toLocaleString()} total</p>
+                                        <p className="text-[11px] font-medium text-fg-muted-alt4 mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>{item.label}</p>
+                                        <p className="text-[24px] font-bold text-fg-alt leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>{item.used.toLocaleString()}</p>
+                                        <p className="text-[12px] text-fg-subtle-alt3 mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>of {item.total.toLocaleString()} total</p>
                                       </div>
                                       <div className="flex items-center gap-3">
-                                        <div className="flex-1 h-1 bg-[#F3F4F6] rounded-full overflow-hidden">
+                                        <div className="flex-1 h-1 bg-surface-muted-alt rounded-full overflow-hidden">
                                           <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: barColor }} />
                                         </div>
-                                        <span className="text-[11px] text-[#9CA3AF] flex-shrink-0 w-8 text-right" style={{ fontFamily: 'Outfit, sans-serif' }}>{pct.toFixed(0)}%</span>
+                                        <span className="text-[11px] text-fg-subtle-alt3 flex-shrink-0 w-8 text-right" style={{ fontFamily: 'Outfit, sans-serif' }}>{pct.toFixed(0)}%</span>
                                       </div>
                                     </div>
                                   );
@@ -6192,22 +6192,22 @@ export default function Settings() {
                     </div>
 
                     {/* Buy Credits Accordion */}
-                    <div ref={buyCreditsRef} className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+                    <div ref={buyCreditsRef} className="bg-surface rounded-xl border border-line-alt overflow-hidden">
                       <div
                         className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/10 transition-colors"
                         onClick={() => setBuyCreditsExpanded(!buyCreditsExpanded)}
                       >
-                        <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Extra Credits</h3>
+                        <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>Extra Credits</h3>
                         <ChevronDown
                           className={`w-5 h-5 text-muted-foreground transition-transform ${buyCreditsExpanded ? "rotate-180" : ""
                             }`}
                         />
                       </div>
                       {buyCreditsExpanded && (
-                        <div className="border-t border-[#E5E7EB] p-6 space-y-6">
+                        <div className="border-t border-line-alt p-6 space-y-6">
                           <div>
-                            <p className="text-base font-bold text-[#111827] mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>Extra Credits</p>
-                            <p className="text-sm text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Extra credits are shared across users. Select how many extra credits you would like for your team below.</p>
+                            <p className="text-base font-bold text-fg-alt mb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>Extra Credits</p>
+                            <p className="text-sm text-fg-muted-alt4" style={{ fontFamily: 'Outfit, sans-serif' }}>Extra credits are shared across users. Select how many extra credits you would like for your team below.</p>
                           </div>
 
                           {(() => {
@@ -6242,10 +6242,10 @@ export default function Settings() {
                             return (
                               <>
                                 <div className="flex items-center justify-between">
-                                  <p className="text-lg font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                  <p className="text-lg font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                     240K (Current plan) + {currentTier.label === "Custom" ? "Custom" : formattedCredits} credits/yr
                                   </p>
-                                  <p className="text-lg font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                  <p className="text-lg font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                     {priceText}
                                   </p>
                                 </div>
@@ -6263,7 +6263,7 @@ export default function Settings() {
                                       background: `linear-gradient(to right, #2563EB 0%, #2563EB ${(additionalCreditsSlider / 13) * 100}%, #E5E7EB ${(additionalCreditsSlider / 13) * 100}%, #E5E7EB 100%)`,
                                     }}
                                   />
-                                  <div className="flex justify-between text-xs text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                  <div className="flex justify-between text-xs text-fg-muted-alt4" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     {creditTiers.map((tier, idx) => (
                                       <span key={idx} className="flex-shrink-0" style={{ fontSize: '10px' }}>
                                         {tier.label}
@@ -6286,40 +6286,40 @@ export default function Settings() {
                   <div className="space-y-6">
 
                     {/* Team Credit Usage Section */}
-                    <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
+                    <div className="border border-line-alt rounded-xl p-6 bg-surface">
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team credit usage</h3>
-                        <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 Ã¢â‚¬â€œ Jan 17, 2027</span>
+                        <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team credit usage</h3>
+                        <span className="text-[13px] text-fg-muted-alt4" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 Ã¢â‚¬â€œ Jan 17, 2027</span>
                       </div>
                       {/* Total usage row */}
                       <div className="flex items-center gap-4 mt-4">
-                        <div className="w-8 h-8 rounded-full bg-[#1C2B4A] flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-[11px] font-bold">T</span>
+                        <div className="w-8 h-8 rounded-full bg-info-950-alt2 flex items-center justify-center flex-shrink-0">
+                          <span className="text-fg-on-emphasis text-[11px] font-bold">T</span>
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-[13px] font-medium text-[#111827]" style={{ fontFamily: 'Outfit, sans-serif' }}>Total credit usage</span>
-                            <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>198,294 credits of 260,574 credits/yr</span>
+                            <span className="text-[13px] font-medium text-fg-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>Total credit usage</span>
+                            <span className="text-[13px] text-fg-muted-alt4" style={{ fontFamily: 'Outfit, sans-serif' }}>198,294 credits of 260,574 credits/yr</span>
                           </div>
-                          <div className="w-full h-3 bg-[#E5E7EB] rounded-full overflow-hidden">
-                            <div className="h-full bg-[#2563EB] rounded-full" style={{ width: `${(198294 / 260574) * 100}%` }} />
+                          <div className="w-full h-3 bg-surface-strong-alt rounded-full overflow-hidden">
+                            <div className="h-full bg-primary-600-alt rounded-full" style={{ width: `${(198294 / 260574) * 100}%` }} />
                           </div>
                         </div>
-                        <span className="text-[12px] text-[#6B7280] flex-shrink-0 ml-4" style={{ fontFamily: 'Outfit, sans-serif' }}>Estimated Credit Renewal on: Jan 17, 2027</span>
+                        <span className="text-[12px] text-fg-muted-alt4 flex-shrink-0 ml-4" style={{ fontFamily: 'Outfit, sans-serif' }}>Estimated Credit Renewal on: Jan 17, 2027</span>
                       </div>
                     </div>
 
                     {/* Team Level Credits Table */}
-                    <div className="border border-[#E5E7EB] rounded-xl bg-white overflow-hidden">
+                    <div className="border border-line-alt rounded-xl bg-surface overflow-hidden">
                       {/* Header */}
-                      <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
+                      <div className="flex items-center justify-between px-6 py-4 border-b border-line-alt">
                         <div className="flex items-center gap-3">
-                          <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team Level Credits</h3>
-                          <span className="px-2 py-0.5 bg-[#F3F4F6] text-[#374151] text-[11px] font-semibold rounded-full tracking-wide">
+                          <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team Level Credits</h3>
+                          <span className="px-2 py-0.5 bg-surface-muted-alt text-fg-secondary-alt2 text-[11px] font-semibold rounded-full tracking-wide">
                             TOTAL {teamMembers.length + pendingInvites.length}
                           </span>
                           {/* Active / Pending toggle */}
-                          <div className="flex items-center border border-[#E5E7EB] rounded-lg overflow-hidden ml-2">
+                          <div className="flex items-center border border-line-alt rounded-lg overflow-hidden ml-2">
                             <button
                               onClick={() => setTeamMembersFilter("active")}
                               className="px-3 py-1.5 text-[13px] font-medium transition-colors"
@@ -6347,13 +6347,13 @@ export default function Settings() {
                               Pending
                             </button>
                           </div>
-                          <button className="p-1.5 text-[#9CA3AF] hover:text-[#374151] hover:bg-[#F3F4F6] rounded-lg transition-colors border border-[#E5E7EB]">
+                          <button className="p-1.5 text-fg-subtle-alt3 hover:text-fg-secondary-alt2 hover:bg-surface-muted-alt rounded-lg transition-colors border border-line-alt">
                             <SettingsIcon className="w-4 h-4" />
                           </button>
                         </div>
                         <button
                           onClick={() => setShowInviteMemberModal(true)}
-                          className="flex items-center gap-1.5 px-4 py-2 bg-[#2563EB] text-white text-[13px] font-semibold rounded-lg hover:bg-[#1D4ED8] transition-colors"
+                          className="flex items-center gap-1.5 px-4 py-2 bg-primary-600-alt text-fg-on-emphasis text-[13px] font-semibold rounded-lg hover:bg-primary-700-alt transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif", border: "none", cursor: "pointer" }}
                         >
                           <span className="text-[16px] leading-none">+</span> Invite Member
@@ -6361,15 +6361,15 @@ export default function Settings() {
                       </div>
 
                       {/* Search */}
-                      <div className="px-6 py-3 border-b border-[#E5E7EB]">
+                      <div className="px-6 py-3 border-b border-line-alt">
                         <div className="relative">
-                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt3" />
                           <input
                             type="text"
                             placeholder="Search team members..."
                             value={teamMembersSearch}
                             onChange={(e) => setTeamMembersSearch(e.target.value)}
-                            className="w-full pl-9 pr-4 py-2 border border-[#E5E7EB] rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
+                            className="w-full pl-9 pr-4 py-2 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           />
                         </div>
@@ -6400,12 +6400,12 @@ export default function Settings() {
                                     setShowMemberUsageDrawer(true);
                                     setMemberUsageTab("breakdown");
                                   }}
-                                  className="text-[13px] font-semibold text-[#2563EB] cursor-pointer hover:underline"
+                                  className="text-[13px] font-semibold text-primary-fg-600-alt cursor-pointer hover:underline"
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   {member.name}
                                 </p>
-                                <span className="text-[10px] text-[#9CA3AF] font-medium tracking-wide">+ {member.role}</span>
+                                <span className="text-[10px] text-fg-subtle-alt3 font-medium tracking-wide">+ {member.role}</span>
                               </div>
                             ),
                           },
@@ -6414,7 +6414,7 @@ export default function Settings() {
                             accessorKey: "email",
                             align: "left",
                             render: (member) => (
-                              <span className="text-[13px] text-[#374151]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-[13px] text-fg-secondary-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 {member.email}
                               </span>
                             ),
@@ -6424,8 +6424,8 @@ export default function Settings() {
                             align: "left",
                             render: (member) => (
                               <div className="flex items-center gap-1.5">
-                                <Coins className="w-3.5 h-3.5 text-[#F59E0B] flex-shrink-0" />
-                                <span className="text-[13px] text-[#374151]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <Coins className="w-3.5 h-3.5 text-warning-fg-500-alt flex-shrink-0" />
+                                <span className="text-[13px] text-fg-secondary-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {member.used.toLocaleString()} / {member.total.toLocaleString()}
                                 </span>
                               </div>
@@ -6436,13 +6436,13 @@ export default function Settings() {
                             align: "left",
                             render: (member) => (
                               <div className="flex items-center gap-3" style={{ minWidth: "140px" }}>
-                                <div className="flex-1 h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
+                                <div className="flex-1 h-1.5 bg-surface-muted-alt rounded-full overflow-hidden">
                                   <div
                                     className="h-full rounded-full"
-                                    style={{ width: `${member.pct}%`, backgroundColor: "#2563EB" }}
+                                    style={{ width: `${member.pct}%`, backgroundColor: "var(--primary-600-alt)" }}
                                   />
                                 </div>
-                                <span className="text-[12px] text-[#6B7280] w-8 text-right flex-shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[12px] text-fg-muted-alt4 w-8 text-right flex-shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {member.pct}%
                                 </span>
                               </div>
@@ -6463,7 +6463,7 @@ export default function Settings() {
                             rowActions={[
                               {
                                 label: "View Usage",
-                                icon: <Eye className="w-3.5 h-3.5 text-[#6B7280]" />,
+                                icon: <Eye className="w-3.5 h-3.5 text-fg-muted-alt4" />,
                                 onClick: (member) => {
                                   setSelectedMemberForUsage(member);
                                   setShowMemberUsageDrawer(true);
@@ -6488,10 +6488,10 @@ export default function Settings() {
                             align: "left",
                             render: (invite) => (
                               <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center flex-shrink-0">
-                                  <Mail className="w-4 h-4 text-[#9CA3AF]" />
+                                <div className="w-8 h-8 rounded-full bg-surface-muted-alt flex items-center justify-center flex-shrink-0">
+                                  <Mail className="w-4 h-4 text-fg-subtle-alt3" />
                                 </div>
-                                <span className="text-[13px] font-medium text-[#374151]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[13px] font-medium text-fg-secondary-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {invite.email}
                                 </span>
                               </div>
@@ -6502,7 +6502,7 @@ export default function Settings() {
                             accessorKey: "role",
                             align: "left",
                             render: (invite) => (
-                              <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-[13px] text-fg-muted-alt4" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 {invite.role}
                               </span>
                             ),
@@ -6511,7 +6511,7 @@ export default function Settings() {
                             header: "Status",
                             align: "center",
                             render: () => (
-                              <span className="inline-flex items-center px-2.5 py-1 bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold rounded-full">
+                              <span className="inline-flex items-center px-2.5 py-1 bg-warning-100 text-warning-fg-800-alt text-[11px] font-semibold rounded-full">
                                 Pending
                               </span>
                             ),
@@ -6521,7 +6521,7 @@ export default function Settings() {
                             accessorKey: "sentAt",
                             align: "left",
                             render: (invite) => (
-                              <span className="text-[12px] text-[#9CA3AF]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-[12px] text-fg-subtle-alt3" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 Sent {invite.sentAt}
                               </span>
                             ),
@@ -6531,8 +6531,8 @@ export default function Settings() {
                         if (pendingInvites.length === 0) {
                           return (
                             <div className="px-4 py-12 text-center flex flex-col items-center justify-center gap-2">
-                              <User className="w-10 h-10 text-[#D1D5DB]" />
-                              <p className="text-[14px] text-[#9CA3AF]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <User className="w-10 h-10 text-fg-faint-alt" />
+                              <p className="text-[14px] text-fg-subtle-alt3" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 No pending invitations yet
                               </p>
                             </div>
@@ -6547,14 +6547,14 @@ export default function Settings() {
                             rowActions={[
                               {
                                 label: "Resend Invitation",
-                                icon: <Mail className="w-3.5 h-3.5 text-[#2563EB]" />,
+                                icon: <Mail className="w-3.5 h-3.5 text-primary-fg-600-alt" />,
                                 onClick: () => {
                                   toast.success("Invitation resent successfully");
                                 },
                               },
                               {
                                 label: "Cancel Invitation",
-                                icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                                icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                                 isDanger: true,
                                 onClick: (invite) => {
                                   setPendingInvites((prev) => prev.filter((i) => i.id !== invite.id));
@@ -6570,19 +6570,19 @@ export default function Settings() {
 
                     {/* Invite Member Modal */}
                     {showInviteMemberModal && (
-                      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50" onClick={() => {
+                      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-scrim/50" onClick={() => {
                         setShowInviteMemberModal(false);
                         setInviteEmail("");
                         setInviteRole("");
                         setInviteErrors({ email: "", role: "" });
                       }}>
                         <div
-                          className="bg-white rounded-xl shadow-2xl w-full max-w-md"
+                          className="bg-surface rounded-xl shadow-2xl w-full max-w-md"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {/* Modal Header */}
-                          <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
-                            <h2 className="text-lg font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                          <div className="flex items-center justify-between px-6 py-4 border-b border-line-alt">
+                            <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                               Invite Team Member
                             </h2>
                             <button
@@ -6592,7 +6592,7 @@ export default function Settings() {
                                 setInviteRole("");
                                 setInviteErrors({ email: "", role: "" });
                               }}
-                              className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
+                              className="text-fg-subtle-alt3 hover:text-fg-secondary-alt2 transition-colors"
                             >
                               <X className="w-5 h-5" />
                             </button>
@@ -6602,8 +6602,8 @@ export default function Settings() {
                           <div className="px-6 py-5 space-y-4">
                             {/* Email Field */}
                             <div>
-                              <label className="block text-[13px] font-medium text-[#374151] mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Email Address <span className="text-[#DC2626]">*</span>
+                              <label className="block text-[13px] font-medium text-fg-secondary-alt2 mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                Email Address <span className="text-danger-fg-600-alt">*</span>
                               </label>
                               <input
                                 type="email"
@@ -6613,11 +6613,11 @@ export default function Settings() {
                                   if (inviteErrors.email) setInviteErrors({ ...inviteErrors, email: "" });
                                 }}
                                 placeholder="Enter team member's email address"
-                                className="w-full px-3 py-2 border border-[#E5E7EB] rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
+                                className="w-full px-3 py-2 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               />
                               {inviteErrors.email && (
-                                <p className="mt-1 text-[12px] text-[#DC2626]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="mt-1 text-[12px] text-danger-fg-600-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   {inviteErrors.email}
                                 </p>
                               )}
@@ -6625,8 +6625,8 @@ export default function Settings() {
 
                             {/* Role Dropdown */}
                             <div>
-                              <label className="block text-[13px] font-medium text-[#374151] mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Role <span className="text-[#DC2626]">*</span>
+                              <label className="block text-[13px] font-medium text-fg-secondary-alt2 mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                Role <span className="text-danger-fg-600-alt">*</span>
                               </label>
                               <div className="relative">
                                 <select
@@ -6635,7 +6635,7 @@ export default function Settings() {
                                     setInviteRole(e.target.value);
                                     if (inviteErrors.role) setInviteErrors({ ...inviteErrors, role: "" });
                                   }}
-                                  className="w-full px-3 py-2 border border-[#E5E7EB] rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent appearance-none bg-white"
+                                  className="w-full px-3 py-2 border border-line-alt rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent appearance-none bg-surface"
                                   style={{ fontFamily: 'Outfit, sans-serif', color: inviteRole ? '#374151' : '#9CA3AF' }}
                                 >
                                   <option value="" disabled>Select a role</option>
@@ -6643,10 +6643,10 @@ export default function Settings() {
                                   <option value="Member">Member</option>
                                   <option value="Viewer">Viewer</option>
                                 </select>
-                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt3 pointer-events-none" />
                               </div>
                               {inviteErrors.role && (
-                                <p className="mt-1 text-[12px] text-[#DC2626]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="mt-1 text-[12px] text-danger-fg-600-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   {inviteErrors.role}
                                 </p>
                               )}
@@ -6654,7 +6654,7 @@ export default function Settings() {
                           </div>
 
                           {/* Modal Footer */}
-                          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#E5E7EB]">
+                          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line-alt">
                             <button
                               onClick={() => {
                                 setShowInviteMemberModal(false);
@@ -6662,7 +6662,7 @@ export default function Settings() {
                                 setInviteRole("");
                                 setInviteErrors({ email: "", role: "" });
                               }}
-                              className="px-4 py-2 text-[13px] font-medium text-[#374151] hover:bg-[#F3F4F6] rounded-lg transition-colors"
+                              className="px-4 py-2 text-[13px] font-medium text-fg-secondary-alt2 hover:bg-surface-muted-alt rounded-lg transition-colors"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               Cancel
@@ -6710,7 +6710,7 @@ export default function Settings() {
                                 }, 500);
                               }}
                               disabled={isSubmittingInvite}
-                              className="px-4 py-2 text-[13px] font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="px-4 py-2 text-[13px] font-semibold text-fg-on-emphasis bg-primary-600-alt hover:bg-primary-700-alt rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               {isSubmittingInvite ? "Sending..." : "Send Invitation"}
@@ -6767,8 +6767,8 @@ export default function Settings() {
 
                     {/* Two Charts Row */}
                     <div className="grid grid-cols-[1.5fr,1fr] gap-6">
-                      <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
-                        <h3 className="text-base font-bold mb-4 text-[#111827]">Credit Usage Over Time</h3>
+                      <div className="border border-line-alt rounded-xl p-6 bg-surface">
+                        <h3 className="text-base font-bold mb-4 text-fg-alt">Credit Usage Over Time</h3>
                         <ResponsiveContainer width="100%" height={280}>
                           <LineChart
                             data={[
@@ -6794,8 +6794,8 @@ export default function Settings() {
                         </ResponsiveContainer>
                       </div>
 
-                      <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
-                        <h3 className="text-base font-bold mb-4 text-[#111827]">Usage by Type</h3>
+                      <div className="border border-line-alt rounded-xl p-6 bg-surface">
+                        <h3 className="text-base font-bold mb-4 text-fg-alt">Usage by Type</h3>
                         <div className="grid grid-cols-2 gap-6 items-center">
                           <div className="relative flex items-center justify-center">
                             <ResponsiveContainer width="100%" height={200}>
@@ -6820,8 +6820,8 @@ export default function Settings() {
                               </PieChart>
                             </ResponsiveContainer>
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                              <p className="text-[28px] font-bold text-[#111827]">2,283</p>
-                              <p className="text-[13px] text-[#6B7280]">Total Usage</p>
+                              <p className="text-[28px] font-bold text-fg-alt">2,283</p>
+                              <p className="text-[13px] text-fg-muted-alt4">Total Usage</p>
                             </div>
                           </div>
                           <div className="space-y-3">
@@ -6834,7 +6834,7 @@ export default function Settings() {
                             ].map((item) => (
                               <div key={item.label} className="flex items-center gap-2">
                                 <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
-                                <span className="text-[13px] text-[#6B7280]">{item.label}</span>
+                                <span className="text-[13px] text-fg-muted-alt4">{item.label}</span>
                               </div>
                             ))}
                           </div>
@@ -6843,17 +6843,17 @@ export default function Settings() {
                     </div>
 
                     {/* Transaction History */}
-                    <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
+                    <div className="border border-line-alt rounded-xl p-6 bg-surface">
                       <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-base font-bold text-[#111827]">Transaction History</h3>
+                        <h3 className="text-base font-bold text-fg-alt">Transaction History</h3>
                         <div className="relative">
-                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt3" />
                           <input
                             type="text"
                             placeholder="Filter transactions..."
                             value={creditUsageSearchQuery}
                             onChange={(e) => setCreditUsageSearchQuery(e.target.value)}
-                            className="pl-9 pr-4 py-2 border border-[#E5E7EB] rounded-lg text-[13px] w-[240px] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
+                            className="pl-9 pr-4 py-2 border border-line-alt rounded-lg text-[13px] w-[240px] focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent"
                           />
                         </div>
                       </div>
@@ -6876,7 +6876,7 @@ export default function Settings() {
                             accessorKey: "id",
                             align: "left",
                             render: (t) => (
-                              <span className="text-[13px] text-[#374151] font-mono">{t.id}</span>
+                              <span className="text-[13px] text-fg-secondary-alt2 font-mono">{t.id}</span>
                             ),
                           },
                           {
@@ -6884,7 +6884,7 @@ export default function Settings() {
                             accessorKey: "user",
                             align: "left",
                             render: (t) => (
-                              <span className="text-[13px] text-[#374151] font-medium">{t.user}</span>
+                              <span className="text-[13px] text-fg-secondary-alt2 font-medium">{t.user}</span>
                             ),
                           },
                           {
@@ -6892,7 +6892,7 @@ export default function Settings() {
                             accessorKey: "role",
                             align: "center",
                             render: (t) => (
-                              <span className="px-2 py-0.5 bg-[#EFF6FF] text-[#2563EB] text-[11px] rounded-full font-medium">{t.role}</span>
+                              <span className="px-2 py-0.5 bg-primary-50 text-primary-fg-600-alt text-[11px] rounded-full font-medium">{t.role}</span>
                             ),
                           },
                           {
@@ -6900,7 +6900,7 @@ export default function Settings() {
                             accessorKey: "type",
                             align: "left",
                             render: (t) => (
-                              <span className="text-[13px] text-[#374151]">{t.type}</span>
+                              <span className="text-[13px] text-fg-secondary-alt2">{t.type}</span>
                             ),
                           },
                           {
@@ -6908,7 +6908,7 @@ export default function Settings() {
                             accessorKey: "description",
                             align: "left",
                             render: (t) => (
-                              <span className="text-[13px] text-[#6B7280]">{t.description}</span>
+                              <span className="text-[13px] text-fg-muted-alt4">{t.description}</span>
                             ),
                           },
                           {
@@ -6917,8 +6917,8 @@ export default function Settings() {
                             align: "center",
                             render: (t) => (
                               <div className="flex items-center justify-center gap-1">
-                                <Coins className="w-3.5 h-3.5 text-[#F59E0B]" />
-                                <span className="text-[13px] font-semibold text-[#DC2626]">{t.credits}</span>
+                                <Coins className="w-3.5 h-3.5 text-warning-fg-500-alt" />
+                                <span className="text-[13px] font-semibold text-danger-fg-600-alt">{t.credits}</span>
                               </div>
                             ),
                           },
@@ -6927,7 +6927,7 @@ export default function Settings() {
                             accessorKey: "date",
                             align: "center",
                             render: (t) => (
-                              <span className="text-[13px] text-[#6B7280]">{t.date}</span>
+                              <span className="text-[13px] text-fg-muted-alt4">{t.date}</span>
                             ),
                           },
                         ];
@@ -7060,14 +7060,14 @@ export default function Settings() {
                         <select
                           value={voiceFilters.gender}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, gender: e.target.value }))}
-                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <option value="All Genders">Gender: All</option>
                           <option value="Female">Female</option>
                           <option value="Male">Male</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
 
                       {/* Accent Filter */}
@@ -7075,7 +7075,7 @@ export default function Settings() {
                         <select
                           value={voiceFilters.country}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, country: e.target.value }))}
-                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <option value="All Accents">Accent: All</option>
@@ -7089,7 +7089,7 @@ export default function Settings() {
                           <option value="Indian">Indian</option>
                           <option value="East Asian">East Asian</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
 
                       {/* Language Filter */}
@@ -7097,7 +7097,7 @@ export default function Settings() {
                         <select
                           value={voiceFilters.language}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, language: e.target.value }))}
-                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <option value="All Languages">Language: All</option>
@@ -7109,7 +7109,7 @@ export default function Settings() {
                           <option value="Hindi">Hindi</option>
                           <option value="Portuguese">Portuguese</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </>
                   ) : (
@@ -7119,7 +7119,7 @@ export default function Settings() {
                         <select
                           value={modelProviderFilter}
                           onChange={(e) => setModelProviderFilter(e.target.value)}
-                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <option value="All Providers">Provider: All</option>
@@ -7129,7 +7129,7 @@ export default function Settings() {
                           <option value="DeepSeek">DeepSeek</option>
                           <option value="Meta">Meta</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
 
                       {/* Model Status Filter */}
@@ -7137,14 +7137,14 @@ export default function Settings() {
                         <select
                           value={modelStatusFilter}
                           onChange={(e) => setModelStatusFilter(e.target.value)}
-                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <option value="All Status">Status: All</option>
                           <option value="Active">Active</option>
                           <option value="Inactive">Inactive</option>
                         </select>
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </>
                   )}
@@ -7160,7 +7160,7 @@ export default function Settings() {
                           setModelStatusFilter("All Status");
                           setVoiceFilters({ language: "All Languages", tone: "All Tones", gender: "All Genders", age: "All Ages", country: "All Accents" });
                         }}
-                        className="h-[36px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0 shadow-2xs"
+                        className="h-[36px] px-2.5 bg-surface-muted hover:bg-surface-strong text-fg-tertiary rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0 shadow-2xs"
                         title="Reset all filters"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -7281,7 +7281,7 @@ export default function Settings() {
             {/* ======================================================== */}
             {voiceConfigSubTab === "models" && (
               filteredAIModels.length === 0 ? (
-                <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
+                <div className="py-12 text-center text-xs text-fg-subtle-alt bg-surface rounded-2xl border border-dashed border-line-alt">
                   No AI models found matching your search.
                 </div>
               ) : (
@@ -7289,20 +7289,20 @@ export default function Settings() {
                   {filteredAIModels.map((model) => (
                     <div
                       key={model.id}
-                      className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs transition-all duration-200 p-4 flex items-center justify-between gap-3 shadow-2xs"
+                      className="bg-surface rounded-2xl border border-line hover:border-line-strong hover:shadow-xs transition-all duration-200 p-4 flex items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {renderProviderLogo(model.provider)}
 
                         <div className="min-w-0">
                           <h4
-                            className="text-sm font-bold text-gray-900 truncate"
+                            className="text-sm font-bold text-fg-alt truncate"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
                             {model.name}
                           </h4>
                           <p
-                            className="text-xs text-gray-500 font-medium truncate mt-0.5"
+                            className="text-xs text-fg-muted-alt font-medium truncate mt-0.5"
                             style={{ fontFamily: 'DM Sans, sans-serif' }}
                           >
                             {model.provider} Ã‚Â· {model.contextWindow}
@@ -7319,7 +7319,7 @@ export default function Settings() {
                             checked={model.clientEnabled !== false}
                             onChange={() => handleToggleModel(model.id, model.name)}
                           />
-                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                          <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-success-600"></div>
                         </label>
                       </div>
                     </div>
@@ -7333,7 +7333,7 @@ export default function Settings() {
             {/* ======================================================== */}
             {voiceConfigSubTab === "voices" && (
               filteredVoiceTableData.length === 0 ? (
-                <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
+                <div className="py-12 text-center text-xs text-fg-subtle-alt bg-surface rounded-2xl border border-dashed border-line-alt">
                   No AI voices found matching your search or filters.
                 </div>
               ) : (
@@ -7343,9 +7343,9 @@ export default function Settings() {
                     return (
                       <div
                         key={voice.id}
-                        className={`bg-white rounded-2xl border transition-all duration-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 group shadow-2xs ${isPlaying
-                            ? "border-blue-500 shadow-xs ring-2 ring-blue-100"
-                            : "border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs"
+                        className={`bg-surface rounded-2xl border transition-all duration-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 group shadow-2xs ${isPlaying
+                            ? "border-primary-500 shadow-xs ring-2 ring-primary-100"
+                            : "border-line hover:border-line-strong hover:shadow-xs"
                           }`}
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -7353,8 +7353,8 @@ export default function Settings() {
                             type="button"
                             onClick={() => handlePlayVoice(voice)}
                             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-2xs ${isPlaying
-                                ? "bg-blue-600 text-white ring-4 ring-blue-100 scale-105"
-                                : "bg-slate-900 hover:bg-slate-800 text-white group-hover:scale-105"
+                                ? "bg-primary-600 text-fg-on-emphasis ring-4 ring-primary-100 scale-105"
+                                : "bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis group-hover:scale-105"
                               }`}
                             title={isPlaying ? "Stop audio" : "Play preview"}
                           >
@@ -7367,20 +7367,20 @@ export default function Settings() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
                               <h4
-                                className="text-sm font-bold text-gray-900 truncate"
+                                className="text-sm font-bold text-fg-alt truncate"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               >
                                 {voice.name} - {VOICE_ROLES[voice.name] || `${voice.tone} Assistant`}
                               </h4>
                               {isPlaying && (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 shrink-0">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 shrink-0">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-ping" />
                                   Playing
                                 </span>
                               )}
                             </div>
                             <p
-                              className="text-xs text-gray-500 font-medium truncate mt-0.5"
+                              className="text-xs text-fg-muted-alt font-medium truncate mt-0.5"
                               style={{ fontFamily: 'DM Sans, sans-serif' }}
                             >
                               {voice.language || "English"} Ã‚Â· {voice.accent || getNationality(voice.country)} Ã‚Â· {voice.gender} Ã‚Â· {voice.tone}
@@ -7397,7 +7397,7 @@ export default function Settings() {
                               checked={voice.clientEnabled !== false}
                               onChange={() => handleToggleVoice(voice.id, voice.name)}
                             />
-                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                            <div className="w-9 h-5 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-success-600"></div>
                           </label>
                         </div>
                       </div>
@@ -7433,7 +7433,7 @@ export default function Settings() {
                       setCustomFieldsTab(e.target.value as any);
                       setLayoutCurrentPage(1);
                     }}
-                    className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                    className="h-[36px] px-3 bg-surface border border-border rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <option value="organization">Organizations</option>
@@ -7459,7 +7459,7 @@ export default function Settings() {
                           setLayoutCurrentPage(1);
                         }
                       }}
-                      className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                      className="h-[36px] px-3 bg-surface border border-border rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {contactCategories.map((cat) => (
@@ -7592,7 +7592,7 @@ export default function Settings() {
             />
 
             {/* TABLE CONTAINER */}
-            <div className="bg-white rounded-none border-0 overflow-hidden shadow-2xs">
+            <div className="bg-surface rounded-none border-0 overflow-hidden shadow-2xs">
               {/* TAB 1: FIELDS TABLE VIEW */}
               {layoutViewTab === "fields" && (() => {
                 const currentFields = getAllFields(currentModule)
@@ -7619,12 +7619,12 @@ export default function Settings() {
                   {
                     id: "label",
                     header: "Label",
-                    render: (field) => <span className="font-medium text-[#111827]">{field.label}</span>,
+                    render: (field) => <span className="font-medium text-fg-alt">{field.label}</span>,
                   },
                   {
                     id: "key",
                     header: "Key",
-                    render: (field) => <span className="font-mono text-gray-600">{field.key}</span>,
+                    render: (field) => <span className="font-mono text-fg-tertiary-alt">{field.key}</span>,
                   },
                   {
                     id: "type",
@@ -7633,7 +7633,7 @@ export default function Settings() {
                       const isSystem = field.source === "system";
                       const isTemplate = field.source === "template";
                       return (
-                        <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
+                        <span className={`font-medium ${isSystem ? "text-fg-muted-alt" : isTemplate ? "text-accent-purple-fg-600" : "text-primary-fg-600"}`}>
                           {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
                         </span>
                       );
@@ -7683,40 +7683,40 @@ export default function Settings() {
                                     : "List"
                                   : FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType.toUpperCase();
 
-                      let typeBadgeStyle = "bg-blue-50 text-blue-700";
+                      let typeBadgeStyle = "bg-primary-50 text-primary-fg-700";
                       let TypeIcon = Type;
                       if (isCompositeField) {
-                        typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                        typeBadgeStyle = "bg-accent-indigo-50 text-accent-indigo-fg-700";
                         TypeIcon = field.compositeDisplayMode === "table" || field.inputType === "table" ? TableIcon : Layers;
                       }
                       else if (isAdvanceList) {
-                        typeBadgeStyle = "bg-purple-50 text-purple-700";
+                        typeBadgeStyle = "bg-accent-purple-50 text-accent-purple-fg-700";
                         TypeIcon = Layers;
                       }
-                      else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = PenTool; }
+                      else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = PenTool; }
                       else if (field.inputType === "select" || field.inputType === "list" || field.inputType === "list_select") {
-                        typeBadgeStyle = field.selectionMode === "multiple" ? "bg-teal-50 text-teal-700" : "bg-emerald-50 text-emerald-700";
+                        typeBadgeStyle = field.selectionMode === "multiple" ? "bg-accent-teal-50 text-accent-teal-fg-700" : "bg-success-50 text-success-fg-700";
                         TypeIcon = ClipboardList;
                       }
                       else if (field.inputType === "new_list") {
-                        typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                        typeBadgeStyle = "bg-accent-indigo-50 text-accent-indigo-fg-700";
                         TypeIcon = Layers;
                       }
-                      else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-teal-50 text-teal-700"; TypeIcon = Tag; }
+                      else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-accent-teal-50 text-accent-teal-fg-700"; TypeIcon = Tag; }
                       else if (field.inputType === "list_open") {
-                        typeBadgeStyle = "bg-emerald-50 text-emerald-700";
+                        typeBadgeStyle = "bg-success-50 text-success-fg-700";
                         TypeIcon = Tag;
                       }
-                      else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = LinkIcon; }
-                      else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Calendar; }
-                      else if (field.inputType === "number") { typeBadgeStyle = "bg-purple-50 text-purple-700"; TypeIcon = Hash; }
-                      else if (field.inputType === "money") { typeBadgeStyle = "bg-green-50 text-green-700"; TypeIcon = DollarSign; }
-                      else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-orange-50 text-orange-700"; TypeIcon = AlignLeft; }
-                      else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-sky-50 text-sky-700"; TypeIcon = LinkIcon; }
-                      else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = CheckCircle2; }
-                      else if (field.inputType === "file") { typeBadgeStyle = "bg-violet-50 text-violet-700"; TypeIcon = FileText; }
-                      else if (field.inputType === "rating") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Star; }
-                      else if (field.inputType === "user") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = User; }
+                      else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-primary-50 text-primary-fg-700"; TypeIcon = LinkIcon; }
+                      else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-warning-50 text-warning-fg-700"; TypeIcon = Calendar; }
+                      else if (field.inputType === "number") { typeBadgeStyle = "bg-accent-purple-50 text-accent-purple-fg-700"; TypeIcon = Hash; }
+                      else if (field.inputType === "money") { typeBadgeStyle = "bg-accent-green-50 text-accent-green-fg-700"; TypeIcon = DollarSign; }
+                      else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-accent-orange-50 text-accent-orange-fg-700"; TypeIcon = AlignLeft; }
+                      else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-info-50 text-info-fg-700"; TypeIcon = LinkIcon; }
+                      else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = CheckCircle2; }
+                      else if (field.inputType === "file") { typeBadgeStyle = "bg-accent-violet-50 text-accent-violet-fg-700"; TypeIcon = FileText; }
+                      else if (field.inputType === "rating") { typeBadgeStyle = "bg-warning-50 text-warning-fg-700"; TypeIcon = Star; }
+                      else if (field.inputType === "user") { typeBadgeStyle = "bg-primary-50 text-primary-fg-700"; TypeIcon = User; }
 
                       return (
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${typeBadgeStyle}`}>
@@ -7730,9 +7730,9 @@ export default function Settings() {
                     id: "required",
                     header: "Required",
                     render: (field) => field.required ? (
-                      <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-none border border-amber-200/50">Required</span>
+                      <span className="text-[11px] font-semibold text-warning-fg-700 bg-warning-50 px-2 py-0.5 rounded-none border border-warning-200/50">Required</span>
                     ) : (
-                      <span className="text-gray-400">Optional</span>
+                      <span className="text-fg-subtle-alt">Optional</span>
                     ),
                   },
                 ];
@@ -7744,7 +7744,7 @@ export default function Settings() {
                   if (!isSystem) {
                     actions.push({
                       label: "Edit field",
-                      icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
+                      icon: <Edit className="w-3.5 h-3.5 text-fg-muted-alt" />,
                       onClick: () => {
                         setEditingFieldId(field.id);
                         setEditingFieldData({
@@ -7766,7 +7766,7 @@ export default function Settings() {
                   }
                   actions.push({
                     label: "Copy key",
-                    icon: <Copy className="w-3.5 h-3.5 text-gray-500" />,
+                    icon: <Copy className="w-3.5 h-3.5 text-fg-muted-alt" />,
                     onClick: () => {
                       navigator.clipboard.writeText(field.key);
                       toast.success(`Copied key "${field.key}"`);
@@ -7775,7 +7775,7 @@ export default function Settings() {
                   if (!isSystem) {
                     actions.push({
                       label: "Delete field",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                       isDanger: true,
                       onClick: () => {
                         if (confirm(`Delete field "${field.label}"?`)) {
@@ -7841,7 +7841,7 @@ export default function Settings() {
                   {
                     id: "title",
                     header: "Section",
-                    render: (sec) => <span className="font-medium text-[#111827]">{sec.title}</span>,
+                    render: (sec) => <span className="font-medium text-fg-alt">{sec.title}</span>,
                   },
                   {
                     id: "type",
@@ -7850,7 +7850,7 @@ export default function Settings() {
                       const isSystem = sec.source === "system";
                       const isTemplate = sec.source === "template";
                       return (
-                        <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
+                        <span className={`font-medium ${isSystem ? "text-fg-muted-alt" : isTemplate ? "text-accent-purple-fg-600" : "text-primary-fg-600"}`}>
                           {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
                         </span>
                       );
@@ -7862,7 +7862,7 @@ export default function Settings() {
                     render: (sec) => {
                       const count = (sec.fieldKeys || []).length;
                       return (
-                        <span className="text-gray-500 font-medium">
+                        <span className="text-fg-muted-alt font-medium">
                           {count} {count === 1 ? "field" : "fields"}
                         </span>
                       );
@@ -7872,8 +7872,8 @@ export default function Settings() {
                     id: "description",
                     header: "Description",
                     render: (sec) => (
-                      <span className="text-gray-500 truncate max-w-[200px] inline-block" title={sec.description || ""}>
-                        {sec.description || <span className="text-gray-300 italic">Ã¢â‚¬â€</span>}
+                      <span className="text-fg-muted-alt truncate max-w-[200px] inline-block" title={sec.description || ""}>
+                        {sec.description || <span className="text-fg-faint-alt italic">Ã¢â‚¬â€</span>}
                       </span>
                     ),
                   },
@@ -7884,7 +7884,7 @@ export default function Settings() {
                   const actions: TableRowAction<any>[] = [
                     {
                       label: "Edit section",
-                      icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
+                      icon: <Edit className="w-3.5 h-3.5 text-fg-muted-alt" />,
                       onClick: () => {
                         setEditingSectionId(sec.id);
                         setEditingSectionData({
@@ -7898,7 +7898,7 @@ export default function Settings() {
                   if (!isSystem) {
                     actions.push({
                       label: "Delete section",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                       isDanger: true,
                       onClick: () => {
                         if (confirm(`Delete section "${sec.title}"?`)) {
@@ -8038,7 +8038,7 @@ export default function Settings() {
               <Button
                 variant="primary"
                 onClick={handleCreateOrg}
-                className="bg-[#111827] hover:bg-[#1f2937] text-white"
+                className="bg-emphasis-alt hover:bg-emphasis-soft-alt text-fg-on-emphasis"
               >
                 Create Organization
               </Button>
@@ -8047,8 +8047,8 @@ export default function Settings() {
         >
           <div className="space-y-4 py-2" style={{ fontFamily: "Outfit, sans-serif" }}>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Organization Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                Organization Name <span className="text-danger-fg-500">*</span>
               </label>
               <Input
                 value={newOrgFormData.name}
@@ -8060,7 +8060,7 @@ export default function Settings() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Industry Category
                 </label>
                 <select
@@ -8074,7 +8074,7 @@ export default function Settings() {
                       industry: indList[0] || "",
                     });
                   }}
-                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-900"
+                  className="w-full px-3 py-2 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all text-fg-alt"
                 >
                   {INITIAL_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.name}>
@@ -8085,13 +8085,13 @@ export default function Settings() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Industry / Specialty
                 </label>
                 <select
                   value={newOrgFormData.industry}
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, industry: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-900"
+                  className="w-full px-3 py-2 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all text-fg-alt"
                 >
                   {getIndustriesForCategory(newOrgFormData.industryCategory).map((ind) => (
                     <option key={ind} value={ind}>
@@ -8103,8 +8103,8 @@ export default function Settings() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Official Email <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                Official Email <span className="text-danger-fg-500">*</span>
               </label>
               <Input
                 type="email"
@@ -8117,13 +8117,13 @@ export default function Settings() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Country Flag
                 </label>
                 <select
                   value={newOrgFormData.flag}
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, flag: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-900"
+                  className="w-full px-3 py-2 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all text-fg-alt"
                 >
                   <option value="Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³">Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³ India</option>
                   <option value="Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸ United States</option>
@@ -8135,7 +8135,7 @@ export default function Settings() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Preferred Time
                 </label>
                 <Input
@@ -8375,7 +8375,7 @@ export default function Settings() {
 
                 {/* Billing Info */}
                 <div className="bg-muted/30 rounded-xl p-6 border border-border space-y-4">
-                  <h3 className="font-semibold text-sm pb-3 border-b border-border" style={{ color: '#64748B', fontFamily: 'DM Sans, sans-serif' }}>BILLING INFO</h3>
+                  <h3 className="font-semibold text-sm pb-3 border-b border-border" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'DM Sans, sans-serif' }}>BILLING INFO</h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
@@ -8414,7 +8414,7 @@ export default function Settings() {
 
                 {/* Dashboard Translation */}
                 <div className="bg-muted/30 rounded-xl p-6 border border-border space-y-4">
-                  <h3 className="font-semibold text-sm pb-3 border-b border-border" style={{ color: '#64748B', fontFamily: 'DM Sans, sans-serif' }}>DASHBOARD TRANSLATION</h3>
+                  <h3 className="font-semibold text-sm pb-3 border-b border-border" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'DM Sans, sans-serif' }}>DASHBOARD TRANSLATION</h3>
                   <div className="space-y-4">
                     <div>
                       <label className="block text-sm font-medium mb-2">Language</label>
@@ -8477,9 +8477,9 @@ export default function Settings() {
         >
           <div className="space-y-6">
             {/* Info Banner */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div className="bg-primary-50 border border-primary-200 rounded-xl p-4">
               <div className="flex gap-3">
-                <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-semibold text-sm mb-1" style={TEXT_STYLES.heading}>US numbers only</h4>
                   <p className="text-sm" style={TEXT_STYLES.subtext}>
@@ -8710,55 +8710,55 @@ export default function Settings() {
           }
         >
           {/* Horizontal Tab Bar */}
-          <div className="w-full h-11 bg-white border-b-2 border-[#E5E7EB] flex items-center mb-6">
+          <div className="w-full h-11 bg-surface border-b-2 border-line-alt flex items-center mb-6">
             <button
               onClick={() => setManageTeamTab("calendar")}
               className={`h-11 px-[18px] text-sm font-medium transition-colors relative ${manageTeamTab === "calendar"
-                ? "text-[#2563EB] font-semibold"
-                : "text-[#6B7280] hover:text-[#111827] hover:bg-[rgba(0,0,0,0.03)]"
+                ? "text-primary-fg-600-alt font-semibold"
+                : "text-fg-muted-alt4 hover:text-fg-alt hover:bg-[rgba(0,0,0,0.03)]"
                 }`}
             >
               Calendar
               {manageTeamTab === "calendar" && (
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary-600-alt"></div>
               )}
             </button>
             {selectedUser?.canBookAppointments && (
               <button
                 onClick={() => setManageTeamTab("availability")}
                 className={`h-11 px-[18px] text-sm font-medium transition-colors relative ${manageTeamTab === "availability"
-                  ? "text-[#2563EB] font-semibold"
-                  : "text-[#6B7280] hover:text-[#111827] hover:bg-[rgba(0,0,0,0.03)]"
+                  ? "text-primary-fg-600-alt font-semibold"
+                  : "text-fg-muted-alt4 hover:text-fg-alt hover:bg-[rgba(0,0,0,0.03)]"
                   }`}
               >
                 Availability & Days Off
                 {manageTeamTab === "availability" && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]"></div>
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary-600-alt"></div>
                 )}
               </button>
             )}
             <button
               onClick={() => setManageTeamTab("services")}
               className={`h-11 px-[18px] text-sm font-medium transition-colors relative ${manageTeamTab === "services"
-                ? "text-[#2563EB] font-semibold"
-                : "text-[#6B7280] hover:text-[#111827] hover:bg-[rgba(0,0,0,0.03)]"
+                ? "text-primary-fg-600-alt font-semibold"
+                : "text-fg-muted-alt4 hover:text-fg-alt hover:bg-[rgba(0,0,0,0.03)]"
                 }`}
             >
               Services
               {manageTeamTab === "services" && (
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary-600-alt"></div>
               )}
             </button>
             <button
               onClick={() => setManageTeamTab("permissions")}
               className={`h-11 px-[18px] text-sm font-medium transition-colors relative ${manageTeamTab === "permissions"
-                ? "text-[#2563EB] font-semibold"
-                : "text-[#6B7280] hover:text-[#111827] hover:bg-[rgba(0,0,0,0.03)]"
+                ? "text-primary-fg-600-alt font-semibold"
+                : "text-fg-muted-alt4 hover:text-fg-alt hover:bg-[rgba(0,0,0,0.03)]"
                 }`}
             >
               Permissions
               {manageTeamTab === "permissions" && (
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2563EB]"></div>
+                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary-600-alt"></div>
               )}
             </button>
           </div>
@@ -8785,7 +8785,7 @@ export default function Settings() {
                               <span className="text-sm font-semibold">
                                 {connectedCalendar === "google" ? "Google Calendar" : "Outlook Calendar"}
                               </span>
-                              <div className="flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 rounded-full">
+                              <div className="flex items-center gap-1 px-2 py-0.5 bg-accent-green-100 text-accent-green-fg-700 rounded-full">
                                 <CheckCircle2 className="w-3 h-3" />
                                 <span className="text-xs font-medium">Connected</span>
                               </div>
@@ -8819,8 +8819,8 @@ export default function Settings() {
                         }}
                         className="flex items-center gap-3 p-4 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 transition-all"
                       >
-                        <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                          <Calendar className="w-5 h-5 text-blue-600" />
+                        <div className="w-10 h-10 bg-surface rounded-lg flex items-center justify-center shadow-sm">
+                          <Calendar className="w-5 h-5 text-primary-fg-600" />
                         </div>
                         <div className="text-left">
                           <div className="text-sm font-semibold">Google Calendar</div>
@@ -8837,8 +8837,8 @@ export default function Settings() {
                         }}
                         className="flex items-center gap-3 p-4 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 transition-all"
                       >
-                        <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                          <Calendar className="w-5 h-5 text-blue-500" />
+                        <div className="w-10 h-10 bg-surface rounded-lg flex items-center justify-center shadow-sm">
+                          <Calendar className="w-5 h-5 text-primary-fg-500" />
                         </div>
                         <div className="text-left">
                           <div className="text-sm font-semibold">Outlook Calendar</div>
@@ -8885,7 +8885,7 @@ export default function Settings() {
                   </div>
                 </div>
 
-                <div className="border border-border rounded-xl overflow-hidden bg-white divide-y divide-border">
+                <div className="border border-border rounded-xl overflow-hidden bg-surface divide-y divide-border">
                   {[
                     { key: "clients", label: "Clients" },
                     { key: "processes", label: "Processes" },
@@ -8904,11 +8904,11 @@ export default function Settings() {
                     return (
                       <div key={mod.key} className="p-3 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
                         <div>
-                          <h5 className="text-xs font-bold text-gray-900">{mod.label}</h5>
-                          <p className="text-[10px] text-gray-400">Read access level</p>
+                          <h5 className="text-xs font-bold text-fg-alt">{mod.label}</h5>
+                          <p className="text-[10px] text-fg-subtle-alt">Read access level</p>
                         </div>
 
-                        <div className="inline-flex rounded-md border border-gray-200 overflow-hidden text-[10px] shadow-xs flex-shrink-0">
+                        <div className="inline-flex rounded-md border border-line-alt overflow-hidden text-[10px] shadow-xs flex-shrink-0">
                           {(["deny", "own", "role", "department", "all"] as ActionScope[]).map((opt) => (
                             <button
                               key={opt}
@@ -8925,11 +8925,11 @@ export default function Settings() {
                               })}
                               className={`px-2.5 py-1 font-semibold transition-colors capitalize ${readScope === opt
                                   ? opt === "deny"
-                                    ? "bg-red-500 text-white"
+                                    ? "bg-danger-500 text-fg-on-emphasis"
                                     : opt === "own"
-                                      ? "bg-amber-500 text-white"
-                                      : "bg-blue-600 text-white"
-                                  : "bg-white text-gray-500 hover:bg-gray-50"
+                                      ? "bg-warning-500 text-fg-on-emphasis"
+                                      : "bg-primary-600 text-fg-on-emphasis"
+                                  : "bg-surface text-fg-muted-alt hover:bg-surface-subtle"
                                 }`}
                             >
                               {opt}
@@ -8993,8 +8993,8 @@ export default function Settings() {
         >
           <div className="flex min-h-full">
             {/* Left sidebar */}
-            <div className="w-60 bg-gray-50 border-r border-gray-200 p-5 shrink-0">
-              <h3 className="text-gray-900 font-semibold text-sm mb-3">Phone Number Options</h3>
+            <div className="w-60 bg-surface-subtle border-r border-line-alt p-5 shrink-0">
+              <h3 className="text-fg-alt font-semibold text-sm mb-3">Phone Number Options</h3>
               <div className="space-y-1">
                 {[
                   { id: "free-vapi-number", label: "Free Vapi Number" },
@@ -9010,8 +9010,8 @@ export default function Settings() {
                     onClick={() => setBuyNumberOption(option.id)}
                     className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
                       buyNumberOption === option.id
-                        ? "bg-blue-600 text-white font-medium"
-                        : "text-gray-700 hover:bg-gray-100"
+                        ? "bg-primary-600 text-fg-on-emphasis font-medium"
+                        : "text-fg-secondary-alt hover:bg-surface-muted-alt"
                     }`}
                   >
                     {option.label}
@@ -9025,21 +9025,21 @@ export default function Settings() {
                 {/* Free Vapi Number */}
                 {buyNumberOption === "free-vapi-number" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">Free Vapi Number</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi Number</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Area Code</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Area Code</label>
                       <input
                         type="text"
                         placeholder="725"
                         value={buyNumberFormData.areaCode}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, areaCode: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <p className="text-sm text-gray-700">
+                    <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
+                      <p className="text-sm text-fg-secondary-alt">
                         Free US phone numbers Ã¢â‚¬Â¢ Up to 10 per account Ã¢â‚¬â€ Only US area codes are supported. For international numbers, use the import options above.
                       </p>
                     </div>
@@ -9051,7 +9051,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9065,7 +9065,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({ ...buyNumberFormData, areaCode: "" });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Create
                       </Button>
@@ -9076,58 +9076,58 @@ export default function Settings() {
                 {/* Free Vapi SIP */}
                 {buyNumberOption === "free-vapi-sip" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">Free Vapi SIP</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi SIP</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">SIP Identifier</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Identifier</label>
                       <input
                         type="text"
                         placeholder="my-example-identifier"
                         value={buyNumberFormData.sipIdentifier}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
-                      <p className="text-xs text-gray-500 mt-1">Will be used as: sip:identifier@sip.vapi.ai</p>
+                      <p className="text-xs text-fg-muted-alt mt-1">Will be used as: sip:identifier@sip.vapi.ai</p>
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Label</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
                         placeholder="Label for SIP URI"
                         value={buyNumberFormData.sipLabel}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <h3 className="text-gray-700 text-sm font-semibold mb-3">SIP Authentication (Optional)</h3>
+                      <h3 className="text-fg-secondary-alt text-sm font-semibold mb-3">SIP Authentication (Optional)</h3>
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-gray-700 text-sm font-medium mb-2">Username</label>
+                          <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Username</label>
                           <input
                             type="text"
                             placeholder="SIP Authentication Username"
                             value={buyNumberFormData.sipUsername}
                             onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipUsername: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                            className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                          <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Password</label>
                           <input
                             type="password"
                             placeholder="SIP Authentication Password"
                             value={buyNumberFormData.sipPassword}
                             onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipPassword: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                            className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <a href="#" className="text-blue-600 text-sm hover:underline inline-block">
+                    <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
                       Read more about using SIP with Vapi in the documentation
                     </a>
 
@@ -9138,7 +9138,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9150,7 +9150,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: "", sipLabel: "", sipUsername: "", sipPassword: "" });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Import SIP URI
                       </Button>
@@ -9161,15 +9161,15 @@ export default function Settings() {
                 {/* Import Twilio */}
                 {buyNumberOption === "import-twilio" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">Import Twilio</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">Import Twilio</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Twilio Phone Number</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Phone Number</label>
                       <div className="flex gap-2">
                         <select
                           value={buyNumberFormData.twilioCountryCode}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         >
                           <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
                           <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
@@ -9180,48 +9180,48 @@ export default function Settings() {
                           placeholder="+14156021922"
                           value={buyNumberFormData.twilioPhoneNumber}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioPhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Twilio Account SID</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Account SID</label>
                       <input
                         type="text"
                         placeholder="Twilio Account SID"
                         value={buyNumberFormData.twilioAccountSid}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAccountSid: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Twilio Auth Token</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Auth Token</label>
                       <input
                         type="password"
                         placeholder="Twilio Auth Token"
                         value={buyNumberFormData.twilioAuthToken}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAuthToken: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Label</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
                         placeholder="Label for Phone Number"
                         value={buyNumberFormData.twilioLabel}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center justify-between py-3 px-4 bg-surface-subtle rounded-lg">
                       <div>
-                        <p className="text-gray-700 text-sm font-medium">SMS Enabled</p>
-                        <p className="text-gray-500 text-xs">Enable SMS messaging for this phone number</p>
+                        <p className="text-fg-secondary-alt text-sm font-medium">SMS Enabled</p>
+                        <p className="text-fg-muted-alt text-xs">Enable SMS messaging for this phone number</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -9230,7 +9230,7 @@ export default function Settings() {
                           checked={buyNumberFormData.twilioSmsEnabled}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioSmsEnabled: e.target.checked })}
                         />
-                        <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                       </label>
                     </div>
 
@@ -9241,7 +9241,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9259,7 +9259,7 @@ export default function Settings() {
                             twilioLabel: "",
                           });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Import from Twilio
                       </Button>
@@ -9270,15 +9270,15 @@ export default function Settings() {
                 {/* Import Vonage */}
                 {buyNumberOption === "import-vonage" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">Import Vonage</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">Import Vonage</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Vonage Phone Number</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Vonage Phone Number</label>
                       <div className="flex gap-2">
                         <select
                           value={buyNumberFormData.vonageCountryCode}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         >
                           <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
                           <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
@@ -9289,41 +9289,41 @@ export default function Settings() {
                           placeholder="+14156021922"
                           value={buyNumberFormData.vonagePhoneNumber}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonagePhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">API Key</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
                       <input
                         type="text"
                         placeholder="Enter API Key"
                         value={buyNumberFormData.vonageApiKey}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiKey: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">API Secret</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Secret</label>
                       <input
                         type="password"
                         placeholder="Enter API Secret"
                         value={buyNumberFormData.vonageApiSecret}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiSecret: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Label</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
                         placeholder="Label for Phone Number"
                         value={buyNumberFormData.vonageLabel}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
@@ -9334,7 +9334,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9352,7 +9352,7 @@ export default function Settings() {
                             vonageLabel: "",
                           });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Import from Vonage
                       </Button>
@@ -9363,15 +9363,15 @@ export default function Settings() {
                 {/* Import Telnyx */}
                 {buyNumberOption === "import-telnyx" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">Import Telnyx</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">Import Telnyx</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Telnyx Phone Number</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Telnyx Phone Number</label>
                       <div className="flex gap-2">
                         <select
                           value={buyNumberFormData.telnyxCountryCode}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         >
                           <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
                           <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
@@ -9382,30 +9382,30 @@ export default function Settings() {
                           placeholder="+14156021922"
                           value={buyNumberFormData.telnyxPhoneNumber}
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxPhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">API Key</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
                       <input
                         type="text"
                         placeholder="Enter API Key"
                         value={buyNumberFormData.telnyxApiKey}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxApiKey: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Label</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
                         placeholder="Label for Phone Number"
                         value={buyNumberFormData.telnyxLabel}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
@@ -9416,7 +9416,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9433,7 +9433,7 @@ export default function Settings() {
                             telnyxLabel: "",
                           });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Import from Telnyx
                       </Button>
@@ -9444,16 +9444,16 @@ export default function Settings() {
                 {/* BYO SIP Trunk Number */}
                 {buyNumberOption === "byo-sip-trunk" && (
                   <div className="space-y-6">
-                    <h2 className="text-gray-900 text-2xl font-semibold">BYO SIP Trunk Number</h2>
+                    <h2 className="text-fg-alt text-2xl font-semibold">BYO SIP Trunk Number</h2>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Phone Number</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Phone Number</label>
                       <input
                         type="text"
                         placeholder="+14155551234"
                         value={buyNumberFormData.byoPhoneNumber}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoPhoneNumber: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
@@ -9462,20 +9462,20 @@ export default function Settings() {
                         type="checkbox"
                         checked={buyNumberFormData.byoAllowNonE164}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoAllowNonE164: e.target.checked })}
-                        className="mt-1 w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500"
+                        className="mt-1 w-4 h-4 text-primary-fg-600 bg-surface border-line-strong-alt rounded focus:ring-primary-500"
                       />
                       <div>
-                        <p className="text-gray-700 text-sm font-medium">Allow non-E164 phone numbers</p>
-                        <p className="text-gray-500 text-xs">Check this box to disable E164 format validation and use custom phone number formats</p>
+                        <p className="text-fg-secondary-alt text-sm font-medium">Allow non-E164 phone numbers</p>
+                        <p className="text-fg-muted-alt text-xs">Check this box to disable E164 format validation and use custom phone number formats</p>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">SIP Trunk Credential</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Trunk Credential</label>
                       <select
                         value={buyNumberFormData.byoSipTrunkCredential}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoSipTrunkCredential: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       >
                         <option value="">Select a SIP trunk credential</option>
                         <option value="credential-1">Credential 1</option>
@@ -9484,17 +9484,17 @@ export default function Settings() {
                     </div>
 
                     <div>
-                      <label className="block text-gray-700 text-sm font-medium mb-2">Label</label>
+                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
                         placeholder="Label for Phone Number"
                         value={buyNumberFormData.byoLabel}
                         onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
 
-                    <a href="#" className="text-blue-600 text-sm hover:underline inline-block">
+                    <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
                       Read more about SIP trunking in the documentation
                     </a>
 
@@ -9505,7 +9505,7 @@ export default function Settings() {
                           setShowBuyNumberModal(false);
                           setBuyNumberOption("free-vapi-number");
                         }}
-                        className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
                       >
                         Cancel
                       </Button>
@@ -9522,7 +9522,7 @@ export default function Settings() {
                             byoLabel: "",
                           });
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
                       >
                         Import SIP Phone Number
                       </Button>
@@ -10266,12 +10266,12 @@ export default function Settings() {
                   ) : selectedIntegration.category === "telephony" ? (
                     <div className="space-y-5">
                       {(selectedIntegration.id === "plivo" || selectedIntegration.id === "voicelink") && (
-                        <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <div className="border border-line rounded-xl p-4 bg-surface-subtle/70 flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <h4 className="m-0 text-sm font-semibold text-slate-900">
+                            <h4 className="m-0 text-sm font-semibold text-fg">
                               Buy &amp; Provision Numbers
                             </h4>
-                            <p className="m-0 text-xs text-slate-500 mt-0.5">
+                            <p className="m-0 text-xs text-fg-muted mt-0.5">
                               Purchase a new phone number directly via {selectedIntegration.name} or add an existing number.
                             </p>
                           </div>
@@ -10347,7 +10347,7 @@ export default function Settings() {
                                     className="sr-only peer"
                                   />
                                   <div className="w-11 h-6 bg-muted rounded-full peer-checked:bg-primary transition-colors"></div>
-                                  <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5"></div>
+                                  <div className="absolute left-1 top-1 w-4 h-4 bg-surface rounded-full transition-transform peer-checked:translate-x-5"></div>
                                 </div>
                                 <span className="text-sm text-muted-foreground">
                                   {integrationCredentials[field.name] === "true" ? "ON" : "OFF"}
@@ -10410,51 +10410,51 @@ export default function Settings() {
                   )}
 
                   {selectedIntegration?.id === "phorest" && (
-                    <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-3">
+                    <div className="p-4 bg-success-50 border border-success-200 rounded-xl space-y-3">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                        <p className="text-sm font-semibold text-emerald-950">
+                        <Sparkles className="w-4 h-4 text-success-fg-700 flex-shrink-0" />
+                        <p className="text-sm font-semibold text-success-fg-950">
                           Phorest Clinic Synchronization
                         </p>
                       </div>
-                      <p className="text-xs text-emerald-800 leading-relaxed">
+                      <p className="text-xs text-success-fg-800 leading-relaxed">
                         Connecting Phorest enables MantraAssist AI to autonomously answer incoming calls, check real-time availability, book and reschedule appointments, capture patient leads, and route emergency triage calls.
                       </p>
-                      <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-emerald-900 font-medium">
+                      <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-success-fg-900 font-medium">
                         <div className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-success-fg-600" />
                           <span>Live 24/7 Booking</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-success-fg-600" />
                           <span>Client Profile Sync</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-success-fg-600" />
                           <span>Staff Rosters & Hours</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-success-fg-600" />
                           <span>Lead Gen & Consent</span>
                         </div>
                       </div>
-                      <p className="text-[11px] text-emerald-700 pt-1 border-t border-emerald-200/60">
+                      <p className="text-[11px] text-success-fg-700 pt-1 border-t border-success-200/60">
                         * Basic Auth credentials can be requested from your Phorest Support (<code className="font-mono">api-requests@phorest.com</code>). Ensure your username begins with <code className="font-mono">global/</code>.
                       </p>
                     </div>
                   )}
 
                   {selectedIntegration?.id === "meta-leads" && (
-                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2">
+                    <div className="p-4 bg-primary-50 border border-primary-200 rounded-xl space-y-2">
                       <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                        <p className="text-sm font-semibold text-blue-900">Webhook Endpoint (Auto-generated)</p>
+                        <Info className="w-4 h-4 text-primary-fg-600 flex-shrink-0" />
+                        <p className="text-sm font-semibold text-primary-fg-900">Webhook Endpoint (Auto-generated)</p>
                       </div>
-                      <p className="text-xs text-blue-700">
+                      <p className="text-xs text-primary-fg-700">
                         After saving, register this URL in Meta Developer Portal â†’ Webhooks:
                       </p>
-                      <div className="flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-2">
-                        <code className="text-xs text-blue-800 flex-1 break-all">
+                      <div className="flex items-center gap-2 bg-surface border border-primary-200 rounded-lg px-3 py-2">
+                        <code className="text-xs text-primary-fg-800 flex-1 break-all">
                           https://app.mantraassist.com/api/webhooks/meta-leads
                         </code>
                         <button
@@ -10463,12 +10463,12 @@ export default function Settings() {
                             navigator.clipboard.writeText("https://app.mantraassist.com/api/webhooks/meta-leads");
                             toast.success("Webhook URL copied");
                           }}
-                          className="flex-shrink-0 text-blue-600 hover:text-blue-800"
+                          className="flex-shrink-0 text-primary-fg-600 hover:text-primary-fg-800"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
                       </div>
-                      <p className="text-xs text-blue-600">
+                      <p className="text-xs text-primary-fg-600">
                         Subscribe to: <strong>leadgen</strong> field under <strong>Page</strong> object.
                       </p>
                     </div>
@@ -10478,21 +10478,21 @@ export default function Settings() {
                     <div className="space-y-6">
                       <div className="space-y-4">
                         <div className="space-y-2">
-                          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                          <label className="block text-xs font-bold text-fg-muted-alt uppercase tracking-wider">
                             Connected WhatsApp Numbers ({connectedWhatsAppNumbers.length})
                           </label>
                           {connectedWhatsAppNumbers.map((num) => (
                             <div
                               key={num.id}
-                              className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-xl"
+                              className="flex items-center justify-between p-4 bg-accent-green-50 border border-accent-green-200 rounded-xl"
                             >
                               <div className="flex items-center gap-3">
-                                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+                                <CheckCircle className="w-5 h-5 text-accent-green-fg-600 flex-shrink-0" />
                                 <div>
-                                  <p className="text-sm font-semibold text-green-900">
+                                  <p className="text-sm font-semibold text-accent-green-fg-900">
                                     {num.displayPhoneNumber}
                                   </p>
-                                  <p className="text-xs text-green-700 mt-0.5">
+                                  <p className="text-xs text-accent-green-fg-700 mt-0.5">
                                     WABA ID: {num.wabaId || "WABA-META-CLOUD"} Â· Managed via Meta
                                   </p>
                                 </div>
@@ -10513,26 +10513,26 @@ export default function Settings() {
                           <button
                             type="button"
                             onClick={() => setShowAddWhatsAppNumberForm(true)}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1877F2] hover:bg-[#166FE5] text-fg-on-emphasis rounded-xl font-semibold text-sm transition-colors cursor-pointer"
                           >
                             <Plus className="w-4 h-4" />
                             + Add WhatsApp Number
                           </button>
                         ) : (
-                          <div className="p-4 bg-gray-50 border border-border rounded-xl space-y-3">
-                            <label className="block text-sm font-semibold text-gray-900">Add WhatsApp Phone Number</label>
+                          <div className="p-4 bg-surface-subtle border border-border rounded-xl space-y-3">
+                            <label className="block text-sm font-semibold text-fg-alt">Add WhatsApp Phone Number</label>
                             <input
                               type="text"
                               value={newWhatsAppNumberInput}
                               onChange={(e) => setNewWhatsAppNumberInput(e.target.value)}
                               placeholder="+1 555 123 4567"
-                              className="w-full px-3 py-2 bg-white border border-input rounded-xl text-sm"
+                              className="w-full px-3 py-2 bg-surface border border-input rounded-xl text-sm"
                             />
                             <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={handleAddWhatsAppNumberSave}
-                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs transition-colors cursor-pointer"
+                                className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg font-semibold text-xs transition-colors cursor-pointer"
                               >
                                 Save Number
                               </button>
@@ -10542,7 +10542,7 @@ export default function Settings() {
                                   setShowAddWhatsAppNumberForm(false);
                                   setNewWhatsAppNumberInput("");
                                 }}
-                                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
+                                className="px-4 py-2 bg-surface-strong-alt hover:bg-surface-stronger-alt text-fg-secondary-alt rounded-lg font-semibold text-xs transition-colors cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -10554,7 +10554,7 @@ export default function Settings() {
                           <button
                             type="button"
                             onClick={handleMetaEmbeddedSignup}
-                            className="text-xs text-gray-500 hover:text-blue-600 underline cursor-pointer"
+                            className="text-xs text-fg-muted-alt hover:text-primary-fg-600 underline cursor-pointer"
                           >
                             Or connect via Meta Embedded Signup (requires setup)
                           </button>
@@ -11148,7 +11148,7 @@ export default function Settings() {
                   setIntegrations(integrations.map((i) => i.id === selectedMailboxProvider ? { ...i, connected: true } : i));
                   setShowMailboxModal(false);
                 }}
-                className="px-5 py-2 bg-[#2FC6F6] hover:bg-[#20B5E4] text-white text-xs font-semibold rounded-lg transition-colors uppercase tracking-wider shadow-sm cursor-pointer"
+                className="px-5 py-2 bg-[#2FC6F6] hover:bg-accent-cyan-500-alt2 text-fg-on-emphasis text-xs font-semibold rounded-lg transition-colors uppercase tracking-wider shadow-sm cursor-pointer"
               >
                 Done
               </button>
@@ -11361,7 +11361,7 @@ export default function Settings() {
           onClose={() => setShowSMSModal(false)}
           title={
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#F22F46] flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-lg bg-danger-500-alt2 flex items-center justify-center shadow-sm">
                 <svg viewBox="0 0 48 48" className="w-5 h-5" fill="white">
                   <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="4" />
                   <circle cx="17" cy="17" r="3" fill="white" />
@@ -11392,7 +11392,7 @@ export default function Settings() {
                   setSmsTwilioToken("");
                 }}
                 disabled={!smsTwilioSID.trim() || !smsTwilioToken.trim()}
-                className="flex-1 px-4 py-2 bg-[#10B981] text-white text-sm font-semibold rounded-lg hover:bg-[#059669] transition-colors uppercase tracking-wide disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-success-500-alt text-fg-on-emphasis text-sm font-semibold rounded-lg hover:bg-success-600-alt2 transition-colors uppercase tracking-wide disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Connect
               </button>
@@ -11441,8 +11441,8 @@ export default function Settings() {
             {/* Step 1 */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-full bg-[#0D9488] flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-white text-xs font-bold">1</span>
+                <div className="w-7 h-7 rounded-full bg-accent-teal-600-alt flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-fg-on-emphasis text-xs font-bold">1</span>
                 </div>
                 <p className="text-sm font-semibold">Configure twilio.com parameters and start using SMS notification</p>
               </div>
@@ -11510,20 +11510,20 @@ export default function Settings() {
         {/* Voice Preview Compact Popup */}
         {showVoicePreviewModal && selectedVoiceForPreview && createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/30"
             onClick={() => {
               setShowVoicePreviewModal(false);
               setSelectedVoiceForPreview(null);
             }}
           >
             <div
-              className="bg-white rounded-lg shadow-lg border border-gray-200"
+              className="bg-surface rounded-lg shadow-lg border border-line-alt"
               style={{ width: '320px', height: '140px' }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
               <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   {selectedVoiceForPreview.name}
                 </h3>
                 <button
@@ -11531,7 +11531,7 @@ export default function Settings() {
                     setShowVoicePreviewModal(false);
                     setSelectedVoiceForPreview(null);
                   }}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-fg-subtle-alt hover:text-fg-tertiary-alt transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -11539,7 +11539,7 @@ export default function Settings() {
 
               {/* Meta Info Row */}
               <div className="px-4 pb-2">
-                <p className="text-xs text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <p className="text-xs text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {selectedVoiceForPreview.gender} Â· {selectedVoiceForPreview.country} Â· {selectedVoiceForPreview.tone} Â· {selectedVoiceForPreview.age}
                 </p>
               </div>
@@ -11549,19 +11549,19 @@ export default function Settings() {
                 <div className="flex items-center gap-2">
                   {/* Play/Pause Button */}
                   <button
-                    className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 transition-colors"
+                    className="flex-shrink-0 w-8 h-8 bg-primary text-fg-on-emphasis rounded-full flex items-center justify-center hover:bg-primary/90 transition-colors"
                     title="Play"
                   >
                     <Play className="w-3.5 h-3.5 ml-0.5" />
                   </button>
 
                   {/* Progress Bar */}
-                  <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="flex-1 h-1 bg-surface-strong-alt rounded-full overflow-hidden">
                     <div className="h-full bg-primary" style={{ width: '0%' }}></div>
                   </div>
 
                   {/* Timestamp */}
-                  <span className="text-xs text-gray-500 flex-shrink-0" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-xs text-fg-muted-alt flex-shrink-0" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     0:00 / 0:15
                   </span>
                 </div>
@@ -11582,13 +11582,13 @@ export default function Settings() {
           maxWidth="voice-lib"
         >
           {/* Tab Bar - Sticky at top, flush with header, 40px height */}
-          <div className="sticky top-0 bg-white z-10 px-6 py-2.5 border-b border-border overflow-hidden">
+          <div className="sticky top-0 bg-surface z-10 px-6 py-2.5 border-b border-border overflow-hidden">
             <div className="flex items-center justify-between h-10">
               <div className="flex gap-2">
                 <button
                   onClick={() => setVoiceLibraryTab("library")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[13px] font-medium transition-all ${voiceLibraryTab === "library"
-                    ? "bg-primary text-white"
+                    ? "bg-primary text-fg-on-emphasis"
                     : "border border-border text-muted-foreground hover:bg-muted/50"
                     }`}
                 >
@@ -11598,7 +11598,7 @@ export default function Settings() {
                 <button
                   onClick={() => setVoiceLibraryTab("clone")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[13px] font-medium transition-all ${voiceLibraryTab === "clone"
-                    ? "bg-primary text-white"
+                    ? "bg-primary text-fg-on-emphasis"
                     : "border border-border text-muted-foreground hover:bg-muted/50"
                     }`}
                 >
@@ -11645,9 +11645,9 @@ export default function Settings() {
                         {currentVoices.length > 1 && (
                           <button
                             onClick={() => scrollCarousel("left")}
-                            className="flex-shrink-0 w-7 h-7 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-gray-50 transition-colors shadow-sm"
+                            className="flex-shrink-0 w-7 h-7 rounded-full border border-line-alt bg-surface flex items-center justify-center hover:bg-surface-subtle transition-colors shadow-sm"
                           >
-                            <ChevronLeft className="w-4 h-4 text-gray-600" />
+                            <ChevronLeft className="w-4 h-4 text-fg-tertiary-alt" />
                           </button>
                         )}
                         {/* Scrollable Row */}
@@ -11667,10 +11667,10 @@ export default function Settings() {
                               {currentVoices.length > 1 && (
                                 <button
                                   onClick={() => handleRemoveFromCarousel(voice.name)}
-                                  className="absolute top-2 left-2 z-10 w-5 h-5 rounded-full bg-white border border-gray-200 shadow-sm items-center justify-center hidden group-hover:flex hover:bg-red-50 hover:border-red-300 transition-colors"
+                                  className="absolute top-2 left-2 z-10 w-5 h-5 rounded-full bg-surface border border-line-alt shadow-sm items-center justify-center hidden group-hover:flex hover:bg-danger-50 hover:border-danger-300 transition-colors"
                                   title="Remove voice"
                                 >
-                                  <X className="w-3 h-3 text-gray-500 hover:text-red-500" />
+                                  <X className="w-3 h-3 text-fg-muted-alt hover:text-danger-fg-500" />
                                 </button>
                               )}
                               <VoiceCard
@@ -11689,31 +11689,31 @@ export default function Settings() {
                         {currentVoices.length > 1 && (
                           <button
                             onClick={() => scrollCarousel("right")}
-                            className="flex-shrink-0 w-7 h-7 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-gray-50 transition-colors shadow-sm"
+                            className="flex-shrink-0 w-7 h-7 rounded-full border border-line-alt bg-surface flex items-center justify-center hover:bg-surface-subtle transition-colors shadow-sm"
                           >
-                            <ChevronRight className="w-4 h-4 text-gray-600" />
+                            <ChevronRight className="w-4 h-4 text-fg-tertiary-alt" />
                           </button>
                         )}
                       </div>
                     </div>
 
                     {/* Demo Panel */}
-                    <div className="flex-shrink-0 w-48 bg-white border border-[#E5E7EB] rounded-xl p-3 overflow-hidden flex flex-col">
+                    <div className="flex-shrink-0 w-48 bg-surface border border-line-alt rounded-xl p-3 overflow-hidden flex flex-col">
                       <div className="flex items-center gap-1.5 mb-2 flex-shrink-0">
                         <Globe className="w-3.5 h-3.5 text-muted-foreground" />
                         <span className="text-xs font-medium text-muted-foreground">
                           {hoveredCarouselVoice ? hoveredCarouselVoice.name : "Demo Video"}
                         </span>
                       </div>
-                      <div className="bg-[#F3F4F6] rounded-lg flex items-center justify-center flex-1 min-h-0">
+                      <div className="bg-surface-muted-alt rounded-lg flex items-center justify-center flex-1 min-h-0">
                         <div className="text-center px-2">
-                          <div className="w-8 h-8 bg-gray-300 rounded-full mx-auto mb-1.5 flex items-center justify-center">
-                            <Play className="w-4 h-4 text-gray-500" />
+                          <div className="w-8 h-8 bg-surface-stronger-alt rounded-full mx-auto mb-1.5 flex items-center justify-center">
+                            <Play className="w-4 h-4 text-fg-muted-alt" />
                           </div>
                           {hoveredCarouselVoice ? (
-                            <p className="text-xs text-gray-500">{hoveredCarouselVoice.gender} Â· {hoveredCarouselVoice.country}</p>
+                            <p className="text-xs text-fg-muted-alt">{hoveredCarouselVoice.gender} Â· {hoveredCarouselVoice.country}</p>
                           ) : (
-                            <p className="text-xs text-gray-500">Hover a card to preview</p>
+                            <p className="text-xs text-fg-muted-alt">Hover a card to preview</p>
                           )}
                         </div>
                       </div>
@@ -11753,18 +11753,18 @@ export default function Settings() {
             {voiceLibraryTab === "clone" && (
               <div className="space-y-4">
                 {/* Warning Banner */}
-                <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 bg-warning-50 border border-warning-200 rounded-lg">
+                  <AlertTriangle className="w-4 h-4 text-warning-fg-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-xs text-amber-900 mb-0.5">Cloned voices are inbound only</p>
-                    <p className="text-xs text-amber-800 leading-relaxed">
+                    <p className="font-semibold text-xs text-warning-fg-900 mb-0.5">Cloned voices are inbound only</p>
+                    <p className="text-xs text-warning-fg-800 leading-relaxed">
                       Due to legal restrictions on AI voice replication, cloned voices cannot be selected for agents used in outbound call sequences. Use a licensed or synthetic voice for outbound.
                     </p>
                   </div>
                 </div>
 
                 {/* Create Custom Voice Form */}
-                <div className="bg-white border border-border rounded-xl p-4">
+                <div className="bg-surface border border-border rounded-xl p-4">
                   <h3 className="text-sm font-semibold mb-1">Create Custom Voice</h3>
                   <p className="text-xs text-muted-foreground mb-4">Upload an audio file or record directly to create your own voice clone</p>
 
@@ -11799,7 +11799,7 @@ export default function Settings() {
                         <button
                           onClick={() => setCloneVoiceProvider("elevenlabs")}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium text-[13px] transition-all ${cloneVoiceProvider === "elevenlabs"
-                            ? "bg-primary text-white shadow-md"
+                            ? "bg-primary text-fg-on-emphasis shadow-md"
                             : "bg-muted/30 text-muted-foreground hover:bg-muted/50 border border-border"
                             }`}
                         >
@@ -11808,7 +11808,7 @@ export default function Settings() {
                         <button
                           onClick={() => setCloneVoiceProvider("cartesia")}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium text-[13px] transition-all ${cloneVoiceProvider === "cartesia"
-                            ? "bg-primary text-white shadow-md"
+                            ? "bg-primary text-fg-on-emphasis shadow-md"
                             : "bg-muted/30 text-muted-foreground hover:bg-muted/50 border border-border"
                             }`}
                         >
@@ -11821,11 +11821,11 @@ export default function Settings() {
                     <div>
                       <label className="block text-xs font-medium mb-2">Audio Source</label>
                       <div className="flex gap-2">
-                        <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 border border-border bg-white rounded-lg hover:bg-gray-50 transition-colors text-[13px] font-medium">
+                        <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 border border-border bg-surface rounded-lg hover:bg-surface-subtle transition-colors text-[13px] font-medium">
                           <UploadCloud className="w-4 h-4" />
                           Select File
                         </button>
-                        <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 border border-border bg-white rounded-lg hover:bg-gray-50 transition-colors text-[13px] font-medium">
+                        <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 border border-border bg-surface rounded-lg hover:bg-surface-subtle transition-colors text-[13px] font-medium">
                           <Mic className="w-4 h-4" />
                           Start Recording
                         </button>
@@ -11844,7 +11844,7 @@ export default function Settings() {
                         setShowVoiceLibraryModal(false);
                         setCloneVoiceFormData({ name: "", description: "" });
                       }}
-                      className="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-[13px] font-medium"
+                      className="w-full py-2.5 bg-primary text-fg-on-emphasis rounded-lg hover:bg-primary/90 transition-colors text-[13px] font-medium"
                     >
                       Create Voice Clone
                     </button>
@@ -11864,9 +11864,9 @@ export default function Settings() {
         >
           <div className="space-y-4">
             {/* What are Voice Credits */}
-            <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-primary-50 border border-primary-200 rounded-lg">
+              <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-1">What are Voice Credits?</h4>
@@ -11877,9 +11877,9 @@ export default function Settings() {
             </div>
 
             {/* Prorated by the Second */}
-            <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-surface border border-border rounded-lg">
+              <div className="w-8 h-8 bg-accent-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-1">Prorated by the Second</h4>
@@ -11890,9 +11890,9 @@ export default function Settings() {
             </div>
 
             {/* 1 credit = 12Â¢ */}
-            <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-surface border border-border rounded-lg">
+              <div className="w-8 h-8 bg-accent-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-1">1 credit = 12Â¢</h4>
@@ -11903,9 +11903,9 @@ export default function Settings() {
             </div>
 
             {/* Monthly Free Credits */}
-            <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-surface border border-border rounded-lg">
+              <div className="w-8 h-8 bg-accent-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-1">Monthly Free Credits</h4>
@@ -11916,9 +11916,9 @@ export default function Settings() {
             </div>
 
             {/* Auto-Reload Available */}
-            <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-surface border border-border rounded-lg">
+              <div className="w-8 h-8 bg-accent-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -11935,9 +11935,9 @@ export default function Settings() {
             </div>
 
             {/* Transferred Call Usage */}
-            <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
-              <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-4 h-4 text-white" />
+            <div className="flex items-start gap-3 p-4 bg-surface border border-border rounded-lg">
+              <div className="w-8 h-8 bg-accent-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Check className="w-4 h-4 text-fg-on-emphasis" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm mb-1">Transferred Call Usage</h4>
@@ -11996,10 +11996,10 @@ export default function Settings() {
 
         {/* â”€â”€ Add Contact Category Modal â”€â”€ */}
         {isAddCategoryModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
-            <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px]">
+            <div className="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-line-alt animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Add Contact Category
                 </h3>
                 <button
@@ -12008,12 +12008,12 @@ export default function Settings() {
                     setIsAddCategoryModalOpen(false);
                     setNewCategoryName("");
                   }}
-                  className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="text-fg-subtle-alt hover:text-fg-tertiary-alt p-1 rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+              <p className="text-xs text-fg-muted-alt mb-4 leading-relaxed">
                 Create a custom contact category (e.g. Partner, Distributor, Contractor) to segment your fields and sections.
               </p>
               <input
@@ -12021,7 +12021,7 @@ export default function Settings() {
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 placeholder="e.g. Partner, Contractor..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900"
+                className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg-alt"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && newCategoryName.trim()) {
@@ -12041,7 +12041,7 @@ export default function Settings() {
                     setIsAddCategoryModalOpen(false);
                     setNewCategoryName("");
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -12057,7 +12057,7 @@ export default function Settings() {
                     toast.success(`Category "${cat}" added successfully`);
                   }}
                   disabled={!newCategoryName.trim()}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg transition-colors shadow-sm cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg transition-colors shadow-sm cursor-pointer"
                 >
                   Add Category
                 </button>
@@ -12226,7 +12226,7 @@ export default function Settings() {
                   id="setAsDefault"
                   checked={newPaymentData.setAsDefault}
                   onChange={(e) => setNewPaymentData({ ...newPaymentData, setAsDefault: e.target.checked })}
-                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500"
                 />
                 <label htmlFor="setAsDefault" className="text-sm text-foreground cursor-pointer">
                   Set as default payment method
@@ -12247,7 +12247,7 @@ export default function Settings() {
                       setAsDefault: false,
                     });
                   }}
-                  className="px-4 py-2 border border-[#E5E7EB] text-[#374151] rounded-lg text-sm hover:bg-gray-50"
+                  className="px-4 py-2 border border-line-alt text-fg-secondary-alt2 rounded-lg text-sm hover:bg-surface-subtle"
                 >
                   Cancel
                 </button>
@@ -12279,7 +12279,7 @@ export default function Settings() {
                       setAsDefault: false,
                     });
                   }}
-                  className="px-4 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-lg text-sm font-semibold cursor-pointer transition-colors"
+                  className="px-4 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-sm font-semibold cursor-pointer transition-colors"
                 >
                   Add Card
                 </button>
@@ -12313,7 +12313,7 @@ export default function Settings() {
                 style={{ zIndex: 99999, pointerEvents: 'none' }}
               >
                 <div
-                  className="flex flex-col bg-white"
+                  className="flex flex-col bg-surface"
                   style={{
                     width: '600px',
                     height: '100vh',
@@ -12332,23 +12332,23 @@ export default function Settings() {
                 `}</style>
 
                   {/* Header */}
-                  <div className="flex-shrink-0 px-6 py-4 border-b border-gray-100">
+                  <div className="flex-shrink-0 px-6 py-4 border-b border-line-subtle-alt">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h2 className="text-lg font-bold" style={{ color: '#111827', fontFamily: 'DM Sans, sans-serif' }}>{member.name}</h2>
-                        <p className="text-sm text-[#6B7280] mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>{member.email}</p>
+                        <h2 className="text-lg font-bold" style={{ color: 'var(--fg-alt)', fontFamily: 'DM Sans, sans-serif' }}>{member.name}</h2>
+                        <p className="text-sm text-fg-muted-alt4 mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>{member.email}</p>
                       </div>
                       <button
                         onClick={() => setShowMemberUsageDrawer(false)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors"
                       >
-                        <X className="w-5 h-5 text-gray-500" />
+                        <X className="w-5 h-5 text-fg-muted-alt" />
                       </button>
                     </div>
                   </div>
 
                   {/* Tabs */}
-                  <div className="flex-shrink-0 flex border-b border-gray-200 px-6">
+                  <div className="flex-shrink-0 flex border-b border-line-alt px-6">
                     {(["breakdown", "history"] as const).map((tab) => (
                       <button
                         key={tab}
@@ -12377,18 +12377,18 @@ export default function Settings() {
                             return (
                               <div
                                 key={svc.label}
-                                className="border border-[#E5E7EB] rounded-lg p-4 bg-white flex flex-col gap-3"
+                                className="border border-line-alt rounded-lg p-4 bg-surface flex flex-col gap-3"
                               >
                                 <div className="flex items-start justify-between">
-                                  <svc.Icon className="w-5 h-5 text-[#2563EB]" strokeWidth={1.5} />
-                                  <span className="text-[12px] text-[#9CA3AF]" style={{ fontFamily: "Outfit, sans-serif" }}>{p.toFixed(0)}%</span>
+                                  <svc.Icon className="w-5 h-5 text-primary-fg-600-alt" strokeWidth={1.5} />
+                                  <span className="text-[12px] text-fg-subtle-alt3" style={{ fontFamily: "Outfit, sans-serif" }}>{p.toFixed(0)}%</span>
                                 </div>
                                 <div>
-                                  <p className="text-[14px] font-medium text-[#111827] mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>{svc.label}</p>
-                                  <p className="text-[24px] font-bold text-[#111827]" style={{ fontFamily: "DM Sans, sans-serif" }}>{svc.used.toLocaleString()}</p>
-                                  <p className="text-[12px] text-[#9CA3AF] mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>of {svc.total.toLocaleString()} total</p>
+                                  <p className="text-[14px] font-medium text-fg-alt mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>{svc.label}</p>
+                                  <p className="text-[24px] font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{svc.used.toLocaleString()}</p>
+                                  <p className="text-[12px] text-fg-subtle-alt3 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>of {svc.total.toLocaleString()} total</p>
                                 </div>
-                                <div className="h-1 bg-[#F3F4F6] rounded-full overflow-hidden">
+                                <div className="h-1 bg-surface-muted-alt rounded-full overflow-hidden">
                                   <div className="h-full rounded-full" style={{ width: `${p}%`, backgroundColor: barColor }} />
                                 </div>
                               </div>
@@ -12400,13 +12400,13 @@ export default function Settings() {
                     {memberUsageTab === "history" && (
                       <div className="flex flex-col h-full">
                         {/* Column Headers */}
-                        <div className="grid grid-cols-[1fr_2fr_auto] gap-4 px-6 py-3 border-b border-[#F3F4F6] bg-white sticky top-0">
-                          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif" }}>Date & Time</span>
-                          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif" }}>Description</span>
-                          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-wide text-right" style={{ fontFamily: "Outfit, sans-serif" }}>Credits Used</span>
+                        <div className="grid grid-cols-[1fr_2fr_auto] gap-4 px-6 py-3 border-b border-line-subtle-alt bg-surface sticky top-0">
+                          <span className="text-[11px] font-semibold text-fg-subtle-alt3 uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif" }}>Date & Time</span>
+                          <span className="text-[11px] font-semibold text-fg-subtle-alt3 uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif" }}>Description</span>
+                          <span className="text-[11px] font-semibold text-fg-subtle-alt3 uppercase tracking-wide text-right" style={{ fontFamily: "Outfit, sans-serif" }}>Credits Used</span>
                         </div>
                         {/* Scrollable rows with mock data */}
-                        <div className="flex-1 overflow-y-auto divide-y divide-[#F3F4F6]">
+                        <div className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
                           {[
                             { date: "26 May 2026, 2:23 PM", description: "Voice Call â€” Outbound to +91-9876543210", credits: 3 },
                             { date: "25 May 2026, 11:05 AM", description: "Text Message â€” Campaign: May Followup", credits: 1 },
@@ -12416,15 +12416,15 @@ export default function Settings() {
                             { date: "21 May 2026, 10:30 AM", description: "Text Message â€” Appointment Reminder", credits: 1 },
                           ].map((evt, i) => (
                             <div key={i} className="grid grid-cols-[1fr_2fr_auto] gap-4 items-start px-6 py-3">
-                              <p className="text-[12px] text-[#6B7280]" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.date}</p>
-                              <p className="text-[12px] text-[#374151]" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.description}</p>
-                              <p className="text-[12px] text-[#9CA3AF] text-right whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>âˆ’{evt.credits} {evt.credits === 1 ? 'credit' : 'credits'}</p>
+                              <p className="text-[12px] text-fg-muted-alt4" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.date}</p>
+                              <p className="text-[12px] text-fg-secondary-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.description}</p>
+                              <p className="text-[12px] text-fg-subtle-alt3 text-right whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>âˆ’{evt.credits} {evt.credits === 1 ? 'credit' : 'credits'}</p>
                             </div>
                           ))}
                         </div>
                         {/* Summary */}
-                        <div className="px-6 py-3 border-t border-[#F3F4F6] flex justify-end bg-white sticky bottom-0">
-                          <span className="text-[13px] font-bold text-[#374151]" style={{ fontFamily: "DM Sans, sans-serif" }}>Total used: 11 credits</span>
+                        <div className="px-6 py-3 border-t border-line-subtle-alt flex justify-end bg-surface sticky bottom-0">
+                          <span className="text-[13px] font-bold text-fg-secondary-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>Total used: 11 credits</span>
                         </div>
                       </div>
                     )}

@@ -92,33 +92,33 @@ export default function IntegrationDetailsDrawer({
   const customHeader = (
     <div className="shrink-0">
       {requiresUpgrade && (
-        <section className="relative p-5 bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white border-b border-white/10 flex flex-col items-center text-center gap-3">
-          <span className="inline-flex items-center bg-white/10 border border-white/15 text-white text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+        <section className="relative p-5 bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis border-b border-line-on-emphasis/10 flex flex-col items-center text-center gap-3">
+          <span className="inline-flex items-center bg-fg-on-emphasis/10 border border-line-on-emphasis/15 text-fg-on-emphasis text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
             {categoryLabel} · Growth
           </span>
 
           <h2
             style={{ fontFamily: "Outfit, sans-serif" }}
-            className="m-0 text-lg font-semibold text-white leading-snug px-6"
+            className="m-0 text-lg font-semibold text-fg-on-emphasis leading-snug px-6"
           >
             Upgrade your plan to use {headerTitle}
           </h2>
 
-          <p className="m-0 text-xs text-slate-300 leading-relaxed max-w-md">
+          <p className="m-0 text-xs text-fg-faint leading-relaxed max-w-md">
             {headerTitle} is not included in your current plan. Upgrade to unlock and connect it.
           </p>
 
           <button
             type="button"
             onClick={handleUpgradeNow}
-            className="px-4 py-1.5 !rounded-lg bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181e25]"
+            className="px-4 py-1.5 !rounded-lg bg-brand hover:bg-primary-700-alt text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-surface focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
           >
             Upgrade now
           </button>
         </section>
       )}
 
-      <div className="bg-white border-b border-[#E2E8F0] px-6 py-4 flex items-start gap-3.5">
+      <div className="bg-surface border-b border-line px-6 py-4 flex items-start gap-3.5">
         <IntegrationLogo
           id={integration.id}
           name={headerTitle}
@@ -129,7 +129,7 @@ export default function IntegrationDetailsDrawer({
           {/* Row 1: Heading + Star Rating */}
           <div className="flex items-center justify-between gap-3">
             <h2
-              className="m-0 text-lg font-semibold text-[#1E293B] truncate"
+              className="m-0 text-lg font-semibold text-fg-soft-alt truncate"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {headerTitle}
@@ -146,19 +146,19 @@ export default function IntegrationDetailsDrawer({
                       key={idx}
                       className={`w-3.5 h-3.5 ${
                         idx < filledStars
-                          ? "fill-amber-400 text-amber-500"
-                          : "fill-slate-200 text-slate-200"
+                          ? "fill-warning-fg-400 text-warning-fg-500"
+                          : "fill-fg-on-emphasis-muted text-fg-on-emphasis-muted"
                       }`}
                     />
                   ))}
                 </div>
-                <span className="text-xs font-semibold text-[#1E293B]">{rating}</span>
+                <span className="text-xs font-semibold text-fg-soft-alt">{rating}</span>
               </div>
             )}
           </div>
 
           {/* Row 2: Description */}
-          <p className="m-0 text-xs text-[#475569] leading-[1.45]">
+          <p className="m-0 text-xs text-fg-tertiary-alt2 leading-[1.45]">
             {headerDescription}
           </p>
 
@@ -167,19 +167,19 @@ export default function IntegrationDetailsDrawer({
             <span
               className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                 connected
-                  ? "bg-[#ecfdf5] text-[#047857]"
-                  : "bg-[#f1f5f9] text-[#64748b]"
+                  ? "bg-success-50 text-success-fg-700-alt"
+                  : "bg-surface-muted text-fg-muted-alt2"
               }`}
             >
               {connected ? "Connected" : "Not connected"}
             </span>
             {isRecommended && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700-alt">
                 Recommended
               </span>
             )}
             {includedInPlan && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857]">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700-alt">
                 Included in your plan
               </span>
             )}
@@ -195,7 +195,7 @@ export default function IntegrationDetailsDrawer({
       onClick={onBackToCategory}
       title="Back to category"
       aria-label="Back to category"
-      className="w-10 h-10 rounded-l-full bg-white hover:bg-slate-50 text-[#1456f0] border border-r-0 border-slate-200 shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+      className="w-10 h-10 rounded-l-full bg-surface hover:bg-surface-subtle text-brand-fg border border-r-0 border-line shadow-lg flex items-center justify-center transition-colors cursor-pointer"
     >
       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
     </button>
@@ -207,7 +207,7 @@ export default function IntegrationDetailsDrawer({
         <button
           type="button"
           onClick={handleUpgradeNow}
-          className="h-9 px-5 rounded-xl bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+          className="h-9 px-5 rounded-xl bg-brand hover:bg-primary-700-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           Upgrade now
         </button>
@@ -215,7 +215,7 @@ export default function IntegrationDetailsDrawer({
         <button
           type="button"
           onClick={() => onContinueOrManage(integration.id)}
-          className="h-9 px-5 rounded-xl bg-[#1E293B] hover:bg-[#0f172a] text-white text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+          className="h-9 px-5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {connected ? "Manage" : "Continue"}
         </button>
@@ -232,36 +232,36 @@ export default function IntegrationDetailsDrawer({
       zIndex={1050}
       customHeader={customHeader}
       outsideLeftActions={outsideLeftActions}
-      bodyClassName="p-5 space-y-5 bg-slate-50/50"
+      bodyClassName="p-5 space-y-5 bg-surface-subtle/50"
       footer={footer}
     >
       {isPausedByAdmin && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <div className="rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-xs text-warning-fg-900">
           This integration is temporarily paused by platform administration. Existing syncs are currently skipped.
         </div>
       )}
       {cmsSections.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 text-center text-xs text-[#64748b]">
+        <div className="bg-surface rounded-2xl border border-line p-6 text-center text-xs text-fg-muted-alt2">
           No feature details configured for {integration.name} yet.
         </div>
       ) : (
         cmsSections.map((section) => (
           <div
             key={section.id}
-            className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4"
+            className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-4"
           >
             {(section.heading || section.description) && (
               <div className="space-y-1.5">
                 {section.heading && (
                   <h3
                     style={{ fontFamily: "Outfit, sans-serif" }}
-                    className="m-0 text-xs font-bold uppercase tracking-wider text-[#1E293B]"
+                    className="m-0 text-xs font-bold uppercase tracking-wider text-fg-soft-alt"
                   >
                     {section.heading}
                   </h3>
                 )}
                 {section.description && (
-                  <p className="m-0 text-xs text-[#64748B] leading-relaxed">
+                  <p className="m-0 text-xs text-fg-muted-alt2 leading-relaxed">
                     {section.description}
                   </p>
                 )}
@@ -283,14 +283,14 @@ export default function IntegrationDetailsDrawer({
                   return (
                     <li
                       key={point.id}
-                      className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden"
+                      className="rounded-xl border border-line bg-surface overflow-hidden"
                     >
-                      <div className="px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#1E293B]">
-                        <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                      <div className="px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-fg-soft-alt">
+                        <CheckCircle2 className="w-4 h-4 text-success-fg-700-alt shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="font-medium leading-snug">{point.title}</div>
                           {point.description && (
-                            <div className="text-[11px] text-[#64748b] leading-relaxed">
+                            <div className="text-[11px] text-fg-muted-alt2 leading-relaxed">
                               {point.description}
                             </div>
                           )}
@@ -298,7 +298,7 @@ export default function IntegrationDetailsDrawer({
                       </div>
 
                       {hasResource && point.resourceValue && (
-                        <div className="border-t border-[#E2E8F0] bg-[#f8fafc] overflow-hidden">
+                        <div className="border-t border-line bg-surface-subtle overflow-hidden">
                           {point.resourceType === "image" && (
                             <img
                               src={point.resourceValue}
@@ -309,7 +309,7 @@ export default function IntegrationDetailsDrawer({
 
                           {point.resourceType === "video" &&
                             (embedUrl ? (
-                              <div className="aspect-video w-full bg-slate-900">
+                              <div className="aspect-video w-full bg-emphasis">
                                 <iframe
                                   src={embedUrl}
                                   title={point.resourceName || point.title}
@@ -322,7 +322,7 @@ export default function IntegrationDetailsDrawer({
                               <video
                                 src={point.resourceValue}
                                 controls
-                                className="w-full max-h-56 bg-slate-900"
+                                className="w-full max-h-56 bg-emphasis"
                               />
                             ))}
 
@@ -331,7 +331,7 @@ export default function IntegrationDetailsDrawer({
                               href={point.resourceValue}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium text-[#1456f0] hover:bg-[#eff6ff]/60 transition-colors"
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium text-brand-fg hover:bg-primary-50/60 transition-colors"
                             >
                               <span className="truncate">
                                 {point.resourceName || point.resourceValue}
@@ -346,21 +346,21 @@ export default function IntegrationDetailsDrawer({
                               download={point.resourceName || "attachment"}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium text-[#1E293B] hover:bg-slate-100/80 transition-colors"
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium text-fg-soft-alt hover:bg-surface-muted/80 transition-colors"
                             >
                               <span className="flex items-center gap-2 truncate">
-                                <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                                <FileText className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                                 <span className="truncate">
                                   {point.resourceName || "Download resource"}
                                 </span>
                               </span>
-                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <ExternalLink className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                             </a>
                           )}
 
                           {point.resourceType === "html" && (
                             <div
-                              className="p-3.5 text-xs text-[#334155] leading-relaxed prose prose-slate max-w-none"
+                              className="p-3.5 text-xs text-fg-secondary-alt4 leading-relaxed prose prose-slate max-w-none"
                               dangerouslySetInnerHTML={{ __html: point.resourceValue }}
                             />
                           )}

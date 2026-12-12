@@ -31,7 +31,7 @@ export default function BusinessProfileModal({
       onClick={onClose}
     >
       <div
-        className="bg-white relative"
+        className="bg-surface relative"
         style={{
           width: "680px",
           borderRadius: "12px",
@@ -47,7 +47,7 @@ export default function BusinessProfileModal({
             style={{
               fontSize: "18px",
               fontWeight: "bold",
-              color: "#111827",
+              color: "var(--fg-alt)",
               fontFamily: "DM Sans, sans-serif",
             }}
           >
@@ -55,15 +55,15 @@ export default function BusinessProfileModal({
           </h2>
           <div className="flex items-center gap-2">
             <button
-              className="flex items-center gap-1.5 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 hover:bg-surface-subtle transition-colors"
               style={{
                 height: "32px",
                 padding: "0 12px",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "var(--surface)",
                 border: "1px solid #E5E7EB",
                 borderRadius: "6px",
                 fontSize: "13px",
-                color: "#374151",
+                color: "var(--fg-secondary-alt2)",
                 fontFamily: "Outfit, sans-serif",
                 fontWeight: 500,
                 cursor: "pointer",
@@ -75,7 +75,7 @@ export default function BusinessProfileModal({
             <button
               onClick={onClose}
               className="hover:opacity-70 transition-opacity"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted-alt4)" }}
             >
               <X className="w-5 h-5" />
             </button>
@@ -86,7 +86,7 @@ export default function BusinessProfileModal({
         <div
           style={{
             fontSize: "14px",
-            color: "#6B7280",
+            color: "var(--fg-muted-alt4)",
             fontFamily: "Outfit, sans-serif",
             marginBottom: "16px",
           }}
@@ -98,7 +98,7 @@ export default function BusinessProfileModal({
         <div
           className="flex items-start gap-3 mb-6"
           style={{
-            backgroundColor: "#EFF6FF",
+            backgroundColor: "var(--primary-50)",
             border: "1px solid #BFDBFE",
             borderRadius: "8px",
             padding: "12px",
@@ -108,7 +108,7 @@ export default function BusinessProfileModal({
           <p
             style={{
               fontSize: "13px",
-              color: "#374151",
+              color: "var(--fg-secondary-alt2)",
               fontFamily: "Outfit, sans-serif",
               lineHeight: "1.5",
             }}
@@ -124,7 +124,7 @@ export default function BusinessProfileModal({
             style={{
               fontSize: "14px",
               fontWeight: "bold",
-              color: "#111827",
+              color: "var(--fg-alt)",
               fontFamily: "DM Sans, sans-serif",
               marginBottom: "16px",
               textTransform: "uppercase",
@@ -141,7 +141,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -152,7 +152,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -166,7 +166,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -177,7 +177,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -191,7 +191,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -202,7 +202,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -216,7 +216,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -227,7 +227,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -241,7 +241,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -252,7 +252,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -266,7 +266,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -277,7 +277,7 @@ export default function BusinessProfileModal({
               <div
                 style={{
                   fontSize: "14px",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "Outfit, sans-serif",
                 }}
               >
@@ -291,7 +291,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,
@@ -320,7 +320,7 @@ export default function BusinessProfileModal({
                 style={{
                   display: "block",
                   fontSize: "13px",
-                  color: "#6B7280",
+                  color: "var(--fg-muted-alt4)",
                   marginBottom: "6px",
                   fontFamily: "Outfit, sans-serif",
                   fontWeight: 500,

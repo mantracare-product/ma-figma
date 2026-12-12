@@ -53,7 +53,7 @@ export default function VoiceSearchFilter({
         <div className="relative flex-1">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
-            style={{ color: "#9CA3AF" }}
+            style={{ color: "var(--fg-subtle-alt3)" }}
           />
           <input
             type="text"
@@ -68,7 +68,7 @@ export default function VoiceSearchFilter({
               paddingLeft: "40px",
               paddingRight: "16px",
               fontSize: "14px",
-              color: "#111827",
+              color: "var(--fg-alt)",
               fontFamily: "Outfit, sans-serif",
             }}
             className="focus:outline-none focus:ring-2 focus:ring-primary"
@@ -78,14 +78,14 @@ export default function VoiceSearchFilter({
         {/* Filter Button */}
         <button
           onClick={() => setShowFilterPanel(!showFilterPanel)}
-          className="flex items-center justify-center hover:bg-gray-50 transition-colors"
+          className="flex items-center justify-center hover:bg-surface-subtle transition-colors"
           style={{
             width: "40px",
             height: "40px",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "var(--surface)",
             border: "1px solid #E5E7EB",
             borderRadius: "8px",
-            color: "#374151",
+            color: "var(--fg-secondary-alt2)",
             cursor: "pointer",
           }}
         >
@@ -113,7 +113,7 @@ export default function VoiceSearchFilter({
               top: "48px",
               right: 0,
               width: "320px",
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--surface)",
               border: "1px solid #E5E7EB",
               borderRadius: "12px",
               padding: "16px",
@@ -129,7 +129,7 @@ export default function VoiceSearchFilter({
                     display: "block",
                     fontSize: "11px",
                     fontWeight: "bold",
-                    color: "#374151",
+                    color: "var(--fg-secondary-alt2)",
                     textTransform: "uppercase",
                     marginBottom: "6px",
                     fontFamily: "Outfit, sans-serif",
@@ -144,12 +144,12 @@ export default function VoiceSearchFilter({
                     style={{
                       width: "100%",
                       height: "36px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--surface)",
                       border: "1px solid #E5E7EB",
                       borderRadius: "8px",
                       padding: "0 32px 0 12px",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       fontFamily: "Outfit, sans-serif",
                       appearance: "none",
                       cursor: "pointer",
@@ -169,7 +169,7 @@ export default function VoiceSearchFilter({
                   </select>
                   <ChevronDown
                     className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: "#9CA3AF", width: "14px", height: "14px" }}
+                    style={{ color: "var(--fg-subtle-alt3)", width: "14px", height: "14px" }}
                   />
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function VoiceSearchFilter({
                     display: "block",
                     fontSize: "11px",
                     fontWeight: "bold",
-                    color: "#374151",
+                    color: "var(--fg-secondary-alt2)",
                     textTransform: "uppercase",
                     marginBottom: "6px",
                     fontFamily: "Outfit, sans-serif",
@@ -196,12 +196,12 @@ export default function VoiceSearchFilter({
                     style={{
                       width: "100%",
                       height: "36px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--surface)",
                       border: "1px solid #E5E7EB",
                       borderRadius: "8px",
                       padding: "0 32px 0 12px",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       fontFamily: "Outfit, sans-serif",
                       appearance: "none",
                       cursor: "pointer",
@@ -218,7 +218,7 @@ export default function VoiceSearchFilter({
                   </select>
                   <ChevronDown
                     className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: "#9CA3AF", width: "14px", height: "14px" }}
+                    style={{ color: "var(--fg-subtle-alt3)", width: "14px", height: "14px" }}
                   />
                 </div>
               </div>
@@ -230,7 +230,7 @@ export default function VoiceSearchFilter({
                     display: "block",
                     fontSize: "11px",
                     fontWeight: "bold",
-                    color: "#374151",
+                    color: "var(--fg-secondary-alt2)",
                     textTransform: "uppercase",
                     marginBottom: "6px",
                     fontFamily: "Outfit, sans-serif",
@@ -245,12 +245,12 @@ export default function VoiceSearchFilter({
                     style={{
                       width: "100%",
                       height: "36px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--surface)",
                       border: "1px solid #E5E7EB",
                       borderRadius: "8px",
                       padding: "0 32px 0 12px",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       fontFamily: "Outfit, sans-serif",
                       appearance: "none",
                       cursor: "pointer",
@@ -263,7 +263,7 @@ export default function VoiceSearchFilter({
                   </select>
                   <ChevronDown
                     className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: "#9CA3AF", width: "14px", height: "14px" }}
+                    style={{ color: "var(--fg-subtle-alt3)", width: "14px", height: "14px" }}
                   />
                 </div>
               </div>
@@ -275,7 +275,7 @@ export default function VoiceSearchFilter({
                     display: "block",
                     fontSize: "11px",
                     fontWeight: "bold",
-                    color: "#374151",
+                    color: "var(--fg-secondary-alt2)",
                     textTransform: "uppercase",
                     marginBottom: "6px",
                     fontFamily: "Outfit, sans-serif",
@@ -290,12 +290,12 @@ export default function VoiceSearchFilter({
                     style={{
                       width: "100%",
                       height: "36px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--surface)",
                       border: "1px solid #E5E7EB",
                       borderRadius: "8px",
                       padding: "0 32px 0 12px",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       fontFamily: "Outfit, sans-serif",
                       appearance: "none",
                       cursor: "pointer",
@@ -309,7 +309,7 @@ export default function VoiceSearchFilter({
                   </select>
                   <ChevronDown
                     className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: "#9CA3AF", width: "14px", height: "14px" }}
+                    style={{ color: "var(--fg-subtle-alt3)", width: "14px", height: "14px" }}
                   />
                 </div>
               </div>
@@ -321,7 +321,7 @@ export default function VoiceSearchFilter({
                     display: "block",
                     fontSize: "11px",
                     fontWeight: "bold",
-                    color: "#374151",
+                    color: "var(--fg-secondary-alt2)",
                     textTransform: "uppercase",
                     marginBottom: "6px",
                     fontFamily: "Outfit, sans-serif",
@@ -336,12 +336,12 @@ export default function VoiceSearchFilter({
                     style={{
                       width: "100%",
                       height: "36px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--surface)",
                       border: "1px solid #E5E7EB",
                       borderRadius: "8px",
                       padding: "0 32px 0 12px",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       fontFamily: "Outfit, sans-serif",
                       appearance: "none",
                       cursor: "pointer",
@@ -361,7 +361,7 @@ export default function VoiceSearchFilter({
                   </select>
                   <ChevronDown
                     className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    style={{ color: "#9CA3AF", width: "14px", height: "14px" }}
+                    style={{ color: "var(--fg-subtle-alt3)", width: "14px", height: "14px" }}
                   />
                 </div>
               </div>
@@ -375,7 +375,7 @@ export default function VoiceSearchFilter({
                 width: "100%",
                 height: "40px",
                 backgroundColor: "#1A73E8",
-                color: "#FFFFFF",
+                color: "var(--fg-on-emphasis)",
                 fontSize: "14px",
                 fontWeight: "bold",
                 fontFamily: "Outfit, sans-serif",
