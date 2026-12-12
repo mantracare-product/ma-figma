@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "r
 import { useTheme, type ThemePreference } from "../../context/ThemeContext";
 import ThemePreview from "./ThemePreview";
 import { PRESETS, getPreset, effectiveMode, presetModes } from "../../../theme/presets";
-import { buildTokens, type Mode, type PresetDefinition } from "../../../theme/tokens";
+import { buildTokens, sidebarTokens, type Mode, type PresetDefinition } from "../../../theme/tokens";
 import { PRIMARY_SWATCHES, SECONDARY_SWATCHES, adjustedForReadability } from "../../../theme/customize";
 import { exportConfig, importConfig, normalizeHex, type BackgroundType } from "../../../theme/config";
 import { GRADIENTS, PATTERNS, backgroundCss, effectiveScrim, ACCEPTED_TYPES } from "../../../theme/background";
@@ -24,12 +24,12 @@ const MODES: Array<{ value: ThemePreference; label: string; description: string;
 ];
 
 /** Sidebar + table + button, drawn entirely from CSS variables. */
-function MiniMock({ large = false }: { large?: boolean }) {
+function MiniMock({ large = false, sidebar, glass = false, chips = false }: { large?: boolean; sidebar?: CSSProperties; glass?: boolean; chips?: boolean }) {
   const v = (name: string) => `var(--${name})`;
   const row = large ? "h-5" : "h-2.5";
   return (
-    <div aria-hidden="true" className={`flex w-full overflow-hidden ${large ? "h-44" : "h-20"}`} style={{ background: v("canvas") }}>
-      <div className={`${large ? "w-24 p-2 gap-1.5" : "w-9 p-1 gap-1"} flex flex-col`} style={{ background: v("sidebar-bg"), borderRight: `1px solid ${v("line")}` }}>
+    <div aria-hidden="true" className={`flex w-full overflow-hidden ${large ? "h-44" : "h-20"}`} style={{ background: glass ? `radial-gradient(70% 70% at 0% 0%, ${v("glass-ambient-1")}, transparent 70%), radial-gradient(70% 70% at 100% 100%, ${v("glass-ambient-2")}, transparent 70%), ${v("canvas")}` : v("canvas") }}>
+      <div className={`${large ? "w-24 p-2 gap-1.5" : "w-9 p-1 gap-1"} flex flex-col`} style={{ ...sidebar, background: glass ? v("glass-bg") : v("sidebar-bg"), borderRight: `1px solid ${v(glass ? "glass-border" : "line")}` }}>
         <div className={`${row} rounded-md`} style={{ background: v("sidebar-item-active-bg") }} />
         {[0, 1, 2].map((i) => <div key={i} className="h-1.5 w-4/5 rounded-full" style={{ background: v("fg-faint") }} />)}
       </div>
@@ -38,7 +38,12 @@ function MiniMock({ large = false }: { large?: boolean }) {
           <div className="h-2 w-1/3 rounded-full" style={{ background: v("fg") }} />
           <div className={`${large ? "h-6 w-16 text-[10px]" : "h-3 w-8 text-[0px]"} flex items-center justify-center rounded-md font-semibold`} style={{ background: v("primary"), color: v("fg-on-primary") }}>Save</div>
         </div>
-        <div className="overflow-hidden rounded-md" style={{ background: v("surface"), border: `1px solid ${v("line")}` }}>
+        {chips && (
+          <div className="flex gap-1">
+            {[1, 2, 3, 4].map((n) => <div key={n} className="h-2.5 flex-1 rounded-full" style={{ background: v(`kpi-tile-${n}`) }} />)}
+          </div>
+        )}
+        <div className="overflow-hidden rounded-md" style={{ background: v(glass ? "glass-bg" : "surface"), border: `1px solid ${v(glass ? "glass-border" : "line")}` }}>
           <div className={row} style={{ background: `linear-gradient(to right, ${v("table-header-from")}, ${v("table-header-to")})` }} />
           {[0, 1, 2].map((i) => (
             <div key={i} className={`${row} flex items-center gap-2 px-1.5`} style={{ borderTop: `1px solid ${v("line-subtle")}`, background: i === 1 ? v("table-row-selected") : undefined }}>
@@ -53,16 +58,33 @@ function MiniMock({ large = false }: { large?: boolean }) {
   );
 }
 
-const MOCK_VARS = ["canvas", "sidebar-bg", "line", "line-subtle", "sidebar-item-active-bg", "fg-faint", "fg", "primary", "fg-on-primary", "surface", "table-header-from", "table-header-to", "table-row-selected", "link", "fg-muted", "success-solid"];
+const MOCK_VARS = ["canvas", "sidebar-bg", "line", "line-subtle", "sidebar-item-active-bg", "fg-faint", "fg", "primary", "fg-on-primary", "surface", "table-header-from", "table-header-to", "table-row-selected", "link", "fg-muted", "success-solid", "glass-bg", "glass-border", "glass-ambient-1", "glass-ambient-2", "kpi-tile-1", "kpi-tile-2", "kpi-tile-3", "kpi-tile-4"];
 
 /** A preset's own variables, scoped to its preview card. */
 function PresetPreview({ preset, mode }: { preset: PresetDefinition; mode: Mode }) {
-  const style = useMemo(() => {
-    const t = buildTokens(preset, effectiveMode(preset, mode));
-    return Object.fromEntries(MOCK_VARS.map((n) => [`--${n}`, t[n]])) as CSSProperties;
+  const { style, sidebar } = useMemo(() => {
+    const shown = effectiveMode(preset, mode);
+    const vars = (t: Record<string, string>) => Object.fromEntries(MOCK_VARS.map((n) => [`--${n}`, t[n]])) as CSSProperties;
+    const panel = sidebarTokens(preset, shown);
+    return { style: vars(buildTokens(preset, shown)), sidebar: panel ? vars(panel) : undefined };
   }, [preset, mode]);
-  return <div style={style} className="overflow-hidden rounded-lg border border-line"><MiniMock /></div>;
+  return (
+    <div style={style} className="overflow-hidden rounded-lg border border-line">
+      <MiniMock sidebar={sidebar} glass={preset.glass} chips={preset.id === "noir"} />
+    </div>
+  );
 }
+
+const FILTERS = [["all", "All"], ["light", "Light"], ["dark", "Dark"], ["both", "Light + Dark"]] as const;
+type Filter = (typeof FILTERS)[number][0];
+const supports = (p: PresetDefinition, f: Filter) => {
+  const modes = presetModes(p);
+  return f === "all" || (f === "both" ? modes.length === 2 : modes.includes(f));
+};
+const modeBadge = (p: PresetDefinition) => {
+  const modes = presetModes(p);
+  return modes.length === 2 ? "Light + Dark" : modes[0] === "dark" ? "Dark only" : "Light only";
+};
 
 function ColorField({ which, label, value, swatches, current }: { which: "primary" | "secondary"; label: string; value?: string; swatches: string[]; current: string }) {
   const { setColor, config, resolvedTheme } = useTheme();
@@ -128,7 +150,11 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
   const importRef = useRef<HTMLInputElement>(null);
   const tokens = useMemo(() => buildTokens(preset, effectiveMode(preset, resolvedTheme), config), [preset, resolvedTheme, config]);
   const scrim = effectiveScrim(bg, tokens);
-  const darkOnly = presetModes(preset).length === 1;
+  const supported = presetModes(preset);
+  /** The one mode of a single-mode preset: shown selected and locked. */
+  const locked = supported.length === 1 ? supported[0] : null;
+  const lockedNote = locked ? `${preset.name} is a ${locked}-only theme` : undefined;
+  const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<"settings" | "preview">("settings");
   const reset = () => { theme.resetTheme(); setTab("none"); setMessage({ text: "Theme reset." }); };
 
@@ -157,8 +183,8 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
     setMessage({ text: "Theme imported." });
   };
 
-  const tabs: Array<[BackgroundType, string]> = [["none", "None"], ["color", "Colour"], ["gradient", "Gradient"], ["pattern", "Pattern"], ["image", "Image"]];
-  const grid = compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5";
+  const tabs: Array<[BackgroundType, string]> = [["none", "None"], ...(preset.glass ? ([["ambient", "Ambient"]] as Array<[BackgroundType, string]>) : []), ["color", "Colour"], ["gradient", "Gradient"], ["pattern", "Pattern"], ["image", "Image"]];
+  const grid = compact ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
 
   return (
     <div className="space-y-4">
@@ -166,7 +192,7 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
         <div className="flex flex-col justify-between gap-4 pb-2 lg:flex-row lg:items-center">
           <div className="min-w-0">
             <h2 className="truncate text-2xl font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>Appearance</h2>
-            <p className="mt-0.5 text-xs text-fg-muted sm:text-sm">{preset.name} · {darkOnly ? "Dark only" : MODES.find((m) => m.value === config.mode)?.label} · saved on this device</p>
+            <p className="mt-0.5 text-xs text-fg-muted sm:text-sm">{preset.name} · {locked ? modeBadge(preset) : MODES.find((m) => m.value === config.mode)?.label} · saved on this device</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start lg:self-auto">
             <div role="tablist" aria-label="Appearance view" className="inline-flex gap-1 rounded-full border border-line bg-surface-muted p-1">
@@ -184,11 +210,12 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
       )}
 
       {!compact && view === "preview" ? <ThemePreview /> : (<>
-      <Section title="Mode" description={darkOnly ? `${preset.name} is a dark-only theme.` : "Choose light, dark, or follow your device."}>
-        <RadioGroupPrimitive.Root value={config.mode} onValueChange={(v) => theme.setPreference(v as ThemePreference)} aria-label="Mode" className="grid grid-cols-3 gap-2">
+      <Section title="Mode" description={lockedNote ? `${lockedNote}.` : "Choose light, dark, or follow your device."}>
+        <RadioGroupPrimitive.Root value={locked ?? config.mode} onValueChange={(v) => theme.setPreference(v as ThemePreference)} aria-label="Mode" className="grid grid-cols-3 gap-2">
           {MODES.map(({ value, label, description, Icon }) => (
-            <RadioGroupPrimitive.Item key={value} value={value} disabled={darkOnly} className={`${option} p-3 disabled:opacity-50 disabled:cursor-default`}>
-              <span className="flex items-center gap-2 text-sm font-semibold text-fg"><Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{label}</span>
+            <RadioGroupPrimitive.Item key={value} value={value} disabled={!!locked && value !== locked} title={locked && value !== locked ? lockedNote : undefined}
+              className={`${option} p-3 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface-subtle disabled:hover:bg-surface-subtle`}>
+              <span className={`flex items-center gap-2 text-sm font-semibold ${locked && value !== locked ? "text-fg-muted" : "text-fg"}`}><Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{label}</span>
               {!compact && <span className="mt-0.5 hidden text-xs text-fg-muted sm:block">{description}</span>}
             </RadioGroupPrimitive.Item>
           ))}
@@ -202,11 +229,22 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
       )}
 
       <Section title="Theme" description="Each theme has its own surfaces, borders and accents.">
-        <RadioGroupPrimitive.Root value={config.preset} onValueChange={theme.setPreset} aria-label="Theme" className={`grid gap-3 ${grid}`}>
-          {PRESETS.map((p) => (
+        <div role="group" aria-label="Filter themes by mode" className="mb-3 flex flex-wrap gap-1.5">
+          {FILTERS.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}
+              className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold sm:min-h-7 ${filter === id ? "border-primary-border bg-surface-muted text-fg" : "border-line text-fg-muted hover:text-fg"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <RadioGroupPrimitive.Root value={config.preset} onValueChange={(id) => { theme.setPreset(id); setTab(getPreset(id).glass ? "ambient" : bg.type === "ambient" ? "none" : bg.type); }} aria-label="Theme" className={`grid gap-3 ${grid}`}>
+          {PRESETS.filter((p) => supports(p, filter)).map((p) => (
             <RadioGroupPrimitive.Item key={p.id} value={p.id} className={`${option} p-2`}>
               <PresetPreview preset={p} mode={resolvedTheme} />
-              <span className="mt-2 block text-sm font-semibold text-fg">{p.name}</span>
+              <span className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                <span className="text-sm font-semibold text-fg">{p.name}</span>
+                <span className="rounded-full border border-line bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-fg-muted">{modeBadge(p)}</span>
+              </span>
               <span className="block text-xs text-fg-muted">{p.description}</span>
             </RadioGroupPrimitive.Item>
           ))}
@@ -262,7 +300,7 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
           )}
         </div>
 
-        {bg.type !== "none" && (
+        {bg.type !== "none" && bg.type !== "ambient" && (
           <div className="mt-4 space-y-3">
             {(["blur", "dim"] as const).map((key) => (
               <label key={key} className="flex min-h-11 items-center gap-3 text-xs font-semibold text-fg-secondary">
