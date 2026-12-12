@@ -36,7 +36,7 @@ export const indigo: PresetDefinition = {
     },
     dark: {
       neutrals: {
-        canvas: "#0e1022", surface: "#151833", "surface-subtle": "#11142b", "surface-muted": "#1c2040", "surface-strong": "#262a52", "surface-stronger": "#323767",
+        canvas: "#100e2c", surface: "#1b1a4a", "surface-subtle": "#11142b", "surface-muted": "#1c2040", "surface-strong": "#262a52", "surface-stronger": "#323767",
         "line-subtle": "#1f2344", line: "#262a52", "line-strong": "#424879",
         fg: "#eef0ff", "fg-secondary": "#cfd2ee", "fg-muted": "#a5aad0", "fg-subtle": "#8d92bb", "fg-faint": "#686e9a",
         emphasis: "#242861", "brand-navy": "#1d2150", "brand-navy-2": "#272b66",

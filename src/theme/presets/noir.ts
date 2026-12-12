@@ -19,7 +19,7 @@ export const noir: PresetDefinition = {
       chart: ["#6c8dff", "#f4a06b", "#f6dc7d", "#7cf0a8", "#f08a8a", "#a9b9ff", "#ffc9a3", "#b6f7cf"],
       primaryOverrides: { link: "#7b9bff", "brand-fg": "#7b9bff" },
       overrides: {
-        "sidebar-bg": "#07060d", "header-bg": "#07060d", "surface-raised": "#1d1d1d", "surface-overlay": "#222222",
+        "sidebar-bg": "#07060d", "header-bg": "#07060d",
         "sidebar-item-active-bg": "#f5f3ff", "sidebar-item-active-fg": "#0b0a12",
         "surface-spotlight": "#f5f3ff", "surface-spotlight-fg": "#14121c",
         "kpi-tile-1": "#8aa4ff", "kpi-tile-2": "#f4a06b", "kpi-tile-3": "#f6dc7d", "kpi-tile-4": "#7cf0a8", "kpi-tile-fg": "#0b0a12",

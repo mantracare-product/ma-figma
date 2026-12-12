@@ -1,4 +1,4 @@
-import { parseColor, composite, contrastRatio } from "../../src/theme/color.ts";
+import { parseColor, composite, contrastRatio, rgbToOklab } from "../../src/theme/color.ts";
 
 /** [foreground token, background token, minimum]. */
 export const PAIRS = [
@@ -72,6 +72,28 @@ export function checkGlass(t, { imageScrim } = {}) {
       const ratio = contrastRatio(over(t[f], bg), bg);
       if (ratio < 4.5) failures.push({ pair: `${f} on ${name}`, ratio: Math.round(ratio * 100) / 100, min: 4.5 });
     }
+  }
+  return { checked, failures };
+}
+
+/** Adjacent surfaces in a dark theme must be a visible lightness step apart. */
+export const LADDER = [["canvas", "surface-subtle"], ["surface-subtle", "surface"], ["surface", "surface-muted"], ["surface-overlay", "surface-strong"], ["surface", "table-header-from"]];
+export const MIN_STEP = 0.03;
+
+export function checkLadder(t) {
+  const failures = [];
+  let checked = 0;
+  const L = (name) => rgbToOklab(over(t[name], [0, 0, 0]))[0];
+  for (const [under, above] of LADDER) {
+    checked++;
+    const step = L(above) - L(under);
+    if (step < MIN_STEP) failures.push({ pair: `${above} above ${under} (lightness step)`, ratio: Math.round(step * 1000) / 1000, min: MIN_STEP });
+  }
+  for (const [f, b, min] of [...["fg", "fg-muted", "fg-subtle", "link"].flatMap((f) => ["surface-muted", "surface-strong"].map((b) => [f, b, 4.5])), ["control-border", "surface-muted", 3]]) {
+    checked++;
+    const bg = over(t[b], [0, 0, 0]);
+    const ratio = contrastRatio(over(t[f], bg), bg);
+    if (ratio < min) failures.push({ pair: `${f} on ${b}`, ratio: Math.round(ratio * 100) / 100, min });
   }
   return { checked, failures };
 }

@@ -3,7 +3,7 @@
  * chat composer keep opaque surface tokens. A canvas-coloured scrim is drawn over the decoration and
  * its opacity is never lower than what keeps muted text at 4.5:1 against the worst pixel underneath.
  */
-import { contrastRatio, composite, hexToRgb, parseColor, type RGB } from "./color";
+import { contrastRatio, composite, hexToRgb, rgbToHex, parseColor, type RGB } from "./color";
 import type { BackgroundConfig } from "./config";
 
 export const GRADIENTS: Array<{ id: string; name: string; stops: string[] }> = [
@@ -71,7 +71,9 @@ export function requiredScrim(text: string, canvas: string, under: string[], min
 
 export function effectiveScrim(bg: BackgroundConfig, tokens: Record<string, string>): number {
   if (bg.type === "none" || bg.type === "ambient") return 0; // the ambient glow is validated with the preset
-  const under = worstCaseColors(bg, tokens.canvas, tokens["line-strong"]);
+  // Dark hairlines are translucent: measure the colour they produce on the canvas.
+  const hairline = rgbToHex(composite(parseColor(tokens["line-strong"]) ?? parseColor("#808080")!, toRgb(tokens.canvas)));
+  const under = worstCaseColors(bg, tokens.canvas, hairline);
   // Glass panels let the backdrop through, so their muted text has to be covered too.
   const glass = !!tokens["glass-blur"] && tokens["glass-blur"] !== "0px";
   const need = glass

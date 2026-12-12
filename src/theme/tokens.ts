@@ -12,7 +12,7 @@
  * only differ from their base token in the Classic light preset; everywhere else they alias it.
  */
 import {
-  SCALE_STEPS, ScaleStep, generateScale, hexToOklch, oklchToHex, mix, bestOn, ensureContrast, contrastHex, OKLCH,
+  SCALE_STEPS, ScaleStep, generateScale, hexToOklch, oklchToHex, mix, bestOn, ensureContrast, contrastHex, hexToRgb, OKLCH,
 } from "./color";
 import classicLight from "./generated/classic-light.json";
 
@@ -233,7 +233,31 @@ const CHART_DARK = ["#60a5fa", "#f0b429", "#34d399", "#f9a8d4", "#7dd3fc", "#fb9
  * Builds the full token map for a preset in a mode. `custom` overrides the primary/secondary seeds
  * (user colours); everything derived from them follows.
  */
-export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { primary?: string; secondary?: string }): TokenMap {
+/** Lightness (OKLCH) of each dark surface level above the canvas. */
+export const DARK_LEVELS = { "surface-subtle": 0.035, surface: 0.07, "surface-muted": 0.105, "surface-overlay": 0.125, "surface-strong": 0.16, "surface-stronger": 0.205 } as const;
+const edge = (alpha: number) => `rgb(255 255 255 / ${alpha})`;
+
+/**
+ * Dark themes separate sections by surface elevation, not by outlines: each level is a clear step
+ * lighter in the preset's own hue, borders are faint translucent hairlines, and text is re-checked
+ * against the lightest surface it can sit on.
+ */
+function darkLadder(n: Record<NeutralRole, string>): Partial<Record<NeutralRole, string>> & { overlay: string } {
+  const canvas = hexToOklch(n.canvas);
+  const tint = hexToOklch(n.surface);
+  const levels = Object.fromEntries(Object.entries(DARK_LEVELS).map(([name, step]) => [name, oklchToHex({ l: canvas.l + step, c: tint.c, h: tint.h })])) as Record<keyof typeof DARK_LEVELS, string>;
+  const readable = (color: string) => ensureContrast(color, levels["surface-strong"], 4.5);
+  const { "surface-overlay": _overlay, ...neutral } = levels;
+  return {
+    ...neutral,
+    overlay: levels["surface-overlay"],
+    "line-surface": levels.surface,
+    "line-faint": edge(0.04), "line-subtle": edge(0.05), line: edge(0.065), "line-strong": edge(0.11), "line-stronger": edge(0.16), "line-max": edge(0.22),
+    "fg-secondary": readable(n["fg-secondary"]), "fg-tertiary": readable(n["fg-tertiary"]), "fg-muted": readable(n["fg-muted"]), "fg-subtle": readable(n["fg-subtle"]),
+  };
+}
+
+export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { primary?: string; secondary?: string }, elevate = mode === "dark"): TokenMap {
   const spec = preset.modes[mode] ?? preset.modes.light ?? preset.modes.dark!;
   const dark = mode === "dark";
   const seeds = { ...spec.seeds, ...(custom?.primary ? { primary: custom.primary } : {}), ...(custom?.secondary ? { secondary: custom.secondary } : {}) };
@@ -241,6 +265,8 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     ? { ...spec, seeds, neutrals: { ...spec.neutrals, ...(custom?.primary ? { brand: undefined, "brand-fg": undefined } : {}), ...(custom?.secondary ? { "brand-navy": undefined, "brand-navy-2": undefined } : {}) } as ModeSpec["neutrals"] }
     : { ...spec, seeds };
   const n = deriveNeutrals(neutralSpec, mode);
+  const ladder = elevate ? darkLadder(n) : null;
+  if (ladder) { const { overlay: _o, ...levels } = ladder; Object.assign(n, levels); }
   if (custom?.secondary) {
     // The secondary colour drives the navy "focal" family: active nav pill, dark CTAs, table header.
     n["brand-navy"] = custom.secondary;
@@ -382,6 +408,7 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
   });
   t.success = t["success-solid"]; t.warning = t["warning-solid"];
 
+  if (ladder) darkComponents(t, n, ladder.overlay, ramps, primaryFill, spec.tableHeader ?? "quiet");
   if (preset.solidPrimary) applySolidPrimary(t, custom?.primary ?? spec.seeds.primary, n.surface, dark);
   for (const [name, value] of Object.entries(spec.overrides ?? {})) {
     if (custom?.secondary && /secondary/.test(name)) continue;
@@ -393,6 +420,32 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     t.sidebar = t["sidebar-bg"];
   }
   return t;
+}
+
+/** Dark-mode component tokens built on the surface ladder: canvas < chrome < cards < nested < overlay. */
+function darkComponents(t: TokenMap, n: Record<NeutralRole, string>, overlay: string, ramps: Partial<Record<ToneName, ToneRamps>>, primary: string, header: string) {
+  const white = "#ffffff";
+  const headerFill = header === "quiet" ? n["surface-muted"] : mix(n["surface-muted"], primary, 0.1);
+  Object.assign(t, {
+    "surface-raised": n["surface-muted"], "surface-overlay": overlay, popover: overlay,
+    hover: mix(n.surface, white, 0.04), active: mix(n.surface, white, 0.08), "surface-hover": mix(n.surface, white, 0.04),
+    "sidebar-bg": n["surface-subtle"], sidebar: n["surface-subtle"], "header-bg": n["surface-subtle"], "sidebar-item-hover-bg": mix(n["surface-subtle"], white, 0.05),
+    "table-header-from": headerFill, "table-header-to": headerFill, "table-header-strong": headerFill, "table-header-navy": headerFill,
+    "table-header-fg": ensureContrast(n["fg-secondary"], headerFill, 4.5), "table-header-icon": ensureContrast(n["fg-secondary"], headerFill, 4.5),
+    "table-header-border": n["line-subtle"], "table-row-hover": mix(n.surface, white, 0.035), "table-row-selected": mix(n.surface, primary, 0.13),
+    "control-border": ensureContrast(n["surface-stronger"], n["surface-muted"], 3),
+    link: ensureContrast(t.link, n["surface-strong"], 4.5), "link-hover": ensureContrast(t["link-hover"], n["surface-strong"], 4.5),
+    "glass-bg": n.surface, "glass-bg-strong": n.surface, "glass-border": n.line, "glass-border-highlight": n.line,
+    "shadow-sm": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4)",
+    "shadow-md": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.28)",
+    "shadow-lg": "inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.45), 0 24px 64px rgb(0 0 0 / 0.55)",
+  });
+  t.input = t["input-border"] = t["control-border"];
+  for (const status of ["success", "warning", "danger", "info"] as const) {
+    const [r, g, b] = hexToRgb(ramps[status]!.fill[500]).map((v) => Math.round(v * 255));
+    t[`${status}-border`] = `rgb(${r} ${g} ${b} / 0.28)`;
+  }
+  t["glass-shadow"] = t["shadow-md"];
 }
 
 /** Uses the seed itself as the action fill (white, lime, violet...), with whichever ink reads on it. */
@@ -414,7 +467,7 @@ function applySolidPrimary(t: TokenMap, seed: string, surface: string, dark: boo
 /** Tokens scoped to the app sidebar, for presets with a panel that differs from the page. */
 export function sidebarTokens(preset: PresetDefinition, mode: Mode): TokenMap | null {
   const scope = preset.modes[mode]?.sidebarScope;
-  return scope ? buildTokens({ ...preset, solidPrimary: false, glass: false, modes: { dark: scope } }, "dark") : null;
+  return scope ? buildTokens({ ...preset, solidPrimary: false, glass: false, modes: { dark: scope } }, "dark", undefined, false) : null;
 }
 
 /** Token names that are written for every preset (variants excluded). */

@@ -18,7 +18,7 @@ export const slate: PresetDefinition = {
     },
     dark: {
       neutrals: {
-        canvas: "#0b0f14", surface: "#141a21", "surface-subtle": "#10151b", "surface-muted": "#1b222a", "surface-strong": "#252d36", "surface-stronger": "#303943",
+        canvas: "#141516", surface: "#1d1f21", "surface-subtle": "#10151b", "surface-muted": "#1b222a", "surface-strong": "#252d36", "surface-stronger": "#303943",
         "line-subtle": "#1f262e", line: "#2d353e", "line-strong": "#3c4650",
         fg: "#e3e8ee", "fg-secondary": "#c4ccd4", "fg-muted": "#9aa3ad", "fg-subtle": "#87909a", "fg-faint": "#636c76",
         emphasis: "#2a323c", "brand-navy": "#2a323c", "brand-navy-2": "#333c47",

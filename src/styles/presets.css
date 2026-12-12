@@ -163,6 +163,24 @@ html[data-preset="orchid"]:not([data-theme="dark"]) .text-success-fg-600 { color
 /* Noir's electric blue is a fill; as text on black it uses the lighter link tone. */
 html[data-preset="noir"] :is(.text-primary, .text-brand, .border-brand > span) { color: var(--link); }
 
+/* Dark depth: cards float on an edge light and soft shadow; drawers and menus sit a level higher. */
+html[data-theme="dark"] :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, .shadow-2xl, .shadow-xl, [class*="ring-"]) {
+  box-shadow: var(--shadow-md);
+}
+html[data-theme="dark"] :is(.shadow-2xl, .shadow-xl):not([class*="ring-"]) { box-shadow: var(--shadow-lg); }
+html[data-theme="dark"] :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { border-color: var(--control-border); }
+/* Inside a drawer everything moves up one level, so its cards stand off the panel. */
+html[data-theme="dark"] [data-drawer-panel] {
+  background: var(--surface-overlay);
+  border-color: var(--line-strong);
+  --surface: var(--surface-strong);
+  --card: var(--surface-strong);
+  --surface-muted: var(--surface-stronger);
+  --surface-subtle: var(--surface-overlay);
+  --surface-subtle-alt: var(--surface-overlay);
+  --line-surface: var(--surface-strong);
+}
+
 /* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
   --stage-bg: var(--surface-muted);

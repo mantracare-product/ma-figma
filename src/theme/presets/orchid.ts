@@ -34,7 +34,7 @@ export const orchid: PresetDefinition = {
       seeds: { primary: "#9a8cff", secondary: "#ee7de8", success: "#4fd6a0", warning: "#f0c050", danger: "#ff7d95", info: "#74b4ff" },
       chroma: 0.8, tableHeader: "tinted", navActive: "tint",
       chart: ["#9a8cff", "#ee7de8", "#62c4f0", "#f0c050", "#4fd6a0", "#c5bcff", "#f8b7f3", "#6f62d0"],
-      overrides: { "sidebar-bg": "#0b0a14", "header-bg": "#0f0d1a", "surface-raised": "#1e1a36" },
+      overrides: { "sidebar-bg": "#0b0a14", "header-bg": "#0f0d1a" },
     },
   },
 };

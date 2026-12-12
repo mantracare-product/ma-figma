@@ -7,7 +7,7 @@
  */
 import { presetModeTokens } from "./resolve";
 import { PRESETS, presetModes } from "../../src/theme/presets";
-import { checkTokens, checkGlass } from "./contrast-lib.mjs";
+import { checkTokens, checkGlass, checkLadder } from "./contrast-lib.mjs";
 import { sidebarTokens } from "../../src/theme/tokens";
 import { effectiveScrim } from "../../src/theme/background";
 
@@ -18,8 +18,9 @@ for (const p of PRESETS) for (const mode of presetModes(p)) {
   const glass = checkGlass(tokens, { imageScrim: effectiveScrim({ type: "image", blur: 0, dim: 0, glass: true }, tokens) });
   const panel = sidebarTokens(p, mode);
   const side = panel ? checkTokens(panel) : { checked: 0, failures: [] };
-  const checked = result.checked + glass.checked + side.checked;
-  const failures = [...result.failures, ...glass.failures, ...side.failures.map((f) => ({ ...f, pair: `sidebar: ${f.pair}` }))];
+  const ladder = mode === "dark" ? checkLadder(tokens) : { checked: 0, failures: [] };
+  const checked = ladder.checked + result.checked + glass.checked + side.checked;
+  const failures = [...ladder.failures, ...result.failures, ...glass.failures, ...side.failures.map((f) => ({ ...f, pair: `sidebar: ${f.pair}` }))];
   const legacy = p.id === "classic" && mode === "light";
   console.log(`${p.id.padEnd(9)} ${mode.padEnd(5)} ${checked} pairs, ${failures.length} below minimum${legacy && failures.length ? " (LEGACY, allowed)" : ""}`);
   for (const f of failures) console.log(`    ${legacy ? "legacy" : "FAIL "} ${f.pair}: ${f.ratio} < ${f.min}`);
