@@ -1,3 +1,4 @@
+import { claimPlaceholder } from "../../../lib/claimDocFields";
 import React, { useState, useEffect } from "react";
 import {
   Search, Plus, FileText, CheckCircle2, ArrowRight, ShieldCheck, Printer,
@@ -24,6 +25,7 @@ import { renderAsync as renderDocxAsync } from "docx-preview";
 import AddDocumentTemplateDrawer from "./AddDocumentTemplateDrawer";
 import ShareDocumentDrawer from "./ShareDocumentDrawer";
 import DrawerShell from "../ui/DrawerShell";
+import { fmtMoney } from "../../../lib/regionMoney";
 
 export interface GenerateDocumentDrawerProps {
   isOpen: boolean;
@@ -44,6 +46,7 @@ export interface GenerateDocumentDrawerProps {
   entityType?: "client" | "process" | "appointment" | "invoice" | "claim";
   entityId?: string;
   invoiceData?: any;
+  claimData?: any;
   previewDoc?: StoredClientDocument | null;
   isReadOnly?: boolean;
   onToggleStatus?: (docId: string) => void;
@@ -55,8 +58,13 @@ export function resolvePlaceholderValue(
   clientObj: any,
   sourceValues: Record<string, string> = {},
   tpl: DocumentTemplate | null = null,
-  invoiceData?: any
+  invoiceData?: any,
+  claimData?: any
 ): string {
+  if (claimData && !(sourceValues[rawKey])) {
+    const cv = claimPlaceholder(claimData, rawKey);
+    if (cv) return cv;
+  }
   if (sourceValues[rawKey] !== undefined && sourceValues[rawKey] !== "") {
     return sourceValues[rawKey];
   }
@@ -125,13 +133,13 @@ export function resolvePlaceholderValue(
       return invoiceData.dueDate || todayFormatted;
     }
     if (cleaned === "subtotal") {
-      return `$${Number(invoiceData.subtotal ?? (invoiceData.total ? invoiceData.total * 0.9 : 0)).toFixed(2)}`;
+      return `${fmtMoney(Number(invoiceData.subtotal ?? (invoiceData.total ? invoiceData.total * 0.9 : 0)))}`;
     }
     if (cleaned === "taxamount" || cleaned === "tax") {
-      return `$${Number(invoiceData.tax ?? (invoiceData.total ? invoiceData.total * 0.1 : 0)).toFixed(2)}`;
+      return `${fmtMoney(Number(invoiceData.tax ?? (invoiceData.total ? invoiceData.total * 0.1 : 0)))}`;
     }
     if (cleaned === "totalamount" || cleaned === "total" || cleaned === "amountpaid") {
-      return `$${Number(invoiceData.total ?? 0).toFixed(2)}`;
+      return `${fmtMoney(Number(invoiceData.total ?? 0))}`;
     }
     if (cleaned === "paymentstatus" || cleaned === "status") {
       return String(invoiceData.status || "DRAFT").toUpperCase();
@@ -140,11 +148,11 @@ export function resolvePlaceholderValue(
       return (invoiceData.lineItems || [])
         .map(
           (li: any, i: number) =>
-            `${i + 1}. ${li.description || li.product_name || "Item"} - Qty: ${li.quantity || 1} x $${Number(
+            `${i + 1}. ${li.description || li.product_name || "Item"} - Qty: ${li.quantity || 1} x ${fmtMoney(Number(
               li.unit_price || li.rate || 0
-            ).toFixed(2)} = $${Number(
+            ))} = ${fmtMoney(Number(
               li.total || (li.quantity || 1) * (li.unit_price || li.rate || 0)
-            ).toFixed(2)}`
+            ))}`
         )
         .join("\n") || "1. Consultation / Service - $80.00";
     }
@@ -329,7 +337,8 @@ export function getInitialFieldValuesForDoc(
   doc: StoredClientDocument,
   tpl: DocumentTemplate | null,
   clientObj: any,
-  invoiceData?: any
+  invoiceData?: any,
+  claimData?: any
 ): Record<string, string> {
   const result: Record<string, string> = {};
 
@@ -398,7 +407,7 @@ export function getInitialFieldValuesForDoc(
 
   placeholders.forEach((f) => {
     if (result[f] === undefined) {
-      result[f] = resolvePlaceholderValue(f, clientObj, result, tpl, invoiceData);
+      result[f] = resolvePlaceholderValue(f, clientObj, result, tpl, invoiceData, claimData);
     }
   });
 
@@ -414,6 +423,7 @@ export default function GenerateDocumentDrawer({
   entityType,
   entityId,
   invoiceData,
+  claimData,
   previewDoc = null,
   isReadOnly = false,
   onToggleStatus,
@@ -442,7 +452,7 @@ export default function GenerateDocumentDrawer({
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() => {
     if (previewDoc) {
       const tpl = resolveTemplateForDoc(previewDoc, getStoredDocumentTemplates());
-      return getInitialFieldValuesForDoc(previewDoc, tpl, client, invoiceData);
+      return getInitialFieldValuesForDoc(previewDoc, tpl, client, invoiceData, claimData);
     }
     return {};
   });
@@ -669,7 +679,7 @@ export default function GenerateDocumentDrawer({
     ])).filter(Boolean);
 
     placeholders.forEach((field) => {
-      resolvedVals[field] = resolvePlaceholderValue(field, client, rawSourceVals, selectedTemplate);
+      resolvedVals[field] = resolvePlaceholderValue(field, client, rawSourceVals, selectedTemplate, invoiceData, claimData);
     });
 
     setFieldValues(resolvedVals);
@@ -711,7 +721,7 @@ export default function GenerateDocumentDrawer({
       createdDocIdRef.current = previewDoc.id;
       const matchedTpl = resolveTemplateForDoc(previewDoc, templates);
       setSelectedTemplate(matchedTpl);
-      const initialFields = getInitialFieldValuesForDoc(previewDoc, matchedTpl, client, invoiceData);
+      const initialFields = getInitialFieldValuesForDoc(previewDoc, matchedTpl, client, invoiceData, claimData);
       setFieldValues(initialFields);
     } else if (initialTemplate) {
       handleSelectTemplate(initialTemplate);
@@ -734,7 +744,7 @@ export default function GenerateDocumentDrawer({
     ])).filter(Boolean);
 
     placeholders.forEach((field) => {
-      resolvedVals[field] = resolvePlaceholderValue(field, client, rawSourceVals, tpl);
+      resolvedVals[field] = resolvePlaceholderValue(field, client, rawSourceVals, tpl, invoiceData, claimData);
     });
 
     setFieldValues(resolvedVals);

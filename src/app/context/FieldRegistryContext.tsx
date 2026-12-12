@@ -1472,6 +1472,11 @@ export const INITIAL_SCRIBE_CUSTOM_FIELDS: FieldDefinition[] = [
   },
 ];
 
+/** India clinics bill in rupees, US clinics in dollars (the region chosen in Claims). Read when the seeds are built. */
+const regionCurrency = () => {
+  try { return typeof localStorage !== "undefined" && localStorage.getItem("mantra_claim_region") === "US" ? "USD" : "INR"; } catch { return "INR"; }
+};
+
 export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefinition, "id" | "source" | "createdAt">[]> = {
   client: [
     { key: "name", label: "Name", module: "client", inputType: "text", placeholder: "Full name", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
@@ -2002,7 +2007,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       sectionId: "sec-inv-items",
       inputType: "money",
       placeholder: "0.00",
-      currency: "USD",
+      currency: regionCurrency(),
       defaultValue: 0,
       required: true,
       showAlways: true,
@@ -2048,7 +2053,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
           id: "unit_price",
           name: "Price",
           inputType: "money",
-          currency: "USD",
+          currency: regionCurrency(),
           placeholder: "0.00",
           defaultValue: 0,
           required: true,
@@ -2072,15 +2077,15 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       ],
       showAlways: true,
     },
-    { key: "subtotal", label: "Subtotal", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: "USD", defaultValue: 0, showAlways: true },
-    { key: "tax_amount", label: "Tax Amount", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: "USD", defaultValue: 0, showAlways: true },
-    { key: "discount_applied", label: "Discount Applied", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: "USD", defaultValue: 0, showAlways: true },
+    { key: "subtotal", label: "Subtotal", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: regionCurrency(), defaultValue: 0, showAlways: true },
+    { key: "tax_amount", label: "Tax Amount", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: regionCurrency(), defaultValue: 0, showAlways: true },
+    { key: "discount_applied", label: "Discount Applied", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: regionCurrency(), defaultValue: 0, showAlways: true },
     { key: "payment_url", label: "Payment Link URL", module: "invoice", sectionId: "sec-inv-payment-link", inputType: "link", placeholder: "https://pay.example.com/...", showAlways: true },
   ],
   claim: [
     { key: "claim_number", label: "Claim ID", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "CLM-2026-0001", required: true, showAlways: true },
     { key: "service_date", label: "Date of Service", module: "claim", sectionId: "sec-clm-details", inputType: "date", required: true, showAlways: true },
-    { key: "billed_amount", label: "Billed Charge Amount", module: "claim", sectionId: "sec-clm-details", inputType: "money", currency: "USD", placeholder: "0.00", showAlways: true },
+    { key: "billed_amount", label: "Billed Charge Amount", module: "claim", sectionId: "sec-clm-details", inputType: "money", currency: regionCurrency(), placeholder: "0.00", required: true, requiredStages: ["Preauth raised"], showAlways: true },
     {
       key: "claim_type",
       label: "Claim Format Type",
@@ -2110,6 +2115,19 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "prior_auth_number", label: "Prior Authorization #", module: "claim", sectionId: "sec-clm-billing", inputType: "text", placeholder: "AUTH-882194", showAlways: true },
     { key: "allowed_amount", label: "Payer Allowed Amount", module: "claim", sectionId: "sec-clm-billing", inputType: "money", currency: "USD", placeholder: "0.00", showAlways: true },
     { key: "paid_amount", label: "Payer Paid / Settled Amount", module: "claim", sectionId: "sec-clm-billing", inputType: "money", currency: "USD", placeholder: "0.00", showAlways: true },
+    { key: "signed_preauth", label: "Signed preauth document", module: "claim", sectionId: "sec-clm-stage", inputType: "file", required: true, requiredStages: ["Preauth raised", "Preauth"], showAlways: false },
+    { key: "initial_approved_amount", label: "Approved amount", module: "claim", sectionId: "sec-clm-stage", inputType: "money", required: true, requiredStages: ["Initial approval"], showAlways: false, currency: "INR" },
+    { key: "insurer_claim_no", label: "Insurer claim no.", module: "claim", sectionId: "sec-clm-stage", inputType: "text", required: true, requiredStages: ["Initial approval"], showAlways: false },
+    { key: "initial_approval_letter", label: "Approval letter", module: "claim", sectionId: "sec-clm-stage", inputType: "file", required: true, requiredStages: ["Initial approval"], showAlways: false },
+    { key: "final_bill_amount", label: "Final bill amount", module: "claim", sectionId: "sec-clm-stage", inputType: "money", required: true, requiredStages: ["Final raised", "Final claim", "Submitted"], showAlways: false, currency: "INR" },
+    { key: "discharge_date", label: "Discharge date", module: "claim", sectionId: "sec-clm-stage", inputType: "date", required: true, requiredStages: ["Final raised", "Final claim", "Submitted"], showAlways: false },
+    { key: "final_approved_amount", label: "Final approved amount", module: "claim", sectionId: "sec-clm-stage", inputType: "money", required: true, requiredStages: ["Final approval", "Approved"], showAlways: false, currency: "INR" },
+    { key: "final_approval_letter", label: "Final approval letter", module: "claim", sectionId: "sec-clm-stage", inputType: "file", required: true, requiredStages: ["Final approval", "Approved"], showAlways: false },
+    { key: "courier_date", label: "Courier date", module: "claim", sectionId: "sec-clm-stage", inputType: "date", required: true, requiredStages: ["Dispatched"], showAlways: false },
+    { key: "payment_utr", label: "UTR", module: "claim", sectionId: "sec-clm-stage", inputType: "text", required: true, requiredStages: ["Payment received"], showAlways: false },
+    { key: "payment_amount", label: "Amount received", module: "claim", sectionId: "sec-clm-stage", inputType: "money", required: true, requiredStages: ["Payment received"], showAlways: false, currency: "INR" },
+    { key: "payment_date", label: "Payment date", module: "claim", sectionId: "sec-clm-stage", inputType: "date", required: true, requiredStages: ["Payment received"], showAlways: false },
+    { key: "closure_reason", label: "Closure reason", module: "claim", sectionId: "sec-clm-stage", inputType: "list_select", required: true, requiredStages: ["Denied", "Cancelled"], showAlways: false, options: [{ id: 1, label: "Cancelled by patient", value: "Cancelled by patient" }, { id: 2, label: "Not covered by policy", value: "Not covered by policy" }, { id: 3, label: "Denied by insurer", value: "Denied by insurer" }, { id: 4, label: "Raised by mistake", value: "Raised by mistake" }, { id: 5, label: "Other", value: "Other" }] },
   ],
 };
 

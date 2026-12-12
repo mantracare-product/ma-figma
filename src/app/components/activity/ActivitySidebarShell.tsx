@@ -26,6 +26,8 @@ export interface ActivitySidebarShellProps {
   invoiceId?: string;
   exportFilenamePrefix?: string;
   motionKeyPrefix?: string;
+  /** Keep the open panel in view while the page scrolls (it then scrolls inside itself). */
+  sticky?: boolean;
   children: React.ReactNode;
 }
 
@@ -33,6 +35,7 @@ export default function ActivitySidebarShell({
   isCollapsed,
   onCollapsedChange,
   motionKeyPrefix = "activity",
+  sticky = false,
   children,
 }: ActivitySidebarShellProps) {
   const [isActivityCollapseLocked, setIsActivityCollapseLocked] = useState<boolean>(() => {
@@ -114,7 +117,7 @@ export default function ActivitySidebarShell({
             animate={{ width: "58%", opacity: 1, x: 0 }}
             exit={{ width: 0, opacity: 0, x: 20 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full lg:w-[58%] overflow-visible shrink-0 relative"
+            className={`w-full lg:w-[58%] overflow-visible shrink-0 ${sticky ? "lg:sticky lg:top-0 self-start z-10" : "relative"}`}
           >
             {/* Small buttons ON the left vertical border of the activity section */}
             <div className="absolute -left-3.5 top-6 z-30 flex flex-col items-center gap-1.5">

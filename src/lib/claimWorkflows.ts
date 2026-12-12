@@ -11,6 +11,7 @@ import { getStoredClaims, saveClaim, type Claim } from "./claimsStore";
  * pipeline (new, to_verify, preauth, ...), so a stage sync from RCM.MA maps one to one.
  */
 
+import { statusForStage } from "./claimStatus";
 export const WF_CASHLESS_MANTRA = "wf-claims-cashless-mantra";
 export const WF_REIMB_MANTRA = "wf-claims-reimbursement-mantra";
 export const WF_CASHLESS_SELF = "wf-claims-cashless-self";
@@ -68,18 +69,34 @@ const mantraProcess = (id: string, name: string, description: string, list: Mant
   scopingRules: [{ id: `route-${claimType}`, entities: [claimType] }],
 });
 
-// Self-managed (India): the clinic works every stage. systemCategory ties a stage to its paid one-click step.
+// Self-managed (India): the clinic works every stage and can move to any stage, forwards or back.
+// systemCategory ties a stage to its status and, for some, to a paid one-click step.
+const END = { isFinal: true, isFinalStage: true, stagePosition: "final" as const, isSystemCategoryRequired: true };
 const SELF_CASHLESS: MantraStage[] = [
-  ["draft", "Draft", "Preparing the claim", "#64748B", { systemCategory: "draft", isInitial: true, stagePosition: "initial", isSystemCategoryRequired: true }],
-  ["verified", "Cover verified", "Policy checked", "#06B6D4", { systemCategory: "verified_coverage" }],
-  ["preauth", "Pre-auth", "Pre-approval requested", "#8B5CF6", { systemCategory: "preauth" }],
-  ["ready", "Ready to submit", "Pack complete", "#3B82F6", { systemCategory: "ready" }],
-  ["submitted", "Submitted", "With the insurer", "#1D4ED8", { systemCategory: "submitted", isSystemCategoryRequired: true }],
-  ["query", "Insurer query", "Insurer asked a question", "#EC4899", { systemCategory: "in_review" }],
-  ["rejected", "Rejected", "Denied by the insurer", "#EF4444", { systemCategory: "denied", stageCategory: "lost", isFinal: true, isFinalStage: true, stagePosition: "final", isSystemCategoryRequired: true }],
-  ["paid", "Paid", "Paid and settled", "#10B981", { systemCategory: "paid", stageCategory: "success", isFinal: true, isFinalStage: true, stagePosition: "final", isSystemCategoryRequired: true }],
+  ["draft", "New", "", "#64748B", { systemCategory: "draft", isInitial: true, stagePosition: "initial", isSystemCategoryRequired: true }],
+  ["docs_pending", "Docs", "", "#94A3B8", { systemCategory: "docs_pending", fullName: "Docs pending" }],
+  ["preauth", "Preauth", "", "#8B5CF6", { systemCategory: "preauth" }],
+  // One Query stage for both rounds (preauth and final)
+  ["query", "Query", "", "#EC4899", { systemCategory: "in_review" }],
+  ["initial_approval", "Approved", "", "#06B6D4", { systemCategory: "initial_approval", fullName: "Initial approval" }],
+  ["ready", "Final", "", "#3B82F6", { systemCategory: "ready", isSystemCategoryRequired: true, fullName: "Final claim" }],
+  ["final_approval", "Final OK", "", "#0EA5E9", { systemCategory: "final_approval", fullName: "Final approval" }],
+  ["paid", "Payment received", "", "#10B981", { systemCategory: "paid", stageCategory: "success", ...END }],
+  ["rejected", "Denied", "", "#EF4444", { systemCategory: "denied", stageCategory: "lost", ...END }],
+  ["cancelled", "Cancelled", "", "#9CA3AF", { systemCategory: "cancelled", stageCategory: "lost", ...END }],
 ];
-const SELF_REIMB = SELF_CASHLESS.filter(([id]) => id !== "preauth");
+/** Reimbursement: the patient pays first, so it has its own, shorter list (unchanged). */
+const SELF_REIMB: MantraStage[] = [
+  ["draft", "New", "", "#64748B", { systemCategory: "draft", isInitial: true, stagePosition: "initial", isSystemCategoryRequired: true }],
+  ["docs_pending", "Docs pending", "", "#94A3B8", { systemCategory: "docs_pending" }],
+  ["submitted", "Submitted", "", "#1D4ED8", { systemCategory: "submitted", isSystemCategoryRequired: true }],
+  ["final_query", "Query", "", "#DB2777", { systemCategory: "final_query" }],
+  ["final_approval", "Approved", "", "#0EA5E9", { systemCategory: "final_approval" }],
+  ["dispatch", "Dispatched", "", "#6366F1", { systemCategory: "dispatch" }],
+  ["paid", "Payment received", "", "#10B981", { systemCategory: "paid", stageCategory: "success", ...END }],
+  ["rejected", "Denied", "", "#EF4444", { systemCategory: "denied", stageCategory: "lost", ...END }],
+  ["cancelled", "Cancelled", "", "#9CA3AF", { systemCategory: "cancelled", stageCategory: "lost", ...END }],
+];
 
 const selfProcess = (id: string, name: string, description: string, list: MantraStage[], claimType: string): Process => ({
   ...mantraProcess(id, name, description, list, claimType),
@@ -95,11 +112,37 @@ export const SYSTEM_CLAIM_WORKFLOWS: Process[] = [
 
 export const isMantraWorkflow = (p?: Pick<Process, "mode"> | null) => p?.mode === "mantra";
 
-/** All workflows for claims: the clinic's own (stored or default, self-managed) then Mantra's system ones. */
+/** All workflows for claims: You manage (Cashless, Reimbursement), Mantra managed (Cashless, Reimbursement), then legacy default last. */
 export function getClaimWorkflows(): Process[] {
   const stored = getStoredProcesses().filter((p) => p.entityType === "insurance" && p.mode !== "mantra" && !SYSTEM_CLAIM_WORKFLOWS.some((s) => s.id === p.id));
-  const own = (stored.length > 0 ? stored : [DEFAULT_ENTITY_PROCESSES.insurance]).map((p) => ({ ...p, mode: "self" as const }));
-  return [...own, ...SYSTEM_CLAIM_WORKFLOWS];
+  const own = (stored.length > 0 ? stored : [DEFAULT_ENTITY_PROCESSES.insurance]).map((p) => ({
+    ...withUsStages(p),
+    name:
+      p.id === DEFAULT_ENTITY_PROCESSES.insurance.id || p.name === "Insurance and Claims"
+        ? "US claims (legacy)"
+        : p.name,
+    mode: "self" as const,
+  }));
+  return [...SYSTEM_CLAIM_WORKFLOWS, ...own];
+}
+
+/**
+ * The clinic's default US workflow gained "Prior auth" (after Coverage Verified) and "Cancelled" (end stage).
+ * A saved copy of it would never show them, so add whichever is missing. Other workflows are left alone.
+ */
+export function withUsStages(p: Process): Process {
+  if (p.id !== DEFAULT_ENTITY_PROCESSES.insurance.id) return p;
+  const wanted = DEFAULT_ENTITY_PROCESSES.insurance.stages.filter((s) => ["ins-prior-auth", "ins-cancelled"].includes(s.id));
+  const missing = wanted.filter((w) => !p.stages.some((s) => s.id === w.id));
+  if (missing.length === 0) return p;
+  const stages = [...p.stages];
+  for (const m of missing) {
+    if (m.id === "ins-prior-auth") {
+      const at = stages.findIndex((s) => s.systemCategory === "verified_coverage");
+      stages.splice(at >= 0 ? at + 1 : 1, 0, m);
+    } else stages.push(m);
+  }
+  return { ...p, stages };
 }
 
 const STAGE_FOR_STATUS: Record<string, string> = {
@@ -117,6 +160,8 @@ const STAGE_FOR_STATUS: Record<string, string> = {
  */
 export function migrateLegacyRaisedClaims() {
   const all = getClaimWorkflows();
+  migrateVerifiedStage(all);
+  migrateCashlessStages(all);
   for (const c of getStoredClaims()) {
     if (!c.raisedAt || c.workflowId) continue;
     const wf = defaultWorkflowFor(c.claimType, all);
@@ -126,9 +171,14 @@ export function migrateLegacyRaisedClaims() {
   }
 }
 
-/** The workflow a claim follows. Claims made before workflows existed follow the clinic's first self-managed one. */
+/** The workflow a claim follows. Claims made before workflows existed follow the clinic's legacy self-managed one. */
 export function workflowOfClaim(c: Pick<Claim, "workflowId">, all: Process[] = getClaimWorkflows()): Process {
-  return all.find((p) => p.id === c.workflowId) || all.find((p) => p.mode === "self") || all[0];
+  return (
+    all.find((p) => p.id === c.workflowId) ||
+    all.find((p) => p.mode === "self" && p.source !== "system") ||
+    all.find((p) => p.mode === "self") ||
+    all[0]
+  );
 }
 
 /** Which workflow a new claim should start in, given what the clinic chose. */
@@ -141,4 +191,42 @@ export function defaultWorkflowFor(
   // US claims have no cashless/reimbursement split, so a self-managed US claim uses the clinic's own default workflow.
   if (mode === "self" && !claimType) return all.find((p) => p.mode === "self" && p.source !== "system") || all[0];
   return all.find((p) => p.mode === mode && p.source === "system" && p.scopingRules?.some((r) => r.entities?.includes(t))) || all[0];
+}
+
+/**
+ * Self-managed India claims used to have a "Cover verified" stage. Eligibility is now a badge, so claims
+ * sitting there go back to New and keep the verified badge.
+ */
+export function migrateVerifiedStage(all: Process[] = getClaimWorkflows()) {
+  const selfIds = [WF_CASHLESS_SELF, WF_REIMB_SELF];
+  for (const c of getStoredClaims()) {
+    if (!c.workflowId || !selfIds.includes(c.workflowId) || c.currentStageId !== "verified") continue;
+    const wf = all.find((p) => p.id === c.workflowId);
+    const draft = wf?.stages.find((s) => s.id === "draft");
+    saveClaim({
+      ...c,
+      currentStageId: "draft",
+      statusLabel: draft?.name ?? "New",
+      status: "Draft",
+      eligibility: c.eligibility ?? { verified: true, at: c.updatedAt || new Date().toISOString() },
+    });
+  }
+}
+
+/**
+ * Self-managed India cashless claims lost three stages: Final raised, Final query and Dispatched.
+ * Claims sitting there move to Final claim, Query and Final approval. The courier card keeps the dispatch details.
+ */
+const CASHLESS_STAGE_MOVE: Record<string, string> = { submitted: "ready", final_query: "query", dispatch: "final_approval" };
+export function migrateCashlessStages(all: Process[] = getClaimWorkflows()) {
+  const wf = all.find((p) => p.id === WF_CASHLESS_SELF);
+  if (!wf) return;
+  for (const c of getStoredClaims()) {
+    if (c.workflowId !== WF_CASHLESS_SELF || !c.currentStageId) continue;
+    // Stage ids never change. Old ids move to their new home, and the saved label follows the stage's current name
+    const st = wf.stages.find((x) => x.id === (CASHLESS_STAGE_MOVE[c.currentStageId!] || c.currentStageId));
+    if (!st) continue;
+    if (st.id === c.currentStageId && c.statusLabel === st.name) continue;
+    saveClaim({ ...c, currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, c.status, st.name) });
+  }
 }

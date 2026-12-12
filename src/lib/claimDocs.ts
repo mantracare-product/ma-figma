@@ -15,6 +15,7 @@ const IMG_PDF = "image/*,application/pdf";
 export const DOC_KINDS: DocKindMeta[] = [
   { kind: "card", label: "Insurance card", hint: "Lets the claims team verify the policy and member ID with the insurer.", accept: IMG_PDF },
   { kind: "kyc", label: "Photo ID", hint: "Insurers match the patient's identity before they pay.", accept: IMG_PDF },
+  { kind: "pan", label: "PAN card", hint: "Insurers ask for the patient's PAN on cashless claims.", accept: IMG_PDF },
   { kind: "prescription", label: "Prescription or clinical note", hint: "Shows the treatment was medically needed.", accept: IMG_PDF },
   { kind: "reports", label: "Reports and investigations", hint: "OCT, labs, scans: the evidence behind the diagnosis.", accept: IMG_PDF },
   { kind: "discharge", label: "Discharge summary", hint: "Summary of the stay and treatment given.", accept: IMG_PDF },
@@ -67,13 +68,11 @@ export function docProfile(c: DocProfileInput): DocSlot[] {
       ...(c.inPatient ? [s("discharge", "Discharge summary", "Required for in-patient")] : []),
     ];
   }
-  const common = [
-    s("card", "Health e-card", "Insurer or TPA card"),
-    s("kyc", "Photo ID", "Aadhaar, PAN or passport"),
-  ];
+  const card = s("card", "Health e-card", "Insurer or TPA card");
   if (c.claimType === "Reimbursement") {
     return [
-      ...common,
+      card,
+      s("kyc", "PAN or photo ID", "PAN, Aadhaar or passport"),
       s("claim_form", "Claim form", "Signed by the patient"),
       s("prescription", "Doctor's note", "Admission advice or treatment note"),
       s("reports", "Investigation reports", "OCT, labs, scans"),
@@ -83,7 +82,9 @@ export function docProfile(c: DocProfileInput): DocSlot[] {
     ];
   }
   return [
-    ...common,
+    card,
+    s("kyc", "Aadhaar or photo ID", "Aadhaar, passport or similar"),
+    s("pan", "PAN card", "Insurers ask for it on cashless claims"),
     s("prescription", "Doctor's note", "Admission advice or treatment note"),
     s("reports", "Investigation reports", "OCT, labs, scans"),
     s("preauth_form", "Pre-auth form", "Signed and stamped by the hospital"),
@@ -162,7 +163,8 @@ export async function fileToDoc(file: File, kind: DocKind): Promise<BridgeDoc> {
 /** Normalise stored entries (old ones have no kind and an ISO string for `at`). */
 export function toBridgeDoc(d: ClaimDocument): BridgeDoc {
   const at = typeof d.at === "number" ? d.at : Date.parse(d.at) || Date.now();
-  return { id: d.id, name: d.name, kind: d.kind || "other", mime: d.mime || "", size: d.size || 0, dataUrl: d.dataUrl, at };
+  // RCM.MA does not know PAN as its own kind, so it goes over the bridge as an ID document
+  return { id: d.id, name: d.name, kind: d.kind === "pan" ? "kyc" : d.kind || "other", mime: d.mime || "", size: d.size || 0, dataUrl: d.dataUrl, at };
 }
 
 export const toBridgeDocs = (list?: ClaimDocument[]) => (list || []).map(toBridgeDoc);

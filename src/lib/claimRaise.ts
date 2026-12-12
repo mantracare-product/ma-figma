@@ -49,8 +49,8 @@ const isInPatient = (pos?: string) => /^21|inpatient|in-patient/i.test(pos || ""
 
 /** The document slots that apply to this claim, with whether each is covered. */
 export function claimDocSlots(c: Partial<Claim>) {
-  const docs = toBridgeDocs(c.claimDocuments);
-  const have = new Set(docs.map((d) => d.kind));
+  // Kinds as stored: a PAN upload counts for PAN, not for ID (the bridge sends it as ID, this list does not)
+  const have = new Set(toBridgeDocs(c.claimDocuments).map((d, i) => (c.claimDocuments?.[i]?.kind === "pan" ? "pan" : d.kind)));
   return docProfile({
     region: c.region,
     claimType: c.claimType,

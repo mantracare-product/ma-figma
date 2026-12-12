@@ -27,6 +27,8 @@ export const CHEVRON_PALETTE = [
 export interface ChevronStage {
   id: string | number;
   name: string;
+  /** Longer name shown in tooltips */
+  fullName?: string;
   color?: string;
   isFinalStage?: boolean;
   isFinal?: boolean;
@@ -45,6 +47,8 @@ interface ChevronStageRibbonProps {
   showAddButton?: boolean;
   extraContent?: React.ReactNode;
   className?: string;
+  /** Long pipelines: each stage keeps a readable width, the row scrolls sideways and the current stage is scrolled into view. */
+  scrollable?: boolean;
 }
 
 /**
@@ -141,7 +145,9 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
   showAddButton = false,
   extraContent,
   className = "",
+  scrollable = false,
 }) => {
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [isOutcomePopupOpen, setIsOutcomePopupOpen] = useState(false);
   const [outcomeStep, setOutcomeStep] = useState<"choose_category" | "won_stages" | "lost_stages">("choose_category");
 
@@ -195,6 +201,15 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
       setSelectedOutcomeStage(null);
     }
   }, [activeOutcomeStage, activeInProgressIndex]);
+
+  // Keep the current stage in view when the row scrolls (only when `scrollable`)
+  useEffect(() => {
+    const box = scrollerRef.current;
+    if (!scrollable || !box) return;
+    const el = box.querySelector<HTMLElement>('[data-active-chevron="true"]');
+    if (!el) return;
+    box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
+  }, [scrollable, activeInProgressIndex, stages.length]);
 
   const handleOpenOutcomePopup = () => {
     setOutcomeStep("choose_category");
@@ -320,7 +335,8 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
     return (
       <div
         key={String(stage.id || groupIndex)}
-        className={`relative group flex items-center flex-1 min-w-0 ${isFirst ? "" : "-ml-3.5"}`}
+        data-active-chevron={isActive ? "true" : undefined}
+        className={`relative group flex items-center flex-1 ${scrollable ? "min-w-[120px] shrink-0" : "min-w-0"} ${isFirst ? "" : "-ml-3.5"}`}
       >
         <button
           type="button"
@@ -345,7 +361,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
             paddingLeft: isFirst ? "14px" : "24px",
             paddingRight: "24px",
           }}
-          title={`Stage: ${stage.name}${isActive ? " (Active)" : isCompleted ? " (Completed)" : ""}`}
+          title={`Stage: ${stage.fullName || stage.name}${isActive ? " (Active)" : isCompleted ? " (Completed)" : ""}`}
         >
           {/* Always show white dividing arrow for in-progress chevrons */}
           <svg
@@ -694,9 +710,14 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
         {/* Main Pipeline Chevrons */}
         <div className="flex-1 min-w-0 flex items-center">
           {/* Sequential In-Progress Stages */}
-          {inProgressStages.map((stg, sIdx) =>
-            renderInProgressChevron(stg, sIdx, inProgressStages.length)
-          )}
+          <div
+            ref={scrollerRef}
+            className={scrollable ? "relative flex flex-1 min-w-0 items-center overflow-x-auto" : "contents"}
+          >
+            {inProgressStages.map((stg, sIdx) =>
+              renderInProgressChevron(stg, sIdx, inProgressStages.length)
+            )}
+          </div>
 
           {/* Unified Last Stage Block (Won or Lost Outcome) */}
           {renderLastStageBlock()}

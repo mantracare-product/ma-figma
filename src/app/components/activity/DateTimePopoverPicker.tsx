@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { fmtDate } from "../../../lib/dateFmt";
 import { Calendar, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, X } from "lucide-react";
 
 const MONTH_NAMES = [
@@ -39,11 +40,7 @@ export function formatUnifiedDateTimeLabel(dateStr: string, timeStr: string): st
   const parsed = parseYmd(dateStr);
   if (!parsed) return "Select date & time";
   const d = new Date(parsed.year, parsed.month, parsed.day);
-  const datePart = d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "long",
-    day: "numeric",
-  });
+  const datePart = fmtDate(d);
   return timeStr ? `${datePart}, ${timeStr}` : datePart;
 }
 

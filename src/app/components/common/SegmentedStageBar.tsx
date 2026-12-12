@@ -7,6 +7,8 @@ export interface SegmentedStageBarProps {
   stages: Array<{
     id: string | number;
     name: string;
+    /** Longer name shown in tooltips */
+    fullName?: string;
     color?: string;
     isFinalStage?: boolean;
     isFinal?: boolean;
@@ -20,6 +22,8 @@ export interface SegmentedStageBarProps {
   onStageSelect?: (stage: any) => void;
   interactive?: boolean;
   className?: string;
+  /** Width of each segment in px (default 18) */
+  segmentWidth?: number;
 }
 
 export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
@@ -29,6 +33,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
   onStageSelect,
   interactive = true,
   className = "",
+  segmentWidth = 18,
 }) => {
   const [hoveredSegIdx, setHoveredSegIdx] = useState<number | null>(null);
   const [isOutcomePopupOpen, setIsOutcomePopupOpen] = useState(false);
@@ -189,7 +194,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                   style={{ backgroundColor: "var(--info-950-alt)", color: "var(--fg-on-emphasis)", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
                 >
                   <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stgColor }} />
-                  <span>{stg.name}</span>
+                  <span>{stg.fullName || stg.name}</span>
                   {isActive ? (
                     <span className="text-[10px] text-primary-fg-300 font-semibold">(Current)</span>
                   ) : isCompleted ? (
@@ -205,7 +210,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 onMouseEnter={() => setHoveredSegIdx(i)}
                 onMouseLeave={() => setHoveredSegIdx(null)}
                 style={{
-                  width: "18px",
+                  width: `${segmentWidth}px`,
                   height: "8px",
                   borderRadius: "0px",
                   backgroundColor: bg,
@@ -217,7 +222,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                   flexShrink: 0,
                   transition: "all 0.2s ease",
                 }}
-                title={stg.name}
+                title={stg.fullName || stg.name}
               />
             </div>
           );
@@ -268,7 +273,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 style={{ backgroundColor: "var(--info-950-alt)", color: "var(--fg-on-emphasis)", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
               >
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stgColor }} />
-                <span>{stg.name}</span>
+                <span>{stg.fullName || stg.name}</span>
                 {isActive ? (
                   <span className="text-[10px] text-primary-fg-300 font-semibold">(Current)</span>
                 ) : isCompleted ? (
@@ -284,7 +289,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
               onMouseEnter={() => setHoveredSegIdx(i)}
               onMouseLeave={() => setHoveredSegIdx(null)}
               style={{
-                width: "18px",
+                width: `${segmentWidth}px`,
                 height: "8px",
                 borderRadius: "0px",
                 backgroundColor: bg,
@@ -296,7 +301,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 flexShrink: 0,
                 transition: "all 0.2s ease",
               }}
-              title={stg.name}
+              title={stg.fullName || stg.name}
             />
           </div>
         );
@@ -334,7 +339,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
           onMouseEnter={() => setHoveredSegIdx(inProgressStages.length)}
           onMouseLeave={() => setHoveredSegIdx(null)}
           style={{
-            width: "18px",
+            width: `${segmentWidth}px`,
             height: "8px",
             borderRadius: "0px",
             backgroundColor: isOutcomeActive ? outcomeColor : "#E2E8F0",

@@ -286,6 +286,24 @@ export function RequiredFieldsModal({
                         : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
+                ) : inputType === "file" ? (
+                  <div className="space-y-1.5">
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      data-testid={`required-file-${mf.key}`}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        const reader = new FileReader();
+                        reader.onload = () =>
+                          handleFieldChange(mf.key, { id: `doc-${Date.now()}`, name: f.name, mime: f.type, size: f.size, dataUrl: String(reader.result), at: Date.now() });
+                        reader.readAsDataURL(f);
+                      }}
+                      className={`w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 ${hasError ? "text-red-600" : "text-slate-600"}`}
+                    />
+                    {val && typeof val === "object" && <p className="text-[11px] text-slate-500">{val.name}</p>}
+                  </div>
                 ) : inputType === "tel" ? (
                   <input
                     type="tel"

@@ -5,6 +5,7 @@ export interface InvoiceLineItem {
   id: string;
   source: "service" | "manual";
   serviceId?: string;
+  code?: string;
   description: string;
   quantity: number;
   unitPrice: number;
@@ -21,6 +22,7 @@ export interface ClientInvoice {
   clientPhone?: string;
   appointmentId?: string;     // null if standalone/manual invoice
   appointmentTitle?: string;
+  doctorName?: string;
   processId?: string;         // Links to invoice process definition
   currentStageId?: string;    // Links to invoice process stage
   statusLabel?: string;       // Computed/read-only status label for display and reports
@@ -51,6 +53,21 @@ export interface ClientInvoice {
   discount?: number;
   notes?: string;
   description?: string;
+
+  /** Who pays the bill. Old invoices default to "cash" unless a claim links to them (see claimInvoiceMigration.ts). */
+  billingType?: "cash" | "insurance";
+  /** Client insurance policy this invoice bills (clientInsuranceStore). */
+  insuranceId?: string;
+  /** Insurance share of the total. Client pays total minus this. */
+  insuranceExpected?: number;
+  /** Client share of the total when edited directly or set via copay. */
+  patientExpected?: number;
+  /** True once a person typed insuranceExpected/patientExpected, so claim approvals ask before overwriting it. */
+  insuranceExpectedEdited?: boolean;
+  copayType?: "percent" | "amount";
+  copayValue?: number;
+  deductibleRemaining?: number;
+  claimIds?: string[];
 }
 
 export type InvoicePaymentRecord = Payment & {
@@ -78,6 +95,19 @@ export interface Payment {
   claimRefNumber?: string;
   writeOffReason?: string;
   createdAt: string;
+
+  /** Claim this money belongs to. A payment can carry an invoiceId, a claimId, both, or neither. */
+  claimId?: string;
+  payerType?: "patient" | "insurer";
+  insurerName?: string;
+  utr?: string;
+  tdsAmount?: number;
+  deductionAmount?: number;
+  deductionHandling?: "bill_patient" | "write_off";
+  bankName?: string;
+  /** Set on each part when one payment is split across records. */
+  parentPaymentId?: string;
+  linkedAt?: string;
 }
 
 export type RequiredStage = "draft" | "sent" | "viewed" | "paid" | "never";

@@ -1052,7 +1052,7 @@ export default function AppointmentDetailDrawer({
                     );
                   })()}
 
-                  <AppointmentClaimCard appointmentId={effectiveAppt.id} patient={appointment.clientName} />
+                  <AppointmentClaimCard appointmentId={effectiveAppt.id} patient={appointment.clientName} clientId={(effectiveAppt as any).clientId || (appointment as any).clientId} />
 
                   <DraggableOverviewSections
                     mode="appointment"
