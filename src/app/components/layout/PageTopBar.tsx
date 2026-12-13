@@ -205,7 +205,7 @@ export function PageTopBar({
       <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
         {/* ── Left Dynamics (Modes / Sections / Fields Segment) ── */}
         {(leftElement || (modes && modes.length > 0)) && (
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div data-mobile-scroll className="flex items-center gap-1.5 shrink-0">
             {modes && modes.length > 0 && (
               <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5">
                 {modes.map((mode) => {
@@ -687,6 +687,7 @@ export function PageTopBar({
               ) : (
                 <button
                   type="button"
+                  data-mobile-fab
                   onClick={(primaryAction as PrimaryActionConfig).onClick}
                   disabled={(primaryAction as PrimaryActionConfig).disabled}
                   className={`h-[36px] px-4 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 disabled:opacity-60 ${(primaryAction as PrimaryActionConfig).className || ""}`}

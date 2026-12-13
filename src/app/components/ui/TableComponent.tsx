@@ -423,14 +423,14 @@ export function TableComponent<T>({
               const content = renderCellContent(col, row, globalIdx);
               if (content === null || content === undefined || content === "" || content === false) return null;
               return (
-                <div key={getColId(col)} className="flex items-start justify-between gap-3 min-w-0 text-sm">
-                  <dt className="shrink-0 text-xs font-medium text-muted-foreground pt-0.5">{columnLabel(col) ?? getColId(col)}</dt>
-                  <dd className="min-w-0 text-right text-foreground break-words">{content}</dd>
+                <div key={getColId(col)} className="min-w-0 text-sm">
+                  <dt className="text-xs text-muted-foreground truncate">{columnLabel(col) ?? getColId(col)}</dt>
+                  <dd className="min-w-0 text-foreground break-words [&_*]:max-w-full [&_*]:text-left">{content}</dd>
                 </div>
               );
             };
             return (
-              <li key={String(rowId)} className={`px-4 py-3 ${isSelected ? "bg-table-row-selected" : ""}`}>
+              <li key={String(rowId)} className={`px-3 py-3 ${isSelected ? "bg-table-row-selected" : ""}`}>
                 <div className="flex items-start gap-3">
                   {enableSelection && (
                     <label className="-m-2 p-2 flex items-center justify-center shrink-0 min-h-11 min-w-11" onClick={(e) => e.stopPropagation()}>
@@ -444,7 +444,7 @@ export function TableComponent<T>({
                     </label>
                   )}
                   <div
-                    className={`flex-1 min-w-0 text-sm font-semibold text-foreground ${onRowClick ? "cursor-pointer" : ""}`}
+                    className={`m-card-title flex-1 min-w-0 text-[15px] font-semibold text-foreground ${onRowClick ? "cursor-pointer" : ""}`}
                     role={onRowClick ? "button" : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={() => onRowClick && onRowClick(row)}
@@ -489,7 +489,7 @@ export function TableComponent<T>({
                   )}
                 </div>
                 {(primary.length > 0 || extra.length > 0) && (
-                  <dl className="mt-2 space-y-1.5">
+                  <dl className={`mt-2 grid grid-cols-2 gap-x-3 gap-y-2 ${enableSelection ? "pl-8" : ""}`}>
                     {primary.map(renderField)}
                     {expanded && extra.map(renderField)}
                   </dl>
