@@ -296,8 +296,8 @@ function DashboardChartCard({ metric, onRemove }: DashboardChartCardProps) {
                     innerRadius={metric.chartType === "donut" ? 45 : 0}
                     outerRadius={75}
                   >
-                    {data.map((_, i) => (
-                      <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
+                    {data.map((_: any, i: number) => (
+                      <Cell key={i} aria-label={String(_?.name ?? `Segment ${i + 1}`)} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
                     ))}
                   </Pie>
                 </PieChart>
@@ -485,7 +485,7 @@ function PinnedReportChartCard({
                     outerRadius={75}
                   >
                     {chartAggregation.chartData.map((_, i) => (
-                      <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
+                      <Cell key={i} aria-label={String(_?.name ?? `Segment ${i + 1}`)} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
                     ))}
                   </Pie>
                 </PieChart>
@@ -1680,7 +1680,7 @@ export default function Overview() {
                           strokeWidth={0}
                         >
                           {distributionData.map((entry) => (
-                            <Cell key={entry.id} fill={entry.color} />
+                            <Cell key={entry.id} fill={entry.color} aria-label={entry.name} />
                           ))}
                         </Pie>
                         <ChartTooltip />

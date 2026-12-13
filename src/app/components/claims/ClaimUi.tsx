@@ -86,7 +86,9 @@ export function TextField({
   );
 }
 
-export function TextArea({ label: l, value, onCommit, disabled, rows = 2, span = true }: {
+export function TextArea({ label: l, ariaLabel, value, onCommit, disabled, rows = 2, span = true }: {
+  /** Name for screen readers when the card title stands in for a visible label. */
+  ariaLabel?: string;
   label: string; value?: string; onCommit: (v: string) => void; disabled?: boolean; rows?: number; span?: boolean;
 }) {
   const [v, setV] = useState(value ?? "");
@@ -94,7 +96,7 @@ export function TextArea({ label: l, value, onCommit, disabled, rows = 2, span =
   return (
     <Field label={l} span={span}>
       <div className={box}>
-        <textarea rows={rows} value={v} disabled={disabled} aria-label={l} onChange={(e) => setV(e.target.value)} onBlur={() => v !== (value ?? "") && onCommit(v)} className={`${input} resize-none`} />
+        <textarea rows={rows} value={v} disabled={disabled} aria-label={l || ariaLabel} onChange={(e) => setV(e.target.value)} onBlur={() => v !== (value ?? "") && onCommit(v)} className={`${input} resize-none`} />
       </div>
     </Field>
   );

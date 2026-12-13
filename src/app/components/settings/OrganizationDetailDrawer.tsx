@@ -1339,7 +1339,7 @@ export default function OrganizationDetailDrawer({
                   </label>
                 </div>
                 <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                  <select
+                  <select aria-label="Industry category"
                     value={formData.industryCategory || "Healthcare"}
                     onChange={(e) => {
                       const cat = e.target.value;
@@ -1370,7 +1370,7 @@ export default function OrganizationDetailDrawer({
                   </label>
                 </div>
                 <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                  <select
+                  <select aria-label="Industry"
                     value={formData.industry || "General Physician"}
                     onChange={(e) => handleFieldChange("industry", e.target.value)}
                     className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
@@ -1393,7 +1393,7 @@ export default function OrganizationDetailDrawer({
                   </label>
                 </div>
                 <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                  <select
+                  <select aria-label="Location"
                     value={formData.location || "California"}
                     onChange={(e) => {
                       const loc = e.target.value;
@@ -2027,7 +2027,7 @@ export default function OrganizationDetailDrawer({
                           <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                             Location Timezone
                           </label>
-                          <select
+                          <select aria-label="Timezone"
                             value={loc.timezone || "America/Los_Angeles (Pacific Time - UTC-08:00)"}
                             onChange={(e) => handleUpdateTimezone(loc.id, e.target.value)}
                             className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 cursor-pointer"
@@ -2304,7 +2304,7 @@ export default function OrganizationDetailDrawer({
               <div className="px-5 pb-5 pt-3 border-t border-line-subtle space-y-3 bg-surface-subtle/30">
                 {/* Add new number row */}
                 <div className="flex items-center gap-2 bg-surface p-2.5 rounded-xl border border-line">
-                  <select
+                  <select aria-label="Country code"
                     value={newBlockedNumber.countryCode}
                     onChange={(e) => setNewBlockedNumber({ ...newBlockedNumber, countryCode: e.target.value })}
                     className="h-8 px-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium"
@@ -2433,7 +2433,7 @@ export default function OrganizationDetailDrawer({
                     Preferred MFA Method
                   </label>
                   <div className="relative">
-                    <select
+                    <select aria-label="Preferred MFA method"
                       value={preferredMfaMethod}
                       onChange={(e) => setPreferredMfaMethod(e.target.value)}
                       className="w-full h-10 px-3.5 pr-8 bg-surface border border-line hover:border-line-strong focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 rounded-xl text-xs font-semibold text-fg-soft transition-colors outline-none appearance-none cursor-pointer shadow-2xs"
@@ -2490,7 +2490,7 @@ export default function OrganizationDetailDrawer({
                     <div className="text-xs font-bold text-fg-soft">Idle Duration</div>
                     <div className="text-[11px] text-fg-muted">Sign out or lock screen after this period of inactivity</div>
                   </div>
-                  <select
+                  <select aria-label="Session timeout"
                     value={sessionTimeout}
                     onChange={(e) => setSessionTimeout(e.target.value)}
                     className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary focus:outline-none"
@@ -2554,7 +2554,7 @@ export default function OrganizationDetailDrawer({
                     <div className="text-xs font-bold text-fg-soft">Minimum Password Length</div>
                     <div className="text-[11px] text-fg-muted">At least this many characters</div>
                   </div>
-                  <select
+                  <select aria-label="Minimum password length"
                     value={minPasswordLength}
                     onChange={(e) => setMinPasswordLength(Number(e.target.value))}
                     className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary focus:outline-none"

@@ -1601,7 +1601,7 @@ export default function KnowledgeBase() {
             },
           ]}
           secondaryActions={
-            <select
+            <select aria-label="Content type"
               value={activeFilter}
               onChange={(e) => handleSetFilter(e.target.value as FilterTab)}
               className="h-[36px] px-3 bg-surface border border-border rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"

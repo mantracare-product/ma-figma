@@ -81,7 +81,8 @@ const probe = () => {
   // Scrolled to the end, the floating action must not sit over the last content.
   let covered = null;
   const fab = document.querySelector("[data-mobile-fab]");
-  if (main && fab && shown(fab) && getComputedStyle(fab).position === "fixed") {
+  const drawerOpen = document.querySelector("[data-drawer-panel], [role=dialog]");
+  if (!drawerOpen && main && fab && shown(fab) && getComputedStyle(fab).position === "fixed") {
     main.scrollTop = main.scrollHeight;
     const f = fab.getBoundingClientRect();
     const hit = [...main.querySelectorAll("button, a, input, td, li")].find((el) => {

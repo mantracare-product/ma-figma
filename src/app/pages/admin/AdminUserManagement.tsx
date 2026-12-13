@@ -758,7 +758,7 @@ export default function AdminUserManagement() {
             <div className="flex items-center gap-2 flex-wrap mr-1">
               {/* Tab Switcher Dropdown */}
               <div className="relative shrink-0">
-                <select
+                <select aria-label="View"
                   value={activeTab}
                   onChange={(e) => setTab(e.target.value as "users" | "roles")}
                   className="h-[34px] px-3 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-bold text-fg focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
@@ -775,7 +775,7 @@ export default function AdminUserManagement() {
                 <>
                   {/* Role Filter */}
                   <div className="relative">
-                    <select
+                    <select aria-label="Role"
                       value={roleFilter}
                       onChange={(e) => setRoleFilter(e.target.value)}
                       className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors truncate"
@@ -792,7 +792,7 @@ export default function AdminUserManagement() {
 
                   {/* Status Filter */}
                   <div className="relative">
-                    <select
+                    <select aria-label="Status"
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
                       className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
@@ -892,7 +892,7 @@ export default function AdminUserManagement() {
             <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Assigned Role *
             </label>
-            <select
+            <select aria-label="Invite role"
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value)}
               className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft"

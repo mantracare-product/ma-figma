@@ -203,6 +203,8 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 </div>
               )}
               <button
+                data-stage-tick
+                data-current={isActive || undefined}
                 type="button"
                 onClick={() => {
                   if (interactive && onStageSelect) onStageSelect(stg);
@@ -282,6 +284,8 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
               </div>
             )}
             <button
+              data-stage-tick
+              data-current={isActive || undefined}
               type="button"
               onClick={() => {
                 if (interactive && onStageSelect) onStageSelect(stg);
@@ -333,6 +337,8 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
         )}
 
         <button
+          data-stage-tick
+          data-current={isOutcomeActive || undefined}
           ref={buttonRef}
           type="button"
           onClick={handleOpenOutcomePopup}

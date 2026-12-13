@@ -4451,6 +4451,7 @@ export default function Settings() {
               <div className="inline-flex items-center border border-line rounded-md bg-surface overflow-hidden h-8">
                 <input
                   type="number"
+                  aria-label="Priority"
                   value={routing.priority}
                   onChange={(e) => {
                     const nextVal = Math.max(0, parseInt(e.target.value, 10) || 0);
@@ -6527,7 +6528,7 @@ export default function Settings() {
                                 Role <span className="text-danger-fg-600-alt">*</span>
                               </label>
                               <div className="relative">
-                                <select
+                                <select aria-label="Role"
                                   value={inviteRole}
                                   onChange={(e) => {
                                     setInviteRole(e.target.value);
@@ -6955,7 +6956,7 @@ export default function Settings() {
                     <>
                       {/* Gender Filter */}
                       <div className="relative">
-                        <select
+                        <select aria-label="Voice gender"
                           value={voiceFilters.gender}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, gender: e.target.value }))}
                           className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
@@ -6970,7 +6971,7 @@ export default function Settings() {
 
                       {/* Accent Filter */}
                       <div className="relative">
-                        <select
+                        <select aria-label="Voice country"
                           value={voiceFilters.country}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, country: e.target.value }))}
                           className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
@@ -6992,7 +6993,7 @@ export default function Settings() {
 
                       {/* Language Filter */}
                       <div className="relative">
-                        <select
+                        <select aria-label="Voice language"
                           value={voiceFilters.language}
                           onChange={(e) => setVoiceFilters((prev) => ({ ...prev, language: e.target.value }))}
                           className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
@@ -7014,7 +7015,7 @@ export default function Settings() {
                     <>
                       {/* Model Provider Filter */}
                       <div className="relative">
-                        <select
+                        <select aria-label="Model provider"
                           value={modelProviderFilter}
                           onChange={(e) => setModelProviderFilter(e.target.value)}
                           className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
@@ -7032,7 +7033,7 @@ export default function Settings() {
 
                       {/* Model Status Filter */}
                       <div className="relative">
-                        <select
+                        <select aria-label="Model status"
                           value={modelStatusFilter}
                           onChange={(e) => setModelStatusFilter(e.target.value)}
                           className="h-[36px] pl-3 pr-7 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer shadow-2xs transition-colors"
@@ -7325,7 +7326,7 @@ export default function Settings() {
               }}
               leftElement={
                 <div className="flex items-center gap-2">
-                  <select
+                  <select aria-label="Module"
                     value={customFieldsTab}
                     onChange={(e) => {
                       setCustomFieldsTab(e.target.value as any);
@@ -7347,7 +7348,7 @@ export default function Settings() {
                   </select>
 
                   {customFieldsTab === "clients" && (
-                    <select
+                    <select aria-label="Contact category"
                       value={contactCategoryFilter}
                       onChange={(e) => {
                         if (e.target.value === "__add_category__") {
@@ -7961,7 +7962,7 @@ export default function Settings() {
                 <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Industry Category
                 </label>
-                <select
+                <select aria-label="Industry category"
                   value={newOrgFormData.industryCategory}
                   onChange={(e) => {
                     const cat = e.target.value;
@@ -7986,7 +7987,7 @@ export default function Settings() {
                 <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Industry / Specialty
                 </label>
-                <select
+                <select aria-label="Industry"
                   value={newOrgFormData.industry}
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, industry: e.target.value })}
                   className="w-full px-3 py-2 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all text-fg-alt"
@@ -8088,7 +8089,7 @@ export default function Settings() {
                 <label className="block text-sm font-medium mb-2">
                   Industry Category <span className="text-destructive">*</span>
                 </label>
-                <select
+                <select aria-label="Industry category"
                   value={editOrgData.industryCategory}
                   onChange={(e) => {
                     const cat = e.target.value;
@@ -8111,7 +8112,7 @@ export default function Settings() {
                 <label className="block text-sm font-medium mb-2">
                   Industry <span className="text-destructive">*</span>
                 </label>
-                <select
+                <select aria-label="Industry"
                   value={editOrgData.industry}
                   onChange={(e) => setEditOrgData({ ...editOrgData, industry: e.target.value })}
                   className="w-full px-4 py-2 bg-input-background border border-input rounded-xl"

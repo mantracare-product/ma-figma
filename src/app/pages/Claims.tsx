@@ -460,7 +460,7 @@ export default function Claims() {
           searchPlaceholder="Search"
           secondaryActions={
             <div data-mobile-wrap className="flex items-center gap-2">
-              <select
+              <select aria-label="Claim status"
                 value={selectedStatusTab}
                 onChange={(e) => {
                   setSelectedStatusTab(e.target.value);
@@ -474,7 +474,7 @@ export default function Claims() {
                 ))}
               </select>
 
-              <select
+              <select aria-label="Payer"
                 value={selectedPayerFilter}
                 onChange={(e) => {
                   setSelectedPayerFilter(e.target.value);

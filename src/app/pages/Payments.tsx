@@ -270,7 +270,7 @@ export default function Payments() {
               </p>
             </div>
             <div className="flex items-center gap-4 bg-muted/30 rounded-xl px-6 py-3 border border-border">
-              <button
+              <button aria-label="Remove a user"
                 onClick={() => setSelectedSeats(Math.max(1, selectedSeats - 1))}
                 className="w-10 h-10 flex items-center justify-center rounded-lg border border-border bg-background hover:bg-muted transition-colors disabled:opacity-50"
                 disabled={selectedSeats <= 1}
@@ -281,7 +281,7 @@ export default function Payments() {
                 <p className="text-3xl font-bold">{selectedSeats}</p>
                 <p className="text-xs text-muted-foreground mt-1">users</p>
               </div>
-              <button
+              <button aria-label="Add a user"
                 onClick={() => setSelectedSeats(selectedSeats + 1)}
                 className="w-10 h-10 flex items-center justify-center rounded-lg border border-border bg-background hover:bg-muted transition-colors"
               >
@@ -370,7 +370,7 @@ export default function Payments() {
                 <div className="mb-6 p-4 bg-primary/5 rounded-xl border border-primary/20">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-medium text-primary">Credits Included</p>
-                    <button
+                    <button aria-label="What are credits?"
                       onClick={(e) => {
                         e.stopPropagation();
                         setShowCreditsExplainedModal(true);

@@ -4018,7 +4018,7 @@ export default function Chats() {
           <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] max-lg:h-[calc(100dvh-17.5rem)] min-h-[620px] max-lg:min-h-[420px]">
             {/* ── Left Side Panel: Contacts List (Separate Div / Card) ── */}
             <div className={`w-[330px] sm:w-[360px] max-lg:w-full shrink-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "max-lg:hidden" : ""}`}>
-              <div className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
+              <div tabIndex={0} role="group" aria-label="Conversations" className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
                 {chatAudience !== "team" && channelFilter === null ? (
                   <div className="p-10 flex flex-col items-center text-center gap-3">
                     <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center">

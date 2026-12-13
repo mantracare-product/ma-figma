@@ -1153,7 +1153,7 @@ export function TeamMemberDrawer({
                           </label>
                         </div>
                         <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                          <select
+                          <select aria-label="Gender"
                             value={personalInfo.gender}
                             onChange={(e) => updatePersonalInfo({ gender: e.target.value })}
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
@@ -1176,7 +1176,7 @@ export function TeamMemberDrawer({
                           </label>
                         </div>
                         <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                          <input
+                          <input aria-label="Date of birth"
                             type="date"
                             value={personalInfo.dateOfBirth}
                             onChange={(e) => updatePersonalInfo({ dateOfBirth: e.target.value })}
@@ -1365,7 +1365,7 @@ export function TeamMemberDrawer({
                           </label>
                         </div>
                         <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                          <select
+                          <select aria-label="Language"
                             value={personalInfo.language}
                             onChange={(e) => updatePersonalInfo({ language: e.target.value })}
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
@@ -1389,7 +1389,7 @@ export function TeamMemberDrawer({
                           </label>
                         </div>
                         <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                          <select
+                          <select aria-label="Country"
                             value={personalInfo.country}
                             onChange={(e) => updatePersonalInfo({ country: e.target.value })}
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
@@ -1413,7 +1413,7 @@ export function TeamMemberDrawer({
                           </label>
                         </div>
                         <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
-                          <select
+                          <select aria-label="Timezone"
                             value={personalInfo.timezone}
                             onChange={(e) => updatePersonalInfo({ timezone: e.target.value })}
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none cursor-pointer appearance-none pr-5"
@@ -1438,7 +1438,7 @@ export function TeamMemberDrawer({
                         </div>
                         <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2">
                           <span className="text-xs text-fg-secondary-alt font-medium">{personalInfo.status ? "Active" : "Inactive"}</span>
-                          <Switch
+                          <Switch aria-label="Active"
                             checked={personalInfo.status}
                             onCheckedChange={(checked) => updatePersonalInfo({ status: checked })}
                           />

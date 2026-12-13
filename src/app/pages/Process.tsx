@@ -3856,7 +3856,7 @@ export default function Process() {
 
         <div className="flex gap-6 max-md:flex-col max-md:gap-4 min-h-[calc(100vh-270px)]">
           {/* Left Panel - Process List */}
-          <div className="w-80 h-[calc(100vh-270px)] max-md:w-full max-md:h-auto max-md:max-h-72 overflow-y-auto flex-shrink-0 space-y-3 pr-1">
+          <div tabIndex={0} role="group" aria-label="Processes" className="w-80 h-[calc(100vh-270px)] max-md:w-full max-md:h-auto max-md:max-h-72 overflow-y-auto flex-shrink-0 space-y-3 pr-1">
             {filteredProcesses.length === 0 ? (
               <div className="p-4 text-center rounded-xl bg-surface border border-dashed border-line-alt">
                 <p className="text-xs text-fg-muted-alt font-medium">

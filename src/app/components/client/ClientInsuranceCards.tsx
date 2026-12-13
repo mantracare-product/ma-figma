@@ -70,9 +70,9 @@ export function ClientDefaultsCards({ clientId }: { clientId: string }) {
   const set = (k: keyof typeof vals) => (v: string) => setVals(saveClientDefaults(clientId, { [k]: v }));
   return (
     <>
-      <ClaimCard id="default-diagnosis" title="Diagnosis"><TextArea label="" value={vals.diagnosis} onCommit={set("diagnosis")} /></ClaimCard>
-      <ClaimCard id="default-medications" title="Medications"><TextArea label="" value={vals.medications} onCommit={set("medications")} /></ClaimCard>
-      <ClaimCard id="default-plan" title="Treatment plan"><TextArea label="" value={vals.treatmentPlan} onCommit={set("treatmentPlan")} /></ClaimCard>
+      <ClaimCard id="default-diagnosis" title="Diagnosis"><TextArea label="" ariaLabel="Diagnosis" value={vals.diagnosis} onCommit={set("diagnosis")} /></ClaimCard>
+      <ClaimCard id="default-medications" title="Medications"><TextArea label="" ariaLabel="Medications" value={vals.medications} onCommit={set("medications")} /></ClaimCard>
+      <ClaimCard id="default-plan" title="Treatment plan"><TextArea label="" ariaLabel="Treatment plan" value={vals.treatmentPlan} onCommit={set("treatmentPlan")} /></ClaimCard>
     </>
   );
 }

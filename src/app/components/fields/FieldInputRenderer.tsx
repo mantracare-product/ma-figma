@@ -209,7 +209,7 @@ export function PhoneInputRenderer({
       {/* Country Code Selector formatted like US +1 */}
       {showCountryCode && (
         <div className="relative flex items-center bg-surface-subtle border-r border-line shrink-0 max-w-[130px]">
-          <select
+          <select aria-label="Country code"
             value={countryCode}
             disabled={disabled}
             onChange={(e) => handleCountryChange(e.target.value)}

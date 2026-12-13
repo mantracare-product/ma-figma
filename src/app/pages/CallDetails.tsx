@@ -73,13 +73,13 @@ export default function CallDetails() {
           onMouseLeave={() => setHoverRating(0)}
         >
           {/* Full star for hover/click on right half */}
-          <button
+          <button aria-label={`Rate ${i} stars`}
             onClick={() => handleStarClick(i)}
             className="absolute inset-0 w-full h-full z-10"
             style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
           />
           {/* Half star for hover/click on left half */}
-          <button
+          <button aria-label={`Rate ${i - 0.5} stars`}
             onClick={() => handleStarClick(i - 0.5)}
             className="absolute inset-0 w-full h-full z-10"
             style={{ clipPath: 'polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)' }}
@@ -131,7 +131,7 @@ export default function CallDetails() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Tooltip text="Back to Calls">
-            <button
+            <button aria-label="Go back"
               onClick={() => navigate(-1)}
               className="p-2 hover:bg-muted rounded-xl transition-colors"
             >
@@ -145,7 +145,7 @@ export default function CallDetails() {
         </div>
         <div data-mobile-wrap className="flex items-center gap-3">
           <Tooltip text="Export">
-            <Button variant="outline" onClick={handleExport} loading={isExporting}>
+            <Button variant="outline" aria-label="Export" onClick={handleExport} loading={isExporting}>
               <Download className="w-4 h-4" />
             </Button>
           </Tooltip>
@@ -309,7 +309,7 @@ export default function CallDetails() {
             <h2 className="text-lg font-semibold mb-4">Recording</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 bg-muted rounded-xl">
-                <button
+                <button aria-label={isPlaying ? "Pause" : "Play"}
                   onClick={() => setIsPlaying(!isPlaying)}
                   className="w-12 h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center hover:opacity-90 transition-opacity"
                 >
@@ -325,7 +325,7 @@ export default function CallDetails() {
                   </div>
                 </div>
                 <Tooltip text="Download Recording">
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" aria-label="Download recording">
                     <Download className="w-4 h-4" />
                   </Button>
                 </Tooltip>
@@ -343,7 +343,7 @@ export default function CallDetails() {
                 </Button>
               </Tooltip>
             </div>
-            <div className="space-y-4 max-h-96 overflow-y-auto">
+            <div tabIndex={0} role="group" aria-label="Transcript" className="space-y-4 max-h-96 overflow-y-auto">
               {[
                 { id: 1, speaker: "AI Agent", time: "00:05", text: "Hello, this is MantraAssist calling for Sarah Johnson. Am I speaking with Sarah?" },
                 { id: 2, speaker: "Sarah", time: "00:12", text: "Yes, this is Sarah speaking." },

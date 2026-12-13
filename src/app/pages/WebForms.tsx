@@ -375,7 +375,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
         ]}
         secondaryActions={
           <div data-mobile-wrap className="flex items-center gap-2">
-            <select
+            <select aria-label="Form"
               value={subFormFilter}
               onChange={e => {
                 setSubFormFilter(e.target.value);
@@ -397,7 +397,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
               </optgroup>
             </select>
 
-            <select
+            <select aria-label="Submission status"
               value={subStatusFilter}
               onChange={e => {
                 setSubStatusFilter(e.target.value);

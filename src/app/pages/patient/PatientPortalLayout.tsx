@@ -512,7 +512,7 @@ export default function PatientPortalLayout() {
             <NavLink
               to="/patient/profile"
               className={({ isActive }) =>
-                `flex items-center gap-2 p-1 pl-2.5 rounded-full transition-all cursor-pointer ${isActive
+                `flex items-center gap-2 p-1 pl-2.5 max-lg:min-h-11 rounded-full transition-all cursor-pointer ${isActive
                   ? "bg-primary-100 text-primary-fg-900 ring-2 ring-primary-500/20"
                   : "bg-surface-muted hover:bg-surface-strong/80 text-fg-secondary"
                 }`

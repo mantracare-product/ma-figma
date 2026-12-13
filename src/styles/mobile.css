@@ -17,15 +17,41 @@
 }
 
 @media (max-width: 1023px) {
-  /* Small text in the faintest grey fails contrast on a phone screen; use the muted grey. */
+  /* The faint and muted greys fail contrast on small text, so phones step both up one level. */
   :root:root:root {
-    --fg-subtle: var(--fg-muted);
-    --fg-subtle-alt: var(--fg-muted);
-    --fg-subtle-alt2: var(--fg-muted);
-    --fg-subtle-alt3: var(--fg-muted);
-    --fg-subtle-alt4: var(--fg-muted);
-    --fg-subtle-alt5: var(--fg-muted);
+    --fg-muted: var(--fg-tertiary);
+    --fg-muted-alt: var(--fg-tertiary);
+    --fg-muted-alt2: var(--fg-tertiary);
+    --fg-muted-alt3: var(--fg-tertiary);
+    --fg-muted-alt4: var(--fg-tertiary);
+    --fg-muted-alt9: var(--fg-tertiary);
+    --muted-foreground: var(--fg-tertiary);
+    --fg-subtle: var(--fg-tertiary);
+    --fg-subtle-alt: var(--fg-tertiary);
+    --fg-subtle-alt2: var(--fg-tertiary);
+    --fg-subtle-alt3: var(--fg-tertiary);
+    --fg-subtle-alt4: var(--fg-tertiary);
+    --fg-subtle-alt5: var(--fg-tertiary);
+    --chip-idle-fg: var(--fg-tertiary);
+    --link-alt: var(--link);
+    --link-alt2: var(--link);
+    --link-alt3: var(--link);
   }
+  .bg-primary\/10.text-primary, .bg-primary\/20.text-primary { color: var(--primary-subtle-fg) !important; }
+  .bg-primary.text-fg-on-emphasis { color: var(--fg-on-primary) !important; }
+  .bg-secondary\/10.text-secondary, [class*="text-[#128C7E]"] { color: var(--success-fg) !important; }
+  .bg-success-600.text-fg-on-emphasis { background-color: var(--success-700) !important; }
+  /* A few inline near-black text colours vanish on dark surfaces. */
+  :root[data-theme="dark"] [style*="color: rgb(2, 8, 23)"] { color: var(--fg) !important; }
+
+  .app-canvas [class*="text-fg-muted"].whitespace-nowrap.shrink-0 { color: var(--fg-tertiary) !important; }
+
+  /* Stage ticks: a 24px target around the same 8px bar; the current one is taller. */
+  [data-stage-tick] { height: 24px !important; min-width: 26px; border-width: 8px 0 !important; border-color: transparent !important; background-clip: padding-box; }
+  [data-stage-tick][data-current] { border-width: 5px 0 !important; }
+  [title="Increase priority"], [title="Decrease priority"] { min-height: 24px; min-width: 24px; }
+  div:has(> div > [title="Increase priority"]) { height: auto; }
+
   select,
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]) { min-height: 44px; }
 
