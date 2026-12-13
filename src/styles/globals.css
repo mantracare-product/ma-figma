@@ -96,14 +96,17 @@ input:-webkit-autofill:active {
   }
 
   /* 44x44px touch targets without changing layout: expand the hit area with an
-     invisible pseudo-element centred on the control. */
-  button:not(:disabled),
-  [role="button"],
-  [role="tab"],
-  [role="menuitem"],
-  [role="switch"],
-  summary {
-    position: relative;
+     invisible pseudo-element centred on the control. The positioning context sits in
+     the base layer so `absolute` / `fixed` utilities on a button still win. */
+  @layer base {
+    button:not(:disabled),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="switch"],
+    summary {
+      position: relative;
+    }
   }
   button:not(:disabled)::after,
   [role="button"]::after,
