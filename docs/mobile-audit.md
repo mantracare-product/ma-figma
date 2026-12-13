@@ -9,9 +9,19 @@ Script: `node scripts/mobile/audit-mobile.mjs <url>`. The planned final full run
 | Shell behaviour (13 checks) | iPhone 15 | Classic light | 13/13: sheets open, close on Back and ESC, navigation, offline banner, deep-link back. |
 | Screenshots, not analysed by the script | iPhone 15 | Classic light, Volt dark | Sample reviewed by eye. |
 
+## Accessibility pass (iPhone 15, axe)
+| Stage | Classic light | Volt dark |
+| :--- | :--- | :--- |
+| Before this pass | 35 of 38 screens with violations | 22 of 38 |
+| After the first round of fixes | 7 of 34 loaded (4 overlays did not load: the computer suspended) | run stopped, low memory |
+| After the second round | **not re-run** | **not re-run** |
+
+Both "before" runs also had horizontal overflow 0, text under 12px 0 and shell checks 13/13. In the run after the first round the shell check timed out on a click, in the same run as the suspend errors; it has not been repeated, so treat it as open.
+
+The second round targeted the seven remaining screens (unnamed icon buttons, chart sector names, stage tick size, patient portal target height). The small grey label on Automation may still fail contrast. Desktop at 1440x900 was compared again afterwards (25 routes, no real differences); 1920x1080 and overlays were not.
+
 ## Not verified
-- **Accessibility (axe) after the fixes.** The last axe run still reported violations on 28 of 32 screens (colour contrast, unlabelled selects and buttons, target size, scrollable regions). Contrast, some labels and target sizes were changed afterwards and not re-measured; several selects and buttons are known to be still unlabelled.
-- The final chart-text and 44px-input fixes on overview, process, profile, admin users and patient status.
+- **Accessibility after the second round of fixes**, and dark mode after either round.
 - iPhone SE, 430x932 and Pixel 7.
 - Crystal dark, Cobalt light, Midnight dark; the other presets.
 - Keyboard behaviour, drag-to-dismiss, edge swipe, pull-to-refresh (not built).
