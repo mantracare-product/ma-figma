@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "../ui/Modal";
+import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
 
 const ACTIVITY_COLLAPSIBLE_CONFIG_KEY = "ma_activity_collapsible_config";
 
@@ -63,6 +64,10 @@ export default function ActivitySidebarShell({
     // Only apply default collapsed on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Phones and tablets stack the panel full width; there is no side column to collapse.
+  const isDesktop = useIsDesktopNav();
+  if (!isDesktop) return <div className="w-full min-w-0">{children}</div>;
 
   return (
     <>

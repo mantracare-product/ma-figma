@@ -1,4 +1,6 @@
 import UnlinkedBanner from "../components/payments/UnlinkedBanner";
+import { useIsDesktopNav } from "../../hooks/useMediaQuery";
+import QuickContactActions from "../mobile/QuickContactActions";
 import { ClientInsuranceCard, ClientDefaultsCards, ClientCallsTab } from "../components/client/ClientInsuranceCards";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router";
@@ -398,6 +400,7 @@ interface ClientProfileProps {
 }
 
 export default function ClientProfile({ clientIdProp, onCloseOverride, initialOpenState }: ClientProfileProps = {}) {
+  const isDesktop = useIsDesktopNav();
   const { id: routeId } = useParams<{ id: string }>();
   const id = clientIdProp ?? routeId;
   const navigate = useNavigate();
@@ -2585,7 +2588,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         </div>
 
         {/* Pearl-White Header: client identity */}
-        <div className="px-7 pt-5 pb-3 flex-shrink-0 bg-surface-subtle-alt">
+        <div className="px-7 max-md:px-4 pt-5 pb-3 flex-shrink-0 bg-surface-subtle-alt">
           <div className="flex items-center gap-4">
             <div
               className="w-12 h-12 bg-gradient-to-br from-brand to-primary-800-alt5 text-fg-on-emphasis rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 shadow-sm"
@@ -2606,12 +2609,15 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           </div>
         </div>
 
+        {!isDesktop && !isNewClient && <QuickContactActions phone={client.phone} email={client.email} />}
+
         {/* Clean SaaS Tab Navigation */}
-        <div className="border-b border-line-subtle overflow-x-auto flex-shrink-0 bg-surface-subtle-alt px-7">
+        <div className="border-b border-line-subtle overflow-x-auto flex-shrink-0 bg-surface-subtle-alt px-7 max-md:px-4">
           <div className="flex items-center gap-7">
             {(
               [
                 { id: "overview" as const, label: "Overview" },
+                ...(isDesktop ? [] : [{ id: "activity" as const, label: "Activity" }]),
                 { id: "processes" as const, label: "Processes" },
                 { id: "forms" as const, label: "Forms" },
                 { id: "appointments" as const, label: "Appointments" },
@@ -2645,16 +2651,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         </div>
 
         {/* Tab Content */}
-        <div className="p-6 relative flex-1 overflow-y-auto bg-surface-subtle">
+        <div className="p-6 max-md:p-3 relative flex-1 overflow-y-auto bg-surface-subtle">
 
           {/* ── Overview Tab (Animated Collapsible Activity Shutter) ── */}
-          {activeProfileTab === "overview" && (
+          {(activeProfileTab === "overview" || activeProfileTab === "activity") && (
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <motion.div
                 layout
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="flex-1 min-w-0 space-y-5 w-full"
+                className={`flex-1 min-w-0 space-y-5 w-full ${activeProfileTab === "activity" ? "hidden" : ""}`}
               >
                 <ClientInsuranceCard clientId={String(client.id)} />
                 <ClientDefaultsCards clientId={String(client.id)} />
@@ -2691,6 +2697,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               </motion.div>
 
               {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
+              {(isDesktop || activeProfileTab === "activity") && (
               <ActivitySidebarShell
                 isCollapsed={isActivityCollapsed}
                 onCollapsedChange={setIsActivityCollapsed}
@@ -2743,6 +2750,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   />
                 </div>
               </ActivitySidebarShell>
+              )}
             </div>
           )}
 
