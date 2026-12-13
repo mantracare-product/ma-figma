@@ -379,3 +379,38 @@ A fresh install is Classic + Light. Config is version 3; an untouched version 2 
 - A drawer panel must have `data-drawer-panel` so it and its cards sit a level higher.
 - Light themes and the dark rail of Indigo/Volt Light do not use the ladder.
 - Detector: `node scripts/theme/audit-boundaries.mjs <url>`.
+
+---
+
+## 10. Mobile app design system
+
+Applies below `lg` (1024px). Desktop rendering is unchanged: every rule lives inside a media query or behind `useIsDesktopNav()`. Phone is `< 768px`, tablet portrait `768-1023px`.
+
+### 10.1 Shell (`src/app/mobile/`)
+- **App bar:** the same `.app-header` element as desktop, so a preset's header scope applies. 52px plus the top safe area. Top-level list screens show a large title in the page that fades into the bar on scroll; detail screens show Back and an inline title. Trailing: help icon (when the page only offers "How it works"), search, AI Assistant, notifications, account.
+- **Tab bar:** four destinations plus More, from `nav.ts` (`TAB_PRIORITY`), so hidden items are replaced by the next one. Hidden while a text field has focus.
+- **More / Search / Account:** bottom sheets backed by a history entry (`useSheetRoute`), so Android back closes them. One level only.
+- **Offline banner** at the top of the content.
+- Scribe is opened from More on phones; its app bar button is hidden.
+
+### 10.2 Page hooks (opt-in attributes)
+| Attribute | Effect below 768px |
+| :--- | :--- |
+| `data-mobile-fab` | The page's own primary button floats above the tab bar. `PageTopBar` sets it on `primaryAction`. |
+| `data-mobile-kpi` | Stat tiles, two per row; an odd last tile spans the row. |
+| `data-mobile-wrap` | A toolbar row that may wrap. |
+| `data-mobile-scroll` | A segmented control that scrolls sideways with an edge fade. |
+| `data-mobile-chips` | A vertical tab rail that becomes a chip row. |
+| `data-drawer-panel` | Every drawer becomes a full screen with safe areas; the outside close rail moves inside. New drawers must carry it. |
+
+### 10.3 Tokens
+`--appbar-bg/fg/large-title`, `--tabbar-bg/fg/active/indicator`, `--sheet-bg`, `--sheet-handle`, `--fab-bg/fg` are aliases of each preset's own tokens (`src/styles/mobile.css`). Below `lg`, `--fg-subtle*` resolves to `--fg-muted` so small text passes contrast.
+
+### 10.4 Type, spacing and targets
+Outfit for titles, DM Sans for body. Large title 28/34, bar title 18/22, overline 12/14 uppercase. Never below 12px. Gutters 16px, card radius 16px, sheet radius 24px. Inputs 16px text and 44px tall; buttons get a 44px hit area on touch devices.
+
+### 10.5 Lists, sheets, motion
+`TableComponent` renders cards below 768px: title, open chevron, row menu, then a two-column summary with "View details" for the rest. Use `BottomSheet` for new phone sheets (drag to dismiss, focus trap, ESC, sticky footer). Sheets animate transform and opacity only, and not at all with reduced motion.
+
+### 10.6 Checking
+`node scripts/mobile/audit-mobile.mjs <url>` against a running build.
