@@ -35,7 +35,7 @@ export default function App() {
                           <InvoiceProvider>
                             <DndProvider backend={HTML5Backend}>
                               <RouterProvider router={router} />
-                              <Toaster position="top-right" />
+                              <Toaster position="top-right" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 60px)" }} />
                               <ClaimsBridge />
                               <LinkPaymentHost />
                             </DndProvider>

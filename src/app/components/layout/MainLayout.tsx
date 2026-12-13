@@ -1,6 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Menu } from "lucide-react";
-import MobileNavDrawer, { MOBILE_NAV_ID } from "./MobileNavDrawer";
+import React, { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { Outlet, Link } from "react-router";
 import Sidebar from "./Sidebar";
 import AIAssistantCapsule from "../ai/AIAssistantCapsule";
@@ -18,10 +16,22 @@ import { HowItWorksModal } from "../help/HowItWorksModal";
 import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
 import { getPublishedPageFeatureDetail } from "../../../lib/featureUpgradeCmsStore";
 import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
+import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
+import { useOnline } from "../../mobile/device";
+import { useMobileShellEffects } from "../../mobile/useMobileShellEffects";
+
+const shell = () => import("../../mobile/MobileShell");
+const AppBarStart = lazy(() => shell().then((m) => ({ default: m.AppBarStart })));
+const AppBarSearchButton = lazy(() => shell().then((m) => ({ default: m.AppBarSearchButton })));
+const AppBarAvatarButton = lazy(() => shell().then((m) => ({ default: m.AppBarAvatarButton })));
+const LargeTitle = lazy(() => shell().then((m) => ({ default: m.LargeTitle })));
+const TabBar = lazy(() => shell().then((m) => ({ default: m.TabBar })));
 
 export default function MainLayout() {
-  const { collapsed, setCollapsed, mobileNavOpen, setMobileNavOpen } = useSidebar();
-  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const { collapsed, setCollapsed } = useSidebar();
+  const isDesktop = useIsDesktopNav();
+  const online = useOnline();
+  useMobileShellEffects(!isDesktop);
   const { resolvedTheme } = useTheme();
   const { isConfiguring } = useSidebarMenu();
   const isCollapsed = collapsed && !isConfiguring;
@@ -87,23 +97,11 @@ export default function MainLayout() {
     <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Compact Top Header ── */}
       <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
-        {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
-        <div className="lg:hidden h-12 flex items-center shrink-0 gap-1 pl-1 pr-2">
-          <button
-            ref={menuTriggerRef}
-            type="button"
-            onClick={() => setMobileNavOpen(!mobileNavOpen)}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileNavOpen}
-            aria-controls={MOBILE_NAV_ID}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-xl text-fg-secondary-alt hover:bg-surface-muted-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <Link to="/" className="flex items-center shrink-0" aria-label="MantraAssist home">
-            <img src={symbolLogo} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
-          </Link>
-        </div>
+        {!isDesktop && (
+          <Suspense fallback={<div className="h-13 flex-1" />}>
+            <AppBarStart />
+          </Suspense>
+        )}
         {/* Left Brand / Nav Toggle Area (Aligned with Sidebar) */}
         <div
           className={`app-chrome-logo max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-line-alt/90 ${
@@ -142,23 +140,49 @@ export default function MainLayout() {
         {/* Top Bar Page Header Slot */}
         {/* Below lg the slot wrapper is display:contents so the page title/actions can wrap onto a second, scrollable row */}
         <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0 max-lg:contents">
-          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:order-last max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max scrollbar-hide" />
-          <div className="flex items-center gap-2.5 shrink-0 max-lg:ml-auto max-lg:h-12 max-lg:pr-2">
+          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:order-last max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-2 max-lg:[&>*]:min-w-max max-lg:empty:hidden scrollbar-hide" />
+          <div className="flex items-center gap-2.5 shrink-0 max-lg:ml-auto max-lg:h-13 max-lg:gap-0.5 max-lg:pr-2">
+            {!isDesktop && (
+              <Suspense fallback={null}>
+                <AppBarSearchButton />
+              </Suspense>
+            )}
             <AIAssistantCapsule />
             <TopBarNotificationBell />
+            {!isDesktop && (
+              <Suspense fallback={null}>
+                <AppBarAvatarButton />
+              </Suspense>
+            )}
           </div>
         </div>
       </header>
 
       {/* ── Docked Collapsible / Expandable Sidebar + Main Content Layout ── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
-        <MobileNavDrawer triggerRef={menuTriggerRef}>
-          <Sidebar />
-        </MobileNavDrawer>
+        {isDesktop && <Sidebar />}
         <main className="app-canvas flex-1 overflow-y-auto relative min-w-0 bg-canvas">
+          {!isDesktop && (
+            <>
+              {!online && (
+                <div role="status" className="m-offline sticky top-0 z-30 px-4 py-2 text-center text-xs font-semibold">
+                  You are offline. Changes may not sync.
+                </div>
+              )}
+              <Suspense fallback={null}>
+                <LargeTitle />
+              </Suspense>
+            </>
+          )}
           <Outlet />
         </main>
       </div>
+
+      {!isDesktop && (
+        <Suspense fallback={<div className="m-tabbar shrink-0" />}>
+          <TabBar />
+        </Suspense>
+      )}
 
       {/* Shared User Profile Drawer */}
       <TeamMemberDrawer

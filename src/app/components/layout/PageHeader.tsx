@@ -1,9 +1,11 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { InfoTooltip } from "../help/InfoTooltip";
 import { HowItWorksButton } from "../help/HowItWorksModal";
 import TopBarGlobalSearch from "./TopBarGlobalSearch";
+import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
+import { publishMobilePage } from "../../mobile/pageStore";
 import { getPublishedPageFeatureDetail, useFeatureUpgradeCms } from "../../../lib/featureUpgradeCmsStore";
 
 export const OPEN_HOW_IT_WORKS_EVENT = "open-how-it-works";
@@ -37,6 +39,26 @@ export default function PageHeader({
     setMounted(true);
   }, []);
 
+  const isDesktop = useIsDesktopNav();
+  const onHowItWorksRef = useRef(onHowItWorks);
+  onHowItWorksRef.current = onHowItWorks;
+  const hasHelp = !hideHowItWorks && !location.pathname.startsWith("/admin") && Boolean(getPublishedPageFeatureDetail(location.pathname, title));
+
+  // Below lg the app bar shows the title, search and help, so only the actions stay in the slot.
+  useEffect(() => {
+    if (isDesktop) return;
+    return publishMobilePage({
+      title,
+      helpLabel: howItWorksLabel || `How ${title} works`,
+      onHelp: hasHelp
+        ? () =>
+            onHowItWorksRef.current
+              ? onHowItWorksRef.current()
+              : window.dispatchEvent(new CustomEvent(OPEN_HOW_IT_WORKS_EVENT, { detail: { title, subtitle } }))
+        : undefined,
+    });
+  }, [isDesktop, title, subtitle, howItWorksLabel, hasHelp]);
+
   if (typeof document === "undefined" || !mounted) {
     return null;
   }
@@ -65,6 +87,13 @@ export default function PageHeader({
       );
     }
   };
+
+  // The admin shell has no phone app bar, so it keeps the full header.
+  if (!isDesktop && !isAdmin) {
+    return actions || children
+      ? createPortal(<div className="m-page-actions flex items-center gap-2 min-w-0">{actions}{children}</div>, container)
+      : null;
+  }
 
   const content = (
     <div className="flex items-center justify-between w-full gap-3 min-w-0">

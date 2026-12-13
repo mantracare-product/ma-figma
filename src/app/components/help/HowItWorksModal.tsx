@@ -92,6 +92,8 @@ export function HowItWorksButton({ label, onClick }: HowItWorksButtonProps) {
   return (
     <button
       type="button"
+      data-how-it-works
+      aria-label={label}
       onClick={onClick}
       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-surface hover:bg-surface-subtle border border-line hover:border-line-strong text-xs font-semibold text-fg-soft-alt hover:text-fg shadow-2xs active:scale-[0.98] transition-all cursor-pointer shrink-0"
       style={{ fontFamily: "Outfit, sans-serif" }}

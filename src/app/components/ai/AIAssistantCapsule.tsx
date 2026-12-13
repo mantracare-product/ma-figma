@@ -35,7 +35,7 @@ export default function AIAssistantCapsule() {
       {/* ── Top Header AI Action Buttons (Crisp SaaS rectangular style) ── */}
       <div className="flex items-center gap-2 shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
         {/* AI Scribe Button */}
-        <button
+        <button data-scribe-trigger
           type="button"
           onClick={() => setIsNewConsultationOpen(true)}
           className="h-8 max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:px-0 flex items-center gap-1.5 px-3 rounded-[8px] text-xs font-semibold text-fg-soft-alt bg-surface hover:bg-surface-subtle border border-line hover:border-line-strong shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
