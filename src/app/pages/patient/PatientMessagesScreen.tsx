@@ -128,7 +128,7 @@ export default function PatientMessagesScreen() {
           c.groupConfig.chatType === "public")
     );
 
-    // 3. Companion Bot Chats (all active bots configured in Companion Chat)
+    // 3. Companion Bot Chats (all active counselors configured in Companion Chat)
     const activeBots = companionChannels.filter((ch) => ch.isActive !== false);
     const botChats: Conversation[] =
       activeBots.length > 0
@@ -136,12 +136,22 @@ export default function PatientMessagesScreen() {
             const existing = conversations.find(
               (c) => c.id === bot.id || (c.isBot && c.contactName === bot.name)
             );
-            if (existing) return existing;
+            if (existing) {
+              return {
+                ...existing,
+                contactName: bot.name || bot.botName,
+                phoneNumber: bot.headline || bot.portalSubtitle || existing.phoneNumber,
+                avatarUrl: bot.avatarUrl || (existing as any).avatarUrl,
+                themeColor: bot.themeColor || (existing as any).themeColor,
+              } as any;
+            }
             return {
               id: bot.id,
               contactName: bot.name || bot.botName,
-              phoneNumber: bot.headline || bot.portalSubtitle || "AI Health Companion",
+              phoneNumber: bot.headline || bot.portalSubtitle || "Help Desk Counselor",
               channel: "companion" as const,
+              avatarUrl: bot.avatarUrl,
+              themeColor: bot.themeColor,
               lastMessage:
                 bot.welcomeMessage ||
                 "I'm available 24/7 to answer clinic questions or help book appointments.",
@@ -162,7 +172,7 @@ export default function PatientMessagesScreen() {
                   status: "read" as const,
                 },
               ],
-            };
+            } as any;
           })
         : [];
 
@@ -402,13 +412,19 @@ export default function PatientMessagesScreen() {
               >
                 {/* Soft Rounded Avatar */}
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-colors overflow-hidden ${
                     isSelected
                       ? "bg-emphasis text-fg-on-emphasis"
                       : "bg-surface-strong/80 text-fg-secondary"
                   }`}
                 >
-                  {isBot ? (
+                  {isBot && chat.avatarUrl ? (
+                    <img
+                      src={chat.avatarUrl}
+                      alt={chat.contactName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : isBot ? (
                     <Bot className="w-4 h-4 text-primary-fg-500" />
                   ) : isGroup ? (
                     <Users className="w-4 h-4 text-fg-tertiary" />
@@ -458,8 +474,14 @@ export default function PatientMessagesScreen() {
                 <ArrowLeft className="w-5 h-5" />
               </button>
 
-              <div className="w-10 h-10 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                {(activeChat as any)?.isBot ? (
+              <div className="w-10 h-10 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-xs overflow-hidden">
+                {(activeChat as any)?.isBot && (activeChat as any)?.avatarUrl ? (
+                  <img
+                    src={(activeChat as any).avatarUrl}
+                    alt={activeChat.contactName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (activeChat as any)?.isBot ? (
                   <Bot className="w-5 h-5 text-primary-fg-400" />
                 ) : activeChat.isGroup ? (
                   <Users className="w-5 h-5 text-fg-on-emphasis-muted" />
@@ -688,24 +710,27 @@ export default function PatientMessagesScreen() {
                 </Tooltip>
 
                 {isPlusMenuOpen && (
-                  <div className="absolute bottom-full mb-2 left-0 w-64 bg-surface border border-line/90 rounded-2xl shadow-xl z-50 py-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100">
-                    <div className="px-3.5 py-1.5 text-[10px] font-bold text-fg-subtle uppercase tracking-wider border-b border-line-subtle-alt">
-                      Quick Patient Inquiries
-                    </div>
-                    {CARE_BOT_SHORTCUTS.map((sc) => {
-                      const Icon = sc.icon;
-                      return (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          onClick={() => handleOptionClick(sc.inquiry)}
-                          className="w-full text-left px-3.5 py-2 flex items-center gap-2.5 hover:bg-surface-subtle text-fg-soft transition-colors cursor-pointer"
-                        >
-                          <Icon className="w-3.5 h-3.5 text-fg-muted" />
-                          <span>{sc.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="absolute bottom-full mb-2 left-0 w-64 bg-surface border border-line/90 rounded-2xl shadow-xl z-50 p-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlusMenuOpen(false);
+                        fileInputRef.current?.click();
+                      }}
+                      className="w-full text-left px-3 py-2 flex items-center gap-2.5 hover:bg-surface-subtle text-fg-soft rounded-xl transition-colors cursor-pointer"
+                    >
+                      <Paperclip className="w-4 h-4 text-fg-muted" />
+                      <span>Upload or add files</span>
+                    </button>
+                    <div className="h-px bg-surface-muted my-1" />
+                    <button
+                      type="button"
+                      onClick={() => handleOptionClick("I would like to connect with a team member.")}
+                      className="w-full text-left px-3 py-2 flex items-center gap-2.5 hover:bg-warning-50/70 text-warning-fg-700 rounded-xl transition-colors cursor-pointer font-bold"
+                    >
+                      <UserCheck className="w-4 h-4 text-warning-fg-600" />
+                      <span>Connect with Team Member</span>
+                    </button>
                   </div>
                 )}
               </div>

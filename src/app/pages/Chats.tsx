@@ -4409,6 +4409,11 @@ export default function Chats() {
                             >
                               {conv.contactName}
                             </h4>
+                            {conv.handoffStatus === "pending" && (
+                              <span className="text-[9px] font-bold text-warning-fg-700 bg-warning-50 border border-warning-200 px-1.5 py-0.5 rounded-full shrink-0">
+                                Requested
+                              </span>
+                            )}
                             {assignedPerson && channelFilter !== "companion" && (
                               <span className="text-[9px] text-fg-muted-alt2 font-semibold bg-surface-muted px-1.5 py-0.5 rounded-full shrink-0">
                                 👤 {getInitials(assignedPerson.name)}
@@ -4469,6 +4474,50 @@ export default function Chats() {
                     hideAssignControls={channelFilter === "companion" && companionInboxTab === "my"}
                     availableEmployees={AVAILABLE_EMPLOYEES}
                   />
+                  {activeConversation.handoffStatus === "pending" && (
+                    <div className="px-5 py-2.5 bg-warning-50/80 border-b border-warning-200/80 flex items-center justify-between gap-3 shrink-0">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-warning-fg-700">
+                        <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse shrink-0" />
+                        <span>{activeConversation.contactName} requested to connect with a team member.</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const accepterName = currentUser?.name || "Team Member";
+                          const accepterId = currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID;
+                          const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                          const acceptedMsg = {
+                            id: `msg-sys-acc-${Date.now()}`,
+                            text: `${accepterName} accepted your request and entered the chat.`,
+                            timestamp: nowTime,
+                            sender: "me" as const,
+                            origin: "system" as const,
+                            status: "read" as const,
+                          };
+                          setConversations((prev) =>
+                            prev.map((c) =>
+                              c.id === activeConversation.id
+                                ? {
+                                    ...c,
+                                    handoffStatus: "accepted",
+                                    handoffAcceptedBy: accepterName,
+                                    botStatus: "off",
+                                    assignedPersonId: accepterId,
+                                    messages: [...c.messages, acceptedMsg],
+                                    lastMessage: acceptedMsg.text,
+                                    timestamp: nowTime,
+                                  }
+                                : c
+                            )
+                          );
+                          toast.success(`Accepted chat with ${activeConversation.contactName}`);
+                        }}
+                        className="px-3.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
+                      >
+                        Accept Chat
+                      </button>
+                    </div>
+                  )}
                   <MessageThreadList
                     messages={activeConversation.messages}
                     channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
@@ -5166,6 +5215,7 @@ export default function Chats() {
           setSelectedWebsiteRule(null);
         }}
         rule={selectedWebsiteRule}
+        channelType={channelFilter === "companion" ? "companion" : "website"}
         onSave={(saved) => {
           saveWebsiteRule(saved);
         }}

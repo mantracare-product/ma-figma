@@ -74,6 +74,8 @@ export interface Conversation {
   isBot?: boolean;
   groupConfig?: GroupChatConfig;
   botStatus?: "active" | "paused" | "off";
+  handoffStatus?: "pending" | "accepted";
+  handoffAcceptedBy?: string;
   assignedPersonId?: string;
   assignedBotId?: string;
   botRuntime?: {

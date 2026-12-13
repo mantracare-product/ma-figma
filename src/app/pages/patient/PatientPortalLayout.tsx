@@ -36,6 +36,8 @@ import { useOrganization } from "../../context/OrganizationContext";
 import DevPatientSwitcherModal from "./components/DevPatientSwitcherModal";
 import TopBarNotificationBell from "../../components/layout/TopBarNotificationBell";
 import TaskNurturePopup from "../../components/tasks/TaskNurturePopup";
+import { useCompanionChannels } from "../../../lib/companionWidgetStore";
+import { COMPANION_LAUNCHER_ICONS } from "../../components/chats/CompanionChannelDrawer";
 
 export const STAGE_ROUTES: Record<string, string> = {
   "Client Checked In": "/patient/book",
@@ -51,6 +53,26 @@ export default function PatientPortalLayout() {
   const { clientId: routeClientId } = useParams<{ clientId?: string }>();
   const { clients } = useClients();
   const { organizations, activeOrganization, setActiveOrganization } = useOrganization();
+  const { defaultChannel: defaultCareBot } = useCompanionChannels();
+  const [showWelcomeBubble, setShowWelcomeBubble] = useState(false);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+
+  useEffect(() => {
+    if (welcomeDismissed || !defaultCareBot?.welcomeMessage) {
+      setShowWelcomeBubble(false);
+      return;
+    }
+    const delayMap: Record<string, number> = {
+      immediate: 0,
+      "3s": 3000,
+      "5s": 5000,
+      "10s": 10000,
+      "30s": 30000,
+    };
+    const ms = delayMap[defaultCareBot.autoWelcomeDelay || "immediate"] ?? 0;
+    const timer = window.setTimeout(() => setShowWelcomeBubble(true), ms);
+    return () => window.clearTimeout(timer);
+  }, [defaultCareBot?.id, defaultCareBot?.welcomeMessage, defaultCareBot?.autoWelcomeDelay, welcomeDismissed]);
 
   // If on login screen, render without portal wrapper/sidebar
   const isAuthPage = location.pathname === "/patient/login";
@@ -549,19 +571,100 @@ export default function PatientPortalLayout() {
         </main>
       </div>
 
-      {/* Floating Care Bot Launcher Button (hides when on care-bot or messages) */}
-      {!location.pathname.includes("care-bot") && !location.pathname.includes("bot") && !location.pathname.includes("messages") && (
-        <button
-          type="button"
-          onClick={() => navigate("/patient/care-bot")}
-          className="fixed right-5 sm:right-6 z-40 w-12 h-12 rounded-full bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis shadow-lg shadow-primary-600/30 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          style={{ bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
-          title="Open Care Bot chat"
-          aria-label="Open Care Bot chat"
-        >
-          <Bot className="w-5 h-5" />
-        </button>
-      )}
+      {/* Floating Care Bot Launcher Button & Welcome Bubble (hides when on care-bot or messages) */}
+      {!location.pathname.includes("care-bot") && !location.pathname.includes("bot") && !location.pathname.includes("messages") && (() => {
+        const pos = defaultCareBot?.position || "bottom-right";
+        const isTop = pos.startsWith("top");
+        const isLeft = pos.endsWith("left");
+        const isCenter = pos.endsWith("center");
+        const posClass = isLeft
+          ? "left-5 sm:left-6"
+          : isCenter
+          ? "left-1/2 -translate-x-1/2"
+          : "right-5 sm:right-6";
+        const containerStyle: React.CSSProperties = isTop
+          ? { top: "5rem" }
+          : { bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" };
+        const LauncherIcon =
+          COMPANION_LAUNCHER_ICONS.find((i) => i.id === defaultCareBot?.launcherIcon)?.Icon || Bot;
+        const botName = defaultCareBot?.name || "Help Desk Counselor";
+        const initials = botName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("") || "HD";
+
+        return (
+          <div
+            className={`fixed ${posClass} z-40 flex ${isLeft ? "flex-row-reverse" : "flex-row"} items-center gap-3`}
+            style={containerStyle}
+          >
+            {/* Welcome Message Bubble */}
+            {showWelcomeBubble && !welcomeDismissed && defaultCareBot?.welcomeMessage && (
+              <div className="relative max-w-[280px] bg-surface border border-line rounded-2xl shadow-xl p-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setWelcomeDismissed(true);
+                  }}
+                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-surface border border-line shadow-xs flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer"
+                  aria-label="Dismiss welcome message"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/patient/care-bot")}
+                  className="flex items-start gap-2.5 text-left w-full cursor-pointer"
+                >
+                  <div
+                    className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[11px] font-bold text-fg-on-emphasis shrink-0 border border-line/60"
+                    style={{
+                      backgroundColor: defaultCareBot?.avatarUrl
+                        ? "#ffffff"
+                        : defaultCareBot?.themeColor || "#1456f0",
+                    }}
+                  >
+                    {defaultCareBot?.avatarUrl ? (
+                      <img
+                        src={defaultCareBot.avatarUrl}
+                        alt={botName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span>{initials}</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold text-fg truncate">
+                      {botName}
+                    </p>
+                    <p className="text-xs text-fg-secondary leading-snug line-clamp-3 mt-0.5">
+                      {defaultCareBot.welcomeMessage}
+                    </p>
+                  </div>
+                </button>
+              </div>
+            )}
+
+            {/* Launcher Button (always shows LauncherIcon, never bot avatar) */}
+            <button
+              type="button"
+              onClick={() => navigate("/patient/care-bot")}
+              className="w-12 h-12 rounded-full bg-primary-600 text-fg-on-emphasis shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              style={{
+                backgroundColor: defaultCareBot?.themeColor || undefined,
+              }}
+              title={`Open ${botName}`}
+              aria-label={`Open ${botName}`}
+            >
+              <LauncherIcon className="w-5 h-5" />
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Dev Patient Switcher Modal */}
       <DevPatientSwitcherModal

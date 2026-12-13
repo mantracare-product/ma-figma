@@ -11,6 +11,13 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import DrawerShell from "../ui/DrawerShell";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import {
   Building2,
   Check,
   ChevronDown,
@@ -36,6 +43,7 @@ import {
   HandoffCondition,
 } from "../../../lib/whatsappAgentStore";
 import { useWebsiteChannels } from "../../../lib/websiteWidgetStore";
+import { useCompanionChannels } from "../../../lib/companionWidgetStore";
 import { getStoredProcesses } from "../../../lib/useProcessStore";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { getStoredDepartments } from "../../../lib/departmentStore";
@@ -51,6 +59,7 @@ export interface WebsiteAgentDrawerProps {
   rule: WebsiteAgentRule | null;
   onSave: (rule: WebsiteAgentRule) => void;
   onDelete?: (ruleId: string) => void;
+  channelType?: "website" | "companion";
   isAdminMode?: boolean;
   scopingRules?: ScopingRule[];
   onScopingRulesChange?: (rules: ScopingRule[]) => void;
@@ -84,6 +93,7 @@ export default function WebsiteAgentDrawer({
   rule,
   onSave,
   onDelete,
+  channelType = "website",
   isAdminMode = false,
   scopingRules = [],
   onScopingRulesChange,
@@ -91,6 +101,8 @@ export default function WebsiteAgentDrawer({
   const isEditing = Boolean(rule);
   const { rules } = useWebsiteAgentStore();
   const { channels: websiteChannels } = useWebsiteChannels();
+  const { channels: companionChannels } = useCompanionChannels();
+  const activeChannelList = channelType === "companion" ? companionChannels : websiteChannels;
 
   const workflows = useMemo(() => getStoredProcesses(), [isOpen]);
   const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
@@ -144,7 +156,7 @@ export default function WebsiteAgentDrawer({
   const [createContactEnabled, setCreateContactEnabled] = useState(false);
   const [contactCategoryId, setContactCategoryId] = useState("");
   const [workflowId, setWorkflowId] = useState("");
-  const [resolveMode, setResolveMode] = useState<"condition" | "inactivity" | "transferred_to_team">("condition");
+  const [resolveMode, setResolveMode] = useState<"condition" | "inactivity" | "transferred_to_team">("transferred_to_team");
   const [resolveConditionPrompt, setResolveConditionPrompt] = useState("");
   const [resolveAfterHours, setResolveAfterHours] = useState<number>(24);
   const [isCustomHours, setIsCustomHours] = useState<boolean>(false);
@@ -267,7 +279,7 @@ export default function WebsiteAgentDrawer({
     const targetChannelId =
       rule?.connected_channel && rule.connected_channel !== "all"
         ? rule.connected_channel
-        : websiteChannels[0]?.id || "";
+        : activeChannelList[0]?.id || "";
     const allowedMembers = getChannelAllowedMembers(targetChannelId);
     const defaultMember = allowedMembers[0];
 
@@ -329,7 +341,7 @@ export default function WebsiteAgentDrawer({
       setCreateContactEnabled(Boolean(rule.create_contact_enabled));
       setContactCategoryId(rule.contact_category_id || contactCategories[0] || "Lead");
       setWorkflowId(rule.workflow_id || "");
-      setResolveMode(rule.resolve_mode || "condition");
+      setResolveMode(rule.resolve_mode && rule.resolve_mode !== "condition" ? rule.resolve_mode : "transferred_to_team");
       setResolveConditionPrompt(rule.resolve_condition_prompt || "");
       const hrs = Math.min(24, Math.max(1, rule.resolve_after_hours || 24));
       setResolveAfterHours(hrs);
@@ -382,7 +394,7 @@ export default function WebsiteAgentDrawer({
       setCreateContactEnabled(false);
       setContactCategoryId(contactCategories[0] || "Lead");
       setWorkflowId("");
-      setResolveMode("condition");
+      setResolveMode("transferred_to_team");
       setResolveConditionPrompt("");
       setResolveAfterHours(24);
       setIsCustomHours(false);
@@ -579,15 +591,6 @@ export default function WebsiteAgentDrawer({
       }
     }
 
-    if (createContactEnabled && !contactCategoryId) {
-      nextErrors.contactCategory = "Contact category is required.";
-      if (Object.keys(nextErrors).length === 1) setOpenSection(5);
-    }
-    if (resolveMode === "condition" && !resolveConditionPrompt.trim()) {
-      nextErrors.resolveCondition = "Resolve when condition is required.";
-      if (Object.keys(nextErrors).length === 1) setOpenSection(5);
-    }
-
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       toast.error("Please fill in the required fields.");
@@ -656,7 +659,15 @@ export default function WebsiteAgentDrawer({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? "Edit Website Agent Rule" : "New Website Agent Rule"}
+      title={
+        channelType === "companion"
+          ? isEditing
+            ? "Edit Companion Agent Rule"
+            : "New Companion Agent Rule"
+          : isEditing
+          ? "Edit Website Agent Rule"
+          : "New Website Agent Rule"
+      }
       icon={<Globe className="w-4 h-4 text-accent-indigo-fg-500-alt" />}
       width="max-w-3xl"
       bodyClassName="pt-3.5 px-6 pb-6 overflow-y-auto overflow-x-hidden"
@@ -754,25 +765,37 @@ export default function WebsiteAgentDrawer({
 
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                  <span>Connected Website Channel</span>
+                  <span>{channelType === "companion" ? "Choose Bot" : "Connected Website Channel"}</span>
                   <span className="text-danger-fg-500 ml-0.5">*</span>
-                  <InfoTip text="Each Website Agent applies to a single Website Channel." />
+                  <InfoTip
+                    text={
+                      channelType === "companion"
+                        ? "Choose which Help Desk Counselor bot this agent rule applies to."
+                        : "Each Website Agent applies to a single Website Channel."
+                    }
+                  />
                 </label>
-                <select
+                <Select
                   value={connectedChannel}
-                  onChange={(e) => handleConnectedChannelChange(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
+                  onValueChange={(val) => handleConnectedChannelChange(val)}
                 >
-                  {websiteChannels.length === 0 ? (
-                    <option value="">No Website Channels available</option>
-                  ) : (
-                    websiteChannels.map((ch) => (
-                      <option key={ch.id} value={ch.id}>
+                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                    <SelectValue
+                      placeholder={
+                        channelType === "companion"
+                          ? "No bots available"
+                          : "No Website Channels available"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    {activeChannelList.map((ch) => (
+                      <SelectItem key={ch.id} value={ch.id}>
                         {ch.name}
-                      </option>
-                    ))
-                  )}
-                </select>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {errors.connectedChannel && (
                   <p className="text-xs text-danger-fg-500 mt-1">{errors.connectedChannel}</p>
                 )}
@@ -805,10 +828,10 @@ export default function WebsiteAgentDrawer({
                   <span className="text-danger-fg-500 ml-0.5">*</span>
                   <InfoTip text="Choose what starts this website agent." />
                 </label>
-                <select
+                <Select
                   value={triggerType}
-                  onChange={(e) => {
-                    setTriggerType(e.target.value as WebsiteTriggerType);
+                  onValueChange={(val) => {
+                    setTriggerType(val as WebsiteTriggerType);
                     setErrors((prev) => ({
                       ...prev,
                       triggerPrompt: "",
@@ -816,12 +839,25 @@ export default function WebsiteAgentDrawer({
                       pageUrlPattern: "",
                     }));
                   }}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
                 >
-                  <option value="new_message">Visitor sends a new message</option>
-                  <option value="requirement_selected">Visitor selects pre-chat requirement</option>
-                  <option value="page_url">Visitor chats from matching page URL</option>
-                </select>
+                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    {channelType === "companion" ? (
+                      <>
+                        <SelectItem value="new_message">Client sends a new message</SelectItem>
+                        <SelectItem value="template_reply">Client replies to a template</SelectItem>
+                      </>
+                    ) : (
+                      <>
+                        <SelectItem value="new_message">Visitor sends a new message</SelectItem>
+                        <SelectItem value="requirement_selected">Visitor selects pre-chat requirement</SelectItem>
+                        <SelectItem value="page_url">Visitor chats from matching page URL</SelectItem>
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
               </div>
 
               {triggerType === "new_message" && (
@@ -929,14 +965,18 @@ export default function WebsiteAgentDrawer({
                   <span>Reply type</span>
                   <span className="text-danger-fg-500 ml-0.5">*</span>
                 </label>
-                <select
+                <Select
                   value={replyMode}
-                  onChange={(e) => setReplyMode(e.target.value as "ai_prompt" | "canned_message")}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
+                  onValueChange={(val) => setReplyMode(val as "ai_prompt" | "canned_message")}
                 >
-                  <option value="ai_prompt">AI Prompt</option>
-                  <option value="canned_message">Fixed welcome / reply message</option>
-                </select>
+                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="ai_prompt">AI Prompt</SelectItem>
+                    <SelectItem value="canned_message">Fixed welcome / reply message</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {replyMode === "ai_prompt" ? (
@@ -1113,119 +1153,70 @@ export default function WebsiteAgentDrawer({
 
           {openSection === 5 && (
             <div className="px-4 py-4 border-t border-line-subtle space-y-4">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
-                <label className="text-[13px] font-medium text-fg-secondary cursor-pointer">
-                  Create a new contact
-                </label>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={createContactEnabled}
-                    onChange={(e) => setCreateContactEnabled(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
-                </label>
-              </div>
-
-              {createContactEnabled && (
-                <div>
-                  <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                    <span>Contact category</span>
-                    <span className="text-danger-fg-500 ml-0.5">*</span>
-                  </label>
-                  <select
-                    value={contactCategoryId}
-                    onChange={(e) => setContactCategoryId(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
-                  >
-                    {contactCategories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Assign to process workflow</span>
                 </label>
-                <select
-                  value={workflowId}
-                  onChange={(e) => setWorkflowId(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
+                <Select
+                  value={workflowId || "__none__"}
+                  onValueChange={(val) => setWorkflowId(val === "__none__" ? "" : val)}
                 >
-                  <option value="">None / Do not assign</option>
-                  {workflows.map((proc) => (
-                    <option key={proc.id} value={proc.id}>
-                      {proc.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="__none__">None / Do not assign</SelectItem>
+                    {workflows.map((proc) => (
+                      <SelectItem key={proc.id} value={proc.id}>
+                        {proc.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Resolve conversation</span>
                 </label>
-                <select
+                <Select
                   value={resolveMode}
-                  onChange={(e) => setResolveMode(e.target.value as any)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
+                  onValueChange={(val) => setResolveMode(val as any)}
                 >
-                  <option value="condition">When my condition is met</option>
-                  <option value="transferred_to_team">If transferred to team</option>
-                  <option value="inactivity">After inactivity</option>
-                </select>
+                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="transferred_to_team">If transferred to team</SelectItem>
+                    <SelectItem value="inactivity">After inactivity</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-
-              {resolveMode === "condition" && (
-                <div>
-                  <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                    <span>Resolve when</span>
-                    <span className="text-danger-fg-500 ml-0.5">*</span>
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={resolveConditionPrompt}
-                    onChange={(e) => {
-                      setResolveConditionPrompt(e.target.value);
-                      if (errors.resolveCondition) setErrors((prev) => ({ ...prev, resolveCondition: "" }));
-                    }}
-                    placeholder="e.g. Visitor received an answer and confirmed they do not need further assistance"
-                    className={`w-full p-3 text-sm rounded-lg border bg-surface resize-none ${
-                      errors.resolveCondition ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
-                    }`}
-                  />
-                  {errors.resolveCondition && <p className="text-xs text-danger-fg-500 mt-1">{errors.resolveCondition}</p>}
-                </div>
-              )}
 
               {resolveMode === "inactivity" && (
                 <div>
                   <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Hours of no reply</span>
                   </label>
-                  <select
-                    value={isCustomHours ? "custom" : resolveAfterHours}
-                    onChange={(e) => {
-                      if (e.target.value === "custom") setIsCustomHours(true);
-                      else {
-                        setIsCustomHours(false);
-                        setResolveAfterHours(Number(e.target.value));
-                      }
+                  <Select
+                    value={String(resolveAfterHours)}
+                    onValueChange={(val) => {
+                      setIsCustomHours(false);
+                      setResolveAfterHours(Number(val));
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg cursor-pointer"
                   >
-                    <option value={1}>1 hour</option>
-                    <option value={2}>2 hours</option>
-                    <option value={4}>4 hours</option>
-                    <option value={6}>6 hours</option>
-                    <option value={12}>12 hours</option>
-                    <option value={24}>24 hours</option>
-                  </select>
+                    <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="z-[700]">
+                      <SelectItem value="1">1 hour</SelectItem>
+                      <SelectItem value="2">2 hours</SelectItem>
+                      <SelectItem value="4">4 hours</SelectItem>
+                      <SelectItem value="6">6 hours</SelectItem>
+                      <SelectItem value="12">12 hours</SelectItem>
+                      <SelectItem value="24">24 hours</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
             </div>

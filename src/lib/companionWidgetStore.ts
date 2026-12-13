@@ -5,7 +5,7 @@ export const COMPANION_CHANNELS_EVENT = "mantra_companion_channels_updated";
 export const COMPANION_GENERAL_EVENT = "mantra_companion_general_updated";
 
 const STORAGE_KEY = "companionWidgetConfig";
-const CHANNELS_STORAGE_KEY = "mantra_companion_channels_v2";
+const CHANNELS_STORAGE_KEY = "mantra_companion_channels_v3";
 const ACTIVE_CHANNEL_STORAGE_KEY = "mantra_companion_active_channel_v1";
 const GENERAL_SETTINGS_STORAGE_KEY = "mantra_companion_general_settings_v1";
 
@@ -33,6 +33,14 @@ export interface CompanionWidgetConfig {
   updatedAt?: string;
 }
 
+export type CompanionPosition =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right";
+
 export interface CompanionChannel {
   id: string;
   name: string;
@@ -41,6 +49,9 @@ export interface CompanionChannel {
   welcomeMessage: string;
   autoWelcomeDelay?: "immediate" | "3s" | "5s" | "10s" | "30s";
   avatarUrl?: string;
+  launcherIcon?: string;
+  position?: CompanionPosition;
+  isDefault?: boolean;
   themeColor: string;
   themeMode?: "light" | "dark";
   isActive: boolean;
@@ -68,11 +79,23 @@ export type CompanionResponsibleEntity =
   | "insurance"
   | "claim";
 
+export interface CompanionEntityRule {
+  id: string;
+  entity: CompanionResponsibleEntity;
+  pipelineId?: string;
+  stageId?: string;
+  contactCategory?: string;
+  responsibleMemberId?: string;
+}
+
 export interface CompanionGeneralSettings {
   autoCreateOneOnOneRoom: boolean;
-  autoAddToGroup: boolean;
-  responsibleSourceEntity: CompanionResponsibleEntity;
-  responsiblePipelineId: string;
+  entityRules: CompanionEntityRule[];
+  autoJoinGroupIds: string[];
+  // Legacy single-rule fields kept optional for backward compatibility
+  autoAddToGroup?: boolean;
+  responsibleSourceEntity?: CompanionResponsibleEntity;
+  responsiblePipelineId?: string;
   updatedAt?: string;
 }
 
@@ -104,34 +127,46 @@ export const DEFAULT_COMPANION_CONFIG: CompanionWidgetConfig = {
 export const DEFAULT_COMPANION_CHANNELS: CompanionChannel[] = [
   {
     id: "comp-bot-care",
-    name: "Maya : Intake Bot",
-    botName: "Maya : Intake Bot",
-    welcomeMessage: "Hi there! I'm Maya, your intake assistant. How can I help you today?",
+    name: "Help Desk Counselor",
+    botName: "Help Desk Counselor",
+    headline: "Online · Ready to help",
+    welcomeMessage: "Hi there! I'm your Help Desk Counselor. How can I help you today?",
+    autoWelcomeDelay: "immediate",
     avatarUrl: "",
-    themeColor: "#2563EB",
+    launcherIcon: "chat",
+    position: "bottom-right",
+    isDefault: true,
+    themeColor: "#1456f0",
+    themeMode: "light",
     isActive: true,
     responsibleMemberIds: ["1"],
-    enableRequirementSelect: true,
+    enableRequirementSelect: false,
     requirements: DEFAULT_COMPANION_REQUIREMENTS,
     defaultProcessId: "1",
     autoResponderEnabled: true,
     firstResponder: "ai",
     aiHandoffPhrases: "talk to doctor, speak to human, reception, emergency, urgent",
-    portalHeaderTitle: "Maya : Intake Bot",
-    portalSubtitle: "24/7 intake & patient onboarding",
+    portalHeaderTitle: "Help Desk Counselor",
+    portalSubtitle: "24/7 intake & patient support",
     createdAt: "2026-01-15T10:00:00Z",
     updatedAt: "2026-01-15T10:00:00Z",
   },
   {
     id: "comp-bot-billing",
-    name: "Noah : Billing & Scheduling Bot",
-    botName: "Noah : Billing & Scheduling Bot",
-    welcomeMessage: "Hello! I'm Noah. Ask me about appointments, receipts, or insurance pre-authorizations.",
+    name: "Billing & Scheduling Counselor",
+    botName: "Billing & Scheduling Counselor",
+    headline: "Online · Appointments & Billing",
+    welcomeMessage: "Hello! Ask me about appointments, receipts, or insurance pre-authorizations.",
+    autoWelcomeDelay: "immediate",
     avatarUrl: "",
+    launcherIcon: "calendar",
+    position: "bottom-right",
+    isDefault: false,
     themeColor: "#0EA5E9",
+    themeMode: "light",
     isActive: true,
     responsibleMemberIds: ["1"],
-    enableRequirementSelect: true,
+    enableRequirementSelect: false,
     requirements: [
       { id: "req-b1", label: "Reschedule Appointment", processId: "1" },
       { id: "req-b2", label: "Invoice & Insurance Query", processId: "3" },
@@ -140,7 +175,7 @@ export const DEFAULT_COMPANION_CHANNELS: CompanionChannel[] = [
     autoResponderEnabled: true,
     firstResponder: "ai",
     aiHandoffPhrases: "refund, billing manager, speak to human",
-    portalHeaderTitle: "Noah : Billing & Scheduling Bot",
+    portalHeaderTitle: "Billing & Scheduling Counselor",
     portalSubtitle: "24/7 appointment & billing support",
     createdAt: "2026-01-20T10:00:00Z",
     updatedAt: "2026-01-20T10:00:00Z",
@@ -149,9 +184,16 @@ export const DEFAULT_COMPANION_CHANNELS: CompanionChannel[] = [
 
 export const DEFAULT_COMPANION_GENERAL_SETTINGS: CompanionGeneralSettings = {
   autoCreateOneOnOneRoom: true,
-  autoAddToGroup: false,
-  responsibleSourceEntity: "process",
-  responsiblePipelineId: "1",
+  entityRules: [
+    {
+      id: "rule-default-1",
+      entity: "process",
+      pipelineId: "1",
+      stageId: "all",
+      responsibleMemberId: "any",
+    },
+  ],
+  autoJoinGroupIds: [],
 };
 
 function notifyConfigChanged() {
@@ -220,15 +262,23 @@ export function useCompanionChannels() {
   const activeChannel =
     channels.find((c) => c.id === activeChannelId) || channels[0] || DEFAULT_COMPANION_CHANNELS[0];
 
+  const defaultChannel =
+    channels.find((c) => c.isDefault) || channels[0] || DEFAULT_COMPANION_CHANNELS[0];
+
   const selectChannel = (id: string) => {
     setActiveCompanionChannelId(id);
     setActiveChannelIdState(id);
   };
 
   const saveChannel = (channel: CompanionChannel) => {
-    const next = channels.some((c) => c.id === channel.id)
+    let next = channels.some((c) => c.id === channel.id)
       ? channels.map((c) => (c.id === channel.id ? { ...channel, updatedAt: new Date().toISOString() } : c))
       : [...channels, { ...channel, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }];
+    if (channel.isDefault) {
+      next = next.map((c) => ({ ...c, isDefault: c.id === channel.id }));
+    } else if (!next.some((c) => c.isDefault) && next[0]) {
+      next[0] = { ...next[0], isDefault: true };
+    }
     saveCompanionChannels(next);
     setChannels(next);
     selectChannel(channel.id);
@@ -247,6 +297,7 @@ export function useCompanionChannels() {
   return {
     channels,
     activeChannel,
+    defaultChannel,
     activeChannelId: activeChannel.id,
     selectChannel,
     saveChannel,
@@ -258,7 +309,15 @@ export function getCompanionGeneralSettings(): CompanionGeneralSettings {
   try {
     const raw = typeof window !== "undefined" ? localStorage.getItem(GENERAL_SETTINGS_STORAGE_KEY) : null;
     if (!raw) return DEFAULT_COMPANION_GENERAL_SETTINGS;
-    return { ...DEFAULT_COMPANION_GENERAL_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...DEFAULT_COMPANION_GENERAL_SETTINGS, ...parsed };
+    if (!Array.isArray(merged.entityRules) || merged.entityRules.length === 0) {
+      merged.entityRules = DEFAULT_COMPANION_GENERAL_SETTINGS.entityRules;
+    }
+    if (!Array.isArray(merged.autoJoinGroupIds)) {
+      merged.autoJoinGroupIds = [];
+    }
+    return merged;
   } catch {
     return DEFAULT_COMPANION_GENERAL_SETTINGS;
   }

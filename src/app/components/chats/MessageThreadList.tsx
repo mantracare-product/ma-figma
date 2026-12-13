@@ -57,12 +57,24 @@ export default function MessageThreadList({
         </div>
       ) : (
         messages.map((msg) => {
-          const isMe = user
-            ? (msg.senderId && String(msg.senderId) === String(user.id)) ||
-              (msg.senderEmail && user.email && msg.senderEmail.toLowerCase() === user.email.toLowerCase()) ||
-              (msg.senderName && user.name && msg.senderName.toLowerCase() === user.name.toLowerCase()) ||
-              (!msg.senderId && !msg.senderName && msg.sender === "me")
-            : msg.sender === "me";
+          if (msg.origin === "system") {
+            return (
+              <div key={msg.id} className="flex justify-center py-1 animate-in fade-in duration-150">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line text-[11px] font-medium text-fg-secondary shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
+                  <span>{msg.text}</span>
+                </span>
+              </div>
+            );
+          }
+
+          const isMe =
+            channel === "team" && user
+              ? (msg.senderId && String(msg.senderId) === String(user.id)) ||
+                (msg.senderEmail && user.email && msg.senderEmail.toLowerCase() === user.email.toLowerCase()) ||
+                (msg.senderName && user.name && msg.senderName.toLowerCase() === user.name.toLowerCase()) ||
+                (!msg.senderId && !msg.senderName && msg.sender === "me")
+              : msg.sender === "me";
           return (
             <div
               key={msg.id}

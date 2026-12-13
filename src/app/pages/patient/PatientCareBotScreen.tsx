@@ -24,6 +24,7 @@ import {
   CompanionWidgetConfig,
   COMPANION_WIDGET_CONFIG_EVENT,
   CompanionRequirementItem,
+  useCompanionChannels,
 } from "../../../lib/companionWidgetStore";
 import { getStoredProcesses } from "../../../lib/useProcessStore";
 import { toast } from "sonner";
@@ -48,10 +49,23 @@ export default function PatientCareBotScreen() {
     };
 
   const { conversations, setConversations } = useConversations();
-  const [config, setConfig] = useState<CompanionWidgetConfig>(getCompanionWidgetConfig);
+  const { defaultChannel: defaultCareBot } = useCompanionChannels();
+  const [baseConfig, setBaseConfig] = useState<CompanionWidgetConfig>(getCompanionWidgetConfig);
+  const config: CompanionWidgetConfig = defaultCareBot
+    ? {
+        ...baseConfig,
+        botName: defaultCareBot.name || defaultCareBot.botName,
+        welcomeMessage: defaultCareBot.welcomeMessage || baseConfig.welcomeMessage,
+        avatarUrl: defaultCareBot.avatarUrl || baseConfig.avatarUrl,
+        themeColor: defaultCareBot.themeColor || baseConfig.themeColor,
+        portalHeaderTitle: defaultCareBot.name || baseConfig.portalHeaderTitle,
+        portalSubtitle: defaultCareBot.headline || defaultCareBot.portalSubtitle || baseConfig.portalSubtitle,
+      }
+    : baseConfig;
   const [processes] = useState(() => getStoredProcesses());
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [isConnectingTeam, setIsConnectingTeam] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
 
@@ -67,7 +81,7 @@ export default function PatientCareBotScreen() {
       if (e?.detail && typeof e.detail === "string") {
         latest.avatarUrl = e.detail;
       }
-      setConfig(latest);
+      setBaseConfig(latest);
     };
     window.addEventListener(COMPANION_WIDGET_CONFIG_EVENT, handleConfigChange);
     window.addEventListener("storage", handleConfigChange);
@@ -342,6 +356,36 @@ export default function PatientCareBotScreen() {
     setConversations((prev) => prev.map((c) => (c.id === convId ? updatedConv : c)));
     if (!textToSend) setInputText("");
 
+    const wantsTeamMember =
+      /\b(team member|human|doctor|staff|nurse|provider|agent|person|counselor|representative)\b/i.test(text) ||
+      /talk to|speak to|connect me/i.test(text);
+
+    if (wantsTeamMember) {
+      setIsConnectingTeam(true);
+      const connectingMsg: Message = {
+        id: `msg-sys-conn-${Date.now()}`,
+        text: "Connecting you to a team member...",
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        sender: "me",
+        origin: "system",
+        status: "read",
+      };
+      const withConnecting = [...updatedMessages, connectingMsg];
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === convId
+            ? {
+                ...updatedConv,
+                handoffStatus: "pending",
+                messages: withConnecting,
+                lastMessage: connectingMsg.text,
+              }
+            : c
+        )
+      );
+      return;
+    }
+
     // Auto-respond mapping to knowledgebase
     if (config.autoResponderEnabled && config.firstResponder === "ai") {
       setIsTyping(true);
@@ -387,8 +431,19 @@ export default function PatientCareBotScreen() {
       <div className="flex-1 flex flex-col min-h-0 relative">
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 max-w-[720px] mx-auto w-full">
           {messages.map((msg, idx) => {
-            const isMe = msg.sender === "me"; // Me represents Bot in companion channel
-            const isFirstWelcome = isMe && (msg.id.startsWith("msg-welcome") || idx === 0);
+            if (msg.origin === "system") {
+              return (
+                <div key={msg.id} className="flex justify-center py-1 animate-in fade-in duration-150">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line text-[11px] font-medium text-fg-secondary shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
+                    <span>{msg.text}</span>
+                  </span>
+                </div>
+              );
+            }
+
+            const isMe = msg.sender === "me"; // Me represents Bot/Team in companion channel
+            const isHuman = msg.origin === "human";
 
             return (
               <div
@@ -410,7 +465,12 @@ export default function PatientCareBotScreen() {
                         <Bot className="w-4 h-4 text-primary-fg-600" />
                       )}
                     </div>
-                    <div className="space-y-3 flex-1 min-w-0">
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      {isHuman && msg.senderName && (
+                        <span className="text-[11px] font-bold text-brand-fg block">
+                          {msg.senderName}
+                        </span>
+                      )}
                       {/* Message Text */}
                       <div
                         className="text-[14px] sm:text-[15px] leading-[1.6] text-fg whitespace-pre-line font-normal"
@@ -418,24 +478,6 @@ export default function PatientCareBotScreen() {
                       >
                         {msg.text}
                       </div>
-
-                      {/* Initial Greeting: Requirements stacked vertically one after another! */}
-                      {isFirstWelcome && (
-                        <div className="pt-2 flex flex-col gap-2 w-full max-w-sm">
-                          {(config.requirements || []).map((req) => (
-                            <button
-                              key={req.id}
-                              type="button"
-                              onClick={() => handleSelectRequirement(req)}
-                              className="w-full px-3.5 py-2.5 rounded-2xl border border-line/90 bg-surface hover:bg-primary-50/80 hover:border-primary-300 text-fg-soft hover:text-primary-fg-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <span>{req.label}</span>
-                              <ChevronRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-                            </button>
-                          ))}
-                        </div>
-                      )}
 
                       <div className="text-[11px] text-fg-subtle">
                         {msg.timestamp}
@@ -568,67 +610,12 @@ export default function PatientCareBotScreen() {
 
                         <div className="h-px bg-surface-muted my-1" />
 
-                        {/* Quick Process Queries */}
-                        <p className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-3 py-1">
-                          Quick Inquiries
-                        </p>
-
+                        {/* Connect with Team Member */}
                         <button
                           type="button"
                           onClick={() => {
                             setIsPlusMenuOpen(false);
-                            handleSend("How to book an appointment");
-                          }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-primary-fg-700 hover:bg-primary-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
-                        >
-                          <Calendar className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                          <span className="truncate">How to book an appointment</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsPlusMenuOpen(false);
-                            handleSend("Billing and payment inquiry");
-                          }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-success-fg-700 hover:bg-success-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
-                        >
-                          <Receipt className="w-4 h-4 text-success-fg-600 shrink-0" />
-                          <span className="truncate">Billing and payment inquiry</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsPlusMenuOpen(false);
-                            handleSend("Medical intake & questionnaires");
-                          }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-accent-purple-fg-700 hover:bg-accent-purple-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
-                        >
-                          <ClipboardList className="w-4 h-4 text-accent-purple-fg-600 shrink-0" />
-                          <span className="truncate">Medical intake & questionnaires</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsPlusMenuOpen(false);
-                            handleSend("Check in for today's visit");
-                          }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-primary-fg-700 hover:bg-primary-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
-                        >
-                          <UserCheck className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                          <span className="truncate">Check in for today's visit</span>
-                        </button>
-
-                        <div className="h-px bg-surface-muted my-1" />
-
-                        {/* Connect with Responsible */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsPlusMenuOpen(false);
-                            handleSend(`Connect with responsible provider, ${clinicianDisplayName}`);
+                            handleSend(`Connect with team member (${clinicianDisplayName})`);
                           }}
                           className="w-full px-3 py-2 text-xs font-bold text-warning-fg-700 hover:bg-warning-50/70 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >

@@ -10,20 +10,37 @@ import {
 import portraitAvatar1 from "../../../imports/Professional South Asian Corporate Portrait.png";
 import portraitAvatar2 from "../../../imports/Warm Professional Corporate Headshot.png";
 import {
+  Activity,
   Bot,
+  Calendar,
   Check,
   ChevronDown,
   ChevronUp,
+  Globe,
+  Headphones,
+  Heart,
+  HelpCircle,
   Info,
+  MessageCircle,
+  MessageSquare,
+  PhoneCall,
+  Search,
+  Send,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Stethoscope,
   Trash2,
   Upload,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
 import { toast } from "sonner";
 import {
   CompanionChannel,
+  CompanionPosition,
   DEFAULT_COMPANION_REQUIREMENTS,
 } from "../../../lib/companionWidgetStore";
 import { getStoredTeamMembers, TeamMember } from "../../../lib/teamStore";
@@ -51,9 +68,40 @@ const PRESET_COLORS = [
   "#1E293B",
 ];
 
+export const COMPANION_LAUNCHER_ICONS = [
+  { id: "chat", label: "Chat Bubble", keywords: "chat bubble round", Icon: MessageCircle },
+  { id: "message", label: "Message Box", keywords: "message square text", Icon: MessageSquare },
+  { id: "bot", label: "AI Bot", keywords: "bot robot ai assistant", Icon: Bot },
+  { id: "sparkles", label: "Smart AI", keywords: "sparkles magic ai", Icon: Sparkles },
+  { id: "headset", label: "Support Desk", keywords: "headset support agent helpdesk", Icon: Headphones },
+  { id: "stethoscope", label: "Clinical Care", keywords: "stethoscope medical doctor clinic", Icon: Stethoscope },
+  { id: "calendar", label: "Appointments", keywords: "calendar booking schedule", Icon: Calendar },
+  { id: "phone", label: "Call & Chat", keywords: "phone call contact", Icon: PhoneCall },
+  { id: "help", label: "Help Center", keywords: "help question faq", Icon: HelpCircle },
+  { id: "send", label: "Quick Send", keywords: "send paper plane", Icon: Send },
+  { id: "smile", label: "Friendly", keywords: "smile greeting welcome", Icon: Smile },
+  { id: "heart", label: "Patient Care", keywords: "heart health care", Icon: Heart },
+  { id: "shield", label: "Verified Desk", keywords: "shield secure trust", Icon: ShieldCheck },
+  { id: "activity", label: "Health Pulse", keywords: "pulse activity vitals", Icon: Activity },
+  { id: "globe", label: "Website Web", keywords: "globe web site", Icon: Globe },
+  { id: "zap", label: "Instant Reply", keywords: "zap fast instant", Icon: Zap },
+] as const;
+
+const POSITION_OPTIONS: Array<{
+  id: CompanionPosition;
+  label: string;
+}> = [
+  { id: "top-left", label: "Top Left" },
+  { id: "top-center", label: "Top Center" },
+  { id: "top-right", label: "Top Right" },
+  { id: "bottom-left", label: "Bottom Left" },
+  { id: "bottom-center", label: "Bottom Center" },
+  { id: "bottom-right", label: "Bottom Right" },
+];
+
 function getChatbotInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "CB";
+  if (words.length === 0) return "HD";
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[1][0]}`.toUpperCase();
 }
@@ -87,14 +135,22 @@ export default function CompanionChannelDrawer({
   // 1. Name
   const [name, setName] = useState("");
   const [headline, setHeadline] = useState("Online · Ready to help");
+  const [isDefault, setIsDefault] = useState(false);
   const [errors, setErrors] = useState<{ name?: string }>({});
 
   // 2. Appearance & Chatbot Profile
   const [botAvatar, setBotAvatar] = useState("");
   const [themeColor, setThemeColor] = useState("#1456f0");
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
+  const [launcherIcon, setLauncherIcon] = useState<string>("chat");
+  const [launcherDropdownOpen, setLauncherDropdownOpen] = useState(false);
+  const [launcherIconSearch, setLauncherIconSearch] = useState("");
+  const launcherDropdownRef = useRef<HTMLDivElement>(null);
 
-  // 3. Team Members
+  // 3. Position
+  const [position, setPosition] = useState<CompanionPosition>("bottom-right");
+
+  // 4. Team Members
   const [agentQueue, setAgentQueue] = useState<string[]>([]);
   const [customProfiles, setCustomProfiles] = useState<
     Record<string, { name?: string; image?: string }>
@@ -103,7 +159,7 @@ export default function CompanionChannelDrawer({
   const [teamDropdownOpen, setTeamDropdownOpen] = useState(false);
   const teamDropdownRef = useRef<HTMLDivElement>(null);
 
-  // 4. Auto Welcome Message
+  // 5. Auto Welcome Message
   const [welcomeMessage, setWelcomeMessage] = useState(
     "Hi there! How can we help you today?"
   );
@@ -116,13 +172,18 @@ export default function CompanionChannelDrawer({
     setOpenSection(1);
     setErrors({});
     setTeamDropdownOpen(false);
+    setLauncherDropdownOpen(false);
+    setLauncherIconSearch("");
 
     if (channel) {
       setName(channel.name || channel.botName);
       setHeadline(channel.headline || channel.portalSubtitle || "Online · Ready to help");
+      setIsDefault(Boolean(channel.isDefault));
       setBotAvatar(channel.avatarUrl || "");
       setThemeColor(channel.themeColor || "#1456f0");
       setThemeMode(channel.themeMode || "light");
+      setLauncherIcon(channel.launcherIcon || "chat");
+      setPosition(channel.position || "bottom-right");
       setAgentQueue(
         channel.responsibleMemberIds?.length ? channel.responsibleMemberIds : []
       );
@@ -135,9 +196,12 @@ export default function CompanionChannelDrawer({
     } else {
       setName("");
       setHeadline("Online · Ready to help");
+      setIsDefault(false);
       setBotAvatar("");
       setThemeColor("#1456f0");
       setThemeMode("light");
+      setLauncherIcon("chat");
+      setPosition("bottom-right");
       setAgentQueue(orgTeamMembers[0] ? [String(orgTeamMembers[0].id)] : []);
       setCustomProfiles({});
       setShowOnlineMembers(true);
@@ -154,10 +218,29 @@ export default function CompanionChannelDrawer({
       ) {
         setTeamDropdownOpen(false);
       }
+      if (
+        launcherDropdownRef.current &&
+        !launcherDropdownRef.current.contains(e.target as Node)
+      ) {
+        setLauncherDropdownOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const selectedLauncherEntry =
+    COMPANION_LAUNCHER_ICONS.find((i) => i.id === launcherIcon) ||
+    COMPANION_LAUNCHER_ICONS[0];
+
+  const filteredLauncherIcons = useMemo(() => {
+    const q = launcherIconSearch.trim().toLowerCase();
+    if (!q) return COMPANION_LAUNCHER_ICONS;
+    return COMPANION_LAUNCHER_ICONS.filter(
+      (i) =>
+        i.label.toLowerCase().includes(q) || i.keywords.toLowerCase().includes(q)
+    );
+  }, [launcherIconSearch]);
 
   const handleToggleSection = (sec: number) => {
     setOpenSection((prev) => (prev === sec ? null : sec));
@@ -205,7 +288,7 @@ export default function CompanionChannelDrawer({
     if (!cleanName) {
       setErrors({ name: "Channel / Chatbot name is required" });
       setOpenSection(1);
-      toast.error("Please enter a chatbot name");
+      toast.error("Please enter a counselor name");
       return;
     }
 
@@ -219,6 +302,9 @@ export default function CompanionChannelDrawer({
         welcomeMessage.trim() || "Hi there! How can we help you today?",
       autoWelcomeDelay,
       avatarUrl: botAvatar,
+      launcherIcon,
+      position,
+      isDefault,
       themeColor,
       themeMode,
       isActive: channel?.isActive ?? true,
@@ -246,8 +332,8 @@ export default function CompanionChannelDrawer({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title={channel ? channel.name : "New Companion Bot"}
-      subtitle="Configure chatbot name, appearance, team members, and welcome message"
+      title={channel ? channel.name : "New Help Desk Counselor"}
+      subtitle="Configure chatbot name, appearance, widget position, team members, and welcome message"
       icon={<Bot className="w-4 h-4" />}
       width="max-w-2xl"
       bodyClassName="p-6 space-y-3"
@@ -265,7 +351,7 @@ export default function CompanionChannelDrawer({
                 className="px-3 py-2 text-xs font-semibold text-danger-fg-600 hover:bg-danger-50 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Delete Bot
+                Delete Counselor
               </button>
             )}
           </div>
@@ -283,7 +369,7 @@ export default function CompanionChannelDrawer({
               className="px-5 py-2 text-xs font-bold rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
-              {channel ? "Save Changes" : "Create Bot"}
+              {channel ? "Save Changes" : "Create Counselor"}
             </button>
           </div>
         </div>
@@ -321,7 +407,7 @@ export default function CompanionChannelDrawer({
               <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                 <span>Channel / Chatbot name</span>
                 <span className="text-danger-fg-500 ml-0.5">*</span>
-                <InfoTip text="Shown in the Companion bot dropdown and in the patient portal chat header." />
+                <InfoTip text="Shown in the Companion dropdown and in the patient portal chat header." />
               </label>
               <input
                 type="text"
@@ -330,7 +416,7 @@ export default function CompanionChannelDrawer({
                   setName(e.target.value);
                   if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
                 }}
-                placeholder="e.g. Care Bot"
+                placeholder="e.g. Help Desk Counselor"
                 className={`w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors ${
                   errors.name ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"
                 }`}
@@ -353,6 +439,23 @@ export default function CompanionChannelDrawer({
                 className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
               />
             </div>
+
+            <label className="flex items-center justify-between p-3 rounded-xl border border-line bg-surface-subtle/40 cursor-pointer">
+              <div>
+                <span className="text-xs font-bold text-fg block">
+                  Default CareBot in Patient Widget
+                </span>
+                <span className="text-[11px] text-fg-muted">
+                  Show this counselor's avatar, launcher icon, position, and welcome message in the floating patient widget
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={isDefault}
+                onChange={(e) => setIsDefault(e.target.checked)}
+                className="w-4 h-4 rounded border-line-strong text-brand-fg cursor-pointer"
+              />
+            </label>
           </div>
         )}
       </div>
@@ -403,7 +506,7 @@ export default function CompanionChannelDrawer({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span>{getChatbotInitials(name || "CB")}</span>
+                    <span>{getChatbotInitials(name || "HD")}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -474,32 +577,81 @@ export default function CompanionChannelDrawer({
               </div>
             </div>
 
-            <div>
-              <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-2">
-                <span>Theme Mode</span>
+            {/* Launcher Icon Rich Library Dropdown */}
+            <div className="relative" ref={launcherDropdownRef}>
+              <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
+                <span>Launcher icon</span>
+                <InfoTip text="Choose an icon from the library for the floating chat button in the patient portal." />
               </label>
-              <div className="inline-flex rounded-lg border border-line p-0.5 bg-surface-subtle">
-                {(["light", "dark"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setThemeMode(mode)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-md capitalize transition-colors cursor-pointer ${
-                      themeMode === mode
-                        ? "bg-surface text-fg shadow-2xs"
-                        : "text-fg-muted hover:text-fg"
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => setLauncherDropdownOpen((v) => !v)}
+                className="w-full h-10 px-3 py-2 rounded-lg border border-line bg-surface hover:border-line-strong text-sm text-fg flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <selectedLauncherEntry.Icon className="w-4 h-4 text-brand-fg shrink-0" />
+                  <span className="truncate font-medium">
+                    {selectedLauncherEntry.label}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-fg-subtle transition-transform ${
+                    launcherDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {launcherDropdownOpen && (
+                <div className="absolute left-0 bottom-full mb-1.5 w-80 bg-surface border border-line rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                  <div className="p-2 border-b border-line-subtle flex items-center gap-2 bg-surface-subtle/70">
+                    <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                    <input
+                      type="text"
+                      value={launcherIconSearch}
+                      onChange={(e) => setLauncherIconSearch(e.target.value)}
+                      placeholder="Search icon library..."
+                      className="w-full text-xs bg-transparent border-none outline-none text-fg-soft placeholder:text-fg-subtle"
+                    />
+                  </div>
+                  <div className="p-2 grid grid-cols-4 gap-1.5 max-h-56 overflow-y-auto">
+                    {filteredLauncherIcons.map(({ id, label, Icon }) => {
+                      const active = launcherIcon === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setLauncherIcon(id);
+                            setLauncherDropdownOpen(false);
+                          }}
+                          title={label}
+                          className={`p-2 rounded-lg border flex flex-col items-center gap-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "border-brand bg-primary-50/80 text-brand-fg"
+                              : "border-line/80 bg-surface text-fg-tertiary hover:bg-surface-subtle hover:text-fg"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                          <span className="truncate w-full text-center">
+                            {label.split(" ")[0]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {filteredLauncherIcons.length === 0 && (
+                      <div className="col-span-4 py-4 text-center text-xs text-fg-subtle">
+                        No matching icons
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
       </div>
 
-      {/* ── SECTION 3: TEAM MEMBERS (EXACT WEBSITE CHAT SETTINGS) ── */}
+      {/* ── SECTION 3: POSITION ── */}
       <div
         className={`border rounded-lg bg-surface transition-colors ${
           openSection === 3 ? "border-line-strong shadow-2xs" : "border-line"
@@ -514,11 +666,9 @@ export default function CompanionChannelDrawer({
               : "rounded-lg bg-surface hover:bg-surface-subtle/80"
           }`}
         >
-          <span className="text-sm font-bold text-fg">3. Team Members</span>
+          <span className="text-sm font-bold text-fg">3. Position</span>
           <div className="flex items-center gap-2">
-            {agentQueue.length > 0 && (
-              <Check className="w-4 h-4 text-success-fg-600" />
-            )}
+            <Check className="w-4 h-4 text-success-fg-600" />
             {openSection === 3 ? (
               <ChevronUp className="w-4 h-4 text-fg-subtle" />
             ) : (
@@ -528,6 +678,92 @@ export default function CompanionChannelDrawer({
         </button>
 
         {openSection === 3 && (
+          <div className="px-4 py-4 border-t border-line-subtle space-y-4">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-[13px] font-medium text-fg-secondary">
+                  Widget screen position
+                </label>
+                <span className="text-[11px] font-mono text-fg-muted">
+                  {position}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {POSITION_OPTIONS.map((pos) => {
+                  const active = position === pos.id;
+                  return (
+                    <button
+                      key={pos.id}
+                      type="button"
+                      onClick={() => setPosition(pos.id)}
+                      className={`relative h-16 rounded-xl border-2 p-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        active
+                          ? "border-brand bg-primary-50/50 ring-2 ring-brand/15"
+                          : "border-line bg-surface-subtle/50 hover:border-line-strong"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <span className="text-[11px] font-semibold text-fg-secondary">
+                          {pos.label}
+                        </span>
+                        {active && <Check className="w-3 h-3 text-brand-fg" />}
+                      </div>
+                      {active && (
+                        <span
+                          className="absolute w-4 h-4 rounded-full shadow-xs"
+                          style={{
+                            backgroundColor: themeColor,
+                            top: pos.id.startsWith("top") ? "6px" : undefined,
+                            bottom: pos.id.startsWith("bottom")
+                              ? "6px"
+                              : undefined,
+                            left: pos.id.endsWith("left")
+                              ? "8px"
+                              : pos.id.endsWith("center")
+                              ? "calc(50% - 8px)"
+                              : undefined,
+                            right: pos.id.endsWith("right") ? "8px" : undefined,
+                          }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── SECTION 4: TEAM MEMBERS ── */}
+      <div
+        className={`border rounded-lg bg-surface transition-colors ${
+          openSection === 4 ? "border-line-strong shadow-2xs" : "border-line"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => handleToggleSection(4)}
+          className={`w-full flex items-center justify-between p-4 transition-colors text-left cursor-pointer ${
+            openSection === 4
+              ? "rounded-t-lg bg-surface-subtle/70 border-b border-line"
+              : "rounded-lg bg-surface hover:bg-surface-subtle/80"
+          }`}
+        >
+          <span className="text-sm font-bold text-fg">4. Team Members</span>
+          <div className="flex items-center gap-2">
+            {agentQueue.length > 0 && (
+              <Check className="w-4 h-4 text-success-fg-600" />
+            )}
+            {openSection === 4 ? (
+              <ChevronUp className="w-4 h-4 text-fg-subtle" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-fg-subtle" />
+            )}
+          </div>
+        </button>
+
+        {openSection === 4 && (
           <div className="px-4 py-4 border-t border-line-subtle space-y-4">
             <div className="space-y-2.5">
               <div>
@@ -788,29 +1024,29 @@ export default function CompanionChannelDrawer({
         )}
       </div>
 
-      {/* ── SECTION 4: AUTO WELCOME MESSAGE ── */}
+      {/* ── SECTION 5: AUTO WELCOME MESSAGE ── */}
       <div
         className={`border rounded-lg bg-surface transition-colors ${
-          openSection === 4 ? "border-line-strong shadow-2xs" : "border-line"
+          openSection === 5 ? "border-line-strong shadow-2xs" : "border-line"
         }`}
       >
         <button
           type="button"
-          onClick={() => handleToggleSection(4)}
+          onClick={() => handleToggleSection(5)}
           className={`w-full flex items-center justify-between p-4 transition-colors text-left cursor-pointer ${
-            openSection === 4
+            openSection === 5
               ? "rounded-t-lg bg-surface-subtle/70 border-b border-line"
               : "rounded-lg bg-surface hover:bg-surface-subtle/80"
           }`}
         >
           <span className="text-sm font-bold text-fg">
-            4. Auto Welcome Message
+            5. Auto Welcome Message
           </span>
           <div className="flex items-center gap-2">
             {Boolean(welcomeMessage.trim()) && (
               <Check className="w-4 h-4 text-success-fg-600" />
             )}
-            {openSection === 4 ? (
+            {openSection === 5 ? (
               <ChevronUp className="w-4 h-4 text-fg-subtle" />
             ) : (
               <ChevronDown className="w-4 h-4 text-fg-subtle" />
@@ -818,7 +1054,7 @@ export default function CompanionChannelDrawer({
           </div>
         </button>
 
-        {openSection === 4 && (
+        {openSection === 5 && (
           <div className="px-4 py-4 border-t border-line-subtle space-y-4">
             <div>
               <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
