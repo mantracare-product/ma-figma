@@ -30,6 +30,7 @@ import {
   MessageAttachment,
   MessageReplyReference,
 } from "../../../lib/useConversations";
+import { useCompanionChannels } from "../../../lib/companionWidgetStore";
 import { Tooltip } from "../../components/ui/Tooltip";
 import PatientGroupInfoDrawer from "./components/PatientGroupInfoDrawer";
 import { toast } from "sonner";
@@ -57,17 +58,10 @@ function formatTimestamp(ts?: string): string {
   return ts;
 }
 
-const CARE_BOT_SHORTCUTS = [
-  { id: "book", label: "Book an Appointment", icon: Calendar, inquiry: "I would like to book an appointment with my doctor." },
-  { id: "bill", label: "Billing & Insurance", icon: Receipt, inquiry: "How can I review my bills and insurance coverage?" },
-  { id: "intake", label: "Medical Intake & Questionnaires", icon: ClipboardList, inquiry: "Are there any health history forms or questionnaires I need to fill?" },
-  { id: "doctor", label: "Connect with Responsible Care Team", icon: UserCheck, inquiry: "I would like to leave a message for my assigned clinician." },
-  { id: "checkin", label: "Check in for Today's Visit", icon: Check, inquiry: "Please check me in for my appointment today." },
-];
-
 export default function PatientMessagesScreen() {
   const { activeClient } = useOutletContext<OutletContextType>();
   const { conversations, sendMessage, updateGroupConfig } = useConversations();
+  const { channels: companionChannels } = useCompanionChannels();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Track left group IDs across sessions
@@ -82,9 +76,9 @@ export default function PatientMessagesScreen() {
 
   // Find all relevant channels for this client
   const clientConversations = useMemo(() => {
-    // 1. Doctor Chat (Direct conversation for this client)
+    // 1. Doctor Chat (Direct 1-on-1 conversation for this client)
     const doctorChat: Conversation = conversations.find(
-      (c) => c.clientId === activeClient.id || (!c.isGroup && c.contactName === activeClient.name)
+      (c) => !c.isBot && !c.isGroup && (c.clientId === activeClient.id || c.contactName === activeClient.name)
     ) || {
       id: `doc-${activeClient.id}`,
       clientId: activeClient.id,
@@ -134,33 +128,46 @@ export default function PatientMessagesScreen() {
           c.groupConfig.chatType === "public")
     );
 
-    // 3. Care Bot Chat
-    const storedBot = conversations.find((c) => c.id === "care-bot-system" || c.isBot);
-    const careBotChat: Conversation = storedBot || {
-      id: "care-bot-system",
-      contactName: "Care Bot",
-      phoneNumber: "AI Health Companion",
-      channel: "companion" as const,
-      lastMessage: "I'm available 24/7 to answer clinic questions, log vitals, or help book appointments.",
-      timestamp: "Always Active",
-      unreadCount: 0,
-      status: "open" as const,
-      isBot: true,
-      isGroup: false,
-      messages: [
-        {
-          id: "bot-msg-1",
-          text: "Hello Sarah! I am your MantraCare AI Health Assistant.\n\nHow can I help you today? Feel free to choose from the quick actions below, or ask any clinical or scheduling inquiry.",
-          timestamp: "Today",
-          sender: "contact" as const,
-          senderName: "Care Bot",
-          status: "read" as const,
-        },
-      ],
-    };
+    // 3. Companion Bot Chats (all active bots configured in Companion Chat)
+    const activeBots = companionChannels.filter((ch) => ch.isActive !== false);
+    const botChats: Conversation[] =
+      activeBots.length > 0
+        ? activeBots.map((bot) => {
+            const existing = conversations.find(
+              (c) => c.id === bot.id || (c.isBot && c.contactName === bot.name)
+            );
+            if (existing) return existing;
+            return {
+              id: bot.id,
+              contactName: bot.name || bot.botName,
+              phoneNumber: bot.headline || bot.portalSubtitle || "AI Health Companion",
+              channel: "companion" as const,
+              lastMessage:
+                bot.welcomeMessage ||
+                "I'm available 24/7 to answer clinic questions or help book appointments.",
+              timestamp: "Always Active",
+              unreadCount: 0,
+              status: "open" as const,
+              isBot: true,
+              isGroup: false,
+              messages: [
+                {
+                  id: `${bot.id}-welcome`,
+                  text:
+                    bot.welcomeMessage ||
+                    `Hello ${activeClient.name.split(" ")[0]}! How can I help you today?`,
+                  timestamp: "Today",
+                  sender: "contact" as const,
+                  senderName: bot.name || bot.botName,
+                  status: "read" as const,
+                },
+              ],
+            };
+          })
+        : [];
 
-    return [doctorChat, ...groupChats, careBotChat];
-  }, [conversations, activeClient]);
+    return [doctorChat, ...groupChats, ...botChats];
+  }, [conversations, activeClient, companionChannels, leftGroupIds]);
 
   // URL search param synchronization for mobile back-button navigation
   const activeChatIdParam = searchParams.get("chat");
@@ -577,29 +584,6 @@ export default function PatientMessagesScreen() {
                       )}
 
                       <p className="whitespace-pre-wrap">{msg.text}</p>
-
-                      {/* Care Bot Initial Quick Action Shortcuts */}
-                      {isFirstWelcome && (
-                        <div className="pt-3 pb-1 flex flex-col gap-1.5 w-full max-w-sm">
-                          {CARE_BOT_SHORTCUTS.map((sc) => {
-                            const Icon = sc.icon;
-                            return (
-                              <button
-                                key={sc.id}
-                                type="button"
-                                onClick={() => handleOptionClick(sc.inquiry)}
-                                className="w-full px-3 py-2 rounded-xl border border-line-alt bg-surface hover:bg-primary-50/70 hover:border-primary-300 text-fg-soft hover:text-primary-fg-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <Icon className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 shrink-0" />
-                                  <span>{sc.label}</span>
-                                </div>
-                                <ChevronRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
 
                       {/* Formatted Timestamp */}
                       <div

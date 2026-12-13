@@ -30,6 +30,7 @@ export interface MessageComposerBarProps {
   onToggleBotStatus?: () => void;
   replyingTo?: Message | null;
   onCancelReply?: () => void;
+  showTemplateAction?: boolean;
 }
 
 const AVATAR_COLORS = [
@@ -69,6 +70,7 @@ export default function MessageComposerBar({
   onToggleBotStatus,
   replyingTo,
   onCancelReply,
+  showTemplateAction = false,
 }: MessageComposerBarProps) {
   const [inputText, setInputText] = useState("");
   const [attachedFile, setAttachedFile] = useState<MessageAttachment | null>(null);
@@ -259,15 +261,19 @@ export default function MessageComposerBar({
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
 
-          {/* Quick Use Template pill for WhatsApp */}
-          {isWhatsApp && (
+          {/* Quick Use Template pill */}
+          {(isWhatsApp || showTemplateAction) && (
             <button
               type="button"
               onClick={() => setShowTemplateModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#e7fce3] hover:bg-[#d9fdd3] text-[#008069] border border-accent-green-200-alt text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              className={
+                isWhatsApp
+                  ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#e7fce3] hover:bg-[#d9fdd3] text-[#008069] border border-accent-green-200-alt text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                  : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-50 hover:bg-primary-100/80 text-brand-fg border border-primary-200/80 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              }
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Use template</span>
+              <span>Share template</span>
             </button>
           )}
 

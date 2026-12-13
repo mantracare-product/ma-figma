@@ -15,6 +15,7 @@ export interface ConversationHeaderProps {
   onAssignResponsible?: (personId: string, personName: string) => void;
   onAssignToAgent?: () => void;
   onOpenGroupSettings?: () => void;
+  hideAssignControls?: boolean;
   availableEmployees?: Array<{ id: string; name: string; email?: string; role?: string }>;
 }
 
@@ -29,6 +30,7 @@ export default function ConversationHeader({
   onAssignResponsible,
   onAssignToAgent,
   onOpenGroupSettings,
+  hideAssignControls = false,
   availableEmployees = [
     { id: "1", name: "Sarah Johnson", email: "sarah.j@mantra.care" },
     { id: "2", name: "Michael Chen", email: "m.chen@mantra.care" },
@@ -148,7 +150,7 @@ export default function ConversationHeader({
             <span className="w-1.5 h-1.5 rounded-full bg-success-500-alt" />
             <span>Direct Message</span>
           </span>
-        ) : !isCompanion ? (
+        ) : (!isCompanion || !hideAssignControls) ? (
           <div className="relative" ref={assignMenuRef}>
             <button
               type="button"

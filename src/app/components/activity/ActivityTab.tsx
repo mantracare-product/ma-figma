@@ -982,9 +982,9 @@ function ActivityCard({
   const ts = entry.timestamp || (entry.date ? `${entry.date}${entry.time ? " " + entry.time : ""}` : "");
   const displayTs = ts ? formatTimestamp(ts) : "";
 
-  // Background + border color for icon (Client Table Header background #1F2937)
-  const iconBg = "#1F2937";
-  const iconBorder = isFailed ? "#EF4444" : isPending ? "#64748B" : "#374151";
+  // Background + border color for icon (follows active theme emphasis tokens)
+  const iconBg = "var(--emphasis-soft-alt)";
+  const iconBorder = isFailed ? "#EF4444" : isPending ? "var(--fg-muted)" : "var(--emphasis-muted-alt)";
 
   // Build kebab actions
   const { user } = useAuth();
@@ -1219,9 +1219,9 @@ function ActivityCard({
         <div
           className="absolute left-[17px] top-9 bottom-0 w-[2px] z-0"
           style={{
-            backgroundColor: isPending ? "transparent" : "#1F2937",
+            backgroundColor: isPending ? "transparent" : "var(--emphasis-soft-alt)",
             backgroundImage: isPending
-              ? "repeating-linear-gradient(to bottom, #CBD5E1 0 4px, transparent 4px 8px)"
+              ? "repeating-linear-gradient(to bottom, var(--line-strong) 0 4px, transparent 4px 8px)"
               : undefined,
           }}
         />

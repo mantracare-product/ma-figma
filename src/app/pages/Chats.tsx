@@ -24,6 +24,7 @@ import {
   Pause,
   BarChart2,
   Users,
+  User,
   Zap,
   Bot,
   Settings,
@@ -134,7 +135,14 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import ChatbotTab from "../components/chats/ChatbotTab";
-import CompanionSettingsTab from "../components/chats/CompanionSettingsTab";
+import {
+  useCompanionChannels,
+  useCompanionGeneralSettings,
+  type CompanionChannel,
+} from "../../lib/companionWidgetStore";
+import CompanionChannelDrawer from "../components/chats/CompanionChannelDrawer";
+import CompanionGeneralSettingsDrawer from "../components/chats/CompanionGeneralSettingsDrawer";
+import symbolLogo from "../../imports/Ma-symbol-mark.png";
 import TestWebsiteChatDrawer from "../components/chats/TestWebsiteChatDrawer";
 import { CHANNEL_LABELS, CHANNEL_CLASSES } from "../../constants/channels";
 import { getStoredWhatsAppNumbers, DEFAULT_MOCK_NUMBERS } from "../../lib/useWhatsAppNumbers";
@@ -1148,6 +1156,30 @@ export default function Chats() {
   const [showWebsiteAgentFilterDropdown, setShowWebsiteAgentFilterDropdown] = useState(false);
   const websiteAgentFilterDropdownRef = useRef<HTMLDivElement>(null);
 
+  const {
+    channels: companionChannels,
+    activeChannel: activeCompanionChannel,
+    activeChannelId: activeCompanionChannelId,
+    selectChannel: selectCompanionChannel,
+    saveChannel: saveCompanionChannel,
+    removeChannel: removeCompanionChannel,
+  } = useCompanionChannels();
+  const {
+    settings: companionGeneralSettings,
+    saveSettings: saveCompanionGeneralSettings,
+  } = useCompanionGeneralSettings();
+  const [companionSubMode, setCompanionSubMode] = useState<"inbox" | "agent" | "templates">("inbox");
+  const [companionInboxTab, setCompanionInboxTab] = useState<"bot" | "my">("bot");
+  const [showCompanionChannelDrawer, setShowCompanionChannelDrawer] = useState(false);
+  const [editingCompanionChannel, setEditingCompanionChannel] = useState<CompanionChannel | null>(null);
+  const [showCompanionChannelDropdown, setShowCompanionChannelDropdown] = useState(false);
+  const companionChannelDropdownRef = useRef<HTMLDivElement>(null);
+  const [showCompanionInboxTabDropdown, setShowCompanionInboxTabDropdown] = useState(false);
+  const companionInboxTabDropdownRef = useRef<HTMLDivElement>(null);
+  const [showCompanionGeneralDrawer, setShowCompanionGeneralDrawer] = useState(false);
+  const [showCompanionGearMenu, setShowCompanionGearMenu] = useState(false);
+  const companionGearMenuRef = useRef<HTMLDivElement>(null);
+
   const websiteAgentCounts = useMemo(() => {
     const all = websiteRules.length;
     const active = websiteRules.filter((r) => r.enabled).length;
@@ -1400,8 +1432,6 @@ export default function Chats() {
   const [showAssignBotModal, setShowAssignBotModal] = useState(false);
   const [showEnrollCampaignModal, setShowEnrollCampaignModal] = useState(false);
   const [showTestProcessDrawer, setShowTestProcessDrawer] = useState(false);
-  const [showCompanionSettingsDrawer, setShowCompanionSettingsDrawer] = useState(false);
-  const companionSaveRef = useRef<(() => void) | null>(null);
 
   const handleChannelChange = (channel: "whatsapp" | "sms" | "website" | "email" | "companion" | "team") => {
     setChannelFilter(channel);
@@ -1455,6 +1485,15 @@ export default function Chats() {
       }
       return;
     }
+    if (channelFilter === "companion") {
+      setCompanionSubMode(mode);
+      if (mode === "templates") {
+        setActiveTab("templates");
+      } else {
+        setActiveTab("chats");
+      }
+      return;
+    }
     if (channelFilter === "sms") {
       setSmsSubMode(mode);
       if (mode === "templates") {
@@ -1484,12 +1523,16 @@ export default function Chats() {
       if (activeTab === "templates") return "templates";
       return websiteSubMode;
     }
+    if (channelFilter === "companion") {
+      if (activeTab === "templates") return "templates";
+      return companionSubMode;
+    }
     if (channelFilter === "sms") {
       if (activeTab === "templates") return "templates";
       return smsSubMode;
     }
     return "inbox";
-  }, [channelFilter, activeTab, emailSubMode, whatsappSubMode, websiteSubMode, smsSubMode]);
+  }, [channelFilter, activeTab, emailSubMode, whatsappSubMode, websiteSubMode, companionSubMode, smsSubMode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1536,6 +1579,15 @@ export default function Chats() {
       }
       if (websiteAgentFilterDropdownRef.current && !websiteAgentFilterDropdownRef.current.contains(e.target as Node)) {
         setShowWebsiteAgentFilterDropdown(false);
+      }
+      if (companionChannelDropdownRef.current && !companionChannelDropdownRef.current.contains(e.target as Node)) {
+        setShowCompanionChannelDropdown(false);
+      }
+      if (companionInboxTabDropdownRef.current && !companionInboxTabDropdownRef.current.contains(e.target as Node)) {
+        setShowCompanionInboxTabDropdown(false);
+      }
+      if (companionGearMenuRef.current && !companionGearMenuRef.current.contains(e.target as Node)) {
+        setShowCompanionGearMenu(false);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -1670,6 +1722,24 @@ export default function Chats() {
           ? true
           : c.channel === channelFilter;
 
+      const matchesCompanionTab = (() => {
+        if (channelFilter !== "companion") return true;
+        // Exclude standalone Care Bot test room — only show client conversations
+        if (c.isBot || c.id === "comp-bot" || c.contactName === "Care Bot") return false;
+        const myId = currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID;
+        if (companionInboxTab === "bot") {
+          const isBotHandled =
+            c.botStatus === "active" ||
+            c.messages.some((m) => m.origin === "bot");
+          const isResponsibleForBot =
+            activeCompanionChannel?.responsibleMemberIds?.includes(myId) ||
+            c.assignedPersonId === myId;
+          return isBotHandled || isResponsibleForBot;
+        }
+        // "my" tab: one-on-one client chats & client groups
+        return true;
+      })();
+
       const matchesView =
         viewFilter === "all"
           ? true
@@ -1679,7 +1749,7 @@ export default function Chats() {
           ? c.assignedPersonId === (currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID)
           : c.status === viewFilter;
 
-      return matchesSearch && matchesChannel && matchesView;
+      return matchesSearch && matchesChannel && matchesCompanionTab && matchesView;
     });
   }, [
     chatAudience,
@@ -1688,6 +1758,8 @@ export default function Chats() {
     chatSearch,
     teamFilterTab,
     channelFilter,
+    companionInboxTab,
+    activeCompanionChannel,
     viewFilter,
     currentUser,
   ]);
@@ -2745,13 +2817,25 @@ export default function Chats() {
                 >
                   {channelFilter === "whatsapp" && (
                     <div className="flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-[#128C7E]" />
+                      <span className="w-4 h-4 rounded-sm bg-[#25D366] flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="white" aria-hidden="true">
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
+                        </svg>
+                      </span>
                       <span className="text-[#128C7E] font-bold">WhatsApp</span>
                     </div>
                   )}
                   {channelFilter === "sms" && (
                     <div className="flex items-center gap-1.5">
-                      <MessageSquare className="w-3.5 h-3.5 text-success-fg-500-alt" />
+                      <span className="w-4 h-4 rounded-sm bg-[#F22F46] flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-2.5 h-2.5" fill="white" aria-hidden="true">
+                          <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="4" />
+                          <circle cx="17" cy="17" r="3" fill="white" />
+                          <circle cx="31" cy="17" r="3" fill="white" />
+                          <circle cx="17" cy="31" r="3" fill="white" />
+                          <circle cx="31" cy="31" r="3" fill="white" />
+                        </svg>
+                      </span>
                       <span className="text-success-fg-500-alt font-bold">SMS</span>
                     </div>
                   )}
@@ -2763,13 +2847,18 @@ export default function Chats() {
                   )}
                   {channelFilter === "email" && (
                     <div className="flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-info-fg-600-alt" />
+                      <svg viewBox="0 0 48 48" className="w-4 h-4 shrink-0" aria-hidden="true">
+                        <path fill="#EA4335" d="M6 8v32h12V27.7L6 8z" />
+                        <path fill="#34A853" d="M42 8v32H30V27.7L42 8z" />
+                        <path fill="#4285F4" d="M6 8l18 12.3L42 8H6z" />
+                        <path fill="#FBBC05" d="M18 27.7V40h12V27.7L24 31.7l-6-4z" />
+                      </svg>
                       <span className="text-info-fg-600-alt font-bold">Email</span>
                     </div>
                   )}
                   {channelFilter === "companion" && (
                     <div className="flex items-center gap-1.5">
-                      <Bot className="w-3.5 h-3.5 text-primary-fg-600-alt" />
+                      <img src={symbolLogo} alt="MantraAssist" className="w-4 h-4 rounded-sm object-contain shrink-0" />
                       <span className="text-primary-fg-600-alt font-bold">Companion</span>
                     </div>
                   )}
@@ -2804,7 +2893,14 @@ export default function Chats() {
                         channelFilter === "whatsapp" ? "text-[#128C7E] font-bold bg-success-50/60" : "text-fg-soft-alt"
                       }`}
                     >
-                      <span>WhatsApp</span>
+                      <span className="flex items-center gap-2">
+                        <span className="w-4 h-4 rounded-sm bg-[#25D366] flex items-center justify-center shrink-0">
+                          <svg viewBox="0 0 24 24" className="w-2.5 h-2.5" fill="white" aria-hidden="true">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
+                          </svg>
+                        </span>
+                        <span>WhatsApp</span>
+                      </span>
                       {channelFilter === "whatsapp" && <Check className="w-3.5 h-3.5 text-[#128C7E]" />}
                     </button>
 
@@ -2815,7 +2911,18 @@ export default function Chats() {
                         channelFilter === "sms" ? "text-success-fg-500-alt font-bold bg-success-50/60" : "text-fg-soft-alt"
                       }`}
                     >
-                      <span>SMS</span>
+                      <span className="flex items-center gap-2">
+                        <span className="w-4 h-4 rounded-sm bg-[#F22F46] flex items-center justify-center shrink-0">
+                          <svg viewBox="0 0 48 48" className="w-2.5 h-2.5" fill="white" aria-hidden="true">
+                            <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="4" />
+                            <circle cx="17" cy="17" r="3" fill="white" />
+                            <circle cx="31" cy="17" r="3" fill="white" />
+                            <circle cx="17" cy="31" r="3" fill="white" />
+                            <circle cx="31" cy="31" r="3" fill="white" />
+                          </svg>
+                        </span>
+                        <span>SMS</span>
+                      </span>
                       {channelFilter === "sms" && <Check className="w-3.5 h-3.5 text-success-fg-500-alt" />}
                     </button>
 
@@ -2826,7 +2933,10 @@ export default function Chats() {
                         channelFilter === "website" ? "text-accent-indigo-fg-500-alt font-bold bg-accent-indigo-50/60" : "text-fg-soft-alt"
                       }`}
                     >
-                      <span>Website</span>
+                      <span className="flex items-center gap-2">
+                        <Globe className="w-4 h-4 text-accent-indigo-fg-500-alt shrink-0" />
+                        <span>Website</span>
+                      </span>
                       {channelFilter === "website" && <Check className="w-3.5 h-3.5 text-accent-indigo-fg-500-alt" />}
                     </button>
 
@@ -2837,7 +2947,15 @@ export default function Chats() {
                         channelFilter === "email" ? "text-info-fg-600-alt font-bold bg-info-50/60" : "text-fg-soft-alt"
                       }`}
                     >
-                      <span>Email</span>
+                      <span className="flex items-center gap-2">
+                        <svg viewBox="0 0 48 48" className="w-4 h-4 shrink-0" aria-hidden="true">
+                          <path fill="#EA4335" d="M6 8v32h12V27.7L6 8z" />
+                          <path fill="#34A853" d="M42 8v32H30V27.7L42 8z" />
+                          <path fill="#4285F4" d="M6 8l18 12.3L42 8H6z" />
+                          <path fill="#FBBC05" d="M18 27.7V40h12V27.7L24 31.7l-6-4z" />
+                        </svg>
+                        <span>Email</span>
+                      </span>
                       {channelFilter === "email" && <Check className="w-3.5 h-3.5 text-info-fg-600-alt" />}
                     </button>
 
@@ -2848,7 +2966,10 @@ export default function Chats() {
                         channelFilter === "companion" ? "text-primary-fg-600-alt font-bold bg-primary-50/60" : "text-fg-soft-alt"
                       }`}
                     >
-                      <span>Companion</span>
+                      <span className="flex items-center gap-2">
+                        <img src={symbolLogo} alt="MantraAssist" className="w-4 h-4 rounded-sm object-contain shrink-0" />
+                        <span>Companion</span>
+                      </span>
                       {channelFilter === "companion" && <Check className="w-3.5 h-3.5 text-primary-fg-600-alt" />}
                     </button>
 
@@ -3384,6 +3505,181 @@ export default function Chats() {
                 </>
               )}
 
+              {/* Companion Channel Navigation: Care Bots | My Chats Dropdown, Bot Dropdown (when Care Bots), then Inbox | Agent | Templates */}
+              {channelFilter === "companion" && (
+                <>
+                  {/* Care Bots / My Chats Dropdown (no icon) */}
+                  <div className="relative shrink-0" ref={companionInboxTabDropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCompanionInboxTabDropdown((prev) => !prev);
+                        setShowCompanionChannelDropdown(false);
+                        setShowWebsiteAgentFilterDropdown(false);
+                        setShowChannelDropdown(false);
+                        setShowNumberFilterDropdown(false);
+                      }}
+                      className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>{companionInboxTab === "bot" ? "Care Bots" : "My Chats"}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
+                          showCompanionInboxTabDropdown ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {showCompanionInboxTabDropdown && (
+                      <div
+                        className="absolute left-0 mt-1 w-44 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCompanionInboxTab("bot");
+                            setShowCompanionInboxTabDropdown(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                            companionInboxTab === "bot" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                          }`}
+                        >
+                          <span>Care Bots</span>
+                          {companionInboxTab === "bot" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCompanionInboxTab("my");
+                            setShowCompanionInboxTabDropdown(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                            companionInboxTab === "my" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                          }`}
+                        >
+                          <span>My Chats</span>
+                          {companionInboxTab === "my" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Companion Bot Dropdown (only when Care Bots is selected, no icon) */}
+                  {companionInboxTab === "bot" && (
+                    <div className="relative shrink-0" ref={companionChannelDropdownRef}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowCompanionChannelDropdown((prev) => !prev);
+                          setShowCompanionInboxTabDropdown(false);
+                          setShowWebsiteAgentFilterDropdown(false);
+                          setShowChannelDropdown(false);
+                          setShowNumberFilterDropdown(false);
+                        }}
+                        className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                        title="Select Companion Bot"
+                      >
+                        <span className="truncate max-w-[160px]">
+                          {activeCompanionChannel?.name || "Select Companion Bot"}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
+                            showCompanionChannelDropdown ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {showCompanionChannelDropdown && (
+                        <div
+                          className="absolute left-0 mt-1 w-56 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <div className="max-h-56 overflow-y-auto py-0.5">
+                            {companionChannels.map((ch) => {
+                              const isSelected = ch.id === activeCompanionChannelId;
+                              return (
+                                <button
+                                  key={ch.id}
+                                  type="button"
+                                  onClick={() => {
+                                    selectCompanionChannel(ch.id);
+                                    setShowCompanionChannelDropdown(false);
+                                  }}
+                                  className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate flex items-center justify-between gap-2 ${
+                                    isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
+                                  }`}
+                                >
+                                  <span className="truncate">{ch.name}</span>
+                                  {!ch.isActive && (
+                                    <span className="text-[10px] text-fg-subtle font-normal shrink-0">Paused</span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div className="my-1 border-t border-line-subtle-alt" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCompanionChannelDropdown(false);
+                              setEditingCompanionChannel(null);
+                              setShowCompanionChannelDrawer(true);
+                            }}
+                            className="w-full text-left px-3.5 py-2 flex items-center gap-1.5 text-brand-fg hover:bg-primary-50/70 font-semibold transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add bot</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Companion Sub-modes: Inbox | Agent | Templates */}
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("inbox")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "inbox"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Inbox</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("agent")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "agent"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Agent</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("templates")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "templates"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Templates</span>
+                    </button>
+                  </div>
+                </>
+              )}
+
               {/* Email Channel Navigation: Mails | Agent | Template */}
               {channelFilter === "email" && (
                 <>
@@ -3682,8 +3978,10 @@ export default function Chats() {
               ? whatsappAgentSearch
               : channelFilter === "website" && subMode === "agent"
               ? websiteAgentSearch
-              : channelFilter === "website" && subMode === "templates"
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
               ? websiteTemplateSearch
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
+              ? websiteAgentSearch
               : channelFilter === "sms" && subMode === "agent"
               ? smsAgentSearch
               : channelFilter === "sms" && subMode === "templates"
@@ -3705,8 +4003,10 @@ export default function Chats() {
               ? setWhatsappAgentSearch
               : channelFilter === "website" && subMode === "agent"
               ? setWebsiteAgentSearch
-              : channelFilter === "website" && subMode === "templates"
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
               ? setWebsiteTemplateSearch
+              : channelFilter === "companion" && subMode === "agent"
+              ? setWebsiteAgentSearch
               : channelFilter === "sms" && subMode === "agent"
               ? setSmsAgentSearch
               : channelFilter === "sms" && subMode === "templates"
@@ -3726,10 +4026,10 @@ export default function Chats() {
                 : "Search emails (from, subject, body)..."
               : channelFilter === "whatsapp" && subMode === "agent"
               ? "Search WhatsApp rules, templates, prompts, entities..."
-              : channelFilter === "website" && subMode === "agent"
-              ? "Search website agent rules, channels, prompts..."
-              : channelFilter === "website" && subMode === "templates"
-              ? "Search website templates (name, shortcut, message)..."
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
+              ? "Search agent rules, channels, prompts..."
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
+              ? "Search templates (name, shortcut, message)..."
               : channelFilter === "sms" && subMode === "agent"
               ? "Search SMS agent rules, templates, prompts..."
               : channelFilter === "sms" && subMode === "templates"
@@ -3789,7 +4089,7 @@ export default function Chats() {
                     },
                   }
                 : undefined
-              : channelFilter === "website" && subMode === "templates"
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
               ? {
                   label: "New Template",
                   icon: <Plus className="w-4 h-4" />,
@@ -3824,7 +4124,7 @@ export default function Chats() {
                     setShowWhatsAppAgentDrawer(true);
                   },
                 }
-              : channelFilter === "website" && subMode === "agent"
+              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
               ? {
                   label: "New Rule",
                   icon: <Plus className="w-4 h-4" />,
@@ -3932,7 +4232,20 @@ export default function Chats() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                {channelFilter === "companion" && (
+                {channelFilter === "website" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingWebsiteChannel(activeWebsiteChannel);
+                      setShowWebsiteChannelDrawer(true);
+                    }}
+                    className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
+                    title="Website Channel Settings"
+                  >
+                    <Settings className="w-4 h-4" />
+                  </button>
+                )}
+                {channelFilter === "companion" && companionInboxTab === "my" && (
                   <button
                     type="button"
                     onClick={() => setShowCreateGroupDrawer(true)}
@@ -3943,22 +4256,47 @@ export default function Chats() {
                     <span>New Group</span>
                   </button>
                 )}
-                {(channelFilter === "website" || channelFilter === "companion") && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (channelFilter === "website") {
-                        setEditingWebsiteChannel(activeWebsiteChannel);
-                        setShowWebsiteChannelDrawer(true);
-                      } else {
-                        setShowCompanionSettingsDrawer(true);
-                      }
-                    }}
-                    className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
-                    title={channelFilter === "website" ? "Website Channel Settings" : "Companion Settings"}
-                  >
-                    <Settings className="w-4 h-4" />
-                  </button>
+                {channelFilter === "companion" && (
+                  <div className="relative" ref={companionGearMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setShowCompanionGearMenu((prev) => !prev)}
+                      className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
+                      title="Companion Settings"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </button>
+                    {showCompanionGearMenu && (
+                      <div
+                        className="absolute right-0 mt-1.5 w-52 bg-surface border border-border rounded-xl shadow-xl z-50 p-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCompanionGearMenu(false);
+                            setEditingCompanionChannel(activeCompanionChannel);
+                            setShowCompanionChannelDrawer(true);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                        >
+                          <Bot className="w-3.5 h-3.5 text-brand-fg" />
+                          <span>Bot Settings</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCompanionGearMenu(false);
+                            setShowCompanionGeneralDrawer(true);
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                        >
+                          <Settings className="w-3.5 h-3.5 text-fg-subtle" />
+                          <span>General Settings</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )
@@ -3996,7 +4334,7 @@ export default function Chats() {
                 setShowWhatsAppAgentDrawer(true);
               }}
             />
-          ) : chatAudience === "contact" && channelFilter === "website" && subMode === "agent" ? (
+          ) : chatAudience === "contact" && (channelFilter === "website" || channelFilter === "companion") && subMode === "agent" ? (
             <WebsiteAgentRulesView
               searchQuery={websiteAgentSearch}
               filterType={websiteAgentFilter}
@@ -4071,7 +4409,7 @@ export default function Chats() {
                             >
                               {conv.contactName}
                             </h4>
-                            {assignedPerson && (
+                            {assignedPerson && channelFilter !== "companion" && (
                               <span className="text-[9px] text-fg-muted-alt2 font-semibold bg-surface-muted px-1.5 py-0.5 rounded-full shrink-0">
                                 👤 {getInitials(assignedPerson.name)}
                               </span>
@@ -4128,6 +4466,7 @@ export default function Chats() {
                     onAssignResponsible={handleAssignPerson}
                     onAssignToAgent={handleAssignAgent}
                     onOpenGroupSettings={() => setShowGroupSettingsDrawer(true)}
+                    hideAssignControls={channelFilter === "companion" && companionInboxTab === "my"}
                     availableEmployees={AVAILABLE_EMPLOYEES}
                   />
                   <MessageThreadList
@@ -4147,6 +4486,7 @@ export default function Chats() {
                     onToggleBotStatus={handleToggleBotStatus}
                     replyingTo={replyingToMessage}
                     onCancelReply={() => setReplyingToMessage(null)}
+                    showTemplateAction={channelFilter === "companion" && companionInboxTab === "bot"}
                   />
                 </>
               ) : (
@@ -4188,7 +4528,7 @@ export default function Chats() {
               defaultRowsPerPage={20}
               emptyMessage="No email templates found. Click '+ New Template' to create reusable email templates with merge tags."
             />
-          ) : channelFilter === "website" ? (
+          ) : (channelFilter === "website" || channelFilter === "companion") ? (
             <TableComponent<WebsiteTemplate>
               className="rounded-2xl border-line-alt/90 shadow-xs"
               data={filteredWebsiteTemplates}
@@ -4851,46 +5191,33 @@ export default function Chats() {
         }}
       />
 
-      {/* ── Slim Side Drawer: Companion Care Bot Settings ── */}
-      <DrawerShell
-        isOpen={showCompanionSettingsDrawer}
-        onClose={() => setShowCompanionSettingsDrawer(false)}
-        title="Companion Settings"
-        subtitle="Configure patient portal Care Bot, intent greeting, and process mapping."
-        icon={<Bot className="w-4 h-4 text-primary-fg-600-alt" />}
-        width="max-w-xl sm:max-w-2xl"
-        zIndex={600}
-        footer={
-          <div className="flex items-center justify-end gap-2 w-full">
-            <button
-              type="button"
-              onClick={() => setShowCompanionSettingsDrawer(false)}
-              className="px-3.5 py-2 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (companionSaveRef.current) companionSaveRef.current();
-                setShowCompanionSettingsDrawer(false);
-              }}
-              className="px-4 py-2 text-xs font-bold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <Check className="w-4 h-4" />
-              <span>Save Settings</span>
-            </button>
-          </div>
-        }
-      >
-        <CompanionSettingsTab
-          isDrawer
-          registerSaveHandler={(fn) => {
-            companionSaveRef.current = fn;
-          }}
-          onNavigateToInbox={() => setShowCompanionSettingsDrawer(false)}
-        />
-      </DrawerShell>
+      {/* ── Side Drawer: Companion Bot Channel Setup ── */}
+      <CompanionChannelDrawer
+        isOpen={showCompanionChannelDrawer}
+        onClose={() => {
+          setShowCompanionChannelDrawer(false);
+          setEditingCompanionChannel(null);
+        }}
+        channel={editingCompanionChannel}
+        canDelete={companionChannels.length > 1}
+        onSave={(saved) => {
+          saveCompanionChannel(saved);
+          selectCompanionChannel(saved.id);
+        }}
+        onDelete={(channelId) => {
+          removeCompanionChannel(channelId);
+        }}
+      />
+
+      {/* ── Side Drawer: Companion General Settings (1-on-1 Room & Responsible Entity) ── */}
+      <CompanionGeneralSettingsDrawer
+        isOpen={showCompanionGeneralDrawer}
+        onClose={() => setShowCompanionGeneralDrawer(false)}
+        settings={companionGeneralSettings}
+        onSave={(saved) => {
+          saveCompanionGeneralSettings(saved);
+        }}
+      />
 
 
       {/* Campaign Row Actions Menu */}
