@@ -94,6 +94,29 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   { id: "admin-telephony", label: "Admin: Telephony", category: "Admin", path: "/admin/integrations/telephony", keywords: ["admin", "numbers", "sip"], icon: Phone },
 ];
 
+/** Ranked page/tab matches. Shared with the phone search overlay. */
+export function searchQuickJump(query: string): QuickJumpItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const score = (item: QuickJumpItem): number => {
+    const lbl = item.label.toLowerCase();
+    if (lbl === q) return 100;
+    if (lbl.startsWith(q)) return 80;
+    if (lbl.includes(q)) return 60;
+    if (item.keywords.some((kw) => kw === q)) return 45;
+    if (item.keywords.some((kw) => kw.startsWith(q))) return 35;
+    if (item.keywords.some((kw) => kw.includes(q))) return 20;
+    if (item.path.toLowerCase().includes(q)) return 10;
+    if (item.category.toLowerCase().includes(q)) return 5;
+    return 0;
+  };
+  return QUICK_JUMP_ITEMS.map((item) => ({ item, s: score(item) }))
+    .filter((entry) => entry.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 10)
+    .map((entry) => entry.item);
+}
+
 export default function TopBarGlobalSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -102,27 +125,7 @@ export default function TopBarGlobalSearch() {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const score = (item: QuickJumpItem): number => {
-      const lbl = item.label.toLowerCase();
-      if (lbl === q) return 100;
-      if (lbl.startsWith(q)) return 80;
-      if (lbl.includes(q)) return 60;
-      if (item.keywords.some((kw) => kw === q)) return 45;
-      if (item.keywords.some((kw) => kw.startsWith(q))) return 35;
-      if (item.keywords.some((kw) => kw.includes(q))) return 20;
-      if (item.path.toLowerCase().includes(q)) return 10;
-      if (item.category.toLowerCase().includes(q)) return 5;
-      return 0;
-    };
-    return QUICK_JUMP_ITEMS.map((item) => ({ item, s: score(item) }))
-      .filter((entry) => entry.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, 10)
-      .map((entry) => entry.item);
-  }, [query]);
+  const results = useMemo(() => searchQuickJump(query), [query]);
 
   useEffect(() => {
     setActiveIndex(0);

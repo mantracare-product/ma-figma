@@ -66,9 +66,10 @@ import AddToSidebarModal from "./AddToSidebarModal";
 import { getWorkspaceFeatureGate, FeatureGateResult } from "../../../lib/featureGating";
 import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
 import ChooseLayoutControl from "../common/ChooseLayoutControl";
-import { isOrgAdminRole, resolveEffectiveLayout, saveUserLayoutPreference } from "../../../lib/layoutTemplatesStore";
+import { isOrgAdminRole, saveUserLayoutPreference } from "../../../lib/layoutTemplatesStore";
 import { toast } from "sonner";
 import { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
+import { useApplySidebarLayout } from "./useApplySidebarLayout";
 
 interface NavItem {
   id: string;
@@ -429,26 +430,7 @@ export default function Sidebar() {
     updateConfig,
   } = useSidebarMenu();
 
-  const sidebarLayoutAppliedRef = useRef<string>("");
-  useEffect(() => {
-    const orgId = activeOrganization?.id || "org-default";
-    const userId = String(user?.id || user?.email || "admin-1");
-    const key = `${orgId}::${userId}`;
-    if (sidebarLayoutAppliedRef.current === key) return;
-    sidebarLayoutAppliedRef.current = key;
-
-    const resolved = resolveEffectiveLayout(
-      "sidebar",
-      orgId,
-      userId,
-      (user as any)?.department || "",
-      isOrgAdminRole(user?.role)
-    );
-    if (resolved && resolved.payload && Array.isArray(resolved.payload.sections)) {
-      updateConfig(resolved.payload);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeOrganization, user?.id, user?.email, user?.role]);
+  useApplySidebarLayout();
 
   const [isAddingSection, setIsAddingSection] = useState(false);
   const [showAddToSidebarModal, setShowAddToSidebarModal] = useState(false);
