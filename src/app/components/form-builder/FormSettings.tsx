@@ -3,6 +3,13 @@ import { ChevronDown } from "lucide-react";
 import { InfoTooltip } from "../help/InfoTooltip";
 import ProcessStageSelect from "../ui/ProcessStageSelect";
 import { useContactCategories } from "../../../lib/contactCategoriesStore";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
 export interface FormSettingsProps {
   formTitle: string;
@@ -31,6 +38,16 @@ export interface FormSettingsProps {
   onButtonColorChange?: (val: string) => void;
   submitButtonText?: string;
   onSubmitButtonTextChange?: (val: string) => void;
+  enableMultiStep?: boolean;
+  onEnableMultiStepChange?: (val: boolean) => void;
+  progressBar?: string;
+  onProgressBarChange?: (val: string) => void;
+  progressTracking?: "page" | "field";
+  onProgressTrackingChange?: (val: "page" | "field") => void;
+  prevButtonText?: string;
+  onPrevButtonTextChange?: (val: string) => void;
+  nextButtonText?: string;
+  onNextButtonTextChange?: (val: string) => void;
 }
 
 export default function FormSettings({
@@ -58,6 +75,16 @@ export default function FormSettings({
   onButtonColorChange,
   submitButtonText = "Submit",
   onSubmitButtonTextChange,
+  enableMultiStep: propEnableMultiStep,
+  onEnableMultiStepChange,
+  progressBar: propProgressBar,
+  onProgressBarChange,
+  progressTracking: propProgressTracking,
+  onProgressTrackingChange,
+  prevButtonText: propPrevButtonText,
+  onPrevButtonTextChange,
+  nextButtonText: propNextButtonText,
+  onNextButtonTextChange,
 }: FormSettingsProps) {
   const contactCategories = useContactCategories();
 
@@ -93,10 +120,21 @@ export default function FormSettings({
   const [livePreview, setLivePreview] = useState(true);
 
   // Multi-Step Tab Local Settings
-  const [enableMultiStep, setEnableMultiStep] = useState(false);
-  const [progressBar, setProgressBar] = useState("Progress Bar");
-  const [prevButtonText, setPrevButtonText] = useState("Back");
-  const [nextButtonText, setNextButtonText] = useState("Continue");
+  const [internalEnableMultiStep, setInternalEnableMultiStep] = useState(false);
+  const [internalProgressBar, setInternalProgressBar] = useState("Progress Bar");
+  const [internalProgressTracking, setInternalProgressTracking] = useState<"page" | "field">("page");
+  const [internalPrevButtonText, setInternalPrevButtonText] = useState("Back");
+  const [internalNextButtonText, setInternalNextButtonText] = useState("Next");
+  const enableMultiStep = propEnableMultiStep ?? internalEnableMultiStep;
+  const setEnableMultiStep = onEnableMultiStepChange ?? setInternalEnableMultiStep;
+  const progressBar = propProgressBar ?? internalProgressBar;
+  const setProgressBar = onProgressBarChange ?? setInternalProgressBar;
+  const progressTracking = propProgressTracking ?? internalProgressTracking;
+  const setProgressTracking = onProgressTrackingChange ?? setInternalProgressTracking;
+  const prevButtonText = propPrevButtonText ?? internalPrevButtonText;
+  const setPrevButtonText = onPrevButtonTextChange ?? setInternalPrevButtonText;
+  const nextButtonText = propNextButtonText ?? internalNextButtonText;
+  const setNextButtonText = onNextButtonTextChange ?? setInternalNextButtonText;
   const [saveProgress, setSaveProgress] = useState(true);
   const [autoScroll, setAutoScroll] = useState(true);
 
@@ -369,17 +407,17 @@ export default function FormSettings({
                 >
                   Form Language
                 </label>
-                <select
-                  value={formLanguage}
-                  onChange={(e) => setFormLanguage(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option>English (US)</option>
-                  <option>Spanish</option>
-                  <option>French</option>
-                  <option>German</option>
-                </select>
+                <Select value={formLanguage} onValueChange={setFormLanguage}>
+                  <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="English (US)">English (US)</SelectItem>
+                    <SelectItem value="Spanish">Spanish</SelectItem>
+                    <SelectItem value="French">French</SelectItem>
+                    <SelectItem value="German">German</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Timezone */}
@@ -390,17 +428,17 @@ export default function FormSettings({
                 >
                   Timezone
                 </label>
-                <select
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option>America/New_York (EST)</option>
-                  <option>America/Los_Angeles (PST)</option>
-                  <option>Europe/London (GMT)</option>
-                  <option>Asia/Tokyo (JST)</option>
-                </select>
+                <Select value={timezone} onValueChange={setTimezone}>
+                  <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="America/New_York (EST)">America/New_York (EST)</SelectItem>
+                    <SelectItem value="America/Los_Angeles (PST)">America/Los_Angeles (PST)</SelectItem>
+                    <SelectItem value="Europe/London (GMT)">Europe/London (GMT)</SelectItem>
+                    <SelectItem value="Asia/Tokyo (JST)">Asia/Tokyo (JST)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </SectionCard>
 
@@ -429,21 +467,22 @@ export default function FormSettings({
                   >
                     Contact Category <span className="text-danger-fg-500">*</span>
                   </label>
-                  <select
-                    value={contactCategory}
-                    onChange={(e) => onContactCategoryChange?.(e.target.value)}
-                    className={`w-full h-9 px-3 border rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs ${
-                      contactCategory ? "border-line" : "border-warning-400"
-                    }`}
-                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  <Select
+                    value={contactCategory || "__none__"}
+                    onValueChange={(val) => onContactCategoryChange?.(val === "__none__" ? "" : val)}
                   >
-                    <option value="">-- Choose a contact category --</option>
-                    {contactCategories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className={`w-full h-9 px-3 border rounded-lg text-[13px] text-fg bg-surface shadow-2xs ${contactCategory ? "border-line" : "border-warning-400"}`}>
+                      <SelectValue placeholder="-- Choose a contact category --" />
+                    </SelectTrigger>
+                    <SelectContent className="z-[700]">
+                      <SelectItem value="__none__">-- Choose a contact category --</SelectItem>
+                      {contactCategories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <p className="text-[12px] text-fg-muted-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                     New contacts created by this form are added under this category.
                   </p>
@@ -585,18 +624,18 @@ export default function FormSettings({
                 >
                   Font Family
                 </label>
-                <select
-                  value={typography}
-                  onChange={(e) => onTypographyChange?.(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option value="Inter (Modern)">Inter (Modern)</option>
-                  <option value="Roboto (Clean)">Roboto (Clean)</option>
-                  <option value="Open Sans (Friendly)">Open Sans (Friendly)</option>
-                  <option value="Montserrat (Elegant)">Montserrat (Elegant)</option>
-                  <option value="DM Sans (Default)">DM Sans (Default)</option>
-                </select>
+                <Select value={typography} onValueChange={(v) => onTypographyChange?.(v)}>
+                  <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="Inter (Modern)">Inter (Modern)</SelectItem>
+                    <SelectItem value="Roboto (Clean)">Roboto (Clean)</SelectItem>
+                    <SelectItem value="Open Sans (Friendly)">Open Sans (Friendly)</SelectItem>
+                    <SelectItem value="Montserrat (Elegant)">Montserrat (Elegant)</SelectItem>
+                    <SelectItem value="DM Sans (Default)">DM Sans (Default)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Border Radius */}
@@ -634,17 +673,17 @@ export default function FormSettings({
                 >
                   Button Style
                 </label>
-                <select
-                  value={buttonStyle}
-                  onChange={(e) => setButtonStyle(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option>Solid</option>
-                  <option>Outline</option>
-                  <option>Ghost</option>
-                  <option>Gradient</option>
-                </select>
+                <Select value={buttonStyle} onValueChange={setButtonStyle}>
+                  <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="Solid">Solid</SelectItem>
+                    <SelectItem value="Outline">Outline</SelectItem>
+                    <SelectItem value="Ghost">Ghost</SelectItem>
+                    <SelectItem value="Gradient">Gradient</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Submit Button Text */}
@@ -700,70 +739,53 @@ export default function FormSettings({
                 onToggle={() => setEnableMultiStep(!enableMultiStep)}
               />
 
-              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
-                <label
-                  className="block text-[13px] font-medium text-fg"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  Progress Bar Style
-                </label>
-                <select
-                  value={progressBar}
-                  onChange={(e) => setProgressBar(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option>Progress Bar</option>
-                  <option>Step Circles</option>
-                  <option>Numbered Steps</option>
-                  <option>None</option>
-                </select>
-              </div>
+              {enableMultiStep && (
+                <>
+                  <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
+                    <label
+                      className="block text-[13px] font-medium text-fg"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Progress Bar Style
+                    </label>
+                    <Select value={progressBar} onValueChange={setProgressBar}>
+                      <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="z-[700]">
+                        <SelectItem value="Progress Bar">Progress Bar</SelectItem>
+                        <SelectItem value="Step Circles">Step Circles</SelectItem>
+                        <SelectItem value="Numbered Steps">Numbered Steps</SelectItem>
+                        <SelectItem value="None">None</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
+                    <label
+                      className="block text-[13px] font-medium text-fg"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Progress Entity
+                    </label>
+                    <Select
+                      value={progressTracking}
+                      onValueChange={(val) => setProgressTracking(val as "page" | "field")}
+                    >
+                      <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="z-[700]">
+                        <SelectItem value="page">Page Wise</SelectItem>
+                        <SelectItem value="field">Field Wise</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )}
             </SectionCard>
 
-            {/* Section 2: Navigation Controls */}
-            <SectionCard
-              id="multistep_nav"
-              title="Navigation Controls"
-              info="Customize pagination button labels for previous and next transitions"
-            >
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
-                  <label
-                    className="block text-[13px] font-medium text-fg"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Previous Button
-                  </label>
-                  <input
-                    type="text"
-                    value={prevButtonText}
-                    onChange={(e) => setPrevButtonText(e.target.value)}
-                    placeholder="Back"
-                    className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  />
-                </div>
-                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
-                  <label
-                    className="block text-[13px] font-medium text-fg"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Next Button
-                  </label>
-                  <input
-                    type="text"
-                    value={nextButtonText}
-                    onChange={(e) => setNextButtonText(e.target.value)}
-                    placeholder="Continue"
-                    className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  />
-                </div>
-              </div>
-            </SectionCard>
-
-            {/* Section 3: Progress & Behavior */}
+            {/* Section 2: Progress & Behavior */}
             <SectionCard
               id="multistep_behavior"
               title="Progress & Behavior"
@@ -802,15 +824,15 @@ export default function FormSettings({
                 >
                   Submission Behavior
                 </label>
-                <select
-                  value={submissionBehavior}
-                  onChange={(e) => setSubmissionBehavior(e.target.value)}
-                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <option>Show Message</option>
-                  <option>Redirect to URL</option>
-                </select>
+                <Select value={submissionBehavior} onValueChange={setSubmissionBehavior}>
+                  <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="Show Message">Show Message</SelectItem>
+                    <SelectItem value="Redirect to URL">Redirect to URL</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {submissionBehavior === "Show Message" && (

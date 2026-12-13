@@ -139,7 +139,10 @@ export default function WhatsAppAgentDrawer({
     () => allTemplates.filter((t) => t.approvalStatus === "approved"),
     [allTemplates]
   );
-  const workflows = useMemo(() => getStoredProcesses(), [isOpen]);
+  const workflows = useMemo(
+    () => getStoredProcesses().filter((p) => (p.entityType || "client") === "client"),
+    [isOpen]
+  );
   const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
   const departments = useMemo(() => getStoredDepartments(), [isOpen]);
   const contactCategories = useMemo(() => getContactCategories(), [isOpen]);
@@ -332,6 +335,8 @@ export default function WhatsAppAgentDrawer({
   const [contactCategoryId, setContactCategoryId] = useState("");
   const [workflowId, setWorkflowId] = useState("");
   const [resolveMode, setResolveMode] = useState<"condition" | "inactivity" | "transferred_to_team">("condition");
+  const [allowBookingAppointment, setAllowBookingAppointment] = useState<boolean>(false);
+  const [allowAssignStageByDescription, setAllowAssignStageByDescription] = useState<boolean>(false);
   const [resolveConditionPrompt, setResolveConditionPrompt] = useState("");
   const [resolveAfterHours, setResolveAfterHours] = useState<number>(24);
   const [isCustomHours, setIsCustomHours] = useState<boolean>(false);
@@ -585,6 +590,8 @@ export default function WhatsAppAgentDrawer({
           ? "inactivity"
           : "condition";
       setResolveMode(rMode);
+      setAllowBookingAppointment(Boolean(rule.allow_booking_appointment));
+      setAllowAssignStageByDescription(Boolean(rule.allow_assign_stage_by_description));
       setResolveConditionPrompt(
         rule.resolve_condition_prompt ||
           ((rule.resolve_mode as any) === "customer_confirms"
@@ -653,6 +660,8 @@ export default function WhatsAppAgentDrawer({
       setContactCategoryId(contactCategories[0] || "Client");
       setWorkflowId("");
       setResolveMode("condition");
+      setAllowBookingAppointment(false);
+      setAllowAssignStageByDescription(false);
       setResolveConditionPrompt("");
       setResolveAfterHours(24);
       setIsCustomHours(false);
@@ -948,6 +957,8 @@ export default function WhatsAppAgentDrawer({
       resolve_mode: resolveMode,
       resolve_condition_prompt: resolveMode === "condition" ? resolveConditionPrompt.trim() : undefined,
       resolve_after_hours: resolveMode === "inactivity" ? Math.min(24, Math.max(1, resolveAfterHours)) : undefined,
+      allow_booking_appointment: allowBookingAppointment,
+      allow_assign_stage_by_description: allowAssignStageByDescription,
 
       direction: triggerType === "template_reply" ? "both" : "inbound",
       createdAt: rule?.createdAt || new Date().toISOString().substring(0, 10),
@@ -1887,8 +1898,8 @@ export default function WhatsAppAgentDrawer({
               {/* Assign to process workflow */}
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                  <span>Assign to process workflow</span>
-                  <InfoTip text="Optionally route the conversation to an active workflow." />
+                  <span>Default workflow assignment</span>
+                  <InfoTip text="Default client process workflow assigned when no specific workflow is mapped." />
                 </label>
                 <select
                   value={workflowId}
@@ -1902,6 +1913,40 @@ export default function WhatsAppAgentDrawer({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              {/* Allow booking appointment */}
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
+                  <span>Allow booking appointment</span>
+                  <InfoTip text="Lets the agent book appointments during the conversation." />
+                </label>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowBookingAppointment}
+                    onChange={(e) => setAllowBookingAppointment(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+              </div>
+
+              {/* Allow agent to assign process stage matching the description */}
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
+                  <span>Allow agent to assign process stage matching the description</span>
+                  <InfoTip text="Lets the agent move the client to the process stage whose description matches the conversation." />
+                </label>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowAssignStageByDescription}
+                    onChange={(e) => setAllowAssignStageByDescription(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
               </div>
 
               {/* Resolve conversation */}

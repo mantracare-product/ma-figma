@@ -38,7 +38,10 @@ export default function SmsAgentDrawer({
   const smsTemplates = useMemo(() => getStoredSmsTemplates(), [isOpen]);
   const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
   const departments = useMemo(() => getStoredDepartments(), [isOpen]);
-  const processes = useMemo(() => getStoredProcesses(), [isOpen]);
+  const processes = useMemo(
+    () => getStoredProcesses().filter((p) => (p.entityType || "client") === "client"),
+    [isOpen]
+  );
   const contactCategories = useMemo(() => getContactCategories(), [isOpen]);
 
   const [openSection, setOpenSection] = useState<number>(1);
@@ -72,6 +75,8 @@ export default function SmsAgentDrawer({
   const [contactCategoryId, setContactCategoryId] = useState("");
   const [workflowId, setWorkflowId] = useState("");
   const [resolveMode, setResolveMode] = useState<"condition" | "inactivity" | "transferred_to_team">("inactivity");
+  const [allowBookingAppointment, setAllowBookingAppointment] = useState<boolean>(false);
+  const [allowAssignStageByDescription, setAllowAssignStageByDescription] = useState<boolean>(false);
   const [resolveConditionPrompt, setResolveConditionPrompt] = useState("");
   const [resolveAfterHours, setResolveAfterHours] = useState(24);
 
@@ -137,6 +142,8 @@ export default function SmsAgentDrawer({
       setContactCategoryId(rule.contact_category_id || "");
       setWorkflowId(rule.workflow_id || "");
       setResolveMode(rule.resolve_mode || "inactivity");
+      setAllowBookingAppointment(Boolean(rule.allow_booking_appointment));
+      setAllowAssignStageByDescription(Boolean(rule.allow_assign_stage_by_description));
       setResolveConditionPrompt(rule.resolve_condition_prompt || "");
       setResolveAfterHours(rule.resolve_after_hours || 24);
     } else {
@@ -163,6 +170,8 @@ export default function SmsAgentDrawer({
       setContactCategoryId("");
       setWorkflowId("");
       setResolveMode("inactivity");
+      setAllowBookingAppointment(false);
+      setAllowAssignStageByDescription(false);
       setResolveConditionPrompt("");
       setResolveAfterHours(24);
     }
@@ -283,6 +292,8 @@ export default function SmsAgentDrawer({
       resolve_mode: resolveMode,
       resolve_condition_prompt: resolveMode === "condition" ? resolveConditionPrompt.trim() : undefined,
       resolve_after_hours: resolveMode === "inactivity" ? resolveAfterHours : undefined,
+      allow_booking_appointment: allowBookingAppointment,
+      allow_assign_stage_by_description: allowAssignStageByDescription,
       direction: rule?.direction || "both",
     };
 
@@ -702,7 +713,7 @@ export default function SmsAgentDrawer({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-fg-secondary mb-1">
-                      Assign workflow
+                      Default workflow assignment
                     </label>
                     <select
                       value={workflowId}
@@ -719,6 +730,36 @@ export default function SmsAgentDrawer({
                   </div>
                 </div>
               )}
+
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <span className="text-[13px] font-medium text-fg-secondary">
+                  Allow booking appointment
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowBookingAppointment}
+                    onChange={(e) => setAllowBookingAppointment(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <span className="text-[13px] font-medium text-fg-secondary">
+                  Allow agent to assign process stage matching the description
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowAssignStageByDescription}
+                    onChange={(e) => setAllowAssignStageByDescription(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+              </div>
 
               <div>
                 <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">

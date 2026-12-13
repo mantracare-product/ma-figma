@@ -19,7 +19,21 @@ import {
   Scissors,
   Code,
   Minus,
+  CalendarCheck,
+  CreditCard,
+  Plus,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { getStoredServices } from "../../../lib/servicesStore";
+import { getStoredTeamMembers, cleanLegacyMembers } from "../../../lib/teamStore";
+import { getServiceSlots } from "../../../lib/serviceAvailability";
+import { useOrganization } from "../../context/OrganizationContext";
 
 // ---------------------------------------------------------------------------
 // SignaturePad — interactive canvas for drawing / signing
@@ -55,7 +69,7 @@ function SignaturePad({ onChange }: { onChange?: (dataUrl: string) => void }) {
     if (!canvas) return;
     e.preventDefault();
     const ctx = canvas.getContext("2d")!;
-    ctx.strokeStyle = "#1e293b";
+    ctx.strokeStyle = getComputedStyle(canvas).color || "#1e293b";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -148,6 +162,25 @@ interface FormField {
   options?: FieldOption[];
   allowOther?: boolean;
   defaultValue?: string;
+  customCssClass?: string;
+  hiddenField?: boolean;
+  readOnly?: boolean;
+  appointmentPipelineId?: string;
+  invoicePipelineId?: string;
+  collectAdvancePayment?: boolean;
+  advancePercentage?: number;
+  linkedAppointmentFieldId?: number;
+  paymentMode?: string;
+  conditionalLogic?: {
+    enabled: boolean;
+    action: "show" | "hide";
+    match: "all" | "any";
+    rules: Array<{ id: string; fieldId: string; operator: string; value: string }>;
+  };
+  validationRules?: {
+    match: "all" | "any";
+    rules: Array<{ id: string; operator: string; value?: string; errorMessage?: string }>;
+  };
 }
 
 interface FieldRendererProps {
@@ -155,6 +188,7 @@ interface FieldRendererProps {
   isSelected: boolean;
   isDropTarget: boolean;
   fieldValue: any;
+  allFieldValues?: Record<number, any>;
   onFieldClick: () => void;
   onFieldChange: (value: any) => void;
   onDuplicate: () => void;
@@ -163,6 +197,7 @@ interface FieldRendererProps {
   onDragOver: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
   onConditionalLogic: () => void;
+  isPreview?: boolean;
 }
 
 export default function FieldRenderer({
@@ -170,6 +205,7 @@ export default function FieldRenderer({
   isSelected,
   isDropTarget,
   fieldValue,
+  allFieldValues,
   onFieldClick,
   onFieldChange,
   onDuplicate,
@@ -178,9 +214,14 @@ export default function FieldRenderer({
   onDragOver,
   onDrop,
   onConditionalLogic,
+  isPreview = false,
 }: FieldRendererProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { activeOrganization } = useOrganization();
+  const services = getStoredServices();
+  const teamMembers = cleanLegacyMembers(getStoredTeamMembers()).filter((m) => m && m.name && m.status !== false);
+  const orgLocations = (activeOrganization?.locations?.length ? activeOrganization.locations : ["California", "New York"]);
 
   const renderFieldInput = () => {
     switch (field.type) {
@@ -610,14 +651,385 @@ export default function FieldRenderer({
           </div>
         );
 
+      case "book_appointment": {
+        const val = (typeof fieldValue === "object" && fieldValue) || {};
+        const selectedServiceId = val.serviceId || (services[0] ? String(services[0].id) : "");
+        const selectedServiceObj = services.find((s) => String(s.id) === selectedServiceId) || services[0];
+        const selectedLocation = val.location || orgLocations[0] || "California";
+        const selectedProvider = val.provider || "__any__";
+        const selectedDate = val.date || new Date().toISOString().slice(0, 10);
+
+        const locationWithHours = {
+          name: selectedLocation,
+          workingHours: {
+            Monday: { open: "09:00", close: "17:00", closed: false },
+            Tuesday: { open: "09:00", close: "17:00", closed: false },
+            Wednesday: { open: "09:00", close: "17:00", closed: false },
+            Thursday: { open: "09:00", close: "17:00", closed: false },
+            Friday: { open: "09:00", close: "17:00", closed: false },
+            Saturday: { open: "10:00", close: "14:00", closed: false },
+            Sunday: { open: "09:00", close: "17:00", closed: true },
+          },
+        };
+        const computedSlots = getServiceSlots(selectedServiceObj as any, locationWithHours as any, selectedDate, []);
+        const rawSlots =
+          computedSlots.length > 0
+            ? computedSlots.map((s) => ({ label: s.label12, full: s.isFull }))
+            : ["09:00 AM", "10:30 AM", "11:15 AM", "02:00 PM", "03:30 PM", "04:45 PM"].map((t) => ({
+                label: t,
+                full: false,
+              }));
+        const displaySlots =
+          selectedProvider && selectedProvider !== "__any__"
+            ? rawSlots.filter((_, idx) => (selectedProvider.length + idx) % 3 !== 0)
+            : rawSlots;
+
+        return (
+          <div className="w-full p-3.5 rounded-xl border border-line bg-surface-subtle/50 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fg">
+                <CalendarCheck className="w-3.5 h-3.5 text-brand-fg" />
+                Appointment Booking
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">Service / Type</label>
+                <Select
+                  value={selectedServiceId}
+                  disabled={field.readOnly}
+                  onValueChange={(nextId) => {
+                    const svc = services.find((s) => String(s.id) === nextId);
+                    onFieldChange({
+                      ...val,
+                      serviceId: nextId,
+                      service: svc?.name || "",
+                      servicePrice: svc?.price || 0,
+                      slot: "",
+                    });
+                  }}
+                >
+                  <SelectTrigger className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface">
+                    <SelectValue placeholder="Select service..." />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    {services.map((svc) => (
+                      <SelectItem key={svc.id} value={String(svc.id)}>
+                        {svc.name} (${svc.price})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">Location</label>
+                <Select
+                  value={selectedLocation}
+                  disabled={field.readOnly}
+                  onValueChange={(nextLoc) => onFieldChange({ ...val, location: nextLoc, slot: "" })}
+                >
+                  <SelectTrigger className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface">
+                    <SelectValue placeholder="Select location..." />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    {orgLocations.map((loc) => (
+                      <SelectItem key={loc} value={loc}>
+                        {loc}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">Provider (Optional)</label>
+                <Select
+                  value={selectedProvider}
+                  disabled={field.readOnly}
+                  onValueChange={(nextProv) => onFieldChange({ ...val, provider: nextProv, slot: "" })}
+                >
+                  <SelectTrigger className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface">
+                    <SelectValue placeholder="Any available provider" />
+                  </SelectTrigger>
+                  <SelectContent className="z-[700]">
+                    <SelectItem value="__any__">Any Available Provider</SelectItem>
+                    {teamMembers.map((m) => (
+                      <SelectItem key={m.id} value={m.name}>
+                        {m.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">Preferred Date</label>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  disabled={field.readOnly}
+                  onChange={(e) => onFieldChange({ ...val, date: e.target.value, slot: "" })}
+                  className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">Notes</label>
+                <input
+                  type="text"
+                  placeholder="Reason for visit..."
+                  value={val.notes || ""}
+                  readOnly={field.readOnly}
+                  onChange={(e) => onFieldChange({ ...val, notes: e.target.value })}
+                  className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-fg-muted mb-1.5">
+                Available Slots ({selectedLocation})
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {displaySlots.map((slot) => (
+                  <button
+                    key={slot.label}
+                    type="button"
+                    disabled={field.readOnly || slot.full}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFieldChange({ ...val, slot: slot.label });
+                    }}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                      val.slot === slot.label
+                        ? "border-brand bg-primary-50 text-brand-fg"
+                        : slot.full
+                        ? "border-line bg-surface-muted text-fg-subtle line-through cursor-not-allowed"
+                        : "border-line bg-surface text-fg-secondary hover:bg-surface-subtle"
+                    }`}
+                  >
+                    {slot.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      case "record_payment": {
+        const val = (typeof fieldValue === "object" && fieldValue) || {};
+        const linkedAptVal =
+          field.linkedAppointmentFieldId && allFieldValues
+            ? allFieldValues[field.linkedAppointmentFieldId]
+            : null;
+        const linkedService = linkedAptVal?.serviceId
+          ? services.find((s) => String(s.id) === String(linkedAptVal.serviceId))
+          : services[0];
+        const isLockedByAppointment = Boolean(field.linkedAppointmentFieldId) || Boolean(field.readOnly);
+        const advPct = field.advancePercentage ?? 100;
+        const basePrice = linkedService?.price ?? 120;
+        const effectivePrice = field.linkedAppointmentFieldId
+          ? Number(((basePrice * advPct) / 100).toFixed(2))
+          : basePrice;
+
+        const defaultItems = [
+          {
+            id: "item-1",
+            serviceId: linkedService ? String(linkedService.id) : services[0] ? String(services[0].id) : "",
+            product: linkedService?.name || "Clinical Consultation",
+            qty: 1,
+            unitPrice: effectivePrice,
+            taxRate: 10,
+          },
+        ];
+        const items: Array<{
+          id: string;
+          serviceId: string;
+          product: string;
+          qty: number;
+          unitPrice: number;
+          taxRate: number;
+        }> =
+          field.linkedAppointmentFieldId
+            ? defaultItems
+            : Array.isArray(val.items) && val.items.length > 0
+            ? val.items
+            : defaultItems;
+
+        const subtotal = items.reduce((sum, it) => sum + Number(it.qty || 1) * Number(it.unitPrice || 0), 0);
+        const tax = items.reduce(
+          (sum, it) => sum + (Number(it.qty || 1) * Number(it.unitPrice || 0) * Number(it.taxRate || 0)) / 100,
+          0
+        );
+        const total = subtotal + tax;
+
+        const updateItem = (itemId: string, patch: Record<string, any>) => {
+          const next = items.map((it) => (it.id === itemId ? { ...it, ...patch } : it));
+          onFieldChange({ ...val, items: next });
+        };
+
+        return (
+          <div className="w-full p-3.5 rounded-xl border border-line bg-surface-subtle/50 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fg">
+                <CreditCard className="w-3.5 h-3.5 text-brand-fg" />
+                {field.linkedAppointmentFieldId
+                  ? `Advance Payment (${advPct}% of Appointment Service)`
+                  : "Invoice & Payment Collection"}
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {items.map((item, idx) => (
+                <div key={item.id} className="p-2.5 rounded-lg border border-line bg-surface space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase text-fg-muted">Item {idx + 1}</span>
+                    {!isLockedByAppointment && items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => onFieldChange({ ...val, items: items.filter((i) => i.id !== item.id) })}
+                        className="text-danger-fg-600 hover:bg-danger-50 p-1 rounded cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">Product / Service</label>
+                      <Select
+                        value={item.serviceId}
+                        disabled={isLockedByAppointment}
+                        onValueChange={(nextId) => {
+                          const svc = services.find((s) => String(s.id) === nextId);
+                          updateItem(item.id, {
+                            serviceId: nextId,
+                            product: svc?.name || "",
+                            unitPrice: svc?.price ?? 0,
+                          });
+                        }}
+                      >
+                        <SelectTrigger className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface">
+                          <SelectValue placeholder="Select product or service..." />
+                        </SelectTrigger>
+                        <SelectContent className="z-[700]">
+                          {services.map((svc) => (
+                            <SelectItem key={svc.id} value={String(svc.id)}>
+                              {svc.name} (${svc.price})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">Quantity</label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={item.qty}
+                        readOnly={isLockedByAppointment}
+                        onChange={(e) => updateItem(item.id, { qty: Number(e.target.value) || 1 })}
+                        className={`w-full h-9 px-2.5 border border-line rounded-lg text-xs ${
+                          isLockedByAppointment ? "bg-surface-muted text-fg-muted" : "bg-surface"
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">Unit Price ($)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={item.unitPrice}
+                        readOnly={isLockedByAppointment}
+                        onChange={(e) => updateItem(item.id, { unitPrice: Number(e.target.value) || 0 })}
+                        className={`w-full h-9 px-2.5 border border-line rounded-lg text-xs ${
+                          isLockedByAppointment ? "bg-surface-muted text-fg-muted" : "bg-surface"
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">Tax (%)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={item.taxRate}
+                        readOnly={isLockedByAppointment}
+                        onChange={(e) => updateItem(item.id, { taxRate: Number(e.target.value) || 0 })}
+                        className={`w-full h-9 px-2.5 border border-line rounded-lg text-xs ${
+                          isLockedByAppointment ? "bg-surface-muted text-fg-muted" : "bg-surface"
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {!isLockedByAppointment && (
+              <button
+                type="button"
+                onClick={() => {
+                  const firstSvc = services[0];
+                  onFieldChange({
+                    ...val,
+                    items: [
+                      ...items,
+                      {
+                        id: `item-${Date.now()}`,
+                        serviceId: firstSvc ? String(firstSvc.id) : "",
+                        product: firstSvc?.name || "Clinical Consultation",
+                        qty: 1,
+                        unitPrice: firstSvc?.price ?? 120,
+                        taxRate: 10,
+                      },
+                    ],
+                  });
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-[11px] font-semibold text-brand-fg hover:bg-primary-50/40 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                Add Item
+              </button>
+            )}
+
+            <div>
+              <label className="block text-[11px] font-medium text-fg-muted mb-1">Payment Mode</label>
+              <Select
+                value={val.paymentMode || (field.paymentMode && field.paymentMode !== "all" ? field.paymentMode : "card")}
+                disabled={Boolean(field.readOnly)}
+                onValueChange={(pm) => onFieldChange({ ...val, paymentMode: pm })}
+              >
+                <SelectTrigger className="w-full h-9 px-2.5 border border-line rounded-lg text-xs bg-surface">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="z-[700]">
+                  <SelectItem value="card">Card / Online</SelectItem>
+                  <SelectItem value="upi_bank">UPI / Bank Transfer</SelectItem>
+                  <SelectItem value="cash">Cash / In-Clinic</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-line-subtle text-xs">
+              <span className="text-fg-muted">
+                {field.linkedAppointmentFieldId
+                  ? `Advance (${advPct}% of $${basePrice.toFixed(2)}) · Subtotal: $${subtotal.toFixed(2)} · Tax: $${tax.toFixed(2)}`
+                  : `Subtotal: $${subtotal.toFixed(2)} · Tax: $${tax.toFixed(2)}`}
+              </span>
+              <span className="font-bold text-fg">Total: ${total.toFixed(2)}</span>
+            </div>
+          </div>
+        );
+      }
+
       default:
         return (
           <input
             type={field.type}
             placeholder={field.placeholder}
             value={fieldValue || ""}
+            readOnly={field.readOnly}
             onChange={(e) => onFieldChange(e.target.value)}
-            className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className={`w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary ${
+              field.readOnly ? "bg-surface-muted text-fg-muted cursor-not-allowed" : ""
+            }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         );
@@ -627,18 +1039,21 @@ export default function FieldRenderer({
   return (
     <div
       draggable
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`group relative border rounded-lg p-4 cursor-move transition-all ${
-        isSelected
-          ? "border-primary bg-primary-50 shadow-sm"
+      draggable={!isPreview}
+      onDragStart={isPreview ? undefined : onDragStart}
+      onDragOver={isPreview ? undefined : onDragOver}
+      onDrop={isPreview ? undefined : onDrop}
+      onMouseEnter={() => !isPreview && setIsHovered(true)}
+      onMouseLeave={() => !isPreview && setIsHovered(false)}
+      className={`group relative border rounded-xl p-4 transition-all ${
+        isPreview
+          ? "border-line bg-surface shadow-2xs"
+          : isSelected
+          ? "border-primary bg-primary-50 shadow-sm cursor-move"
           : isDropTarget
-          ? "border-primary border-2 bg-primary-50"
-          : "border-line-alt hover:border-primary hover:bg-surface-subtle hover:shadow-md"
-      }`}
+          ? "border-primary border-2 bg-primary-50 cursor-move"
+          : "border-line-alt hover:border-primary hover:bg-surface-subtle hover:shadow-md cursor-move"
+      } ${field.hiddenField ? "opacity-60 border-dashed" : ""} ${field.customCssClass || ""}`}
       onClick={onFieldClick}
     >
       {/* Drop indicator line */}
@@ -646,21 +1061,85 @@ export default function FieldRenderer({
         <div className="absolute -top-1 left-0 right-0 h-0.5 bg-primary"></div>
       )}
 
-      <div className="flex items-start gap-3">
-        <GripVertical className="w-5 h-5 text-fg-subtle-alt flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing" />
+      <div className="flex items-start gap-2.5 w-full">
+        {!isPreview && (
+          <GripVertical className="w-4 h-4 text-fg-subtle-alt flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing" />
+        )}
 
-        <div className="flex-1 min-w-0">
-          <label
-            className="block text-sm font-medium mb-2"
-            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
-          >
-            {field.label || field.name} {field.required && <span className="text-danger-fg-500">*</span>}{" "}
-            {field.essential && (
-              <span className="text-xs px-2 py-0.5 bg-primary-100 text-primary-fg-700 rounded-full font-medium">
-                Essential
-              </span>
+        <div className={`flex-1 min-w-0 w-full ${field.readOnly ? "opacity-80" : ""}`}>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label
+              className="block text-sm font-medium truncate"
+              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
+            >
+              {field.label || field.name} {field.required && <span className="text-danger-fg-500">*</span>}{" "}
+              {field.essential && (
+                <span className="text-xs px-2 py-0.5 bg-primary-100 text-primary-fg-700 rounded-full font-medium">
+                  Essential
+                </span>
+              )}
+              {field.hiddenField && (
+                <span className="ml-1.5 text-[10px] px-2 py-0.5 bg-surface-muted text-fg-muted rounded-full font-semibold">
+                  Hidden
+                </span>
+              )}
+              {field.readOnly && (
+                <span className="ml-1.5 text-[10px] px-2 py-0.5 bg-surface-muted text-fg-muted rounded-full font-semibold">
+                  Read-only
+                </span>
+              )}
+            </label>
+
+            {/* Hover Toolbar (inline top-right so body uses 100% width; hidden in preview) */}
+            {!isPreview && (
+            <div
+              className={`flex items-center gap-0.5 shrink-0 transition-opacity ${
+                isHovered || isSelected ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onFieldClick();
+                }}
+                className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
+                title="Settings"
+              >
+                <SettingsIcon className="w-3.5 h-3.5 text-fg-muted-alt group-hover/btn:text-primary" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDuplicate();
+                }}
+                className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
+                title="Duplicate"
+              >
+                <Copy className="w-3.5 h-3.5 text-fg-muted-alt group-hover/btn:text-primary" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onConditionalLogic();
+                }}
+                className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
+                title="Conditional Logic"
+              >
+                <Zap className="w-3.5 h-3.5 text-fg-muted-alt group-hover/btn:text-warning-fg-500" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete();
+                }}
+                className="p-1.5 hover:bg-danger-100 rounded transition-colors group/btn"
+                title="Delete"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-fg-muted-alt group-hover/btn:text-danger-fg-600" />
+              </button>
+            </div>
             )}
-          </label>
+          </div>
 
           {renderFieldInput()}
 
@@ -669,54 +1148,6 @@ export default function FieldRenderer({
               {field.helpText}
             </p>
           )}
-        </div>
-
-        {/* Hover Toolbar */}
-        <div
-          className={`flex items-center gap-1 transition-opacity ${
-            isHovered || isSelected ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onFieldClick();
-            }}
-            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
-            title="Settings"
-          >
-            <SettingsIcon className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-primary" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDuplicate();
-            }}
-            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
-            title="Duplicate"
-          >
-            <Copy className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-primary" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onConditionalLogic();
-            }}
-            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
-            title="Conditional Logic"
-          >
-            <Zap className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-warning-fg-500" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
-            }}
-            className="p-1.5 hover:bg-danger-100 rounded transition-colors group/btn"
-            title="Delete"
-          >
-            <Trash2 className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-danger-fg-600" />
-          </button>
         </div>
       </div>
     </div>

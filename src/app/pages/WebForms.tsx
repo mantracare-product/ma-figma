@@ -1489,13 +1489,15 @@ export default function WebForms() {
                     },
                   ]}
                   leftElement={
-                    <div className="inline-flex border border-border rounded-lg overflow-hidden shrink-0 ml-1">
+                    <div className="inline-flex items-center p-1 bg-muted/60 border border-border rounded-xl gap-0.5 shrink-0 ml-1">
                       {(["forms", "flows"] as const).map(sub => (
                         <button
                           key={sub}
                           onClick={() => setFormsSubTab(sub)}
-                          className={`px-3 py-1 text-xs font-medium transition-colors ${
-                            formsSubTab === sub ? "bg-scrim text-fg-on-emphasis" : "bg-surface text-fg-muted-alt2 hover:bg-surface-subtle"
+                          className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                            formsSubTab === sub
+                              ? "bg-surface text-foreground shadow-2xs"
+                              : "text-muted-foreground hover:text-foreground"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -2064,13 +2066,15 @@ export default function WebForms() {
                         </div>
 
                         {/* Secondary sub-tab row (All Forms / Form Flows) */}
-                        <div className="inline-flex border border-border rounded-lg overflow-hidden shrink-0">
+                        <div className="inline-flex items-center p-1 bg-muted/60 border border-border rounded-xl gap-0.5 shrink-0">
                           {(["forms", "flows"] as const).map(sub => (
                             <button
                               key={sub}
                               onClick={() => setFormsSubTab(sub)}
-                              className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                                formsSubTab === sub ? "bg-scrim text-fg-on-emphasis" : "bg-surface text-fg-muted-alt2 hover:bg-surface-subtle"
+                              className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                formsSubTab === sub
+                                  ? "bg-surface text-foreground shadow-2xs"
+                                  : "text-muted-foreground hover:text-foreground"
                               }`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >

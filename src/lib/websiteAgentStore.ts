@@ -16,6 +16,7 @@ export interface WebsiteAgentRule {
   name: string;
   description?: string;
   connected_channel?: string; // Single WebsiteChannel id
+  connected_channels?: string[]; // Multiple Companion counselor ids
   connected_channel_name?: string;
   is_active: boolean;
   enabled: boolean;
@@ -56,6 +57,8 @@ export interface WebsiteAgentRule {
   resolve_mode: "condition" | "inactivity" | "transferred_to_team";
   resolve_condition_prompt?: string;
   resolve_after_hours?: number;
+  allow_booking_appointment?: boolean;
+  allow_assign_stage_by_description?: boolean;
 
   direction: RuleDirection;
   createdAt?: string;

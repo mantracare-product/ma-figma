@@ -104,7 +104,10 @@ export default function WebsiteAgentDrawer({
   const { channels: companionChannels } = useCompanionChannels();
   const activeChannelList = channelType === "companion" ? companionChannels : websiteChannels;
 
-  const workflows = useMemo(() => getStoredProcesses(), [isOpen]);
+  const workflows = useMemo(
+    () => getStoredProcesses().filter((p) => (p.entityType || "client") === "client"),
+    [isOpen]
+  );
   const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
   const departments = useMemo(() => getStoredDepartments(), [isOpen]);
   const contactCategories = useMemo(() => getContactCategories(), [isOpen]);
@@ -115,6 +118,9 @@ export default function WebsiteAgentDrawer({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [connectedChannel, setConnectedChannel] = useState<string>("");
+  const [selectedChannels, setSelectedChannels] = useState<string[]>([]);
+  const [channelDropdownOpen, setChannelDropdownOpen] = useState(false);
+  const channelDropdownRef = useRef<HTMLDivElement>(null);
 
   // ── Section 2: When it runs ──
   const [triggerType, setTriggerType] = useState<WebsiteTriggerType>("new_message");
@@ -160,6 +166,8 @@ export default function WebsiteAgentDrawer({
   const [resolveConditionPrompt, setResolveConditionPrompt] = useState("");
   const [resolveAfterHours, setResolveAfterHours] = useState<number>(24);
   const [isCustomHours, setIsCustomHours] = useState<boolean>(false);
+  const [allowBookingAppointment, setAllowBookingAppointment] = useState<boolean>(false);
+  const [allowAssignStageByDescription, setAllowAssignStageByDescription] = useState<boolean>(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -287,6 +295,14 @@ export default function WebsiteAgentDrawer({
       setName(rule.name || "");
       setDescription(rule.description || "");
       setConnectedChannel(targetChannelId);
+      setSelectedChannels(
+        Array.isArray(rule.connected_channels) && rule.connected_channels.length > 0
+          ? rule.connected_channels
+          : targetChannelId
+          ? [targetChannelId]
+          : []
+      );
+      setChannelDropdownOpen(false);
       setTriggerType(rule.trigger_type || "new_message");
       setTriggerPrompt(rule.trigger_prompt || "");
       setSelectedReqIds(rule.requirement_ids || []);
@@ -346,11 +362,15 @@ export default function WebsiteAgentDrawer({
       const hrs = Math.min(24, Math.max(1, rule.resolve_after_hours || 24));
       setResolveAfterHours(hrs);
       setIsCustomHours(![1, 2, 4, 6, 12, 24].includes(hrs));
+      setAllowBookingAppointment(Boolean(rule.allow_booking_appointment));
+      setAllowAssignStageByDescription(Boolean(rule.allow_assign_stage_by_description));
       setOpenSection(1);
     } else {
       setName("");
       setDescription("");
       setConnectedChannel(targetChannelId);
+      setSelectedChannels(targetChannelId ? [targetChannelId] : []);
+      setChannelDropdownOpen(false);
       setTriggerType("new_message");
       setTriggerPrompt("");
       setSelectedReqIds([]);
@@ -398,6 +418,8 @@ export default function WebsiteAgentDrawer({
       setResolveConditionPrompt("");
       setResolveAfterHours(24);
       setIsCustomHours(false);
+      setAllowBookingAppointment(false);
+      setAllowAssignStageByDescription(false);
       setOpenSection(1);
     }
   }, [rule, isOpen]);
@@ -597,7 +619,14 @@ export default function WebsiteAgentDrawer({
       return;
     }
 
-    const chosenChannelObj = websiteChannels.find((c) => c.id === connectedChannel);
+    const chosenChannelObj = activeChannelList.find((c) => c.id === connectedChannel);
+    const chosenChannelNames =
+      channelType === "companion"
+        ? activeChannelList
+            .filter((c) => selectedChannels.includes(c.id))
+            .map((c) => c.name)
+            .join(", ")
+        : chosenChannelObj?.name || rule?.connected_channel_name;
     const reqNames = selectedReqIds.map(
       (id) => availableRequirements.find((r) => r.id === id)?.label || id
     );
@@ -610,8 +639,12 @@ export default function WebsiteAgentDrawer({
       id: rule?.id || `web-rule-${Date.now()}`,
       name: name.trim(),
       description: description.trim() || undefined,
-      connected_channel: chosenChannelObj?.id || connectedChannel,
-      connected_channel_name: chosenChannelObj?.name || rule?.connected_channel_name,
+      connected_channel:
+        channelType === "companion"
+          ? selectedChannels[0] || "all"
+          : chosenChannelObj?.id || connectedChannel,
+      connected_channels: channelType === "companion" ? selectedChannels : undefined,
+      connected_channel_name: chosenChannelNames || rule?.connected_channel_name,
       is_active: isActive,
       enabled: isActive,
       priority: rule?.priority || rules.length + 1,
@@ -645,6 +678,8 @@ export default function WebsiteAgentDrawer({
       resolve_condition_prompt: resolveMode === "condition" ? resolveConditionPrompt.trim() : undefined,
       resolve_after_hours:
         resolveMode === "inactivity" ? Math.min(24, Math.max(1, resolveAfterHours)) : undefined,
+      allow_booking_appointment: allowBookingAppointment,
+      allow_assign_stage_by_description: allowAssignStageByDescription,
       direction: "inbound",
       createdAt: rule?.createdAt || new Date().toISOString().substring(0, 10),
       updatedAt: new Date().toISOString().substring(0, 10),
@@ -763,39 +798,88 @@ export default function WebsiteAgentDrawer({
                 />
               </div>
 
-              <div>
+              <div ref={channelDropdownRef} className="relative">
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                  <span>{channelType === "companion" ? "Choose Bot" : "Connected Website Channel"}</span>
+                  <span>{channelType === "companion" ? "Choose Bots" : "Connected Website Channel"}</span>
                   <span className="text-danger-fg-500 ml-0.5">*</span>
                   <InfoTip
                     text={
                       channelType === "companion"
-                        ? "Choose which Help Desk Counselor bot this agent rule applies to."
+                        ? "Select one or more Help Desk Counselor bots this agent rule applies to."
                         : "Each Website Agent applies to a single Website Channel."
                     }
                   />
                 </label>
-                <Select
-                  value={connectedChannel}
-                  onValueChange={(val) => handleConnectedChannelChange(val)}
-                >
-                  <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
-                    <SelectValue
-                      placeholder={
-                        channelType === "companion"
-                          ? "No bots available"
-                          : "No Website Channels available"
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent className="z-[700]">
-                    {activeChannelList.map((ch) => (
-                      <SelectItem key={ch.id} value={ch.id}>
-                        {ch.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {channelType === "companion" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setChannelDropdownOpen((o) => !o)}
+                      className="w-full h-10 px-3 rounded-lg border border-line bg-surface hover:border-line-strong flex items-center justify-between text-sm text-fg cursor-pointer transition-colors"
+                    >
+                      <span className="truncate">
+                        {selectedChannels.length === 0
+                          ? "Select bots..."
+                          : selectedChannels.length === 1
+                          ? activeChannelList.find((c) => c.id === selectedChannels[0])?.name || "1 bot selected"
+                          : `${selectedChannels.length} bots selected`}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-fg-subtle transition-transform ${
+                          channelDropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {channelDropdownOpen && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-line bg-surface shadow-xl p-1.5 max-h-56 overflow-y-auto space-y-0.5">
+                        {activeChannelList.length === 0 ? (
+                          <div className="px-3 py-2 text-xs text-fg-muted">No bots available</div>
+                        ) : (
+                          activeChannelList.map((ch) => {
+                            const checked = selectedChannels.includes(ch.id);
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => {
+                                  const next = checked
+                                    ? selectedChannels.filter((id) => id !== ch.id)
+                                    : [...selectedChannels, ch.id];
+                                  setSelectedChannels(next);
+                                  handleConnectedChannelChange(next[0] || "");
+                                }}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
+                                  checked
+                                    ? "bg-primary-50/70 text-brand-fg font-semibold"
+                                    : "text-fg-secondary hover:bg-surface-subtle"
+                                }`}
+                              >
+                                <span className="truncate">{ch.name}</span>
+                                {checked && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <Select
+                    value={connectedChannel}
+                    onValueChange={(val) => handleConnectedChannelChange(val)}
+                  >
+                    <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg">
+                      <SelectValue placeholder="No Website Channels available" />
+                    </SelectTrigger>
+                    <SelectContent className="z-[700]">
+                      {activeChannelList.map((ch) => (
+                        <SelectItem key={ch.id} value={ch.id}>
+                          {ch.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
                 {errors.connectedChannel && (
                   <p className="text-xs text-danger-fg-500 mt-1">{errors.connectedChannel}</p>
                 )}
@@ -1155,7 +1239,7 @@ export default function WebsiteAgentDrawer({
             <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
-                  <span>Assign to process workflow</span>
+                  <span>Default workflow assignment</span>
                 </label>
                 <Select
                   value={workflowId || "__none__"}
@@ -1173,6 +1257,40 @@ export default function WebsiteAgentDrawer({
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              {/* Allow booking appointment */}
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
+                  <span>Allow booking appointment</span>
+                  <InfoTip text="Lets the agent book appointments during the conversation." />
+                </label>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowBookingAppointment}
+                    onChange={(e) => setAllowBookingAppointment(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+              </div>
+
+              {/* Allow agent to assign process stage matching the description */}
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
+                  <span>Allow agent to assign process stage matching the description</span>
+                  <InfoTip text="Lets the agent move the client to the process stage whose description matches the conversation." />
+                </label>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowAssignStageByDescription}
+                    onChange={(e) => setAllowAssignStageByDescription(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
               </div>
 
               <div>

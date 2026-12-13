@@ -47,6 +47,8 @@ import {
   Check,
   Scissors,
   PenTool,
+  CreditCard,
+  Braces,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { toast } from "sonner";
@@ -58,6 +60,15 @@ import type { CustomField } from "../context/ClientFieldsContext";
 import { useFieldRegistry, FieldModule, FieldInputType } from "../context/FieldRegistryContext";
 import type { FieldDefinition } from "../context/FieldRegistryContext";
 import VariablePickerButton from "../components/process/VariablePickerButton";
+import DocumentSelectFieldsModal from "../components/ui/DocumentSelectFieldsModal";
+import { getStoredProcesses } from "../../lib/useProcessStore";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { CreateFieldModal, SelectFieldsModal } from "../components/help/FieldManager";
 import { INITIAL_FORMS } from "../../data/forms";
 
@@ -84,6 +95,26 @@ interface FormField {
   module?: FieldModule;
   sourceType?: "system" | "custom" | "template";
   sourceFieldKey?: string;
+  customCssClass?: string;
+  hiddenField?: boolean;
+  readOnly?: boolean;
+  appointmentPipelineId?: string;
+  invoicePipelineId?: string;
+  collectAdvancePayment?: boolean;
+  advancePercentage?: number;
+  linkedAppointmentFieldId?: number;
+  paymentMode?: string;
+  pageIndex?: number;
+  conditionalLogic?: {
+    enabled: boolean;
+    action: "show" | "hide";
+    match: "all" | "any";
+    rules: Array<{ id: string; fieldId: string; operator: string; value: string }>;
+  };
+  validationRules?: {
+    match: "all" | "any";
+    rules: Array<{ id: string; operator: string; value?: string; errorMessage?: string }>;
+  };
 }
 
 interface Template {
@@ -118,6 +149,18 @@ export default function FormBuilder({
   const location = useLocation();
   const { getAllFields, addCustomField } = useFieldRegistry();
   const { customFieldsClients } = useClientFields();
+  const [variableModalTarget, setVariableModalTarget] = useState<
+    | { kind: "option"; optionId: number }
+    | { kind: "condition"; ruleId: string }
+    | { kind: "validation"; ruleId: string }
+    | null
+  >(null);
+  const [previewPage, setPreviewPage] = useState(0);
+  const [activeBuilderPage, setActiveBuilderPage] = useState(0);
+  const [builderPageCount, setBuilderPageCount] = useState(1);
+  const allProcesses = getStoredProcesses();
+  const appointmentPipelines = allProcesses.filter((p) => p.entityType === "appointment");
+  const invoicePipelines = allProcesses.filter((p) => p.entityType === "invoice");
   const systemFields = getAllFields("client").filter(f => f.source === "system");
   const template = location.state?.template as Template | undefined;
   const locationForm = location.state?.form as any;
@@ -137,6 +180,11 @@ export default function FormBuilder({
   const [formDescription, setFormDescription] = useState("");
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [submitButtonText, setSubmitButtonText] = useState("");
+  const [enableMultiStep, setEnableMultiStep] = useState(false);
+  const [progressBar, setProgressBar] = useState("Progress Bar");
+  const [progressTracking, setProgressTracking] = useState<"page" | "field">("page");
+  const [prevButtonText, setPrevButtonText] = useState("Back");
+  const [nextButtonText, setNextButtonText] = useState("Next");
   const [backgroundTheme, setBackgroundTheme] = useState<"light" | "dark">("light");
   const [typography, setTypography] = useState("Open Sans (Friendly)");
   const [buttonColor, setButtonColor] = useState("#007AFF");
@@ -648,6 +696,7 @@ export default function FormBuilder({
       name: fieldName,
       type: fieldType,
       placeholder: defaultPlaceholder,
+      pageIndex: activeBuilderPage,
       required: false,
       essential: false,
       label: fieldName,
@@ -1031,6 +1080,61 @@ export default function FormBuilder({
             <div className="flex gap-4 h-full items-start">
               {/* Left: Canvas Area (fills drawer width together with right panel with 16px gap) */}
               <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1 space-y-3.5 pb-4">
+                {/* Top Page Bar: Page 1, Page 2... + Add Page Icon */}
+                <div className="flex items-center gap-1.5 flex-wrap bg-surface border border-line rounded-xl p-1.5 shadow-2xs">
+                  {Array.from({ length: builderPageCount }).map((_, idx) => {
+                    const isActive = activeBuilderPage === idx;
+                    return (
+                      <div
+                        key={idx}
+                        onClick={() => setActiveBuilderPage(idx)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                          isActive
+                            ? "bg-emphasis text-fg-on-emphasis shadow-2xs"
+                            : "text-fg-secondary hover:bg-surface-subtle"
+                        }`}
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        <span>Page {idx + 1}</span>
+                        {builderPageCount > 1 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFormFields((prev) =>
+                                prev
+                                  .filter((f) => (f.pageIndex ?? 0) !== idx)
+                                  .map((f) => ({
+                                    ...f,
+                                    pageIndex: (f.pageIndex ?? 0) > idx ? (f.pageIndex ?? 0) - 1 : (f.pageIndex ?? 0),
+                                  }))
+                              );
+                              setBuilderPageCount((c) => Math.max(1, c - 1));
+                              setActiveBuilderPage((p) => Math.max(0, Math.min(p, builderPageCount - 2)));
+                            }}
+                            className={`p-0.5 rounded hover:bg-scrim/20 ${isActive ? "text-fg-on-emphasis/80" : "text-fg-muted"}`}
+                            title="Remove page"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextIdx = builderPageCount;
+                      setBuilderPageCount((c) => c + 1);
+                      setActiveBuilderPage(nextIdx);
+                    }}
+                    className="w-7 h-7 rounded-lg border border-dashed border-line-strong hover:border-brand hover:bg-primary-50/40 text-fg-secondary hover:text-brand-fg flex items-center justify-center transition-colors cursor-pointer"
+                    title="Add Page"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
                 {/* Form Fields Canvas Drop Zone */}
                 <div
                   onDragOver={handleDragOver}
@@ -1039,7 +1143,7 @@ export default function FormBuilder({
                     draggedFieldType ? "border-primary-500 bg-primary-50/50" : "border-line-strong-alt hover:border-line-stronger-alt"
                   }`}
                 >
-                  {formFields.length === 0 ? (
+                  {formFields.filter((f) => (f.pageIndex ?? 0) === activeBuilderPage).length === 0 ? (
                     <div className="text-center py-7">
                       <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-fg-600 flex items-center justify-center mx-auto mb-2">
                         <LayoutGrid className="w-5 h-5" />
@@ -1052,13 +1156,16 @@ export default function FormBuilder({
                       </p>
                     </div>
                   ) : (
-                    formFields.map((field) => (
+                    formFields
+                      .filter((f) => (f.pageIndex ?? 0) === activeBuilderPage)
+                      .map((field) => (
                       <FieldRenderer
                         key={field.id}
                         field={field}
                         isSelected={selectedField?.id === field.id}
                         isDropTarget={dropTargetId === field.id && draggedFieldId !== field.id}
                         fieldValue={fieldValues[field.id]}
+                        allFieldValues={fieldValues}
                         onFieldClick={() => handleFieldClick(field)}
                         onFieldChange={(value) => setFieldValues({ ...fieldValues, [field.id]: value })}
                         onDuplicate={() => handleDuplicateField(field)}
@@ -1066,33 +1173,44 @@ export default function FormBuilder({
                         onDragStart={(e) => handleFieldDragStart(e, field.id)}
                         onDragOver={(e) => handleFieldDragOver(e, field.id)}
                         onDrop={(e) => handleFieldDrop(e, field.id)}
-                        onConditionalLogic={() => toast.info("Conditional logic coming soon")}
+                        onConditionalLogic={() => {
+                          setSelectedField(field);
+                          setActiveSection("conditional");
+                        }}
                       />
                     ))
                   )}
                 </div>
 
-                {/* Slim Submit Button Text Row */}
-                <div className="bg-surface border border-border rounded-xl p-3 shadow-2xs flex items-center justify-between gap-3">
-                  <div className="shrink-0">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                      Submit Button Text
-                    </label>
-                  </div>
-                  <div className="flex-1 max-w-xs flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={submitButtonText}
-                      onChange={(e) => setSubmitButtonText(e.target.value)}
-                      maxLength={30}
-                      className="w-full px-3 py-1.5 text-xs font-medium border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                      style={{ fontFamily: 'Outfit, sans-serif' }}
-                    />
-                    <span className="text-[10px] text-fg-subtle-alt font-mono shrink-0">
-                      {submitButtonText.length}/30
-                    </span>
-                  </div>
-                </div>
+                {/* Slim Page Action Button Text Row (Next on non-last pages, Submit on single/last page) */}
+                {(() => {
+                  const isMultiNonLast = builderPageCount > 1 && activeBuilderPage < builderPageCount - 1;
+                  const activeBtnText = isMultiNonLast ? nextButtonText : submitButtonText;
+                  const setActiveBtnText = isMultiNonLast ? setNextButtonText : setSubmitButtonText;
+                  return (
+                    <div className="bg-surface border border-border rounded-xl p-3 shadow-2xs flex items-center justify-between gap-3">
+                      <div className="shrink-0">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          {isMultiNonLast ? "Next Button Text" : "Submit Button Text"}
+                        </label>
+                      </div>
+                      <div className="flex-1 max-w-xs flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={activeBtnText}
+                          onChange={(e) => setActiveBtnText(e.target.value)}
+                          placeholder={isMultiNonLast ? "Next" : "Submit"}
+                          maxLength={30}
+                          className="w-full px-3 py-1.5 text-xs font-medium border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                          style={{ fontFamily: 'Outfit, sans-serif' }}
+                        />
+                        <span className="text-[10px] text-fg-subtle-alt font-mono shrink-0">
+                          {activeBtnText.length}/30
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Right: Fixed-width (320px) sticky & scrolls independently */}
@@ -1151,8 +1269,8 @@ export default function FormBuilder({
                               />
                             </div>
 
-                            {/* Placeholder */}
-                            {!["checkbox", "radio", "divider", "section-break", "pagebreak", "page-break", "signature", "rating", "html", "html-block"].includes(selectedField.type) && (
+                            {/* Placeholder (blocked for grouped Book Appointment & Record Payment) */}
+                            {!["checkbox", "radio", "divider", "section-break", "pagebreak", "page-break", "signature", "rating", "html", "html-block", "book_appointment", "record_payment"].includes(selectedField.type) && (
                               <div>
                                 <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Placeholder
@@ -1196,22 +1314,30 @@ export default function FormBuilder({
                               />
                             </div>
 
-                            {/* Required Toggle */}
+                            {/* Required Field (heading outside bordered box) */}
                             {!["page-break", "pagebreak", "section-break", "divider", "html", "html-block"].includes(selectedField.type) && (
-                              <div className="flex items-center justify-between">
-                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                              <div>
+                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Required Field
                                 </label>
-                                <button
-                                  onClick={() => handleUpdateField({ ...selectedField, required: !selectedField.required })}
-                                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${selectedField.required ? "bg-primary" : "bg-surface-strong-alt"
+                                <div className="p-3 rounded-lg border border-border bg-surface-subtle/40 flex items-center justify-between gap-3">
+                                  <span className="text-[11px] text-fg-muted leading-snug">
+                                    Make this field mandatory before form submission
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateField({ ...selectedField, required: !selectedField.required })}
+                                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                      selectedField.required ? "bg-primary" : "bg-surface-strong-alt"
                                     }`}
-                                >
-                                  <span
-                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${selectedField.required ? "translate-x-5" : "translate-x-0.5"
+                                  >
+                                    <span
+                                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
+                                        selectedField.required ? "translate-x-5" : "translate-x-0.5"
                                       }`}
-                                  />
-                                </button>
+                                    />
+                                  </button>
+                                </div>
                               </div>
                             )}
 
@@ -1265,94 +1391,46 @@ export default function FormBuilder({
                                     Add Option
                                   </button>
                                 </div>
-                                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                                   {selectedField.options?.map((option, index) => (
-                                    <div key={option.id} className="border border-line-alt rounded-lg p-2 space-y-2">
-                                      <div className="flex items-center justify-between">
-                                        <span className="text-xs font-medium text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                          Option {index + 1}
-                                        </span>
-                                        <button
-                                          onClick={() => {
-                                            const newOptions = selectedField.options?.filter((o) => o.id !== option.id);
-                                            handleUpdateField({ ...selectedField, options: newOptions });
-                                          }}
-                                          className="p-1 hover:bg-danger-50 rounded text-danger-fg-600"
-                                        >
-                                          <Trash2 className="w-3 h-3" />
-                                        </button>
-                                      </div>
-                                      <div>
-                                        <label className="block text-xs mb-1 text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                          Label
-                                        </label>
+                                    <div key={option.id} className="flex items-center gap-1.5">
+                                      <div className="relative flex-1">
                                         <input
                                           type="text"
                                           value={option.label}
                                           onChange={(e) => {
+                                            const val = e.target.value;
                                             const newOptions = selectedField.options?.map((o) =>
-                                              o.id === option.id ? { ...o, label: e.target.value } : o
+                                              o.id === option.id
+                                                ? { ...o, label: val, value: val.toLowerCase().replace(/\s+/g, "_") }
+                                                : o
                                             );
                                             handleUpdateField({ ...selectedField, options: newOptions });
                                           }}
-                                          className="w-full px-2 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                          className="w-full pl-2.5 pr-8 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface"
                                           style={{ fontFamily: 'Outfit, sans-serif' }}
-                                          placeholder="Display text"
+                                          placeholder={`Option ${index + 1}`}
                                         />
+                                        <button
+                                          type="button"
+                                          onClick={() => setVariableModalTarget({ kind: "option", optionId: option.id })}
+                                          title="Insert Variable"
+                                          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary-50 text-fg-muted hover:text-brand-fg transition-colors cursor-pointer"
+                                        >
+                                          <Braces className="w-3.5 h-3.5" />
+                                        </button>
                                       </div>
-                                      <div className="space-y-2">
-                                        {/* Source row: Insert Variable trigger + chip */}
-                                        <div>
-                                          <div className="flex items-center justify-between mb-1">
-                                            <label className="block text-xs text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>Source</label>
-                                            <VariablePickerButton
-                                              mode="replace"
-                                              value={option.sourceVariable || ""}
-                                              onChange={(newValue) => {
-                                                const newOptions = selectedField.options?.map((o) =>
-                                                  o.id === option.id ? { ...o, sourceVariable: newValue } : o
-                                                );
-                                                handleUpdateField({ ...selectedField, options: newOptions });
-                                              }}
-                                              label="{ } Insert Variable"
-                                            />
-                                          </div>
-                                          {option.sourceVariable && (
-                                            <div className="flex items-center justify-between px-2 py-1 bg-primary-50 border border-primary-200 rounded text-xs">
-                                              <span className="font-mono text-primary-fg-700" style={{ fontFamily: 'Outfit, sans-serif' }}>{option.sourceVariable}</span>
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  const newOptions = selectedField.options?.map((o) =>
-                                                    o.id === option.id ? { ...o, sourceVariable: "" } : o
-                                                  );
-                                                  handleUpdateField({ ...selectedField, options: newOptions });
-                                                }}
-                                                className="text-primary-fg-400 hover:text-primary-fg-600 ml-2"
-                                              >
-                                                <X className="w-3 h-3" />
-                                              </button>
-                                            </div>
-                                          )}
-                                        </div>
-                                        {/* Value row: always-editable, fully independent of Source */}
-                                        <div>
-                                          <label className="block text-xs mb-1 text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>Value</label>
-                                          <input
-                                            type="text"
-                                            value={option.value}
-                                            onChange={(e) => {
-                                              const newOptions = selectedField.options?.map((o) =>
-                                                o.id === option.id ? { ...o, value: e.target.value } : o
-                                              );
-                                              handleUpdateField({ ...selectedField, options: newOptions });
-                                            }}
-                                            className="w-full px-2 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                            style={{ fontFamily: 'Outfit, sans-serif' }}
-                                            placeholder="Submitted value"
-                                          />
-                                        </div>
-                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const newOptions = selectedField.options?.filter((o) => o.id !== option.id);
+                                          handleUpdateField({ ...selectedField, options: newOptions });
+                                        }}
+                                        className="p-1.5 hover:bg-danger-50 rounded-lg text-danger-fg-600 cursor-pointer shrink-0"
+                                        title="Remove option"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
                                     </div>
                                   ))}
                                 </div>
@@ -1928,6 +2006,197 @@ export default function FormBuilder({
                               </div>
                             )}
 
+                            {/* Book Appointment Pipeline & Advance Payment Settings */}
+                            {selectedField.type === "book_appointment" && (
+                              <div className="pt-3 border-t border-line-alt space-y-3">
+                                <div>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                                    Appointment Pipeline
+                                  </label>
+                                  <Select
+                                    value={selectedField.appointmentPipelineId || "__none__"}
+                                    onValueChange={(val) =>
+                                      handleUpdateField({
+                                        ...selectedField,
+                                        appointmentPipelineId: val === "__none__" ? "" : val,
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="w-full h-9 px-2.5 border border-border rounded-lg text-xs bg-surface">
+                                      <SelectValue placeholder="Select Appointment Pipeline..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[700]">
+                                      <SelectItem value="__none__">None</SelectItem>
+                                      {(appointmentPipelines.length > 0 ? appointmentPipelines : allProcesses).map((p) => (
+                                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <div>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                                    Collect Advance Payment
+                                  </label>
+                                  <div className="p-3 rounded-lg border border-border bg-surface-subtle/40 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-3">
+                                      <span className="text-[11px] text-fg-muted leading-snug">
+                                        Auto-adds read-only payment field synced to appointment service
+                                      </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const nextVal = !selectedField.collectAdvancePayment;
+                                        const pct = selectedField.advancePercentage ?? 100;
+                                        const updatedApt = {
+                                          ...selectedField,
+                                          collectAdvancePayment: nextVal,
+                                          advancePercentage: pct,
+                                        };
+                                        const targetPageIdx = selectedField.pageIndex ?? activeBuilderPage;
+                                        if (nextVal) {
+                                          const alreadyLinked = formFields.some(
+                                            (f) => f.linkedAppointmentFieldId === selectedField.id
+                                          );
+                                          if (!alreadyLinked) {
+                                            const paymentField: FormField = {
+                                              id: Date.now(),
+                                              name: "Advance Payment",
+                                              label: "Advance Payment",
+                                              type: "record_payment",
+                                              placeholder: "",
+                                              required: true,
+                                              essential: false,
+                                              readOnly: true,
+                                              linkedAppointmentFieldId: selectedField.id,
+                                              advancePercentage: pct,
+                                              paymentMode: "card",
+                                              pageIndex: targetPageIdx,
+                                            };
+                                            const idx = formFields.findIndex((f) => f.id === selectedField.id);
+                                            const nextFields = formFields.map((f) =>
+                                              f.id === selectedField.id ? updatedApt : f
+                                            );
+                                            nextFields.splice(idx + 1, 0, paymentField);
+                                            setFormFields(nextFields);
+                                            setSelectedField(updatedApt);
+                                            toast.success("Added linked Advance Payment field");
+                                            return;
+                                          }
+                                          const syncedFields = formFields.map((f) =>
+                                            f.id === selectedField.id
+                                              ? updatedApt
+                                              : f.linkedAppointmentFieldId === selectedField.id
+                                              ? { ...f, pageIndex: targetPageIdx, advancePercentage: pct }
+                                              : f
+                                          );
+                                          setFormFields(syncedFields);
+                                          setSelectedField(updatedApt);
+                                          return;
+                                        } else {
+                                          const nextFields = formFields
+                                            .filter((f) => f.linkedAppointmentFieldId !== selectedField.id)
+                                            .map((f) => (f.id === selectedField.id ? updatedApt : f));
+                                          setFormFields(nextFields);
+                                          setSelectedField(updatedApt);
+                                          return;
+                                        }
+                                        handleUpdateField(updatedApt);
+                                      }}
+                                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                        selectedField.collectAdvancePayment ? "bg-primary" : "bg-surface-strong-alt"
+                                      }`}
+                                    >
+                                      <span
+                                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
+                                          selectedField.collectAdvancePayment ? "translate-x-5" : "translate-x-0.5"
+                                        }`}
+                                      />
+                                    </button>
+                                  </div>
+
+                                  {selectedField.collectAdvancePayment && (
+                                    <div className="pt-2 border-t border-line-subtle">
+                                      <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                        Advance Payment (%)
+                                      </label>
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={100}
+                                        value={selectedField.advancePercentage ?? 100}
+                                        onChange={(e) => {
+                                          const pct = Math.min(100, Math.max(1, Number(e.target.value) || 100));
+                                          const updatedApt = { ...selectedField, advancePercentage: pct };
+                                          const nextFields = formFields.map((f) =>
+                                            f.id === selectedField.id
+                                              ? updatedApt
+                                              : f.linkedAppointmentFieldId === selectedField.id
+                                              ? { ...f, advancePercentage: pct }
+                                              : f
+                                          );
+                                          setFormFields(nextFields);
+                                          setSelectedField(updatedApt);
+                                        }}
+                                        className="w-full h-9 px-2.5 border border-border rounded-lg text-xs bg-surface"
+                                      />
+                                    </div>
+                                  )}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Record Payment Invoice Pipeline & Payment Mode Settings */}
+                            {selectedField.type === "record_payment" && (
+                              <div className="pt-3 border-t border-line-alt space-y-3">
+                                <div>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                                    Invoice Pipeline
+                                  </label>
+                                  <Select
+                                    value={selectedField.invoicePipelineId || "__none__"}
+                                    onValueChange={(val) =>
+                                      handleUpdateField({
+                                        ...selectedField,
+                                        invoicePipelineId: val === "__none__" ? "" : val,
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="w-full h-9 px-2.5 border border-border rounded-lg text-xs bg-surface">
+                                      <SelectValue placeholder="Select Invoice Pipeline..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[700]">
+                                      <SelectItem value="__none__">None</SelectItem>
+                                      {(invoicePipelines.length > 0 ? invoicePipelines : allProcesses).map((p) => (
+                                        <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <div>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                                    Payment Mode
+                                  </label>
+                                  <Select
+                                    value={selectedField.paymentMode || "all"}
+                                    onValueChange={(val) => handleUpdateField({ ...selectedField, paymentMode: val })}
+                                  >
+                                    <SelectTrigger className="w-full h-9 px-2.5 border border-border rounded-lg text-xs bg-surface">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[700]">
+                                      <SelectItem value="all">All Payment Modes</SelectItem>
+                                      <SelectItem value="card">Card / Online</SelectItem>
+                                      <SelectItem value="upi_bank">UPI / Bank Transfer</SelectItem>
+                                      <SelectItem value="cash">Cash / In-Clinic</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            )}
+
                             {/* Textarea-specific settings */}
                             {selectedField.type === "textarea" && (
                               <div className="pt-3 border-t border-line-alt space-y-3">
@@ -1989,6 +2258,8 @@ export default function FormBuilder({
                               </label>
                               <input
                                 type="text"
+                                value={selectedField.customCssClass || ""}
+                                onChange={(e) => handleUpdateField({ ...selectedField, customCssClass: e.target.value })}
                                 placeholder="custom-class-name"
                                 className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
@@ -2001,25 +2272,39 @@ export default function FormBuilder({
                                 Hidden Field
                               </label>
                               <button
-                                className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
+                                type="button"
+                                onClick={() => handleUpdateField({ ...selectedField, hiddenField: !selectedField.hiddenField })}
+                                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
+                                  selectedField.hiddenField ? "bg-primary" : "bg-surface-strong-alt"
+                                }`}
                               >
-                                <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
+                                <span
+                                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
+                                    selectedField.hiddenField ? "translate-x-5" : "translate-x-0.5"
+                                  }`}
+                                />
                               </button>
                             </div>
 
                             {/* Read-only Toggle */}
-                            {["text", "textarea", "number", "email"].includes(selectedField.type) && (
-                              <div className="flex items-center justify-between">
-                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                  Read-only
-                                </label>
-                                <button
-                                  className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
-                                >
-                                  <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
-                                </button>
-                              </div>
-                            )}
+                            <div className="flex items-center justify-between">
+                              <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
+                                Read-only
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateField({ ...selectedField, readOnly: !selectedField.readOnly })}
+                                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
+                                  selectedField.readOnly ? "bg-primary" : "bg-surface-strong-alt"
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
+                                    selectedField.readOnly ? "translate-x-5" : "translate-x-0.5"
+                                  }`}
+                                />
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -2042,110 +2327,163 @@ export default function FormBuilder({
                         </button>
                         {activeSection === 'validation' && (
                           <div className="p-3 space-y-3 border-t border-line-alt">
-                            {/* Validation Summary */}
-                            <div className="bg-surface-subtle p-2.5 rounded-lg border border-line-alt/60 text-xs space-y-1">
-                              <div className="flex items-center justify-between">
-                                <span className="text-fg-muted-alt">Status:</span>
-                                <span className="font-semibold text-fg-secondary-alt">{selectedField.required ? "Required" : "Optional"}</span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="text-fg-muted-alt">Rule:</span>
-                                <span className="font-semibold text-fg-secondary-alt capitalize">{selectedField.validation || "Standard input validation"}</span>
-                              </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold uppercase text-fg-muted-alt">Match Conditions</span>
+                              <Select
+                                value={selectedField.validationRules?.match || "all"}
+                                onValueChange={(val) =>
+                                  handleUpdateField({
+                                    ...selectedField,
+                                    validationRules: {
+                                      match: val as "all" | "any",
+                                      rules: selectedField.validationRules?.rules || [],
+                                    },
+                                  })
+                                }
+                              >
+                                <SelectTrigger className="w-40 h-8 px-2.5 border border-border rounded-lg text-xs bg-surface font-semibold">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="z-[700]">
+                                  <SelectItem value="all">All conditions (AND)</SelectItem>
+                                  <SelectItem value="any">Any condition (OR)</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </div>
 
-                            {/* Validation Type (only for text/input fields) */}
-                            {["text", "email", "tel", "url", "number", "textarea"].includes(selectedField.type) && (
-                              <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                  Validation Type
-                                </label>
-                                <select
-                                  value={selectedField.validation || ""}
-                                  onChange={(e) => handleUpdateField({ ...selectedField, validation: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                  style={{ fontFamily: 'Outfit, sans-serif' }}
-                                >
-                                  <option value="">None</option>
-                                  <option value="email">Email</option>
-                                  <option value="phone">Phone Number</option>
-                                  <option value="url">URL</option>
-                                  <option value="number">Number Only</option>
-                                  <option value="alphanumeric">Alphanumeric</option>
-                                </select>
-                              </div>
-                            )}
+                            <div className="space-y-2">
+                              {(selectedField.validationRules?.rules || []).map((vRule, idx) => {
+                                const noValOps = ["is_email", "is_phone", "is_url"];
+                                const needsVal = !noValOps.includes(vRule.operator);
+                                return (
+                                  <div key={vRule.id} className="p-2.5 rounded-lg border border-line bg-surface-subtle/50 space-y-2">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[10px] font-bold uppercase text-fg-muted">Condition {idx + 1}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const next = (selectedField.validationRules?.rules || []).filter((r) => r.id !== vRule.id);
+                                          handleUpdateField({
+                                            ...selectedField,
+                                            validationRules: {
+                                              match: selectedField.validationRules?.match || "all",
+                                              rules: next,
+                                            },
+                                          });
+                                        }}
+                                        className="text-danger-fg-600 hover:bg-danger-50 p-1 rounded cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                    <Select
+                                      value={vRule.operator}
+                                      onValueChange={(val) => {
+                                        const next = (selectedField.validationRules?.rules || []).map((r) =>
+                                          r.id === vRule.id ? { ...r, operator: val } : r
+                                        );
+                                        handleUpdateField({
+                                          ...selectedField,
+                                          validationRules: {
+                                            match: selectedField.validationRules?.match || "all",
+                                            rules: next,
+                                          },
+                                        });
+                                      }}
+                                    >
+                                      <SelectTrigger className="w-full h-8 px-2.5 border border-border rounded-lg text-xs bg-surface">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent className="z-[700]">
+                                        <SelectItem value="contains">Contains</SelectItem>
+                                        <SelectItem value="not_contains">Does not contain</SelectItem>
+                                        <SelectItem value="equals">Equals</SelectItem>
+                                        <SelectItem value="not_equals">Not equals</SelectItem>
+                                        <SelectItem value="starts_with">Starts with</SelectItem>
+                                        <SelectItem value="ends_with">Ends with</SelectItem>
+                                        <SelectItem value="min_length">Min length</SelectItem>
+                                        <SelectItem value="max_length">Max length</SelectItem>
+                                        <SelectItem value="min_value">Min value</SelectItem>
+                                        <SelectItem value="max_value">Max value</SelectItem>
+                                        <SelectItem value="is_email">Valid Email</SelectItem>
+                                        <SelectItem value="is_phone">Valid Phone</SelectItem>
+                                        <SelectItem value="is_url">Valid URL</SelectItem>
+                                        <SelectItem value="matches_regex">Matches Regex</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                    {needsVal && (
+                                      <div className="relative">
+                                        <input
+                                          type="text"
+                                          value={vRule.value || ""}
+                                          onChange={(e) => {
+                                            const next = (selectedField.validationRules?.rules || []).map((r) =>
+                                              r.id === vRule.id ? { ...r, value: e.target.value } : r
+                                            );
+                                            handleUpdateField({
+                                              ...selectedField,
+                                              validationRules: {
+                                                match: selectedField.validationRules?.match || "all",
+                                                rules: next,
+                                              },
+                                            });
+                                          }}
+                                          placeholder="Static value or variable..."
+                                          className="w-full pl-2.5 pr-8 py-1.5 border border-border rounded-lg text-xs bg-surface"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => setVariableModalTarget({ kind: "validation", ruleId: vRule.id })}
+                                          title="Insert Variable"
+                                          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary-50 text-fg-muted hover:text-brand-fg cursor-pointer"
+                                        >
+                                          <Braces className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    )}
+                                    <input
+                                      type="text"
+                                      value={vRule.errorMessage || ""}
+                                      onChange={(e) => {
+                                        const next = (selectedField.validationRules?.rules || []).map((r) =>
+                                          r.id === vRule.id ? { ...r, errorMessage: e.target.value } : r
+                                        );
+                                        handleUpdateField({
+                                          ...selectedField,
+                                          validationRules: {
+                                            match: selectedField.validationRules?.match || "all",
+                                            rules: next,
+                                          },
+                                        });
+                                      }}
+                                      placeholder="Custom error message..."
+                                      className="w-full px-2 py-1.5 border border-border rounded-lg text-xs bg-surface"
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
 
-                            {/* Character Limit for text/textarea fields */}
-                            {["text", "textarea"].includes(selectedField.type) && (
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                    Min Length
-                                  </label>
-                                  <input
-                                    type="number"
-                                    placeholder="0"
-                                    className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                    Max Length
-                                  </label>
-                                  <input
-                                    type="number"
-                                    placeholder="∞"
-                                    className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Min/Max for number fields */}
-                            {selectedField.type === "number" && (
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                    Min Value
-                                  </label>
-                                  <input
-                                    type="number"
-                                    placeholder="0"
-                                    className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                    Max Value
-                                  </label>
-                                  <input
-                                    type="number"
-                                    placeholder="∞"
-                                    className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Error Message */}
-                            {["text", "textarea", "number", "email", "tel", "url", "date", "file", "select", "radio", "checkbox"].includes(selectedField.type) && (
-                              <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                                  Error Message
-                                </label>
-                                <input
-                                  type="text"
-                                  placeholder="This field is required"
-                                  className="w-full px-2.5 py-1.5 border border-border rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                  style={{ fontFamily: 'Outfit, sans-serif' }}
-                                />
-                              </div>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const existing = selectedField.validationRules?.rules || [];
+                                handleUpdateField({
+                                  ...selectedField,
+                                  validationRules: {
+                                    match: selectedField.validationRules?.match || "all",
+                                    rules: [
+                                      ...existing,
+                                      { id: `val-${Date.now()}`, operator: "contains", value: "", errorMessage: "" },
+                                    ],
+                                  },
+                                });
+                              }}
+                              className="w-full py-1.5 rounded-lg border border-dashed border-line-strong text-xs font-semibold text-brand-fg hover:bg-primary-50/40 flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              Add Validation Condition
+                            </button>
                           </div>
                         )}
                       </div>
@@ -2193,96 +2531,210 @@ export default function FormBuilder({
                         )}
                       </div>
 
-                      {/* INTEGRATIONS SECTION */}
+                      {/* CONDITIONAL LOGIC SECTION (replaces Integrations) */}
                       <div className="border border-line-alt rounded-lg">
                         <button
-                          onClick={() => toggleSection('integrations')}
+                          onClick={() => toggleSection('conditional')}
                           className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
                           <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
-                            Integrations
+                            Conditional Logic
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'integrations' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'conditional' ? 'rotate-180' : ''}`} />
                         </button>
-                        {activeSection === 'integrations' && (
+                        {activeSection === 'conditional' && (
                           <div className="p-3 border-t border-line-alt space-y-3">
-                            <div>
-                              <label className="block text-[11px] font-bold text-fg-muted-alt uppercase mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Link to Registry Field
-                              </label>
-                              <select
-                                value={selectedField.sourceFieldKey ? `${selectedField.module || "client"}:${selectedField.sourceFieldKey}` : ""}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  if (!val) {
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-medium text-fg-secondary">Enable Conditional Logic</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const curr = selectedField.conditionalLogic || { enabled: false, action: "show", match: "all", rules: [] };
+                                  handleUpdateField({
+                                    ...selectedField,
+                                    conditionalLogic: { ...curr, enabled: !curr.enabled },
+                                  });
+                                }}
+                                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
+                                  selectedField.conditionalLogic?.enabled ? "bg-primary" : "bg-surface-strong-alt"
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
+                                    selectedField.conditionalLogic?.enabled ? "translate-x-5" : "translate-x-0.5"
+                                  }`}
+                                />
+                              </button>
+                            </div>
+
+                            {selectedField.conditionalLogic?.enabled && (
+                              <div className="space-y-2.5">
+                                <div className="grid grid-cols-2 gap-2">
+                                  <Select
+                                    value={selectedField.conditionalLogic.action}
+                                    onValueChange={(val) =>
+                                      handleUpdateField({
+                                        ...selectedField,
+                                        conditionalLogic: {
+                                          ...selectedField.conditionalLogic!,
+                                          action: val as "show" | "hide",
+                                        },
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="w-full h-8 px-2 border border-border rounded-lg text-xs bg-surface">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[700]">
+                                      <SelectItem value="show">Show this field</SelectItem>
+                                      <SelectItem value="hide">Hide this field</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                  <Select
+                                    value={selectedField.conditionalLogic.match}
+                                    onValueChange={(val) =>
+                                      handleUpdateField({
+                                        ...selectedField,
+                                        conditionalLogic: {
+                                          ...selectedField.conditionalLogic!,
+                                          match: val as "all" | "any",
+                                        },
+                                      })
+                                    }
+                                  >
+                                    <SelectTrigger className="w-full h-8 px-2 border border-border rounded-lg text-xs bg-surface">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[700]">
+                                      <SelectItem value="all">All conditions (AND)</SelectItem>
+                                      <SelectItem value="any">Any condition (OR)</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                {(selectedField.conditionalLogic.rules || []).map((cRule, idx) => (
+                                  <div key={cRule.id} className="p-2.5 rounded-lg border border-line bg-surface-subtle/50 space-y-2">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[10px] font-bold uppercase text-fg-muted">If Field {idx + 1}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const next = (selectedField.conditionalLogic?.rules || []).filter((r) => r.id !== cRule.id);
+                                          handleUpdateField({
+                                            ...selectedField,
+                                            conditionalLogic: { ...selectedField.conditionalLogic!, rules: next },
+                                          });
+                                        }}
+                                        className="text-danger-fg-600 hover:bg-danger-50 p-1 rounded cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                    <Select
+                                      value={cRule.fieldId || "__none__"}
+                                      onValueChange={(val) => {
+                                        const next = (selectedField.conditionalLogic?.rules || []).map((r) =>
+                                          r.id === cRule.id ? { ...r, fieldId: val === "__none__" ? "" : val } : r
+                                        );
+                                        handleUpdateField({
+                                          ...selectedField,
+                                          conditionalLogic: { ...selectedField.conditionalLogic!, rules: next },
+                                        });
+                                      }}
+                                    >
+                                      <SelectTrigger className="w-full h-8 px-2 border border-border rounded-lg text-xs bg-surface">
+                                        <SelectValue placeholder="Select field..." />
+                                      </SelectTrigger>
+                                      <SelectContent className="z-[700]">
+                                        <SelectItem value="__none__">Select field...</SelectItem>
+                                        {formFields
+                                          .filter((f) => f.id !== selectedField.id)
+                                          .map((f) => (
+                                            <SelectItem key={f.id} value={String(f.id)}>
+                                              {f.label || f.name}
+                                            </SelectItem>
+                                          ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <Select
+                                      value={cRule.operator}
+                                      onValueChange={(val) => {
+                                        const next = (selectedField.conditionalLogic?.rules || []).map((r) =>
+                                          r.id === cRule.id ? { ...r, operator: val } : r
+                                        );
+                                        handleUpdateField({
+                                          ...selectedField,
+                                          conditionalLogic: { ...selectedField.conditionalLogic!, rules: next },
+                                        });
+                                      }}
+                                    >
+                                      <SelectTrigger className="w-full h-8 px-2 border border-border rounded-lg text-xs bg-surface">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent className="z-[700]">
+                                        <SelectItem value="equals">Equals</SelectItem>
+                                        <SelectItem value="not_equals">Not equals</SelectItem>
+                                        <SelectItem value="contains">Contains</SelectItem>
+                                        <SelectItem value="not_contains">Does not contain</SelectItem>
+                                        <SelectItem value="is_empty">Is empty</SelectItem>
+                                        <SelectItem value="is_not_empty">Is not empty</SelectItem>
+                                        <SelectItem value="greater_than">Greater than</SelectItem>
+                                        <SelectItem value="less_than">Less than</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                    {!["is_empty", "is_not_empty"].includes(cRule.operator) && (
+                                      <div className="relative">
+                                        <input
+                                          type="text"
+                                          value={cRule.value}
+                                          onChange={(e) => {
+                                            const next = (selectedField.conditionalLogic?.rules || []).map((r) =>
+                                              r.id === cRule.id ? { ...r, value: e.target.value } : r
+                                            );
+                                            handleUpdateField({
+                                              ...selectedField,
+                                              conditionalLogic: { ...selectedField.conditionalLogic!, rules: next },
+                                            });
+                                          }}
+                                          placeholder="Static value or variable..."
+                                          className="w-full pl-2.5 pr-8 py-1.5 border border-border rounded-lg text-xs bg-surface"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => setVariableModalTarget({ kind: "condition", ruleId: cRule.id })}
+                                          title="Insert Variable"
+                                          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-primary-50 text-fg-muted hover:text-brand-fg cursor-pointer"
+                                        >
+                                          <Braces className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const otherField = formFields.find((f) => f.id !== selectedField.id);
+                                    const next = [
+                                      ...(selectedField.conditionalLogic?.rules || []),
+                                      {
+                                        id: `cond-${Date.now()}`,
+                                        fieldId: otherField ? String(otherField.id) : "",
+                                        operator: "equals",
+                                        value: "",
+                                      },
+                                    ];
                                     handleUpdateField({
                                       ...selectedField,
-                                      module: undefined,
-                                      sourceType: undefined,
-                                      sourceFieldKey: undefined,
+                                      conditionalLogic: { ...selectedField.conditionalLogic!, rules: next },
                                     });
-                                  } else if (val === "__create_client__" || val === "__create_appointment__") {
-                                    const targetMod = val === "__create_client__" ? "client" : "appointment";
-                                    const name = prompt(`Enter new custom field name for ${targetMod === "client" ? "Client" : "Appointment"}:`);
-                                    if (name && name.trim()) {
-                                      const key = name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
-                                      const added = addCustomField(targetMod, {
-                                        key,
-                                        label: name.trim(),
-                                        module: targetMod,
-                                        inputType: "text",
-                                        required: false,
-                                        showAlways: true,
-                                        placeholder: `Enter ${name.toLowerCase()}`,
-                                      });
-                                      handleUpdateField({
-                                        ...selectedField,
-                                        module: targetMod,
-                                        sourceType: "custom",
-                                        sourceFieldKey: added.key,
-                                        label: added.label,
-                                      });
-                                      toast.success(`Created & linked: ${added.label}`);
-                                    }
-                                  } else {
-                                    const [m, k] = val.split(":");
-                                    const allM = getAllFields(m as FieldModule);
-                                    const f = allM.find(field => field.key === k);
-                                    if (f) {
-                                      handleUpdateField({
-                                        ...selectedField,
-                                        module: m as FieldModule,
-                                        sourceType: f.source,
-                                        sourceFieldKey: f.key,
-                                        label: f.label,
-                                      });
-                                      toast.success(`Mapped to ${f.label}`);
-                                    }
-                                  }
-                                }}
-                                className="w-full px-2.5 py-1.5 border border-border rounded text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
-                                style={{ fontFamily: 'Outfit, sans-serif' }}
-                              >
-                                <option value="">No linkage</option>
-                                <optgroup label="Client Fields">
-                                  {getAllFields("client").map(f => (
-                                    <option key={f.key} value={`client:${f.key}`}>{f.label} ({f.source})</option>
-                                  ))}
-                                </optgroup>
-                                <optgroup label="Appointment Fields">
-                                  {getAllFields("appointment").map(f => (
-                                    <option key={f.key} value={`appointment:${f.key}`}>{f.label} ({f.source})</option>
-                                  ))}
-                                </optgroup>
-                                <optgroup label="Create New Field">
-                                  <option value="__create_client__">+ Create Client field inline...</option>
-                                  <option value="__create_appointment__">+ Create Appointment field inline...</option>
-                                </optgroup>
-                              </select>
-                            </div>
-                            {selectedField.sourceFieldKey && (
-                              <div className="p-2 bg-primary-50/50 rounded-lg border border-primary-100/70 text-[10px] text-primary-fg-700 font-mono">
-                                Mapped: {selectedField.module || "client"}.{selectedField.sourceFieldKey} ({selectedField.sourceType})
+                                  }}
+                                  className="w-full py-1.5 rounded-lg border border-dashed border-line-strong text-xs font-semibold text-brand-fg hover:bg-primary-50/40 flex items-center justify-center gap-1 cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  Add Condition
+                                </button>
                               </div>
                             )}
                           </div>
@@ -2328,10 +2780,10 @@ export default function FormBuilder({
                         { type: "file", label: "File Upload", icon: Upload },
                         { type: "email", label: "Email", icon: Mail },
                         { type: "tel", label: "Phone", icon: Phone },
-                        { type: "page-break", label: "Page Break", icon: Scissors },
-                        { type: "section-break", label: "Section Break", icon: Minus },
                         { type: "signature", label: "Signature", icon: PenTool },
                         { type: "html", label: "HTML Block", icon: Code },
+                        { type: "book_appointment", label: "Book Appointment", icon: CalendarCheck },
+                        { type: "record_payment", label: "Record Payment", icon: CreditCard },
                       ].map((item) => (
                         <button
                           key={item.type}
@@ -2394,53 +2846,309 @@ export default function FormBuilder({
                   </span>
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-y-auto p-6 flex justify-center items-start">
-                  <div className={`w-full max-w-[560px] p-6 rounded-2xl border shadow-sm space-y-5 transition-all ${
-                    backgroundTheme === "dark" ? "bg-emphasis border-emphasis-soft text-fg-on-emphasis" : "bg-surface border-line text-foreground"
-                  }`}>
-                    <div className="border-b border-line pb-3">
-                      <h2 className="text-xl font-bold mb-1" style={{ fontFamily: typography.includes("Outfit") ? "Outfit, sans-serif" : typography.includes("Roboto") ? "Roboto, sans-serif" : typography.includes("Inter") ? "Inter, sans-serif" : typography.includes("Montserrat") ? "Montserrat, sans-serif" : "DM Sans, sans-serif" }}>
+                <div
+                  className={`flex-1 min-h-0 overflow-y-auto p-6 flex justify-center items-start transition-colors ${
+                    backgroundTheme === "dark" ? "bg-[#090d16]" : "bg-surface-muted/70"
+                  }`}
+                >
+                  <div
+                    data-theme={backgroundTheme === "dark" ? "dark" : undefined}
+                    style={
+                      {
+                        borderTopWidth: "6px",
+                        borderTopColor: buttonColor,
+                        ...(backgroundTheme === "dark"
+                          ? {
+                              colorScheme: "dark",
+                              "--canvas": "#090d16",
+                              "--surface": "#161f30",
+                              "--surface-subtle": "#0e1727",
+                              "--surface-muted": "#1e2739",
+                              "--surface-strong": "#2b3548",
+                              "--surface-strong-alt": "#2b3548",
+                              "--line": "rgba(255,255,255,0.10)",
+                              "--line-alt": "rgba(255,255,255,0.12)",
+                              "--line-subtle": "rgba(255,255,255,0.08)",
+                              "--line-strong-alt": "rgba(255,255,255,0.18)",
+                              "--border": "rgba(255,255,255,0.12)",
+                              "--fg": "#eef2f8",
+                              "--fg-max": "#f8fafc",
+                              "--fg-max-alt": "#f8fafc",
+                              "--fg-soft": "#e2e8f0",
+                              "--fg-secondary": "#cbd5e1",
+                              "--fg-secondary-alt": "#cbd5e1",
+                              "--fg-tertiary": "#94a3b8",
+                              "--fg-tertiary-alt": "#94a3b8",
+                              "--fg-muted": "#94a3b8",
+                              "--fg-muted-alt": "#94a3b8",
+                              "--fg-muted-alt2": "#cbd5e1",
+                              "--fg-subtle": "#94a3b8",
+                              "--fg-subtle-alt": "#94a3b8",
+                              "--foreground": "#eef2f8",
+                              "--muted-foreground": "#94a3b8",
+                            }
+                          : {}),
+                      } as React.CSSProperties
+                    }
+                    className={`w-full max-w-[560px] p-6 rounded-2xl border shadow-sm space-y-5 transition-all ${
+                      backgroundTheme === "dark"
+                        ? "bg-[#111827] border-white/10 text-slate-100 shadow-2xl"
+                        : "bg-surface border-line text-foreground"
+                    }`}
+                  >
+                    <div className="border-b border-line pb-3.5">
+                      <h2
+                        className="text-xl font-bold mb-1 text-fg"
+                        style={{
+                          fontFamily: typography.includes("Outfit")
+                            ? "Outfit, sans-serif"
+                            : typography.includes("Roboto")
+                            ? "Roboto, sans-serif"
+                            : typography.includes("Inter")
+                            ? "Inter, sans-serif"
+                            : typography.includes("Montserrat")
+                            ? "Montserrat, sans-serif"
+                            : "DM Sans, sans-serif",
+                        }}
+                      >
                         {formTitle || "Untitled Form"}
                       </h2>
                       {formDescription && (
-                        <p className="text-xs text-muted-foreground" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {formDescription}
                         </p>
                       )}
                     </div>
 
                     <div className="space-y-4">
-                      {formFields.length === 0 ? (
-                        <p className="text-xs text-muted-foreground italic text-center py-8">No fields added to form yet.</p>
-                      ) : (
-                        formFields.map(field => (
-                          <FieldRenderer
-                            key={field.id}
-                            field={field}
-                            isSelected={false}
-                            isDropTarget={false}
-                            fieldValue={fieldValues[field.id]}
-                            onFieldClick={() => { }}
-                            onFieldChange={(val) => setFieldValues({ ...fieldValues, [field.id]: val })}
-                            onDuplicate={() => { }}
-                            onDelete={() => { }}
-                            onDragStart={() => { }}
-                            onDragOver={() => { }}
-                            onDrop={() => { }}
-                            onConditionalLogic={() => { }}
-                          />
-                        ))
-                      )}
-                    </div>
+                      {(() => {
+                        const visibleFields = formFields.filter((field) => {
+                          if (field.hiddenField) return false;
+                          const cl = field.conditionalLogic;
+                          if (!cl?.enabled || !cl.rules?.length) return true;
+                          const evalRule = (r: { fieldId: string; operator: string; value: string }) => {
+                            const rawVal = String(fieldValues[Number(r.fieldId)] ?? "").trim();
+                            const target = (r.value || "").trim();
+                            switch (r.operator) {
+                              case "equals": return rawVal.toLowerCase() === target.toLowerCase();
+                              case "not_equals": return rawVal.toLowerCase() !== target.toLowerCase();
+                              case "contains": return rawVal.toLowerCase().includes(target.toLowerCase());
+                              case "not_contains": return !rawVal.toLowerCase().includes(target.toLowerCase());
+                              case "is_empty": return rawVal.length === 0;
+                              case "is_not_empty": return rawVal.length > 0;
+                              case "greater_than": return Number(rawVal) > Number(target);
+                              case "less_than": return Number(rawVal) < Number(target);
+                              default: return true;
+                            }
+                          };
+                          const matched = cl.match === "any" ? cl.rules.some(evalRule) : cl.rules.every(evalRule);
+                          return cl.action === "hide" ? !matched : matched;
+                        });
 
-                    <div className="pt-2 border-t border-line">
-                      <button
-                        type="button"
-                        style={{ backgroundColor: buttonColor, fontFamily: "DM Sans, sans-serif" }}
-                        className="w-full py-2.5 px-5 rounded-lg text-fg-on-emphasis font-semibold shadow-2xs hover:opacity-90 transition-opacity text-xs cursor-pointer"
-                      >
-                        {submitButtonText || "Submit"}
-                      </button>
+                        // Group visible fields by pageIndex (or builderPageCount)
+                        const maxPageFromFields = visibleFields.reduce(
+                          (max, f) => Math.max(max, f.pageIndex ?? 0),
+                          0
+                        );
+                        const pageCount = Math.max(builderPageCount, maxPageFromFields + 1);
+                        const pages: FormField[][] = Array.from({ length: pageCount }, () => []);
+                        visibleFields.forEach((f) => {
+                          if (f.type !== "page-break" && f.type !== "pagebreak") {
+                            pages[f.pageIndex ?? 0].push(f);
+                          }
+                        });
+                        const activePageIdx = Math.min(previewPage, Math.max(0, pages.length - 1));
+                        const pageFields = pages[activePageIdx] || [];
+                        const inputFields = visibleFields.filter((f) => f.type !== "page-break" && f.type !== "pagebreak");
+                        const completedCount = inputFields.filter((f) => {
+                          const v = fieldValues[f.id];
+                          return typeof v === "string" ? v.trim().length > 0 : Boolean(v);
+                        }).length;
+                        const fieldPct = inputFields.length > 0 ? Math.round((completedCount / inputFields.length) * 100) : 0;
+                        const stepPct = Math.round(((activePageIdx + 1) / Math.max(1, pages.length)) * 100);
+
+                        if (formFields.length === 0) {
+                          return <p className="text-xs text-muted-foreground italic text-center py-8">No fields added to form yet.</p>;
+                        }
+
+                        return (
+                          <>
+                            {enableMultiStep && progressBar !== "None" && (
+                              <div className="space-y-1.5 pb-1">
+                                {(() => {
+                                  const isFieldWise = progressTracking === "field";
+                                  const totalUnits = isFieldWise ? inputFields.length : pages.length;
+                                  const activeUnits = isFieldWise ? completedCount : activePageIdx + 1;
+                                  const pct = isFieldWise ? fieldPct : stepPct;
+
+                                  if (progressBar === "Step Circles" || progressBar === "Numbered Steps") {
+                                    const count = Math.max(1, totalUnits);
+                                    return (
+                                      <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-[11px] font-semibold text-fg-muted">
+                                          <span>
+                                            {isFieldWise
+                                              ? `${completedCount} of ${inputFields.length} fields`
+                                              : `Page ${activePageIdx + 1} of ${pages.length}`}
+                                          </span>
+                                          <span>{pct}%</span>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2">
+                                          {Array.from({ length: count }).map((_, idx) => {
+                                            const isDone = isFieldWise ? idx < completedCount : idx <= activePageIdx;
+                                            return (
+                                              <div key={idx} className="flex items-center gap-1.5 flex-1">
+                                                <span
+                                                  className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                                                    isDone
+                                                      ? "bg-brand text-fg-on-emphasis"
+                                                      : "bg-surface-muted text-fg-muted"
+                                                  }`}
+                                                >
+                                                  {progressBar === "Numbered Steps" ? idx + 1 : isDone ? "✓" : ""}
+                                                </span>
+                                                {idx < count - 1 && (
+                                                  <div
+                                                    className={`h-0.5 flex-1 ${
+                                                      (isFieldWise ? idx < completedCount - 1 : idx < activePageIdx)
+                                                        ? "bg-brand"
+                                                        : "bg-surface-muted"
+                                                    }`}
+                                                  />
+                                                )}
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+
+                                  return (
+                                    <>
+                                      <div className="flex items-center justify-between text-[11px] font-semibold text-fg-muted">
+                                        <span>
+                                          {isFieldWise
+                                            ? `${activeUnits} of ${totalUnits} fields`
+                                            : `Page ${activePageIdx + 1} of ${pages.length}`}
+                                        </span>
+                                        <span>{pct}%</span>
+                                      </div>
+                                      <div className="w-full h-1.5 rounded-full bg-surface-muted overflow-hidden">
+                                        <div className="h-full bg-brand transition-all duration-300" style={{ width: `${pct}%` }} />
+                                      </div>
+                                    </>
+                                  );
+                                })()}
+                              </div>
+                            )}
+
+                            {pageFields.map(field => (
+                              <FieldRenderer
+                                key={field.id}
+                                field={field}
+                                isPreview={true}
+                                isSelected={false}
+                                isDropTarget={false}
+                                fieldValue={fieldValues[field.id]}
+                                allFieldValues={fieldValues}
+                                onFieldClick={() => { }}
+                                onFieldChange={(val) => setFieldValues({ ...fieldValues, [field.id]: val })}
+                                onDuplicate={() => { }}
+                                onDelete={() => { }}
+                                onDragStart={() => { }}
+                                onDragOver={() => { }}
+                                onDrop={() => { }}
+                                onConditionalLogic={() => { }}
+                              />
+                            ))}
+
+                            <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
+                              {pages.length > 1 && activePageIdx > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewPage((p) => Math.max(0, p - 1))}
+                                  className="px-4 py-2.5 rounded-lg border border-line text-xs font-semibold cursor-pointer"
+                                >
+                                  {prevButtonText || "Back"}
+                                </button>
+                              )}
+                              {pages.length > 1 && activePageIdx < pages.length - 1 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewPage((p) => Math.min(pages.length - 1, p + 1))}
+                                  style={{ backgroundColor: buttonColor, fontFamily: "DM Sans, sans-serif" }}
+                                  className="flex-1 py-2.5 px-5 rounded-lg text-fg-on-emphasis font-semibold shadow-2xs hover:opacity-90 transition-opacity text-xs cursor-pointer"
+                                >
+                                  {nextButtonText || "Next"}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    for (const field of formFields) {
+                                      if (field.hiddenField) continue;
+                                      const val = fieldValues[field.id];
+                                      const strVal = typeof val === "string" ? val.trim() : val ? "filled" : "";
+                                      if (field.required && !strVal) {
+                                        toast.error(`${field.label || field.name} is required`);
+                                        return;
+                                      }
+                                      if (field.validationRules?.rules?.length) {
+                                        const checkRule = (r: { operator: string; value?: string }) => {
+                                          const s = String(val ?? "");
+                                          const t = r.value || "";
+                                          switch (r.operator) {
+                                            case "contains": return s.toLowerCase().includes(t.toLowerCase());
+                                            case "not_contains": return !s.toLowerCase().includes(t.toLowerCase());
+                                            case "equals": return s === t;
+                                            case "not_equals": return s !== t;
+                                            case "starts_with": return s.startsWith(t);
+                                            case "ends_with": return s.endsWith(t);
+                                            case "min_length": return s.length >= Number(t || 0);
+                                            case "max_length": return s.length <= Number(t || Infinity);
+                                            case "min_value": return Number(s) >= Number(t || 0);
+                                            case "max_value": return Number(s) <= Number(t || Infinity);
+                                            case "is_email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+                                            case "is_phone": return /^[+]?[\d\s\-().]{7,}$/.test(s);
+                                            case "is_url": return /^https?:\/\/.+/.test(s);
+                                            case "matches_regex": try { return new RegExp(t).test(s); } catch { return true; }
+                                            default: return true;
+                                          }
+                                        };
+                                        const pass =
+                                          field.validationRules.match === "any"
+                                            ? field.validationRules.rules.some(checkRule)
+                                            : field.validationRules.rules.every(checkRule);
+                                        if (!pass) {
+                                          const msg = field.validationRules.rules.find((r) => r.errorMessage)?.errorMessage;
+                                          toast.error(msg || `Validation failed for ${field.label || field.name}`);
+                                          return;
+                                        }
+                                      }
+                                    }
+                                    const hasBooking = formFields.some((f) => f.type === "book_appointment");
+                                    const hasPayment = formFields.some((f) => f.type === "record_payment");
+                                    if (hasBooking && hasPayment) {
+                                      toast.success("Form submitted! Appointment booked and invoice payment recorded.");
+                                    } else if (hasBooking) {
+                                      toast.success("Form submitted! Appointment booked.");
+                                    } else if (hasPayment) {
+                                      toast.success("Form submitted! Invoice & payment recorded.");
+                                    } else {
+                                      toast.success("Form submitted successfully!");
+                                    }
+                                  }}
+                                  style={{ backgroundColor: buttonColor, fontFamily: "DM Sans, sans-serif" }}
+                                  className="flex-1 py-2.5 px-5 rounded-lg text-fg-on-emphasis font-semibold shadow-2xs hover:opacity-90 transition-opacity text-xs cursor-pointer"
+                                >
+                                  {submitButtonText || "Submit"}
+                                </button>
+                              )}
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -2475,6 +3183,16 @@ export default function FormBuilder({
                   onButtonColorChange={setButtonColor}
                   submitButtonText={submitButtonText}
                   onSubmitButtonTextChange={setSubmitButtonText}
+                  enableMultiStep={enableMultiStep}
+                  onEnableMultiStepChange={setEnableMultiStep}
+                  progressBar={progressBar}
+                  onProgressBarChange={setProgressBar}
+                  progressTracking={progressTracking}
+                  onProgressTrackingChange={setProgressTracking}
+                  prevButtonText={prevButtonText}
+                  onPrevButtonTextChange={setPrevButtonText}
+                  nextButtonText={nextButtonText}
+                  onNextButtonTextChange={setNextButtonText}
                 />
               </div>
             </div>
@@ -2504,6 +3222,42 @@ export default function FormBuilder({
           }}
         />
       )}
+
+      <DocumentSelectFieldsModal
+        isOpen={Boolean(variableModalTarget)}
+        onClose={() => setVariableModalTarget(null)}
+        singleSelect={true}
+        onApply={(keys) => {
+          const picked = keys[0];
+          if (!picked || !selectedField || !variableModalTarget) return;
+          const token = `{{${picked}}}`;
+          if (variableModalTarget.kind === "option") {
+            const newOptions = selectedField.options?.map((o) =>
+              o.id === variableModalTarget.optionId
+                ? { ...o, label: token, value: token }
+                : o
+            );
+            handleUpdateField({ ...selectedField, options: newOptions });
+          } else if (variableModalTarget.kind === "condition" && selectedField.conditionalLogic) {
+            const nextRules = selectedField.conditionalLogic.rules.map((r) =>
+              r.id === variableModalTarget.ruleId ? { ...r, value: token } : r
+            );
+            handleUpdateField({
+              ...selectedField,
+              conditionalLogic: { ...selectedField.conditionalLogic, rules: nextRules },
+            });
+          } else if (variableModalTarget.kind === "validation" && selectedField.validationRules) {
+            const nextRules = selectedField.validationRules.rules.map((r) =>
+              r.id === variableModalTarget.ruleId ? { ...r, value: token } : r
+            );
+            handleUpdateField({
+              ...selectedField,
+              validationRules: { ...selectedField.validationRules, rules: nextRules },
+            });
+          }
+          setVariableModalTarget(null);
+        }}
+      />
     
     </div>
   );

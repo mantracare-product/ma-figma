@@ -47,6 +47,8 @@ export interface SmsAgentRule {
   resolve_mode: "condition" | "inactivity" | "transferred_to_team";
   resolve_condition_prompt?: string;
   resolve_after_hours?: number;
+  allow_booking_appointment?: boolean;
+  allow_assign_stage_by_description?: boolean;
 
   direction: RuleDirection;
   createdAt?: string;

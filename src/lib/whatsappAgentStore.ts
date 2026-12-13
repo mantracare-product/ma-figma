@@ -100,6 +100,8 @@ export interface WhatsAppAgentRule {
   resolve_mode: "condition" | "inactivity" | "transferred_to_team";
   resolve_condition_prompt?: string;
   resolve_after_hours?: number; // 1 to 24 max
+  allow_booking_appointment?: boolean;
+  allow_assign_stage_by_description?: boolean;
 
   // Derived direction: "both" for template_reply, "inbound" for new_message
   direction: RuleDirection;
