@@ -445,18 +445,20 @@ export function TableComponent<T>({
                   )}
                   <div
                     className={`m-card-title flex-1 min-w-0 text-[15px] font-semibold text-foreground ${onRowClick ? "cursor-pointer" : ""}`}
-                    role={onRowClick ? "button" : undefined}
-                    tabIndex={onRowClick ? 0 : undefined}
                     onClick={() => onRowClick && onRowClick(row)}
-                    onKeyDown={(e) => {
-                      if (onRowClick && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        onRowClick(row);
-                      }
-                    }}
                   >
                     {titleCol ? renderCellContent(titleCol, row, globalIdx) : null}
                   </div>
+                  {onRowClick && (
+                    <button
+                      type="button"
+                      aria-label="Open"
+                      onClick={() => onRowClick(row)}
+                      className="-my-2 h-11 w-8 flex items-center justify-center shrink-0 text-muted-foreground cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  )}
                   {visibleActions.length > 0 && (
                     <button
                       type="button"
@@ -969,6 +971,7 @@ export function TableComponent<T>({
                   Rows per page:
                 </span>
                 <select
+                aria-label="Rows per page"
                   value={rowsPerPage}
                   onChange={(e) => {
                     const newSize = Number(e.target.value);
@@ -991,7 +994,7 @@ export function TableComponent<T>({
 
             <div className="flex items-center gap-1">
               <Tooltip text="First Page">
-                <button
+                <button aria-label="First page"
                   type="button"
                   onClick={() => setCurrentPage(1)}
                   disabled={safeCurrentPage === 1}
@@ -1001,7 +1004,7 @@ export function TableComponent<T>({
                 </button>
               </Tooltip>
               <Tooltip text="Previous Page">
-                <button
+                <button aria-label="Previous page"
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safeCurrentPage === 1}
@@ -1014,7 +1017,7 @@ export function TableComponent<T>({
                 Page {safeCurrentPage} of {totalPages}
               </span>
               <Tooltip text="Next Page">
-                <button
+                <button aria-label="Next page"
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safeCurrentPage === totalPages}
@@ -1024,7 +1027,7 @@ export function TableComponent<T>({
                 </button>
               </Tooltip>
               <Tooltip text="Last Page">
-                <button
+                <button aria-label="Last page"
                   type="button"
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={safeCurrentPage === totalPages}

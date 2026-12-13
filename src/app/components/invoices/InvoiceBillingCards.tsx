@@ -332,7 +332,7 @@ export default function InvoiceBillingCards({
         className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-xs"
         data-testid="invoice-money-strip"
       >
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-4 max-md:grid-cols-2 gap-4">
           {strip.map(([l, v]) => (
             <div key={l}>
               <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">

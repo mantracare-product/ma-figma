@@ -3854,9 +3854,9 @@ export default function Process() {
           ]}
         />
 
-        <div className="flex gap-6 min-h-[calc(100vh-270px)]">
+        <div className="flex gap-6 max-md:flex-col max-md:gap-4 min-h-[calc(100vh-270px)]">
           {/* Left Panel - Process List */}
-          <div className="w-80 h-[calc(100vh-270px)] overflow-y-auto flex-shrink-0 space-y-3 pr-1">
+          <div className="w-80 h-[calc(100vh-270px)] max-md:w-full max-md:h-auto max-md:max-h-72 overflow-y-auto flex-shrink-0 space-y-3 pr-1">
             {filteredProcesses.length === 0 ? (
               <div className="p-4 text-center rounded-xl bg-surface border border-dashed border-line-alt">
                 <p className="text-xs text-fg-muted-alt font-medium">
@@ -3919,14 +3919,14 @@ export default function Process() {
           </div>
 
           {/* Right Panel - Process or Stage Settings */}
-          <div className="flex-1 bg-surface rounded-2xl border border-line-alt shadow-sm overflow-hidden">
+          <div className="flex-1 min-w-0 bg-surface rounded-2xl border border-line-alt shadow-sm overflow-hidden">
             {selectedProcessData && viewMode === "process" ? (
               /* Process Settings View */
               <div className="h-full flex flex-col">
                 {/* Process Header */}
-                <div className="p-8 border-b border-line-alt bg-gradient-to-r from-primary-50/30 to-surface">
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="flex-1 min-w-0">
+                <div className="p-8 max-md:p-4 border-b border-line-alt bg-gradient-to-r from-primary-50/30 to-surface">
+                  <div data-mobile-wrap className="flex items-start justify-between gap-6 max-md:gap-3">
+                    <div className="flex-1 min-w-0 max-md:basis-full">
                       {!isEditingProcessInfo ? (
                         /* VIEW MODE */
                         <>

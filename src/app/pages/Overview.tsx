@@ -1367,7 +1367,7 @@ export default function Overview() {
             </div>
 
             {/* Right: Dropdown Filter Pills (Date, Process, Stage, Direction, Member) */}
-            <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <div data-mobile-wrap className="flex items-center gap-2 flex-wrap shrink-0 max-md:shrink">
               {/* 1. Date Pill */}
               <div className="relative">
                 <button

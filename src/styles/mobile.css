@@ -17,6 +17,18 @@
 }
 
 @media (max-width: 1023px) {
+  /* Small text in the faintest grey fails contrast on a phone screen; use the muted grey. */
+  :root:root:root {
+    --fg-subtle: var(--fg-muted);
+    --fg-subtle-alt: var(--fg-muted);
+    --fg-subtle-alt2: var(--fg-muted);
+    --fg-subtle-alt3: var(--fg-muted);
+    --fg-subtle-alt4: var(--fg-muted);
+    --fg-subtle-alt5: var(--fg-muted);
+  }
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]) { min-height: 44px; }
+
   body {
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
@@ -25,7 +37,7 @@
   .app-canvas { overscroll-behavior: contain; scroll-padding-bottom: 96px; }
 
   /* Nothing below 12px on phones and tablets. */
-  .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 0.75rem !important; }
+  .text-\[8px\], .text-\[8\.5px\], .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 0.75rem !important; }
 
   /* ── App bar ─────────────────────────────────────────── */
   .app-shell > .app-header {
@@ -39,6 +51,7 @@
   .m-bar-title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.375rem; font-weight: 600; margin: 0; }
   .m-large-title { font-size: 1.75rem; line-height: 2.125rem; font-weight: 600; color: var(--appbar-large-title); margin: 0; }
   .app-header [data-scribe-trigger] { display: none; }
+  .app-canvas .recharts-wrapper text { font-size: 12px; }
 
   /* A lone "How it works" button shrinks to an icon beside the other app bar buttons. */
   .app-header #topbar-page-header:has(.m-page-actions > [data-how-it-works]:only-child) { order: 0; flex: none; padding: 0; overflow: visible; }
@@ -130,6 +143,18 @@
   .m-card-title :is(a, button, span, p, div) { font-size: 15px; }
   .m-card-title :is(.text-xs) { font-size: 0.8125rem; }
 
+  [data-mobile-wrap] { flex-wrap: wrap !important; flex-shrink: 1 !important; max-width: 100%; min-width: 0; }
+  [data-mobile-wrap] > * { min-width: 0; max-width: 100%; }
+  [data-mobile-wrap] select { max-width: 100%; text-overflow: ellipsis; }
+
+  /* A vertical tab rail becomes a scrolling chip row. */
+  [data-mobile-chips] { display: flex !important; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  [data-mobile-chips] > button { width: auto !important; flex: none; gap: 6px !important; min-height: 40px; padding: 0 14px !important; }
+
+  /* Oversized desktop headings. */
+  .app-canvas :is(h1, h2).text-3xl { font-size: 1.375rem !important; line-height: 1.75rem !important; }
+  .app-canvas :is(h1, h2).text-2xl { font-size: 1.25rem !important; line-height: 1.625rem !important; }
+
   [data-mobile-fab] svg { width: 20px; height: 20px; color: inherit; }
   .app-canvas:has([data-mobile-fab]) { padding-bottom: 88px; }
 
@@ -139,6 +164,22 @@
   [data-mobile-kpi] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   [data-mobile-kpi] > * { flex-direction: column !important; align-items: flex-start !important; justify-content: center; gap: 2px !important; height: auto !important; padding: 10px 12px !important; border-radius: 16px !important; }
   [data-mobile-kpi] > * > span { flex: none !important; max-width: 100%; padding: 0 !important; text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ── Every drawer is a full screen on phones ───────────── */
+@media (max-width: 767px) {
+  [data-drawer-panel] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  [data-drawer-panel] div[class*="min-w-["] { min-width: 0 !important; }
+  /* The desktop rail hangs outside the left edge; bring it inside, close button last. */
+  [data-drawer-panel] > [class*="-left-10"] { left: auto !important; right: 12px; top: calc(env(safe-area-inset-top) + 12px); flex-direction: row-reverse !important; }
+  [data-drawer-panel] > [class*="-left-10"] > button { border-radius: 999px !important; border-width: 1px; }
+  [data-drawer-panel] > [class*="-left-10"] + * { padding-right: 112px !important; padding-left: 16px !important; }
 }
 
 @keyframes m-sheet-up { from { transform: translateY(100%); } }

@@ -459,7 +459,7 @@ export default function Claims() {
           }}
           searchPlaceholder="Search"
           secondaryActions={
-            <div className="flex items-center gap-2">
+            <div data-mobile-wrap className="flex items-center gap-2">
               <select
                 value={selectedStatusTab}
                 onChange={(e) => {

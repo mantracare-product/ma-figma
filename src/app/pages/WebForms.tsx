@@ -374,7 +374,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
           },
         ]}
         secondaryActions={
-          <div className="flex items-center gap-2">
+          <div data-mobile-wrap className="flex items-center gap-2">
             <select
               value={subFormFilter}
               onChange={e => {

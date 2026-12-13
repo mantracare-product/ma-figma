@@ -230,12 +230,12 @@ export default function Payments() {
     return (
       <div className="space-y-6 pb-6 relative">
         {/* Header with Toggle */}
-        <div className="flex items-center justify-between">
+        <div data-mobile-wrap className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-2xl font-bold mb-1">Plans</h2>
             <p className="text-sm text-muted-foreground">Compare plans and find the right fit for your team</p>
           </div>
-          <div className="flex items-center gap-2 bg-muted/30 rounded-xl p-1 border border-border">
+          <div data-mobile-wrap className="flex items-center gap-2 bg-muted/30 rounded-xl p-1 border border-border">
             <button
               onClick={() => setBillingCycle("monthly")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -262,7 +262,7 @@ export default function Payments() {
 
         {/* User Count Selector */}
         <div className="bg-card rounded-xl p-6 border border-border">
-          <div className="flex items-center justify-between">
+          <div data-mobile-wrap className="flex items-center justify-between">
             <div>
               <h3 className="font-semibold mb-1">How many users do you have?</h3>
               <p className="text-sm text-muted-foreground">
@@ -891,10 +891,10 @@ export default function Payments() {
       </div>
 
       {/* Main Layout with Sidebar */}
-      <div className="flex gap-4">
+      <div className="flex gap-4 max-md:flex-col">
         {/* Sidebar Navigation */}
-        <div className="w-56 flex-shrink-0">
-          <div className="bg-card rounded-xl border border-border p-2 sticky top-6">
+        <div className="w-56 flex-shrink-0 max-md:w-full">
+          <div data-mobile-chips className="bg-card rounded-xl border border-border p-2 sticky top-6 max-md:static">
             {sidebarTabs.map((tab) => {
               const Icon = tab.icon;
               return (

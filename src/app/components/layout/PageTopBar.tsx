@@ -606,7 +606,7 @@ export function PageTopBar({
         )}
 
         {/* ── Right Dynamics (Views, Secondary Buttons, Primary Action) ── */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div data-mobile-wrap className="flex items-center gap-2 shrink-0">
           {/* View Toggles (e.g. Table / Kanban / Calendar) */}
           {viewToggles && viewToggles.length > 0 && (
             <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-full gap-0.5">

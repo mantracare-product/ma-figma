@@ -3,19 +3,15 @@ import { createContext, useContext, useState, useMemo, ReactNode } from "react";
 interface SidebarContextType {
   collapsed: boolean;
   setCollapsed: (collapsed: boolean | ((prev: boolean) => boolean)) => void;
-  /** Off-canvas navigation drawer state (only meaningful below the lg breakpoint). */
-  mobileNavOpen: boolean;
-  setMobileNavOpen: (open: boolean) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const value = useMemo(
-    () => ({ collapsed, setCollapsed, mobileNavOpen, setMobileNavOpen }),
-    [collapsed, mobileNavOpen],
+    () => ({ collapsed, setCollapsed }),
+    [collapsed],
   );
 
   return (

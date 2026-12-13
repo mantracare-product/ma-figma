@@ -143,7 +143,7 @@ export default function CallDetails() {
             <p className="text-muted-foreground mt-1">Call ID: #{id}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div data-mobile-wrap className="flex items-center gap-3">
           <Tooltip text="Export">
             <Button variant="outline" onClick={handleExport} loading={isExporting}>
               <Download className="w-4 h-4" />
