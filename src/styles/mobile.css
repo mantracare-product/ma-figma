@@ -1,0 +1,149 @@
+/* Phone and tablet design system (DESIGN.md "Mobile app design system").
+   Everything that changes rendering is inside a < lg media query, so desktop is untouched.
+   Role tokens alias the preset's own tokens, so all 12 presets and both modes follow. */
+:root,
+.app-header {
+  --appbar-bg: var(--header-bg);
+  --appbar-fg: var(--fg);
+  --appbar-large-title: var(--fg-display);
+  --tabbar-bg: var(--card-bg);
+  --tabbar-fg: var(--fg-muted);
+  --tabbar-active: var(--primary-subtle-fg);
+  --tabbar-indicator: var(--primary-subtle-bg);
+  --sheet-bg: var(--surface-overlay);
+  --sheet-handle: var(--line-stronger);
+  --fab-bg: var(--primary);
+  --fab-fg: var(--fg-on-primary);
+}
+
+@media (max-width: 1023px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  button, a, [role="button"], [role="tab"], label, summary { touch-action: manipulation; }
+  .app-canvas { overscroll-behavior: contain; scroll-padding-bottom: 96px; }
+
+  /* Nothing below 12px on phones and tablets. */
+  .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 0.75rem !important; }
+
+  /* ── App bar ─────────────────────────────────────────── */
+  .app-shell > .app-header {
+    background: var(--appbar-bg);
+    color: var(--appbar-fg);
+    border-bottom: 0;
+    padding-top: env(safe-area-inset-top);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  .m-bar-title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.375rem; font-weight: 600; margin: 0; }
+  .m-large-title { font-size: 1.75rem; line-height: 2.125rem; font-weight: 600; color: var(--appbar-large-title); margin: 0; }
+  .app-header [data-scribe-trigger] { display: none; }
+
+  /* A lone "How it works" button shrinks to an icon beside the other app bar buttons. */
+  .app-header #topbar-page-header:has(.m-page-actions > [data-how-it-works]:only-child) { order: 0; flex: none; padding: 0; overflow: visible; }
+  .app-header .m-page-actions > [data-how-it-works]:only-child { width: 40px; height: 44px; padding: 0; justify-content: center; border: 0; background: transparent; box-shadow: none; }
+  .app-header .m-page-actions > [data-how-it-works]:only-child > span { display: none; }
+  .app-header .m-page-actions > [data-how-it-works]:only-child > svg { width: 16px; height: 16px; }
+
+  /* ── Tab bar ─────────────────────────────────────────── */
+  .m-tabbar {
+    min-height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--tabbar-bg);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    z-index: 30;
+  }
+  .m-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--tabbar-fg);
+  }
+  .m-tab[aria-current="page"] { color: var(--tabbar-active); }
+  .m-tab-pill { display: flex; align-items: center; justify-content: center; width: 56px; height: 28px; border-radius: 999px; transition: background-color 0.1s; }
+  .m-tab[aria-current="page"] .m-tab-pill { background: var(--tabbar-indicator); }
+  .m-tab:active .m-tab-pill { transform: scale(0.96); }
+
+  /* ── Sheets ──────────────────────────────────────────── */
+  .m-sheet { background: var(--sheet-bg); color: var(--fg); animation: m-sheet-up 0.26s cubic-bezier(0.22, 1, 0.36, 1); transition: transform 0.22s ease-out; }
+  .m-sheet-scrim { animation: m-fade 0.2s ease-out; }
+  .m-sheet-handle { background: var(--sheet-handle); }
+
+  /* ── Sheet and list pieces ───────────────────────────── */
+  .m-field { background: var(--surface-muted); }
+  .m-overline { font-size: 0.75rem; line-height: 0.875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+  .m-tile { background: var(--surface-subtle); border-radius: 16px; min-height: 56px; }
+  button.m-tile:active { transform: scale(0.98); }
+  button.m-tile[aria-current="page"] { background: var(--tabbar-indicator); color: var(--tabbar-active); }
+  .m-tile-icon { background: var(--primary-subtle-bg); color: var(--primary-subtle-fg); }
+  .m-row { min-height: 52px; border-radius: 12px; }
+  .m-row:active { background: var(--hover); }
+
+  .m-offline { background: var(--warning-bg); color: var(--warning-fg); }
+}
+
+/* Landscape phones: slimmer bars. */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .app-shell > .app-header .h-13 { height: 44px; }
+  .m-tabbar { min-height: calc(48px + env(safe-area-inset-bottom)); }
+  .m-tab { min-height: 48px; flex-direction: row; gap: 6px; }
+  .m-tab-pill { width: 32px; height: 24px; }
+  .m-large-title { font-size: 1.375rem; line-height: 1.75rem; }
+}
+
+/* ── Phone only ────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* A page's own primary button becomes the floating action button: same handler, same permissions. */
+  [data-mobile-fab] {
+    position: fixed !important;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(56px + env(safe-area-inset-bottom) + 16px);
+    z-index: 25;
+    height: 56px !important;
+    width: auto !important;
+    padding: 0 20px !important;
+    gap: 8px;
+    border-radius: 999px !important;
+    background: var(--fab-bg) !important;
+    color: var(--fab-fg) !important;
+    font-size: 0.875rem !important;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+  }
+  /* Tighter page gutters. */
+  .app-canvas > div:is(.p-6, .p-8), .app-canvas > div > div:is(.p-6, .p-8):only-child { padding: 16px !important; }
+  [data-mobile-scroll] { max-width: 100%; min-width: 0; flex-shrink: 1 !important; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+  [data-mobile-scroll] > * { flex-shrink: 0; }
+
+  .m-card-title :is(a, button, span, p, div) { font-size: 15px; }
+  .m-card-title :is(.text-xs) { font-size: 0.8125rem; }
+
+  [data-mobile-fab] svg { width: 20px; height: 20px; color: inherit; }
+  .app-canvas:has([data-mobile-fab]) { padding-bottom: 88px; }
+
+  /* Stat tiles sit two per row; an odd last tile spans the row. */
+  [data-mobile-kpi] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  [data-mobile-kpi] > * { min-width: 0; }
+  [data-mobile-kpi] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  [data-mobile-kpi] > * { flex-direction: column !important; align-items: flex-start !important; justify-content: center; gap: 2px !important; height: auto !important; padding: 10px 12px !important; border-radius: 16px !important; }
+  [data-mobile-kpi] > * > span { flex: none !important; max-width: 100%; padding: 0 !important; text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@keyframes m-sheet-up { from { transform: translateY(100%); } }
+@keyframes m-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-sheet, .m-sheet-scrim { animation: none; transition: none; }
+}
