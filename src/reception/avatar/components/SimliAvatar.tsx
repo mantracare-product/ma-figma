@@ -193,8 +193,8 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
 
   const live = status === 'live';
   // Feather every edge unless the background is actually being removed.
-  const maskClass = avatar.keyed && keyDetected ? 'simli-mask-bottom' : 'simli-mask-soft';
-  const portraitMask = avatar.keyed ? 'simli-mask-bottom' : 'simli-mask-soft';
+  const maskClass = avatar.keyed && keyDetected ? '' : 'simli-mask-soft';
+  const portraitMask = avatar.keyed ? '' : 'simli-mask-soft';
 
   return (
     <div className="simli-avatar" style={{ ['--ar' as string]: aspect }} data-status={status}>

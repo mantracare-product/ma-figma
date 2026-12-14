@@ -97,6 +97,8 @@ import '../styles/navodyaTokens.css';
 import '../styles/avatarStage.css';
 import '../styles/receptionThemes.css';
 import { KioskBackdrop } from './components/KioskBackdrop';
+import { KioskStage } from './components/KioskStage';
+import { ActionCard, KioskCaption } from './components/KioskControls';
 import { isPreviewFrame, useKioskAppearance } from '../lib/appearance/useKioskAppearance';
 import { kioskLook } from '../../config/receptionAppearance';
 
@@ -483,13 +485,10 @@ export const AvatarReceptionView: React.FC = () => {
     });
   }, []);
 
-  const { appearance, orgId: appearanceOrgId } = useKioskAppearance(receptionConfig);
+  const { appearance, orgId: appearanceOrgId, previewView } = useKioskAppearance(receptionConfig);
   const look = useMemo(() => kioskLook(appearance), [appearance]);
   const themeProps = {
     'data-reception-theme': look.themeId,
-    'data-rx-backdrop': look.backdrop ? '' : undefined,
-    'data-rx-accent': look.accent ? '' : undefined,
-    'data-rx-styled': look.styled ? '' : undefined,
   };
   const clinicBrandName = receptionConfig?.clinicName?.trim() || DEFAULT_ORGANIZATION_NAME;
   const kioskFeatures = receptionConfig?.features;
@@ -1031,6 +1030,8 @@ export const AvatarReceptionView: React.FC = () => {
       thinkMsg?: string,
       onEnd?: () => void
     ) => {
+      // The settings preview only draws the page.
+      if (isPreviewFrame()) return;
       lastSpokenTextRef.current = text.toLowerCase();
       setCaptionText(text);
       setUserTranscriptText('');
@@ -1277,6 +1278,10 @@ export const AvatarReceptionView: React.FC = () => {
     }
     setAmbientCameraActive(false);
   }, [clearAllScanTimers]);
+
+  useEffect(() => {
+    if (previewView) setScreen(previewView === 'split' ? 'PHONE' : 'AMBIENT');
+  }, [previewView]);
 
   // Start active camera preview
   const startCameraPreview = useCallback(async () => {
@@ -3927,6 +3932,66 @@ export const AvatarReceptionView: React.FC = () => {
       avatarHost
     );
 
+  const brandChip = (
+    <div className="rx-panel rx-pill flex items-center gap-2.5 py-1.5 pl-1.5 pr-5">
+      <span
+        className="rx-accent w-9 h-9 rounded-full flex items-center justify-center"
+        style={receptionConfig?.primaryColor ? { background: receptionConfig.primaryColor } : undefined}
+      >
+        <Sparkles className="w-4 h-4" />
+      </span>
+      <span className="text-sm font-bold tracking-wider uppercase font-display">{clinicBrandName}</span>
+      <span className="text-xs font-medium">
+        · AI Receptionist{activeTerminalLabel ? ` · ${activeTerminalLabel}` : ''}
+      </span>
+    </div>
+  );
+
+  const captionState =
+    avatarState === 'speaking' || (screen === 'AMBIENT' && ambientPhase === 'greeting')
+      ? 'speaking'
+      : avatarState === 'thinking' || (screen === 'AMBIENT' && ambientPhase === 'routing')
+      ? 'thinking'
+      : 'listening';
+  const hindi = currentLanguage === 'hi';
+  const caption = (
+    <KioskCaption
+      key="caption"
+      split={screen !== 'AMBIENT'}
+      state={captionState}
+      userSpeaking={isUserSpeaking}
+      wave={isUserSpeaking || captionState !== 'thinking'}
+      title={
+        isUserSpeaking
+          ? hindi ? 'आप बोल रहे हैं...' : 'You are speaking...'
+          : captionState === 'speaking'
+          ? hindi ? `${selectedAvatar.name} बोल रही हैं` : `${selectedAvatar.name} Speaking`
+          : captionState === 'thinking'
+          ? hindi ? 'एक क्षण...' : thinkingMessage || 'One moment...'
+          : userTranscriptText
+          ? hindi ? 'आपने कहा' : 'You said'
+          : hindi ? 'सुन रहे हैं...' : 'Listening...'
+      }
+      text={
+        isUserSpeaking
+          ? hindi ? 'आपकी आवाज़ सुन रहे हैं...' : 'Listening to your voice...'
+          : captionState === 'speaking'
+          ? captionText
+          : userTranscriptText
+          ? `"${userTranscriptText}"`
+          : screen === 'AMBIENT'
+          ? hindi ? 'कृपया बताएं कि मैं आपकी क्या मदद कर सकती हूँ...' : 'Tell me how I can help you today...'
+          : captionText
+      }
+    />
+  );
+
+  const avatarStage = (
+    <div key="avatar" className={`rx-avatar${screen === 'AMBIENT' ? '' : ' is-split'}`}>
+      <AnimatedAvatar state={avatarState} slotRef={avatarSlotRef} />
+    </div>
+  );
+
   if (screen === 'AMBIENT') {
     return (
       <>
@@ -3934,10 +3999,13 @@ export const AvatarReceptionView: React.FC = () => {
         onClick={handleUserActivity}
         {...themeProps}
         style={look.vars as React.CSSProperties}
-        className="rx-surface h-screen w-screen overflow-hidden bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11 flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-fg-on-emphasis"
+        className="kiosk-root select-none font-sans"
       >
+        <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
+        <KioskStage key="stage">
         {/* Hidden live camera stream for anonymous presence detection */}
         <video
+          key="camera"
           ref={ambientVideoRef}
           autoPlay
           playsInline
@@ -3945,26 +4013,9 @@ export const AvatarReceptionView: React.FC = () => {
           className="hidden pointer-events-none"
         />
 
-        <KioskBackdrop backdrop={look.backdrop} orgId={appearanceOrgId} />
-
-        {/* Ambient Dynamic Radial Glow */}
-        <div
-          className={`rx-glow absolute inset-0 pointer-events-none transition-all duration-1000 ${
-            ambientPhase === 'greeting'
-              ? 'bg-[radial-gradient(ellipse_at_center,rgba(20,86,240,0.35)_0%,transparent_70%)]'
-              : ambientPhase === 'listening'
-              ? 'bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.30)_0%,transparent_70%)]'
-              : ambientPhase === 'engaged'
-              ? 'bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.25)_0%,transparent_70%)]'
-              : ambientPhase === 'routing'
-              ? 'bg-[radial-gradient(ellipse_at_center,rgba(96,165,250,0.28)_0%,transparent_70%)]'
-              : 'bg-[radial-gradient(ellipse_at_center,rgba(20,86,240,0.14)_0%,transparent_70%)]'
-          }`}
-        />
-
         {/* Temporary Dev-Only Debug Overlay (Visible only when ?debug=1 or ?debug=true) */}
         {isDebug && (
-          <div className="absolute top-5 left-5 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-scrim/85 backdrop-blur-md border border-warning-400/50 text-warning-fg-300 font-mono text-xs shadow-xl pointer-events-none">
+          <div key="debug" className="absolute top-24 left-10 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-scrim/85 backdrop-blur-md border border-warning-400/50 text-warning-fg-300 font-mono text-xs shadow-xl pointer-events-none">
             <span className="w-2 h-2 rounded-full bg-warning-400 animate-ping shrink-0" />
             <span>
               [DEBUG] Phase: <strong className="text-fg-on-emphasis uppercase">{ambientPhase}</strong> | Screen: {screen} | Cam: {ambientCameraActive ? 'Active' : ambientCameraDenied ? 'Denied' : 'Off'}
@@ -3973,23 +4024,8 @@ export const AvatarReceptionView: React.FC = () => {
         )}
 
         {/* Top Header / Branding Bar */}
-        <header className="w-full flex items-center justify-between z-20 shrink-0 max-w-6xl">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="rx-accent w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-md shadow-primary-500/30"
-              style={receptionConfig?.primaryColor ? { background: receptionConfig.primaryColor } : undefined}
-            >
-              <Sparkles className="w-4 h-4 text-fg-on-emphasis" />
-            </div>
-            <div className="rx-label">
-              <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-fg-on-emphasis-muted font-display">
-                {clinicBrandName}
-              </span>
-              <span className="hidden sm:inline text-xs text-fg-subtle ml-2 font-medium">
-                • AI Receptionist{activeTerminalLabel ? ` • ${activeTerminalLabel}` : ''}
-              </span>
-            </div>
-          </div>
+        <header key="header" className="rx-header">
+          {brandChip}
 
           <div className="flex items-center gap-2.5">
             {/* Minimal Camera Indicator (Conditional on active camera stream) */}
@@ -4042,222 +4078,62 @@ export const AvatarReceptionView: React.FC = () => {
           </div>
         </header>
 
-        {/* Center Main Stage: Symmetrical Quick Actions & Large Centered Avatar */}
-        <main className="flex-1 w-full max-w-6xl flex flex-col xl:flex-row items-center justify-center relative min-h-0 py-2 z-10 gap-6 xl:gap-8">
-          {/* Left Symmetrical Quick Action Group (Desktop >= 1280px) */}
-          <div className="hidden xl:flex flex-col items-center justify-center gap-8 shrink-0 z-20">
-            {/* 1. Appointment */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                enterAppointmentFlow();
-              }}
-              className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
-            >
-              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
-                  <CalendarCheck className="w-5 h-5" />
-                </div>
-              </div>
-              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
-                {currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
-              </span>
-            </button>
+        {avatarStage}
 
-            {/* 2. Billing */}
-            {kioskFeatures?.payments !== false && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleUserActivity();
-                  stopCameraStream();
-                  setFlowType('PAYMENT');
-                  setScreen('PHONE');
-                  navigate('/reception/billing');
-                  speak(
-                    currentLanguage === 'hi'
-                      ? 'कृपया अपना बिल और बकाया देखने के लिए अपना मोबाइल नंबर दर्ज करें।'
-                      : 'Please enter your mobile phone number on the touch keypad to look up your bill.'
-                  );
-                }}
-                className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
-              >
-                <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                  <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
-                    <CreditCard className="w-5 h-5" />
-                  </div>
-                </div>
-                <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
-                  {currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
-                </span>
-              </button>
-            )}
-          </div>
+        <ActionCard
+          key="appointment"
+          icon={CalendarCheck}
+          side="left"
+          top={228}
+          label={currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
+          sublabel={currentLanguage === 'hi' ? 'चेक-इन या बुकिंग' : 'Check in or book a visit'}
+          onClick={() => enterAppointmentFlow()}
+        />
+        {kioskFeatures?.payments !== false && (
+          <ActionCard
+            key="billing"
+            icon={CreditCard}
+            side="left"
+            top={352}
+            label={currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
+            sublabel={currentLanguage === 'hi' ? 'अपना बिल चुकाएँ' : 'View and pay your bill'}
+            onClick={() => {
+              handleUserActivity();
+              stopCameraStream();
+              setFlowType('PAYMENT');
+              setScreen('PHONE');
+              navigate('/reception/billing');
+              speak(
+                currentLanguage === 'hi'
+                  ? 'कृपया अपना बिल और बकाया देखने के लिए अपना मोबाइल नंबर दर्ज करें।'
+                  : 'Please enter your mobile phone number on the touch keypad to look up your bill.'
+              );
+            }}
+          />
+        )}
+        <ActionCard
+          key="feedback"
+          icon={MessageSquare}
+          side="right"
+          top={228}
+          label={currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
+          sublabel={currentLanguage === 'hi' ? 'अपना अनुभव बताएं' : 'Tell us about your visit'}
+          onClick={() => handleOpenFeedback()}
+        />
+        <ActionCard
+          key="directions"
+          icon={Navigation}
+          side="right"
+          top={352}
+          label={currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
+          sublabel={currentLanguage === 'hi' ? 'कमरे और सेवाएँ खोजें' : 'Find rooms and services'}
+          onClick={() => handleOpenDirections()}
+        />
 
-          {/* Center: Enlarged, Visual Anchor Animated Avatar (55-65vh) */}
-          <div className="flex-1 w-full h-[52vh] sm:h-[58vh] xl:h-[64vh] flex items-center justify-center relative">
-            <AnimatedAvatar
-              state={
-                avatarState === 'speaking'
-                  ? 'speaking'
-                  : ambientPhase === 'greeting'
-                  ? 'speaking'
-                  : ambientPhase === 'listening'
-                  ? 'listening'
-                  : ambientPhase === 'routing' || avatarState === 'thinking'
-                  ? 'thinking'
-                  : 'idle'
-              }
-              slotRef={avatarSlotRef}
-              avatarName={selectedAvatar.name}
-              thinkingMessage={
-                ambientPhase === 'routing' || avatarState === 'thinking'
-                  ? thinkingMessage || 'One moment, directing your visit...'
-                  : `Welcome to ${clinicBrandName}`
-              }
-              className="h-full w-auto"
-            />
-          </div>
-
-          {/* Right Symmetrical Quick Action Group (Desktop >= 1280px) */}
-          <div className="hidden xl:flex flex-col items-center justify-center gap-8 shrink-0 z-20">
-            {/* 3. Feedback */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenFeedback();
-              }}
-              className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
-            >
-              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-              </div>
-              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
-                {currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
-              </span>
-            </button>
-
-            {/* 4. Directions */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenDirections();
-              }}
-              className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
-            >
-              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
-                  <Navigation className="w-5 h-5" />
-                </div>
-              </div>
-              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
-                {currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
-              </span>
-            </button>
-          </div>
-
-          {/* Narrow Screens & Portrait Quick Action Row (< 1280px) */}
-          <div className="xl:hidden flex flex-wrap items-center justify-center gap-5 sm:gap-8 z-20 pb-2">
-            {/* 1. Appointment */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                enterAppointmentFlow();
-              }}
-              className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
-                  <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-              </div>
-              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
-                {currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
-              </span>
-            </button>
-
-            {/* 2. Billing */}
-            {kioskFeatures?.payments !== false && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleUserActivity();
-                  stopCameraStream();
-                  setFlowType('PAYMENT');
-                  setScreen('PHONE');
-                  navigate('/reception/billing');
-                  speak(
-                    currentLanguage === 'hi'
-                      ? 'कृपया अपना बिल और बकाया देखने के लिए अपना मोबाइल नंबर दर्ज करें।'
-                      : 'Please enter your mobile phone number on the touch keypad to look up your bill.'
-                  );
-                }}
-                className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
-              >
-                <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                  <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
-                    <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                </div>
-                <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
-                  {currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
-                </span>
-              </button>
-            )}
-
-            {/* 3. Feedback */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenFeedback();
-              }}
-              className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
-                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-              </div>
-              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
-                {currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
-              </span>
-            </button>
-
-            {/* 4. Directions */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenDirections();
-              }}
-              className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
-                  <Navigation className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-              </div>
-              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
-                {currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
-              </span>
-            </button>
-          </div>
-        </main>
-
-        {/* Bottom Bar: Bottom-Left Start Button & Center Spoken Caption/Waveform */}
-        <footer className="w-full max-w-6xl z-20 shrink-0 flex items-center justify-between relative min-h-[48px] pb-1">
-          {/* Small Start Button in bottom-left corner */}
-          <button
-            type="button"
+        {/* Start */}
+        <button
+          key="start"
+          type="button"
             onClick={(e) => {
               e.stopPropagation();
               handleUserActivity();
@@ -4267,99 +4143,14 @@ export const AvatarReceptionView: React.FC = () => {
               triggerPresenceFlow();
             }}
             disabled={ambientPhase === 'engaged'}
-            className="rx-panel rx-pill w-[140px] sm:w-[150px] h-[var(--touch,48px)] min-h-[48px] rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/50 text-fg-on-emphasis font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.30)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="rx-accent rx-start"
           >
-            <Sparkles className="w-4 h-4 text-primary-fg-400-alt shrink-0" />
+            <Sparkles className="w-5 h-5 shrink-0" />
             <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
           </button>
 
-          {/* Center Spoken Caption / Listening Waveform Card */}
-          {(ambientPhase === 'greeting' ||
-            ambientPhase === 'listening' ||
-            ambientPhase === 'routing' ||
-            avatarState === 'speaking' ||
-            isUserSpeaking ||
-            userTranscriptText) && (
-            <div className="rx-panel rx-solid absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
-              <div className="flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-full bg-primary-500/25 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
-                  {isUserSpeaking ? (
-                    <Mic className="w-3.5 h-3.5 text-success-fg-400 animate-pulse" />
-                  ) : ambientPhase === 'listening' ? (
-                    <Mic className="w-3.5 h-3.5 text-primary-fg-400 animate-pulse" />
-                  ) : ambientPhase === 'routing' ? (
-                    <Clock className="w-3.5 h-3.5 text-primary-fg-400 animate-spin" />
-                  ) : (
-                    <MessageSquare className="w-3.5 h-3.5" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-0.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
-                      {isUserSpeaking
-                        ? currentLanguage === 'hi'
-                          ? 'आप बोल रहे हैं...'
-                          : 'You are speaking...'
-                        : userTranscriptText && ambientPhase === 'listening'
-                        ? currentLanguage === 'hi'
-                          ? 'आपने कहा'
-                          : 'You said'
-                        : ambientPhase === 'listening'
-                        ? currentLanguage === 'hi'
-                          ? 'सुन रहे हैं...'
-                          : 'Listening...'
-                        : ambientPhase === 'routing'
-                        ? currentLanguage === 'hi'
-                          ? 'खोज रहे हैं...'
-                          : 'Routing'
-                        : avatarState === 'speaking' || ambientPhase === 'greeting'
-                        ? currentLanguage === 'hi'
-                          ? `${selectedAvatar.name} बोल रही हैं`
-                          : `${selectedAvatar.name} Speaking`
-                        : currentLanguage === 'hi'
-                        ? 'तैयार'
-                        : 'Ready'}
-                    </p>
-                    {/* Animated Waveform Bars */}
-                    {(ambientPhase === 'greeting' ||
-                      ambientPhase === 'listening' ||
-                      avatarState === 'speaking' ||
-                      isUserSpeaking) && (
-                      <div className="flex items-center gap-1 h-3">
-                        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                          <span
-                            key={i}
-                            className={`wave-bar ${isUserSpeaking ? '!bg-success-400' : ''}`}
-                            style={{ '--i': i } as React.CSSProperties}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-xs sm:text-sm font-medium text-fg-on-emphasis leading-snug">
-                    {isUserSpeaking
-                      ? currentLanguage === 'hi'
-                        ? 'आपकी आवाज़ सुन रहे हैं...'
-                        : 'Listening to your voice...'
-                      : userTranscriptText && avatarState !== 'speaking'
-                      ? currentLanguage === 'hi'
-                        ? `"${userTranscriptText}"`
-                        : `"${userTranscriptText}"`
-                      : ambientPhase === 'listening'
-                      ? currentLanguage === 'hi'
-                        ? 'कृपया बताएं कि मैं आपकी क्या मदद कर सकती हूँ...'
-                        : 'Tell me how I can help you today...'
-                      : ambientPhase === 'routing'
-                      ? currentLanguage === 'hi'
-                        ? 'समझ गई, एक क्षण...'
-                        : 'Got it, one moment...'
-                      : captionText}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </footer>
+        {caption}
+        </KioskStage>
       </div>
       {liveAvatar}
       </>
@@ -4368,87 +4159,17 @@ export const AvatarReceptionView: React.FC = () => {
 
   return (
     <>
-    <div {...themeProps} style={look.vars as React.CSSProperties} className="h-screen w-screen overflow-hidden bg-gradient-to-br from-surface-subtle via-surface-muted to-surface-strong-alt3 flex flex-col lg:flex-row font-sans select-none text-fg-display p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
-      <KioskBackdrop backdrop={look.backdrop} orgId={appearanceOrgId} />
-      {/* ========================================================================= */}
-      {/* 1. LEFT COLUMN: ARIA AVATAR & CAPTION STAGE                               */}
-      {/* ========================================================================= */}
-      <section
-        className="rx-surface rx-stage flex-1 lg:basis-1/2 lg:w-1/2 h-[40vh] lg:h-full bg-gradient-to-br from-brand-navy via-emphasis-soft-alt12 to-brand-navy-2 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 text-fg-on-emphasis flex flex-col justify-between relative shadow-[0_16px_40px_rgba(24,30,37,0.12)] overflow-hidden border border-line-on-emphasis/10 shrink-0"
-        style={{ '--caption-overlap': '24px' } as React.CSSProperties}
-      >
-        {/* Top Stage Header */}
-        <div className="flex items-center justify-between z-20 shrink-0">
-          <div className="rx-label flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-success-500-alt animate-pulse" />
-            <span className="text-xs font-bold tracking-wider uppercase text-fg-faint font-display">
-              {selectedAvatar.name} • Clinic AI Avatar
-            </span>
-          </div>
-          <div className="rx-panel rx-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 text-xs text-fg-on-emphasis-muted">
-            <Sparkles className="w-3.5 h-3.5 text-primary-fg-400-alt" />
-            <span>Voice & Touch Enabled</span>
-          </div>
-        </div>
-
-        {/* Container-Query Sized Animated Avatar (Stage root rendered directly as flex child) */}
-        <AnimatedAvatar
-          state={avatarState}
-          slotRef={avatarSlotRef}
-          avatarName={selectedAvatar.name}
-          thinkingMessage={thinkingMessage}
-          className=""
-        />
-
-        {/* Bottom Live Caption Glass Bar (Overlaps the bottom fade of the avatar) */}
-        <div
-          className="rx-panel rx-solid bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
-          style={{ marginTop: 'calc(-1 * var(--caption-overlap, 24px))' }}
-        >
-          <div className="flex items-start gap-2.5">
-            <div className="w-6 h-6 rounded-full bg-primary-500/20 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
-              <MessageSquare className="w-3.5 h-3.5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-0.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-                  {isUserSpeaking
-                    ? currentLanguage === 'hi' ? 'आप बोल रहे हैं...' : 'You are speaking...'
-                    : userTranscriptText && avatarState !== 'speaking'
-                    ? currentLanguage === 'hi' ? 'आपने कहा' : 'You said'
-                    : avatarState === 'thinking'
-                    ? thinkingMessage
-                    : avatarState === 'speaking'
-                    ? currentLanguage === 'hi' ? `${selectedAvatar.name} बोल रही हैं` : `${selectedAvatar.name} Speaking`
-                    : currentLanguage === 'hi' ? 'सुन रहे हैं...' : 'Listening...'}
-                </p>
-                {/* CSS Animated Voice Waveform Bars */}
-                {(avatarState === 'speaking' || isUserSpeaking || avatarState === 'idle') && (
-                  <div className="flex items-center gap-1 h-3.5">
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                      <span
-                        key={i}
-                        className={`wave-bar ${isUserSpeaking ? '!bg-success-400' : ''}`}
-                        style={{ '--i': i } as React.CSSProperties}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <p className="text-sm lg:text-base font-medium text-fg-on-emphasis leading-snug">
-                {userTranscriptText && avatarState !== 'speaking' && !isUserSpeaking
-                  ? `"${userTranscriptText}"`
-                  : captionText}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div {...themeProps} style={look.vars as React.CSSProperties} className="kiosk-root select-none font-sans text-fg-display">
+      <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
+      <KioskStage key="stage">
+      <header key="header" className="rx-header">{brandChip}</header>
+      {avatarStage}
+      {caption}
 
       {/* ========================================================================= */}
       {/* 2. RIGHT COLUMN: ACTION PANEL                                              */}
       {/* ========================================================================= */}
-      <main className="rx-sheet flex-1 min-h-0 lg:basis-1/2 lg:w-1/2 bg-surface/70 backdrop-blur-[16px] backdrop-saturate-[160%] rounded-2xl lg:rounded-3xl p-5 lg:p-6 lg:pr-12 border border-line border-t-line-on-emphasis/90 flex flex-col justify-between shadow-[0_8px_20px_rgba(24,30,37,0.07)] overflow-hidden relative">
+      <main key="task" className="rx-task border border-line flex flex-col justify-between relative">
         {/* Header row with Step Progress Dots (Shown for active flows, hidden on Landing IDLE) */}
         {screen !== 'IDLE' && (
           <div className="flex items-center justify-between pb-2">
@@ -6720,7 +6441,7 @@ export const AvatarReceptionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* 3. FLOATING RIGHT CIRCULAR GLASS ACTIONS                                  */}
       {/* ========================================================================= */}
-      <aside className="rx-dock shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible">
+      <aside key="rail" className="rx-rail shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible">
         {/* Main Navigation Group */}
         <div className="flex lg:flex-col items-center gap-2.5">
           {/* Home Button */}
@@ -6914,6 +6635,7 @@ export const AvatarReceptionView: React.FC = () => {
           <span>{toastMessage}</span>
         </div>
       )}
+      </KioskStage>
     </div>
     {liveAvatar}
     </>

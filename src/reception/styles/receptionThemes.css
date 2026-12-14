@@ -1,11 +1,29 @@
 /**
  * receptionThemes.css
- * Kiosk themes, scoped to [data-reception-theme] on the /reception root. The
- * variables come from src/config/receptionAppearance.ts. [data-rx-styled] is
- * absent for the default Clinical Blue look, which these rules leave untouched.
+ * The kiosk's stage layout and themes, scoped to [data-reception-theme] on the
+ * /reception root. The variables come from src/config/receptionAppearance.ts.
+ * Sizes are in stage pixels (1280x720), scaled to the screen by KioskStage.
  *
  * Unlayered on purpose, so these win over Tailwind's utility layer.
  */
+
+/* ------------------------------------------------------------------ stage -- */
+
+.kiosk-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kiosk-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+}
 
 .rx-backdrop,
 .rx-backdrop > * {
@@ -26,26 +44,176 @@
   transition: opacity 400ms ease;
 }
 
-[data-rx-styled] {
-  background: transparent;
-  isolation: isolate;
+.rx-header {
+  position: absolute;
+  top: 24px;
+  left: 40px;
+  right: 40px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-/* The page's content sits above the backdrop. */
-[data-rx-styled] > .rx-backdrop ~ section,
-[data-rx-styled] > .rx-backdrop ~ main,
-[data-rx-styled] > .rx-backdrop ~ header,
-[data-rx-styled] > .rx-backdrop ~ footer {
-  position: relative;
+/* Flush with the bottom edge; the screen crops the avatar at the waist. */
+.rx-avatar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   z-index: 10;
+  width: 780px;
+  height: 780px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: left 300ms ease, width 300ms ease, height 300ms ease;
 }
 
-/* Text follows the theme. The home screen root is itself the surface; on flow
-   screens the surface is the avatar stage. */
-.rx-surface[data-rx-styled],
-[data-rx-styled] .rx-surface,
-[data-rx-styled] .rx-panel,
-[data-rx-styled] .rx-label {
+.rx-avatar.is-split {
+  left: 25%;
+  width: 720px;
+  height: 720px;
+}
+
+.rx-card {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 244px;
+  height: 104px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.rx-card-left {
+  left: 40px;
+}
+
+.rx-card-right {
+  right: 40px;
+}
+
+.rx-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: calc(var(--rx-radius) * 0.65);
+}
+
+.rx-start {
+  position: absolute;
+  left: 40px;
+  bottom: 32px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 176px;
+  height: 56px;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--rx-shadow);
+}
+
+.rx-start:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rx-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 520px;
+  height: 64px;
+  padding: 8px 20px 8px 12px;
+  transform: translateX(-50%);
+  transition: left 300ms ease;
+}
+
+.rx-caption.is-split {
+  left: 25%;
+}
+
+.rx-caption-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+}
+
+/* The task screens, unchanged, in a panel on the right. */
+[data-reception-theme] .rx-task {
+  position: absolute;
+  top: 96px;
+  right: 88px;
+  z-index: 20;
+  width: 532px;
+  height: 576px;
+  padding: 20px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border-radius: var(--rx-radius);
+  box-shadow: var(--rx-shadow);
+  animation: rx-task-in 300ms ease;
+}
+
+/* Fits the tallest screen, the phone keypad, without scrolling. */
+[data-reception-theme] .rx-task > * {
+  zoom: 0.9;
+}
+
+@keyframes rx-task-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+[data-reception-theme] .rx-rail {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  transform: translateY(-50%);
+}
+
+[data-reception-theme] .rx-rail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+[data-reception-theme] .rx-rail button {
+  width: 44px;
+  height: 44px;
+}
+
+/* ------------------------------------------------------------------ theme -- */
+
+[data-reception-theme] .rx-panel {
   --fg-on-emphasis: var(--rx-text);
   --fg-on-emphasis-muted: var(--rx-text);
   --fg-subtle: var(--rx-text);
@@ -55,79 +223,48 @@
   --primary-fg-400-alt: var(--rx-text);
   --line-on-emphasis: var(--rx-text);
   color: var(--rx-text);
-  font-family: var(--rx-font, inherit);
-}
-
-[data-rx-styled] .rx-label *,
-[data-rx-styled] .rx-panel .font-display {
-  font-family: var(--rx-font, inherit);
-}
-
-[data-rx-styled] .rx-panel {
   background: var(--rx-panel);
   border: 1px solid var(--rx-border);
+  border-radius: var(--rx-radius);
   box-shadow: var(--rx-shadow);
   -webkit-backdrop-filter: blur(var(--rx-blur)) saturate(140%);
   backdrop-filter: blur(var(--rx-blur)) saturate(140%);
-  border-radius: var(--rx-radius);
 }
 
-/* Chips, captions and loose labels lie over the picture or the avatar. */
-[data-rx-styled] .rx-panel.rx-solid,
-[data-rx-styled] .rx-label {
+/* The caption lies over the avatar, whatever it is wearing. */
+[data-reception-theme] .rx-panel.rx-solid {
   background: var(--rx-chip);
 }
 
-[data-rx-styled] .rx-label {
-  border-radius: var(--rx-pill-radius);
-  border: 1px solid var(--rx-border);
-  padding: 4px 12px;
-}
-
-[data-rx-styled] .rx-pill {
-  border-radius: var(--rx-pill-radius);
+[data-reception-theme] .rx-panel.rx-pill {
   min-height: 44px;
+  min-width: 44px;
+  border-radius: 9999px;
 }
 
-[data-rx-styled] .rx-tile {
-  border-radius: var(--rx-tile-radius);
-}
-
-[data-rx-styled] button.rx-panel:active,
-[data-rx-styled] .group:active .rx-panel {
+[data-reception-theme] button.rx-panel:active,
+[data-reception-theme] .rx-start:active:not(:disabled) {
   filter: brightness(0.92);
 }
 
-/* The built-in blue glows would tint other themes. */
-[data-rx-styled] .rx-glow,
-[data-rx-styled] .avatar-glow {
-  display: none;
+[data-reception-theme] button:focus-visible {
+  outline: 3px solid var(--rx-accent);
+  outline-offset: 3px;
 }
 
-[data-rx-styled] .rx-stage {
-  background: transparent;
-  box-shadow: none;
+[data-reception-theme] .rx-accent {
+  background: var(--rx-accent);
+  color: var(--rx-on-accent);
 }
 
-/* Flow screens keep their light cards, near-opaque so their text stays readable. */
-[data-rx-styled] .rx-sheet {
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
+[data-reception-theme] .rx-accent svg {
+  color: var(--rx-on-accent);
 }
 
 /* Dark menus stay dark, with light text, in every theme. */
 [data-reception-theme] .rx-menu {
   --fg-on-emphasis: #fff;
   color: #fff;
-}
-
-/* Accent, applied by themes or an explicit accent colour. */
-[data-rx-accent] .rx-accent {
-  background: var(--rx-accent);
-  color: var(--rx-on-accent);
-}
-
-[data-rx-accent] .rx-accent svg {
-  color: var(--rx-on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

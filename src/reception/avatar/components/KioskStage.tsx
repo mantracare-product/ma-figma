@@ -1,0 +1,36 @@
+/**
+ * The kiosk is laid out on a 1280x720 stage and scaled to the screen. On other
+ * shapes the stage grows in the spare direction, so it always fills the screen
+ * and its bottom edge is the screen's bottom edge.
+ */
+
+import React, { useEffect, useState } from 'react';
+
+export const STAGE_WIDTH = 1280;
+export const STAGE_HEIGHT = 720;
+
+export function stageSize(width: number, height: number) {
+  const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT) || 1;
+  return { scale, width: width / scale, height: height / scale };
+}
+
+const measure = () =>
+  typeof window === 'undefined'
+    ? stageSize(STAGE_WIDTH, STAGE_HEIGHT)
+    : stageSize(window.innerWidth, window.innerHeight);
+
+export const KioskStage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [size, setSize] = useState(measure);
+  useEffect(() => {
+    const onResize = () => setSize(measure());
+    window.addEventListener('resize', onResize);
+    onResize();
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return (
+    <div className="kiosk-stage" style={{ width: size.width, height: size.height, transform: `scale(${size.scale})` }}>
+      {children}
+    </div>
+  );
+};
