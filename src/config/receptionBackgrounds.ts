@@ -31,7 +31,7 @@ export interface LibraryBackground {
   license: string;
 }
 
-const UNCONFIRMED = 'Supplied by the project owner; licence not yet confirmed';
+const OWNER_SUPPLIED = 'Supplied by the project owner, who confirmed commercial use on 2026-12-14; original source not recorded';
 const MISSING = 'File not supplied yet';
 
 function entry(
@@ -55,10 +55,10 @@ function entry(
 }
 
 export const BACKGROUNDS: readonly LibraryBackground[] = [
-  entry('reception-lobby', 'Reception lobby', 'clinic', 'light', '#efebe6', UNCONFIRMED),
-  entry('marble-wall', 'Marble feature wall', 'clinic', 'light', '#ece6e2', UNCONFIRMED),
-  entry('frosted-office', 'Frosted glass wall', 'minimal', 'light', '#e8e2e1', UNCONFIRMED),
-  entry('blue-corridor', 'Light blue wall', 'office', 'light', '#aed2e5', UNCONFIRMED),
+  entry('reception-lobby', 'Reception lobby', 'clinic', 'light', '#efebe6', OWNER_SUPPLIED),
+  entry('marble-wall', 'Marble feature wall', 'clinic', 'light', '#ece6e2', OWNER_SUPPLIED),
+  entry('frosted-office', 'Frosted glass wall', 'minimal', 'light', '#e8e2e1', OWNER_SUPPLIED),
+  entry('blue-corridor', 'Light blue wall', 'office', 'light', '#aed2e5', OWNER_SUPPLIED),
   entry('garden-atrium', 'Garden atrium', 'nature', 'light', '#dbe7dc', MISSING),
   entry('charcoal-gold', 'Charcoal and gold', 'dark', 'dark', '#141417', MISSING),
   entry('navy-lounge', 'Navy lounge', 'dark', 'dark', '#0e1a33', MISSING),
