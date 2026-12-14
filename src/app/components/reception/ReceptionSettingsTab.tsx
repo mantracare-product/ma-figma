@@ -46,7 +46,7 @@ import {
   saveReceptionConfig,
 } from "../../../lib/receptionSettingsStore";
 import AppearanceEditor from "./AppearanceEditor";
-import { validateAppearance, type KioskAppearance } from "../../../config/receptionAppearance";
+import { BUILT_IN_APPEARANCE, type KioskAppearance } from "../../../config/receptionAppearance";
 import { pruneBackgroundImages } from "../../../reception/lib/appearance/backgroundImages";
 import type {
   Station,
@@ -284,6 +284,7 @@ export default function ReceptionSettingsTab() {
             name: `Reception Terminal ${nextNum}`,
             locationLabel: `Desk ${nextNum}`,
             createdAt: new Date().toISOString(),
+            appearance: { ...BUILT_IN_APPEARANCE },
           },
         ],
       };
@@ -307,7 +308,7 @@ export default function ReceptionSettingsTab() {
   };
 
   // --- Kiosk appearance ---
-  /** Which editor is open: a terminal id, "default", or none. */
+  /** The terminal whose editor is open. */
   const [openAppearance, setOpenAppearance] = useState<string | null>(null);
   const appearanceDirty = useRef(false);
   const handleAppearanceDirty = useCallback((dirty: boolean) => {
@@ -320,14 +321,12 @@ export default function ReceptionSettingsTab() {
   };
 
   /** Saves one appearance without committing other unsaved edits on the page. */
-  const saveAppearance = (terminalId: string | null, appearance: KioskAppearance | undefined) => {
-    const apply = (base: ReceptionConfig): ReceptionConfig =>
-      terminalId === null
-        ? { ...base, defaultAppearance: appearance }
-        : {
-            ...base,
-            terminals: (base.terminals || []).map((t) => (t.id === terminalId ? { ...t, appearance } : t)),
-          };
+  const saveAppearance = (terminalId: string, appearance: KioskAppearance) => {
+    const apply = (base: ReceptionConfig): ReceptionConfig => {
+      // Older settings carried a clinic-wide default, which no longer exists.
+      const { defaultAppearance: _old, ...rest } = base as ReceptionConfig & { defaultAppearance?: unknown };
+      return { ...rest, terminals: (rest.terminals || []).map((t) => (t.id === terminalId ? { ...t, appearance } : t)) };
+    };
     const stored = getStoredReceptionConfig(orgId, orgMeta);
     // A terminal that was just added has to exist before it can have a look.
     const added = (config.terminals || []).find(
@@ -336,7 +335,7 @@ export default function ReceptionSettingsTab() {
     const next = apply(added ? { ...stored, terminals: [...(stored.terminals || []), added] } : stored);
     saveReceptionConfig(orgId, next);
     setConfig(apply);
-    pruneBackgroundImages(orgId, [next.defaultAppearance, ...(next.terminals || []).map((t) => t.appearance)]);
+    pruneBackgroundImages(orgId, (next.terminals || []).map((t) => t.appearance));
   };
 
   const handleLaunchTerminal = (terminal: ReceptionTerminal) => {
@@ -541,8 +540,6 @@ export default function ReceptionSettingsTab() {
 
   const features = config.features || DEFAULT_RECEPTION_FEATURES;
   const terminals = config.terminals || [];
-  const checkedDefault = validateAppearance(config.defaultAppearance);
-  const defaultAppearance = checkedDefault.ok ? checkedDefault.value : undefined;
 
   return (
     <div className="w-full space-y-7 pb-8">
@@ -562,7 +559,11 @@ export default function ReceptionSettingsTab() {
           },
         ]}
         activeMode={subTab}
-        onModeChange={(mode) => setSubTab(mode as "general" | "rooms")}
+        onModeChange={(mode) => {
+          if (appearanceDirty.current && !confirm("Discard the unsaved appearance changes?")) return;
+          setOpenAppearance(null);
+          setSubTab(mode as "general" | "rooms");
+        }}
         showSearch={subTab === "rooms"}
         searchQuery={roomSearchQuery}
         onSearchChange={setRoomSearchQuery}
@@ -766,40 +767,6 @@ export default function ReceptionSettingsTab() {
             </div>
           </div>
 
-          {/* Default appearance, inherited by terminals without their own */}
-          <div className="bg-surface border border-line-alt/90 rounded-2xl p-6 space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-surface-muted text-fg-secondary flex items-center justify-center">
-                  <Palette className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    Default appearance
-                  </h3>
-                  <p className="text-xs text-fg-muted-alt">Kiosk only. The MantraAssist app theme does not change.</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-expanded={openAppearance === "default"}
-                onClick={() => toggleAppearance("default")}
-                className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-line-alt bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-soft-alt2 transition-colors cursor-pointer shrink-0 shadow-2xs"
-              >
-                {openAppearance === "default" ? "Close" : "Customize"}
-              </button>
-            </div>
-            {openAppearance === "default" && (
-              <AppearanceEditor
-                orgId={orgId}
-                terminalId={null}
-                saved={config.defaultAppearance}
-                onSave={(appearance) => saveAppearance(null, appearance)}
-                onDirtyChange={handleAppearanceDirty}
-              />
-            )}
-          </div>
-
           {/* Section 3: Receptionist terminals (Horizontal) */}
           <div className="bg-surface border border-line-alt/90 rounded-2xl p-6 space-y-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -834,7 +801,7 @@ export default function ReceptionSettingsTab() {
                 {terminals.map((terminal) => (
                   <div
                     key={terminal.id}
-                    className="p-4 rounded-2xl border border-line-alt/90 bg-surface-subtle/50 space-y-4"
+                    className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-2xs"
                   >
                   <div className="flex flex-col md:flex-row items-stretch md:items-end gap-4">
                     <div className="flex-1 min-w-0">
@@ -871,7 +838,7 @@ export default function ReceptionSettingsTab() {
                         type="button"
                         aria-expanded={openAppearance === terminal.id}
                         onClick={() => toggleAppearance(terminal.id)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-surface-subtle text-fg-soft-alt2 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-surface-subtle text-fg-soft-alt2 rounded-xl text-xs font-semibold transition-colors cursor-pointer aria-expanded:border-transparent aria-expanded:ring-2 aria-expanded:ring-primary"
                       >
                         <Palette className="w-3.5 h-3.5" />
                         {openAppearance === terminal.id ? "Close" : "Customize"}
@@ -898,9 +865,10 @@ export default function ReceptionSettingsTab() {
                   {openAppearance === terminal.id && (
                     <AppearanceEditor
                       orgId={orgId}
+                      key={terminal.id}
                       terminalId={terminal.id}
+                      terminalName={terminal.name}
                       saved={terminal.appearance}
-                      clinicDefault={defaultAppearance}
                       onSave={(appearance) => saveAppearance(terminal.id, appearance)}
                       onDirtyChange={handleAppearanceDirty}
                     />

@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { resolveAppearance, validateAppearance, type KioskAppearance } from '../../../config/receptionAppearance';
+import { normalizeAppearance, resolveAppearance, type KioskAppearance } from '../../../config/receptionAppearance';
 import type { ReceptionConfig } from '../../types/reception';
 
 export const PREVIEW_MESSAGE = 'kiosk-appearance-preview';
@@ -23,25 +23,27 @@ export function loadAppearance(
   config: Partial<ReceptionConfig> | null,
   orgId: string,
   terminalId: string | null,
-  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-): KioskAppearance | null {
+  storage: Pick<Storage, 'getItem' | 'setItem'>
+): KioskAppearance {
   const key = cacheKey(orgId, terminalId);
-  try {
-    if (config) {
-      const resolved = resolveAppearance(config, terminalId);
-      if (resolved) storage.setItem(key, JSON.stringify(resolved));
-      else storage.removeItem(key);
-      return resolved;
+  if (config) {
+    const resolved = resolveAppearance(config, terminalId);
+    try {
+      storage.setItem(key, JSON.stringify(resolved));
+    } catch {
+      // Storage full or blocked: the kiosk still draws, it just has no cache.
     }
-    const cached = validateAppearance(JSON.parse(storage.getItem(key) ?? 'null'));
-    return cached.ok ? cached.value : null;
+    return resolved;
+  }
+  try {
+    return normalizeAppearance(JSON.parse(storage.getItem(key) ?? 'null'));
   } catch {
-    return config ? resolveAppearance(config, terminalId) : null;
+    return normalizeAppearance(null);
   }
 }
 
 export function useKioskAppearance(config: Partial<ReceptionConfig> | null): {
-  appearance: KioskAppearance | null;
+  appearance: KioskAppearance;
   orgId: string;
 } {
   const { orgId, terminalId } = useMemo(() => {
@@ -49,22 +51,24 @@ export function useKioskAppearance(config: Partial<ReceptionConfig> | null): {
     return { orgId: query.get('org') ?? 'org_mantracare_default', terminalId: query.get('terminal') };
   }, []);
   const stored = useMemo(
-    () => (typeof window === 'undefined' ? null : loadAppearance(config, orgId, terminalId, window.localStorage)),
+    () =>
+      typeof window === 'undefined'
+        ? normalizeAppearance(null)
+        : loadAppearance(config, orgId, terminalId, window.localStorage),
     [config, orgId, terminalId]
   );
-  const [draft, setDraft] = useState<KioskAppearance | null | undefined>(undefined);
+  const [draft, setDraft] = useState<KioskAppearance | undefined>(undefined);
 
   useEffect(() => {
     if (!isPreviewFrame()) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.data?.type !== PREVIEW_MESSAGE) return;
-      const result = validateAppearance(event.data.appearance);
-      setDraft(result.ok ? result.value : null);
+      setDraft(normalizeAppearance(event.data.appearance));
     };
     window.addEventListener('message', onMessage);
     window.parent.postMessage({ type: PREVIEW_READY_MESSAGE }, window.location.origin);
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  return { appearance: draft === undefined ? stored : draft, orgId };
+  return { appearance: draft ?? stored, orgId };
 }

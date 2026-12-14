@@ -15,11 +15,13 @@ import {
   SIMLI_VIDEO_SIZE,
   findAvatar,
 } from '../src/config/avatars.js';
-import { validateAppearance } from '../src/config/receptionAppearance.js';
+import { MAX_UPLOAD_BYTES, sniffImageType, validateAppearance } from '../src/config/receptionAppearance.js';
 
 type ApiRequest = IncomingMessage & { body?: unknown };
 
 const MAX_BODY_BYTES = 8 * 1024;
+/** A background upload arrives as base64, a third larger than the file. */
+const MAX_UPLOAD_BODY_BYTES = Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 1024;
 const MAX_TTS_CHARS = 600;
 const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const TTS_SAMPLE_RATE = 16000;
@@ -62,14 +64,14 @@ export function isAllowedOrigin(req: ApiRequest): boolean {
   }
 }
 
-async function readJson(req: ApiRequest): Promise<Record<string, unknown>> {
+async function readJson(req: ApiRequest, maxBytes: number): Promise<Record<string, unknown>> {
   let raw: unknown = req.body;
   if (raw === undefined) {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req) {
       size += (chunk as Buffer).length;
-      if (size > MAX_BODY_BYTES) throw new Error('Body too large');
+      if (size > maxBytes) throw new Error('Body too large');
       chunks.push(chunk as Buffer);
     }
     raw = Buffer.concat(chunks).toString('utf8');
@@ -91,7 +93,8 @@ async function accept(
   req: ApiRequest,
   res: ServerResponse,
   route: string,
-  limit: number
+  limit: number,
+  maxBytes = MAX_BODY_BYTES
 ): Promise<Record<string, unknown> | null> {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -109,9 +112,10 @@ async function accept(
     return null;
   }
   try {
-    return await readJson(req);
-  } catch {
-    sendJson(res, 400, { error: 'Invalid request body' });
+    return await readJson(req, maxBytes);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Body too large') sendJson(res, 413, { error: 'Request too large' });
+    else sendJson(res, 400, { error: 'Invalid request body' });
     return null;
   }
 }
@@ -159,12 +163,20 @@ export function speechLanguage(text: string): 'en' | 'hi' {
 }
 
 /**
- * Checks a kiosk appearance before the settings page saves it. Settings live in
- * the browser, so this validates input; it does not protect what is stored.
+ * Checks a kiosk appearance or a background upload before the settings page
+ * stores it. Settings live in the browser, so this validates input; it cannot
+ * protect what is stored, or prove which clinic an uploaded picture belongs to.
  */
 export async function handleAppearance(req: ApiRequest, res: ServerResponse): Promise<void> {
-  const body = await accept(req, res, 'appearance', 60);
+  const body = await accept(req, res, 'appearance', 60, MAX_UPLOAD_BODY_BYTES);
   if (!body) return;
+  if (body.upload !== undefined) {
+    if (typeof body.upload !== 'string') return sendJson(res, 400, { error: 'upload must be base64 text' });
+    const file = Buffer.from(body.upload, 'base64');
+    if (file.length > MAX_UPLOAD_BYTES) return sendJson(res, 400, { error: 'The image is larger than 3 MB.' });
+    if (!sniffImageType(file)) return sendJson(res, 400, { error: 'Use a JPG, PNG or WEBP image.' });
+    return sendJson(res, 200, { ok: true });
+  }
   const result = validateAppearance(body.appearance);
   if (result.ok === false) return sendJson(res, 400, { error: result.error });
   sendJson(res, 200, { appearance: result.value });

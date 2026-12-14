@@ -489,6 +489,7 @@ export const AvatarReceptionView: React.FC = () => {
     'data-reception-theme': look.themeId,
     'data-rx-backdrop': look.backdrop ? '' : undefined,
     'data-rx-accent': look.accent ? '' : undefined,
+    'data-rx-styled': look.styled ? '' : undefined,
   };
   const clinicBrandName = receptionConfig?.clinicName?.trim() || DEFAULT_ORGANIZATION_NAME;
   const kioskFeatures = receptionConfig?.features;
@@ -528,7 +529,7 @@ export const AvatarReceptionView: React.FC = () => {
     return `kiosk_avatar:${query.get('org') ?? 'default'}:${query.get('terminal') ?? 'default'}`;
   }, []);
   // A visitor's pick from the header holds until the configured avatar changes.
-  const configuredAvatarId = appearance?.avatarId ?? DEFAULT_AVATAR_ID;
+  const configuredAvatarId = appearance.avatarId;
   const readPick = () => {
     // The settings preview shows the configured avatar, not a visitor's pick.
     if (isPreviewFrame()) return undefined;
@@ -3980,7 +3981,7 @@ export const AvatarReceptionView: React.FC = () => {
             >
               <Sparkles className="w-4 h-4 text-fg-on-emphasis" />
             </div>
-            <div>
+            <div className="rx-label">
               <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-fg-on-emphasis-muted font-display">
                 {clinicBrandName}
               </span>
@@ -4059,7 +4060,7 @@ export const AvatarReceptionView: React.FC = () => {
                   <CalendarCheck className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
+              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
               </span>
             </button>
@@ -4088,7 +4089,7 @@ export const AvatarReceptionView: React.FC = () => {
                     <CreditCard className="w-5 h-5" />
                   </div>
                 </div>
-                <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
+                <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                   {currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
                 </span>
               </button>
@@ -4136,7 +4137,7 @@ export const AvatarReceptionView: React.FC = () => {
                   <MessageSquare className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
+              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
               </span>
             </button>
@@ -4155,7 +4156,7 @@ export const AvatarReceptionView: React.FC = () => {
                   <Navigation className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
+              <span className="rx-label text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
               </span>
             </button>
@@ -4378,7 +4379,7 @@ export const AvatarReceptionView: React.FC = () => {
       >
         {/* Top Stage Header */}
         <div className="flex items-center justify-between z-20 shrink-0">
-          <div className="flex items-center gap-2">
+          <div className="rx-label flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-success-500-alt animate-pulse" />
             <span className="text-xs font-bold tracking-wider uppercase text-fg-faint font-display">
               {selectedAvatar.name} • Clinic AI Avatar

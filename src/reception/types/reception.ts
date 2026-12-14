@@ -132,7 +132,7 @@ export const STATIC_DIRECTION_CATEGORIES: DirectionCategory[] = [
 ];
 
 export interface ReceptionTerminal {
-  /** Kiosk look for this location; falls back to the clinic default. */
+  /** Kiosk look for this location; the built-in default until customised. */
   appearance?: KioskAppearance;
   id: string;
   name: string;
@@ -158,7 +158,6 @@ export interface ReceptionConfig {
   primaryColor?: string;
   features?: ReceptionFeatureFlags;
   terminals?: ReceptionTerminal[];
-  defaultAppearance?: KioskAppearance;
   tokenPrefixes: {
     doctor: string;
     pharmacy: string;
