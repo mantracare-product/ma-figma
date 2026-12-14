@@ -10,6 +10,7 @@ import type { ReceptionConfig } from '../../types/reception';
 
 export const PREVIEW_MESSAGE = 'kiosk-appearance-preview';
 export const PREVIEW_READY_MESSAGE = 'kiosk-appearance-ready';
+export type PreviewView = 'home' | 'split';
 
 export function isPreviewFrame(): boolean {
   if (typeof window === 'undefined') return false;
@@ -45,6 +46,8 @@ export function loadAppearance(
 export function useKioskAppearance(config: Partial<ReceptionConfig> | null): {
   appearance: KioskAppearance;
   orgId: string;
+  /** Set only in the settings preview. */
+  previewView: PreviewView | null;
 } {
   const { orgId, terminalId } = useMemo(() => {
     const query = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
@@ -58,17 +61,19 @@ export function useKioskAppearance(config: Partial<ReceptionConfig> | null): {
     [config, orgId, terminalId]
   );
   const [draft, setDraft] = useState<KioskAppearance | undefined>(undefined);
+  const [previewView, setPreviewView] = useState<PreviewView | null>(null);
 
   useEffect(() => {
     if (!isPreviewFrame()) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.data?.type !== PREVIEW_MESSAGE) return;
       setDraft(normalizeAppearance(event.data.appearance));
+      setPreviewView(event.data.view === 'split' ? 'split' : 'home');
     };
     window.addEventListener('message', onMessage);
     window.parent.postMessage({ type: PREVIEW_READY_MESSAGE }, window.location.origin);
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  return { appearance: draft ?? stored, orgId };
+  return { appearance: draft ?? stored, orgId, previewView };
 }

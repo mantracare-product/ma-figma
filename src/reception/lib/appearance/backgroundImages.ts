@@ -41,11 +41,12 @@ async function serverCheck(file: Blob): Promise<string | null> {
   }
 }
 
-/** Whether a picture needs dark text ('light') or light text ('dark'). */
+/** How bright a picture is, which decides its scrim. */
 export function toneOfPixels(rgba: Uint8ClampedArray): Tone {
   let sum = 0;
   for (let i = 0; i < rgba.length; i += 4) sum += 0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
-  return sum / (rgba.length / 4) > 140 ? 'light' : 'dark';
+  const average = sum / (rgba.length / 4);
+  return average > 175 ? 'light' : average > 90 ? 'mid' : 'dark';
 }
 
 const storageKey = (orgId: string, ref: string) => `${PREFIX}:${orgId}:${ref.replace('kiosk-image:', '')}`;

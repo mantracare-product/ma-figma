@@ -10,7 +10,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import * as Tabs from "@radix-ui/react-tabs";
 import { useBlocker } from "react-router";
 import { toast } from "sonner";
 import { AlertCircle, Check, ImageOff, ImageUp, Loader2, Maximize2, RotateCcw, X } from "lucide-react";
@@ -31,28 +30,34 @@ import {
   type BackgroundCategory,
 } from "../../../config/receptionBackgrounds";
 import { readBackgroundImage, storeBackgroundImage } from "../../../reception/lib/appearance/backgroundImages";
-import { PREVIEW_MESSAGE, PREVIEW_READY_MESSAGE } from "../../../reception/lib/appearance/useKioskAppearance";
+import {
+  PREVIEW_MESSAGE,
+  PREVIEW_READY_MESSAGE,
+  type PreviewView,
+} from "../../../reception/lib/appearance/useKioskAppearance";
 
 interface Props {
   orgId: string;
   terminalId: string;
   terminalName: string;
+  locationLabel: string;
   /** Whatever is stored, possibly missing or in the old format. */
   saved: unknown;
   onSave: (appearance: KioskAppearance) => void;
   onDirtyChange: (dirty: boolean) => void;
 }
 
-const PREVIEW_WIDTH = 1366;
-const PREVIEW_HEIGHT = 820;
-const ACCENTS = ["#1456f0", "#0f766e", "#7c3aed", "#be185d", "#b45309", "#d4af37", "#111827"];
+const PREVIEW_WIDTH = 1280;
+const PREVIEW_HEIGHT = 720;
+const ACCENTS = ["#2b6cf6", "#8ab4ff", "#d4b04a", "#1f8f86", "#7c3aed", "#be185d"];
 
 const heading = "text-xs font-bold uppercase tracking-wider text-fg";
 const help = "mt-1 text-xs text-fg-muted";
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const actionBtn = `inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-xs font-semibold text-fg-secondary hover:bg-surface-muted cursor-pointer disabled:opacity-50 disabled:cursor-default ${focusRing}`;
 const card = `group relative flex cursor-pointer flex-col rounded-2xl border border-line bg-surface p-2 text-left transition-[translate,box-shadow] hover:shadow-md motion-safe:hover:-translate-y-0.5 data-[state=checked]:border-transparent data-[state=checked]:ring-2 data-[state=checked]:ring-primary ${focusRing}`;
-const tabTrigger = `min-h-11 sm:min-h-8 flex-1 cursor-pointer rounded-full px-3 text-xs font-medium text-fg-secondary hover:text-fg data-[state=active]:bg-surface data-[state=active]:font-semibold data-[state=active]:text-fg data-[state=active]:shadow-xs ${focusRing}`;
+const panelCard = "min-w-0 rounded-3xl border border-line bg-card p-4 shadow-xs sm:p-5";
+const chip = `min-h-11 sm:min-h-8 cursor-pointer rounded-full px-3 text-xs font-semibold text-fg-secondary hover:text-fg aria-pressed:bg-surface aria-pressed:text-fg aria-pressed:shadow-xs ${focusRing}`;
 
 function SelectedMark() {
   return (
@@ -63,13 +68,13 @@ function SelectedMark() {
 }
 
 /** A lazy picture that turns into a neutral placeholder when the file is missing. */
-function Thumb({ src, color, name }: { src: string; color: string; name: string }) {
+function Thumb({ src, color, name, quiet }: { src: string; color: string; name: string; quiet?: boolean }) {
   const [missing, setMissing] = useState(false);
   return (
-    <span className="relative block aspect-video w-full overflow-hidden rounded-xl" style={{ background: color }}>
-      {missing ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-surface-muted text-[11px] font-medium text-fg-muted">
-          <ImageOff className="mr-1.5 size-3.5" aria-hidden="true" />Image not added yet
+    <span className={`relative block aspect-video w-full overflow-hidden rounded-xl`} style={{ background: color }}>
+      {missing && quiet ? null : missing ? (
+        <span className="absolute inset-0 flex items-center justify-center gap-1 bg-surface-muted px-1 text-center text-[11px] font-medium text-fg-muted">
+          <ImageOff className="size-3.5 shrink-0" aria-hidden="true" />Not added
         </span>
       ) : (
         <img
@@ -87,38 +92,31 @@ function Thumb({ src, color, name }: { src: string; color: string; name: string 
   );
 }
 
-/** A small mock of the kiosk: the theme's real picture with its panels on top. */
+/** A small picture of the theme's panels over its default wall. */
 function ThemeMock({ id }: { id: ThemeId }) {
   const theme = THEMES[id];
-  const picture = findBackground(theme.backgroundId);
-  const palette = theme[picture?.tone ?? "dark"];
+  const wall = findBackground(theme.backgroundId)!;
   const panel = {
-    background: palette.panel,
-    border: `1px solid ${palette.border}`,
-    opacity: Math.max(palette.alpha, 0.75),
+    background: theme.panel,
+    border: `1px solid ${theme.border}`,
+    opacity: theme.sheen ? 0.55 : theme.alpha,
   };
   return (
     <span className="relative block" aria-hidden="true">
-      {picture ? (
-        <Thumb src={picture.thumb} color={picture.color} name={picture.name} />
-      ) : (
-        <span className="block aspect-video w-full rounded-xl bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11" />
-      )}
+      <Thumb src={wall.thumb} color={wall.color} name={wall.name} quiet />
       {[0, 1].map((side) => (
         <span
           key={side}
-          className="absolute top-[28%] flex h-5 w-5 items-center justify-center"
-          style={{ ...panel, [side ? "right" : "left"]: "8%", borderRadius: Math.min(theme.tileRadius / 3, 8) }}
-        >
-          <span className="size-2 rounded-sm" style={{ background: palette.accent }} />
-        </span>
+          className="absolute top-[24%] h-3 w-7"
+          style={{ ...panel, [side ? "right" : "left"]: "7%", borderRadius: theme.radius / 6 }}
+        />
       ))}
       <span
-        className="absolute bottom-[8%] left-1/2 flex h-4 w-1/2 -translate-x-1/2 items-center gap-1 px-1.5"
-        style={{ ...panel, borderRadius: Math.min(theme.pillRadius, 8) }}
+        className="absolute bottom-[8%] left-1/2 flex h-3.5 w-3/5 -translate-x-1/2 items-center gap-1 px-1"
+        style={{ ...panel, borderRadius: theme.radius / 4 }}
       >
-        <span className="size-1.5 rounded-full" style={{ background: palette.accent }} />
-        <span className="h-1 flex-1 rounded-full opacity-60" style={{ background: palette.text }} />
+        <span className="size-2 rounded-full" style={{ background: theme.accent }} />
+        <span className="h-0.5 flex-1 rounded-full" style={{ background: theme.text }} />
       </span>
     </span>
   );
@@ -151,18 +149,24 @@ function Slider(props: {
 }
 
 /** The kiosk in an iframe. `fill` shows it at real size, otherwise scaled to the column. */
-function Preview(props: { orgId: string; terminalId: string; appearance: KioskAppearance; fill?: boolean }) {
+function Preview(props: {
+  orgId: string;
+  terminalId: string;
+  appearance: KioskAppearance;
+  view: PreviewView;
+  fill?: boolean;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
   const [scale, setScale] = useState(0.4);
-  const latest = useRef(props.appearance);
-  latest.current = props.appearance;
+  const latest = useRef({ appearance: props.appearance, view: props.view });
+  latest.current = { appearance: props.appearance, view: props.view };
 
   const send = useCallback(() => {
     frame.current?.contentWindow?.postMessage(
-      { type: PREVIEW_MESSAGE, appearance: latest.current },
+      { type: PREVIEW_MESSAGE, ...latest.current },
       window.location.origin
     );
   }, []);
@@ -181,12 +185,12 @@ function Preview(props: { orgId: string; terminalId: string; appearance: KioskAp
     };
   }, [send]);
 
-  useEffect(send, [props.appearance, send]);
+  useEffect(send, [props.appearance, props.view, send]);
 
   useEffect(() => {
     const element = box.current;
     if (!element || props.fill) return;
-    const observer = new ResizeObserver(() => setScale(element.clientWidth / PREVIEW_WIDTH));
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / PREVIEW_WIDTH));
     observer.observe(element);
     return () => observer.disconnect();
   }, [props.fill]);
@@ -196,8 +200,8 @@ function Preview(props: { orgId: string; terminalId: string; appearance: KioskAp
   return (
     <div
       ref={box}
-      className={`relative w-full overflow-hidden bg-surface-muted ${props.fill ? "h-full" : "rounded-2xl border border-line"}`}
-      style={props.fill ? undefined : { height: PREVIEW_HEIGHT * scale }}
+      className={`relative w-full overflow-hidden bg-surface-muted ${props.fill ? "h-full" : "rounded-2xl border-[6px] border-emphasis"}`}
+      style={props.fill ? undefined : { height: PREVIEW_HEIGHT * scale + 12 }}
     >
       <iframe
         ref={frame}
@@ -240,7 +244,15 @@ async function serverCheck(appearance: KioskAppearance): Promise<string | null> 
   }
 }
 
-export default function AppearanceEditor({ orgId, terminalId, terminalName, saved, onSave, onDirtyChange }: Props) {
+export default function AppearanceEditor({
+  orgId,
+  terminalId,
+  terminalName,
+  locationLabel,
+  saved,
+  onSave,
+  onDirtyChange,
+}: Props) {
   const stored = useMemo(() => normalizeAppearance(saved), [saved]);
   /** Something was saved that this version cannot use as it is. */
   const outdated = saved !== undefined && validateAppearance(saved).ok === false;
@@ -250,6 +262,8 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [category, setCategory] = useState<BackgroundCategory | "all">("all");
   const [fullScreen, setFullScreen] = useState(false);
+  const [view, setView] = useState<PreviewView>("home");
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(stored);
 
@@ -279,27 +293,34 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
     });
 
   const theme = THEMES[draft.themeId];
-  const themeImage = findBackground(theme.backgroundId);
-  const image = findBackground(draft.backgroundId) ?? themeImage;
-  const uploaded = draft.backgroundId?.startsWith("kiosk-image:") ? draft.backgroundId : null;
+  const uploaded = draft.backgroundId.startsWith("kiosk-image:") ? draft.backgroundId : null;
   const uploadedData = useMemo(() => (uploaded ? readBackgroundImage(orgId, uploaded) : null), [orgId, uploaded]);
-  const hasImage = Boolean(uploaded || image);
-  const palette = theme[(uploaded ? draft.backgroundTone : image?.tone) ?? "dark"];
-  const glass = draft.glass ?? { blur: theme.blur, opacity: palette.alpha };
   const shown = BACKGROUNDS.filter((item) => category === "all" || item.category === category);
+  const hexInvalid = hexDraft !== null && !/^#?[0-9a-fA-F]{6}$/.test(hexDraft);
 
-  // A theme brings its own picture and accent.
+  // Choosing a theme brings its picture and accent; both can be changed after.
   const pickTheme = (id: ThemeId) =>
-    change({ themeId: id, backgroundId: undefined, backgroundTone: undefined, blur: undefined, dim: undefined, accentColor: undefined, glass: undefined });
+    change({
+      themeId: id,
+      backgroundId: THEMES[id].backgroundId,
+      backgroundTone: undefined,
+      blur: undefined,
+      dim: undefined,
+      accent: THEMES[id].accent,
+    });
+  const typeAccent = (text: string) => {
+    setHexDraft(text);
+    if (/^#?[0-9a-fA-F]{6}$/.test(text)) change({ accent: `#${text.replace("#", "").toLowerCase()}` });
+  };
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setBusy("uploading");
     setUploadError(null);
     try {
-      const stored = await storeBackgroundImage(orgId, file);
-      change({ backgroundId: stored.ref, backgroundTone: stored.tone });
-      if (!stored.widescreen) toast.warning("This image is not 16:9, so its edges will be cropped on the kiosk.");
+      const image = await storeBackgroundImage(orgId, file);
+      change({ backgroundId: image.ref, backgroundTone: image.tone });
+      if (!image.widescreen) toast.warning("This image is not 16:9, so its edges will be cropped on the kiosk.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Upload failed.";
       setUploadError(message);
@@ -338,16 +359,9 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
         </p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Tabs.Root defaultValue="avatar" className="order-2 min-w-0 lg:order-1">
-          <Tabs.List aria-label="Appearance sections" className="flex gap-1 rounded-full border border-line bg-surface-muted p-1">
-            <Tabs.Trigger value="avatar" className={tabTrigger}>Avatar</Tabs.Trigger>
-            <Tabs.Trigger value="theme" className={tabTrigger}>Theme</Tabs.Trigger>
-            <Tabs.Trigger value="background" className={tabTrigger}>Background</Tabs.Trigger>
-            <Tabs.Trigger value="brand" className={tabTrigger}>Brand</Tabs.Trigger>
-          </Tabs.List>
-
-          <Tabs.Content value="avatar" className="pt-4">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,680px)_minmax(360px,1fr)]">
+        <div className="order-2 min-w-0 space-y-4 xl:order-1">
+          <section aria-label="Avatar" className={panelCard}>
             <h4 className={heading}>Avatar</h4>
             <p className={help}>Who greets visitors at this terminal.</p>
             {SELECTABLE_AVATARS.length === 0 ? (
@@ -357,103 +371,56 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
                 value={draft.avatarId}
                 onValueChange={(avatarId) => change({ avatarId })}
                 aria-label="Avatar"
-                className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
+                className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4"
               >
                 {SELECTABLE_AVATARS.map((option) => (
                   <RadioGroup.Item key={option.id} value={option.id} className={card}>
                     <img src={option.thumbnail} alt="" loading="lazy" className="aspect-square w-full rounded-xl bg-surface-muted object-cover" />
                     <span className="mt-2 px-1 text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{option.name}</span>
-                    {!option.keyed && (
-                      <span className="mx-1 mt-1 w-fit rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-fg-secondary">
-                        Keeps its own background
-                      </span>
-                    )}
+                    {!option.keyed && <span className="px-1 text-[11px] text-fg-muted">Keeps its own background</span>}
                     <SelectedMark />
                   </RadioGroup.Item>
                 ))}
               </RadioGroup.Root>
             )}
-          </Tabs.Content>
+          </section>
 
-          <Tabs.Content value="theme" className="pt-4">
-            <h4 className={heading}>Theme</h4>
-            <p className={help}>Each theme has its own panels, picture and accent.</p>
-            <RadioGroup.Root
-              value={draft.themeId}
-              onValueChange={(id) => pickTheme(id as ThemeId)}
-              aria-label="Theme"
-              className="mt-3 grid gap-3 sm:grid-cols-2"
-            >
-              {THEME_IDS.map((id) => (
-                <RadioGroup.Item key={id} value={id} className={card}>
-                  <ThemeMock id={id} />
-                  <span className="mt-2 px-1 text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{THEMES[id].label}</span>
-                  <span className="px-1 pb-1 text-xs leading-relaxed text-fg-muted">{THEMES[id].description}</span>
-                  <SelectedMark />
-                </RadioGroup.Item>
-              ))}
-            </RadioGroup.Root>
-            {draft.themeId === "glass" && (
-              <div className="mt-3 space-y-2">
-                <Slider name="Frost blur" min={0} max={40} step={1} value={glass.blur} format={(v) => `${v}px`}
-                  onChange={(blur) => change({ glass: { ...glass, blur } })} />
-                <Slider name="Panel opacity" min={0.05} max={0.9} step={0.05} value={glass.opacity} format={(v) => `${Math.round(v * 100)}%`}
-                  onChange={(opacity) => change({ glass: { ...glass, opacity } })} />
-                <p className="text-xs text-fg-muted">Opacity is raised where needed to keep text readable.</p>
-              </div>
-            )}
-          </Tabs.Content>
-
-          <Tabs.Content value="background" className="pt-4">
-            <h4 className={heading}>Background</h4>
-            <p className={help}>Text and button colours follow the picture's brightness.</p>
-            <div role="group" aria-label="Filter backgrounds" className="mt-3 flex flex-wrap gap-1.5">
-              {[{ id: "all" as const, label: "All" }, ...BACKGROUND_CATEGORIES].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={category === item.id}
-                  onClick={() => setCategory(item.id)}
-                  className={`${actionBtn} rounded-full aria-pressed:border-transparent aria-pressed:ring-2 aria-pressed:ring-primary`}
-                >
-                  {item.label}
-                </button>
-              ))}
+          <section aria-label="Look" className={`${panelCard} divide-y divide-line`}>
+            <div className="pb-5">
+              <h4 className={heading}>Theme</h4>
+              <p className={help}>Sets the panels, and starts you on its own background and colour.</p>
+              <RadioGroup.Root
+                value={draft.themeId}
+                onValueChange={(id) => pickTheme(id as ThemeId)}
+                aria-label="Theme"
+                className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+              >
+                {THEME_IDS.map((id) => (
+                  <RadioGroup.Item key={id} value={id} className={card}>
+                    <ThemeMock id={id} />
+                    <span className="mt-2 px-0.5 text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{THEMES[id].label}</span>
+                    <span className="px-0.5 text-[11px] leading-snug text-fg-muted">{THEMES[id].description}</span>
+                    <SelectedMark />
+                  </RadioGroup.Item>
+                ))}
+              </RadioGroup.Root>
             </div>
-            <RadioGroup.Root
-              value={draft.backgroundId ?? "theme"}
-              onValueChange={(id) =>
-                change({ backgroundId: id === "theme" ? undefined : id, backgroundTone: id === uploaded ? draft.backgroundTone : undefined })
-              }
-              aria-label="Background"
-              className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
-            >
-              <RadioGroup.Item value="theme" className={card}>
-                {themeImage ? (
-                  <Thumb key={themeImage.id} src={themeImage.thumb} color={themeImage.color} name={themeImage.name} />
-                ) : (
-                  <span className="block aspect-video w-full rounded-xl bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11" />
-                )}
-                <span className="mt-1.5 px-1 text-xs font-semibold text-fg">Theme default</span>
-                <SelectedMark />
-              </RadioGroup.Item>
-              {uploaded && (
-                <RadioGroup.Item value={uploaded} className={card}>
-                  <Thumb key={uploaded} src={uploadedData ?? ""} color="transparent" name="Your image" />
-                  <span className="mt-1.5 px-1 text-xs font-semibold text-fg">Your image</span>
-                  <SelectedMark />
-                </RadioGroup.Item>
-              )}
-              {shown.map((item) => (
-                <RadioGroup.Item key={item.id} value={item.id} className={card}>
-                  <Thumb src={item.thumb} color={item.color} name={item.name} />
-                  <span className="mt-1.5 px-1 text-xs font-semibold text-fg">{item.name}</span>
-                  <SelectedMark />
-                </RadioGroup.Item>
-              ))}
-            </RadioGroup.Root>
 
-            <div className="mt-3">
+            <div className="py-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className={heading}>Background</h4>
+                <div role="group" aria-label="Filter backgrounds" className="inline-flex flex-wrap gap-0.5 rounded-full border border-line bg-surface-muted p-1">
+                  {[{ id: "all" as const, label: "All" }, ...BACKGROUND_CATEGORIES].map((item) => (
+                    <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)} className={chip}>
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className={actionBtn} disabled={busy !== null} onClick={() => fileRef.current?.click()}>
+                  {busy === "uploading" ? <Loader2 className="size-4 animate-spin" /> : <ImageUp className="size-4" aria-hidden="true" />}
+                  {busy === "uploading" ? "Processing…" : "+ Upload"}
+                </button>
+              </div>
               <input
                 ref={fileRef}
                 type="file"
@@ -466,64 +433,96 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
                   e.target.value = "";
                 }}
               />
-              <button type="button" className={actionBtn} disabled={busy !== null} onClick={() => fileRef.current?.click()}>
-                {busy === "uploading" ? <Loader2 className="size-4 animate-spin" /> : <ImageUp className="size-4" aria-hidden="true" />}
-                {busy === "uploading" ? "Processing…" : "Upload your own"}
-              </button>
-              <p className={help}>JPG, PNG or WEBP up to 3 MB, ideally 16:9. Kept in this browser only. Do not use images containing patient information.</p>
+              <p className={help}>Uploads: JPG, PNG or WEBP up to 3 MB, ideally 16:9, kept in this browser. No patient information.</p>
               {uploadError && <p role="alert" className="mt-1 text-xs font-semibold text-danger-fg">{uploadError}</p>}
-            </div>
-
-            {hasImage && (
-              <div className="mt-3 space-y-2">
+              <RadioGroup.Root
+                value={draft.backgroundId}
+                onValueChange={(id) =>
+                  change({ backgroundId: id, backgroundTone: id === uploaded ? draft.backgroundTone : undefined })
+                }
+                aria-label="Background"
+                className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+              >
+                {uploaded && (
+                  <RadioGroup.Item value={uploaded} className={card}>
+                    <Thumb key={uploaded} src={uploadedData ?? ""} color="transparent" name="Your image" />
+                    <span className="mt-1.5 px-0.5 text-[11px] font-semibold text-fg">Your image</span>
+                    <SelectedMark />
+                  </RadioGroup.Item>
+                )}
+                {shown.map((item) => (
+                  <RadioGroup.Item key={item.id} value={item.id} className={card}>
+                    <Thumb src={item.thumb} color={item.color} name={item.name} />
+                    <span className="mt-1.5 px-0.5 text-[11px] font-semibold text-fg">{item.name}</span>
+                    <SelectedMark />
+                  </RadioGroup.Item>
+                ))}
+              </RadioGroup.Root>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <Slider name="Blur" min={0} max={20} step={1} value={draft.blur ?? 0} format={(v) => `${v}px`}
                   onChange={(blur) => change({ blur: blur || undefined })} />
                 <Slider name="Dim" min={0} max={0.7} step={0.05} value={draft.dim ?? 0} format={(v) => `${Math.round(v * 100)}%`}
                   onChange={(dim) => change({ dim: dim || undefined })} />
               </div>
-            )}
-          </Tabs.Content>
+            </div>
 
-          <Tabs.Content value="brand" className="pt-4">
-            <h4 className={heading}>Brand</h4>
-            <p className={help}>The accent colours the action buttons.</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-3.5">
-              <input
-                type="color"
-                aria-label="Accent colour"
-                value={draft.accentColor ?? palette.accent}
-                onChange={(e) => change({ accentColor: e.target.value })}
-                className="h-11 w-11 cursor-pointer rounded-lg border border-line bg-surface p-1"
-              />
-              {ACCENTS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  data-allow-offtheme
-                  aria-label={`Use ${hex}`}
-                  aria-pressed={draft.accentColor === hex}
-                  onClick={() => change({ accentColor: hex })}
-                  className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line sm:h-8 sm:w-8 ${focusRing}`}
-                  style={{ background: hex }}
-                >
-                  {draft.accentColor === hex && <Check className="size-4 text-fg-on-emphasis mix-blend-difference" aria-hidden="true" />}
+            <div className="pt-5">
+              <h4 className={heading}>Brand colour</h4>
+              <p className={help}>Colours the Start button and the icons on the kiosk.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {ACCENTS.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    data-allow-offtheme
+                    aria-label={`Use ${hex}`}
+                    aria-pressed={draft.accent === hex}
+                    onClick={() => { setHexDraft(null); change({ accent: hex }); }}
+                    className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line sm:h-8 sm:w-8 ${focusRing}`}
+                    style={{ background: hex }}
+                  >
+                    {draft.accent === hex && <Check className="size-4 text-fg-on-emphasis mix-blend-difference" aria-hidden="true" />}
+                  </button>
+                ))}
+                <input
+                  type="text"
+                  spellCheck={false}
+                  maxLength={7}
+                  aria-label="Accent colour as hex"
+                  aria-invalid={hexInvalid}
+                  value={hexDraft ?? draft.accent}
+                  onChange={(e) => typeAccent(e.target.value)}
+                  onBlur={() => setHexDraft(null)}
+                  className="h-11 w-28 rounded-lg border border-line bg-surface px-2.5 font-mono text-xs text-fg sm:h-9"
+                />
+                <button type="button" className={actionBtn} disabled={draft.accent === theme.accent}
+                  onClick={() => { setHexDraft(null); change({ accent: theme.accent }); }}>
+                  Use theme colour
+                </button>
+              </div>
+              {hexInvalid && <p className="mt-1 text-xs text-danger-fg">Enter a hex colour such as #2b6cf6.</p>}
+            </div>
+          </section>
+        </div>
+
+        <div className="order-1 min-w-0 space-y-2 xl:sticky xl:top-3 xl:order-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className={heading}>Live preview</h4>
+            <div role="group" aria-label="Preview view" className="inline-flex gap-1 rounded-full border border-line bg-surface-muted p-1">
+              {([["home", "Home view"], ["split", "Side by side"]] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={chip}>
+                  {label}
                 </button>
               ))}
-              <button type="button" className={actionBtn} disabled={!draft.accentColor} onClick={() => change({ accentColor: undefined })}>
-                Use theme accent
-              </button>
             </div>
-          </Tabs.Content>
-        </Tabs.Root>
-
-        <div className="order-1 min-w-0 space-y-2 lg:sticky lg:top-3 lg:order-2">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className={heading}>Live preview</h4>
+          </div>
+          <Preview orgId={orgId} terminalId={terminalId} appearance={draft} view={view} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-fg-muted">{terminalName} · {locationLabel} · 1920 × 1080</p>
             <button type="button" className={actionBtn} onClick={() => setFullScreen(true)}>
               <Maximize2 className="size-3.5" aria-hidden="true" />Preview full screen
             </button>
           </div>
-          <Preview orgId={orgId} terminalId={terminalId} appearance={draft} />
         </div>
       </div>
 
@@ -554,7 +553,7 @@ export default function AppearanceEditor({ orgId, terminalId, terminalName, save
         <Dialog.Portal>
           <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[1000] bg-surface">
             <Dialog.Title className="sr-only">Full screen preview of {terminalName}</Dialog.Title>
-            <Preview orgId={orgId} terminalId={terminalId} appearance={draft} fill />
+            <Preview orgId={orgId} terminalId={terminalId} appearance={draft} view={view} fill />
             <Dialog.Close className={`${actionBtn} absolute bottom-3 right-3 shadow-lg`}>
               <X className="size-4" aria-hidden="true" />Close preview
             </Dialog.Close>

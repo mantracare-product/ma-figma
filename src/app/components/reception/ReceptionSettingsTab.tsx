@@ -868,6 +868,7 @@ export default function ReceptionSettingsTab() {
                       key={terminal.id}
                       terminalId={terminal.id}
                       terminalName={terminal.name}
+                      locationLabel={terminal.locationLabel}
                       saved={terminal.appearance}
                       onSave={(appearance) => saveAppearance(terminal.id, appearance)}
                       onDirtyChange={handleAppearanceDirty}
