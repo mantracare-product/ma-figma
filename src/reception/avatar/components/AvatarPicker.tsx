@@ -39,7 +39,7 @@ export const AvatarPicker: React.FC<AvatarPickerProps> = ({ selected, onSelect, 
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label}: ${selected.name}`}
-        className="flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-md border border-line-on-emphasis/15 text-xs font-semibold text-fg-on-emphasis-muted cursor-pointer shadow-sm"
+        className="rx-panel rx-pill flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-md border border-line-on-emphasis/15 text-xs font-semibold text-fg-on-emphasis-muted cursor-pointer shadow-sm"
       >
         <Thumbnail avatar={selected} />
         <span>{selected.name}</span>
@@ -49,7 +49,7 @@ export const AvatarPicker: React.FC<AvatarPickerProps> = ({ selected, onSelect, 
         <ul
           role="listbox"
           aria-label={label}
-          className="absolute top-full right-0 mt-2 min-w-44 p-1.5 rounded-xl bg-emphasis/95 backdrop-blur-md border border-line-on-emphasis/10 shadow-2xl z-50 text-fg-on-emphasis"
+          className="rx-menu absolute top-full right-0 mt-2 min-w-44 p-1.5 rounded-xl bg-emphasis/95 backdrop-blur-md border border-line-on-emphasis/10 shadow-2xl z-50 text-fg-on-emphasis"
         >
           {SELECTABLE_AVATARS.map((avatar) => (
             <li key={avatar.id} role="option" aria-selected={avatar.id === selected.id}>

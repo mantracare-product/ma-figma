@@ -1,0 +1,113 @@
+/**
+ * receptionThemes.css
+ * Kiosk themes, scoped to [data-reception-theme] on the /reception root. The
+ * variables come from src/config/receptionAppearance.ts. Clinical Blue has no
+ * rules here, so it looks exactly as the page is written.
+ *
+ * Unlayered on purpose, so these win over Tailwind's utility layer.
+ */
+
+.rx-backdrop,
+.rx-backdrop > div {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rx-backdrop {
+  overflow: hidden;
+  z-index: 0;
+}
+
+[data-rx-backdrop] {
+  background: transparent;
+  isolation: isolate;
+}
+
+/* The page's content sits above the backdrop. */
+[data-rx-backdrop] > .rx-backdrop ~ section,
+[data-rx-backdrop] > .rx-backdrop ~ main,
+[data-rx-backdrop] > .rx-backdrop ~ header,
+[data-rx-backdrop] > .rx-backdrop ~ footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Dark menus stay dark, with light text, in every theme. */
+[data-reception-theme] .rx-menu {
+  --fg-on-emphasis: #fff;
+  color: #fff;
+}
+
+/* Accent, applied by Custom/preset themes or an explicit accent colour. */
+[data-rx-accent] .rx-accent {
+  background: var(--rx-accent);
+  color: var(--rx-on-accent);
+}
+
+[data-rx-accent] .rx-accent svg {
+  color: var(--rx-on-accent);
+}
+
+/* Text on the home screen and the avatar stage follows the theme. */
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-surface {
+  --fg-on-emphasis: var(--rx-text);
+  --fg-on-emphasis-muted: var(--rx-muted);
+  --fg-subtle: var(--rx-muted);
+  --fg-faint: var(--rx-muted);
+  --primary-fg-300: var(--rx-muted);
+  --primary-fg-400: var(--rx-muted);
+  --primary-fg-400-alt: var(--rx-muted);
+  --line-on-emphasis: var(--rx-muted);
+  color: var(--rx-text);
+}
+
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-panel {
+  background: var(--rx-panel);
+  border: 1px solid var(--rx-border);
+  box-shadow: var(--rx-shadow);
+  -webkit-backdrop-filter: blur(var(--rx-blur));
+  backdrop-filter: blur(var(--rx-blur));
+  border-radius: var(--rx-radius);
+  color: var(--rx-text);
+}
+
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-pill {
+  border-radius: var(--rx-pill-radius);
+  min-height: 44px;
+}
+
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-tile {
+  border-radius: var(--rx-tile-radius);
+}
+
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) button.rx-panel:active,
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .group:active .rx-panel {
+  filter: brightness(0.92);
+}
+
+/* The built-in blue glows would tint other themes. */
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-glow,
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .avatar-glow {
+  display: none;
+}
+
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-stage {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Flow screens keep their light cards, made near-opaque so their text stays readable. */
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-sheet,
+[data-rx-backdrop] .rx-sheet {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reception-theme] *,
+  [data-reception-theme] *::before,
+  [data-reception-theme] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

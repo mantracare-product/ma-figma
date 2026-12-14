@@ -95,6 +95,10 @@ import {
 } from '../../lib/receptionSettingsStore';
 import '../styles/navodyaTokens.css';
 import '../styles/avatarStage.css';
+import '../styles/receptionThemes.css';
+import { KioskBackdrop } from './components/KioskBackdrop';
+import { isPreviewFrame, useKioskAppearance } from '../lib/appearance/useKioskAppearance';
+import { kioskLook } from '../../config/receptionAppearance';
 
 export type ScreenState =
   | 'AMBIENT'
@@ -479,6 +483,13 @@ export const AvatarReceptionView: React.FC = () => {
     });
   }, []);
 
+  const { appearance, orgId: appearanceOrgId } = useKioskAppearance(receptionConfig);
+  const look = useMemo(() => kioskLook(appearance), [appearance]);
+  const themeProps = {
+    'data-reception-theme': look.themeId,
+    'data-rx-backdrop': look.backdrop ? '' : undefined,
+    'data-rx-accent': look.accent ? '' : undefined,
+  };
   const clinicBrandName = receptionConfig?.clinicName?.trim() || DEFAULT_ORGANIZATION_NAME;
   const kioskFeatures = receptionConfig?.features;
   const activeTerminalLabel = useMemo(() => {
@@ -516,13 +527,24 @@ export const AvatarReceptionView: React.FC = () => {
     const query = new URLSearchParams(window.location.search);
     return `kiosk_avatar:${query.get('org') ?? 'default'}:${query.get('terminal') ?? 'default'}`;
   }, []);
-  const [avatarId, setAvatarId] = useState<string>(() => {
+  // A visitor's pick from the header holds until the configured avatar changes.
+  const configuredAvatarId = appearance?.avatarId ?? DEFAULT_AVATAR_ID;
+  const readPick = () => {
     try {
-      return findAvatar(window.localStorage.getItem(avatarStorageKey))?.id ?? DEFAULT_AVATAR_ID;
+      const pick = JSON.parse(window.localStorage.getItem(avatarStorageKey) ?? 'null');
+      return pick?.base === configuredAvatarId ? findAvatar(pick.id)?.id : undefined;
     } catch {
-      return DEFAULT_AVATAR_ID;
+      return undefined;
     }
-  });
+  };
+  const [picked, setPicked] = useState(() => ({ base: configuredAvatarId, id: readPick() }));
+  const avatarId = (picked.base === configuredAvatarId ? picked.id : readPick()) ?? configuredAvatarId;
+  const setAvatarId = (id: string) => {
+    setPicked({ base: configuredAvatarId, id });
+    try {
+      window.localStorage.setItem(avatarStorageKey, JSON.stringify({ id, base: configuredAvatarId }));
+    } catch {}
+  };
   const selectedAvatar = findAvatar(avatarId) ?? findAvatar(DEFAULT_AVATAR_ID)!;
   const avatarIdRef = useRef(avatarId);
   avatarIdRef.current = avatarId;
@@ -1255,6 +1277,8 @@ export const AvatarReceptionView: React.FC = () => {
 
   // Start active camera preview
   const startCameraPreview = useCallback(async () => {
+    // The settings preview only draws the page: no camera or microphone.
+    if (isPreviewFrame()) return;
     if (streamRef.current && streamRef.current.active) {
       if (screen === 'AMBIENT') {
         if (ambientVideoRef.current && ambientVideoRef.current.srcObject !== streamRef.current) {
@@ -1370,7 +1394,7 @@ export const AvatarReceptionView: React.FC = () => {
   const unrecognizedAttemptsRef = useRef<number>(0);
 
   const startVoiceListening = useCallback(() => {
-    if (typeof window === 'undefined' || micBlockedRef.current) return;
+    if (typeof window === 'undefined' || micBlockedRef.current || isPreviewFrame()) return;
 
     // Delay start if Aria is actively speaking to prevent mic picking up speaker output
     if (isAriaSpeakingRef.current) {
@@ -3905,7 +3929,9 @@ export const AvatarReceptionView: React.FC = () => {
       <>
       <div
         onClick={handleUserActivity}
-        className="h-screen w-screen overflow-hidden bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11 flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-fg-on-emphasis"
+        {...themeProps}
+        style={look.vars as React.CSSProperties}
+        className="rx-surface h-screen w-screen overflow-hidden bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11 flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-fg-on-emphasis"
       >
         {/* Hidden live camera stream for anonymous presence detection */}
         <video
@@ -3916,9 +3942,11 @@ export const AvatarReceptionView: React.FC = () => {
           className="hidden pointer-events-none"
         />
 
+        <KioskBackdrop backdrop={look.backdrop} orgId={appearanceOrgId} />
+
         {/* Ambient Dynamic Radial Glow */}
         <div
-          className={`absolute inset-0 pointer-events-none transition-all duration-1000 ${
+          className={`rx-glow absolute inset-0 pointer-events-none transition-all duration-1000 ${
             ambientPhase === 'greeting'
               ? 'bg-[radial-gradient(ellipse_at_center,rgba(20,86,240,0.35)_0%,transparent_70%)]'
               : ambientPhase === 'listening'
@@ -3945,7 +3973,7 @@ export const AvatarReceptionView: React.FC = () => {
         <header className="w-full flex items-center justify-between z-20 shrink-0 max-w-6xl">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-md shadow-primary-500/30"
+              className="rx-accent w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-md shadow-primary-500/30"
               style={receptionConfig?.primaryColor ? { background: receptionConfig.primaryColor } : undefined}
             >
               <Sparkles className="w-4 h-4 text-fg-on-emphasis" />
@@ -3964,7 +3992,7 @@ export const AvatarReceptionView: React.FC = () => {
             {/* Minimal Camera Indicator (Conditional on active camera stream) */}
             {ambientCameraActive && !ambientCameraDenied && (
               <div
-                className="relative group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/15 backdrop-blur-md border border-line-on-emphasis/15 text-primary-fg-300 transition-all cursor-default"
+                className="rx-panel rx-pill relative group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/15 backdrop-blur-md border border-line-on-emphasis/15 text-primary-fg-300 transition-all cursor-default"
                 title="Camera active for greeting only"
               >
                 <Camera className="w-4 h-4 text-primary-fg-300" />
@@ -3988,9 +4016,6 @@ export const AvatarReceptionView: React.FC = () => {
                   startVoiceListeningRef.current?.();
                 }
                 setAvatarId(id);
-                try {
-                  window.localStorage.setItem(avatarStorageKey, id);
-                } catch {}
               }}
             />
 
@@ -4006,7 +4031,7 @@ export const AvatarReceptionView: React.FC = () => {
                     : 'Language changed to English.'
                 );
               }}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-md border border-line-on-emphasis/15 text-xs font-semibold text-fg-on-emphasis-muted transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
+              className="rx-panel rx-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-md border border-line-on-emphasis/15 text-xs font-semibold text-fg-on-emphasis-muted transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
             >
               <Globe className="w-3.5 h-3.5 text-primary-fg-400-alt" />
               <span>{currentLanguage === 'en' ? 'हिन्दी' : 'English'}</span>
@@ -4027,8 +4052,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
+              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <CalendarCheck className="w-5 h-5" />
                 </div>
               </div>
@@ -4056,8 +4081,8 @@ export const AvatarReceptionView: React.FC = () => {
                 }}
                 className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
               >
-                <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
+                <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                  <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                     <CreditCard className="w-5 h-5" />
                   </div>
                 </div>
@@ -4104,8 +4129,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
+              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <MessageSquare className="w-5 h-5" />
                 </div>
               </div>
@@ -4123,8 +4148,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
+              <div className="rx-panel rx-tile w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <Navigation className="w-5 h-5" />
                 </div>
               </div>
@@ -4145,8 +4170,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
+              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
@@ -4174,8 +4199,8 @@ export const AvatarReceptionView: React.FC = () => {
                 }}
                 className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                  <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                     <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
@@ -4194,8 +4219,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
+              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
@@ -4213,8 +4238,8 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
+              <div className="rx-panel rx-tile w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="rx-accent w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <Navigation className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
@@ -4239,7 +4264,7 @@ export const AvatarReceptionView: React.FC = () => {
               triggerPresenceFlow();
             }}
             disabled={ambientPhase === 'engaged'}
-            className="w-[140px] sm:w-[150px] h-[var(--touch,48px)] min-h-[48px] rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/50 text-fg-on-emphasis font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.30)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="rx-panel rx-pill w-[140px] sm:w-[150px] h-[var(--touch,48px)] min-h-[48px] rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/50 text-fg-on-emphasis font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.30)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4 text-primary-fg-400-alt shrink-0" />
             <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
@@ -4252,7 +4277,7 @@ export const AvatarReceptionView: React.FC = () => {
             avatarState === 'speaking' ||
             isUserSpeaking ||
             userTranscriptText) && (
-            <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="rx-panel absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
               <div className="flex items-start gap-2.5">
                 <div className="w-6 h-6 rounded-full bg-primary-500/25 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
                   {isUserSpeaking ? (
@@ -4340,12 +4365,13 @@ export const AvatarReceptionView: React.FC = () => {
 
   return (
     <>
-    <div className="h-screen w-screen overflow-hidden bg-gradient-to-br from-surface-subtle via-surface-muted to-surface-strong-alt3 flex flex-col lg:flex-row font-sans select-none text-fg-display p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
+    <div {...themeProps} style={look.vars as React.CSSProperties} className="h-screen w-screen overflow-hidden bg-gradient-to-br from-surface-subtle via-surface-muted to-surface-strong-alt3 flex flex-col lg:flex-row font-sans select-none text-fg-display p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
+      <KioskBackdrop backdrop={look.backdrop} orgId={appearanceOrgId} />
       {/* ========================================================================= */}
       {/* 1. LEFT COLUMN: ARIA AVATAR & CAPTION STAGE                               */}
       {/* ========================================================================= */}
       <section
-        className="flex-1 lg:basis-1/2 lg:w-1/2 h-[40vh] lg:h-full bg-gradient-to-br from-brand-navy via-emphasis-soft-alt12 to-brand-navy-2 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 text-fg-on-emphasis flex flex-col justify-between relative shadow-[0_16px_40px_rgba(24,30,37,0.12)] overflow-hidden border border-line-on-emphasis/10 shrink-0"
+        className="rx-surface rx-stage flex-1 lg:basis-1/2 lg:w-1/2 h-[40vh] lg:h-full bg-gradient-to-br from-brand-navy via-emphasis-soft-alt12 to-brand-navy-2 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 text-fg-on-emphasis flex flex-col justify-between relative shadow-[0_16px_40px_rgba(24,30,37,0.12)] overflow-hidden border border-line-on-emphasis/10 shrink-0"
         style={{ '--caption-overlap': '24px' } as React.CSSProperties}
       >
         {/* Top Stage Header */}
@@ -4356,7 +4382,7 @@ export const AvatarReceptionView: React.FC = () => {
               Aria • Clinic AI Avatar
             </span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 text-xs text-fg-on-emphasis-muted">
+          <div className="rx-panel rx-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 text-xs text-fg-on-emphasis-muted">
             <Sparkles className="w-3.5 h-3.5 text-primary-fg-400-alt" />
             <span>Voice & Touch Enabled</span>
           </div>
@@ -4373,7 +4399,7 @@ export const AvatarReceptionView: React.FC = () => {
 
         {/* Bottom Live Caption Glass Bar (Overlaps the bottom fade of the avatar) */}
         <div
-          className="bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
+          className="rx-panel bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
           style={{ marginTop: 'calc(-1 * var(--caption-overlap, 24px))' }}
         >
           <div className="flex items-start gap-2.5">
@@ -4419,7 +4445,7 @@ export const AvatarReceptionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. RIGHT COLUMN: ACTION PANEL                                              */}
       {/* ========================================================================= */}
-      <main className="flex-1 min-h-0 lg:basis-1/2 lg:w-1/2 bg-surface/70 backdrop-blur-[16px] backdrop-saturate-[160%] rounded-2xl lg:rounded-3xl p-5 lg:p-6 lg:pr-12 border border-line border-t-line-on-emphasis/90 flex flex-col justify-between shadow-[0_8px_20px_rgba(24,30,37,0.07)] overflow-hidden relative">
+      <main className="rx-sheet flex-1 min-h-0 lg:basis-1/2 lg:w-1/2 bg-surface/70 backdrop-blur-[16px] backdrop-saturate-[160%] rounded-2xl lg:rounded-3xl p-5 lg:p-6 lg:pr-12 border border-line border-t-line-on-emphasis/90 flex flex-col justify-between shadow-[0_8px_20px_rgba(24,30,37,0.07)] overflow-hidden relative">
         {/* Header row with Step Progress Dots (Shown for active flows, hidden on Landing IDLE) */}
         {screen !== 'IDLE' && (
           <div className="flex items-center justify-between pb-2">
@@ -6691,7 +6717,7 @@ export const AvatarReceptionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* 3. FLOATING RIGHT CIRCULAR GLASS ACTIONS                                  */}
       {/* ========================================================================= */}
-      <aside className="shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible">
+      <aside className="rx-dock shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible">
         {/* Main Navigation Group */}
         <div className="flex lg:flex-col items-center gap-2.5">
           {/* Home Button */}
