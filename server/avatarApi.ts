@@ -15,6 +15,7 @@ import {
   SIMLI_VIDEO_SIZE,
   findAvatar,
 } from '../src/config/avatars.js';
+import { validateAppearance } from '../src/config/receptionAppearance.js';
 
 type ApiRequest = IncomingMessage & { body?: unknown };
 
@@ -155,6 +156,18 @@ export async function handleSimliToken(req: ApiRequest, res: ServerResponse): Pr
 /** Pick the voice from the script actually being spoken, not the UI toggle. */
 export function speechLanguage(text: string): 'en' | 'hi' {
   return /[ऀ-ॿ]/.test(text) ? 'hi' : 'en';
+}
+
+/**
+ * Checks a kiosk appearance before the settings page saves it. Settings live in
+ * the browser, so this validates input; it does not protect what is stored.
+ */
+export async function handleAppearance(req: ApiRequest, res: ServerResponse): Promise<void> {
+  const body = await accept(req, res, 'appearance', 60);
+  if (!body) return;
+  const result = validateAppearance(body.appearance);
+  if (result.ok === false) return sendJson(res, 400, { error: result.error });
+  sendJson(res, 200, { appearance: result.value });
 }
 
 /** The samples of a RIFF/WAVE file, or null if it has no data chunk. */

@@ -23,10 +23,11 @@ function apiServerPlugin() {
     name: 'api-server-plugin',
     configureServer(server: any) {
       server.middlewares.use(async (req: any, res: any, next: any) => {
-        if (req.url === '/api/simli-token' || req.url === '/api/tts') {
+        if (req.url === '/api/simli-token' || req.url === '/api/tts' || req.url === '/api/appearance') {
           try {
-            const { handleSimliToken, handleTts } = await server.ssrLoadModule('./server/avatarApi.ts');
-            await (req.url === '/api/tts' ? handleTts : handleSimliToken)(req, res);
+            const avatarApi = await server.ssrLoadModule('./server/avatarApi.ts');
+            const handler = { '/api/tts': 'handleTts', '/api/appearance': 'handleAppearance' }[req.url as string];
+            await avatarApi[handler ?? 'handleSimliToken'](req, res);
           } catch (err: any) {
             console.error('[api] Avatar route failed:', err?.message || err);
             res.statusCode = 500;
