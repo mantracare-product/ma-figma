@@ -66,6 +66,7 @@ import { SimliAvatar, type SimliAvatarHandle } from './components/SimliAvatar';
 import { AvatarPicker } from './components/AvatarPicker';
 import { DEFAULT_AVATAR_ID, findAvatar } from '../../config/avatars';
 import { fetchSpeechPcm } from '../lib/simli/avatarApiClient';
+import { PcmPlayer } from '../lib/pcmPlayer';
 import { TokenAndCurrentServingCard } from './components/TokenAndCurrentServingCard';
 import { WhisperAudioRecorder } from '../lib/whisperRecorder';
 import { getMaClient } from '../lib/api/maClient';
@@ -530,14 +531,26 @@ export const AvatarReceptionView: React.FC = () => {
   const speechRunRef = useRef(0);
   const ttsAbortRef = useRef<AbortController | null>(null);
   const micBlockedRef = useRef(false);
+  const [pcmPlayer] = useState(() => new PcmPlayer());
 
   const cancelSpeech = useCallback(() => {
     speechRunRef.current += 1;
     ttsAbortRef.current?.abort();
     simliRef.current?.clearBuffer();
+    pcmPlayer.stop();
     if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
     isAriaSpeakingRef.current = false;
-  }, []);
+  }, [pcmPlayer]);
+
+  // Browsers only let audio play after the visitor has touched the page.
+  useEffect(() => {
+    const unlock = () => pcmPlayer.unlock();
+    window.addEventListener('pointerdown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      pcmPlayer.stop();
+    };
+  }, [pcmPlayer]);
 
   // Avatar & Voice State
   const [avatarState, setAvatarState] = useState<AvatarState>('idle');
@@ -983,8 +996,9 @@ export const AvatarReceptionView: React.FC = () => {
   }, [getFemaleVoice]);
 
   // Voice synthesis & live captioning.
-  // With a live avatar, speech is synthesised on the server and only Simli plays
-  // it. Otherwise the browser voice is used and the portrait stays still.
+  // Speech is synthesised on the server. With a live avatar only Simli plays it;
+  // without one it is played here. The browser voice is used only when server
+  // speech is unavailable.
   const speak = useCallback(
     (
       text: string,
@@ -1004,6 +1018,7 @@ export const AvatarReceptionView: React.FC = () => {
       const run = speechRunRef.current;
       ttsAbortRef.current?.abort();
       simliRef.current?.clearBuffer();
+      pcmPlayer.stop();
 
       if (isMuted || typeof window === 'undefined') {
         if (state === 'speaking') {
@@ -1076,12 +1091,6 @@ export const AvatarReceptionView: React.FC = () => {
         } catch {}
       }
 
-      const avatar = simliRef.current;
-      if (!avatar || (avatar.getStatus() !== 'live' && avatar.getStatus() !== 'loading')) {
-        speakWithBrowser();
-        return;
-      }
-
       window.speechSynthesis?.cancel();
       whisperRecorderRef.current?.stop();
       whisperRecorderRef.current = null;
@@ -1093,17 +1102,22 @@ export const AvatarReceptionView: React.FC = () => {
         const pcm = await fetchSpeechPcm(text, avatarIdRef.current, abort.signal);
         if (run !== speechRunRef.current) return;
         if (!pcm) return speakWithBrowser();
+
+        const avatar = simliRef.current;
         // The greeting usually arrives while the session is still connecting.
-        const ready = await avatar.whenReady(8000);
+        const ready = avatar ? await avatar.whenReady(8000) : false;
         if (run !== speechRunRef.current) return;
-        if (!ready) return speakWithBrowser();
         setAvatarState('speaking');
-        const result = await avatar.speak(pcm);
+
+        let result = ready && avatar ? await avatar.speak(pcm) : 'unavailable';
+        if (run !== speechRunRef.current) return;
+        if (result === 'unavailable') result = await pcmPlayer.play(pcm);
+        if (run !== speechRunRef.current) return;
         if (result === 'unavailable') speakWithBrowser();
         else if (result === 'done') finish();
       })();
     },
-    [isMuted, currentLanguage, getFemaleVoice]
+    [isMuted, currentLanguage, getFemaleVoice, pcmPlayer]
   );
 
   // Muting mid-reply silences it straight away, and listening carries on.
