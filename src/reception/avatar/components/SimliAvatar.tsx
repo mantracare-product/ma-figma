@@ -146,19 +146,35 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
     const renderer = createFrameRenderer(canvas, JSON.parse(chromaKey));
     if (!renderer) return;
 
+    // Draw once per decoded frame where the browser can tell us about them.
+    const perVideoFrame = 'requestVideoFrameCallback' in video;
+    const schedule = () =>
+      perVideoFrame ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
     let frame = 0;
     const loop = () => {
-      // Moving the element between kiosk layouts can pause it.
-      if (video.paused) video.play().catch(() => {});
       if (video.readyState >= 2) {
         renderer.draw(video);
         if (video.videoHeight) setAspect(video.videoWidth / video.videoHeight);
       }
-      frame = requestAnimationFrame(loop);
+      frame = schedule();
     };
+
+    // Moving the element between kiosk layouts can pause it, and a paused video
+    // delivers no frames, so resume on the event rather than from the loop.
+    const audio = audioRef.current;
+    const resume = (element: HTMLMediaElement) => () => void element.play().catch(() => {});
+    const resumeVideo = resume(video);
+    const resumeAudio = audio && resume(audio);
+    video.addEventListener('pause', resumeVideo);
+    if (audio && resumeAudio) audio.addEventListener('pause', resumeAudio);
+    if (video.paused) resumeVideo();
     loop();
+
     return () => {
-      cancelAnimationFrame(frame);
+      video.removeEventListener('pause', resumeVideo);
+      if (audio && resumeAudio) audio.removeEventListener('pause', resumeAudio);
+      if (perVideoFrame) video.cancelVideoFrameCallback(frame);
+      else cancelAnimationFrame(frame);
       renderer.dispose();
     };
   }, [status, chromaKey, avatar.id]);
