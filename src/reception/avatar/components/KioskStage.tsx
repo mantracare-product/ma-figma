@@ -1,16 +1,21 @@
 /**
  * The kiosk is laid out on a 1280x720 stage and scaled to the screen. On other
  * shapes the stage grows in the spare direction, so it always fills the screen
- * and its bottom edge is the screen's bottom edge.
+ * and its bottom edge is the screen's bottom edge. A screen taller than it is
+ * wide gets a 768x1024 stage; the matching styles use the same test in CSS.
  */
 
 import React, { useEffect, useState } from 'react';
 
 export const STAGE_WIDTH = 1280;
 export const STAGE_HEIGHT = 720;
+export const PORTRAIT_WIDTH = 768;
+export const PORTRAIT_HEIGHT = 1024;
 
 export function stageSize(width: number, height: number) {
-  const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT) || 1;
+  const portrait = height > width;
+  const scale =
+    Math.min(width / (portrait ? PORTRAIT_WIDTH : STAGE_WIDTH), height / (portrait ? PORTRAIT_HEIGHT : STAGE_HEIGHT)) || 1;
   return { scale, width: width / scale, height: height / scale };
 }
 

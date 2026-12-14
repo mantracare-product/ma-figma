@@ -49,6 +49,8 @@ interface Props {
 
 const PREVIEW_WIDTH = 1280;
 const PREVIEW_HEIGHT = 720;
+const TABLET_WIDTH = 768;
+const TABLET_HEIGHT = 1024;
 const ACCENTS = ["#2b6cf6", "#8ab4ff", "#d4b04a", "#1f8f86", "#7c3aed", "#be185d"];
 
 const heading = "text-xs font-bold uppercase tracking-wider text-fg";
@@ -154,8 +156,13 @@ function Preview(props: {
   terminalId: string;
   appearance: KioskAppearance;
   view: PreviewView;
+  /** A portrait tablet instead of a landscape screen. */
+  tablet?: boolean;
   fill?: boolean;
 }) {
+  const width = props.tablet ? TABLET_WIDTH : PREVIEW_WIDTH;
+  const height = props.tablet ? TABLET_HEIGHT : PREVIEW_HEIGHT;
+  const name = props.tablet ? `Tablet ${props.view === "home" ? "home" : "task"} preview` : "Kiosk preview";
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -190,10 +197,10 @@ function Preview(props: {
   useEffect(() => {
     const element = box.current;
     if (!element || props.fill) return;
-    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / PREVIEW_WIDTH));
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / width));
     observer.observe(element);
     return () => observer.disconnect();
-  }, [props.fill]);
+  }, [props.fill, width]);
 
   const query = new URLSearchParams({ preview: "1", org: props.orgId, terminal: props.terminalId });
 
@@ -201,15 +208,15 @@ function Preview(props: {
     <div
       ref={box}
       className={`relative w-full overflow-hidden bg-surface-muted ${props.fill ? "h-full" : "rounded-2xl border-[6px] border-emphasis"}`}
-      style={props.fill ? undefined : { height: PREVIEW_HEIGHT * scale + 12 }}
+      style={props.fill ? undefined : { height: height * scale + 12 }}
     >
       <iframe
         ref={frame}
-        title={props.fill ? "Full screen kiosk preview" : "Kiosk preview"}
+        title={props.fill ? `Full screen ${name.toLowerCase()}` : name}
         src={`/reception?${query.toString()}`}
         tabIndex={-1}
         className={props.fill ? "size-full" : "pointer-events-none absolute left-0 top-0 origin-top-left"}
-        style={props.fill ? undefined : { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT, transform: `scale(${scale})` }}
+        style={props.fill ? undefined : { width, height, transform: `scale(${scale})` }}
       />
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-surface-muted text-xs font-semibold text-fg-muted">
@@ -262,7 +269,7 @@ export default function AppearanceEditor({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [category, setCategory] = useState<BackgroundCategory | "all">("all");
   const [fullScreen, setFullScreen] = useState(false);
-  const [view, setView] = useState<PreviewView>("home");
+  const [view, setView] = useState<PreviewView | "tablet">("home");
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(stored);
@@ -509,16 +516,24 @@ export default function AppearanceEditor({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className={heading}>Live preview</h4>
             <div role="group" aria-label="Preview view" className="inline-flex gap-1 rounded-full border border-line bg-surface-muted p-1">
-              {([["home", "Home view"], ["split", "Side by side"]] as const).map(([id, label]) => (
+              {([["home", "Home view"], ["split", "Side by side"], ["tablet", "Tablet"]] as const).map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={chip}>
                   {label}
                 </button>
               ))}
             </div>
           </div>
-          <Preview orgId={orgId} terminalId={terminalId} appearance={draft} view={view} />
+          {view === "tablet" ? (
+            <div className="grid grid-cols-2 gap-3">
+              {(["home", "split"] as const).map((frameView) => (
+                <Preview key={frameView} orgId={orgId} terminalId={terminalId} appearance={draft} view={frameView} tablet />
+              ))}
+            </div>
+          ) : (
+            <Preview key="landscape" orgId={orgId} terminalId={terminalId} appearance={draft} view={view} />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-fg-muted">{terminalName} · {locationLabel} · 1920 × 1080</p>
+            <p className="text-xs text-fg-muted">{terminalName} · {locationLabel} · {view === "tablet" ? "768 × 1024" : "1920 × 1080"}</p>
             <button type="button" className={actionBtn} onClick={() => setFullScreen(true)}>
               <Maximize2 className="size-3.5" aria-hidden="true" />Preview full screen
             </button>
@@ -553,7 +568,7 @@ export default function AppearanceEditor({
         <Dialog.Portal>
           <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[1000] bg-surface">
             <Dialog.Title className="sr-only">Full screen preview of {terminalName}</Dialog.Title>
-            <Preview orgId={orgId} terminalId={terminalId} appearance={draft} view={view} fill />
+            <Preview orgId={orgId} terminalId={terminalId} appearance={draft} view={view === "tablet" ? "home" : view} tablet={view === "tablet"} fill />
             <Dialog.Close className={`${actionBtn} absolute bottom-3 right-3 shadow-lg`}>
               <X className="size-4" aria-hidden="true" />Close preview
             </Dialog.Close>

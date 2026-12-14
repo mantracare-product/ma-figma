@@ -2,7 +2,8 @@
  * receptionThemes.css
  * The kiosk's stage layout and themes, scoped to [data-reception-theme] on the
  * /reception root. The variables come from src/config/receptionAppearance.ts.
- * Sizes are in stage pixels (1280x720), scaled to the screen by KioskStage.
+ * Sizes are in stage pixels (1280x720, or 768x1024 on portrait screens), scaled
+ * to the screen by KioskStage.
  *
  * Unlayered on purpose, so these win over Tailwind's utility layer.
  */
@@ -93,6 +94,28 @@
 
 .rx-card-right {
   right: 40px;
+}
+
+.rx-card-row-1 {
+  top: 228px;
+}
+
+.rx-card-row-2 {
+  top: 352px;
+}
+
+.rx-card-label {
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.rx-card-sub {
+  font-size: 12px;
+  line-height: 1.375;
+}
+
+.rx-utility {
+  display: none;
 }
 
 .rx-card-icon {
@@ -265,6 +288,155 @@
 [data-reception-theme] .rx-menu {
   --fg-on-emphasis: #fff;
   color: #fff;
+}
+
+/* --------------------------------------------------------------- portrait -- */
+
+/* Taller than wide. Panels and cards are centred on the 768 wide design. */
+@media (max-aspect-ratio: 999/1000) {
+  .rx-header {
+    left: 28px;
+    right: 28px;
+  }
+
+  /* The figure fills about 0.9 of its square frame: 0.74 / 0.9. */
+  .rx-avatar {
+    width: auto;
+    height: 82.2%;
+    aspect-ratio: 1;
+    transition: height 300ms ease;
+  }
+
+  /* At most 520px of figure, and never up into the task panel, which ends at 604. */
+  .rx-avatar.is-split {
+    left: 50%;
+    width: auto;
+    height: min(578px, (100% - 612px) / 0.9);
+  }
+
+  .rx-card {
+    width: 342px;
+    height: 112px;
+  }
+
+  .rx-card-left {
+    left: calc(50% - 356px);
+  }
+
+  .rx-card-right {
+    right: calc(50% - 356px);
+  }
+
+  .rx-card-row-1 {
+    top: 120px;
+  }
+
+  .rx-card-row-2 {
+    top: 252px;
+  }
+
+  .rx-card-label {
+    font-size: 21px;
+  }
+
+  .rx-card-sub {
+    font-size: 14px;
+  }
+
+  .rx-caption {
+    width: 640px;
+    height: 68px;
+  }
+
+  .rx-caption.is-split {
+    left: 50%;
+  }
+
+  .rx-start {
+    left: 64px;
+    bottom: 112px;
+    height: 44px;
+  }
+
+  .rx-utility {
+    position: absolute;
+    left: 50%;
+    bottom: 112px;
+    z-index: 25;
+    display: flex;
+    gap: 12px;
+    transform: translateX(-50%);
+  }
+
+  [data-reception-theme] .rx-utility button {
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+
+  /* The right-edge column gives way to the row above the caption. */
+  [data-reception-theme] .rx-rail {
+    display: none;
+  }
+
+  [data-reception-theme] .rx-task {
+    top: 104px;
+    right: auto;
+    left: calc(50% - 356px);
+    width: 712px;
+    height: 500px;
+    animation-name: rx-task-down;
+  }
+
+  [data-reception-theme] .rx-task > * {
+    zoom: 1;
+  }
+
+  /* Keypad screens: the keypad sits beside the input so nothing is cut off. */
+  [data-reception-theme] .rx-phone,
+  [data-reception-theme] .rx-otp {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    column-gap: 24px;
+    max-width: none;
+  }
+
+  [data-reception-theme] .rx-phone > div:first-child {
+    display: contents;
+  }
+
+  [data-reception-theme] .rx-phone > div:first-child > div:first-child {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+
+  [data-reception-theme] .rx-phone > div:first-child > div:last-child {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+
+  [data-reception-theme] .rx-phone > div:last-child {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  [data-reception-theme] .rx-otp > * {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  [data-reception-theme] .rx-otp > div:last-child {
+    grid-area: 1 / 2 / span 3;
+    margin: 0;
+  }
+}
+
+@keyframes rx-task-down {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

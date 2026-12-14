@@ -113,6 +113,12 @@ describe('kiosk stage', () => {
     expect(stageSize(1280, 800)).toEqual({ scale: 1, width: 1280, height: 800 });
     expect(stageSize(1600, 720)).toEqual({ scale: 1, width: 1600, height: 720 });
   });
+
+  it('uses a 768x1024 stage when the screen is taller than wide', () => {
+    expect(stageSize(768, 1024)).toEqual({ scale: 1, width: 768, height: 1024 });
+    expect(stageSize(1536, 2048)).toEqual({ scale: 2, width: 768, height: 1024 });
+    expect(stageSize(820, 1180).width).toBeCloseTo(768);
+  });
 });
 
 describe('background uploads', () => {

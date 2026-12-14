@@ -98,7 +98,7 @@ import '../styles/avatarStage.css';
 import '../styles/receptionThemes.css';
 import { KioskBackdrop } from './components/KioskBackdrop';
 import { KioskStage } from './components/KioskStage';
-import { ActionCard, KioskCaption } from './components/KioskControls';
+import { ActionCard, KioskCaption, KioskUtilityRow } from './components/KioskControls';
 import { isPreviewFrame, useKioskAppearance } from '../lib/appearance/useKioskAppearance';
 import { kioskLook } from '../../config/receptionAppearance';
 
@@ -3932,6 +3932,39 @@ export const AvatarReceptionView: React.FC = () => {
       avatarHost
     );
 
+  const staffModal = staffModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+          <div className="bg-surface max-w-sm w-full rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-line">
+            <div className="w-16 h-16 rounded-full bg-danger-50 text-danger-fg-600 flex items-center justify-center mx-auto">
+              <HelpCircle className="w-8 h-8" />
+            </div>
+            <h3 className="text-xl font-bold text-fg font-display">
+              Staff Assistance Summoned
+            </h3>
+            <p className="text-sm text-fg-tertiary leading-relaxed">
+              The front desk has been notified and someone is on the way.
+            </p>
+            <button
+              onClick={() => setStaffModalOpen(false)}
+              className="w-full py-3.5 rounded-full bg-emphasis text-fg-on-emphasis text-sm font-bold hover:bg-brand-navy cursor-pointer min-h-[var(--touch,60px)]"
+            >
+              Got it, thanks
+            </button>
+          </div>
+        </div>
+  );
+
+  const utilityRow = (
+    <KioskUtilityRow
+      key="utility"
+      muted={isMuted}
+      onLanguage={() => handleNavClick('lang')}
+      onMute={() => setIsMuted(!isMuted)}
+      onRestart={() => handleResetSession()}
+      onHelp={() => handleNavClick('staff')}
+    />
+  );
+
   const brandChip = (
     <div className="rx-panel rx-pill flex items-center gap-2.5 py-1.5 pl-1.5 pr-5">
       <span
@@ -4084,7 +4117,7 @@ export const AvatarReceptionView: React.FC = () => {
           key="appointment"
           icon={CalendarCheck}
           side="left"
-          top={228}
+          row={1}
           label={currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
           sublabel={currentLanguage === 'hi' ? 'चेक-इन या बुकिंग' : 'Check in or book a visit'}
           onClick={() => enterAppointmentFlow()}
@@ -4094,7 +4127,7 @@ export const AvatarReceptionView: React.FC = () => {
             key="billing"
             icon={CreditCard}
             side="left"
-            top={352}
+            row={2}
             label={currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
             sublabel={currentLanguage === 'hi' ? 'अपना बिल चुकाएँ' : 'View and pay your bill'}
             onClick={() => {
@@ -4115,7 +4148,7 @@ export const AvatarReceptionView: React.FC = () => {
           key="feedback"
           icon={MessageSquare}
           side="right"
-          top={228}
+          row={1}
           label={currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
           sublabel={currentLanguage === 'hi' ? 'अपना अनुभव बताएं' : 'Tell us about your visit'}
           onClick={() => handleOpenFeedback()}
@@ -4124,7 +4157,7 @@ export const AvatarReceptionView: React.FC = () => {
           key="directions"
           icon={Navigation}
           side="right"
-          top={352}
+          row={2}
           label={currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
           sublabel={currentLanguage === 'hi' ? 'कमरे और सेवाएँ खोजें' : 'Find rooms and services'}
           onClick={() => handleOpenDirections()}
@@ -4150,6 +4183,8 @@ export const AvatarReceptionView: React.FC = () => {
           </button>
 
         {caption}
+        {utilityRow}
+        {staffModal}
         </KioskStage>
       </div>
       {liveAvatar}
@@ -4165,6 +4200,7 @@ export const AvatarReceptionView: React.FC = () => {
       <header key="header" className="rx-header">{brandChip}</header>
       {avatarStage}
       {caption}
+      {utilityRow}
 
       {/* ========================================================================= */}
       {/* 2. RIGHT COLUMN: ACTION PANEL                                              */}
@@ -4784,7 +4820,7 @@ export const AvatarReceptionView: React.FC = () => {
         {/* PHONE NUMBER KEYPAD                                                   */}
         {/* ===================================================================== */}
         {screen === 'PHONE' && (
-          <div className="flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
+          <div className="rx-phone flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
             <div className="flex-1 flex flex-col justify-center">
               <div className="mb-3">
                 <label className="block text-sm font-semibold text-fg-muted-alt2 uppercase tracking-wider mb-1">
@@ -4851,7 +4887,7 @@ export const AvatarReceptionView: React.FC = () => {
         {/* OTP VERIFICATION KEYPAD                                               */}
         {/* ===================================================================== */}
         {screen === 'OTP' && (
-          <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-2 text-center">
+          <div className="rx-otp flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-2 text-center">
             <p className="text-sm text-fg-muted-alt2 mb-1 font-medium">
               Enter 4-digit code sent to <span className="font-semibold text-fg-soft">{phoneNumber}</span>
             </p>
@@ -6601,28 +6637,7 @@ export const AvatarReceptionView: React.FC = () => {
         </div>
       </aside>
 
-      {/* Staff Assistance Modal */}
-      {staffModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div className="bg-surface max-w-sm w-full rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-line">
-            <div className="w-16 h-16 rounded-full bg-danger-50 text-danger-fg-600 flex items-center justify-center mx-auto">
-              <HelpCircle className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-bold text-fg font-display">
-              Staff Assistance Summoned
-            </h3>
-            <p className="text-sm text-fg-tertiary leading-relaxed">
-              The front desk has been notified and someone is on the way.
-            </p>
-            <button
-              onClick={() => setStaffModalOpen(false)}
-              className="w-full py-3.5 rounded-full bg-emphasis text-fg-on-emphasis text-sm font-bold hover:bg-brand-navy cursor-pointer min-h-[var(--touch,60px)]"
-            >
-              Got it, thanks
-            </button>
-          </div>
-        </div>
-      )}
+      {staffModal}
 
       {/* In-Panel Glass Toast Notification */}
       {toastMessage && (

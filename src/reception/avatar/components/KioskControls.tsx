@@ -1,32 +1,30 @@
-/** The home screen's action cards and the caption pill shared by both views. */
+/** The home screen's action cards, the caption pill and the portrait button row. */
 
 import React from 'react';
-import { Clock, MessageSquare, Mic, type LucideIcon } from 'lucide-react';
+import { Clock, Globe, HelpCircle, MessageSquare, Mic, RotateCcw, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 
 export const ActionCard: React.FC<{
   icon: LucideIcon;
   label: string;
   sublabel: string;
   side: 'left' | 'right';
-  /** Distance from the top of the 720 high stage. */
-  top: number;
+  row: 1 | 2;
   onClick: () => void;
-}> = ({ icon: Icon, label, sublabel, side, top, onClick }) => (
+}> = ({ icon: Icon, label, sublabel, side, row, onClick }) => (
   <button
     type="button"
     onClick={(e) => {
       e.stopPropagation();
       onClick();
     }}
-    className={`rx-panel rx-card rx-card-${side}`}
-    style={{ top }}
+    className={`rx-panel rx-card rx-card-${side} rx-card-row-${row}`}
   >
     <span className="rx-accent rx-card-icon">
       <Icon className="w-6 h-6" aria-hidden="true" />
     </span>
     <span className="min-w-0 text-left">
-      <span className="block text-lg font-bold leading-tight">{label}</span>
-      <span className="block text-xs leading-snug">{sublabel}</span>
+      <span className="rx-card-label block font-bold">{label}</span>
+      <span className="rx-card-sub block">{sublabel}</span>
     </span>
   </button>
 );
@@ -60,5 +58,39 @@ export const KioskCaption: React.FC<{
         ))}
       </span>
     )}
+  </div>
+);
+
+/** Language, sound, restart and help. Shown only on portrait screens. */
+export const KioskUtilityRow: React.FC<{
+  muted: boolean;
+  onLanguage: () => void;
+  onMute: () => void;
+  onRestart: () => void;
+  onHelp: () => void;
+}> = ({ muted, onLanguage, onMute, onRestart, onHelp }) => (
+  <div className="rx-utility" role="group" aria-label="Kiosk controls">
+    {(
+      [
+        ['Toggle language', Globe, onLanguage],
+        [muted ? 'Unmute audio' : 'Mute audio', muted ? VolumeX : Volume2, onMute],
+        ['Start over', RotateCcw, onRestart],
+        ['Call staff', HelpCircle, onHelp],
+      ] as const
+    ).map(([label, Icon, onClick]) => (
+      <button
+        key={label}
+        type="button"
+        aria-label={label}
+        title={label}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        className="rx-panel rx-solid rx-pill flex items-center justify-center"
+      >
+        <Icon className="w-5 h-5" aria-hidden="true" />
+      </button>
+    ))}
   </div>
 );
