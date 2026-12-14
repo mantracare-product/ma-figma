@@ -38,7 +38,7 @@ export const PLACEHOLDER_FACE_ID = 'REPLACE_ME';
 export const DEFAULT_VOICES = { en: 'en-IN-Neural2-A', hi: 'hi-IN-Neural2-A' } as const;
 
 /**
- * Tuned for the #00B140 background in assets/. That green is only 0.33 away from
+ * Tuned for the green background in assets/. That green is only 0.33 away from
  * neutral grey in chroma, so similarity + smoothness must stay well below it or
  * whites and greys turn see-through.
  */
