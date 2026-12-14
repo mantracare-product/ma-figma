@@ -1,0 +1,200 @@
+/**
+ * Server side of the kiosk avatar: Simli session tokens and Azure text-to-speech.
+ *
+ * Written against Node's IncomingMessage/ServerResponse so the Vercel functions
+ * in /api and the Vite dev middleware run exactly the same code. API keys are
+ * read here from process.env and never leave the server.
+ */
+
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { generateSimliSessionToken } from 'simli-client';
+import {
+  DEFAULT_VOICES,
+  SIMLI_MAX_IDLE_SECONDS,
+  SIMLI_MAX_SESSION_SECONDS,
+  findAvatar,
+} from '../src/config/avatars.js';
+
+type ApiRequest = IncomingMessage & { body?: unknown };
+
+const MAX_BODY_BYTES = 8 * 1024;
+const MAX_TTS_CHARS = 1000;
+const RATE_WINDOW_MS = 60_000;
+
+/** Per-instance, in-memory. It slows abuse down; it is not a global quota. */
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+export function isRateLimited(key: string, limit: number, now = Date.now()): boolean {
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+  }
+  const bucket = rateBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > limit;
+}
+
+function header(req: ApiRequest, name: string): string {
+  const value = req.headers[name];
+  return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+export function isAllowedOrigin(req: ApiRequest): boolean {
+  const origin = header(req, 'origin');
+  if (!origin) return false;
+  const extra = (process.env.KIOSK_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (extra.includes(origin)) return true;
+  try {
+    const host = header(req, 'x-forwarded-host') || header(req, 'host');
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+async function readJson(req: ApiRequest): Promise<Record<string, unknown>> {
+  let raw: unknown = req.body;
+  if (raw === undefined) {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += (chunk as Buffer).length;
+      if (size > MAX_BODY_BYTES) throw new Error('Body too large');
+      chunks.push(chunk as Buffer);
+    }
+    raw = Buffer.concat(chunks).toString('utf8');
+  }
+  const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  if (!parsed || typeof parsed !== 'object') throw new Error('Expected a JSON object');
+  return parsed as Record<string, unknown>;
+}
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(body));
+}
+
+/** Shared gate: method, origin, rate limit and body parsing. */
+async function accept(
+  req: ApiRequest,
+  res: ServerResponse,
+  route: string,
+  limit: number
+): Promise<Record<string, unknown> | null> {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    sendJson(res, 405, { error: 'Method Not Allowed' });
+    return null;
+  }
+  if (!isAllowedOrigin(req)) {
+    sendJson(res, 403, { error: 'Origin not allowed' });
+    return null;
+  }
+  const ip = header(req, 'x-forwarded-for').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
+  if (isRateLimited(`${route}:${ip}`, limit)) {
+    res.setHeader('Retry-After', '60');
+    sendJson(res, 429, { error: 'Too many requests' });
+    return null;
+  }
+  try {
+    return await readJson(req);
+  } catch {
+    sendJson(res, 400, { error: 'Invalid request body' });
+    return null;
+  }
+}
+
+export async function handleSimliToken(req: ApiRequest, res: ServerResponse): Promise<void> {
+  const body = await accept(req, res, 'simli-token', 10);
+  if (!body) return;
+
+  const avatar = findAvatar(body.avatarId);
+  if (!avatar) return sendJson(res, 400, { error: 'Unknown avatar' });
+
+  const apiKey = process.env.SIMLI_API_KEY;
+  if (!apiKey) return sendJson(res, 503, { error: 'Live avatar is not configured' });
+
+  try {
+    const { session_token } = await generateSimliSessionToken({
+      apiKey,
+      config: {
+        faceId: avatar.faceId,
+        maxSessionLength: SIMLI_MAX_SESSION_SECONDS,
+        maxIdleTime: SIMLI_MAX_IDLE_SECONDS,
+      },
+    });
+    if (!session_token) throw new Error('No session token in response');
+    sendJson(res, 200, { session_token });
+  } catch (error) {
+    // The upstream message can echo request details, so only log its shape.
+    console.error('[simli-token] Simli rejected the request:', error instanceof Error ? error.name : typeof error);
+    sendJson(res, 502, { error: 'Could not start the live avatar' });
+  }
+}
+
+function escapeXml(text: string): string {
+  return text.replace(/[<>&'"]/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+/** Pick the voice from the script actually being spoken, not the UI toggle. */
+export function speechLanguage(text: string): 'en' | 'hi' {
+  return /[ऀ-ॿ]/.test(text) ? 'hi' : 'en';
+}
+
+/** Returns raw PCM16, 16 kHz, mono: the format Simli consumes. */
+export async function handleTts(req: ApiRequest, res: ServerResponse): Promise<void> {
+  const body = await accept(req, res, 'tts', 60);
+  if (!body) return;
+
+  const avatar = findAvatar(body.avatarId);
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  if (!avatar) return sendJson(res, 400, { error: 'Unknown avatar' });
+  if (!text || text.length > MAX_TTS_CHARS) return sendJson(res, 400, { error: 'Invalid text' });
+
+  const key = process.env.AZURE_SPEECH_KEY;
+  const region = process.env.AZURE_SPEECH_REGION;
+  // The region becomes part of a hostname, so hold it to Azure's naming.
+  if (!key || !region || !/^[a-z0-9]+$/.test(region)) {
+    return sendJson(res, 503, { error: 'Speech is not configured' });
+  }
+
+  const lang = speechLanguage(text);
+  const voice = (avatar.voices ?? DEFAULT_VOICES)[lang];
+  const ssml =
+    `<speak version="1.0" xml:lang="${voice.slice(0, 5)}">` +
+    `<voice name="${escapeXml(voice)}">${escapeXml(text)}</voice></speak>`;
+
+  try {
+    const upstream = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': key,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'raw-16khz-16bit-mono-pcm',
+        'User-Agent': 'kiosk-tts',
+      },
+      body: ssml,
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!upstream.ok) {
+      console.error(`[tts] Azure Speech responded with HTTP ${upstream.status}`);
+      return sendJson(res, 502, { error: 'Speech synthesis failed' });
+    }
+    const audio = Buffer.from(await upstream.arrayBuffer());
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(audio);
+  } catch (error) {
+    console.error('[tts] Request failed:', error instanceof Error ? error.name : typeof error);
+    sendJson(res, 502, { error: 'Speech synthesis failed' });
+  }
+}
