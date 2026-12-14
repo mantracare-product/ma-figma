@@ -159,6 +159,10 @@ export const router = createBrowserRouter([
     Component: AvatarReceptionView,
   },
   {
+    path: "/reception/feedback",
+    Component: AvatarReceptionView,
+  },
+  {
     path: "/reception/avatar",
     Component: AvatarReceptionView,
   },
