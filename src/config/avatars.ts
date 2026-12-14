@@ -63,20 +63,27 @@ export const AVATARS: readonly AvatarOption[] = [
     thumbnail: '/avatars/default.webp',
     keyed: true,
   },
-  // PLACEHOLDER: set a real faceId (and thumbnail) to show this entry in the picker.
   {
-    id: 'placeholder-1',
-    name: 'Avatar 2',
-    faceId: PLACEHOLDER_FACE_ID,
-    thumbnail: '/avatars/placeholder-1.jpg',
-    keyed: false,
+    id: 'zahra',
+    name: 'Zahra',
+    faceId: 'a6d08e06-038a-4b32-84ae-b02e0f0f1140',
+    thumbnail: '/avatars/zahra.webp',
+    keyed: true,
+    // Teal top, close to the key green: a tighter key keeps it solid.
+    chromaKey: { similarity: 0.12, spill: 0.1 },
   },
-  // PLACEHOLDER: example of a custom green-screen face.
   {
-    id: 'placeholder-2',
-    name: 'Avatar 3',
-    faceId: PLACEHOLDER_FACE_ID,
-    thumbnail: '/avatars/placeholder-2.jpg',
+    id: 'tina',
+    name: 'Tina',
+    faceId: '66d1f5af-9b9b-49e2-a97f-6f5f3d59a2d5',
+    thumbnail: '/avatars/tina.webp',
+    keyed: true,
+  },
+  {
+    id: 'doctor',
+    name: 'Doctor',
+    faceId: '9291a1e2-8290-43ab-b5e1-4a5cdf147402',
+    thumbnail: '/avatars/doctor.webp',
     keyed: true,
   },
 ];

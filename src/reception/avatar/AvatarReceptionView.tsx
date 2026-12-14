@@ -4313,8 +4313,8 @@ export const AvatarReceptionView: React.FC = () => {
                           : 'Routing'
                         : avatarState === 'speaking' || ambientPhase === 'greeting'
                         ? currentLanguage === 'hi'
-                          ? 'एरिया बोल रही हैं'
-                          : 'Aria Speaking'
+                          ? `${selectedAvatar.name} बोल रही हैं`
+                          : `${selectedAvatar.name} Speaking`
                         : currentLanguage === 'hi'
                         ? 'तैयार'
                         : 'Ready'}
@@ -4381,7 +4381,7 @@ export const AvatarReceptionView: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-success-500-alt animate-pulse" />
             <span className="text-xs font-bold tracking-wider uppercase text-fg-faint font-display">
-              Aria • Clinic AI Avatar
+              {selectedAvatar.name} • Clinic AI Avatar
             </span>
           </div>
           <div className="rx-panel rx-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 text-xs text-fg-on-emphasis-muted">
@@ -4418,7 +4418,7 @@ export const AvatarReceptionView: React.FC = () => {
                     : avatarState === 'thinking'
                     ? thinkingMessage
                     : avatarState === 'speaking'
-                    ? currentLanguage === 'hi' ? 'एरिया बोल रही हैं' : 'Aria Speaking'
+                    ? currentLanguage === 'hi' ? `${selectedAvatar.name} बोल रही हैं` : `${selectedAvatar.name} Speaking`
                     : currentLanguage === 'hi' ? 'सुन रहे हैं...' : 'Listening...'}
                 </p>
                 {/* CSS Animated Voice Waveform Bars */}
