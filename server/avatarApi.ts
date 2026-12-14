@@ -143,6 +143,9 @@ export async function handleSimliToken(req: ApiRequest, res: ServerResponse): Pr
         // Square, so the 1:1 background is not cropped.
         streaming_width: SIMLI_VIDEO_SIZE,
         streaming_height: SIMLI_VIDEO_SIZE,
+        // Trinity-2 framing: centred, standing on the bottom edge.
+        avatar_position_x: 0.5,
+        avatar_position_y: 1,
         ...(backgroundId ? { background_id: backgroundId } : {}),
       },
     })) as { session_token?: string; warnings?: string[] };

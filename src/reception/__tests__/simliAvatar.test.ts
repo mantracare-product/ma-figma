@@ -188,6 +188,8 @@ describe('avatar API routes', () => {
         maxIdleTime: 120,
         streaming_width: 768,
         streaming_height: 768,
+        avatar_position_x: 0.5,
+        avatar_position_y: 1,
         background_id: 'bg-id',
       },
     });
