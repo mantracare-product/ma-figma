@@ -28,13 +28,14 @@ export interface AvatarOption {
   /** True only for custom green-screen faces. False faces keep their background with soft edges. */
   keyed: boolean;
   chromaKey?: Partial<ChromaKeySettings>;
-  /** Azure neural voice names. */
+  /** Google Neural2 voice names, en-IN and hi-IN. */
   voices?: { en: string; hi: string };
 }
 
 export const PLACEHOLDER_FACE_ID = 'REPLACE_ME';
 
-export const DEFAULT_VOICES = { en: 'en-US-AriaNeural', hi: 'hi-IN-SwaraNeural' } as const;
+/** Female Neural2 voices, checked against Google's voices:list. */
+export const DEFAULT_VOICES = { en: 'en-IN-Neural2-A', hi: 'hi-IN-Neural2-A' } as const;
 
 export const DEFAULT_CHROMA_KEY: ChromaKeySettings = {
   color: '#00ff00',

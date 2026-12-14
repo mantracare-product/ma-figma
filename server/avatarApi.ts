@@ -1,5 +1,5 @@
 /**
- * Server side of the kiosk avatar: Simli session tokens and Azure text-to-speech.
+ * Server side of the kiosk avatar: Simli session tokens and Google text-to-speech.
  *
  * Written against Node's IncomingMessage/ServerResponse so the Vercel functions
  * in /api and the Vite dev middleware run exactly the same code. API keys are
@@ -18,7 +18,9 @@ import {
 type ApiRequest = IncomingMessage & { body?: unknown };
 
 const MAX_BODY_BYTES = 8 * 1024;
-const MAX_TTS_CHARS = 1000;
+const MAX_TTS_CHARS = 600;
+const TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize';
+const TTS_SAMPLE_RATE = 16000;
 const RATE_WINDOW_MS = 60_000;
 
 /** Per-instance, in-memory. It slows abuse down; it is not a global quota. */
@@ -140,13 +142,25 @@ export async function handleSimliToken(req: ApiRequest, res: ServerResponse): Pr
   }
 }
 
-function escapeXml(text: string): string {
-  return text.replace(/[<>&'"]/g, (char) => `&#${char.charCodeAt(0)};`);
-}
-
 /** Pick the voice from the script actually being spoken, not the UI toggle. */
 export function speechLanguage(text: string): 'en' | 'hi' {
   return /[ऀ-ॿ]/.test(text) ? 'hi' : 'en';
+}
+
+/** The samples of a RIFF/WAVE file, or null if it has no data chunk. */
+export function wavData(wav: Buffer): Buffer | null {
+  if (wav.length < 12 || wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE') {
+    return null;
+  }
+  // Chunks are an id, a length and a body padded to an even size.
+  for (let offset = 12; offset + 8 <= wav.length; ) {
+    const size = wav.readUInt32LE(offset + 4);
+    if (wav.toString('ascii', offset, offset + 4) === 'data') {
+      return wav.subarray(offset + 8, offset + 8 + size);
+    }
+    offset += 8 + size + (size % 2);
+  }
+  return null;
 }
 
 /** Returns raw PCM16, 16 kHz, mono: the format Simli consumes. */
@@ -157,38 +171,35 @@ export async function handleTts(req: ApiRequest, res: ServerResponse): Promise<v
   const avatar = findAvatar(body.avatarId);
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (!avatar) return sendJson(res, 400, { error: 'Unknown avatar' });
-  if (!text || text.length > MAX_TTS_CHARS) return sendJson(res, 400, { error: 'Invalid text' });
-
-  const key = process.env.AZURE_SPEECH_KEY;
-  const region = process.env.AZURE_SPEECH_REGION;
-  // The region becomes part of a hostname, so hold it to Azure's naming.
-  if (!key || !region || !/^[a-z0-9]+$/.test(region)) {
-    return sendJson(res, 503, { error: 'Speech is not configured' });
+  if (!text) return sendJson(res, 400, { error: 'Text is required' });
+  if (text.length > MAX_TTS_CHARS) {
+    return sendJson(res, 400, { error: `Text is longer than ${MAX_TTS_CHARS} characters` });
   }
 
-  const lang = speechLanguage(text);
-  const voice = (avatar.voices ?? DEFAULT_VOICES)[lang];
-  const ssml =
-    `<speak version="1.0" xml:lang="${voice.slice(0, 5)}">` +
-    `<voice name="${escapeXml(voice)}">${escapeXml(text)}</voice></speak>`;
+  const key = process.env.GOOGLE_TTS_API_KEY;
+  if (!key) return sendJson(res, 503, { error: 'Speech is not configured' });
+
+  const name = (avatar.voices ?? DEFAULT_VOICES)[speechLanguage(text)];
 
   try {
-    const upstream = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    const upstream = await fetch(TTS_URL, {
       method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': key,
-        'Content-Type': 'application/ssml+xml',
-        'X-Microsoft-OutputFormat': 'raw-16khz-16bit-mono-pcm',
-        'User-Agent': 'kiosk-tts',
-      },
-      body: ssml,
+      // A header, not ?key=, so the key never lands in URL logs.
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input: { text },
+        voice: { languageCode: name.slice(0, 5), name },
+        audioConfig: { audioEncoding: 'LINEAR16', sampleRateHertz: TTS_SAMPLE_RATE, speakingRate: 1.0 },
+      }),
       signal: AbortSignal.timeout(8000),
     });
     if (!upstream.ok) {
-      console.error(`[tts] Azure Speech responded with HTTP ${upstream.status}`);
+      console.error(`[tts] Google TTS responded with HTTP ${upstream.status}`);
       return sendJson(res, 502, { error: 'Speech synthesis failed' });
     }
-    const audio = Buffer.from(await upstream.arrayBuffer());
+    const { audioContent } = (await upstream.json()) as { audioContent?: string };
+    const audio = wavData(Buffer.from(audioContent ?? '', 'base64'));
+    if (!audio?.length) throw new Error('No audio in response');
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Cache-Control', 'no-store');

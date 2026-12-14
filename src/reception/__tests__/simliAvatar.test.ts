@@ -9,7 +9,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 const generateToken = vi.hoisted(() => vi.fn(async () => ({ session_token: 'tok' })));
 vi.mock('simli-client', () => ({ generateSimliSessionToken: generateToken }));
 
-import { handleSimliToken, handleTts, speechLanguage } from '../../../server/avatarApi';
+import { handleSimliToken, handleTts, speechLanguage, wavData } from '../../../server/avatarApi';
 import { keyPixel } from '../lib/simli/chromaKey';
 import { SimliSession, AUDIO_CHUNK_BYTES, type SimliClientLike } from '../lib/simli/simliSession';
 import { DEFAULT_CHROMA_KEY, SELECTABLE_AVATARS, findAvatar } from '../../config/avatars';
@@ -156,11 +156,23 @@ async function call(
   return { status: res.statusCode, payload };
 }
 
+/** A WAV file, optionally with an extra chunk ahead of the samples. */
+function wav(samples: number[], extraChunk = false): Buffer {
+  const chunk = (id: string, body: number[]) => {
+    const head = Buffer.alloc(8);
+    head.write(id);
+    head.writeUInt32LE(body.length, 4);
+    return Buffer.concat([head, Buffer.from(body), Buffer.alloc(body.length % 2)]);
+  };
+  const chunks = [chunk('fmt ', new Array(16).fill(0)), ...(extraChunk ? [chunk('LIST', [1, 2, 3])] : []), chunk('data', samples)];
+  return Buffer.concat([chunk('RIFF', []).subarray(0, 8), Buffer.from('WAVE'), ...chunks]);
+}
+
 describe('avatar API routes', () => {
   beforeEach(() => {
     generateToken.mockClear();
     vi.stubEnv('SIMLI_API_KEY', 'server-only-key');
-    vi.stubEnv('AZURE_SPEECH_KEY', '');
+    vi.stubEnv('GOOGLE_TTS_API_KEY', '');
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -197,6 +209,34 @@ describe('avatar API routes', () => {
   it('answers 503 when speech is not configured, so the browser voice is used', async () => {
     const result = await call(handleTts, { avatarId: 'default', text: 'Hello' });
     expect(result.status).toBe(503);
+  });
+
+  it('calls Google with the key in a header and returns headerless PCM', async () => {
+    vi.stubEnv('GOOGLE_TTS_API_KEY', 'tts-key');
+    const upstream = vi.fn(async () => Response.json({ audioContent: wav([1, 2, 3, 4]).toString('base64') }));
+    vi.stubGlobal('fetch', upstream);
+    const result = await call(handleTts, { avatarId: 'default', text: 'नमस्ते' });
+    vi.unstubAllGlobals();
+
+    expect(result).toEqual({ status: 200, payload: '\u0001\u0002\u0003\u0004' });
+    const [url, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).not.toContain('tts-key');
+    expect(init.headers).toMatchObject({ 'x-goog-api-key': 'tts-key' });
+    expect(JSON.parse(String(init.body))).toEqual({
+      input: { text: 'नमस्ते' },
+      voice: { languageCode: 'hi-IN', name: 'hi-IN-Neural2-A' },
+      audioConfig: { audioEncoding: 'LINEAR16', sampleRateHertz: 16000, speakingRate: 1 },
+    });
+  });
+
+  it('finds the data chunk wherever it is', () => {
+    expect(wavData(wav([9, 9], true))).toEqual(Buffer.from([9, 9]));
+    expect(wavData(Buffer.from('not a wav file'))).toBeNull();
+  });
+
+  it('rejects text over 600 characters', async () => {
+    const result = await call(handleTts, { avatarId: 'default', text: 'a'.repeat(601) });
+    expect(result.status).toBe(400);
   });
 
   it('chooses the voice language from the script being spoken', () => {
