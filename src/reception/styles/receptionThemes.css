@@ -50,6 +50,8 @@
 }
 
 /* Text on the home screen and the avatar stage follows the theme. */
+/* The home screen root is itself the surface; on flow screens it is the stage. */
+.rx-surface[data-reception-theme]:not([data-reception-theme='clinical-blue']),
 [data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-surface {
   --fg-on-emphasis: var(--rx-text);
   --fg-on-emphasis-muted: var(--rx-muted);
@@ -70,6 +72,12 @@
   backdrop-filter: blur(var(--rx-blur));
   border-radius: var(--rx-radius);
   color: var(--rx-text);
+}
+
+/* Chips and captions lie over the avatar, so they cannot be see-through. */
+[data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-panel.rx-solid,
+[data-rx-backdrop] .rx-solid {
+  background: var(--rx-chip);
 }
 
 [data-reception-theme]:not([data-reception-theme='clinical-blue']) .rx-pill {

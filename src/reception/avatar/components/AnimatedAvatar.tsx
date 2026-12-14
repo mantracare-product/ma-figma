@@ -48,7 +48,7 @@ export const AnimatedAvatar: React.FC<AnimatedAvatarProps> = ({
 
       {/* 3. Compact Glass Chip Overlay */}
       <div className="avatar-chip">
-        <div className="rx-panel rx-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-navy/80 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg text-fg-on-emphasis pointer-events-none whitespace-nowrap">
+        <div className="rx-panel rx-pill rx-solid flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-navy/80 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg text-fg-on-emphasis pointer-events-none whitespace-nowrap">
           {state === 'speaking' && (
             <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-400">
               <Volume2 className="h-3.5 w-3.5 text-primary-fg-400 animate-pulse" strokeWidth={2.2} />

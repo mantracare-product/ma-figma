@@ -530,6 +530,8 @@ export const AvatarReceptionView: React.FC = () => {
   // A visitor's pick from the header holds until the configured avatar changes.
   const configuredAvatarId = appearance?.avatarId ?? DEFAULT_AVATAR_ID;
   const readPick = () => {
+    // The settings preview shows the configured avatar, not a visitor's pick.
+    if (isPreviewFrame()) return undefined;
     try {
       const pick = JSON.parse(window.localStorage.getItem(avatarStorageKey) ?? 'null');
       return pick?.base === configuredAvatarId ? findAvatar(pick.id)?.id : undefined;
@@ -4277,7 +4279,7 @@ export const AvatarReceptionView: React.FC = () => {
             avatarState === 'speaking' ||
             isUserSpeaking ||
             userTranscriptText) && (
-            <div className="rx-panel absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="rx-panel rx-solid absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
               <div className="flex items-start gap-2.5">
                 <div className="w-6 h-6 rounded-full bg-primary-500/25 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
                   {isUserSpeaking ? (
@@ -4399,7 +4401,7 @@ export const AvatarReceptionView: React.FC = () => {
 
         {/* Bottom Live Caption Glass Bar (Overlaps the bottom fade of the avatar) */}
         <div
-          className="rx-panel bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
+          className="rx-panel rx-solid bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
           style={{ marginTop: 'calc(-1 * var(--caption-overlap, 24px))' }}
         >
           <div className="flex items-start gap-2.5">

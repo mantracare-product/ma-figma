@@ -338,6 +338,11 @@ export function kioskLook(appearance: KioskAppearance | null): KioskLook {
     });
   }
 
+  // Chips and captions sit on top of the avatar, whatever it is wearing.
+  if (needsBackdrop) {
+    vars['--rx-chip'] = theme.tone === 'dark' ? 'rgba(17,24,39,0.82)' : 'rgba(255,255,255,0.94)';
+  }
+
   return {
     themeId,
     tone: theme.tone,
