@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation, useParams } from 'react-router';
 import {
   LayoutGrid,
@@ -61,6 +62,10 @@ import {
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { AnimatedAvatar, type AvatarState } from './components/AnimatedAvatar';
+import { SimliAvatar, type SimliAvatarHandle } from './components/SimliAvatar';
+import { AvatarPicker } from './components/AvatarPicker';
+import { DEFAULT_AVATAR_ID, findAvatar } from '../../config/avatars';
+import { fetchSpeechPcm } from '../lib/simli/avatarApiClient';
 import { TokenAndCurrentServingCard } from './components/TokenAndCurrentServingCard';
 import { WhisperAudioRecorder } from '../lib/whisperRecorder';
 import { getMaClient } from '../lib/api/maClient';
@@ -487,6 +492,52 @@ export const AvatarReceptionView: React.FC = () => {
     if (!name && !loc) return null;
     return loc ? `${name || 'Terminal'} (${loc})` : name;
   }, [receptionConfig?.terminals]);
+
+  // Live avatar: one instance for the whole kiosk, moved between layouts so
+  // screen changes do not drop the session.
+  const simliRef = useRef<SimliAvatarHandle>(null);
+  const [avatarHost] = useState<HTMLDivElement | null>(() => {
+    if (typeof document === 'undefined') return null;
+    const host = document.createElement('div');
+    host.className = 'avatar-host';
+    return host;
+  });
+  const avatarSlotRef = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && avatarHost) slot.appendChild(avatarHost);
+    },
+    [avatarHost]
+  );
+
+  // The chosen avatar is remembered per organisation and terminal.
+  const avatarStorageKey = useMemo(() => {
+    if (typeof window === 'undefined') return 'kiosk_avatar';
+    const query = new URLSearchParams(window.location.search);
+    return `kiosk_avatar:${query.get('org') ?? 'default'}:${query.get('terminal') ?? 'default'}`;
+  }, []);
+  const [avatarId, setAvatarId] = useState<string>(() => {
+    try {
+      return findAvatar(window.localStorage.getItem(avatarStorageKey))?.id ?? DEFAULT_AVATAR_ID;
+    } catch {
+      return DEFAULT_AVATAR_ID;
+    }
+  });
+  const selectedAvatar = findAvatar(avatarId) ?? findAvatar(DEFAULT_AVATAR_ID)!;
+  const avatarIdRef = useRef(avatarId);
+  avatarIdRef.current = avatarId;
+
+  // Each reply gets a run number so a newer reply or a cancel silences older ones.
+  const speechRunRef = useRef(0);
+  const ttsAbortRef = useRef<AbortController | null>(null);
+  const micBlockedRef = useRef(false);
+
+  const cancelSpeech = useCallback(() => {
+    speechRunRef.current += 1;
+    ttsAbortRef.current?.abort();
+    simliRef.current?.clearBuffer();
+    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    isAriaSpeakingRef.current = false;
+  }, []);
 
   // Avatar & Voice State
   const [avatarState, setAvatarState] = useState<AvatarState>('idle');
@@ -931,7 +982,9 @@ export const AvatarReceptionView: React.FC = () => {
     }
   }, [getFemaleVoice]);
 
-  // Voice synthesis & live captioning
+  // Voice synthesis & live captioning.
+  // With a live avatar, speech is synthesised on the server and only Simli plays
+  // it. Otherwise the browser voice is used and the portrait stays still.
   const speak = useCallback(
     (
       text: string,
@@ -947,7 +1000,12 @@ export const AvatarReceptionView: React.FC = () => {
       setAvatarState(state);
       console.log(`[Aria Speaking 🗣️]: "${text}"`);
 
-      if (isMuted || typeof window === 'undefined' || !window.speechSynthesis) {
+      speechRunRef.current += 1;
+      const run = speechRunRef.current;
+      ttsAbortRef.current?.abort();
+      simliRef.current?.clearBuffer();
+
+      if (isMuted || typeof window === 'undefined') {
         if (state === 'speaking') {
           isAriaSpeakingRef.current = true;
           setTimeout(() => {
@@ -964,65 +1022,97 @@ export const AvatarReceptionView: React.FC = () => {
         return;
       }
 
-      try {
-        if (ambientSpeechRecognitionRef.current) {
-          try {
-            ambientSpeechRecognitionRef.current.stop();
-          } catch {}
-        }
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.0;
-        utterance.pitch = 1.06;
-
-        const voice = getFemaleVoice(currentLanguage);
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang;
-        } else {
-          utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-US';
-        }
-
-        utterance.onstart = () => {
-          isAriaSpeakingRef.current = true;
-          setAvatarState('speaking');
-        };
-        utterance.onend = () => {
-          isAriaSpeakingRef.current = false;
-          lastSpokenEndTimeRef.current = Date.now();
-          if (state !== 'success' && state !== 'thinking') {
-            setAvatarState('idle');
-          }
-          setTimeout(() => {
-            onEnd?.();
-            // Automatically resume continuous voice listening after Aria speaks
-            startVoiceListeningRef.current?.();
-          }, 450);
-        };
-        utterance.onerror = () => {
-          isAriaSpeakingRef.current = false;
-          lastSpokenEndTimeRef.current = Date.now();
-          if (state !== 'success' && state !== 'thinking') {
-            setAvatarState('idle');
-          }
-          setTimeout(() => {
-            onEnd?.();
-            startVoiceListeningRef.current?.();
-          }, 450);
-        };
-
-        isAriaSpeakingRef.current = true;
-        window.speechSynthesis.speak(utterance);
-      } catch {
+      const finish = () => {
+        if (run !== speechRunRef.current) return;
         isAriaSpeakingRef.current = false;
         lastSpokenEndTimeRef.current = Date.now();
-        setAvatarState('idle');
-        onEnd?.();
-        startVoiceListeningRef.current?.();
+        if (state !== 'success' && state !== 'thinking') {
+          setAvatarState('idle');
+        }
+        setTimeout(() => {
+          onEnd?.();
+          // Automatically resume continuous voice listening after Aria speaks
+          startVoiceListeningRef.current?.();
+        }, 450);
+      };
+
+      const speakWithBrowser = () => {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 1.0;
+          utterance.pitch = 1.06;
+
+          const voice = getFemaleVoice(currentLanguage);
+          if (voice) {
+            utterance.voice = voice;
+            utterance.lang = voice.lang;
+          } else {
+            utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-US';
+          }
+
+          utterance.onstart = () => {
+            isAriaSpeakingRef.current = true;
+            setAvatarState('speaking');
+          };
+          utterance.onend = finish;
+          utterance.onerror = finish;
+
+          isAriaSpeakingRef.current = true;
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          isAriaSpeakingRef.current = false;
+          lastSpokenEndTimeRef.current = Date.now();
+          setAvatarState('idle');
+          onEnd?.();
+          startVoiceListeningRef.current?.();
+        }
+      };
+
+      // Keep the microphone from hearing the reply.
+      if (ambientSpeechRecognitionRef.current) {
+        try {
+          ambientSpeechRecognitionRef.current.stop();
+        } catch {}
       }
+
+      const avatar = simliRef.current;
+      if (!avatar || (avatar.getStatus() !== 'live' && avatar.getStatus() !== 'loading')) {
+        speakWithBrowser();
+        return;
+      }
+
+      window.speechSynthesis?.cancel();
+      whisperRecorderRef.current?.stop();
+      whisperRecorderRef.current = null;
+      isAriaSpeakingRef.current = true;
+      const abort = new AbortController();
+      ttsAbortRef.current = abort;
+
+      void (async () => {
+        const pcm = await fetchSpeechPcm(text, avatarIdRef.current, abort.signal);
+        if (run !== speechRunRef.current) return;
+        if (!pcm) return speakWithBrowser();
+        // The greeting usually arrives while the session is still connecting.
+        const ready = await avatar.whenReady(8000);
+        if (run !== speechRunRef.current) return;
+        if (!ready) return speakWithBrowser();
+        setAvatarState('speaking');
+        const result = await avatar.speak(pcm);
+        if (result === 'unavailable') speakWithBrowser();
+        else if (result === 'done') finish();
+      })();
     },
     [isMuted, currentLanguage, getFemaleVoice]
   );
+
+  // Muting mid-reply silences it straight away, and listening carries on.
+  useEffect(() => {
+    if (!isMuted || !isAriaSpeakingRef.current) return;
+    cancelSpeech();
+    setAvatarState('idle');
+    startVoiceListeningRef.current?.();
+  }, [isMuted, cancelSpeech]);
 
   // Dictation state for New Patient Details
   const [activeDictationField, setActiveDictationField] = useState<'name' | 'reason' | null>(null);
@@ -1266,7 +1356,7 @@ export const AvatarReceptionView: React.FC = () => {
   const unrecognizedAttemptsRef = useRef<number>(0);
 
   const startVoiceListening = useCallback(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || micBlockedRef.current) return;
 
     // Delay start if Aria is actively speaking to prevent mic picking up speaker output
     if (isAriaSpeakingRef.current) {
@@ -1301,7 +1391,7 @@ export const AvatarReceptionView: React.FC = () => {
           ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
           : null;
 
-      if (!SpeechRec || isAriaSpeakingRef.current) return;
+      if (!SpeechRec || isAriaSpeakingRef.current || micBlockedRef.current) return;
 
       // If speech recognition is already running, avoid recreating
       if (ambientSpeechRecognitionRef.current) {
@@ -1322,6 +1412,7 @@ export const AvatarReceptionView: React.FC = () => {
           const fallbackText = evt.results?.[0]?.[0]?.transcript || '';
           if (fallbackText && !isAriaSpeakingRef.current) {
             console.log(`[User Spoke Fallback STT 🗣️]: "${fallbackText}"`);
+            lastActivityTimeRef.current = Date.now();
             setUserTranscriptText(fallbackText);
             setIsUserSpeaking(false);
             if (screenRef.current === 'AMBIENT') {
@@ -1336,6 +1427,10 @@ export const AvatarReceptionView: React.FC = () => {
 
         fallbackRec.onerror = (recErr: any) => {
           const errCode = recErr?.error;
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            micBlockedRef.current = true;
+            showToast('Microphone unavailable. Please use the touch buttons.');
+          }
           if (errCode !== 'aborted' && errCode !== 'no-speech') {
             console.warn('[STT Fallback] Browser speech recognition notice:', errCode || recErr);
           }
@@ -1412,6 +1507,7 @@ export const AvatarReceptionView: React.FC = () => {
           }
 
           console.log(`[User Spoke 🗣️]: "${transcript}" (Current Screen: ${screenRef.current})`);
+          lastActivityTimeRef.current = Date.now();
           setUserTranscriptText(transcript);
           setIsUserSpeaking(false);
 
@@ -1431,6 +1527,11 @@ export const AvatarReceptionView: React.FC = () => {
 
           if (isServerUnavailable) {
             isWhisperServerAvailableRef.current = false;
+          }
+
+          if (err.name === 'NotAllowedError') {
+            micBlockedRef.current = true;
+            showToast('Microphone unavailable. Please use the touch buttons.');
           }
 
           // Seamless fallback to browser Web Speech API
@@ -1465,9 +1566,7 @@ export const AvatarReceptionView: React.FC = () => {
       ambientListeningTimeoutRef.current = null;
     }
 
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    cancelSpeech();
     if (ambientSpeechRecognitionRef.current) {
       try {
         ambientSpeechRecognitionRef.current.stop();
@@ -1789,9 +1888,7 @@ export const AvatarReceptionView: React.FC = () => {
     const skipSpeechIfAmbient = typeof param === 'boolean' ? param : false;
     clearAllScanTimers();
     stopCameraStream();
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    cancelSpeech();
     const wasAmbient = screenRef.current === 'AMBIENT';
 
     setScreen('AMBIENT');
@@ -1860,6 +1957,8 @@ export const AvatarReceptionView: React.FC = () => {
       setInactivitySeconds(remaining);
 
       if (remaining === 0) {
+        // Close the live session when nobody is there.
+        if (!isAriaSpeakingRef.current) simliRef.current?.stop();
         if (screenRef.current !== 'AMBIENT' || location.pathname !== '/reception') {
           handleResetSession(true);
         }
@@ -1869,6 +1968,15 @@ export const AvatarReceptionView: React.FC = () => {
 
     return () => clearInterval(timer);
   }, [handleResetSession, location.pathname]);
+
+  // Returning to the home screen ends the visitor's avatar session.
+  const previousScreenRef = useRef<ScreenState>(screen);
+  useEffect(() => {
+    if (screen === 'AMBIENT' && previousScreenRef.current !== 'AMBIENT') {
+      simliRef.current?.stop();
+    }
+    previousScreenRef.current = screen;
+  }, [screen]);
 
   // Global user activity event listeners (throttled)
   useEffect(() => {
@@ -3770,8 +3878,17 @@ export const AvatarReceptionView: React.FC = () => {
     return rendered;
   };
 
+  // Rendered at the same position in both layouts, so React keeps it mounted.
+  const liveAvatar =
+    avatarHost &&
+    createPortal(
+      <SimliAvatar ref={simliRef} avatar={selectedAvatar} muted={isMuted} />,
+      avatarHost
+    );
+
   if (screen === 'AMBIENT') {
     return (
+      <>
       <div
         onClick={handleUserActivity}
         className="h-screen w-screen overflow-hidden bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11 flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-fg-on-emphasis"
@@ -3845,6 +3962,23 @@ export const AvatarReceptionView: React.FC = () => {
                 </span>
               </div>
             )}
+
+            <AvatarPicker
+              selected={selectedAvatar}
+              label={currentLanguage === 'hi' ? 'अवतार चुनें' : 'Choose avatar'}
+              onSelect={(id) => {
+                handleUserActivity();
+                if (isAriaSpeakingRef.current) {
+                  cancelSpeech();
+                  setAvatarState('idle');
+                  startVoiceListeningRef.current?.();
+                }
+                setAvatarId(id);
+                try {
+                  window.localStorage.setItem(avatarStorageKey, id);
+                } catch {}
+              }}
+            />
 
             {/* Top-Right Language Switcher */}
             <button
@@ -3934,7 +4068,8 @@ export const AvatarReceptionView: React.FC = () => {
                   ? 'thinking'
                   : 'idle'
               }
-              avatarName="Aria"
+              slotRef={avatarSlotRef}
+              avatarName={selectedAvatar.name}
               thinkingMessage={
                 ambientPhase === 'routing' || avatarState === 'thinking'
                   ? thinkingMessage || 'One moment, directing your visit...'
@@ -4084,6 +4219,9 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={(e) => {
               e.stopPropagation();
               handleUserActivity();
+              // Inside the click so the browser allows the avatar's audio.
+              simliRef.current?.start();
+              micBlockedRef.current = false;
               triggerPresenceFlow();
             }}
             disabled={ambientPhase === 'engaged'}
@@ -4181,10 +4319,13 @@ export const AvatarReceptionView: React.FC = () => {
           )}
         </footer>
       </div>
+      {liveAvatar}
+      </>
     );
   }
 
   return (
+    <>
     <div className="h-screen w-screen overflow-hidden bg-gradient-to-br from-surface-subtle via-surface-muted to-surface-strong-alt3 flex flex-col lg:flex-row font-sans select-none text-fg-display p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
       {/* ========================================================================= */}
       {/* 1. LEFT COLUMN: ARIA AVATAR & CAPTION STAGE                               */}
@@ -4210,7 +4351,8 @@ export const AvatarReceptionView: React.FC = () => {
         {/* Container-Query Sized Animated Avatar (Stage root rendered directly as flex child) */}
         <AnimatedAvatar
           state={avatarState}
-          avatarName="Aria"
+          slotRef={avatarSlotRef}
+          avatarName={selectedAvatar.name}
           thinkingMessage={thinkingMessage}
           className=""
         />
@@ -6730,6 +6872,8 @@ export const AvatarReceptionView: React.FC = () => {
         </div>
       )}
     </div>
+    {liveAvatar}
+    </>
   );
 };
 
