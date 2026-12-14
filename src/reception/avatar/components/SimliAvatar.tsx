@@ -1,0 +1,213 @@
+/**
+ * SimliAvatar.tsx
+ *
+ * Live avatar: a hidden video receives the Simli stream, a canvas shows the
+ * composited result, and an audio element plays Simli's synced speech. A still
+ * portrait of the selected avatar is shown whenever the stream is not running.
+ */
+
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { UserRound } from 'lucide-react';
+import { DEFAULT_CHROMA_KEY, type AvatarOption } from '../../../config/avatars';
+import { fetchSimliToken } from '../../lib/simli/avatarApiClient';
+import { createFrameRenderer } from '../../lib/simli/chromaKey';
+import {
+  SimliSession,
+  type SessionStatus,
+  type SimliClientLike,
+  type SpeechResult,
+} from '../../lib/simli/simliSession';
+
+export interface SimliAvatarHandle {
+  start(): void;
+  stop(): void;
+  sendAudio(pcm16: Uint8Array): void;
+  speak(pcm16: Uint8Array): Promise<SpeechResult>;
+  clearBuffer(): void;
+  getStatus(): SessionStatus;
+  whenReady(timeoutMs: number): Promise<boolean>;
+}
+
+export interface SimliAvatarProps {
+  avatar: AvatarOption;
+  muted?: boolean;
+  onReady?: () => void;
+  onError?: (message: string) => void;
+  onStop?: () => void;
+}
+
+/** How long a tab can be hidden before the (billed) session is closed. */
+const HIDDEN_GRACE_MS = 10_000;
+
+export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(function SimliAvatar(
+  { avatar, muted = false, onReady, onError, onStop },
+  ref
+) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [status, setStatus] = useState<SessionStatus>('idle');
+  const [aspect, setAspect] = useState(1);
+  const [portraitFailed, setPortraitFailed] = useState(false);
+
+  const avatarIdRef = useRef(avatar.id);
+  avatarIdRef.current = avatar.id;
+  const callbacksRef = useRef({ onReady, onError, onStop });
+  callbacksRef.current = { onReady, onError, onStop };
+
+  const sessionRef = useRef<SimliSession | null>(null);
+  if (!sessionRef.current) {
+    sessionRef.current = new SimliSession(
+      {
+        fetchToken: fetchSimliToken,
+        // SimliClient connects from its constructor, so build it only when starting.
+        createClient: async (token) => {
+          const { SimliClient, LogLevel } = await import('simli-client');
+          const video = videoRef.current;
+          const audio = audioRef.current;
+          if (!video || !audio) throw new Error('Avatar is not mounted');
+          // LogLevel.ERROR: the default logs every server message.
+          return new SimliClient(token, video, audio, null, LogLevel.ERROR) as unknown as SimliClientLike;
+        },
+        disposeClient: (client) => {
+          // The SDK creates an AudioContext per client and never closes it.
+          const { audioContext } = client as unknown as { audioContext?: AudioContext };
+          audioContext?.close().catch(() => {});
+        },
+        mediaTime: () => videoRef.current?.currentTime ?? 0,
+        isHidden: () => document.hidden,
+      },
+      {
+        onStatus: setStatus,
+        onReady: () => {
+          audioRef.current?.play().catch(() => {});
+          callbacksRef.current.onReady?.();
+        },
+        onError: (message) => {
+          console.warn('[SimliAvatar] Falling back to the portrait:', message);
+          callbacksRef.current.onError?.(message);
+        },
+        onStop: () => callbacksRef.current.onStop?.(),
+      }
+    );
+  }
+  const session = sessionRef.current;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      start: () => session.start(avatarIdRef.current),
+      stop: () => session.stop(),
+      sendAudio: (pcm16) => void session.sendAudio(pcm16),
+      speak: (pcm16) => session.speak(pcm16),
+      clearBuffer: () => session.clearBuffer(),
+      getStatus: () => session.getStatus(),
+      whenReady: (timeoutMs) => session.whenReady(timeoutMs),
+    }),
+    [session]
+  );
+
+  useEffect(() => () => session.stop(), [session]);
+
+  // Switching avatar ends the current session and opens one with a fresh token.
+  useEffect(() => {
+    setPortraitFailed(false);
+    if (session.isActive()) session.start(avatar.id);
+  }, [avatar.id, session]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let resume = false;
+    const onVisibility = () => {
+      clearTimeout(timer);
+      if (document.hidden) {
+        timer = setTimeout(() => {
+          resume = session.isActive();
+          session.stop();
+        }, HIDDEN_GRACE_MS);
+      } else if (resume) {
+        resume = false;
+        session.start(avatarIdRef.current);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [session]);
+
+  // Composite frames only while the stream is live.
+  const chromaKey = JSON.stringify(avatar.keyed ? { ...DEFAULT_CHROMA_KEY, ...avatar.chromaKey } : null);
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (status !== 'live' || !video || !canvas) return;
+    const renderer = createFrameRenderer(canvas, JSON.parse(chromaKey));
+    if (!renderer) return;
+
+    let frame = 0;
+    const loop = () => {
+      // Moving the element between kiosk layouts can pause it.
+      if (video.paused) video.play().catch(() => {});
+      if (video.readyState >= 2) {
+        renderer.draw(video);
+        if (video.videoHeight) setAspect(video.videoWidth / video.videoHeight);
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(frame);
+      renderer.dispose();
+    };
+  }, [status, chromaKey, avatar.id]);
+
+  const live = status === 'live';
+  const maskClass = avatar.keyed ? 'simli-mask-bottom' : 'simli-mask-soft';
+
+  return (
+    <div className="simli-avatar" style={{ ['--ar' as string]: aspect }} data-status={status}>
+      {/* Kept rendered (not display:none) so the browser keeps decoding frames. */}
+      <video ref={videoRef} className="simli-source" autoPlay playsInline muted aria-hidden="true" />
+      <audio ref={audioRef} autoPlay muted={muted} />
+
+      <canvas
+        // A canvas keeps its first context type, so each avatar gets its own.
+        key={`${avatar.id}:${avatar.keyed}`}
+        ref={canvasRef}
+        className={`simli-frame ${maskClass}`}
+        style={{ opacity: live ? 1 : 0 }}
+        role="img"
+        aria-label={avatar.name}
+      />
+
+      {!live &&
+        (portraitFailed ? (
+          <div className="simli-frame simli-placeholder">
+            <UserRound className="w-1/3 h-1/3" aria-hidden="true" />
+            <span className="text-sm font-semibold">{avatar.name}</span>
+          </div>
+        ) : (
+          <img
+            className="simli-frame simli-mask-soft"
+            src={avatar.thumbnail}
+            alt={avatar.name}
+            onError={() => setPortraitFailed(true)}
+          />
+        ))}
+
+      {status === 'loading' && (
+        <div className="simli-status" role="status">
+          <span className="simli-spinner" />
+          Connecting {avatar.name}…
+        </div>
+      )}
+      {status === 'fallback' && (
+        <div className="simli-status" role="status">
+          Live avatar unavailable. Voice and touch still work.
+        </div>
+      )}
+    </div>
+  );
+});
