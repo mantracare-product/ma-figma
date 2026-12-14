@@ -3965,6 +3965,14 @@ export const AvatarReceptionView: React.FC = () => {
     />
   );
 
+  // Lip sync needs a live session, and going home closes it, so any button reopens
+  // it. Inside the click, so the browser allows the audio. No-op while running.
+  const wakeAvatar = (e: React.MouseEvent) => {
+    const button = (e.target as HTMLElement).closest('button');
+    if (!button || isPreviewFrame() || button.title === 'Home' || button.title === 'Start over') return;
+    simliRef.current?.start();
+  };
+
   const brandChip = (
     <div className="rx-panel rx-pill flex items-center gap-2.5 py-1.5 pl-1.5 pr-5">
       <span
@@ -4030,6 +4038,7 @@ export const AvatarReceptionView: React.FC = () => {
       <>
       <div
         onClick={handleUserActivity}
+        onClickCapture={wakeAvatar}
         {...themeProps}
         style={look.vars as React.CSSProperties}
         className="kiosk-root select-none font-sans"
@@ -4194,7 +4203,7 @@ export const AvatarReceptionView: React.FC = () => {
 
   return (
     <>
-    <div {...themeProps} style={look.vars as React.CSSProperties} className="kiosk-root select-none font-sans text-fg-display">
+    <div {...themeProps} style={look.vars as React.CSSProperties} className="kiosk-root select-none font-sans text-fg-display" onClickCapture={wakeAvatar}>
       <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
       <KioskStage key="stage">
       <header key="header" className="rx-header">{brandChip}</header>
