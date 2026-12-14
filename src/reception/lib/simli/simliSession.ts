@@ -14,7 +14,7 @@ export type SpeechResult = 'done' | 'cancelled' | 'unavailable';
 /** The part of SimliClient this class uses. */
 export interface SimliClientLike {
   on(event: 'start' | 'stop' | 'speaking' | 'silent', callback: () => void): void;
-  on(event: 'error' | 'startup_error', callback: (detail: string) => void): void;
+  on(event: 'error' | 'startup_error' | 'warning', callback: (detail: string) => void): void;
   start(): Promise<void>;
   stop(): Promise<void> | void;
   sendAudioData(data: Uint8Array): void;
@@ -188,6 +188,8 @@ export class SimliSession {
     client.on('start', () => current() && this.goLive(generation));
     client.on('stop', () => current() && this.stop());
     client.on('error', (detail) => current() && this.fail(generation, detail));
+    // Notices that do not end the session, such as a refused background id.
+    client.on('warning', (detail) => console.warn('[Simli] Warning:', detail));
     client.on('startup_error', () => {
       // The SDK retries these itself; our connect timeout bounds it.
     });

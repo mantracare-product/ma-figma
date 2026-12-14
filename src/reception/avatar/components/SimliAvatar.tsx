@@ -10,7 +10,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } f
 import { UserRound } from 'lucide-react';
 import { DEFAULT_CHROMA_KEY, type AvatarOption } from '../../../config/avatars';
 import { fetchSimliToken } from '../../lib/simli/avatarApiClient';
-import { createFrameRenderer } from '../../lib/simli/chromaKey';
+import { createFrameRenderer, createKeyDetector } from '../../lib/simli/chromaKey';
 import {
   SimliSession,
   type SessionStatus,
@@ -36,6 +36,8 @@ export interface SimliAvatarProps {
   onStop?: () => void;
 }
 
+/** Frames between checks for the key colour, about once a second. */
+const KEY_CHECK_FRAMES = 25;
 /** How long a tab can be hidden before the (billed) session is closed. */
 const HIDDEN_GRACE_MS = 10_000;
 
@@ -49,6 +51,8 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
   const [status, setStatus] = useState<SessionStatus>('idle');
   const [aspect, setAspect] = useState(1);
   const [portraitFailed, setPortraitFailed] = useState(false);
+  /** Whether the stream really has the key colour behind it. */
+  const [keyDetected, setKeyDetected] = useState(false);
 
   const avatarIdRef = useRef(avatar.id);
   avatarIdRef.current = avatar.id;
@@ -143,8 +147,11 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (status !== 'live' || !video || !canvas) return;
-    const renderer = createFrameRenderer(canvas, JSON.parse(chromaKey));
+    const settings = JSON.parse(chromaKey);
+    const renderer = createFrameRenderer(canvas, settings);
     if (!renderer) return;
+    const detectKey = settings && createKeyDetector(settings);
+    let drawn = 0;
 
     // Draw once per decoded frame where the browser can tell us about them.
     const perVideoFrame = 'requestVideoFrameCallback' in video;
@@ -153,6 +160,11 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
     let frame = 0;
     const loop = () => {
       if (video.readyState >= 2) {
+        if (detectKey && drawn++ % KEY_CHECK_FRAMES === 0) {
+          const detected = detectKey(video);
+          renderer.setKeying(detected);
+          setKeyDetected(detected);
+        }
         renderer.draw(video);
         if (video.videoHeight) setAspect(video.videoWidth / video.videoHeight);
       }
@@ -180,7 +192,9 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
   }, [status, chromaKey, avatar.id]);
 
   const live = status === 'live';
-  const maskClass = avatar.keyed ? 'simli-mask-bottom' : 'simli-mask-soft';
+  // Feather every edge unless the background is actually being removed.
+  const maskClass = avatar.keyed && keyDetected ? 'simli-mask-bottom' : 'simli-mask-soft';
+  const portraitMask = avatar.keyed ? 'simli-mask-bottom' : 'simli-mask-soft';
 
   return (
     <div className="simli-avatar" style={{ ['--ar' as string]: aspect }} data-status={status}>
@@ -206,7 +220,7 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
           </div>
         ) : (
           <img
-            className="simli-frame simli-mask-soft"
+            className={`simli-frame ${portraitMask}`}
             src={avatar.thumbnail}
             alt={avatar.name}
             onError={() => setPortraitFailed(true)}

@@ -12,6 +12,7 @@ import {
   DEFAULT_VOICES,
   SIMLI_MAX_IDLE_SECONDS,
   SIMLI_MAX_SESSION_SECONDS,
+  SIMLI_VIDEO_SIZE,
   findAvatar,
 } from '../src/config/avatars.js';
 
@@ -124,15 +125,24 @@ export async function handleSimliToken(req: ApiRequest, res: ServerResponse): Pr
   const apiKey = process.env.SIMLI_API_KEY;
   if (!apiKey) return sendJson(res, 503, { error: 'Live avatar is not configured' });
 
+  // Keyed faces are rendered on our green background so the browser can remove it.
+  const backgroundId = avatar.keyed ? process.env.SIMLI_BACKGROUND_ID : undefined;
+
   try {
-    const { session_token } = await generateSimliSessionToken({
+    const { session_token, warnings } = (await generateSimliSessionToken({
       apiKey,
       config: {
         faceId: avatar.faceId,
         maxSessionLength: SIMLI_MAX_SESSION_SECONDS,
         maxIdleTime: SIMLI_MAX_IDLE_SECONDS,
+        // Square, so the 1:1 background is not cropped.
+        streaming_width: SIMLI_VIDEO_SIZE,
+        streaming_height: SIMLI_VIDEO_SIZE,
+        ...(backgroundId ? { background_id: backgroundId } : {}),
       },
-    });
+    })) as { session_token?: string; warnings?: string[] };
+    // An unknown background id only warns; the avatar keeps its own background.
+    if (warnings?.length) console.warn('[simli-token] Simli warnings:', warnings.join('; '));
     if (!session_token) throw new Error('No session token in response');
     sendJson(res, 200, { session_token });
   } catch (error) {

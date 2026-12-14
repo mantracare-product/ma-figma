@@ -127,7 +127,7 @@ export default defineConfig(({ mode }) => {
   if (env.GROQ_API_KEY && !process.env.GROQ_API_KEY) {
     process.env.GROQ_API_KEY = env.GROQ_API_KEY;
   }
-  for (const name of ['SIMLI_API_KEY', 'GOOGLE_TTS_API_KEY', 'KIOSK_ALLOWED_ORIGINS']) {
+  for (const name of ['SIMLI_API_KEY', 'GOOGLE_TTS_API_KEY', 'SIMLI_BACKGROUND_ID', 'KIOSK_ALLOWED_ORIGINS']) {
     if (env[name] && !process.env[name]) process.env[name] = env[name];
   }
 

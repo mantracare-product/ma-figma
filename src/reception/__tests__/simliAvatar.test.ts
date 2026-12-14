@@ -10,7 +10,7 @@ const generateToken = vi.hoisted(() => vi.fn(async () => ({ session_token: 'tok'
 vi.mock('simli-client', () => ({ generateSimliSessionToken: generateToken }));
 
 import { handleSimliToken, handleTts, speechLanguage, wavData } from '../../../server/avatarApi';
-import { keyPixel } from '../lib/simli/chromaKey';
+import { keyPixel, isKeyColor } from '../lib/simli/chromaKey';
 import { SimliSession, AUDIO_CHUNK_BYTES, type SimliClientLike } from '../lib/simli/simliSession';
 import { DEFAULT_CHROMA_KEY, SELECTABLE_AVATARS, findAvatar } from '../../config/avatars';
 
@@ -172,6 +172,7 @@ describe('avatar API routes', () => {
   beforeEach(() => {
     generateToken.mockClear();
     vi.stubEnv('SIMLI_API_KEY', 'server-only-key');
+    vi.stubEnv('SIMLI_BACKGROUND_ID', 'bg-id');
     vi.stubEnv('GOOGLE_TTS_API_KEY', '');
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -181,7 +182,14 @@ describe('avatar API routes', () => {
     expect(result).toEqual({ status: 200, payload: '{"session_token":"tok"}' });
     expect(generateToken).toHaveBeenCalledWith({
       apiKey: 'server-only-key',
-      config: { faceId: findAvatar('default')!.faceId, maxSessionLength: 600, maxIdleTime: 120 },
+      config: {
+        faceId: findAvatar('default')!.faceId,
+        maxSessionLength: 600,
+        maxIdleTime: 120,
+        streaming_width: 768,
+        streaming_height: 768,
+        background_id: 'bg-id',
+      },
     });
   });
 
@@ -246,8 +254,19 @@ describe('avatar API routes', () => {
 });
 
 describe('chroma key', () => {
+  it('is only applied when both corners are the key colour', () => {
+    const green = [0, 153, 62, 255];
+    const office = [200, 190, 180, 255];
+    expect(isKeyColor(new Uint8ClampedArray([...green, ...green]), DEFAULT_CHROMA_KEY)).toBe(true);
+    expect(isKeyColor(new Uint8ClampedArray([...green, ...office]), DEFAULT_CHROMA_KEY)).toBe(false);
+  });
+
   it('removes the key colour, keeps the subject and suppresses green spill', () => {
-    expect(keyPixel([0, 1, 0], DEFAULT_CHROMA_KEY)[3]).toBe(0);
+    // The background as sent, and as it comes back out of the video stream.
+    expect(keyPixel([0, 177 / 255, 64 / 255], DEFAULT_CHROMA_KEY)[3]).toBe(0);
+    expect(keyPixel([0, 153 / 255, 62 / 255], DEFAULT_CHROMA_KEY)[3]).toBe(0);
+    // Whites and greys sit closest to this green and must stay solid.
+    for (const v of [0, 0.5, 1]) expect(keyPixel([v, v, v], DEFAULT_CHROMA_KEY)[3]).toBe(1);
     expect(keyPixel([0.8, 0.6, 0.5], DEFAULT_CHROMA_KEY)).toEqual([0.8, 0.6, 0.5, 1]);
     const [r, g, b] = keyPixel([0.3, 0.75, 0.3], DEFAULT_CHROMA_KEY);
     expect(g).toBeLessThan(0.75);

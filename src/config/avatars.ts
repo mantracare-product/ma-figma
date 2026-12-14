@@ -25,7 +25,7 @@ export interface AvatarOption {
   faceId: string;
   /** Portrait used in the picker and as the fallback when the live stream is not running. */
   thumbnail: string;
-  /** True only for custom green-screen faces. False faces keep their background with soft edges. */
+  /** True for faces streamed on a green background. False faces keep theirs, with soft edges. */
   keyed: boolean;
   chromaKey?: Partial<ChromaKeySettings>;
   /** Google Neural2 voice names, en-IN and hi-IN. */
@@ -37,24 +37,31 @@ export const PLACEHOLDER_FACE_ID = 'REPLACE_ME';
 /** Female Neural2 voices, checked against Google's voices:list. */
 export const DEFAULT_VOICES = { en: 'en-IN-Neural2-A', hi: 'hi-IN-Neural2-A' } as const;
 
+/**
+ * Tuned for the #00B140 background in assets/. That green is only 0.33 away from
+ * neutral grey in chroma, so similarity + smoothness must stay well below it or
+ * whites and greys turn see-through.
+ */
 export const DEFAULT_CHROMA_KEY: ChromaKeySettings = {
-  color: '#00ff00',
-  similarity: 0.28,
+  color: '#00b140',
+  similarity: 0.18,
   smoothness: 0.1,
-  spill: 0.2,
-  feather: 1,
+  spill: 0.3,
+  feather: 1.5,
 };
 
 export const SIMLI_MAX_SESSION_SECONDS = 600;
 export const SIMLI_MAX_IDLE_SECONDS = 120;
+/** Width and height of the streamed video, in pixels. */
+export const SIMLI_VIDEO_SIZE = 768;
 
 export const AVATARS: readonly AvatarOption[] = [
   {
     id: 'default',
     name: 'Aria',
     faceId: '14c60d62-6ebf-424d-b626-1f4f91c33b04',
-    thumbnail: '/avatars/default.jpg',
-    keyed: false,
+    thumbnail: '/avatars/default.webp',
+    keyed: true,
   },
   // PLACEHOLDER: set a real faceId (and thumbnail) to show this entry in the picker.
   {
