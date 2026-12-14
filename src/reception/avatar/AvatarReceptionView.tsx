@@ -63,7 +63,6 @@ import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { AnimatedAvatar, type AvatarState } from './components/AnimatedAvatar';
 import { SimliAvatar, type SimliAvatarHandle } from './components/SimliAvatar';
-import { AvatarPicker } from './components/AvatarPicker';
 import { DEFAULT_AVATAR_ID, findAvatar } from '../../config/avatars';
 import { fetchSpeechPcm } from '../lib/simli/avatarApiClient';
 import { PcmPlayer } from '../lib/pcmPlayer';
@@ -521,33 +520,9 @@ export const AvatarReceptionView: React.FC = () => {
     [avatarHost]
   );
 
-  // The chosen avatar is remembered per organisation and terminal.
-  const avatarStorageKey = useMemo(() => {
-    if (typeof window === 'undefined') return 'kiosk_avatar';
-    const query = new URLSearchParams(window.location.search);
-    return `kiosk_avatar:${query.get('org') ?? 'default'}:${query.get('terminal') ?? 'default'}`;
-  }, []);
-  // A visitor's pick from the header holds until the configured avatar changes.
-  const configuredAvatarId = appearance.avatarId;
-  const readPick = () => {
-    // The settings preview shows the configured avatar, not a visitor's pick.
-    if (isPreviewFrame()) return undefined;
-    try {
-      const pick = JSON.parse(window.localStorage.getItem(avatarStorageKey) ?? 'null');
-      return pick?.base === configuredAvatarId ? findAvatar(pick.id)?.id : undefined;
-    } catch {
-      return undefined;
-    }
-  };
-  const [picked, setPicked] = useState(() => ({ base: configuredAvatarId, id: readPick() }));
-  const avatarId = (picked.base === configuredAvatarId ? picked.id : readPick()) ?? configuredAvatarId;
-  const setAvatarId = (id: string) => {
-    setPicked({ base: configuredAvatarId, id });
-    try {
-      window.localStorage.setItem(avatarStorageKey, JSON.stringify({ id, base: configuredAvatarId }));
-    } catch {}
-  };
-  const selectedAvatar = findAvatar(avatarId) ?? findAvatar(DEFAULT_AVATAR_ID)!;
+  // The avatar comes only from the terminal's saved settings.
+  const selectedAvatar = findAvatar(appearance.avatarId) ?? findAvatar(DEFAULT_AVATAR_ID)!;
+  const avatarId = selectedAvatar.id;
   const avatarIdRef = useRef(avatarId);
   avatarIdRef.current = avatarId;
 
@@ -3957,6 +3932,7 @@ export const AvatarReceptionView: React.FC = () => {
   const utilityRow = (
     <KioskUtilityRow
       key="utility"
+      split={screen !== 'AMBIENT'}
       muted={isMuted}
       onLanguage={() => handleNavClick('lang')}
       onMute={() => setIsMuted(!isMuted)}
@@ -4006,7 +3982,7 @@ export const AvatarReceptionView: React.FC = () => {
         isUserSpeaking
           ? hindi ? 'आप बोल रहे हैं...' : 'You are speaking...'
           : captionState === 'speaking'
-          ? hindi ? `${selectedAvatar.name} बोल रही हैं` : `${selectedAvatar.name} Speaking`
+          ? hindi ? 'बोल रही हैं' : 'Speaking'
           : captionState === 'thinking'
           ? hindi ? 'एक क्षण...' : thinkingMessage || 'One moment...'
           : userTranscriptText
@@ -4086,19 +4062,6 @@ export const AvatarReceptionView: React.FC = () => {
               </div>
             )}
 
-            <AvatarPicker
-              selected={selectedAvatar}
-              label={currentLanguage === 'hi' ? 'अवतार चुनें' : 'Choose avatar'}
-              onSelect={(id) => {
-                handleUserActivity();
-                if (isAriaSpeakingRef.current) {
-                  cancelSpeech();
-                  setAvatarState('idle');
-                  startVoiceListeningRef.current?.();
-                }
-                setAvatarId(id);
-              }}
-            />
 
             {/* Top-Right Language Switcher */}
             <button
@@ -4869,7 +4832,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Same dock buttons on Phone screen */}
-            <div className="flex flex-col gap-2 p-2 rounded-[32px] bg-surface/72 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_16px_40px_rgba(24,30,37,0.18)] mt-3">
+            <div className="rx-actions flex flex-col gap-2 p-2 rounded-[32px] bg-surface/72 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_16px_40px_rgba(24,30,37,0.18)] mt-3">
               <button
                 className="dock-btn dock-primary"
                 onClick={handleSendOtp}
@@ -5038,7 +5001,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Confirmation Action Buttons */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="rx-actions flex items-center gap-3 pt-2">
               <button
                 onClick={handleConfirmCheckin}
                 className="flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -5244,7 +5207,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Bottom Controls: Back to All Bills + Return Home */}
-            <div className="pt-3 shrink-0 flex items-center gap-3">
+            <div className="rx-actions pt-3 shrink-0 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setSelectedInvoiceForQr(null)}
@@ -5410,7 +5373,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Bottom Actions Bar */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="rx-actions flex items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => {
@@ -5895,7 +5858,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Action Buttons: Approve / Edit / Decline */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="rx-actions flex items-center gap-3 pt-1">
               <button
                 onClick={handleOnboardingApprove}
                 className="flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -6036,7 +5999,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Confirm & Issue Queue Ticket */}
-            <div className="pt-2">
+            <div className="rx-actions pt-2">
               <button
                 onClick={handleBookWalkIn}
                 disabled={!selectedServiceId || !selectedProviderId}
@@ -6172,7 +6135,7 @@ export const AvatarReceptionView: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 shrink-0 flex items-center gap-3">
+            <div className="rx-actions pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={() => setScreen('NEXT_STEP')}
                 className="flex-1 h-12 rounded-full bg-surface hover:bg-surface-subtle border border-line text-fg-secondary text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs"
@@ -6286,7 +6249,7 @@ export const AvatarReceptionView: React.FC = () => {
               ))}
             </div>
 
-            <div className="pt-3 shrink-0">
+            <div className="rx-actions pt-3 shrink-0">
               <button
                 onClick={handleResetSession}
                 className="w-full h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
@@ -6355,7 +6318,7 @@ export const AvatarReceptionView: React.FC = () => {
               ))}
             </div>
 
-            <div className="pt-3 shrink-0 flex items-center gap-3">
+            <div className="rx-actions pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={() => setScreen('DIRECTIONS_CATEGORIES')}
                 className="flex-1 h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
@@ -6428,7 +6391,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Bottom Controls: Back + Done */}
-            <div className="pt-3 shrink-0 flex items-center gap-3">
+            <div className="rx-actions pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={handleDirectionsBack}
                 className="flex-1 h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
@@ -6470,7 +6433,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Bottom Back Button */}
-            <div className="pt-3 shrink-0">
+            <div className="rx-actions pt-3 shrink-0">
               <button
                 onClick={handleResetSession}
                 className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-primary-500/25 active:scale-[0.99]"

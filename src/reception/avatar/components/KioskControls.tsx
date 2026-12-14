@@ -49,7 +49,7 @@ export const KioskCaption: React.FC<{
     </span>
     <span className="min-w-0 flex-1">
       <span className="block text-[10px] font-bold uppercase tracking-wider">{title}</span>
-      <span className="block text-sm font-medium leading-tight line-clamp-2">{text}</span>
+      <span className="text-sm font-medium leading-tight line-clamp-2">{text}</span>
     </span>
     {wave && (
       <span className="flex shrink-0 items-center gap-1 h-4" aria-hidden="true">
@@ -63,13 +63,14 @@ export const KioskCaption: React.FC<{
 
 /** Language, sound, restart and help. Shown only on portrait screens. */
 export const KioskUtilityRow: React.FC<{
+  split: boolean;
   muted: boolean;
   onLanguage: () => void;
   onMute: () => void;
   onRestart: () => void;
   onHelp: () => void;
-}> = ({ muted, onLanguage, onMute, onRestart, onHelp }) => (
-  <div className="rx-utility" role="group" aria-label="Kiosk controls">
+}> = ({ split, muted, onLanguage, onMute, onRestart, onHelp }) => (
+  <div className={`rx-utility${split ? ' is-split' : ''}`} role="group" aria-label="Kiosk controls">
     {(
       [
         ['Toggle language', Globe, onLanguage],
@@ -89,7 +90,7 @@ export const KioskUtilityRow: React.FC<{
         }}
         className="rx-panel rx-solid rx-pill flex items-center justify-center"
       >
-        <Icon className="w-5 h-5" aria-hidden="true" />
+        <Icon className="w-4 h-4" aria-hidden="true" />
       </button>
     ))}
   </div>

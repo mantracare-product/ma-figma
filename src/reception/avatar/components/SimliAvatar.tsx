@@ -209,20 +209,19 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
         className={`simli-frame ${maskClass}`}
         style={{ opacity: live ? 1 : 0 }}
         role="img"
-        aria-label={avatar.name}
+        aria-label="Virtual receptionist"
       />
 
       {!live &&
         (portraitFailed ? (
           <div className="simli-frame simli-placeholder">
             <UserRound className="w-1/3 h-1/3" aria-hidden="true" />
-            <span className="text-sm font-semibold">{avatar.name}</span>
           </div>
         ) : (
           <img
             className={`simli-frame ${portraitMask}`}
             src={avatar.thumbnail}
-            alt={avatar.name}
+            alt="Virtual receptionist"
             onError={() => setPortraitFailed(true)}
           />
         ))}
@@ -230,7 +229,7 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
       {status === 'loading' && (
         <div className="simli-status" role="status">
           <span className="simli-spinner" />
-          Connecting {avatar.name}…
+          Connecting…
         </div>
       )}
       {status === 'fallback' && (

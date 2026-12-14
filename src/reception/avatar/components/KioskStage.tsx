@@ -34,7 +34,18 @@ export const KioskStage: React.FC<{ children: React.ReactNode }> = ({ children }
   }, []);
 
   return (
-    <div className="kiosk-stage" style={{ width: size.width, height: size.height, transform: `scale(${size.scale})` }}>
+    <div
+      className="kiosk-stage"
+      // --stage-h lets styles size things by stage height and still animate them.
+      style={
+        {
+          width: size.width,
+          height: size.height,
+          transform: `scale(${size.scale})`,
+          '--stage-h': `${size.height}px`,
+        } as React.CSSProperties
+      }
+    >
       {children}
     </div>
   );
