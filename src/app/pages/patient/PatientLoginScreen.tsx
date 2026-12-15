@@ -704,37 +704,29 @@ export default function PatientLoginScreen() {
           {step === "choose_profile" && (
             <div className="space-y-3">
               <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                {accountsInSelectedOrg.map((profile) => {
-                  const relation = (profile as any).primaryPhoneRelation;
-                  return (
-                    <button
-                      key={profile.id}
-                      type="button"
-                      onClick={() => completeLogin(profile)}
-                      className="w-full p-4 rounded-xl border border-line-alt bg-surface hover:border-primary-500 hover:bg-primary-50/30 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center shrink-0">
-                          {profile.name.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-fg truncate">{profile.name}</span>
-                            {relation && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
-                                {relation}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-fg-muted truncate mt-0.5">
-                            {profile.id} {profile.email ? `· ${profile.email}` : ""}
-                          </p>
-                        </div>
+                {accountsInSelectedOrg.map((profile) => (
+                  <button
+                    key={profile.id}
+                    type="button"
+                    onClick={() => completeLogin(profile)}
+                    className="w-full p-4 rounded-xl border border-line-alt bg-surface hover:border-primary-500 hover:bg-primary-50/30 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center shrink-0">
+                        {profile.name.charAt(0).toUpperCase()}
                       </div>
-                      <ArrowRight className="w-4 h-4 text-fg-muted group-hover:text-primary-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                    </button>
-                  );
-                })}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-fg truncate">{profile.name}</span>
+                        </div>
+                        <p className="text-xs text-fg-muted truncate mt-0.5">
+                          {profile.id} {profile.email ? `· ${profile.email}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-fg-muted group-hover:text-primary-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
