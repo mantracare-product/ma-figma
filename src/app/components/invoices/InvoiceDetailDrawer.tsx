@@ -54,7 +54,6 @@ import { MOCK_SERVICES } from "../../../lib/mockServicesData";
 import CreateClaimDrawer from "../claims/CreateClaimDrawer";
 import { invoiceTitle } from "../../../lib/invoicePreview";
 import DocumentsTab from "../profile/DocumentsTab";
-import InvoiceBillingCards from "./InvoiceBillingCards";
 import RecordPaymentModal from "./RecordPaymentModal";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import {
@@ -101,12 +100,42 @@ export interface InvoiceDetailDrawerProps {
 const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
   {
     id: "sec-inv-details",
-    title: "Additional Details",
-    description: "Custom invoice fields",
+    title: "Invoice Details",
+    description: "Issue date, due date, and payment mode",
     iconName: "file-text",
     source: "system",
     module: "invoice",
-    fieldKeys: [],
+    fieldKeys: [
+      "invoice_number",
+      "issue_date",
+      "due_date",
+      "payment_mode",
+    ],
+  },
+  {
+    id: "sec-inv-items",
+    title: "Product / Line Items",
+    description: "Itemized services, consultation rates, and totals",
+    iconName: "table",
+    source: "system",
+    module: "invoice",
+    fieldKeys: [
+      "line_items_summary",
+      "subtotal",
+      "tax_amount",
+      "discount_applied",
+    ],
+  },
+  {
+    id: "sec-inv-payment-link",
+    title: "Shareable Payment Link",
+    description: "Online checkout and direct payment portal for client",
+    iconName: "link" as any,
+    source: "system",
+    module: "invoice",
+    fieldKeys: [
+      "payment_url",
+    ],
   },
 ];
 
@@ -368,7 +397,7 @@ export default function InvoiceDetailDrawer({
   ]);
   const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-items", "sec-inv-payment-link"]);
 
-  const storageSectionKey = `mantra_inv_sections_layout_v3`;
+  const storageSectionKey = `mantra_inv_sections_layout_v4`;
   const [invoiceSections, setInvoiceSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -1004,29 +1033,22 @@ export default function InvoiceDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
-                  <InvoiceBillingCards
-                    invoice={liveInvoice}
-                    isCreateMode={!isSaved}
-                    onPatch={!isSaved ? (p) => setDraftInvoice((prev) => (prev ? { ...prev, ...p } : prev)) : undefined}
+                  <DraggableOverviewSections
+                    mode="invoice"
+                    customFieldsModule="invoice"
+                    pipelineStages={invoiceStages.map((s) => s.name)}
+                    sections={invoiceSections}
+                    onSectionsChange={handleSectionsChange}
+                    fieldValues={fieldValues}
+                    onFieldValueChange={handleFieldValueChange}
+                    client={{
+                      id: effectiveClientId,
+                      name: liveInvoice.clientName,
+                      phone: liveInvoice.clientPhone,
+                      email: liveInvoice.clientEmail,
+                    }}
+                    columns={1}
                   />
-                  {invoiceSections.some((s) => s.fieldKeys.length > 0) && (
-                    <DraggableOverviewSections
-                      mode="invoice"
-                      customFieldsModule="invoice"
-                      pipelineStages={invoiceStages.map((s) => s.name)}
-                      sections={invoiceSections}
-                      onSectionsChange={handleSectionsChange}
-                      fieldValues={fieldValues}
-                      onFieldValueChange={handleFieldValueChange}
-                      client={{
-                        id: effectiveClientId,
-                        name: liveInvoice.clientName,
-                        phone: liveInvoice.clientPhone,
-                        email: liveInvoice.clientEmail,
-                      }}
-                      columns={1}
-                    />
-                  )}
                 </motion.div>
 
                 {/* RIGHT COLUMN: live invoice preview */}
