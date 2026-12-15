@@ -1,6 +1,6 @@
 /**
- * The portrait transcript: what the receptionist is saying, with the visitor's
- * last words in a smaller bubble above it. At most those two.
+ * The portrait transcript, as chat bubbles: the visitor's last words on the
+ * right, above what the receptionist is saying on the left. At most those two.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -20,13 +20,12 @@ export const KioskBubbles: React.FC<{
   split: boolean;
   /** The configured avatar's name. */
   name: string;
-  status: string;
   speaking: boolean;
   thinking: boolean;
   text: string;
   userSpeaking: boolean;
   userText: string;
-}> = ({ split, name, status, speaking, thinking, text, userSpeaking, userText }) => {
+}> = ({ split, name, speaking, thinking, text, userSpeaking, userText }) => {
   const [said, setSaid] = useState('');
 
   useEffect(() => {
@@ -46,13 +45,13 @@ export const KioskBubbles: React.FC<{
           {userSpeaking ? <Dots /> : <span className="line-clamp-2">{said}</span>}
         </div>
       )}
-      <div className="rx-panel rx-solid rx-bubble">
-        <span className="rx-bubble-label">
-          {name}
-          <span className={`rx-bubble-dot${speaking ? ' is-speaking' : ''}`} />
-          {status}
+      <div className="rx-bubble">
+        <span className="rx-bubble-name">{name}</span>
+        {!thinking && <span className="rx-bubble-text line-clamp-3">{text}</span>}
+        {/* Listening, speaking or thinking: she always has the floor or an ear. */}
+        <span className={`rx-bubble-state${speaking ? ' is-speaking' : ''}`}>
+          <Dots />
         </span>
-        {thinking ? <Dots /> : <span className="rx-bubble-text line-clamp-3">{text}</span>}
       </div>
     </div>
   );

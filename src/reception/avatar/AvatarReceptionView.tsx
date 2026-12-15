@@ -2191,6 +2191,17 @@ export const AvatarReceptionView: React.FC = () => {
     }
   };
 
+  const verifyingOtp = useRef(false);
+  const submitOtp = async (code: string) => {
+    if (verifyingOtp.current) return;
+    verifyingOtp.current = true;
+    try {
+      await verifyOtp(code);
+    } finally {
+      verifyingOtp.current = false;
+    }
+  };
+
   const handleOtpPress = (digit: string) => {
     handleUserActivity();
     setErrorMessage(null);
@@ -2203,7 +2214,7 @@ export const AvatarReceptionView: React.FC = () => {
         const nextOtp = otp + digit;
         setOtp(nextOtp);
         if (nextOtp.length === 4) {
-          verifyOtp(nextOtp);
+          submitOtp(nextOtp);
         }
       }
     }
@@ -3923,7 +3934,7 @@ export const AvatarReceptionView: React.FC = () => {
         </div>
   );
 
-  const { moving, panelRef, snapshot } = useKioskTransition(screen !== 'AMBIENT');
+  const { moving, panelRef, railRef, snapshot } = useKioskTransition(screen !== 'AMBIENT');
 
   // Lip sync needs a live session, and going home closes it, so any button reopens
   // it. Inside the click, so the browser allows the audio. No-op while running.
@@ -3934,15 +3945,15 @@ export const AvatarReceptionView: React.FC = () => {
   };
 
   const brandChip = (
-    <div className="rx-panel rx-pill flex items-center gap-2.5 py-1.5 pl-1.5 pr-5">
+    <div className="rx-panel rx-pill rx-brand flex items-center gap-2.5 py-1.5 pl-1.5 pr-5">
       <span
-        className="rx-accent w-9 h-9 rounded-full flex items-center justify-center"
+        className="rx-accent rx-brand-logo w-9 h-9 rounded-full flex items-center justify-center"
         style={receptionConfig?.primaryColor ? { background: receptionConfig.primaryColor } : undefined}
       >
         <Sparkles className="w-4 h-4" />
       </span>
-      <span className="text-sm font-bold tracking-wider uppercase font-display">{clinicBrandName}</span>
-      <span className="text-xs font-medium">
+      <span className="rx-brand-name text-sm font-bold tracking-wider uppercase font-display">{clinicBrandName}</span>
+      <span className="rx-brand-sub text-xs font-medium">
         · AI Receptionist{activeTerminalLabel ? ` · ${activeTerminalLabel}` : ''}
       </span>
     </div>
@@ -4108,7 +4119,7 @@ export const AvatarReceptionView: React.FC = () => {
   );
 
   const rail = (
-      <aside key="rail" className={`rx-rail${screen === 'AMBIENT' ? ' rx-portrait-only' : ''} shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible`}>
+      <aside key="rail" ref={railRef} className={`rx-rail shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible`}>
         {/* Main Navigation Group */}
         <div className="flex lg:flex-col items-center gap-2.5">
           {/* Home Button */}
@@ -4207,20 +4218,6 @@ export const AvatarReceptionView: React.FC = () => {
             </span>
           </button>
 
-          {/* Language Toggle Button */}
-          <button
-            onClick={() => handleNavClick('lang')}
-            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy"
-            title="Toggle Language"
-          >
-            <Globe className="w-4 h-4 text-primary-fg-600-alt" />
-            <span className="text-[10px] font-extrabold uppercase tracking-tight text-primary-fg-700 leading-none mt-0.5">
-              {currentLanguage === 'en' ? 'EN' : 'हिन्दी'}
-            </span>
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Language: {currentLanguage === 'en' ? 'English' : 'Hindi'}
-            </span>
-          </button>
         </div>
 
         {/* Quick Actions & Utility Group */}
@@ -4276,13 +4273,6 @@ export const AvatarReceptionView: React.FC = () => {
       name={selectedAvatar.name}
       speaking={captionState === 'speaking'}
       thinking={captionState === 'thinking'}
-      status={
-        captionState === 'speaking'
-          ? hi ? 'बोल रही हैं' : 'Speaking'
-          : captionState === 'thinking'
-          ? hi ? 'एक क्षण...' : 'One moment'
-          : hi ? 'सुन रहे हैं' : 'Listening'
-      }
       text={
         captionState === 'speaking' || screen !== 'AMBIENT'
           ? captionText
@@ -4336,7 +4326,6 @@ export const AvatarReceptionView: React.FC = () => {
         {avatarStage}
 
         {homeCards}
-        {rail}
         {caption}
         {bubbles}
         {shield}
@@ -5048,43 +5037,78 @@ export const AvatarReceptionView: React.FC = () => {
         {/* OTP VERIFICATION KEYPAD                                               */}
         {/* ===================================================================== */}
         {screen === 'OTP' && (
-          <div className="rx-otp flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-2 text-center">
-            <p className="text-sm text-fg-muted-alt2 mb-1 font-medium">
-              Enter 4-digit code sent to <span className="font-semibold text-fg-soft">{phoneNumber}</span>
-            </p>
-            <span className="text-xs font-bold text-brand-fg bg-primary-50 px-3 py-0.5 rounded-full inline-block mx-auto mb-3 border border-primary-200">
-              Demo Mode: Enter 1 2 3 4
-            </span>
-
-            {/* 4 OTP Input Boxes */}
-            <div className="flex justify-center gap-3 mb-3">
-              {[0, 1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className={`w-14 h-[var(--touch,60px)] min-h-[56px] rounded-2xl bg-surface border-2 flex items-center justify-center text-2xl font-mono font-bold shadow-2xs ${
-                    otp.length === idx
-                      ? 'border-brand ring-2 ring-primary-500/20'
-                      : otp.length > idx
-                      ? 'border-success-500 text-success-fg-700'
-                      : 'border-line text-fg-faint'
-                  }`}
-                >
-                  {otp[idx] || '•'}
+          <div className="rx-otp flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
+            <div className="flex-1 flex flex-col justify-center">
+              <div className="mb-3">
+                <label className="block text-sm font-semibold text-fg-muted-alt2 uppercase tracking-wider mb-1">
+                  {currentLanguage === 'en' ? 'Enter 4-digit code' : '4 अंकों का कोड दर्ज करें'}
+                </label>
+                <div className="h-[var(--touch,60px)] min-h-[56px] px-4 rounded-2xl bg-surface border-2 border-line flex items-center justify-between shadow-2xs">
+                  <div className="flex gap-3" aria-label={`${otp.length} of 4 digits entered`}>
+                    {[0, 1, 2, 3].map((idx) => (
+                      <span
+                        key={idx}
+                        className={`w-7 text-center text-xl font-mono font-bold border-b-2 ${
+                          otp.length === idx ? 'border-brand' : 'border-line'
+                        } ${otp[idx] ? 'text-fg-display' : 'text-fg-faint'}`}
+                      >
+                        {otp[idx] || '•'}
+                      </span>
+                    ))}
+                  </div>
+                  {otp && (
+                    <button onClick={() => setOtp('')} className="text-fg-subtle hover:text-fg-secondary p-1" aria-label="Clear code">
+                      <X className="w-5 h-5" />
+                    </button>
+                  )}
                 </div>
-              ))}
+                <p className="text-xs text-fg-muted-alt2 font-medium mt-2">
+                  {currentLanguage === 'en' ? 'Code sent to' : 'कोड भेजा गया:'}{' '}
+                  <span className="font-semibold text-fg-soft">{phoneNumber}</span>
+                </p>
+                <button
+                  onClick={() => {
+                    setOtp('');
+                    handleSendOtp();
+                  }}
+                  className="text-sm font-semibold text-brand-fg py-1.5 cursor-pointer"
+                >
+                  {currentLanguage === 'en' ? 'Resend code' : 'कोड दोबारा भेजें'}
+                </button>
+                <span className="block w-fit text-xs font-bold text-brand-fg bg-primary-50 px-3 py-1 rounded-full border border-primary-200">
+                  For this demo, please enter 1 2 3 4
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 mb-1">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLEAR', '0', 'BACK'].map((val) => (
+                  <button
+                    key={val}
+                    onClick={() => handleOtpPress(val)}
+                    className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-surface border border-line hover:bg-primary-50/50 hover:border-primary-300 text-2xl font-bold text-fg-display shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
+                  >
+                    {val === 'BACK' ? '⌫' : val === 'CLEAR' ? 'C' : val}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Keypad */}
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLEAR', '0', 'BACK'].map((val) => (
-                <button
-                  key={val}
-                  onClick={() => handleOtpPress(val)}
-                  className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-surface border border-line hover:bg-primary-50/50 hover:border-primary-300 text-2xl font-bold text-fg-display shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
-                >
-                  {val === 'BACK' ? '⌫' : val === 'CLEAR' ? 'C' : val}
-                </button>
-              ))}
+            <div className="rx-actions flex flex-col gap-2 p-2 rounded-[32px] bg-surface/72 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_16px_40px_rgba(24,30,37,0.18)] mt-3">
+              <button className="dock-btn dock-primary" onClick={() => submitOtp(otp)} disabled={otp.length < 4}>
+                <span>{currentLanguage === 'en' ? 'Verify' : 'सत्यापित करें'}</span>
+                <ArrowRight size={20} />
+              </button>
+              <button
+                className="dock-btn dock-ghost"
+                onClick={() => {
+                  setOtp('');
+                  setErrorMessage(null);
+                  setScreen('PHONE');
+                }}
+              >
+                <span>{currentLanguage === 'en' ? 'Change number' : 'नंबर बदलें'}</span>
+                <ArrowRight size={20} />
+              </button>
             </div>
           </div>
         )}

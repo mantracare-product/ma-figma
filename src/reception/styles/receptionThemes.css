@@ -122,7 +122,6 @@
 
 /* Portrait only pieces. */
 .rx-bubbles,
-[data-reception-theme] .rx-rail.rx-portrait-only,
 .rx-header ~ .rx-shield {
   display: none;
 }
@@ -251,6 +250,30 @@
   height: 44px;
 }
 
+/* The rail arrives with a task and leaves with it. */
+[data-reception-theme] .rx-rail {
+  animation: rx-rail-in 250ms ease backwards;
+}
+
+[data-reception-theme] .rx-rail.is-leaving {
+  pointer-events: none;
+  animation: rx-rail-out 250ms ease forwards;
+}
+
+@keyframes rx-rail-in {
+  from {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+}
+
+@keyframes rx-rail-out {
+  to {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+}
+
 /* Long lists scroll above the button row instead of pushing it out. */
 [data-reception-theme] .rx-task > :has(> .rx-actions) {
   min-height: 0;
@@ -355,18 +378,23 @@
     bottom: 30%;
   }
 
+  /* In the corner the frame runs off the screen and would cut the note in half. */
+  .rx-avatar.is-split .simli-status {
+    display: none;
+  }
+
   /* ---- home: a 2x2 grid with Start centred under it */
   .rx-home,
   .rx-home.is-away {
     position: absolute;
-    top: 88px;
+    top: 80px;
     left: 24px;
-    right: 64px;
+    right: 24px;
     z-index: 20;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 104px 104px auto;
-    gap: 16px;
+    grid-template-rows: 76px 76px auto;
+    gap: 12px;
     transition: opacity 200ms ease 320ms, transform 200ms ease 320ms, visibility 0s 320ms;
   }
 
@@ -401,12 +429,57 @@
     grid-row: 2;
   }
 
+  .rx-home .rx-card {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .rx-home .rx-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .rx-home .rx-card-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
   .rx-home .rx-card-label {
-    font-size: 21px;
+    font-size: 17px;
+    font-weight: 600;
   }
 
   .rx-home .rx-card-sub {
-    font-size: 14px;
+    font-size: 12px;
+  }
+
+  [data-reception-theme] .rx-header .rx-brand {
+    height: 40px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  [data-reception-theme] .rx-header .rx-brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .rx-header .rx-brand-name {
+    font-size: 13px;
+  }
+
+  .rx-header .rx-brand-sub {
+    font-size: 11px;
+  }
+
+  [data-reception-theme] .rx-header .rx-tools > * {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  [data-reception-theme] .rx-header .rx-tools > div {
+    width: 40px;
   }
 
   .rx-home .rx-start {
@@ -438,11 +511,6 @@
     height: 20px;
   }
 
-  [data-reception-theme] .rx-rail button[title='Toggle Language'] > svg {
-    width: 16px;
-    height: 16px;
-  }
-
   /* ---- transcript bubbles */
   .rx-caption {
     display: none;
@@ -450,6 +518,7 @@
 
   .rx-bubbles {
     position: absolute;
+    bottom: 24px;
     z-index: 25;
     display: flex;
     flex-direction: column;
@@ -461,70 +530,74 @@
 
   .rx-bubbles.is-home {
     left: 24px;
-    bottom: 120px;
     width: 260px;
   }
 
+  /* Past her shoulder: the body is about .774 of the avatar's height across. */
   .rx-bubbles.is-split {
-    left: 260px;
-    bottom: 100px;
-    width: 340px;
+    left: calc(var(--av) * 0.774 + 12px);
+    width: min(320px, calc(692px - var(--av) * 0.774));
     animation-name: rx-fade-in-split;
   }
 
-  [data-reception-theme] .rx-bubble {
+  .rx-bubble,
+  .rx-bubble-user {
     position: relative;
+    max-width: 100%;
+    padding: 12px 14px;
+    background: var(--rx-bubble-bg);
+    color: var(--rx-bubble-fg);
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.18));
+  }
+
+  .rx-bubbles {
+    --rx-bubble-bg: #fff;
+    --rx-bubble-fg: #1f2937;
+    --rx-bubble-name: color-mix(in srgb, var(--rx-accent) 62%, #000);
+  }
+
+  [data-reception-theme='dark-elegant'] .rx-bubbles {
+    --rx-bubble-bg: rgba(20, 20, 22, 0.94);
+    --rx-bubble-fg: #f6efe0;
+    --rx-bubble-name: var(--rx-accent);
+  }
+
+  .rx-bubble {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    max-width: 100%;
-    padding: 10px 16px 12px;
-    border-radius: 20px;
+    gap: 2px;
+    min-width: 140px;
+    padding-bottom: 14px;
+    border-radius: 4px 16px 16px 16px;
   }
 
-  /* The tail points at her mouth: up and right at home, left beside her. */
-  .rx-bubble::after {
+  /* A flat triangle tail: top-left for her, top-right for the visitor. */
+  .rx-bubble::after,
+  .rx-bubble-user::after {
     content: '';
     position: absolute;
-    width: 14px;
-    height: 14px;
-    background: var(--rx-chip);
-    border: 1px solid var(--rx-border);
-    border-right: 0;
-    border-bottom: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-top: 10px solid;
   }
 
-  .is-home .rx-bubble::after {
-    top: -8px;
-    right: 36px;
-    transform: rotate(45deg);
+  .rx-bubble::after {
+    right: calc(100% - 2px);
+    border-top-color: var(--rx-bubble-bg);
+    border-left: 9px solid transparent;
   }
 
-  .is-split .rx-bubble::after {
-    left: -8px;
-    top: 18px;
-    transform: rotate(-45deg);
+  .rx-bubble-user::after {
+    left: calc(100% - 2px);
+    border-top-color: var(--rx-accent);
+    border-right: 9px solid transparent;
   }
 
-  .rx-bubble-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
+  .rx-bubble-name {
+    color: var(--rx-bubble-name);
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .rx-bubble-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: #22c55e;
-  }
-
-  .rx-bubble-dot.is-speaking {
-    background: var(--rx-accent);
   }
 
   .rx-bubble-text {
@@ -533,19 +606,37 @@
     line-height: 1.35;
   }
 
+  /* Trailing "typing" dots, in the corner so the clamp cannot cut them off. */
+  .rx-bubble-state {
+    position: absolute;
+    right: 12px;
+    bottom: 2px;
+    opacity: 0.45;
+  }
+
+  .rx-bubble-state.is-speaking {
+    color: var(--rx-bubble-name);
+    opacity: 1;
+  }
+
+  .rx-bubble-state .rx-dots {
+    gap: 3px;
+    padding: 0 0 4px;
+  }
+
+  .rx-bubble-state .rx-dots i {
+    width: 4px;
+    height: 4px;
+  }
+
   .rx-bubble-user {
     align-self: flex-end;
     max-width: 85%;
-    padding: 7px 12px;
-    border-radius: 20px 20px 6px 20px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #1f2937;
-    font-size: 13px;
-    box-shadow: var(--rx-shadow);
-  }
-
-  .is-home .rx-bubble-user {
-    align-self: flex-start;
+    border-radius: 16px 4px 16px 16px;
+    background: var(--rx-accent);
+    color: var(--rx-on-accent);
+    font-size: 15px;
+    line-height: 1.35;
   }
 
   .rx-bubble-user.is-fading {
@@ -574,15 +665,10 @@
     animation-delay: 300ms;
   }
 
-  /* The visitor's bubble would sit over the camera oval. */
-  .kiosk-stage:has(.face-camera) .rx-bubble-user {
-    display: none;
-  }
-
   /* ---- the task panel: full height, clear of the rail */
   [data-reception-theme] .rx-task {
-    top: 84px;
-    bottom: 24px;
+    top: 80px;
+    bottom: 12px;
     left: 24px;
     right: 64px;
     width: auto;
@@ -617,8 +703,9 @@
     justify-content: flex-end;
     align-items: flex-end;
     gap: 8px;
-    margin: auto 0 0 292px;
-    padding: calc(var(--av) - 76px) 0 0;
+    /* 178px below the row is the two chat bubbles' room. */
+    margin: auto 0 178px 292px;
+    padding: max(0px, calc(var(--av) - 254px)) 0 0;
     background: none;
     border: 0;
     border-radius: 0;
@@ -667,9 +754,9 @@
     min-height: 0;
   }
 
-  /* The oval stays above the bubble and clear of her head. */
+  /* The oval stays clear of her head. */
   [data-reception-theme] .rx-task .face-guide-area {
-    bottom: 124px;
+    bottom: max(12px, calc(var(--av) - 250px));
   }
 
   [data-reception-theme] .rx-task .face-guide {
@@ -693,28 +780,17 @@
     padding: 0;
   }
 
-  [data-reception-theme] .rx-phone > div:first-child {
+  [data-reception-theme] :is(.rx-phone, .rx-otp) > div:first-child {
     display: contents;
   }
 
-  [data-reception-theme] .rx-phone > div:first-child > div:first-child {
+  [data-reception-theme] :is(.rx-phone, .rx-otp) > div:first-child > div:first-child {
     grid-area: 1 / 1;
     align-self: start;
     margin: 8px 0 0;
   }
 
-  [data-reception-theme] .rx-otp > * {
-    grid-column: 1;
-    align-self: start;
-    justify-self: center;
-  }
-
-  [data-reception-theme] .rx-otp {
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  [data-reception-theme] .rx-phone .grid-cols-3,
-  [data-reception-theme] .rx-otp > .grid-cols-3 {
+  [data-reception-theme] :is(.rx-phone, .rx-otp) .grid-cols-3 {
     grid-area: 1 / 2;
     grid-template-rows: repeat(4, minmax(48px, 1fr));
     align-self: start;
@@ -723,20 +799,15 @@
     margin: 8px 0 0;
   }
 
-  [data-reception-theme] .rx-otp > .grid-cols-3 {
-    grid-row: 1 / -1;
-    height: min(440px, calc(100% - 230px));
-  }
-
   [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) .grid-cols-3 > button {
     height: auto;
     min-height: 0;
   }
 
-  /* Room for the bubble between the keypad and the footer. */
-  [data-reception-theme] .rx-task .rx-phone > .rx-actions {
+  /* The buttons sit under the keypad, above the bubbles. */
+  [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) > .rx-actions {
     grid-area: 2 / 1 / auto / -1;
-    padding-top: 190px;
+    padding-top: 12px;
   }
 
   .rx-header ~ .rx-shield {
@@ -796,5 +867,13 @@
   [data-reception-theme] *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Landscape panels are short: the code screen's extra lines come out of its keys. */
+@media (min-aspect-ratio: 1/1) {
+  [data-reception-theme] .rx-otp .grid-cols-3 > button {
+    height: 44px;
+    min-height: 44px;
   }
 }

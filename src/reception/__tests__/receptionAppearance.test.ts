@@ -129,7 +129,7 @@ describe('kiosk stage', () => {
 
   it('keeps the avatar clear of the home buttons', () => {
     for (const height of [850, 1024, 1180]) {
-      expect(height - portraitAvatar(height).homeBox * 0.9).toBeGreaterThanOrEqual(371.9);
+      expect(height - portraitAvatar(height).homeBox * 0.9).toBeGreaterThanOrEqual(311.9);
     }
   });
 });

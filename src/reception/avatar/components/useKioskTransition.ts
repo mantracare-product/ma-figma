@@ -8,10 +8,23 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 /** A little longer than the avatar's 500ms move and the panel's arrival. */
 const MOVE_MS = 600;
 
-const animates = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(max-aspect-ratio: 999/1000)').matches &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionAllowed = () =>
+  typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const animates = () => motionAllowed() && window.matchMedia('(max-aspect-ratio: 999/1000)').matches;
+
+/** Puts a copy of a node React has just removed back, to animate out. */
+function leave(node: HTMLElement, ms: number, prepare?: (copy: HTMLElement) => void) {
+  const parent = node.parentElement;
+  if (!parent) return;
+  const copy = node.cloneNode(true) as HTMLElement;
+  copy.classList.add('is-leaving');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.setAttribute('inert', '');
+  prepare?.(copy);
+  parent.appendChild(copy);
+  setTimeout(() => copy.remove(), ms);
+}
 
 export function useKioskTransition(onTask: boolean) {
   const [moving, setMoving] = useState(false);
@@ -53,19 +66,26 @@ export function useKioskTransition(onTask: boolean) {
     }
     const leaving = panel.current;
     panel.current = null;
-    if (!leaving?.parentElement || !animates()) return;
-    const copy = leaving.cloneNode(true) as HTMLElement;
-    copy.classList.add('is-leaving');
-    copy.setAttribute('aria-hidden', 'true');
-    copy.setAttribute('inert', '');
-    copy.querySelectorAll('video').forEach((blank, i) => {
-      const still = stills.current[i];
-      if (still) blank.replaceWith(still);
+    if (!leaving || !animates()) return;
+    leave(leaving, 320, (copy) => {
+      copy.querySelectorAll('video').forEach((blank, i) => {
+        const still = stills.current[i];
+        if (still) blank.replaceWith(still);
+      });
+      stills.current = [];
     });
-    stills.current = [];
-    leaving.parentElement.appendChild(copy);
-    setTimeout(() => copy.remove(), 320);
   }, []);
 
-  return { moving, panelRef, snapshot };
+  // The rail slides away in both layouts.
+  const rail = useRef<HTMLElement | null>(null);
+  const railRef = useCallback((node: HTMLElement | null) => {
+    if (node) {
+      rail.current = node;
+      return;
+    }
+    if (rail.current && motionAllowed()) leave(rail.current, 250);
+    rail.current = null;
+  }, []);
+
+  return { moving, panelRef, railRef, snapshot };
 }

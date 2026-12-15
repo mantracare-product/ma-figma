@@ -16,7 +16,7 @@ export const PORTRAIT_MIN_HEIGHT = 850;
 export const PORTRAIT_MAX_HEIGHT = 1180;
 
 /** The bottom of the home screen's cards and Start button, plus a small gap. */
-export const HOME_CLEARANCE = 372;
+export const HOME_CLEARANCE = 312;
 /** Share of the avatar's square frame that the figure fills, from the bottom. */
 const FIGURE = 0.9;
 
