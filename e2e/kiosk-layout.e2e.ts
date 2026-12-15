@@ -54,6 +54,20 @@ const problems = (page: Page) =>
     const onTask = document.querySelector('.rx-task') !== null;
 
     const found: string[] = [];
+    // Worst case for the bubbles: three lines from her under two from the visitor.
+    const long = 'Please enter your mobile phone number on the touch keypad so that I can look up your booking today. ';
+    const text = document.querySelector('.rx-bubble-text');
+    if (text && portrait) text.textContent = long + long;
+    const bubbles = document.querySelector('.rx-bubbles');
+    if (bubbles && portrait && onTask) {
+      bubbles.querySelectorAll('[data-probe]').forEach((el) => el.remove());
+      const said = document.createElement('div');
+      said.dataset.probe = '';
+      said.className = 'rx-bubble-user';
+      said.textContent = long;
+      said.style.cssText = 'height:64px;width:260px;flex:none';
+      bubbles.prepend(said);
+    }
     for (const [i, a] of controls.entries()) {
       if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) found.push(`clipped: ${a.name}`);
       for (const b of controls.slice(i + 1)) if (hits(a, b)) found.push(`overlap: ${a.name} / ${b.name}`);
@@ -64,6 +78,8 @@ const problems = (page: Page) =>
     for (const bubble of document.querySelectorAll('.rx-bubble, .rx-bubble-user')) {
       const b = box(bubble, 'bubble');
       for (const c of controls) if (hits(b, c)) found.push(`bubble over ${c.name}`);
+      if (portrait && onTask && figure.some((f) => hits(b, f))) found.push('bubble over the avatar');
+      if (b.b > innerHeight + 1 || b.r > innerWidth + 1) found.push('bubble is clipped');
       const oval = document.querySelector('.face-guide');
       if (oval && hits(b, box(oval, 'oval'))) found.push('bubble over the face oval');
     }
@@ -91,6 +107,9 @@ const open = async (page: Page, card: string) => {
 const settled = async (page: Page, name: string) => {
   // Past the 600ms transition.
   await page.waitForTimeout(900);
+  // The rail belongs to tasks: none at home, nine buttons once one is open.
+  const onTask = (await page.locator('.rx-task').count()) > 0;
+  await expect.soft(page.locator('.rx-rail button'), `${name}: rail buttons`).toHaveCount(onTask ? 9 : 0);
   const { found, controls } = await problems(page);
   expect.soft(controls, `${name}: controls found`).toBeGreaterThan(5);
   expect.soft(found, name).toEqual([]);
@@ -119,6 +138,8 @@ for (const [width, height] of VIEWPORTS) {
     }
     await page.locator('.rx-phone .dock-primary').click();
     await settled(page, 'security code');
+    await expect(page.locator('.rx-otp .dock-primary')).toHaveText(/Verify/);
+    await expect(page.locator('.rx-otp .dock-ghost')).toHaveText(/Change number/);
 
     for (const card of ['Billing', 'Feedback', 'Directions']) {
       await home(page);
