@@ -266,34 +266,15 @@ export default function PatientPortalLayout() {
   const clientOrgs = useMemo(() => {
     const query = activeClient?.phone || activeClient?.email || activeClient?.id || "";
     const matches = query ? findClientsAcrossAllOrgs(organizations, query) : [];
-    const activeName = (activeClient?.name || "").trim().toLowerCase();
-    const activeEmail = (activeClient?.email || "").trim().toLowerCase();
-
     const orgIds = new Set<string>();
     if (activeOrganization?.id) orgIds.add(activeOrganization.id);
-
     for (const m of matches) {
-      if (m.orgId === activeOrganization?.id) {
-        orgIds.add(m.orgId);
-        continue;
-      }
-      // If multiple profiles share this phone in an org, link to other orgs by matching user identity (name or email)
-      const sameName = activeName && (m.client.name || "").trim().toLowerCase() === activeName;
-      const sameEmail = activeEmail && (m.client.email || "").trim().toLowerCase() === activeEmail;
-      if (linkedProfiles.length > 1) {
-        if (sameName || sameEmail) orgIds.add(m.orgId);
-      } else {
-        // Even for a single profile, if another org has a different person on the same phone, match by name/email when available
-        if (sameName || sameEmail || (!activeName && !activeEmail)) {
-          orgIds.add(m.orgId);
-        }
-      }
+      orgIds.add(m.orgId);
     }
-
     const filtered = organizations.filter((o) => orgIds.has(o.id));
     if (filtered.length > 0) return filtered;
     return activeOrganization ? [activeOrganization] : organizations.slice(0, 1);
-  }, [organizations, activeOrganization, activeClient?.phone, activeClient?.email, activeClient?.id, activeClient?.name, linkedProfiles.length]);
+  }, [organizations, activeOrganization, activeClient?.phone, activeClient?.email, activeClient?.id]);
 
   // If on login or register screen, render without portal wrapper/sidebar
   if (isAuthPage) {
