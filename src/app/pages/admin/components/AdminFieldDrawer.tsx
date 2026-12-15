@@ -57,7 +57,7 @@ import type {
   TableColumnConfig,
   ScopingRule,
   FieldPermissions,
-  CrmBindModule,  FormulaTerm, FormulaConfig, GroupBindingConfig,
+  CrmBindModule,  FormulaTerm, FormulaConfig, GroupBindingConfig, GroupBindingRule,
   SubFieldConfig,
   SubFieldInputType,
   ListBindConfig,
@@ -1209,6 +1209,7 @@ interface FieldFormState {
   groupBindingEnabled?: boolean;
   groupBindingPrimarySubFieldId?: string;
   groupBindingSecondarySubFieldId?: string;
+  groupBindingRules?: GroupBindingRule[];
 
   // Default value
   defaultValue?: any;
@@ -1498,6 +1499,30 @@ export function initFormFromField(f: FieldDefinition): FieldFormState {
     groupBindingEnabled: Boolean(f.groupBindingConfig?.enabled),
     groupBindingPrimarySubFieldId: f.groupBindingConfig?.primarySubFieldId || "",
     groupBindingSecondarySubFieldId: f.groupBindingConfig?.secondarySubFieldId || "",
+    groupBindingRules:
+      f.groupBindingConfig?.rules && f.groupBindingConfig.rules.length > 0
+        ? f.groupBindingConfig.rules.map((r) => ({
+            ...r,
+            secondarySubFieldIds:
+              r.secondarySubFieldIds && r.secondarySubFieldIds.length > 0
+                ? r.secondarySubFieldIds
+                : r.secondarySubFieldId
+                ? [r.secondarySubFieldId]
+                : [],
+          }))
+        : f.groupBindingConfig?.primarySubFieldId || f.groupBindingConfig?.secondarySubFieldId
+        ? [
+            {
+              id: `bind-legacy-0`,
+              primarySubFieldId: f.groupBindingConfig.primarySubFieldId || "",
+              secondarySubFieldId: f.groupBindingConfig.secondarySubFieldId || "",
+              secondarySubFieldIds: f.groupBindingConfig.secondarySubFieldId
+                ? [f.groupBindingConfig.secondarySubFieldId]
+                : [],
+              bindingType: f.groupBindingConfig.bindingType || "options_filter",
+            },
+          ]
+        : [],
   };
 }
 
@@ -1963,7 +1988,7 @@ export function AdminFieldDrawer({
     }));
   };
 
-  const importExistingFieldToColumn = (f: FieldDefinition) => {
+  const buildColumnFromExistingField = (f: FieldDefinition, idxOffset = 0): TableColumnConfig => {
     let colType = "Text";
     let subInputType: SubFieldInputType = "text";
     const isMulti = f.inputType === "multiselect" || f.selectionMode === "multiple";
@@ -1985,8 +2010,8 @@ export function AdminFieldDrawer({
     else if (f.inputType === "rating") { colType = "Rating"; subInputType = "rating"; }
     else if (f.inputType === "crm_bind") { colType = "crm_bind"; subInputType = "crm_bind"; }
 
-    const newCol: TableColumnConfig = {
-      id: `col_${f.key}_${Date.now()}`,
+    return {
+      id: `col_${f.key}_${Date.now()}_${idxOffset}`,
       name: f.label,
       type: colType,
       inputType: subInputType,
@@ -1998,10 +2023,32 @@ export function AdminFieldDrawer({
       maxRating: f.maxRating,
       allowCustomOptions: f.allowCustomOptions ?? f.listConfig?.allowCustomOptions ?? f.newListConfig?.allowCustomOptions,
     };
+  };
+
+  const importExistingFieldToColumn = (f: FieldDefinition) => {
+    const newCol = buildColumnFromExistingField(f, 0);
     setForm((p) => ({
       ...p,
       tableColumns: [...p.tableColumns, newCol],
     }));
+  };
+
+  const [selectedExistingFieldKeys, setSelectedExistingFieldKeys] = useState<string[]>([]);
+  const [openBindingDropdownRuleId, setOpenBindingDropdownRuleId] = useState<string | null>(null);
+
+  const handleConfirmMultiExistingFields = () => {
+    if (selectedExistingFieldKeys.length === 0) return;
+    const keySet = new Set(selectedExistingFieldKeys);
+    const toAdd = availableFieldsForComposite.filter((f) => keySet.has(f.key));
+    if (toAdd.length > 0) {
+      const newCols = toAdd.map((f, idx) => buildColumnFromExistingField(f, idx));
+      setForm((p) => ({
+        ...p,
+        tableColumns: [...p.tableColumns, ...newCols],
+      }));
+    }
+    setSelectedExistingFieldKeys([]);
+    setExistingFieldPickerOpen(false);
   };
 
   const [nestedDrawerOpen, setNestedDrawerOpen] = useState(false);
@@ -2372,12 +2419,30 @@ export function AdminFieldDrawer({
       primarySubFieldId: form.primaryCategory === "composite" ? (form.primarySubFieldId || form.tableColumns[0]?.id || undefined) : undefined,
       primaryColumnId: form.primaryCategory === "composite" ? (form.primarySubFieldId || form.tableColumns[0]?.id || undefined) : undefined,
 
-      groupBindingConfig: form.primaryCategory === "composite" && form.groupBindingEnabled ? {
-        enabled: true,
-        primarySubFieldId: form.groupBindingPrimarySubFieldId || "",
-        secondarySubFieldId: form.groupBindingSecondarySubFieldId || "",
-        bindingType: "options_filter",
-      } : undefined,
+      groupBindingConfig: form.primaryCategory === "composite" && form.groupBindingEnabled ? (() => {
+        const cleanRules = (form.groupBindingRules || [])
+          .map((r) => {
+            const ids =
+              r.secondarySubFieldIds && r.secondarySubFieldIds.length > 0
+                ? r.secondarySubFieldIds
+                : r.secondarySubFieldId
+                ? [r.secondarySubFieldId]
+                : [];
+            return {
+              ...r,
+              secondarySubFieldIds: ids,
+              secondarySubFieldId: ids[0] || "",
+            };
+          })
+          .filter((r) => r.primarySubFieldId || (r.secondarySubFieldIds?.length || 0) > 0);
+        return {
+          enabled: true,
+          primarySubFieldId: cleanRules[0]?.primarySubFieldId || form.groupBindingPrimarySubFieldId || "",
+          secondarySubFieldId: cleanRules[0]?.secondarySubFieldId || form.groupBindingSecondarySubFieldId || "",
+          bindingType: "options_filter" as const,
+          rules: cleanRules,
+        };
+      })() : undefined,
 
       currency: form.primaryCategory === "money" ? (form.currency || "INR") : undefined,
       maxRating: form.primaryCategory === "rating" ? (form.maxRating || 5) : undefined,
@@ -3612,68 +3677,6 @@ export function AdminFieldDrawer({
                     </label>
                     <InfoTooltip text="Group existing fields in this module into this group structure. Each sub-field inherits its format, validation, and type rules without separate configuration." size="sm" />
                   </div>
-
-                  {!isReadOnly && (
-                    <div className="relative" ref={existingFieldPickerRef}>
-                      <button
-                        type="button"
-                        onClick={() => setExistingFieldPickerOpen((v) => !v)}
-                        className="flex items-center gap-1.5 text-[11px] font-semibold text-primary-fg-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 px-2.5 py-1 rounded-md transition-colors cursor-pointer shadow-2xs"
-                        title="Add a field to this group"
-                      >
-                        <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
-                        <span>Add Field</span>
-                        <ChevronDown className={`w-3 h-3 text-primary-fg-500 transition-transform ${existingFieldPickerOpen ? "rotate-180" : ""}`} />
-                      </button>
-                      {existingFieldPickerOpen && (
-                        <div className="absolute right-0 top-full mt-1 w-72 max-h-72 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-50 p-1 space-y-0.5">
-                          <div className="px-2.5 py-1 text-[10px] font-bold text-fg-subtle uppercase tracking-wider">
-                            Existing Fields in {MODULE_OPTIONS.find((m) => m.value === form.module)?.label || form.module}
-                          </div>
-                          {availableFieldsForComposite.length === 0 ? (
-                            <div className="px-3 py-2 text-xs text-fg-subtle italic">No existing fields found in this module</div>
-                          ) : (
-                            <div className="space-y-0.5 max-h-48 overflow-y-auto">
-                              {availableFieldsForComposite.map((f) => (
-                                <button
-                                  key={f.key}
-                                  type="button"
-                                  onClick={() => {
-                                    importExistingFieldToColumn(f);
-                                    setExistingFieldPickerOpen(false);
-                                  }}
-                                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-50 flex items-center justify-between text-xs cursor-pointer group"
-                                >
-                                  <div className="min-w-0 pr-2">
-                                    <div className="font-semibold text-fg-secondary group-hover:text-primary-fg-700 truncate">{f.label}</div>
-                                    <div className="text-[10px] text-fg-subtle font-mono truncate">{f.key}</div>
-                                  </div>
-                                  <span className="text-[10px] text-fg-muted font-medium px-1.5 py-0.5 bg-surface-muted rounded shrink-0">
-                                    {f.inputType}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="pt-1 mt-1 border-t border-line-subtle">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setExistingFieldPickerOpen(false);
-                                setNestedDrawerCategory("text");
-                                setNestedDrawerOpen(true);
-                              }}
-                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-50 text-primary-fg-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
-                            >
-                              <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
-                              <span>Create New Field</span>
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 {form.tableColumns.length === 0 ? (
@@ -3682,20 +3685,8 @@ export function AdminFieldDrawer({
                       No Fields Grouped Yet
                     </p>
                     <p className="text-[11px] text-fg-muted max-w-sm mx-auto">
-                      Select existing fields from this module to group into this group field, or click <strong>+ Add Field</strong> to create a new one.
+                      Select existing fields from this module to group into this group field, or click <strong>+ Add Field</strong> below.
                     </p>
-                    {!isReadOnly && (
-                      <div className="flex items-center justify-center pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setExistingFieldPickerOpen((v) => !v)}
-                          className="px-3 py-1.5 text-xs font-semibold text-primary-fg-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
-                        >
-                          <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
-                          <span>Add Field</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -3750,6 +3741,92 @@ export function AdminFieldDrawer({
                         )}
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {!isReadOnly && (
+                  <div className="flex justify-end mt-2.5">
+                    <div className="relative" ref={existingFieldPickerRef}>
+                      <button
+                        type="button"
+                        onClick={() => setExistingFieldPickerOpen((v) => !v)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer py-1 px-1"
+                        title="Add fields to this group"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Field</span>
+                      </button>
+                      {existingFieldPickerOpen && (
+                        <div className="absolute right-0 bottom-full mb-1.5 w-72 bg-surface border border-line rounded-xl shadow-xl z-50 p-1.5 space-y-1">
+                          <div className="px-2 py-1 text-[10px] font-bold text-fg-subtle uppercase tracking-wider">
+                            Existing Fields in {MODULE_OPTIONS.find((m) => m.value === form.module)?.label || form.module}
+                          </div>
+                          {availableFieldsForComposite.length === 0 ? (
+                            <div className="px-2.5 py-2 text-xs text-fg-subtle italic">No existing fields found in this module</div>
+                          ) : (
+                            <div className="space-y-0.5 max-h-48 overflow-y-auto">
+                              {availableFieldsForComposite.map((f) => {
+                                const isChecked = selectedExistingFieldKeys.includes(f.key);
+                                return (
+                                  <label
+                                    key={f.key}
+                                    className={`w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
+                                      isChecked ? "bg-primary-50/70" : "hover:bg-surface-muted"
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <input
+                                        type="checkbox"
+                                        checked={isChecked}
+                                        onChange={() =>
+                                          setSelectedExistingFieldKeys((prev) =>
+                                            prev.includes(f.key)
+                                              ? prev.filter((k) => k !== f.key)
+                                              : [...prev, f.key]
+                                          )
+                                        }
+                                        className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer shrink-0"
+                                      />
+                                      <div className="min-w-0">
+                                        <div className="font-semibold text-fg-secondary truncate">{f.label}</div>
+                                        <div className="text-[10px] text-fg-subtle font-mono truncate">{f.key}</div>
+                                      </div>
+                                    </div>
+                                    <span className="text-[10px] text-fg-muted font-medium px-1.5 py-0.5 bg-surface-muted rounded shrink-0">
+                                      {f.inputType}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          <div className="pt-1.5 mt-1 border-t border-line-subtle flex items-center justify-between gap-2 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setExistingFieldPickerOpen(false);
+                                setSelectedExistingFieldKeys([]);
+                                setNestedDrawerCategory("text");
+                                setNestedDrawerOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-fg-700 hover:text-primary-fg-800 cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>Create New Field</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={selectedExistingFieldKeys.length === 0}
+                              onClick={handleConfirmMultiExistingFields}
+                              className="px-2.5 py-1 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed text-fg-on-primary text-[11px] font-semibold cursor-pointer transition-colors"
+                            >
+                              Add{selectedExistingFieldKeys.length > 0 ? ` (${selectedExistingFieldKeys.length})` : ""}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -3830,57 +3907,291 @@ export function AdminFieldDrawer({
                       className="sr-only peer"
                       checked={Boolean(form.groupBindingEnabled)}
                       disabled={isReadOnly}
-                      onChange={(e) => setForm((p) => ({ ...p, groupBindingEnabled: e.target.checked }))}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setForm((p) => ({
+                          ...p,
+                          groupBindingEnabled: checked,
+                          groupBindingRules:
+                            checked && (!p.groupBindingRules || p.groupBindingRules.length === 0)
+                              ? [
+                                  {
+                                    id: `bind-${Date.now()}`,
+                                    primarySubFieldId: p.groupBindingPrimarySubFieldId || "",
+                                    secondarySubFieldId: p.groupBindingSecondarySubFieldId || "",
+                                    bindingType: "options_filter",
+                                  },
+                                ]
+                              : p.groupBindingRules,
+                        }));
+                      }}
                     />
                     <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600" />
                   </label>
                 </div>
 
-                {form.groupBindingEnabled && (
-                  <div className="p-3 bg-surface border border-line rounded-xl space-y-2.5 animate-in fade-in duration-150">
-                    <div className="text-[11px] text-fg-muted">
-                      Configure secondary field values to be dynamically filtered or derived based on the primary field.
+                {form.groupBindingEnabled && (() => {
+                  const rules: GroupBindingRule[] =
+                    form.groupBindingRules && form.groupBindingRules.length > 0
+                      ? form.groupBindingRules
+                      : [
+                          {
+                            id: `bind-default`,
+                            primarySubFieldId: form.groupBindingPrimarySubFieldId || "",
+                            secondarySubFieldId: form.groupBindingSecondarySubFieldId || "",
+                            bindingType: "options_filter",
+                          },
+                        ];
+
+                  const updateRule = (ruleId: string, patch: Partial<GroupBindingRule>) => {
+                    setForm((p) => {
+                      const base =
+                        p.groupBindingRules && p.groupBindingRules.length > 0
+                          ? p.groupBindingRules
+                          : rules;
+                      const next = base.map((r) => (r.id === ruleId ? { ...r, ...patch } : r));
+                      return {
+                        ...p,
+                        groupBindingRules: next,
+                        groupBindingPrimarySubFieldId: next[0]?.primarySubFieldId || "",
+                        groupBindingSecondarySubFieldId: next[0]?.secondarySubFieldId || "",
+                      };
+                    });
+                  };
+
+                  const removeRule = (ruleId: string) => {
+                    setForm((p) => {
+                      const base =
+                        p.groupBindingRules && p.groupBindingRules.length > 0
+                          ? p.groupBindingRules
+                          : rules;
+                      const next = base.filter((r) => r.id !== ruleId);
+                      return {
+                        ...p,
+                        groupBindingRules: next,
+                        groupBindingPrimarySubFieldId: next[0]?.primarySubFieldId || "",
+                        groupBindingSecondarySubFieldId: next[0]?.secondarySubFieldId || "",
+                      };
+                    });
+                  };
+
+                  const addRule = () => {
+                    setForm((p) => {
+                      const base =
+                        p.groupBindingRules && p.groupBindingRules.length > 0
+                          ? p.groupBindingRules
+                          : rules;
+                      const next: GroupBindingRule[] = [
+                        ...base,
+                        {
+                          id: `bind-${Date.now()}-${base.length}`,
+                          primarySubFieldId: "",
+                          secondarySubFieldId: "",
+                          secondarySubFieldIds: [],
+                          bindingType: "options_filter",
+                        },
+                      ];
+                      return { ...p, groupBindingRules: next };
+                    });
+                  };
+
+                  const getRuleSecondaryIds = (rule: GroupBindingRule): string[] =>
+                    rule.secondarySubFieldIds && rule.secondarySubFieldIds.length > 0
+                      ? rule.secondarySubFieldIds
+                      : rule.secondarySubFieldId
+                      ? [rule.secondarySubFieldId]
+                      : [];
+
+                  const toggleSecondaryField = (rule: GroupBindingRule, colId: string) => {
+                    const current = getRuleSecondaryIds(rule);
+                    const nextIds = current.includes(colId)
+                      ? current.filter((id) => id !== colId)
+                      : [...current, colId];
+                    updateRule(rule.id, {
+                      secondarySubFieldIds: nextIds,
+                      secondarySubFieldId: nextIds[0] || "",
+                    });
+                  };
+
+                  const activeCount = rules.filter(
+                    (r) => r.primarySubFieldId && getRuleSecondaryIds(r).length > 0
+                  ).length;
+
+                  return (
+                    <div className="p-3 bg-surface border border-line rounded-xl space-y-2.5 animate-in fade-in duration-150">
+                      <div className="space-y-2.5">
+                        {rules.map((rule) => {
+                          const selectedDepIds = getRuleSecondaryIds(rule);
+                          const isDropdownOpen = openBindingDropdownRuleId === rule.id;
+                          const selectedDepNames = form.tableColumns
+                            .filter((col) => selectedDepIds.includes(col.id))
+                            .map((col) => col.name);
+
+                          // Map of dependent field id -> driving field name for OTHER rules (1-parent rule)
+                          const boundElsewhereMap = new Map<string, string>();
+                          for (const other of rules) {
+                            if (other.id === rule.id) continue;
+                            const driverName =
+                              form.tableColumns.find((c) => c.id === other.primarySubFieldId)?.name ||
+                              "another field";
+                            for (const depId of getRuleSecondaryIds(other)) {
+                              boundElsewhereMap.set(depId, driverName);
+                            }
+                          }
+
+                          return (
+                            <div
+                              key={rule.id}
+                              className="grid grid-cols-[1fr_1fr_auto] items-end gap-2"
+                            >
+                              <div>
+                                <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                  Driving Field
+                                </label>
+                                <select
+                                  value={rule.primarySubFieldId || ""}
+                                  disabled={isReadOnly}
+                                  onChange={(e) => {
+                                    const nextPrimary = e.target.value;
+                                    const cleanedDeps = selectedDepIds.filter((id) => id !== nextPrimary);
+                                    updateRule(rule.id, {
+                                      primarySubFieldId: nextPrimary,
+                                      secondarySubFieldIds: cleanedDeps,
+                                      secondarySubFieldId: cleanedDeps[0] || "",
+                                    });
+                                  }}
+                                  className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
+                                >
+                                  <option value="">Select field...</option>
+                                  {form.tableColumns.map((col) => (
+                                    <option key={col.id} value={col.id}>
+                                      {col.name} ({col.type || col.inputType})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div className="relative">
+                                <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                  Dependent Fields
+                                </label>
+                                <button
+                                  type="button"
+                                  disabled={isReadOnly}
+                                  onClick={() =>
+                                    setOpenBindingDropdownRuleId(isDropdownOpen ? null : rule.id)
+                                  }
+                                  className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer flex items-center justify-between gap-2 text-left"
+                                >
+                                  <span
+                                    className={`truncate ${
+                                      selectedDepNames.length > 0 ? "text-fg-soft" : "text-fg-muted"
+                                    }`}
+                                  >
+                                    {selectedDepNames.length > 0
+                                      ? selectedDepNames.join(", ")
+                                      : "Select dependent fields..."}
+                                  </span>
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 text-fg-muted shrink-0 transition-transform ${
+                                      isDropdownOpen ? "rotate-180" : ""
+                                    }`}
+                                  />
+                                </button>
+
+                                {isDropdownOpen && (
+                                  <div className="absolute right-0 left-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
+                                    {form.tableColumns.filter(
+                                      (col) => col.id !== rule.primarySubFieldId
+                                    ).length === 0 ? (
+                                      <div className="px-2.5 py-2 text-[11px] text-fg-subtle italic">
+                                        No other fields in this group.
+                                      </div>
+                                    ) : (
+                                      form.tableColumns
+                                        .filter((col) => col.id !== rule.primarySubFieldId)
+                                        .map((col) => {
+                                          const isChecked = selectedDepIds.includes(col.id);
+                                          const boundToOther = boundElsewhereMap.get(col.id);
+                                          const isDisabled = Boolean(boundToOther);
+                                          return (
+                                            <label
+                                              key={col.id}
+                                              className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${
+                                                isDisabled
+                                                  ? "opacity-50 cursor-not-allowed"
+                                                  : isChecked
+                                                  ? "bg-primary-50/70 cursor-pointer"
+                                                  : "hover:bg-surface-muted cursor-pointer"
+                                              }`}
+                                            >
+                                              <div className="flex items-center gap-2 min-w-0">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={isChecked}
+                                                  disabled={isDisabled}
+                                                  onChange={() => {
+                                                    if (!isDisabled) toggleSecondaryField(rule, col.id);
+                                                  }}
+                                                  className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer shrink-0 disabled:cursor-not-allowed"
+                                                />
+                                                <span className="truncate font-medium text-fg-secondary">
+                                                  {col.name}
+                                                </span>
+                                              </div>
+                                              {boundToOther ? (
+                                                <span className="text-[10px] text-fg-subtle shrink-0">
+                                                  Bound to {boundToOther}
+                                                </span>
+                                              ) : (
+                                                <span className="text-[10px] text-fg-muted shrink-0">
+                                                  {col.type || col.inputType}
+                                                </span>
+                                              )}
+                                            </label>
+                                          );
+                                        })
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
+                              {!isReadOnly && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (openBindingDropdownRuleId === rule.id) {
+                                      setOpenBindingDropdownRuleId(null);
+                                    }
+                                    removeRule(rule.id);
+                                  }}
+                                  disabled={rules.length <= 1}
+                                  className="p-2 text-fg-faint hover:text-danger-fg-500 disabled:opacity-20 cursor-pointer rounded-lg"
+                                  title="Remove condition"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {!isReadOnly && (
+                        <div className="flex justify-end pt-0.5">
+                          <button
+                            type="button"
+                            onClick={addRule}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-fg-secondary transition-colors cursor-pointer py-0.5 px-1"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Condition</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-fg-secondary mb-1">Primary Driving Field</label>
-                        <select
-                          value={form.groupBindingPrimarySubFieldId || ""}
-                          disabled={isReadOnly}
-                          onChange={(e) => setForm((p) => ({ ...p, groupBindingPrimarySubFieldId: e.target.value, primarySubFieldId: e.target.value }))}
-                          className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
-                        >
-                          <option value="">Select primary field...</option>
-                          {form.tableColumns.map((col) => (
-                            <option key={col.id} value={col.id}>{col.name} ({col.type || col.inputType})</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-fg-secondary mb-1">Secondary Dependent Field</label>
-                        <select
-                          value={form.groupBindingSecondarySubFieldId || ""}
-                          disabled={isReadOnly}
-                          onChange={(e) => setForm((p) => ({ ...p, groupBindingSecondarySubFieldId: e.target.value }))}
-                          className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
-                        >
-                          <option value="">Select dependent field...</option>
-                          {form.tableColumns
-                            .filter((col) => col.id !== form.groupBindingPrimarySubFieldId)
-                            .map((col) => (
-                              <option key={col.id} value={col.id}>{col.name} ({col.type || col.inputType})</option>
-                            ))}
-                        </select>
-                      </div>
-                    </div>
-                    {form.groupBindingPrimarySubFieldId && form.groupBindingSecondarySubFieldId && (
-                      <div className="p-2 bg-success-50 border border-success-200 rounded-lg text-[11px] text-success-fg-800 flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5 text-success-fg-600 shrink-0" />
-                        <span>Binding active: Dependent field options are linked to the selected primary field value.</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             </div>
           )}

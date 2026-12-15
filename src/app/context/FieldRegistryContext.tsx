@@ -191,11 +191,20 @@ export interface FormulaConfig {
   stringTerms?: any[];
 }
 
+export interface GroupBindingRule {
+  id: string;
+  primarySubFieldId: string;
+  secondarySubFieldId: string;
+  secondarySubFieldIds?: string[];
+  bindingType?: "options_filter" | "derived_value";
+}
+
 export interface GroupBindingConfig {
   enabled: boolean;
   primarySubFieldId: string;
   secondarySubFieldId: string;
   bindingType?: "options_filter" | "derived_value";
+  rules?: GroupBindingRule[];
 }
 
 export interface CrmBindConfig {
