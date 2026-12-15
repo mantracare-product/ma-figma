@@ -1,0 +1,942 @@
+/**
+ * receptionThemes.css
+ * The kiosk's stage layout and themes, scoped to [data-reception-theme] on the
+ * /reception root. The variables come from src/config/receptionAppearance.ts.
+ * Sizes are in stage pixels (1280x720, or 768x1024 on portrait screens), scaled
+ * to the screen by KioskStage.
+ *
+ * Unlayered on purpose, so these win over Tailwind's utility layer.
+ */
+
+/* ------------------------------------------------------------------ stage -- */
+
+.kiosk-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kiosk-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+}
+
+.rx-backdrop,
+.rx-backdrop > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rx-backdrop {
+  overflow: hidden;
+  z-index: 0;
+}
+
+.rx-backdrop-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 400ms ease;
+}
+
+.rx-header {
+  position: absolute;
+  top: 24px;
+  left: 40px;
+  right: 40px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Flush with the bottom edge; the screen crops the avatar at the waist. */
+.rx-avatar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 10;
+  width: 780px;
+  height: 780px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: left 300ms ease, width 300ms ease, height 300ms ease;
+}
+
+.rx-avatar.is-split {
+  left: 25%;
+  width: 720px;
+  height: 720px;
+}
+
+/* Below the face, above the caption. */
+.rx-avatar .simli-status {
+  top: auto;
+  bottom: 120px;
+}
+
+.rx-card {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 244px;
+  height: 104px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.rx-card-left {
+  left: 40px;
+}
+
+.rx-card-right {
+  right: 40px;
+}
+
+.rx-card-row-1 {
+  top: 228px;
+}
+
+.rx-card-row-2 {
+  top: 352px;
+}
+
+.rx-card-label {
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.rx-card-sub {
+  font-size: 12px;
+  line-height: 1.375;
+}
+
+/* Portrait only pieces. */
+.rx-bubbles,
+.rx-header ~ .rx-shield {
+  display: none;
+}
+
+.rx-home {
+  display: contents;
+}
+
+.rx-home.is-away,
+.rx-start.is-away {
+  display: none;
+}
+
+.rx-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: calc(var(--rx-radius) * 0.65);
+}
+
+.rx-start {
+  position: absolute;
+  left: 40px;
+  bottom: 32px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 176px;
+  height: 56px;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--rx-shadow);
+}
+
+.rx-start:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rx-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 520px;
+  height: 64px;
+  padding: 8px 20px 8px 12px;
+  transform: translateX(-50%);
+  transition: left 300ms ease;
+}
+
+.rx-caption.is-split {
+  left: 25%;
+}
+
+.rx-caption-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+}
+
+/* The task screens, unchanged, in a panel on the right. */
+[data-reception-theme] .rx-task {
+  position: absolute;
+  top: 96px;
+  right: 88px;
+  z-index: 20;
+  width: 532px;
+  height: 600px;
+  padding: 20px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border-radius: var(--rx-radius);
+  box-shadow: var(--rx-shadow);
+  animation: rx-task-in 300ms ease;
+}
+
+/* Fits the tallest screen, the phone keypad, without scrolling. */
+[data-reception-theme] .rx-task > * {
+  zoom: 0.86;
+}
+
+@keyframes rx-task-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+[data-reception-theme] .rx-rail {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  transform: translateY(-50%);
+}
+
+[data-reception-theme] .rx-rail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+[data-reception-theme] .rx-rail button {
+  width: 44px;
+  height: 44px;
+}
+
+/* The rail arrives with a task and leaves with it. */
+[data-reception-theme] .rx-rail {
+  animation: rx-rail-in 250ms ease backwards;
+}
+
+[data-reception-theme] .rx-rail.is-leaving {
+  pointer-events: none;
+  animation: rx-rail-out 250ms ease forwards;
+}
+
+@keyframes rx-rail-in {
+  from {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+}
+
+@keyframes rx-rail-out {
+  to {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+}
+
+/* Long lists scroll above the button row instead of pushing it out. */
+[data-reception-theme] .rx-task > :has(> .rx-actions) {
+  min-height: 0;
+}
+
+[data-reception-theme] .rx-task > :has(> .rx-actions) > :not(.rx-actions) {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ------------------------------------------------------------------ theme -- */
+
+[data-reception-theme] .rx-panel {
+  --fg-on-emphasis: var(--rx-text);
+  --fg-on-emphasis-muted: var(--rx-text);
+  --fg-subtle: var(--rx-text);
+  --fg-faint: var(--rx-text);
+  --primary-fg-300: var(--rx-text);
+  --primary-fg-400: var(--rx-text);
+  --primary-fg-400-alt: var(--rx-text);
+  --line-on-emphasis: var(--rx-text);
+  color: var(--rx-text);
+  background: var(--rx-panel);
+  border: 1px solid var(--rx-border);
+  border-radius: var(--rx-radius);
+  box-shadow: var(--rx-shadow);
+  -webkit-backdrop-filter: blur(var(--rx-blur)) saturate(140%);
+  backdrop-filter: blur(var(--rx-blur)) saturate(140%);
+}
+
+/* The caption lies over the avatar, whatever it is wearing. */
+[data-reception-theme] .rx-panel.rx-solid {
+  background: var(--rx-chip);
+}
+
+[data-reception-theme] .rx-panel.rx-pill {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 9999px;
+}
+
+[data-reception-theme] button.rx-panel:active,
+[data-reception-theme] .rx-start:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+[data-reception-theme] button:focus-visible {
+  outline: 3px solid var(--rx-accent);
+  outline-offset: 3px;
+}
+
+[data-reception-theme] .rx-accent {
+  background: var(--rx-accent);
+  color: var(--rx-on-accent);
+}
+
+[data-reception-theme] .rx-accent svg {
+  color: var(--rx-on-accent);
+}
+
+/* Dark menus stay dark, with light text, in every theme. */
+[data-reception-theme] .rx-menu {
+  --fg-on-emphasis: #fff;
+  color: #fff;
+}
+
+/* --------------------------------------------------------------- portrait -- */
+
+/*
+ * Taller than wide. The stage is 768 wide: 24px margins, and a 64px gutter on
+ * the right that belongs to the button rail.
+ */
+@media (max-aspect-ratio: 999/1000) {
+  .rx-header {
+    top: 24px;
+    left: 24px;
+    right: 24px;
+  }
+
+  /*
+   * Drawn at its home size; the task corner is a transform of it, so only
+   * transform animates and the canvas is never stretched.
+   */
+  .rx-avatar,
+  .rx-avatar.is-split {
+    left: calc(50% - var(--home-box) / 2);
+    /* Above the panel on the way out as well as on the way in. */
+    z-index: 22;
+    width: var(--home-box);
+    height: var(--home-box);
+    transform: none;
+    transform-origin: bottom left;
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .rx-avatar.is-split {
+    transform: translateX(var(--av-shift)) scale(var(--av-shrink));
+  }
+
+  .rx-avatar .simli-status {
+    bottom: 30%;
+  }
+
+  /* Whole and centred, on two lines if it must. */
+  .rx-avatar .simli-status {
+    max-width: min(720px, calc(100% - 48px));
+    border-radius: 18px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* In the corner the frame runs off the screen and would cut the note in half. */
+  .rx-avatar.is-split .simli-status {
+    display: none;
+  }
+
+  /* ---- home: a 2x2 grid with Start centred under it */
+  .rx-home,
+  .rx-home.is-away {
+    position: absolute;
+    top: 80px;
+    left: 24px;
+    right: 24px;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 76px 76px;
+    gap: 12px;
+    transition: opacity 200ms ease 320ms, transform 200ms ease 320ms, visibility 0s 320ms;
+  }
+
+  .rx-home.is-away {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease, visibility 0s 200ms;
+  }
+
+  .rx-home .rx-card {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+  }
+
+  .rx-home .rx-card-left {
+    grid-column: 1;
+  }
+
+  .rx-home .rx-card-right {
+    grid-column: 2;
+  }
+
+  .rx-home .rx-card-row-1 {
+    grid-row: 1;
+  }
+
+  .rx-home .rx-card-row-2 {
+    grid-row: 2;
+  }
+
+  .rx-home .rx-card {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .rx-home .rx-card-icon {
+    width: 44px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .rx-home .rx-card-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .rx-home .rx-card-label {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .rx-home .rx-card-sub {
+    font-size: 12px;
+  }
+
+  [data-reception-theme] .rx-header .rx-brand {
+    height: 40px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  [data-reception-theme] .rx-header .rx-brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .rx-header .rx-brand-name {
+    font-size: 13px;
+  }
+
+  .rx-header .rx-brand-sub {
+    font-size: 11px;
+  }
+
+  [data-reception-theme] .rx-header .rx-tools > * {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  [data-reception-theme] .rx-header .rx-tools > div {
+    width: 40px;
+  }
+
+  /* ---- the rail */
+  [data-reception-theme] .rx-rail,
+  [data-reception-theme] .rx-rail.rx-portrait-only {
+    display: flex;
+    right: 12px;
+  }
+
+  [data-reception-theme] .rx-rail button {
+    width: 40px;
+    height: 40px;
+  }
+
+  [data-reception-theme] .rx-rail button > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---- transcript bubbles */
+  .rx-caption {
+    display: none;
+  }
+
+  .rx-bubbles {
+    position: absolute;
+    display: block;
+    bottom: 24px;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .rx-bubbles.is-home {
+    left: 50%;
+    bottom: 32px;
+    width: 340px;
+    transform: translateX(-50%);
+    animation: rx-fade-in-home 200ms ease 150ms backwards;
+  }
+
+  /* Past her shoulder: the body is about .774 of the avatar's height across. */
+  .rx-bubbles.is-split {
+    left: calc(var(--av) * 0.774 + 12px);
+    width: min(320px, calc(692px - var(--av) * 0.774));
+    animation: rx-fade-in-split 200ms ease 450ms backwards;
+  }
+
+  /* The desktop caption's surface: translucent, blurred, the theme's text. */
+  [data-reception-theme] .rx-bubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 100%;
+    padding: 12px 14px;
+    border-radius: 4px 16px 16px 16px;
+  }
+
+  [data-reception-theme] .rx-bubbles.is-home .rx-bubble {
+    border-radius: 16px;
+  }
+
+  /* A flat triangle tail: at her mouth on the left, under her face at home. */
+  .rx-bubble::after {
+    content: '';
+    position: absolute;
+    background: var(--rx-chip);
+  }
+
+  .is-split .rx-bubble::after {
+    top: 0;
+    right: calc(100% - 1px);
+    width: 10px;
+    height: 10px;
+    clip-path: polygon(100% 0, 100% 100%, 0 0);
+  }
+
+  .is-home .rx-bubble::after {
+    bottom: calc(100% - 1px);
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 9px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .rx-bubble-name {
+    /* The accent, pulled toward the panel's text so it reads on every panel. */
+    color: color-mix(in srgb, var(--rx-accent) 60%, var(--rx-text));
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rx-bubble-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  /* ---- the task panel: full height, clear of the rail */
+  [data-reception-theme] .rx-task {
+    top: 80px;
+    bottom: 12px;
+    left: 24px;
+    right: 64px;
+    width: auto;
+    height: auto;
+    padding: 16px;
+    animation: rx-task-up 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+  }
+
+  [data-reception-theme] .rx-task.is-leaving {
+    pointer-events: none;
+    animation: rx-task-out 280ms ease forwards;
+  }
+
+  [data-reception-theme] .rx-task > * {
+    max-width: none;
+    zoom: 1;
+  }
+
+  /*
+   * --av is the avatar's height. Without a camera or keypad, content ends above
+   * her head, so nothing that can be tapped sits under her.
+   */
+  [data-reception-theme] .rx-task:not(:has(.rx-actions, .face-camera, .rx-otp)) {
+    padding-bottom: calc(var(--av) - 16px);
+  }
+
+  /* Footer buttons: compact, right-aligned, starting past her shoulder. */
+  [data-reception-theme] .rx-task :is(.rx-actions, .face-dock) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 8px;
+    /* 178px below the row is the two chat bubbles' room. */
+    margin: auto 0 178px 292px;
+    padding: max(0px, calc(var(--av) - 254px)) 0 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-reception-theme] .rx-task :is(.rx-actions, .face-dock) > * {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 140px;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 22px;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  [data-reception-theme] .rx-task :is(.rx-actions, .face-dock) > .dock-ghost {
+    background: transparent;
+    border: 1.5px solid #94a3b8;
+    box-shadow: none;
+    font-size: 14px;
+  }
+
+  /* Words only: two labelled buttons have to fit beside her. */
+  [data-reception-theme] .rx-task :is(.rx-actions, .face-dock) > * svg {
+    display: none;
+  }
+
+  /* Face check-in: the camera takes all the remaining height. */
+  [data-reception-theme] .rx-task .face-stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-reception-theme] .rx-task .face-camera {
+    position: relative;
+    inset: auto;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* The oval stays clear of her head. */
+  [data-reception-theme] .rx-task .face-guide-area {
+    bottom: max(12px, calc(var(--av) - 250px));
+  }
+
+  [data-reception-theme] .rx-task .face-guide {
+    max-width: 300px;
+  }
+
+  [data-reception-theme] .rx-task .face-dock {
+    position: static;
+    width: auto;
+    padding-top: 12px;
+    transform: none;
+  }
+
+  /* Phone and code: the number above her on the left, the keypad on the right. */
+  [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) {
+    display: grid;
+    grid-template-columns: 292px 1fr;
+    grid-template-rows: 1fr auto;
+    column-gap: 16px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  [data-reception-theme] :is(.rx-phone, .rx-otp) > div:first-child {
+    display: contents;
+  }
+
+  [data-reception-theme] :is(.rx-phone, .rx-otp) > div:first-child > div:first-child {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin: 8px 0 0;
+  }
+
+  [data-reception-theme] :is(.rx-phone, .rx-otp) .grid-cols-3 {
+    grid-area: 1 / 2;
+    grid-template-rows: repeat(4, 60px);
+    align-self: start;
+    justify-self: stretch;
+    height: auto;
+    margin: 8px 0 0;
+  }
+
+  [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) .grid-cols-3 > button {
+    height: auto;
+    min-height: 0;
+  }
+
+  /* The buttons sit under the keypad, above the bubbles. */
+  [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) > .rx-actions {
+    grid-area: 2 / 1 / auto / -1;
+    padding-top: 12px;
+  }
+
+  /* Start and her bubble share one slot, centred over her torso. */
+  .rx-start {
+    position: absolute;
+    top: auto;
+    left: 50%;
+    bottom: 32px;
+    width: auto;
+    min-width: 140px;
+    height: 44px;
+    padding: 0 24px;
+    font-size: 15px;
+    transform: translateX(-50%);
+    transition: opacity 150ms ease, visibility 0s;
+  }
+
+  .rx-start.is-greeted,
+  .rx-start.is-away {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, visibility 0s 150ms;
+  }
+
+  .rx-header ~ .rx-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: block;
+  }
+}
+
+@keyframes rx-task-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@keyframes rx-task-out {
+  to {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@keyframes rx-fade-in-home {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rx-fade-in-split {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reception-theme] *,
+  [data-reception-theme] *::before,
+  [data-reception-theme] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- keypads, field cards, choice cards: both orientations */
+[data-reception-theme] .rx-keys {
+  gap: 20px;
+}
+
+[data-reception-theme] .rx-field-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+[data-reception-theme] .rx-field-card > :is(div, input, button) {
+  align-self: stretch;
+}
+
+[data-reception-theme] .rx-field-card > .rx-field-link,
+[data-reception-theme] .rx-field-card > .rx-field-chip {
+  align-self: flex-start;
+}
+
+.rx-field-label {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.rx-field-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.rx-field-link {
+  padding: 0;
+  font-size: 13px;
+}
+
+.rx-field-chip {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.rx-digits {
+  gap: 12px;
+}
+
+[data-reception-theme] .rx-digit {
+  width: 52px;
+  height: 60px;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+[data-reception-theme] .rx-digit.is-active {
+  border-color: var(--rx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rx-accent) 30%, transparent);
+}
+
+/* Services, departments, rooms and providers: three to a row. */
+[data-reception-theme] .rx-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+[data-reception-theme] .rx-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 16px;
+}
+
+.rx-choice-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.rx-choice-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rx-choice-meta {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.rx-choice-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Landscape panels are short: the field card and digit boxes come in. */
+@media (min-aspect-ratio: 1/1) {
+  [data-reception-theme] .rx-field-card {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .rx-field-chip {
+    padding: 2px 10px;
+  }
+
+  [data-reception-theme] .rx-keys > button {
+    height: 56px;
+    min-height: 56px;
+  }
+
+  [data-reception-theme] .rx-digit {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .rx-digits {
+    gap: 10px;
+  }
+}

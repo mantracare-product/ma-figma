@@ -6,6 +6,8 @@
  * Fully decoupled from internal CRM stores and contexts.
  */
 
+import type { KioskAppearance } from '../../config/receptionAppearance';
+
 export type StageType = 'checkin' | 'consultation' | 'tests' | 'pharmacy' | 'billing' | 'custom';
 
 export type StationType = 'doctor_room' | 'pharmacy' | 'lab' | 'billing' | 'desk' | 'custom';
@@ -130,6 +132,8 @@ export const STATIC_DIRECTION_CATEGORIES: DirectionCategory[] = [
 ];
 
 export interface ReceptionTerminal {
+  /** Kiosk look for this location; the built-in default until customised. */
+  appearance?: KioskAppearance;
   id: string;
   name: string;
   locationLabel: string;

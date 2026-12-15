@@ -30,6 +30,8 @@ export class WhisperAudioRecorder {
   private muteNode: GainNode | null = null;
 
   private isRecording = false;
+  /** Set by stop(), including one that lands while the mic is still opening. */
+  private cancelled = false;
   private speechDetected = false;
   private rollingPreBuffer: Float32Array[] = [];
   private collectedSamples: Float32Array[] = [];
@@ -58,6 +60,7 @@ export class WhisperAudioRecorder {
   public async start(): Promise<boolean> {
     if (this.isRecording) return true;
     if (typeof window === 'undefined') return false;
+    this.cancelled = false;
 
     try {
       console.log('[Whisper Client] 🎤 Requesting microphone stream...');
@@ -70,6 +73,10 @@ export class WhisperAudioRecorder {
         },
       });
 
+      if (this.cancelled) {
+        stream.getTracks().forEach((t) => t.stop());
+        return false;
+      }
       this.mediaStream = stream;
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       this.audioContext = new AudioCtx();
@@ -118,6 +125,7 @@ export class WhisperAudioRecorder {
   }
 
   public stop(): void {
+    this.cancelled = true;
     if (!this.isRecording) return;
     this.isRecording = false;
 

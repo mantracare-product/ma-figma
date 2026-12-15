@@ -4,73 +4,100 @@
  */
 
 .avatar-stage {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  container-type: size;
-  isolation: isolate; /* isolation fixes the glow z-index */
-}
-
-.avatar-figure {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  z-index: 1;
-  aspect-ratio: var(--ar);
-  height: min(calc(100cqh - 8px), calc(94cqw / var(--ar)));
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-}
-
-.avatar-layer {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-  pointer-events: none;
-  filter: drop-shadow(0 12px 32px rgba(24, 30, 37, 0.40)); /* navy, never rgba(0,0,0) */
 }
 
-.avatar-fallback {
+.avatar-slot,
+.avatar-host,
+.simli-avatar {
+  position: absolute;
+  inset: 0;
+}
+
+.avatar-slot {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.simli-avatar {
+  container-type: size;
+}
+
+.simli-source {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+}
+
+/* Canvas, portrait and placeholder share one frame, filling the slot from the bottom. */
+.simli-frame {
   position: absolute;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  z-index: 1;
-  max-height: calc(100cqh - 8px);
-  max-width: 94cqw;
-  object-fit: contain;
-  object-position: bottom center;
-  pointer-events: none;
-  filter: drop-shadow(0 12px 32px rgba(24, 30, 37, 0.40));
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  aspect-ratio: var(--ar);
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 300ms var(--ease-out, ease-out);
 }
 
-.avatar-glow {
-  position: absolute;
-  left: 50%;
-  top: 32%;
-  z-index: 0;
-  width: min(90cqw, 640px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  filter: blur(64px);
-  pointer-events: none;
-  transition: background 400ms var(--ease-out, ease-out), opacity 400ms var(--ease-out, ease-out);
+/* Faces with their own background: feather every edge into the gradient. */
+.simli-mask-soft {
+  --fade-x: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 9%, #000 24%,
+                            #000 76%, rgba(0, 0, 0, 0.45) 91%, transparent 100%);
+  --fade-y: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 7%, #000 18%,
+                            #000 74%, rgba(0, 0, 0, 0.45) 89%, transparent 100%);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+          mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
 }
 
-.avatar-chip {
+.simli-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #cbd5e1;
+}
+
+.simli-status {
   position: absolute;
   left: 50%;
-  z-index: 2;
+  top: 130px;
   transform: translateX(-50%);
-  bottom: calc(var(--caption-overlap, 24px) + 12px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 94%;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.simli-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(226, 232, 240, 0.35);
+  border-top-color: #e2e8f0;
+  border-radius: 50%;
+  animation: simli-spin 800ms linear infinite;
+}
+
+@keyframes simli-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Waveform audio animation */

@@ -8,7 +8,7 @@
  * 3. Queue & Onboarding Rules: Arrival windows, anti-starvation aging cap, and default onboarding process (without token numbering prefixes)
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Plus,
   Edit,
@@ -24,12 +24,20 @@ import {
   Phone,
   Mail,
   CheckCircle2,
+  Palette,
+  Briefcase,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOrganization } from "../../context/OrganizationContext";
 import { PageTopBar } from "../layout/PageTopBar";
 import DrawerShell from "../ui/DrawerShell";
 import { TableComponent, type TableColumn, type TableRowAction } from "../ui/TableComponent";
+import ServiceDrawer from "../services/ServiceDrawer";
+import {
+  getStoredServices,
+  getCurrencySymbol,
+  type Service,
+} from "../../../lib/servicesStore";
 import {
   getStoredRooms,
   updateRoom,
@@ -44,6 +52,9 @@ import {
   getStoredReceptionConfig,
   saveReceptionConfig,
 } from "../../../lib/receptionSettingsStore";
+import AppearanceEditor from "./AppearanceEditor";
+import { BUILT_IN_APPEARANCE, type KioskAppearance } from "../../../config/receptionAppearance";
+import { pruneBackgroundImages } from "../../../reception/lib/appearance/backgroundImages";
 import type {
   Station,
   ReceptionConfig,
@@ -59,13 +70,13 @@ const KIOSK_FEATURE_LIST: Array<{
   label: string;
   description: string;
 }> = [
-  { key: "walkIn", label: "Walk-in", description: "Allow walk-in registration from the kiosk" },
-  { key: "faceCheckin", label: "Face check-in", description: "Show face recognition check-in" },
-  { key: "qrCheckin", label: "QR check-in", description: "Allow scanning appointment QR codes" },
-  { key: "voice", label: "Voice", description: "Enable voice intents on the avatar" },
-  { key: "payments", label: "Payments", description: "Show pay-my-bill entry points" },
-  { key: "printToken", label: "Print token", description: "Offer printed queue tokens" },
-];
+    { key: "walkIn", label: "Walk-in", description: "Allow walk-in registration from the kiosk" },
+    { key: "faceCheckin", label: "Face check-in", description: "Show face recognition check-in" },
+    { key: "qrCheckin", label: "QR check-in", description: "Allow scanning appointment QR codes" },
+    { key: "voice", label: "Voice", description: "Enable voice intents on the avatar" },
+    { key: "payments", label: "Payments", description: "Show pay-my-bill entry points" },
+    { key: "printToken", label: "Print token", description: "Offer printed queue tokens" },
+  ];
 
 type RoomSource = "services" | "reception";
 
@@ -96,8 +107,114 @@ export default function ReceptionSettingsTab() {
     [activeOrganization?.name, activeOrganization?.phone, activeOrganization?.email]
   );
 
-  const [subTab, setSubTab] = useState<"general" | "rooms">("general");
+  const [subTab, setSubTab] = useState<"general" | "rooms" | "services">("general");
   const [isDirty, setIsDirty] = useState(false);
+
+  // --- AI Receptionist Services State (synced from Products & Services store) ---
+  const [allServices, setAllServices] = useState<Service[]>(getStoredServices);
+  const [serviceSearchQuery, setServiceSearchQuery] = useState("");
+  const [serviceDrawerOpen, setServiceDrawerOpen] = useState(false);
+  const [serviceDrawerMode, setServiceDrawerMode] = useState<"add" | "edit">("add");
+  const [editingService, setEditingService] = useState<Service | null>(null);
+
+  useEffect(() => {
+    const syncServices = () => setAllServices(getStoredServices());
+    window.addEventListener("ma_services_changed", syncServices);
+    return () => window.removeEventListener("ma_services_changed", syncServices);
+  }, []);
+
+  const aiReceptionServices = useMemo(
+    () => allServices.filter((s) => Boolean(s.showInAiReception)),
+    [allServices]
+  );
+
+  const filteredAiServices = useMemo(() => {
+    const q = serviceSearchQuery.trim().toLowerCase();
+    if (!q) return aiReceptionServices;
+    return aiReceptionServices.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.category || "").toLowerCase().includes(q) ||
+        (s.description || "").toLowerCase().includes(q)
+    );
+  }, [aiReceptionServices, serviceSearchQuery]);
+
+  const serviceColumns: TableColumn<Service>[] = useMemo(
+    () => [
+      {
+        id: "name",
+        header: "Product / Service",
+        accessorKey: "name",
+        render: (row) => (
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-fg truncate">{row.name}</p>
+            {row.description && (
+              <p className="text-[11px] text-fg-muted truncate max-w-[280px]">{row.description}</p>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "category",
+        header: "Category",
+        accessorKey: "category",
+        render: (row) => (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-muted text-fg-secondary border border-line">
+            {row.category || "General"}
+          </span>
+        ),
+      },
+      {
+        id: "duration",
+        header: "Duration",
+        accessorKey: "duration",
+        render: (row) => (
+          <span className="text-xs font-mono tabular-nums text-fg-secondary">
+            {row.duration || 0} min
+          </span>
+        ),
+      },
+      {
+        id: "price",
+        header: "Price",
+        accessorKey: "price",
+        render: (row) => (
+          <span className="text-xs font-mono tabular-nums font-semibold text-fg">
+            {getCurrencySymbol(row.currency || "USD")}
+            {Number(row.price || 0).toFixed(2)}
+          </span>
+        ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        accessorKey: "isActive",
+        render: (row) => (
+          <span
+            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${row.isActive !== false
+              ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+              : "bg-surface-muted text-fg-muted border border-line"
+              }`}
+          >
+            {row.isActive !== false ? "Active" : "Inactive"}
+          </span>
+        ),
+      },
+    ],
+    []
+  );
+
+  const getServiceRowActions = (row: Service): TableRowAction<Service>[] => [
+    {
+      label: "Edit",
+      icon: <Edit className="w-3.5 h-3.5" />,
+      onClick: () => {
+        setEditingService(row);
+        setServiceDrawerMode("edit");
+        setServiceDrawerOpen(true);
+      },
+    },
+  ];
 
   // --- Centralized Rooms State (Products & Services rooms + AI Receptionist standalone rooms) ---
   const [serviceRooms, setServiceRooms] = useState<Room[]>(getStoredRooms);
@@ -280,6 +397,7 @@ export default function ReceptionSettingsTab() {
             name: `Reception Terminal ${nextNum}`,
             locationLabel: `Desk ${nextNum}`,
             createdAt: new Date().toISOString(),
+            appearance: { ...BUILT_IN_APPEARANCE },
           },
         ],
       };
@@ -300,6 +418,37 @@ export default function ReceptionSettingsTab() {
       ...prev,
       terminals: (prev.terminals || []).filter((t) => t.id !== terminalId),
     }));
+  };
+
+  // --- Kiosk appearance ---
+  /** The terminal whose editor is open. */
+  const [openAppearance, setOpenAppearance] = useState<string | null>(null);
+  const appearanceDirty = useRef(false);
+  const handleAppearanceDirty = useCallback((dirty: boolean) => {
+    appearanceDirty.current = dirty;
+  }, []);
+
+  const toggleAppearance = (key: string) => {
+    if (appearanceDirty.current && !confirm("Discard the unsaved appearance changes?")) return;
+    setOpenAppearance((open) => (open === key ? null : key));
+  };
+
+  /** Saves one appearance without committing other unsaved edits on the page. */
+  const saveAppearance = (terminalId: string, appearance: KioskAppearance) => {
+    const apply = (base: ReceptionConfig): ReceptionConfig => {
+      // Older settings carried a clinic-wide default, which no longer exists.
+      const { defaultAppearance: _old, ...rest } = base as ReceptionConfig & { defaultAppearance?: unknown };
+      return { ...rest, terminals: (rest.terminals || []).map((t) => (t.id === terminalId ? { ...t, appearance } : t)) };
+    };
+    const stored = getStoredReceptionConfig(orgId, orgMeta);
+    // A terminal that was just added has to exist before it can have a look.
+    const added = (config.terminals || []).find(
+      (t) => t.id === terminalId && !(stored.terminals || []).some((s) => s.id === terminalId)
+    );
+    const next = apply(added ? { ...stored, terminals: [...(stored.terminals || []), added] } : stored);
+    saveReceptionConfig(orgId, next);
+    setConfig(apply);
+    pruneBackgroundImages(orgId, (next.terminals || []).map((t) => t.appearance));
   };
 
   const handleLaunchTerminal = (terminal: ReceptionTerminal) => {
@@ -363,15 +512,15 @@ export default function ReceptionSettingsTab() {
       const updated = receptionStations.map((s) =>
         s.id === editingRoom.id
           ? {
-              ...s,
-              name: roomFormData.name.trim(),
-              type: roomFormData.type,
-              roomNumber: roomFormData.roomNumber.trim() || undefined,
-              floorWing: roomFormData.location.trim() || undefined,
-              directions: roomFormData.direction.trim() || undefined,
-              providerName: roomFormData.providerName.trim() || undefined,
-              active: roomFormData.active,
-            }
+            ...s,
+            name: roomFormData.name.trim(),
+            type: roomFormData.type,
+            roomNumber: roomFormData.roomNumber.trim() || undefined,
+            floorWing: roomFormData.location.trim() || undefined,
+            directions: roomFormData.direction.trim() || undefined,
+            providerName: roomFormData.providerName.trim() || undefined,
+            active: roomFormData.active,
+          }
           : s
       );
       persistStations(updated);
@@ -470,11 +619,10 @@ export default function ReceptionSettingsTab() {
             e.stopPropagation();
             handleToggleRoomStatus(row);
           }}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-all ${
-            row.active
-              ? "bg-success-50 text-success-fg-700 border border-success-200 hover:bg-success-100"
-              : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt hover:bg-surface-strong-alt"
-          }`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-all ${row.active
+            ? "bg-success-50 text-success-fg-700 border border-success-200 hover:bg-success-100"
+            : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt hover:bg-surface-strong-alt"
+            }`}
         >
           <span className={`w-1.5 h-1.5 rounded-full ${row.active ? "bg-success-600" : "bg-neutral-solid-muted-alt"}`} />
           {row.active ? "Active" : "Inactive"}
@@ -521,46 +669,60 @@ export default function ReceptionSettingsTab() {
             icon: <Building2 className="w-3.5 h-3.5 text-brand-fg" />,
             badge: unifiedRooms.length,
           },
+          {
+            id: "services",
+            label: "Services",
+            icon: <Briefcase className="w-3.5 h-3.5 text-brand-fg" />,
+            badge: aiReceptionServices.length,
+          },
         ]}
         activeMode={subTab}
-        onModeChange={(mode) => setSubTab(mode as "general" | "rooms")}
-        showSearch={subTab === "rooms"}
-        searchQuery={roomSearchQuery}
-        onSearchChange={setRoomSearchQuery}
-        searchPlaceholder="Search rooms, room #, providers, locations, or services..."
-        resultsCount={filteredRooms.length}
+        onModeChange={(mode) => {
+          if (appearanceDirty.current && !confirm("Discard the unsaved appearance changes?")) return;
+          setOpenAppearance(null);
+          setSubTab(mode as "general" | "rooms" | "services");
+        }}
+        showSearch={subTab === "rooms" || subTab === "services"}
+        searchQuery={subTab === "services" ? serviceSearchQuery : roomSearchQuery}
+        onSearchChange={subTab === "services" ? setServiceSearchQuery : setRoomSearchQuery}
+        searchPlaceholder={
+          subTab === "services"
+            ? "Search services, categories, or descriptions..."
+            : "Search rooms, room #, providers, locations, or services..."
+        }
+        resultsCount={subTab === "services" ? filteredAiServices.length : filteredRooms.length}
         filterPresets={
           subTab === "rooms"
             ? [
-                {
-                  id: "all",
-                  label: "All Rooms",
-                  count: unifiedRooms.length,
-                  isActive: roomSourceFilter === "all",
-                  onClick: () => setRoomSourceFilter("all"),
-                },
-                {
-                  id: "services",
-                  label: "Products & Services",
-                  count: unifiedRooms.filter((r) => r.source === "services").length,
-                  isActive: roomSourceFilter === "services",
-                  onClick: () => setRoomSourceFilter("services"),
-                },
-                {
-                  id: "reception",
-                  label: "AI Receptionist",
-                  count: unifiedRooms.filter((r) => r.source === "reception").length,
-                  isActive: roomSourceFilter === "reception",
-                  onClick: () => setRoomSourceFilter("reception"),
-                },
-                {
-                  id: "active",
-                  label: "Active Only",
-                  count: unifiedRooms.filter((r) => r.active).length,
-                  isActive: roomSourceFilter === "active",
-                  onClick: () => setRoomSourceFilter("active"),
-                },
-              ]
+              {
+                id: "all",
+                label: "All Rooms",
+                count: unifiedRooms.length,
+                isActive: roomSourceFilter === "all",
+                onClick: () => setRoomSourceFilter("all"),
+              },
+              {
+                id: "services",
+                label: "Products & Services",
+                count: unifiedRooms.filter((r) => r.source === "services").length,
+                isActive: roomSourceFilter === "services",
+                onClick: () => setRoomSourceFilter("services"),
+              },
+              {
+                id: "reception",
+                label: "AI Receptionist",
+                count: unifiedRooms.filter((r) => r.source === "reception").length,
+                isActive: roomSourceFilter === "reception",
+                onClick: () => setRoomSourceFilter("reception"),
+              },
+              {
+                id: "active",
+                label: "Active Only",
+                count: unifiedRooms.filter((r) => r.active).length,
+                isActive: roomSourceFilter === "active",
+                onClick: () => setRoomSourceFilter("active"),
+              },
+            ]
             : undefined
         }
         secondaryActions={
@@ -590,12 +752,22 @@ export default function ReceptionSettingsTab() {
                 icon: <Plus className="w-4 h-4" />,
                 onClick: handleOpenAddRoom,
               }
-            : {
-                label: "Save settings",
-                icon: <Save className="w-3.5 h-3.5" />,
-                onClick: () => persistConfig(config),
-                className: isDirty ? "!bg-brand hover:!bg-primary-800-alt" : "",
-              }
+            : subTab === "services"
+              ? {
+                  label: "Add Product / Service",
+                  icon: <Plus className="w-4 h-4" />,
+                  onClick: () => {
+                    setEditingService(null);
+                    setServiceDrawerMode("add");
+                    setServiceDrawerOpen(true);
+                  },
+                }
+              : {
+                  label: "Save settings",
+                  icon: <Save className="w-3.5 h-3.5" />,
+                  onClick: () => persistConfig(config),
+                  className: isDirty ? "!bg-brand hover:!bg-primary-800-alt" : "",
+                }
         }
       />
 
@@ -695,11 +867,10 @@ export default function ReceptionSettingsTab() {
                 return (
                   <div
                     key={item.key}
-                    className={`flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl border transition-all ${
-                      enabled
-                        ? "border-primary-100 bg-primary-50/20 hover:border-primary-200"
-                        : "border-line-alt/90 bg-surface hover:border-line-strong-alt"
-                    }`}
+                    className={`flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl border transition-all ${enabled
+                      ? "border-primary-100 bg-primary-50/20 hover:border-primary-200"
+                      : "border-line-alt/90 bg-surface hover:border-line-strong-alt"
+                      }`}
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-fg-alt">{item.label}</p>
@@ -711,14 +882,12 @@ export default function ReceptionSettingsTab() {
                       aria-checked={enabled}
                       aria-label={item.label}
                       onClick={() => handleToggleFeature(item.key)}
-                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                        enabled ? "bg-brand" : "bg-surface-strong-alt"
-                      }`}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${enabled ? "bg-brand" : "bg-surface-strong-alt"
+                        }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-surface shadow-xs transition-transform ${
-                          enabled ? "translate-x-6" : "translate-x-1"
-                        }`}
+                        className={`inline-block h-4 w-4 transform rounded-full bg-surface shadow-xs transition-transform ${enabled ? "translate-x-6" : "translate-x-1"
+                          }`}
                       />
                     </button>
                   </div>
@@ -761,56 +930,79 @@ export default function ReceptionSettingsTab() {
                 {terminals.map((terminal) => (
                   <div
                     key={terminal.id}
-                    className="p-4 rounded-2xl border border-line-alt/90 bg-surface-subtle/50 hover:bg-surface-subtle/80 transition-colors flex flex-col md:flex-row items-stretch md:items-end gap-4"
+                    className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-2xs"
                   >
-                    <div className="flex-1 min-w-0">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
-                        Terminal Name
-                      </label>
-                      <input
-                        type="text"
-                        value={terminal.name}
-                        onChange={(e) => handleTerminalChange(terminal.id, "name", e.target.value)}
-                        placeholder="e.g. Front Desk"
-                        className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                      />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
-                        Location Label
-                      </label>
-                      <div className="relative">
-                        <MapPin className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
+                    <div className="flex flex-col md:flex-row items-stretch md:items-end gap-4">
+                      <div className="flex-1 min-w-0">
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
+                          Terminal Name
+                        </label>
                         <input
                           type="text"
-                          value={terminal.locationLabel}
-                          onChange={(e) => handleTerminalChange(terminal.id, "locationLabel", e.target.value)}
-                          placeholder="e.g. Lobby"
-                          className="w-full pl-8 pr-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                          value={terminal.name}
+                          onChange={(e) => handleTerminalChange(terminal.id, "name", e.target.value)}
+                          placeholder="e.g. Front Desk"
+                          className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                         />
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchTerminal(terminal)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                      >
-                        <Monitor className="w-3.5 h-3.5" />
-                        Launch
-                        <ExternalLink className="w-3 h-3 opacity-80" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveTerminal(terminal.id)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-danger-50 hover:text-danger-fg-600 hover:border-danger-200 text-fg-secondary-alt rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Remove
-                      </button>
+                      <div className="flex-1 min-w-0">
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-muted-alt mb-1.5">
+                          Location Label
+                        </label>
+                        <div className="relative">
+                          <MapPin className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={terminal.locationLabel}
+                            onChange={(e) => handleTerminalChange(terminal.id, "locationLabel", e.target.value)}
+                            placeholder="e.g. Lobby"
+                            className="w-full pl-8 pr-3.5 py-2 border border-line-alt rounded-xl text-sm text-fg-alt bg-surface focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          aria-expanded={openAppearance === terminal.id}
+                          onClick={() => toggleAppearance(terminal.id)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-surface-subtle text-fg-soft-alt2 rounded-xl text-xs font-semibold transition-colors cursor-pointer aria-expanded:border-transparent aria-expanded:ring-2 aria-expanded:ring-primary"
+                        >
+                          <Palette className="w-3.5 h-3.5" />
+                          {openAppearance === terminal.id ? "Close" : "Customize"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleLaunchTerminal(terminal)}
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                        >
+                          <Monitor className="w-3.5 h-3.5" />
+                          Launch
+                          <ExternalLink className="w-3 h-3 opacity-80" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTerminal(terminal.id)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-line-alt bg-surface hover:bg-danger-50 hover:text-danger-fg-600 hover:border-danger-200 text-fg-secondary-alt rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Remove
+                        </button>
+                      </div>
                     </div>
+                    {openAppearance === terminal.id && (
+                      <AppearanceEditor
+                        orgId={orgId}
+                        key={terminal.id}
+                        terminalId={terminal.id}
+                        terminalName={terminal.name}
+                        locationLabel={terminal.locationLabel}
+                        saved={terminal.appearance}
+                        onSave={(appearance) => saveAppearance(terminal.id, appearance)}
+                        onDirtyChange={handleAppearanceDirty}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -832,6 +1024,26 @@ export default function ReceptionSettingsTab() {
           emptyMessage="No rooms match your filter. Click Add Room to configure an AI Receptionist room."
           onRowClick={handleOpenEditRoom}
           tableId="ai_receptionist_rooms_table"
+        />
+      )}
+
+      {/* --- SUB-TAB 3: SERVICES (ONLY SERVICES WITH AI RECEPTION TOGGLE ON) --- */}
+      {subTab === "services" && (
+        <TableComponent<Service>
+          data={filteredAiServices}
+          columns={serviceColumns}
+          getRowId={(row) => String(row.id)}
+          rowActions={getServiceRowActions}
+          enableSelection={false}
+          enableColumnCustomization={true}
+          defaultRowsPerPage={20}
+          emptyMessage="No products or services are enabled for AI Reception yet. Click Add Product / Service or turn on the Show in AI Reception toggle in Products & Services."
+          onRowClick={(row) => {
+            setEditingService(row);
+            setServiceDrawerMode("edit");
+            setServiceDrawerOpen(true);
+          }}
+          tableId="ai_receptionist_services_table"
         />
       )}
 
@@ -956,6 +1168,16 @@ export default function ReceptionSettingsTab() {
           </div>
         </form>
       </DrawerShell>
+
+      <ServiceDrawer
+        isOpen={serviceDrawerOpen}
+        onClose={() => setServiceDrawerOpen(false)}
+        mode={serviceDrawerMode}
+        service={editingService}
+        initialShowInAiReception={true}
+        onSaved={() => setAllServices(getStoredServices())}
+        zIndex={900}
+      />
     </div>
   );
 }

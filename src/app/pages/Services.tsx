@@ -16,6 +16,7 @@ import DraggableOverviewSections, { OverviewSection } from "../components/profil
 import ServiceDrawer from "../components/services/ServiceDrawer";
 import CPTCodeInput from "../components/ui/CPTCodeInput";
 import { AdminSelect } from "../components/ui/AdminSelect";
+import PremiumSelect from "../components/ui/PremiumSelect";
 import { useFieldRegistry, ALL_MODULES, FieldDefinition } from "../context/FieldRegistryContext";
 import { SelectFieldsModal } from "../components/help/FieldManager";
 import { AdminSectionDrawer } from "./admin/components/AdminSectionDrawer";
@@ -111,6 +112,7 @@ export default function Services() {
   }, []);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [availabilityFilter, setAvailabilityFilter] = useState<"all" | "appointment" | "prepaid" | "ai-reception">("all");
   const [showHelp, setShowHelp] = useState(false);
   const [showAddDrawer, setShowAddDrawer] = useState(false);
   const [showEditDrawer, setShowEditDrawer] = useState(false);
@@ -264,13 +266,18 @@ export default function Services() {
       e.name.toLowerCase().includes(empSearch.toLowerCase()) ||
       e.role.toLowerCase().includes(empSearch.toLowerCase())
   );
-  const filteredServices = services.filter(
-    (s) =>
+  const filteredServices = services.filter((s) => {
+    const matchesSearch =
       s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (s.category && s.category.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (s.cptCode && s.cptCode.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+      (s.cptCode && s.cptCode.toLowerCase().includes(searchQuery.toLowerCase()));
+    if (!matchesSearch) return false;
+    if (availabilityFilter === "appointment") return Boolean(s.availableForAppointment);
+    if (availabilityFilter === "prepaid") return Boolean(s.availableForAppointment && s.isPrepaid);
+    if (availabilityFilter === "ai-reception") return Boolean(s.showInAiReception);
+    return true;
+  });
 
   const CANONICAL_SERVICE_SECTIONS: OverviewSection[] = useMemo(() => [
     {
@@ -455,6 +462,25 @@ export default function Services() {
             },
           ]}
           onExport={() => setShowExportModal(true)}
+          secondaryActions={
+            <div className="w-[155px] shrink-0">
+              <PremiumSelect
+                size="sm"
+                value={availabilityFilter}
+                ariaLabel="Filter products and services"
+                options={[
+                  { value: "all", label: "All Offerings" },
+                  { value: "appointment", label: "Appointment" },
+                  { value: "prepaid", label: "Prepaid" },
+                  { value: "ai-reception", label: "AI Reception" },
+                ]}
+                onChange={(val) => {
+                  setAvailabilityFilter(val as "all" | "appointment" | "prepaid" | "ai-reception");
+                  setCurrentPage(1);
+                }}
+              />
+            </div>
+          }
           primaryAction={{
             label: "Add Product",
             icon: <Plus className="w-4 h-4" />,
@@ -502,17 +528,6 @@ export default function Services() {
                     >
                       {service.name}
                     </button>
-                    {service.availableForAppointment && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200/80 shrink-0">
-                        Appointment
-                      </span>
-                    )}
-                    {service.availableForAppointment && service.isPrepaid && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/80 shrink-0" title={`Prepaid ${service.prepaidDepositType === 'deposit' ? `Deposit: $${service.prepaidDepositAmount}` : 'Full Amount'}`}>
-                        <CreditCard className="w-2.5 h-2.5" />
-                        Prepaid
-                      </span>
-                    )}
                   </div>
                 ),
               },

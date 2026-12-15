@@ -136,6 +136,10 @@
   "src/lib/theme.ts": 2,
   "src/lib/useProcessStore.ts": 57,
   "src/lib/websiteWidgetStore.ts": 2,
+  "src/config/avatars.ts": 1,
+  "src/config/receptionAppearance.ts": 60,
+  "src/config/receptionBackgrounds.ts": 7,
+  "src/app/components/reception/AppearanceEditor.tsx": 7,
   "src/reception/avatar/AvatarReceptionView.tsx": 8,
   "src/reception/components/InvoiceQrPaymentModal.tsx": 6
 }

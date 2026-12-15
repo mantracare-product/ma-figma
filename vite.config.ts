@@ -23,6 +23,18 @@ function apiServerPlugin() {
     name: 'api-server-plugin',
     configureServer(server: any) {
       server.middlewares.use(async (req: any, res: any, next: any) => {
+        if (req.url === '/api/simli-token' || req.url === '/api/tts' || req.url === '/api/appearance') {
+          try {
+            const avatarApi = await server.ssrLoadModule('./server/avatarApi.ts');
+            const handler = { '/api/tts': 'handleTts', '/api/appearance': 'handleAppearance' }[req.url as string];
+            await avatarApi[handler ?? 'handleSimliToken'](req, res);
+          } catch (err: any) {
+            console.error('[api] Avatar route failed:', err?.message || err);
+            res.statusCode = 500;
+            res.end();
+          }
+          return;
+        }
         if ((req.url === '/api/public/pricing' || req.url?.startsWith('/api/public/pricing?')) && req.method === 'GET') {
           try {
             const { getPublicPricingData } = await server.ssrLoadModule('./src/lib/plansBillingStore.ts');
@@ -115,6 +127,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   if (env.GROQ_API_KEY && !process.env.GROQ_API_KEY) {
     process.env.GROQ_API_KEY = env.GROQ_API_KEY;
+  }
+  for (const name of ['SIMLI_API_KEY', 'GOOGLE_TTS_API_KEY', 'SIMLI_BACKGROUND_ID', 'KIOSK_ALLOWED_ORIGINS']) {
+    if (env[name] && !process.env[name]) process.env[name] = env[name];
   }
 
   return {
