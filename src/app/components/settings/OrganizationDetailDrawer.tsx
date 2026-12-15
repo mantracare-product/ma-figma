@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import ClientPortalSettingsTab from "./ClientPortalSettingsTab";
 import {
   X,
   Building2,
@@ -302,8 +303,8 @@ export default function OrganizationDetailDrawer({
     }
   }, [organization]);
 
-  // Active Tab: General | Availability | Security
-  const [activeTab, setActiveTab] = useState<"general" | "availability" | "security">("general");
+  // Active Tab: General | Availability | Security | Client Portal
+  const [activeTab, setActiveTab] = useState<"general" | "availability" | "security" | "client_portal">("general");
   const [isAddOrgDrawerOpen, setIsAddOrgDrawerOpen] = useState(false);
 
   // Logo upload ref & handlers
@@ -960,8 +961,9 @@ export default function OrganizationDetailDrawer({
 
             <div className="flex items-center gap-2.5 flex-wrap self-start lg:self-auto shrink-0">
               <div className="inline-flex p-1 bg-surface-muted/90 rounded-full border border-line/70 flex-wrap gap-1">
-                {(["general", "availability", "security"] as const).map((tab) => {
+                {(["general", "availability", "security", "client_portal"] as const).map((tab) => {
                   const isSelected = activeTab === tab;
+                  const label = tab === "client_portal" ? "Client Portal" : tab;
                   return (
                     <button
                       key={tab}
@@ -974,7 +976,7 @@ export default function OrganizationDetailDrawer({
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      {tab}
+                      {label}
                     </button>
                   );
                 })}
@@ -1027,8 +1029,9 @@ export default function OrganizationDetailDrawer({
 
             {/* Clean SaaS Tab Switcher Topbar (drawer mode) */}
             <div className="bg-surface-subtle-alt px-7 border-b border-line-subtle flex items-center gap-7 shrink-0">
-              {(["general", "availability", "security"] as const).map((tab) => {
+              {(["general", "availability", "security", "client_portal"] as const).map((tab) => {
                 const isSelected = activeTab === tab;
+                const label = tab === "client_portal" ? "Client Portal" : tab;
                 return (
                   <button
                     key={tab}
@@ -1040,7 +1043,7 @@ export default function OrganizationDetailDrawer({
                         : "text-fg-subtle hover:text-fg-secondary font-medium"
                     }`}
                   >
-                    {tab}
+                    {label}
                     {isSelected && (
                       <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                     )}
@@ -2585,6 +2588,11 @@ export default function OrganizationDetailDrawer({
             )}
           </div>
         </div>
+      )}
+
+      {/* ── TAB 4: CLIENT PORTAL SETTINGS & QR REGISTRATION ────────────────── */}
+      {activeTab === "client_portal" && (
+        <ClientPortalSettingsTab orgId={formData.id} orgName={formData.name} />
       )}
             </div>
           </div>

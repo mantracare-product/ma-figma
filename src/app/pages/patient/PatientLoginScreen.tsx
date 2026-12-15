@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import {
   Calendar,
@@ -14,18 +14,28 @@ import {
   Sparkles,
   HeartPulse,
   UserPlus,
+  Building2,
   AlertCircle,
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
-import { getStoredClients, saveStoredClients, Client } from "../../../lib/clientsStore";
+import {
+  getStoredClients,
+  saveStoredClients,
+  Client,
+  findClientsAcrossAllOrgs,
+  type CrossOrgClientMatch,
+} from "../../../lib/clientsStore";
+import { useOrganization, type Organization } from "../../context/OrganizationContext";
 import maLogo from "../../../imports/ma_logo-1.png";
 
 export default function PatientLoginScreen() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const paramClientId = searchParams.get("clientId") || searchParams.get("id");
+  const paramOrgId = searchParams.get("org");
 
+  const { organizations, activeOrganization, setActiveOrganization } = useOrganization();
   const [clients, setClients] = useState<Client[]>(getStoredClients);
 
   // Sync clients store
@@ -35,12 +45,21 @@ export default function PatientLoginScreen() {
 
   const initialClient = paramClientId ? clients.find((c) => c.id === paramClientId) : null;
 
-  // Step state: "identifier" | "otp" | "register" | "register_otp"
-  const [step, setStep] = useState<"identifier" | "otp" | "register" | "register_otp">("identifier");
+  // Step state: "identifier" | "otp" | "choose_org" | "choose_profile" | "register" | "register_otp"
+  const [step, setStep] = useState<"identifier" | "otp" | "choose_org" | "choose_profile" | "register" | "register_otp">("identifier");
 
   // Identifier state
   const [identifier, setIdentifier] = useState(() => (initialClient?.email || initialClient?.phone || ""));
   const [matchedClient, setMatchedClient] = useState<Client | null>(initialClient || null);
+  const [crossOrgMatches, setCrossOrgMatches] = useState<CrossOrgClientMatch[]>(() =>
+    initialClient
+      ? [{ client: initialClient, orgId: paramOrgId || activeOrganization?.id || "demo", orgName: activeOrganization?.name || "Demo Mantra Care" }]
+      : []
+  );
+  const [selectedOrg, setSelectedOrg] = useState<Organization | null>(() => {
+    if (paramOrgId) return organizations.find((o) => o.id === paramOrgId) || activeOrganization || organizations[0] || null;
+    return null;
+  });
 
   // Registration fields
   const [regName, setRegName] = useState("");
@@ -65,25 +84,7 @@ export default function PatientLoginScreen() {
     }
   }, [step]);
 
-  // Quick Client Match Finder
-  const findMatchingClient = (rawInput: string): Client | null => {
-    const clean = rawInput.trim().toLowerCase();
-    const cleanDigits = rawInput.replace(/\D/g, "");
-
-    return (
-      clients.find((c) => {
-        if (c.id.toLowerCase() === clean) return true;
-        if (c.email && c.email.toLowerCase() === clean) return true;
-        const cDigits = (c.phone || (c as any).phoneNumber || "").replace(/\D/g, "");
-        if (cleanDigits && cDigits && (cDigits === cleanDigits || cDigits.endsWith(cleanDigits) || cleanDigits.endsWith(cDigits))) {
-          return true;
-        }
-        return false;
-      }) || null
-    );
-  };
-
-  // Step 1: Identifier Submission
+  // Step 1: Identifier Submission (searches across ALL organizations)
   const handleIdentifierSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -98,12 +99,14 @@ export default function PatientLoginScreen() {
 
     setTimeout(() => {
       setLoading(false);
-      const match = findMatchingClient(trimmed);
+      const matches = findClientsAcrossAllOrgs(organizations, trimmed);
 
-      if (match) {
-        setMatchedClient(match);
+      if (matches.length > 0) {
+        setCrossOrgMatches(matches);
+        setMatchedClient(matches[0].client);
         setStep("otp");
       } else {
+        setCrossOrgMatches([]);
         setMatchedClient(null);
         // Pre-populate either phone or email in register screen
         if (trimmed.includes("@")) {
@@ -179,12 +182,36 @@ export default function PatientLoginScreen() {
     otpInputRefs.current[focusIndex]?.focus();
   };
 
+  const matchedOrgs = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; accounts: Client[] }>();
+    for (const m of crossOrgMatches) {
+      if (!map.has(m.orgId)) {
+        map.set(m.orgId, { id: m.orgId, name: m.orgName, accounts: [] });
+      }
+      map.get(m.orgId)!.accounts.push(m.client);
+    }
+    return Array.from(map.values());
+  }, [crossOrgMatches]);
+
+  const accountsInSelectedOrg = useMemo(() => {
+    if (!selectedOrg) return crossOrgMatches.map((m) => m.client);
+    const group = matchedOrgs.find((o) => o.id === selectedOrg.id);
+    return group ? group.accounts : crossOrgMatches.map((m) => m.client);
+  }, [crossOrgMatches, matchedOrgs, selectedOrg]);
+
   // Complete Login
-  const completeLogin = (client: Client) => {
+  const completeLogin = (client: Client, orgOverride?: Organization | { id: string; name: string } | null) => {
+    const orgToUse = orgOverride || selectedOrg || activeOrganization || organizations[0];
+    const fullOrg = orgToUse ? organizations.find((o) => o.id === orgToUse.id) : null;
+    if (fullOrg) {
+      try {
+        setActiveOrganization(fullOrg);
+      } catch {}
+    }
     sessionStorage.setItem("patient_portal_active_client_id", client.id);
     localStorage.setItem("patient_portal_active_client_id", client.id);
     window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: client.id }));
-    toast.success(`Welcome to MantraCare, ${client.name}!`);
+    toast.success(`Welcome to ${orgToUse?.name || "MantraCare"}, ${client.name}!`);
     navigate(`/patient/${encodeURIComponent(client.id)}`);
   };
 
@@ -198,9 +225,45 @@ export default function PatientLoginScreen() {
       setLoading(false);
 
       if (step === "otp") {
-        const clientToLogin = matchedClient || clients[0];
+        // If user came from a specific org route (?org=...), stay in that org
+        if (paramOrgId) {
+          const targetGroup = matchedOrgs.find((o) => o.id === paramOrgId) || matchedOrgs[0];
+          const targetOrgObj = organizations.find((o) => o.id === (targetGroup?.id || paramOrgId)) || selectedOrg;
+          if (targetOrgObj) setSelectedOrg(targetOrgObj);
+          const list = targetGroup ? targetGroup.accounts : crossOrgMatches.map((m) => m.client);
+          if (list.length > 1) {
+            setStep("choose_profile");
+            return;
+          }
+          if (list[0]) {
+            completeLogin(list[0], targetOrgObj);
+            return;
+          }
+        }
+
+        // If user has accounts across multiple organizations, ask them to choose the organization first
+        if (matchedOrgs.length > 1) {
+          setStep("choose_org");
+          return;
+        }
+
+        // Single organization: welcome into that org, and ask to choose account if > 1
+        const singleGroup = matchedOrgs[0];
+        const singleOrgObj =
+          (singleGroup && organizations.find((o) => o.id === singleGroup.id)) ||
+          activeOrganization ||
+          organizations[0] ||
+          null;
+        if (singleOrgObj) setSelectedOrg(singleOrgObj);
+
+        const accounts = singleGroup ? singleGroup.accounts : crossOrgMatches.map((m) => m.client);
+        if (accounts.length > 1) {
+          setStep("choose_profile");
+          return;
+        }
+        const clientToLogin = accounts[0] || matchedClient || clients[0];
         if (clientToLogin) {
-          completeLogin(clientToLogin);
+          completeLogin(clientToLogin, singleOrgObj);
         } else {
           setError("Session expired. Please start over.");
           setStep("identifier");
@@ -472,8 +535,10 @@ export default function PatientLoginScreen() {
               className="text-3xl sm:text-4xl font-bold mb-2 text-fg-alt tracking-tight"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 700 }}
             >
-              {step === "identifier" && "Get started"}
+              {step === "identifier" && (paramOrgId && selectedOrg?.name ? `Welcome to ${selectedOrg.name}` : "Welcome back")}
               {step === "otp" && "Enter verification code"}
+              {step === "choose_org" && "Select your organization"}
+              {step === "choose_profile" && `Welcome to ${selectedOrg?.name || "MantraCare"}`}
               {step === "register" && "Create your account"}
               {step === "register_otp" && "Verify your account"}
             </h2>
@@ -484,6 +549,8 @@ export default function PatientLoginScreen() {
             >
               {step === "identifier" && "Log in with your phone number or email address"}
               {step === "otp" && `We've sent a 6-digit verification code to ${identifier}`}
+              {step === "choose_org" && "Your phone number is registered with multiple organizations. Choose one to continue."}
+              {step === "choose_profile" && "Multiple accounts are linked to this phone number. Choose which account to sign in."}
               {step === "register" && "Looks like you're new here. Fill in your details to create your patient profile."}
               {step === "register_otp" && `We've sent a 6-digit code to ${regEmail || regPhone}`}
             </p>
@@ -575,6 +642,108 @@ export default function PatientLoginScreen() {
                 )}
               </button>
             </form>
+          )}
+
+          {/* ── FLOW STEP 2A: Choose Organization (When user belongs to multiple orgs) ── */}
+          {step === "choose_org" && (
+            <div className="space-y-3">
+              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                {matchedOrgs.map((org) => {
+                  const orgAccounts = org.accounts;
+                  return (
+                    <button
+                      key={org.id}
+                      type="button"
+                      onClick={() => {
+                        const fullOrg = organizations.find((o) => o.id === org.id);
+                        if (fullOrg) {
+                          setSelectedOrg(fullOrg);
+                          setActiveOrganization(fullOrg);
+                        }
+                        const freshOrgAccounts = findClientsAcrossAllOrgs(
+                          [{ id: org.id, name: org.name }],
+                          identifier.trim()
+                        ).map((m) => m.client);
+                        const finalAccounts =
+                          freshOrgAccounts.length >= orgAccounts.length ? freshOrgAccounts : orgAccounts;
+                        if (finalAccounts.length > 1) {
+                          setStep("choose_profile");
+                        } else if (finalAccounts[0]) {
+                          completeLogin(finalAccounts[0], fullOrg || org);
+                        }
+                      }}
+                      className="w-full p-4 rounded-xl border border-line-alt bg-surface hover:border-primary-500 hover:bg-primary-50/30 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
+                          <Building2 className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-sm font-bold text-fg block truncate">{org.name}</span>
+                          <span className="text-xs text-fg-muted">
+                            {orgAccounts.length} {orgAccounts.length === 1 ? "account" : "accounts"}
+                          </span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-fg-muted group-hover:text-primary-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setStep("identifier")}
+                className="w-full py-2.5 text-xs font-semibold text-fg-muted hover:text-fg cursor-pointer"
+              >
+                Use a different phone number
+              </button>
+            </div>
+          )}
+
+          {/* ── FLOW STEP 2B: Choose Profile (Multiple Contacts on Same Phone) ── */}
+          {step === "choose_profile" && (
+            <div className="space-y-3">
+              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                {accountsInSelectedOrg.map((profile) => {
+                  const relation = (profile as any).primaryPhoneRelation;
+                  return (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      onClick={() => completeLogin(profile)}
+                      className="w-full p-4 rounded-xl border border-line-alt bg-surface hover:border-primary-500 hover:bg-primary-50/30 transition-all text-left flex items-center justify-between gap-3 cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center shrink-0">
+                          {profile.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-fg truncate">{profile.name}</span>
+                            {relation && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                                {relation}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-fg-muted truncate mt-0.5">
+                            {profile.id} {profile.email ? `· ${profile.email}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-fg-muted group-hover:text-primary-600 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setStep("identifier")}
+                className="w-full py-2.5 text-xs font-semibold text-fg-muted hover:text-fg cursor-pointer"
+              >
+                Use a different phone number
+              </button>
+            </div>
           )}
 
           {/* ── FLOW STEP 3: Register New Patient ── */}

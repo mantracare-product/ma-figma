@@ -25,188 +25,90 @@ if (typeof window !== "undefined" && "BroadcastChannel" in window) {
   }
 }
 
-export function getStoredClients(): Client[] {
-  if (typeof window === "undefined") return canonicalClients;
-  const isFresh = isFreshWorkspace();
+function resolveActiveOrgInfo(): { id: string; name: string } {
+  if (typeof window === "undefined") return { id: "eye-mantra", name: "Eye Mantra New" };
+  const id =
+    window.localStorage?.getItem("mantra_active_org_id_v1") ||
+    window.localStorage?.getItem("signup_org_id") ||
+    "eye-mantra";
   try {
-    if (isDemoMantraActive()) {
-      const demoSaved = window.localStorage?.getItem("clients_demo") || window.localStorage?.getItem(CLIENTS_STORAGE_KEY);
-      if (demoSaved) {
-        try {
-          const parsed = JSON.parse(demoSaved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch {}
-      }
-      return canonicalClients;
-    }
-
-    if (isFresh) {
-      const activeOrgId = localStorage.getItem("mantra_active_org_id_v1");
-      const saved =
-        (activeOrgId && window.localStorage?.getItem(`clients_${activeOrgId}`)) ||
-        window.localStorage?.getItem("clients_signup") ||
-        null;
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        } catch {}
-      }
-      return [];
-    }
-
-    const saved = window.localStorage?.getItem(CLIENTS_STORAGE_KEY) ?? window.sessionStorage?.getItem(CLIENTS_STORAGE_KEY);
-    if (saved !== null && saved !== undefined) {
-      let parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        if (parsed.length === 0) {
-          return [];
-        }
-        let changed = false;
-        parsed = parsed.map((c: Client) => {
-          const canonical = canonicalClients.find((cc) => cc.id === c.id);
-          let updated = { ...c };
-          let clientChanged = false;
-
-          if (c.id === "CL-001") {
-            const desired = ["Patient Care Journey", "Client Intake", "Appointment Scheduling"];
-            const merged = Array.from(new Set([...desired, ...(c.processes || [])]));
-            if (JSON.stringify(c.processes) !== JSON.stringify(merged)) {
-              updated.processes = merged;
-              clientChanged = true;
-            }
-            if (!["Client Checked In", "Book Appointment", "Move to Pharmacy", "Pay Bill", "Payment Done"].includes(c.stage)) {
-              updated.stage = "Client Checked In";
-              clientChanged = true;
-            }
-          } else if (canonical && canonical.processes && canonical.processes.length > (c.processes?.length || 0)) {
-            const merged = Array.from(new Set([...(c.processes || []), ...canonical.processes]));
-            if (JSON.stringify(c.processes) !== JSON.stringify(merged)) {
-              updated.processes = merged;
-              clientChanged = true;
-            }
-          }
-
-          if (!c.source) {
-            if (canonical?.source) {
-              updated.source = canonical.source;
-              clientChanged = true;
-            } else {
-              const fallbackSources = ["Bitirix", "WhatsApp", "Facebook", "Self Gen"];
-              const charSum = (c.id || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-              updated.source = fallbackSources[charSum % fallbackSources.length];
-              clientChanged = true;
-            }
-          }
-
-          if (!c.contactType && !c.contact_type) {
-            const resolvedType = canonical?.contactType || canonical?.contact_type || "Lead";
-            updated.contactType = resolvedType;
-            updated.contact_type = resolvedType;
-            clientChanged = true;
-          } else if (!c.contactType || !c.contact_type) {
-            const resolvedType = c.contactType || c.contact_type || "Lead";
-            updated.contactType = resolvedType;
-            updated.contact_type = resolvedType;
-            clientChanged = true;
-          }
-
-          if (clientChanged) {
-            changed = true;
-            return updated;
-          }
-          return c;
-        });
-
-        // Only ensure canonical clients if NOT in fresh account mode
-        if (!isFresh) {
-          const existingIds = new Set(parsed.map((c: Client) => c.id));
-          canonicalClients.forEach((cc) => {
-            if (!existingIds.has(cc.id)) {
-              parsed.push(cc);
-              changed = true;
-            }
-          });
-        }
-
-        // Also ensure canonical contactType is respected for known canonical client records
-        parsed = parsed.map((c: Client) => {
-          const canonical = canonicalClients.find((cc) => cc.id === c.id);
-          if (canonical && canonical.contactType && (c.contactType !== canonical.contactType || c.contact_type !== canonical.contactType)) {
-            changed = true;
-            return {
-              ...c,
-              contactType: canonical.contactType,
-              contact_type: canonical.contactType,
-            };
-          }
-          return c;
-        });
-
-        // Sanitize any client with invalid, empty, or 'new' ID
-        let maxExisting = 80;
-        parsed.forEach((c: Client) => {
-          const m = c.id?.match(/^CL-(\d+)$/i);
-          if (m) {
-            const n = parseInt(m[1], 10);
-            if (n > maxExisting) maxExisting = n;
-          }
-        });
-
-        parsed = parsed.map((c: Client) => {
-          if (!c.id || c.id === "new" || c.id.trim() === "") {
-            changed = true;
-            maxExisting++;
-            return {
-              ...c,
-              id: `CL-${String(maxExisting).padStart(3, "0")}`,
-            };
-          }
-          return c;
-        });
-
-        if (changed) {
-          try {
-            window.localStorage?.setItem(CLIENTS_STORAGE_KEY, JSON.stringify(parsed));
-            window.sessionStorage?.setItem(CLIENTS_STORAGE_KEY, JSON.stringify(parsed));
-          } catch {}
-        }
-        return parsed;
+    const rawOrgs = window.localStorage?.getItem("mantra_organizations_v1");
+    if (rawOrgs) {
+      const orgs = JSON.parse(rawOrgs);
+      if (Array.isArray(orgs)) {
+        const match = orgs.find((o: any) => o.id === id);
+        if (match) return { id: match.id, name: match.name || "" };
       }
     }
-
-    if (isFresh) {
-      return [];
-    }
-  } catch (err) {
-    console.warn("Failed to parse clients from storage:", err);
-  }
-
-  // If in fresh workspace mode, do not seed canonical clients
-  if (isFresh) return [];
-
-  // Initialize storage with canonical clients if not present
-  try {
-    const serialized = JSON.stringify(canonicalClients);
-    window.localStorage?.setItem(CLIENTS_STORAGE_KEY, serialized);
-    window.sessionStorage?.setItem(CLIENTS_STORAGE_KEY, serialized);
   } catch {}
-  return canonicalClients;
+  return { id, name: id === "demo" ? "Demo Mantra Care" : id === "eye-mantra" ? "Eye Mantra New" : "" };
+}
+
+function getOrgClientsStorageKey(orgId: string, orgName?: string): string {
+  if (orgId === "demo" || (orgName || "").toLowerCase().includes("demo mantra")) {
+    return "clients_demo";
+  }
+  return `clients_${orgId}`;
+}
+
+export function getDefaultClientsForOrg(orgId: string, orgName?: string): Client[] {
+  const lowerName = (orgName || "").toLowerCase();
+  if (orgId === "demo" || lowerName.includes("demo mantra")) {
+    return canonicalClients.slice(0, 20).map((c) => ({ ...c, orgId: "demo" } as Client));
+  }
+  if (orgId === "eye-mantra" || lowerName.includes("eye mantra")) {
+    return canonicalClients.slice(20, 40).map((c) => ({ ...c, orgId: "eye-mantra" } as Client));
+  }
+  return [];
+}
+
+function ensureOrgIsolationMigrated(): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (window.localStorage?.getItem("mantra_clients_org_isolated_v1")) return;
+    const demoDefaults = getDefaultClientsForOrg("demo", "Demo Mantra Care");
+    const eyeDefaults = getDefaultClientsForOrg("eye-mantra", "Eye Mantra New");
+
+    // Preserve any user-created non-canonical contacts if present in legacy stores
+    const canonicalIds = new Set(canonicalClients.map((c) => c.id));
+    let customDemo: Client[] = [];
+    try {
+      const rawDemo = window.localStorage?.getItem("clients_demo");
+      if (rawDemo) {
+        const parsed = JSON.parse(rawDemo);
+        if (Array.isArray(parsed)) {
+          customDemo = parsed.filter((c: Client) => !canonicalIds.has(c.id));
+        }
+      }
+    } catch {}
+
+    window.localStorage?.setItem("clients_demo", JSON.stringify([...customDemo, ...demoDefaults]));
+
+    const existingEye = window.localStorage?.getItem("clients_eye-mantra");
+    if (!existingEye) {
+      window.localStorage?.setItem("clients_eye-mantra", JSON.stringify(eyeDefaults));
+    }
+
+    window.localStorage?.setItem("mantra_clients_org_isolated_v1", "1");
+  } catch {}
+}
+
+export function getStoredClients(): Client[] {
+  if (typeof window === "undefined") return canonicalClients.slice(0, 20);
+  ensureOrgIsolationMigrated();
+  const { id, name } = resolveActiveOrgInfo();
+  return getStoredClientsForOrg(id, name);
 }
 
 export function saveStoredClients(clients: Client[]): void {
   if (typeof window === "undefined") return;
   try {
+    const { id, name } = resolveActiveOrgInfo();
+    const orgKey = getOrgClientsStorageKey(id, name);
     const serialized = JSON.stringify(clients);
+    window.localStorage?.setItem(orgKey, serialized);
     window.localStorage?.setItem(CLIENTS_STORAGE_KEY, serialized);
     window.sessionStorage?.setItem(CLIENTS_STORAGE_KEY, serialized);
-    if (isFreshWorkspace()) {
-      const activeOrgId = localStorage.getItem("mantra_active_org_id_v1");
-      if (activeOrgId) {
-        window.localStorage?.setItem(`clients_${activeOrgId}`, serialized);
-      }
-      window.localStorage?.setItem("clients_signup", serialized);
-    }
     window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT, { detail: clients }));
     broadcastChannel?.postMessage({ type: CLIENTS_STORE_EVENT, count: clients.length });
   } catch (err) {
@@ -389,6 +291,89 @@ export function moveClientToStage(
 /**
  * Reactive React Hook for subscribing to the live Client Store.
  */
+export function normalizePhoneDigits(raw?: string): string {
+  return (raw || "").replace(/\D/g, "");
+}
+
+export function findClientsByPhone(clients: Client[], rawPhone?: string): Client[] {
+  const digits = normalizePhoneDigits(rawPhone);
+  if (!digits || digits.length < 7) return [];
+  const last10 = digits.length > 10 ? digits.slice(-10) : digits;
+  return clients.filter((c) => {
+    const cDigits = normalizePhoneDigits(c.phone || (c as any).phoneNumber);
+    if (!cDigits || cDigits.length < 7) return false;
+    const cLast10 = cDigits.length > 10 ? cDigits.slice(-10) : cDigits;
+    return cDigits === digits || cLast10 === last10 || cDigits.endsWith(digits) || digits.endsWith(cDigits);
+  });
+}
+
+export function getStoredClientsForOrg(orgId: string, orgName?: string): Client[] {
+  if (typeof window === "undefined") return getDefaultClientsForOrg(orgId, orgName);
+  ensureOrgIsolationMigrated();
+  const orgKey = getOrgClientsStorageKey(orgId, orgName);
+  try {
+    const raw = window.localStorage?.getItem(orgKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+    const signupOrgId = window.localStorage?.getItem("signup_org_id");
+    if (signupOrgId === orgId) {
+      const signupRaw = window.localStorage?.getItem("clients_signup");
+      if (signupRaw) {
+        const parsed = JSON.parse(signupRaw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+  const defaults = getDefaultClientsForOrg(orgId, orgName);
+  if (defaults.length > 0) {
+    try {
+      window.localStorage?.setItem(orgKey, JSON.stringify(defaults));
+    } catch {}
+  }
+  return defaults;
+}
+
+export interface CrossOrgClientMatch {
+  client: Client;
+  orgId: string;
+  orgName: string;
+}
+
+export function findClientsAcrossAllOrgs(
+  organizations: Array<{ id: string; name: string }>,
+  rawInput: string
+): CrossOrgClientMatch[] {
+  const clean = rawInput.trim().toLowerCase();
+  if (!clean) return [];
+
+  const results: CrossOrgClientMatch[] = [];
+  const seenOrgClient = new Set<string>();
+
+  for (const org of organizations) {
+    const orgClients = getStoredClientsForOrg(org.id, org.name);
+    const byPhone = findClientsByPhone(orgClients, rawInput);
+    const byIdOrEmail = orgClients.filter(
+      (c) =>
+        c.id.toLowerCase() === clean ||
+        (c.email && c.email.toLowerCase() === clean)
+    );
+    const merged = [...byIdOrEmail, ...byPhone];
+    for (const c of merged) {
+      const key = `${org.id}::${c.id}`;
+      if (!seenOrgClient.has(key)) {
+        seenOrgClient.add(key);
+        results.push({ client: c, orgId: org.id, orgName: org.name });
+      }
+    }
+  }
+
+  return results;
+}
+
 export function useClients() {
   const [clients, setClients] = useState<Client[]>(() => getStoredClients());
 

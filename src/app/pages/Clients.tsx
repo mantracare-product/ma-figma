@@ -28,6 +28,8 @@ import { useFieldRegistry, isFieldMatchingOrg } from "../context/FieldRegistryCo
 import { useOrganization } from "../context/OrganizationContext";
 import ProcessDetailDrawer, { ProcessDetailHistoryFilterState } from "../components/deals/ProcessDetailDrawer";
 import NewConsultationDrawer from "../components/scribe/NewConsultationDrawer";
+import { findClientsByPhone } from "../../lib/clientsStore";
+import DuplicatePhoneModal from "../components/clients/DuplicatePhoneModal";
 import { Mic } from "lucide-react";
 import { getMissingRequiredProcessFields } from "../../lib/processFieldValidation";
 import { addProcessCallLog } from "../../lib/processLogsStore";
@@ -361,6 +363,9 @@ export default function Clients() {
     numberOfEmployees: "",
   });
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
+  const [duplicatePhoneMatches, setDuplicatePhoneMatches] = useState<Client[]>([]);
+  const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
+  const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
   const [dateRange, setDateRange] = useState("Last 7 days");
   const [showBulkActionsDropdown, setShowBulkActionsDropdown] = useState(false);
   const [showBulkStageDropdown, setShowBulkStageDropdown] = useState(false);
@@ -893,7 +898,7 @@ export default function Clients() {
     }
   };
 
-  const handleAddClient = () => {
+  const handleAddClient = (forceCreate = false) => {
     // Validate required fields
     if (!newClient.name || !newClient.phone || newClient.stage.length === 0 || !newClient.responsible) {
       toast.error("Please fill in all required fields");
@@ -904,6 +909,17 @@ export default function Clients() {
     if (newClient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.email)) {
       toast.error("Please enter a valid email address");
       return;
+    }
+
+    // Check for existing contact(s) sharing this phone number
+    if (!forceCreate) {
+      const fullPhone = `${newClient.countryCode} ${newClient.phone}`;
+      const matches = findClientsByPhone(clients, fullPhone);
+      if (matches.length > 0) {
+        setDuplicatePhoneMatches(matches);
+        setShowDuplicatePhoneModal(true);
+        return;
+      }
     }
 
     // Extract unique processes from selected stages
@@ -934,10 +950,18 @@ export default function Clients() {
       companyName: newClient.companyName,
       jobPosition: newClient.jobPosition,
       numberOfEmployees: newClient.numberOfEmployees,
-    };
+      ...(forceCreate
+        ? {
+            relatedToPrimaryPhone: true,
+            primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+          }
+        : {}),
+    } as Client;
 
     const updatedClients = [client, ...clients];
     saveStoredClients(updatedClients);
+    setShowDuplicatePhoneModal(false);
+    setDuplicatePhoneMatches([]);
 
     // Automatically create process log entries for each assigned process & stage so it appears in /deals
     newClient.stage.forEach((selectedStage, idx) => {
@@ -3070,7 +3094,7 @@ export default function Clients() {
                 </Button>
                 <Button
                   variant="primary"
-                  onClick={handleAddClient}
+                  onClick={() => handleAddClient(false)}
                   disabled={!newClient.name || !newClient.phone || newClient.stage.length === 0 || !newClient.responsible}
                 >
                   Add Contact
@@ -5097,6 +5121,29 @@ export default function Clients() {
           </div>
         </div>
       )}
+
+      {/* Duplicate Phone Number Confirmation Modal */}
+      <DuplicatePhoneModal
+        isOpen={showDuplicatePhoneModal}
+        matches={duplicatePhoneMatches}
+        relation={primaryPhoneRelation}
+        onRelationChange={setPrimaryPhoneRelation}
+        onClose={() => setShowDuplicatePhoneModal(false)}
+        onSelectExisting={(match) => {
+          setShowDuplicatePhoneModal(false);
+          setShowAddModal(false);
+          setSelectedClientForProfile(match);
+          setEditClientForm({
+            name: match.name,
+            email: match.email || "",
+            phone: match.phone || "",
+            location: match.location || "",
+            status: match.status,
+          });
+          setShowEditClientModal(true);
+        }}
+        onConfirmAddNew={() => handleAddClient(true)}
+      />
     </>
   );
 }

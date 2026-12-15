@@ -48,7 +48,8 @@ import { appendActivity } from "../../lib/activityEngine";
 import { getActivityForProcess, getActivityForClient } from "../../lib/activityLog";
 import { ACTIVITY_ENGINE_EVENT } from "../../lib/activityEngine";
 import { CLIENTS_STORE_EVENT, ClientProcessStage } from "../../lib/clientProcessState";
-import { useClients, getStoredClients, saveStoredClients } from "../../lib/clientsStore";
+import { useClients, getStoredClients, saveStoredClients, findClientsByPhone } from "../../lib/clientsStore";
+import DuplicatePhoneModal from "../components/clients/DuplicatePhoneModal";
 import { useInvoices } from "../context/InvoiceContext";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
 import CreateInvoiceDrawer from "../components/invoices/CreateInvoiceDrawer";
@@ -1018,10 +1019,22 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     };
   }, []);
 
-  const handleSaveNewClient = () => {
+  const [duplicatePhoneMatches, setDuplicatePhoneMatches] = useState<Client[]>([]);
+  const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
+  const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
+
+  const handleSaveNewClient = (forceCreate = false) => {
     if (!clientName.trim()) {
       toast.error("Please enter a client name");
       return;
+    }
+    if (!forceCreate && clientPhone.trim()) {
+      const matches = findClientsByPhone(clients, clientPhone);
+      if (matches.length > 0) {
+        setDuplicatePhoneMatches(matches);
+        setShowDuplicatePhoneModal(true);
+        return;
+      }
     }
     const newId = `CL-${String(Math.floor(100 + Math.random() * 900))}`;
     const now = new Date();
@@ -1047,6 +1060,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       customSections: clientSections,
       visibleFieldKeys: allAssignedKeys,
       ...dynamicFieldValues,
+      ...(forceCreate
+        ? {
+            relatedToPrimaryPhone: true,
+            primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+          }
+        : {}),
     };
 
     appendActivity({
@@ -1069,6 +1088,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     const updated = [createdClient, ...clients];
     setClients(updated);
     sessionStorage.setItem("clients", JSON.stringify(updated));
+    setShowDuplicatePhoneModal(false);
+    setDuplicatePhoneMatches([]);
     try {
       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT));
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
@@ -2559,7 +2580,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           {isNewClient ? (
             <button
               type="button"
-              onClick={handleSaveNewClient}
+              onClick={() => handleSaveNewClient(false)}
               className="w-10 h-10 rounded-l-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis shadow-md flex items-center justify-center transition-colors cursor-pointer"
               title="Save Contact"
               aria-label="Save Contact"
@@ -4971,6 +4992,19 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           )}
         </div>
       </div>
+
+      <DuplicatePhoneModal
+        isOpen={showDuplicatePhoneModal}
+        matches={duplicatePhoneMatches}
+        relation={primaryPhoneRelation}
+        onRelationChange={setPrimaryPhoneRelation}
+        onClose={() => setShowDuplicatePhoneModal(false)}
+        onSelectExisting={(match) => {
+          setShowDuplicatePhoneModal(false);
+          navigate(`/clients/${encodeURIComponent(match.id)}`);
+        }}
+        onConfirmAddNew={() => handleSaveNewClient(true)}
+      />
     </>
   );
 }
