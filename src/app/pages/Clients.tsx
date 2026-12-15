@@ -5129,19 +5129,6 @@ export default function Clients() {
         relation={primaryPhoneRelation}
         onRelationChange={setPrimaryPhoneRelation}
         onClose={() => setShowDuplicatePhoneModal(false)}
-        onSelectExisting={(match) => {
-          setShowDuplicatePhoneModal(false);
-          setShowAddModal(false);
-          setSelectedClientForProfile(match);
-          setEditClientForm({
-            name: match.name,
-            email: match.email || "",
-            phone: match.phone || "",
-            location: match.location || "",
-            status: match.status,
-          });
-          setShowEditClientModal(true);
-        }}
         onConfirmAddNew={() => handleAddClient(true)}
       />
     </>

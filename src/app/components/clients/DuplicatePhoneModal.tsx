@@ -8,15 +8,14 @@ interface DuplicatePhoneModalProps {
   relation?: string;
   onRelationChange?: (relation: string) => void;
   onClose: () => void;
-  onSelectExisting: (client: Client) => void;
-  onConfirmAddNew: () => void;
+  onSelectExisting?: (client: Client) => void;
+  onConfirmAddNew: (linkedTo?: Client) => void;
 }
 
 export default function DuplicatePhoneModal({
   isOpen,
   matches,
   onClose,
-  onSelectExisting,
   onConfirmAddNew,
 }: DuplicatePhoneModalProps) {
   const [selectedMatchId, setSelectedMatchId] = useState<string>("");
@@ -48,8 +47,8 @@ export default function DuplicatePhoneModal({
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
               {matches.length === 1
-                ? "An existing contact shares this phone number. Would you like to update it or create a new contact?"
-                : `${matches.length} contacts share this phone number. Select one to update or create a new contact.`}
+                ? "An existing contact shares this phone number. You can link this new contact to it or use a different phone number."
+                : `${matches.length} contacts share this phone number. Select one to link this new contact to it, or use a different phone number.`}
             </p>
           </div>
           <button
@@ -93,24 +92,25 @@ export default function DuplicatePhoneModal({
           })}
         </div>
 
-        {/* 3 CTAs: Update Existing, Create New, Cancel */}
-        <div className="space-y-3 pt-1">
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => selectedMatch && onSelectExisting(selectedMatch)}
-              className="h-11 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
-            >
-              Update existing
-            </button>
-            <button
-              type="button"
-              onClick={onConfirmAddNew}
-              className="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1456f0] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
-            >
-              Create new
-            </button>
-          </div>
+        {/* Stacked Vertical CTAs: Link to this contact, Use another number, Cancel */}
+        <div className="space-y-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => onConfirmAddNew(selectedMatch)}
+            className="w-full h-11 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+          >
+            {selectedMatch
+              ? `Link to ${selectedMatch.name} & Create Contact`
+              : "Link to this contact"}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1456f0] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+          >
+            Use another phone number
+          </button>
 
           <button
             type="button"

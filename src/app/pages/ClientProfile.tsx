@@ -1023,7 +1023,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
   const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
 
-  const handleSaveNewClient = (forceCreate = false) => {
+  const handleSaveNewClient = (forceCreate = false, linkedContact?: Client) => {
     if (!clientName.trim()) {
       toast.error("Please enter a client name");
       return;
@@ -1064,6 +1064,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         ? {
             relatedToPrimaryPhone: true,
             primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+            ...(linkedContact
+              ? {
+                  linkedContactIds: [linkedContact.id],
+                  linkedContacts: [{ id: linkedContact.id, name: linkedContact.name }],
+                }
+              : {}),
           }
         : {}),
     };
@@ -1085,7 +1091,25 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       localStorage.setItem("ma_client_overview_sections", JSON.stringify(clientSections));
     } catch { }
 
-    const updated = [createdClient, ...clients];
+    const baseClients = linkedContact
+      ? clients.map((c) =>
+          c.id === linkedContact.id
+            ? {
+                ...c,
+                linkedContactIds: Array.from(
+                  new Set([...(((c as any).linkedContactIds as string[]) || []), newId])
+                ),
+                linkedContacts: [
+                  ...((((c as any).linkedContacts as Array<{ id: string; name: string }>) || []).filter(
+                    (lc) => lc.id !== newId
+                  )),
+                  { id: newId, name: createdClient.name },
+                ],
+              }
+            : c
+        )
+      : clients;
+    const updated = [createdClient, ...baseClients];
     setClients(updated);
     sessionStorage.setItem("clients", JSON.stringify(updated));
     setShowDuplicatePhoneModal(false);
@@ -4999,11 +5023,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         relation={primaryPhoneRelation}
         onRelationChange={setPrimaryPhoneRelation}
         onClose={() => setShowDuplicatePhoneModal(false)}
-        onSelectExisting={(match) => {
-          setShowDuplicatePhoneModal(false);
-          navigate(`/clients/${encodeURIComponent(match.id)}`);
-        }}
-        onConfirmAddNew={() => handleSaveNewClient(true)}
+        onConfirmAddNew={(linked) => handleSaveNewClient(true, linked)}
       />
     </>
   );
