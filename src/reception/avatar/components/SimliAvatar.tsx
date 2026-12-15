@@ -38,6 +38,29 @@ export interface SimliAvatarProps {
 
 /** Frames between checks for the key colour, about once a second. */
 const KEY_CHECK_FRAMES = 25;
+/** Enough to smooth a small stream; beyond this each frame costs more than it shows. */
+const MAX_PRESENT_WIDTH = 1152;
+
+/** Copies the keyed frame onto the visible canvas at device resolution. */
+function present(output: CanvasRenderingContext2D, keyed: HTMLCanvasElement, resize: boolean) {
+  const canvas = output.canvas;
+  if (resize || canvas.width < keyed.width) {
+    // offsetWidth ignores transforms, so the size holds while the avatar moves.
+    const scale = parseFloat(getComputedStyle(canvas).getPropertyValue('--stage-scale')) || 1;
+    const shown = canvas.offsetWidth * scale * window.devicePixelRatio;
+    const width = Math.round(Math.max(keyed.width, Math.min(shown, MAX_PRESENT_WIDTH)));
+    const height = Math.round((width * keyed.height) / keyed.width);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+  }
+  output.imageSmoothingEnabled = true;
+  output.imageSmoothingQuality = 'high';
+  output.clearRect(0, 0, canvas.width, canvas.height);
+  output.drawImage(keyed, 0, 0, canvas.width, canvas.height);
+}
+
 /** How long a tab can be hidden before the (billed) session is closed. */
 const HIDDEN_GRACE_MS = 10_000;
 
@@ -148,8 +171,12 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
     const canvas = canvasRef.current;
     if (status !== 'live' || !video || !canvas) return;
     const settings = JSON.parse(chromaKey);
-    const renderer = createFrameRenderer(canvas, settings);
-    if (!renderer) return;
+    // Keyed at the stream's own size, then drawn once, smoothly, at the size it is
+    // seen. Letting CSS stretch the small canvas made the cut-out edge jagged.
+    const keyed = document.createElement('canvas');
+    const renderer = createFrameRenderer(keyed, settings);
+    const output = canvas.getContext('2d');
+    if (!renderer || !output) return;
     const detectKey = settings && createKeyDetector(settings);
     let drawn = 0;
 
@@ -166,6 +193,8 @@ export const SimliAvatar = forwardRef<SimliAvatarHandle, SimliAvatarProps>(funct
           setKeyDetected(detected);
         }
         renderer.draw(video);
+        if (keyed.width && video.videoWidth) present(output, keyed, drawn === 1 || drawn % KEY_CHECK_FRAMES === 0);
+        if (!detectKey) drawn++;
         if (video.videoHeight) setAspect(video.videoWidth / video.videoHeight);
       }
       frame = schedule();
