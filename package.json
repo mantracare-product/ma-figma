@@ -10,6 +10,7 @@
     "build": "vite build",
     "dev": "vite",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:webhook": "node utility/test-whatsapp-webhook.js",
     "theme:build": "vite-node scripts/theme/build-css.ts",
     "theme:tokenize": "node scripts/theme/tokenize.mjs",
