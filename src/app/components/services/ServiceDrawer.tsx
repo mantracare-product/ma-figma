@@ -34,6 +34,7 @@ export interface ServiceDrawerProps {
   mode: "add" | "edit";
   service?: Service | null;
   initialAvailableForAppointment?: boolean;
+  initialShowInAiReception?: boolean;
   onSaved?: (service: Service) => void;
   zIndex?: number;
 }
@@ -44,6 +45,7 @@ export default function ServiceDrawer({
   mode,
   service,
   initialAvailableForAppointment = false,
+  initialShowInAiReception = false,
   onSaved,
   zIndex = 600,
 }: ServiceDrawerProps) {
@@ -102,6 +104,7 @@ export default function ServiceDrawer({
   // Drawer Tabs: "overview" vs "availability"
   const [drawerActiveTab, setDrawerActiveTab] = useState<"overview" | "availability">("overview");
   const [availableForAppointment, setAvailableForAppointment] = useState<boolean>(initialAvailableForAppointment);
+  const [showInAiReception, setShowInAiReception] = useState<boolean>(initialShowInAiReception);
   const [slotDuration, setSlotDuration] = useState<number>(30);
   const [deliveryModes, setDeliveryModes] = useState<ServiceDeliveryMode[]>(["inPerson", "video"]);
   const [defaultVideoProvider, setDefaultVideoProvider] = useState<VideoProviderType>("google_meet");
@@ -238,6 +241,7 @@ export default function ServiceDrawer({
       setDefaultVideoProvider(service.defaultVideoProvider || "google_meet");
       setRequirePaymentForOnlineJoin(Boolean(service.requirePaymentForOnlineJoin));
       setIsPrepaid(Boolean(service.isPrepaid));
+      setShowInAiReception(Boolean(service.showInAiReception));
       setPrepaidDepositType(service.prepaidDepositType || "full");
       setPrepaidDepositAmount(service.prepaidDepositAmount ?? service.price ?? 0);
       const sDuration = service.slotDuration || service.duration || 30;
@@ -310,6 +314,7 @@ export default function ServiceDrawer({
       // Add mode
       const isApptAvail = initialAvailableForAppointment;
       setAvailableForAppointment(isApptAvail);
+      setShowInAiReception(initialShowInAiReception);
       setDeliveryModes(["inPerson", "video"]);
       setDefaultVideoProvider("google_meet");
       setRequirePaymentForOnlineJoin(false);
@@ -478,6 +483,7 @@ export default function ServiceDrawer({
         tax: Number(fieldValues["tax"]) || 0,
         isActive: true,
         availableForAppointment,
+        showInAiReception,
         deliveryModes,
         defaultVideoProvider,
         requirePaymentForOnlineJoin: deliveryModes.includes("video") ? requirePaymentForOnlineJoin : false,
@@ -507,6 +513,7 @@ export default function ServiceDrawer({
         tax: Number(fieldValues["tax"]) || 0,
         isActive: true,
         availableForAppointment,
+        showInAiReception,
         deliveryModes,
         defaultVideoProvider,
         requirePaymentForOnlineJoin: deliveryModes.includes("video") ? requirePaymentForOnlineJoin : false,
@@ -535,6 +542,7 @@ export default function ServiceDrawer({
         tax: Number(fieldValues["tax"]) || 0,
         isActive: true,
         availableForAppointment,
+        showInAiReception,
         deliveryModes,
         defaultVideoProvider,
         requirePaymentForOnlineJoin: deliveryModes.includes("video") ? requirePaymentForOnlineJoin : false,
@@ -1229,48 +1237,53 @@ export default function ServiceDrawer({
     );
   };
 
-  // Footer with "Available for appointment" checkbox
+  // Footer with "Available for appointment" and "Show in AI Reception" checkboxes
   const renderFooter = () => (
     <div className="flex items-center justify-between w-full gap-3">
-      {/* Available for appointment checkbox */}
-      <label className="inline-flex items-center gap-2 cursor-pointer select-none group py-1">
-        <input
-          type="checkbox"
-          checked={availableForAppointment}
-          onChange={(e) => {
-            const checked = e.target.checked;
-            setAvailableForAppointment(checked);
-            if (!checked && drawerActiveTab === "availability") {
-              setDrawerActiveTab("overview");
-            }
-          }}
-          className="w-4 h-4 rounded text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer transition-colors"
-        />
-        <span className="text-xs font-semibold text-fg-secondary group-hover:text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-          Available for appointment
-        </span>
-      </label>
+      <div className="flex flex-wrap items-center gap-4">
+        {/* Available for appointment checkbox */}
+        <label className="inline-flex items-center gap-2 cursor-pointer select-none group py-1">
+          <input
+            type="checkbox"
+            checked={availableForAppointment}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setAvailableForAppointment(checked);
+              if (!checked && drawerActiveTab === "availability") {
+                setDrawerActiveTab("overview");
+              }
+            }}
+            className="w-4 h-4 rounded text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer transition-colors"
+          />
+          <span className="text-xs font-semibold text-fg-secondary group-hover:text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+            Available for appointment
+          </span>
+        </label>
 
-      {/* Buttons */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 border border-line-alt rounded-lg text-sm font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
-          style={{ fontFamily: "Outfit, sans-serif" }}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs"
-          style={{ fontFamily: "Outfit, sans-serif" }}
-        >
-          {mode === "edit" ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          <span>{mode === "edit" ? "Save Changes" : "Add Product"}</span>
-        </button>
+        {/* Show in AI Reception checkbox */}
+        <label className="inline-flex items-center gap-2 cursor-pointer select-none group py-1">
+          <input
+            type="checkbox"
+            checked={showInAiReception}
+            onChange={(e) => setShowInAiReception(e.target.checked)}
+            className="w-4 h-4 rounded text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer transition-colors"
+          />
+          <span className="text-xs font-semibold text-fg-secondary group-hover:text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+            Show in AI Reception
+          </span>
+        </label>
       </div>
+
+      {/* Primary button */}
+      <button
+        type="button"
+        onClick={handleSave}
+        className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs shrink-0"
+        style={{ fontFamily: "Outfit, sans-serif" }}
+      >
+        {mode === "edit" ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+        <span>{mode === "edit" ? "Save Changes" : "Add Product"}</span>
+      </button>
     </div>
   );
 

@@ -734,6 +734,8 @@
 
   /* Start and her bubble share one slot, centred over her torso. */
   .rx-start {
+    position: absolute;
+    top: auto;
     left: 50%;
     bottom: 32px;
     width: auto;

@@ -913,7 +913,7 @@ export class MockMaClient implements IMaClient {
       const stored = getStoredServices();
       if (Array.isArray(stored) && stored.length > 0) {
         return stored
-          .filter((s) => s.isActive !== false)
+          .filter((s) => s.isActive !== false && Boolean(s.showInAiReception))
           .map((s) => ({
             id: String(s.id),
             orgId,

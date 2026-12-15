@@ -24,6 +24,7 @@ export interface Service {
   tax?: number;
   isActive: boolean;
   availableForAppointment?: boolean;
+  showInAiReception?: boolean;
   deliveryModes?: ServiceDeliveryMode[];
   defaultVideoProvider?: VideoProviderType;
   requirePaymentForOnlineJoin?: boolean;
@@ -86,6 +87,7 @@ export const INIT_FORM = {
   tax: 0,
   isActive: true,
   availableForAppointment: false,
+  showInAiReception: false,
   isPrepaid: false,
   prepaidDepositType: "full" as "full" | "deposit",
   prepaidDepositAmount: 0,
