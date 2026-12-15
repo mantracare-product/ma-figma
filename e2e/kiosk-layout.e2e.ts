@@ -54,26 +54,21 @@ const problems = (page: Page) =>
     const onTask = document.querySelector('.rx-task') !== null;
 
     const found: string[] = [];
-    // Worst case for the bubbles: three lines from her under two from the visitor.
+    // Worst case for her bubble: more text than three lines.
     const long = 'Please enter your mobile phone number on the touch keypad so that I can look up your booking today. ';
     const text = document.querySelector('.rx-bubble-text');
     if (text && portrait) text.textContent = long + long;
-    const bubbles = document.querySelector('.rx-bubbles');
-    if (bubbles && portrait && onTask) {
-      bubbles.querySelectorAll('[data-probe]').forEach((el) => el.remove());
-      const said = document.createElement('div');
-      said.dataset.probe = '';
-      said.className = 'rx-bubble-user';
-      said.textContent = long;
-      said.style.cssText = 'height:64px;width:260px;flex:none';
-      bubbles.prepend(said);
-    }
     for (const [i, a] of controls.entries()) {
       if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) found.push(`clipped: ${a.name}`);
       for (const b of controls.slice(i + 1)) if (hits(a, b)) found.push(`overlap: ${a.name} / ${b.name}`);
       // On the home screen the rail is drawn over her shoulder by design.
       const rail = !onTask && a.r > innerWidth - 70;
-      for (const f of portrait ? figure : []) if (!rail && hits(a, f)) found.push(`under the ${f.name}: ${a.name}`);
+      // Start is centred over her torso on purpose, as long as it clears her head.
+      const start = !onTask && a.name === 'Start';
+      for (const f of portrait ? figure : []) {
+        if (rail || (start && f.name === 'body')) continue;
+        if (hits(a, f)) found.push(`under the ${f.name}: ${a.name}`);
+      }
     }
     for (const bubble of document.querySelectorAll('.rx-bubble, .rx-bubble-user')) {
       const b = box(bubble, 'bubble');
@@ -104,14 +99,20 @@ const open = async (page: Page, card: string) => {
   await expect(page.locator('.rx-task:not(.is-leaving)')).toBeVisible();
 };
 
-const settled = async (page: Page, name: string) => {
+const settled = async (page: Page, name: string, least = 5) => {
   // Past the 600ms transition.
   await page.waitForTimeout(900);
   // The rail belongs to tasks: none at home, nine buttons once one is open.
   const onTask = (await page.locator('.rx-task').count()) > 0;
+  // Gone for good: the visitor's bubble, typing dots and every Back to Home.
+  await expect.soft(page.locator('.rx-bubble-user, .rx-dots'), `${name}: no user bubble or dots`).toHaveCount(0);
+  await expect.soft(page.getByRole('button', { name: /back to home/i }), `${name}: no Back to Home`).toHaveCount(0);
+  for (const keys of await page.locator('.rx-keys').all()) {
+    expect.soft(await keys.evaluate((el) => getComputedStyle(el).columnGap), `${name}: keypad gap`).toBe('20px');
+  }
   await expect.soft(page.locator('.rx-rail button'), `${name}: rail buttons`).toHaveCount(onTask ? 9 : 0);
   const { found, controls } = await problems(page);
-  expect.soft(controls, `${name}: controls found`).toBeGreaterThan(5);
+  expect.soft(controls, `${name}: controls found`).toBeGreaterThan(least);
   expect.soft(found, name).toEqual([]);
 };
 
@@ -126,6 +127,9 @@ for (const [width, height] of VIEWPORTS) {
 
     await home(page);
     await settled(page, 'home');
+    // Before Start only Start fills the slot; there is no bubble.
+    await expect(page.locator('.rx-start')).toBeVisible();
+    await expect(page.locator('.rx-bubbles')).toHaveCount(0);
 
     await open(page, 'Appointment');
     await settled(page, 'face check-in');
@@ -140,11 +144,22 @@ for (const [width, height] of VIEWPORTS) {
     await settled(page, 'security code');
     await expect(page.locator('.rx-otp .dock-primary')).toHaveText(/Verify/);
     await expect(page.locator('.rx-otp .dock-ghost')).toHaveText(/Change number/);
+    await expect(page.locator('.rx-otp .rx-digit')).toHaveCount(4);
 
     for (const card of ['Billing', 'Feedback', 'Directions']) {
       await home(page);
       await open(page, card);
       await settled(page, card.toLowerCase());
     }
+
+    // After Start, her bubble takes the slot Start leaves.
+    await home(page);
+    await page.locator('.rx-start').click();
+    if (width < height) {
+      await expect(page.locator('.rx-bubbles')).toBeVisible();
+      await expect(page.locator('.rx-start')).toBeHidden();
+    }
+    // Start is gone: the four cards and the header are what is left.
+    await settled(page, 'home after Start', 3);
   });
 }
