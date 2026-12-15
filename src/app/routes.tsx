@@ -79,6 +79,7 @@ const PatientPharmacyScreen = withLazy(() => import("./pages/patient/PatientPhar
 const PatientBillScreen = withLazy(() => import("./pages/patient/PatientBillScreen"));
 const PatientPaymentScreen = withLazy(() => import("./pages/patient/PatientPaymentScreen"));
 const PatientLoginScreen = withLazy(() => import("./pages/patient/PatientLoginScreen"));
+const PatientRegisterScreen = withLazy(() => import("./pages/patient/PatientRegisterScreen"));
 const PatientDocumentsScreen = withLazy(() => import("./pages/patient/PatientDocumentsScreen"));
 const PatientFormsScreen = withLazy(() => import("./pages/patient/PatientFormsScreen"));
 const PatientFormFillScreen = withLazy(() => import("./pages/patient/PatientFormFillScreen"));
@@ -172,6 +173,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: PatientStatusScreen },
       { path: "login", Component: PatientLoginScreen },
+      { path: "register", Component: PatientRegisterScreen },
       { path: "status", Component: PatientStatusScreen },
       { path: "checkin", Component: PatientStatusScreen },
       { path: "book", Component: PatientBookingScreen },

@@ -25,7 +25,8 @@ import {
 import { toast } from "sonner";
 import maLogo from "../../../imports/ma_logo-1.png";
 import symbolLogo from "../../../imports/Ma-symbol-mark.png";
-import { useClients, getStoredClients, saveStoredClients, Client, CLIENTS_STORE_EVENT } from "../../../lib/clientsStore";
+import { useClients, getStoredClients, saveStoredClients, Client, CLIENTS_STORE_EVENT, findClientsByPhone, findClientsAcrossAllOrgs } from "../../../lib/clientsStore";
+import { useClientPortalSettings } from "../../../lib/clientPortalSettingsStore";
 import { updateProcessCallLogStage } from "../../../lib/processLogsStore";
 import {
   getProcessesForPatientPortal,
@@ -53,6 +54,7 @@ export default function PatientPortalLayout() {
   const { clientId: routeClientId } = useParams<{ clientId?: string }>();
   const { clients } = useClients();
   const { organizations, activeOrganization, setActiveOrganization } = useOrganization();
+  const { settings: portalSettings } = useClientPortalSettings(activeOrganization?.id);
   const { defaultChannel: defaultCareBot } = useCompanionChannels();
   const [showWelcomeBubble, setShowWelcomeBubble] = useState(false);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
@@ -74,8 +76,8 @@ export default function PatientPortalLayout() {
     return () => window.clearTimeout(timer);
   }, [defaultCareBot?.id, defaultCareBot?.welcomeMessage, defaultCareBot?.autoWelcomeDelay, welcomeDismissed]);
 
-  // If on login screen, render without portal wrapper/sidebar
-  const isAuthPage = location.pathname === "/patient/login";
+  // If on login or register screen, render without portal wrapper/sidebar
+  const isAuthPage = location.pathname === "/patient/login" || location.pathname === "/patient/register";
 
   const [isDevSwitcherOpen, setIsDevSwitcherOpen] = useState(false);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
@@ -130,7 +132,7 @@ export default function PatientPortalLayout() {
     if (routeClientId) return routeClientId;
     const pathParts = window.location.pathname.split("/patient/");
     const firstSegment = pathParts[1]?.split("/")[0]?.toLowerCase();
-    const reservedRoutes = ["login", "book", "tasks", "documents", "forms", "pharmacy", "bill", "pay", "status", "profile", "checkin", "messages", "care-bot", "bot"];
+    const reservedRoutes = ["login", "register", "book", "tasks", "documents", "forms", "pharmacy", "bill", "pay", "status", "profile", "checkin", "messages", "care-bot", "bot"];
     if (firstSegment && !reservedRoutes.includes(firstSegment)) {
       return pathParts[1];
     }
@@ -149,7 +151,7 @@ export default function PatientPortalLayout() {
     } else {
       const pathParts = location.pathname.split("/patient/");
       const firstSegment = pathParts[1]?.split("/")[0]?.toLowerCase();
-      const reservedRoutes = ["login", "book", "tasks", "documents", "forms", "pharmacy", "bill", "pay", "status", "profile", "checkin", "messages", "care-bot", "bot"];
+      const reservedRoutes = ["login", "register", "book", "tasks", "documents", "forms", "pharmacy", "bill", "pay", "status", "profile", "checkin", "messages", "care-bot", "bot"];
       if (firstSegment && !reservedRoutes.includes(firstSegment)) {
         if (pathParts[1] !== selectedClientId) {
           setSelectedClientId(pathParts[1]);
@@ -256,21 +258,68 @@ export default function PatientPortalLayout() {
     },
   }), [activeClient, activeProcess, currentStageName, activeIdx, stages]);
 
-  // If on login screen, render without portal wrapper/sidebar
+  const linkedProfiles = useMemo(
+    () => findClientsByPhone(clients, activeClient?.phone),
+    [clients, activeClient?.phone]
+  );
+
+  const clientOrgs = useMemo(() => {
+    const query = activeClient?.phone || activeClient?.email || activeClient?.id || "";
+    const matches = query ? findClientsAcrossAllOrgs(organizations, query) : [];
+    const activeName = (activeClient?.name || "").trim().toLowerCase();
+    const activeEmail = (activeClient?.email || "").trim().toLowerCase();
+
+    const orgIds = new Set<string>();
+    if (activeOrganization?.id) orgIds.add(activeOrganization.id);
+
+    for (const m of matches) {
+      if (m.orgId === activeOrganization?.id) {
+        orgIds.add(m.orgId);
+        continue;
+      }
+      // If multiple profiles share this phone in an org, link to other orgs by matching user identity (name or email)
+      const sameName = activeName && (m.client.name || "").trim().toLowerCase() === activeName;
+      const sameEmail = activeEmail && (m.client.email || "").trim().toLowerCase() === activeEmail;
+      if (linkedProfiles.length > 1) {
+        if (sameName || sameEmail) orgIds.add(m.orgId);
+      } else {
+        // Even for a single profile, if another org has a different person on the same phone, match by name/email when available
+        if (sameName || sameEmail || (!activeName && !activeEmail)) {
+          orgIds.add(m.orgId);
+        }
+      }
+    }
+
+    const filtered = organizations.filter((o) => orgIds.has(o.id));
+    if (filtered.length > 0) return filtered;
+    return activeOrganization ? [activeOrganization] : organizations.slice(0, 1);
+  }, [organizations, activeOrganization, activeClient?.phone, activeClient?.email, activeClient?.id, activeClient?.name, linkedProfiles.length]);
+
+  // If on login or register screen, render without portal wrapper/sidebar
   if (isAuthPage) {
     return <Outlet context={outletContext} />;
   }
 
   const overviewPath = activeClient?.id ? `/patient/${activeClient.id}` : "/patient";
 
+  const handleSwitchProfile = (profile: Client) => {
+    setSelectedClientId(profile.id);
+    sessionStorage.setItem("patient_portal_active_client_id", profile.id);
+    localStorage.setItem("patient_portal_active_client_id", profile.id);
+    window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: profile.id }));
+    setShowUserMenu(false);
+    toast.success(`Switched profile to ${profile.name}`);
+    navigate(`/patient/${encodeURIComponent(profile.id)}`);
+  };
+
   const navItems = [
-    { to: overviewPath, label: "Today", icon: LayoutDashboard, exact: true },
-    { to: "/patient/book", label: "Visits", icon: Calendar },
-    { to: "/patient/tasks", label: "Tasks", icon: CheckSquare },
-    { to: "/patient/documents", label: "Documents", icon: FileText },
-    { to: "/patient/forms", label: "Forms", icon: ClipboardList },
-    { to: "/patient/bill", label: "Billing", icon: Receipt },
-    { to: "/patient/messages", label: "Messages", icon: MessageSquare },
+    ...(portalSettings.features.checkIn ? [{ to: overviewPath, label: "Today", icon: LayoutDashboard, exact: true }] : []),
+    ...(portalSettings.features.appointments ? [{ to: "/patient/book", label: "Visits", icon: Calendar }] : []),
+    ...(portalSettings.features.tasks ? [{ to: "/patient/tasks", label: "Tasks", icon: CheckSquare }] : []),
+    ...(portalSettings.features.documents ? [{ to: "/patient/documents", label: "Documents", icon: FileText }] : []),
+    ...(portalSettings.features.forms ? [{ to: "/patient/forms", label: "Forms", icon: ClipboardList }] : []),
+    ...(portalSettings.features.billing ? [{ to: "/patient/bill", label: "Billing", icon: Receipt }] : []),
+    ...(portalSettings.features.messages ? [{ to: "/patient/messages", label: "Messages", icon: MessageSquare }] : []),
   ];
 
   const clientInitials = (activeClient.name || "Patient")
@@ -321,8 +370,12 @@ export default function PatientPortalLayout() {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setShowOrgDropdown(!showOrgDropdown)}
-                  className="w-full flex items-center justify-between rounded-2xl p-2.5 bg-surface-subtle/80 hover:bg-surface-muted/90 border border-line/70 transition-all cursor-pointer"
+                  onClick={() => {
+                    if (clientOrgs.length > 1) setShowOrgDropdown(!showOrgDropdown);
+                  }}
+                  className={`w-full flex items-center justify-between rounded-2xl p-2.5 bg-surface-subtle/80 border border-line/70 transition-all ${
+                    clientOrgs.length > 1 ? "hover:bg-surface-muted/90 cursor-pointer" : "cursor-default"
+                  }`}
                   title={activeOrganization?.name || "Demo Mantra Care"}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -338,16 +391,16 @@ export default function PatientPortalLayout() {
                       </span>
                     </div>
                   </div>
-                  <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                  {clientOrgs.length > 1 && <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />}
                 </button>
 
-                {/* Org Switcher Menu */}
-                {showOrgDropdown && (
+                {/* Org Switcher Menu (shows ONLY organizations this client belongs to) */}
+                {showOrgDropdown && clientOrgs.length > 1 && (
                   <div className="absolute top-full left-0 right-0 mt-2 bg-surface/95 backdrop-blur-xl border border-line rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle px-2 py-1">
                       Switch Clinic
                     </p>
-                    {organizations.map((org) => {
+                    {clientOrgs.map((org) => {
                       const isCurrent = activeOrganization?.id === org.id;
                       return (
                         <button
@@ -356,6 +409,24 @@ export default function PatientPortalLayout() {
                           onClick={() => {
                             setActiveOrganization(org);
                             setShowOrgDropdown(false);
+                            const query = activeClient?.phone || activeClient?.email || activeClient?.id || "";
+                            const orgMatches = findClientsAcrossAllOrgs([org], query);
+                            const activeName = (activeClient?.name || "").trim().toLowerCase();
+                            const activeEmail = (activeClient?.email || "").trim().toLowerCase();
+                            const exactMatch =
+                              orgMatches.find(
+                                (m) =>
+                                  (activeEmail && (m.client.email || "").trim().toLowerCase() === activeEmail) ||
+                                  (activeName && (m.client.name || "").trim().toLowerCase() === activeName)
+                              ) || orgMatches[0];
+                            if (exactMatch?.client) {
+                              const nextClient = exactMatch.client;
+                              setSelectedClientId(nextClient.id);
+                              sessionStorage.setItem("patient_portal_active_client_id", nextClient.id);
+                              localStorage.setItem("patient_portal_active_client_id", nextClient.id);
+                              window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: nextClient.id }));
+                              navigate(`/patient/${encodeURIComponent(nextClient.id)}`);
+                            }
                           }}
                           className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isCurrent ? "bg-primary-50 text-primary-fg-700" : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
@@ -530,25 +601,96 @@ export default function PatientPortalLayout() {
             {/* In-App Notifications Bell */}
             <TopBarNotificationBell />
 
-            {/* Patient Avatar Trigger -> Directly navigates to Profile */}
-            <NavLink
-              to="/patient/profile"
-              className={({ isActive }) =>
-                `flex items-center gap-2 p-1 pl-2.5 rounded-full transition-all cursor-pointer ${isActive
-                  ? "bg-primary-100 text-primary-fg-900 ring-2 ring-primary-500/20"
-                  : "bg-surface-muted hover:bg-surface-strong/80 text-fg-secondary"
-                }`
-              }
-              title={`${activeClient.name} - View Profile`}
-              aria-label="View Profile"
-            >
-              <span className="hidden sm:inline text-xs font-bold pr-0.5 truncate max-w-[120px]">
-                {activeClient.name.split(" ")[0]}
-              </span>
-              <div className="w-7 h-7 rounded-full bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                {clientInitials}
-              </div>
-            </NavLink>
+            {/* Profile Level Dropdown (Account Switcher + View Profile + Sign Out) */}
+            <div className="relative" ref={userMenuRef}>
+              <button
+                type="button"
+                onClick={() => setShowUserMenu((prev) => !prev)}
+                className={`flex items-center gap-2 p-1 pl-2.5 rounded-full transition-all cursor-pointer ${
+                  location.pathname === "/patient/profile" || showUserMenu
+                    ? "bg-primary-100 text-primary-fg-900 ring-2 ring-primary-500/20"
+                    : "bg-surface-muted hover:bg-surface-strong/80 text-fg-secondary"
+                }`}
+                title={`${activeClient.name} - Account & Profile`}
+                aria-label="Account Menu"
+              >
+                <span className="hidden sm:inline text-xs font-bold pr-0.5 truncate max-w-[120px]">
+                  {activeClient.name.split(" ")[0]}
+                </span>
+                <div className="w-7 h-7 rounded-full bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                  {clientInitials}
+                </div>
+              </button>
+
+              {showUserMenu && (
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-surface border border-line shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="px-3.5 py-2 border-b border-line-subtle">
+                    <div className="text-xs font-bold text-fg truncate">{activeClient.name}</div>
+                    <div className="text-[11px] text-fg-muted truncate">
+                      {activeClient.phone || activeClient.email || activeClient.id}
+                    </div>
+                  </div>
+
+                  {linkedProfiles.length > 1 && (
+                    <div className="py-1 border-b border-line-subtle">
+                      <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+                        Switch Account ({linkedProfiles.length})
+                      </div>
+                      {linkedProfiles.map((prof) => {
+                        const isCurrent = prof.id === activeClient.id;
+                        const rel = (prof as any).primaryPhoneRelation;
+                        return (
+                          <button
+                            key={prof.id}
+                            type="button"
+                            onClick={() => handleSwitchProfile(prof)}
+                            className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs hover:bg-surface-muted cursor-pointer ${
+                              isCurrent ? "bg-primary-50/40 font-bold text-primary-700" : "text-fg"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className="w-6 h-6 rounded-full bg-surface-strong text-fg font-bold text-[10px] flex items-center justify-center shrink-0">
+                                {prof.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate">{prof.name}</div>
+                                {rel && <div className="text-[10px] text-fg-muted">{rel}</div>}
+                              </div>
+                            </div>
+                            {isCurrent && <Check className="w-3.5 h-3.5 text-primary-600 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        navigate("/patient/profile");
+                      }}
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 text-xs font-medium text-fg hover:bg-surface-muted cursor-pointer"
+                    >
+                      <User className="w-3.5 h-3.5 text-fg-muted" />
+                      <span>View Profile</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        handleLogout();
+                      }}
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
