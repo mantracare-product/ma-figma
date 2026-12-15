@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Clock, MessageSquare, Mic, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 export const ActionCard: React.FC<{
   icon: LucideIcon;
@@ -34,12 +35,11 @@ export const KioskCaption: React.FC<{
   state: 'listening' | 'speaking' | 'thinking';
   title: string;
   text: string;
-  userSpeaking: boolean;
   wave: boolean;
-}> = ({ split, state, title, text, userSpeaking, wave }) => (
+}> = ({ split, state, title, text, wave }) => (
   <div className={`rx-panel rx-solid rx-caption${split ? ' is-split' : ''}`} role="status" aria-live="polite">
     <span className="rx-accent rx-caption-icon">
-      {userSpeaking || state === 'listening' ? (
+      {state === 'listening' ? (
         <Mic className="w-4 h-4" aria-hidden="true" />
       ) : state === 'thinking' ? (
         <Clock className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -54,9 +54,40 @@ export const KioskCaption: React.FC<{
     {wave && (
       <span className="flex shrink-0 items-center gap-1 h-4" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <span key={i} className={`wave-bar${userSpeaking ? ' !bg-success-400' : ''}`} style={{ '--i': i } as React.CSSProperties} />
+          <span key={i} className="wave-bar" style={{ '--i': i } as React.CSSProperties} />
         ))}
       </span>
     )}
   </div>
+);
+
+/**
+ * A selectable service, department, room or provider: icon top-left, name and a
+ * meta line under it, a small hint at the bottom. Laid out three to a row.
+ */
+export const ChoiceCard: React.FC<{
+  icon: ReactNode;
+  title: string;
+  meta?: ReactNode;
+  foot: ReactNode;
+  selected?: boolean;
+  onClick: () => void;
+}> = ({ icon, title, meta, foot, selected, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-pressed={selected}
+    className={`rx-choice group cursor-pointer rounded-2xl border-2 text-left transition-all duration-200 active:scale-[0.99] ${
+      selected
+        ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
+        : 'border-line/90 bg-surface hover:border-primary-400 hover:bg-surface-subtle/60 shadow-xs'
+    }`}
+  >
+    <span className="rx-choice-icon flex items-center justify-center rounded-xl border border-primary-200/80 bg-primary-50 text-primary-fg-600">
+      {icon}
+    </span>
+    <span className="rx-choice-name font-display text-fg">{title}</span>
+    {meta && <span className="rx-choice-meta text-fg-muted">{meta}</span>}
+    <span className="rx-choice-foot text-fg-subtle group-hover:text-brand-fg">{foot}</span>
+  </button>
 );

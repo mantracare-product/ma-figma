@@ -130,7 +130,8 @@
   display: contents;
 }
 
-.rx-home.is-away {
+.rx-home.is-away,
+.rx-start.is-away {
   display: none;
 }
 
@@ -378,6 +379,14 @@
     bottom: 30%;
   }
 
+  /* Whole and centred, on two lines if it must. */
+  .rx-avatar .simli-status {
+    max-width: min(720px, calc(100% - 48px));
+    border-radius: 18px;
+    text-align: center;
+    white-space: normal;
+  }
+
   /* In the corner the frame runs off the screen and would cut the note in half. */
   .rx-avatar.is-split .simli-status {
     display: none;
@@ -393,7 +402,7 @@
     z-index: 20;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 76px 76px auto;
+    grid-template-rows: 76px 76px;
     gap: 12px;
     transition: opacity 200ms ease 320ms, transform 200ms ease 320ms, visibility 0s 320ms;
   }
@@ -436,7 +445,7 @@
 
   .rx-home .rx-card-icon {
     width: 44px;
-    height: 44px;
+    height: 40px;
     border-radius: 12px;
   }
 
@@ -482,18 +491,6 @@
     width: 40px;
   }
 
-  .rx-home .rx-start {
-    position: static;
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-self: center;
-    width: auto;
-    min-width: 140px;
-    height: 44px;
-    padding: 0 24px;
-    font-size: 15px;
-  }
-
   /* ---- the rail */
   [data-reception-theme] .rx-rail,
   [data-reception-theme] .rx-rail.rx-portrait-only {
@@ -518,84 +515,68 @@
 
   .rx-bubbles {
     position: absolute;
+    display: block;
     bottom: 24px;
     z-index: 25;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
     pointer-events: none;
-    animation: rx-fade-in-home 200ms ease 450ms backwards;
   }
 
   .rx-bubbles.is-home {
-    left: 24px;
-    width: 260px;
+    left: 50%;
+    bottom: 32px;
+    width: 340px;
+    transform: translateX(-50%);
+    animation: rx-fade-in-home 200ms ease 150ms backwards;
   }
 
   /* Past her shoulder: the body is about .774 of the avatar's height across. */
   .rx-bubbles.is-split {
     left: calc(var(--av) * 0.774 + 12px);
     width: min(320px, calc(692px - var(--av) * 0.774));
-    animation-name: rx-fade-in-split;
+    animation: rx-fade-in-split 200ms ease 450ms backwards;
   }
 
-  .rx-bubble,
-  .rx-bubble-user {
+  /* The desktop caption's surface: translucent, blurred, the theme's text. */
+  [data-reception-theme] .rx-bubble {
     position: relative;
-    max-width: 100%;
-    padding: 12px 14px;
-    background: var(--rx-bubble-bg);
-    color: var(--rx-bubble-fg);
-    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.18));
-  }
-
-  .rx-bubbles {
-    --rx-bubble-bg: #fff;
-    --rx-bubble-fg: #1f2937;
-    --rx-bubble-name: color-mix(in srgb, var(--rx-accent) 62%, #000);
-  }
-
-  [data-reception-theme='dark-elegant'] .rx-bubbles {
-    --rx-bubble-bg: rgba(20, 20, 22, 0.94);
-    --rx-bubble-fg: #f6efe0;
-    --rx-bubble-name: var(--rx-accent);
-  }
-
-  .rx-bubble {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 140px;
-    padding-bottom: 14px;
+    max-width: 100%;
+    padding: 12px 14px;
     border-radius: 4px 16px 16px 16px;
   }
 
-  /* A flat triangle tail: top-left for her, top-right for the visitor. */
-  .rx-bubble::after,
-  .rx-bubble-user::after {
+  [data-reception-theme] .rx-bubbles.is-home .rx-bubble {
+    border-radius: 16px;
+  }
+
+  /* A flat triangle tail: at her mouth on the left, under her face at home. */
+  .rx-bubble::after {
     content: '';
     position: absolute;
+    background: var(--rx-chip);
+  }
+
+  .is-split .rx-bubble::after {
     top: 0;
-    width: 0;
-    height: 0;
-    border-top: 10px solid;
+    right: calc(100% - 1px);
+    width: 10px;
+    height: 10px;
+    clip-path: polygon(100% 0, 100% 100%, 0 0);
   }
 
-  .rx-bubble::after {
-    right: calc(100% - 2px);
-    border-top-color: var(--rx-bubble-bg);
-    border-left: 9px solid transparent;
-  }
-
-  .rx-bubble-user::after {
-    left: calc(100% - 2px);
-    border-top-color: var(--rx-accent);
-    border-right: 9px solid transparent;
+  .is-home .rx-bubble::after {
+    bottom: calc(100% - 1px);
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 9px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
   .rx-bubble-name {
-    color: var(--rx-bubble-name);
+    /* The accent, pulled toward the panel's text so it reads on every panel. */
+    color: color-mix(in srgb, var(--rx-accent) 60%, var(--rx-text));
     font-size: 12px;
     font-weight: 700;
   }
@@ -604,65 +585,6 @@
     font-size: 15px;
     font-weight: 500;
     line-height: 1.35;
-  }
-
-  /* Trailing "typing" dots, in the corner so the clamp cannot cut them off. */
-  .rx-bubble-state {
-    position: absolute;
-    right: 12px;
-    bottom: 2px;
-    opacity: 0.45;
-  }
-
-  .rx-bubble-state.is-speaking {
-    color: var(--rx-bubble-name);
-    opacity: 1;
-  }
-
-  .rx-bubble-state .rx-dots {
-    gap: 3px;
-    padding: 0 0 4px;
-  }
-
-  .rx-bubble-state .rx-dots i {
-    width: 4px;
-    height: 4px;
-  }
-
-  .rx-bubble-user {
-    align-self: flex-end;
-    max-width: 85%;
-    border-radius: 16px 4px 16px 16px;
-    background: var(--rx-accent);
-    color: var(--rx-on-accent);
-    font-size: 15px;
-    line-height: 1.35;
-  }
-
-  .rx-bubble-user.is-fading {
-    animation: rx-bubble-fade 4s ease forwards;
-  }
-
-  .rx-dots {
-    display: inline-flex;
-    gap: 4px;
-    padding: 6px 0;
-  }
-
-  .rx-dots i {
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: currentColor;
-    animation: rx-dot 1s ease-in-out infinite;
-  }
-
-  .rx-dots i:nth-child(2) {
-    animation-delay: 150ms;
-  }
-
-  .rx-dots i:nth-child(3) {
-    animation-delay: 300ms;
   }
 
   /* ---- the task panel: full height, clear of the rail */
@@ -773,7 +695,7 @@
   /* Phone and code: the number above her on the left, the keypad on the right. */
   [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 292px 1fr;
     grid-template-rows: 1fr auto;
     column-gap: 16px;
     min-height: 0;
@@ -792,10 +714,10 @@
 
   [data-reception-theme] :is(.rx-phone, .rx-otp) .grid-cols-3 {
     grid-area: 1 / 2;
-    grid-template-rows: repeat(4, minmax(48px, 1fr));
+    grid-template-rows: repeat(4, 60px);
     align-self: start;
     justify-self: stretch;
-    height: min(440px, 100%);
+    height: auto;
     margin: 8px 0 0;
   }
 
@@ -808,6 +730,28 @@
   [data-reception-theme] .rx-task :is(.rx-phone, .rx-otp) > .rx-actions {
     grid-area: 2 / 1 / auto / -1;
     padding-top: 12px;
+  }
+
+  /* Start and her bubble share one slot, centred over her torso. */
+  .rx-start {
+    left: 50%;
+    bottom: 32px;
+    width: auto;
+    min-width: 140px;
+    height: 44px;
+    padding: 0 24px;
+    font-size: 15px;
+    transform: translateX(-50%);
+    transition: opacity 150ms ease, visibility 0s;
+  }
+
+  .rx-start.is-greeted,
+  .rx-start.is-away {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, visibility 0s 150ms;
   }
 
   .rx-header ~ .rx-shield {
@@ -844,23 +788,6 @@
   }
 }
 
-@keyframes rx-bubble-fade {
-  80% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes rx-dot {
-  50% {
-    opacity: 0.3;
-    transform: translateY(-3px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-reception-theme] *,
   [data-reception-theme] *::before,
@@ -870,10 +797,144 @@
   }
 }
 
-/* Landscape panels are short: the code screen's extra lines come out of its keys. */
+/* ---- keypads, field cards, choice cards: both orientations */
+[data-reception-theme] .rx-keys {
+  gap: 20px;
+}
+
+[data-reception-theme] .rx-field-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+[data-reception-theme] .rx-field-card > :is(div, input, button) {
+  align-self: stretch;
+}
+
+[data-reception-theme] .rx-field-card > .rx-field-link,
+[data-reception-theme] .rx-field-card > .rx-field-chip {
+  align-self: flex-start;
+}
+
+.rx-field-label {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.rx-field-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.rx-field-link {
+  padding: 0;
+  font-size: 13px;
+}
+
+.rx-field-chip {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.rx-digits {
+  gap: 12px;
+}
+
+[data-reception-theme] .rx-digit {
+  width: 52px;
+  height: 60px;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+[data-reception-theme] .rx-digit.is-active {
+  border-color: var(--rx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rx-accent) 30%, transparent);
+}
+
+/* Services, departments, rooms and providers: three to a row. */
+[data-reception-theme] .rx-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+[data-reception-theme] .rx-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 16px;
+}
+
+.rx-choice-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.rx-choice-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rx-choice-meta {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.rx-choice-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Landscape panels are short: the field card and digit boxes come in. */
 @media (min-aspect-ratio: 1/1) {
-  [data-reception-theme] .rx-otp .grid-cols-3 > button {
-    height: 44px;
-    min-height: 44px;
+  [data-reception-theme] .rx-field-card {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .rx-field-chip {
+    padding: 2px 10px;
+  }
+
+  [data-reception-theme] .rx-keys > button {
+    height: 56px;
+    min-height: 56px;
+  }
+
+  [data-reception-theme] .rx-digit {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .rx-digits {
+    gap: 10px;
   }
 }

@@ -47,6 +47,8 @@ import {
   Mic,
   UserCheck,
   Stethoscope,
+  User,
+  Zap,
   FlaskConical,
   Building2,
   Navigation,
@@ -97,7 +99,7 @@ import '../styles/avatarStage.css';
 import '../styles/receptionThemes.css';
 import { KioskBackdrop } from './components/KioskBackdrop';
 import { KioskStage } from './components/KioskStage';
-import { ActionCard, KioskCaption } from './components/KioskControls';
+import { ActionCard, ChoiceCard, KioskCaption } from './components/KioskControls';
 import { KioskBubbles } from './components/KioskBubbles';
 import { useKioskTransition } from './components/useKioskTransition';
 import { isPreviewFrame, useKioskAppearance } from '../lib/appearance/useKioskAppearance';
@@ -442,6 +444,8 @@ export const AvatarReceptionView: React.FC = () => {
 
   // AMBIENT Presence & Greeting Sub-state Machine
   const [ambientPhase, setAmbientPhase] = useState<AmbientPhase>('dormant');
+  // Start was tapped on the home screen. The phase cannot say: it also moves while she only listens.
+  const [woken, setWoken] = useState(false);
   const [ambientCameraActive, setAmbientCameraActive] = useState<boolean>(false);
   const [ambientCameraDenied, setAmbientCameraDenied] = useState<boolean>(false);
   const [ambientDisclosureVisible, setAmbientDisclosureVisible] = useState<boolean>(false);
@@ -1916,6 +1920,7 @@ export const AvatarReceptionView: React.FC = () => {
 
     setScreen('AMBIENT');
     setAmbientPhase('dormant');
+    setWoken(false);
     setFlowType(null);
     setFacePhase('idle');
     setFaceRegPhase('intro');
@@ -3971,26 +3976,17 @@ export const AvatarReceptionView: React.FC = () => {
       key="caption"
       split={screen !== 'AMBIENT'}
       state={captionState}
-      userSpeaking={isUserSpeaking}
-      wave={isUserSpeaking || captionState !== 'thinking'}
+      wave={captionState !== 'thinking'}
       title={
-        isUserSpeaking
-          ? hindi ? 'आप बोल रहे हैं...' : 'You are speaking...'
-          : captionState === 'speaking'
+        captionState === 'speaking'
           ? hindi ? 'बोल रही हैं' : 'Speaking'
           : captionState === 'thinking'
           ? hindi ? 'एक क्षण...' : thinkingMessage || 'One moment...'
-          : userTranscriptText
-          ? hindi ? 'आपने कहा' : 'You said'
           : hindi ? 'सुन रहे हैं...' : 'Listening...'
       }
       text={
-        isUserSpeaking
-          ? hindi ? 'आपकी आवाज़ सुन रहे हैं...' : 'Listening to your voice...'
-          : captionState === 'speaking'
+        captionState === 'speaking'
           ? captionText
-          : userTranscriptText
-          ? `"${userTranscriptText}"`
           : screen === 'AMBIENT'
           ? hindi ? 'कृपया बताएं कि मैं आपकी क्या मदद कर सकती हूँ...' : 'Tell me how I can help you today...'
           : captionText
@@ -4097,25 +4093,34 @@ export const AvatarReceptionView: React.FC = () => {
           onClick={() => handleOpenDirections()}
         />
 
-        {/* Start */}
-        <button
-          key="start"
-          type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleUserActivity();
-              // Inside the click so the browser allows the avatar's audio.
-              simliRef.current?.start();
-              micBlockedRef.current = false;
-              triggerPresenceFlow();
-            }}
-            disabled={ambientPhase === 'engaged'}
-            className="rx-accent rx-start"
-          >
-            <Sparkles className="w-5 h-5 shrink-0" />
-            <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
-          </button>
     </div>
+  );
+
+  // Home, portrait: Start and her bubble take turns in one slot, so Start goes
+  // when she has been woken and comes back when the visit ends.
+  const greeted = screen === 'AMBIENT' && woken;
+  useEffect(() => {
+    if (screen !== 'AMBIENT') setWoken(false);
+  }, [screen]);
+  const startButton = (
+    <button
+      key="start"
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleUserActivity();
+        // Inside the click so the browser allows the avatar's audio.
+        simliRef.current?.start();
+        micBlockedRef.current = false;
+        setWoken(true);
+        triggerPresenceFlow();
+      }}
+      disabled={ambientPhase === 'engaged'}
+      className={`rx-accent rx-start${screen !== 'AMBIENT' ? ' is-away' : ''}${greeted ? ' is-greeted' : ''}`}
+    >
+      <Sparkles className="w-5 h-5 shrink-0" />
+      <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
+    </button>
   );
 
   const rail = (
@@ -4271,15 +4276,11 @@ export const AvatarReceptionView: React.FC = () => {
       key="bubbles"
       split={screen !== 'AMBIENT'}
       name={selectedAvatar.name}
-      speaking={captionState === 'speaking'}
-      thinking={captionState === 'thinking'}
       text={
         captionState === 'speaking' || screen !== 'AMBIENT'
           ? captionText
           : hi ? 'कृपया बताएं कि मैं आपकी क्या मदद कर सकती हूँ...' : 'Tell me how I can help you today...'
       }
-      userSpeaking={isUserSpeaking}
-      userText={userTranscriptText}
     />
   );
   const shield = moving && <div key="shield" className="rx-shield" />;
@@ -4326,8 +4327,9 @@ export const AvatarReceptionView: React.FC = () => {
         {avatarStage}
 
         {homeCards}
+        {startButton}
         {caption}
-        {bubbles}
+        {greeted ? bubbles : null}
         {shield}
         {staffModal}
         </KioskStage>
@@ -4348,6 +4350,7 @@ export const AvatarReceptionView: React.FC = () => {
       </header>
       {avatarStage}
       {homeCards}
+      {startButton}
       {caption}
       {bubbles}
       {shield}
@@ -4972,8 +4975,8 @@ export const AvatarReceptionView: React.FC = () => {
         {screen === 'PHONE' && (
           <div className="rx-phone flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
             <div className="flex-1 flex flex-col justify-center">
-              <div className="mb-3">
-                <label className="block text-sm font-semibold text-fg-muted-alt2 uppercase tracking-wider mb-1">
+              <div className="rx-field-card border border-line bg-surface-subtle/50 mb-3">
+                <label className="rx-field-label block font-semibold text-fg-muted-alt2 uppercase tracking-wider">
                   {currentLanguage === 'en'
                     ? 'Enter Mobile Phone Number'
                     : 'मोबाइल फ़ोन नंबर दर्ज करें'}
@@ -4996,7 +4999,7 @@ export const AvatarReceptionView: React.FC = () => {
               </div>
 
               {/* Numerical Touch Keypad */}
-              <div className="grid grid-cols-3 gap-2 mb-1">
+              <div className="rx-keys grid grid-cols-3 gap-2 mb-1">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLEAR', '0', 'BACK'].map((val) => (
                   <button
                     key={val}
@@ -5039,30 +5042,25 @@ export const AvatarReceptionView: React.FC = () => {
         {screen === 'OTP' && (
           <div className="rx-otp flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
             <div className="flex-1 flex flex-col justify-center">
-              <div className="mb-3">
-                <label className="block text-sm font-semibold text-fg-muted-alt2 uppercase tracking-wider mb-1">
-                  {currentLanguage === 'en' ? 'Enter 4-digit code' : '4 अंकों का कोड दर्ज करें'}
-                </label>
-                <div className="h-[var(--touch,60px)] min-h-[56px] px-4 rounded-2xl bg-surface border-2 border-line flex items-center justify-between shadow-2xs">
-                  <div className="flex gap-3" aria-label={`${otp.length} of 4 digits entered`}>
-                    {[0, 1, 2, 3].map((idx) => (
-                      <span
-                        key={idx}
-                        className={`w-7 text-center text-xl font-mono font-bold border-b-2 ${
-                          otp.length === idx ? 'border-brand' : 'border-line'
-                        } ${otp[idx] ? 'text-fg-display' : 'text-fg-faint'}`}
-                      >
-                        {otp[idx] || '•'}
-                      </span>
-                    ))}
-                  </div>
+              <div className="rx-field-card border border-line bg-surface-subtle/50 mb-3">
+                <div className="flex items-center justify-between">
+                  <label className="rx-field-label block font-semibold text-fg-muted-alt2 uppercase tracking-wider">
+                    {currentLanguage === 'en' ? 'Enter 4-digit code' : '4 अंकों का कोड दर्ज करें'}
+                  </label>
                   {otp && (
-                    <button onClick={() => setOtp('')} className="text-fg-subtle hover:text-fg-secondary p-1" aria-label="Clear code">
-                      <X className="w-5 h-5" />
+                    <button onClick={() => setOtp('')} className="text-fg-subtle hover:text-fg-secondary p-1 -m-1" aria-label="Clear code">
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-                <p className="text-xs text-fg-muted-alt2 font-medium mt-2">
+                <div className="rx-digits flex" aria-label={`${otp.length} of 4 digits entered`}>
+                  {[0, 1, 2, 3].map((idx) => (
+                    <span key={idx} className={`rx-digit flex items-center justify-center bg-surface border-line font-mono ${otp.length === idx ? 'is-active' : ''} ${otp[idx] ? 'text-fg-display' : 'text-fg-faint'}`}>
+                      {otp[idx] || ''}
+                    </span>
+                  ))}
+                </div>
+                <p className="rx-field-note text-fg-muted-alt2 font-medium">
                   {currentLanguage === 'en' ? 'Code sent to' : 'कोड भेजा गया:'}{' '}
                   <span className="font-semibold text-fg-soft">{phoneNumber}</span>
                 </p>
@@ -5071,16 +5069,16 @@ export const AvatarReceptionView: React.FC = () => {
                     setOtp('');
                     handleSendOtp();
                   }}
-                  className="text-sm font-semibold text-brand-fg py-1.5 cursor-pointer"
+                  className="rx-field-link w-fit font-semibold text-brand-fg cursor-pointer"
                 >
                   {currentLanguage === 'en' ? 'Resend code' : 'कोड दोबारा भेजें'}
                 </button>
-                <span className="block w-fit text-xs font-bold text-brand-fg bg-primary-50 px-3 py-1 rounded-full border border-primary-200">
+                <span className="rx-field-chip w-fit font-bold text-brand-fg bg-primary-50 rounded-full border border-primary-200">
                   For this demo, please enter 1 2 3 4
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 mb-1">
+              <div className="rx-keys grid grid-cols-3 gap-2 mb-1">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLEAR', '0', 'BACK'].map((val) => (
                   <button
                     key={val}
@@ -6104,107 +6102,94 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'SERVICE_DOCTOR' && (
           <div className="flex-1 flex flex-col justify-center max-w-[680px] mx-auto w-full py-4 space-y-5 animate-in fade-in duration-200">
-            {/* Step A: Choose Service (Vertical single column) */}
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <label className="text-sm font-bold text-fg-secondary uppercase tracking-wider font-display">
-                  Step 1: Choose Service
-                </label>
-                {selectedServiceId && (
-                  <span className="text-xs font-semibold text-success-fg-600 bg-success-50 px-2.5 py-0.5 rounded-full border border-success-200 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Selected
-                  </span>
-                )}
+            <div className="rx-scroll flex flex-col gap-5 min-h-0">
+              {/* Step A: Choose Service */}
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-sm font-bold text-fg-secondary uppercase tracking-wider font-display">
+                    Step 1: Choose Service
+                  </label>
+                  {selectedServiceId && (
+                    <span className="text-xs font-semibold text-success-fg-600 bg-success-50 px-2.5 py-0.5 rounded-full border border-success-200 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Selected
+                    </span>
+                  )}
+                </div>
+                <div className="rx-choice-grid">
+                  {services.map((srv) => {
+                    const isSelected = selectedServiceId === srv.id;
+                    return (
+                      <ChoiceCard
+                        key={srv.id}
+                        selected={isSelected}
+                        onClick={() => {
+                          setSelectedServiceId(srv.id);
+                          setSelectedProviderId('next_available');
+                        }}
+                        icon={<Stethoscope className="w-5 h-5" />}
+                        title={srv.name}
+                        meta={`${srv.durationMin} min • ${srv.category || 'General'}`}
+                        foot={
+                          <>
+                            <span className="font-mono text-sm normal-case text-fg">₹{srv.basePrice || 500}</span>
+                            {isSelected ? (
+                              <CheckCircle className="w-5 h-5 text-brand-fg" />
+                            ) : (
+                              <span className="w-5 h-5 rounded-full border-2 border-line-strong" />
+                            )}
+                          </>
+                        }
+                      />
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex flex-col space-y-3">
-                {services.map((srv) => {
-                  const isSelected = selectedServiceId === srv.id;
-                  return (
-                    <button
-                      key={srv.id}
-                      onClick={() => {
-                        setSelectedServiceId(srv.id);
-                        setSelectedProviderId('next_available');
-                      }}
-                      className={`w-full p-4 sm:p-5 rounded-2xl border-2 text-left flex items-center justify-between transition-all duration-200 cursor-pointer min-h-[72px] ${
-                        isSelected
-                          ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
-                          : 'border-line/90 bg-surface hover:border-primary-200 hover:bg-surface-subtle/60 shadow-xs'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <h4 className="text-base sm:text-lg font-bold text-fg font-display leading-tight">{srv.name}</h4>
-                        <p className="text-xs text-fg-muted font-medium">
-                          Duration: {srv.durationMin} min • Category: {srv.category || 'General'}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0 ml-4">
-                        <span className="text-base font-bold text-fg font-mono">₹{srv.basePrice || 500}</span>
-                        {isSelected ? (
-                          <CheckCircle className="w-6 h-6 text-brand-fg" />
-                        ) : (
-                          <div className="w-6 h-6 rounded-full border-2 border-line-strong" />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
-            {/* Step B: Provider Assignment (Smooth 240ms Ease-out Transition, Vertical single column) */}
-            <div
-              className={`transition-all duration-[240ms] ease-out motion-reduce:transition-none ${
-                selectedServiceId
-                  ? 'opacity-100 max-h-[500px] translate-y-0'
-                  : 'opacity-0 max-h-0 -translate-y-2 pointer-events-none overflow-hidden'
-              }`}
-            >
-              <div className="pt-2">
+              {/* Step B: Provider Assignment (240ms ease-out) */}
+              <div
+                className={`transition-all duration-[240ms] ease-out motion-reduce:transition-none ${
+                  selectedServiceId
+                    ? 'opacity-100 translate-y-0'
+                    : 'opacity-0 h-0 -translate-y-2 pointer-events-none overflow-hidden'
+                }`}
+              >
                 <label className="block text-sm font-bold text-fg-secondary uppercase tracking-wider font-display mb-2.5">
                   Step 2: Provider Assignment
                 </label>
-                <div className="flex flex-col space-y-3">
-                  <button
+                <div className="rx-choice-grid">
+                  <ChoiceCard
+                    selected={selectedProviderId === 'next_available'}
                     onClick={() => setSelectedProviderId('next_available')}
-                    className={`w-full p-4 rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer flex items-center justify-between min-h-[64px] ${
-                      selectedProviderId === 'next_available'
-                        ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
-                        : 'border-line/90 bg-surface hover:border-line-strong'
-                    }`}
-                  >
-                    <div>
-                      <h4 className="text-base font-bold text-fg font-display">⚡ Next Available</h4>
-                      <p className="text-xs text-fg-muted mt-0.5">Shortest estimated queue wait time</p>
-                    </div>
-                    {selectedProviderId === 'next_available' ? (
-                      <CheckCircle className="w-5 h-5 text-brand-fg shrink-0 ml-2" />
-                    ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-line-strong shrink-0 ml-2" />
-                    )}
-                  </button>
-
+                    icon={<Zap className="w-5 h-5" />}
+                    title="Next Available"
+                    meta="Shortest estimated queue wait time"
+                    foot={
+                      selectedProviderId === 'next_available' ? (
+                        <CheckCircle className="w-5 h-5 text-brand-fg" />
+                      ) : (
+                        <span className="w-5 h-5 rounded-full border-2 border-line-strong" />
+                      )
+                    }
+                  />
                   {providers.slice(0, 3).map((prov) => {
                     const isSelected = selectedProviderId === prov.id;
                     return (
-                      <button
+                      <ChoiceCard
                         key={prov.id}
+                        selected={isSelected}
                         onClick={() => setSelectedProviderId(prov.id)}
-                        className={`w-full p-4 rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer flex items-center justify-between min-h-[64px] ${
-                          isSelected
-                            ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
-                            : 'border-line/90 bg-surface hover:border-line-strong'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <h4 className="text-base font-bold text-fg font-display">{prov.name}</h4>
-                          {isSelected && <CheckCircle className="w-4 h-4 text-brand-fg" />}
-                        </div>
-                        <p className="text-xs text-fg-muted mt-1">
-                          {prov.specialization || prov.specialty || 'Consulting Physician'}
-                        </p>
-                      </button>
+                        icon={<User className="w-5 h-5" />}
+                        title={prov.name}
+                        meta={prov.specialization || prov.specialty || 'Consulting Physician'}
+                        foot={
+                          isSelected ? (
+                            <CheckCircle className="w-5 h-5 text-brand-fg" />
+                          ) : (
+                            <span className="w-5 h-5 rounded-full border-2 border-line-strong" />
+                          )
+                        }
+                      />
                     );
                   })}
                 </div>
@@ -6304,13 +6289,6 @@ export const AvatarReceptionView: React.FC = () => {
                   <FileText className="w-4 h-4" />
                   <span>View Details</span>
                   <ChevronRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={handleResetSession}
-                  className="py-3.5 px-5 rounded-full border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-sm font-semibold transition-all cursor-pointer min-h-[48px]"
-                >
-                  Back to Home
                 </button>
               </div>
             </div>
@@ -6434,42 +6412,22 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'DIRECTIONS_CATEGORIES' && (
           <div className="flex-1 flex flex-col justify-between max-w-[680px] mx-auto w-full py-2 animate-in fade-in duration-200 min-h-0">
-            <div className="space-y-3 overflow-y-auto pr-1 my-auto">
+            <div className="rx-choice-grid">
               {directionCategories.map((cat) => (
-                <button
+                <ChoiceCard
                   key={cat.id}
                   onClick={() => handleSelectDirectionCategory(cat)}
-                  className="w-full p-4 sm:p-5 rounded-2xl bg-surface/80 hover:bg-surface backdrop-blur-xl border-2 border-line/90 hover:border-primary-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[72px]"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-fg-600 border border-primary-200/80 flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-brand group-hover:to-primary-600-alt group-hover:text-fg-on-emphasis group-hover:scale-105 transition-all duration-200 shrink-0 shadow-xs">
-                      <CategoryIcon icon={cat.icon} className="w-6 h-6" />
-                    </div>
-                    <div className="text-left space-y-0.5">
-                      <h3 className="text-lg sm:text-xl font-bold text-fg font-display group-hover:text-brand-fg transition-colors">
-                        {cat.name}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-fg-muted font-medium">
-                        {cat.rooms.length} {cat.rooms.length === 1 ? 'room / location' : 'rooms & locations'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-fg-subtle group-hover:text-brand-fg transition-colors">
-                    <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline-block">View Rooms</span>
-                    <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </button>
+                  icon={<CategoryIcon icon={cat.icon} className="w-5 h-5" />}
+                  title={cat.name}
+                  meta={`${cat.rooms.length} ${cat.rooms.length === 1 ? 'room / location' : 'rooms & locations'}`}
+                  foot={
+                    <>
+                      <span>View rooms</span>
+                      <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </>
+                  }
+                />
               ))}
-            </div>
-
-            <div className="rx-actions pt-3 shrink-0">
-              <button
-                onClick={handleResetSession}
-                className="w-full h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
-              >
-                <ArrowLeft className="w-5 h-5 text-fg-muted" />
-                <span>Back to Home</span>
-              </button>
             </div>
           </div>
         )}
@@ -6500,34 +6458,21 @@ export const AvatarReceptionView: React.FC = () => {
               </button>
             </div>
 
-            <div className="space-y-3 overflow-y-auto pr-1 my-auto py-2">
+            <div className="rx-choice-grid">
               {selectedDirectionCategory.rooms.map((room) => (
-                <button
+                <ChoiceCard
                   key={room.id}
                   onClick={() => handleSelectDirectionRoom(room, 'browse')}
-                  className="w-full p-4 sm:p-5 rounded-2xl bg-surface/80 hover:bg-surface backdrop-blur-xl border-2 border-line/90 hover:border-primary-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[64px]"
-                >
-                  <div className="flex items-center gap-3.5 text-left">
-                    <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-tertiary group-hover:bg-primary-50 group-hover:text-primary-fg-600 flex items-center justify-center transition-colors shrink-0">
-                      <MapPin className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="text-base sm:text-lg font-bold text-fg font-display group-hover:text-brand-fg transition-colors">
-                        {room.name}
-                      </h4>
-                      {room.floorWing && (
-                        <p className="text-xs text-fg-muted font-medium flex items-center gap-1 mt-0.5">
-                          <Building2 className="w-3.5 h-3.5 text-fg-subtle" />
-                          <span>{room.floorWing}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-fg-subtle group-hover:text-brand-fg transition-colors">
-                    <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline-block">Directions</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </button>
+                  icon={<MapPin className="w-5 h-5" />}
+                  title={room.name}
+                  meta={room.floorWing}
+                  foot={
+                    <>
+                      <span>Directions</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </>
+                  }
+                />
               ))}
             </div>
 
@@ -6538,12 +6483,6 @@ export const AvatarReceptionView: React.FC = () => {
               >
                 <ArrowLeft className="w-5 h-5 text-fg-muted" />
                 <span>Back to Categories</span>
-              </button>
-              <button
-                onClick={handleResetSession}
-                className="px-6 h-14 rounded-full bg-surface-muted hover:bg-surface-strong text-fg-tertiary text-sm font-bold transition-colors cursor-pointer"
-              >
-                Home
               </button>
             </div>
           </div>
@@ -6645,16 +6584,6 @@ export const AvatarReceptionView: React.FC = () => {
               </p>
             </div>
 
-            {/* Bottom Back Button */}
-            <div className="rx-actions pt-3 shrink-0">
-              <button
-                onClick={handleResetSession}
-                className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-primary-500/25 active:scale-[0.99]"
-              >
-                <ArrowLeft className="w-5 h-5" />
-                <span>Back to Home</span>
-              </button>
-            </div>
           </div>
         )}
       </main>
