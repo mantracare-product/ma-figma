@@ -6,7 +6,7 @@ import {
 import { BACKGROUNDS, findBackground } from '../../config/receptionBackgrounds';
 import { loadAppearance } from '../lib/appearance/useKioskAppearance';
 import { checkImageFile, toneOfPixels } from '../lib/appearance/backgroundImages';
-import { stageSize } from '../avatar/components/KioskStage';
+import { portraitAvatar, stageSize } from '../avatar/components/KioskStage';
 
 const ok = { avatarId: 'default', themeId: 'glass', backgroundId: 'marble-wall', accent: '#8ab4ff' };
 
@@ -108,16 +108,29 @@ describe('themes and readability', () => {
 });
 
 describe('kiosk stage', () => {
-  it('scales 1280x720 to the screen and grows in the spare direction', () => {
-    expect(stageSize(1920, 1080)).toEqual({ scale: 1.5, width: 1280, height: 720 });
-    expect(stageSize(1280, 800)).toEqual({ scale: 1, width: 1280, height: 800 });
-    expect(stageSize(1600, 720)).toEqual({ scale: 1, width: 1600, height: 720 });
+  it('scales 1280x720 to a landscape screen and grows in the spare direction', () => {
+    expect(stageSize(1920, 1080)).toMatchObject({ scale: 1.5, width: 1280, height: 720 });
+    expect(stageSize(1280, 800)).toMatchObject({ scale: 1, width: 1280, height: 800 });
+    expect(stageSize(1600, 720)).toMatchObject({ scale: 1, width: 1600, height: 720 });
   });
 
-  it('uses a 768x1024 stage when the screen is taller than wide', () => {
-    expect(stageSize(768, 1024)).toEqual({ scale: 1, width: 768, height: 1024 });
-    expect(stageSize(1536, 2048)).toEqual({ scale: 2, width: 768, height: 1024 });
-    expect(stageSize(820, 1180).width).toBeCloseTo(768);
+  it('keeps a portrait stage 768 wide and inside the screen', () => {
+    for (const [w, h] of [[768, 858], [768, 1024], [820, 1180], [834, 1112], [768, 800], [600, 1100]]) {
+      const stage = stageSize(w, h);
+      expect(stage.width).toBe(768);
+      expect(stage.height).toBeGreaterThanOrEqual(850);
+      expect(stage.height).toBeLessThanOrEqual(1180);
+      expect(stage.left).toBeGreaterThanOrEqual(-0.001);
+      expect(stage.top + stage.height * stage.scale).toBeCloseTo(h);
+      expect(stage.width * stage.scale).toBeLessThanOrEqual(w + 0.001);
+    }
+    expect(stageSize(768, 858)).toMatchObject({ scale: 1, height: 858, left: 0 });
+  });
+
+  it('keeps the avatar clear of the home buttons', () => {
+    for (const height of [850, 1024, 1180]) {
+      expect(height - portraitAvatar(height).homeBox * 0.9).toBeGreaterThanOrEqual(371.9);
+    }
   });
 });
 

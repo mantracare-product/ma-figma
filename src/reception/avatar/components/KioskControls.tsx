@@ -1,7 +1,7 @@
-/** The home screen's action cards, the caption pill and the portrait button row. */
+/** The home screen's action cards and the landscape caption pill. */
 
 import React from 'react';
-import { Clock, Globe, HelpCircle, MessageSquare, Mic, RotateCcw, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Clock, MessageSquare, Mic, type LucideIcon } from 'lucide-react';
 
 export const ActionCard: React.FC<{
   icon: LucideIcon;
@@ -58,40 +58,5 @@ export const KioskCaption: React.FC<{
         ))}
       </span>
     )}
-  </div>
-);
-
-/** Language, sound, restart and help. Shown only on portrait screens. */
-export const KioskUtilityRow: React.FC<{
-  split: boolean;
-  muted: boolean;
-  onLanguage: () => void;
-  onMute: () => void;
-  onRestart: () => void;
-  onHelp: () => void;
-}> = ({ split, muted, onLanguage, onMute, onRestart, onHelp }) => (
-  <div className={`rx-utility${split ? ' is-split' : ''}`} role="group" aria-label="Kiosk controls">
-    {(
-      [
-        ['Toggle language', Globe, onLanguage],
-        [muted ? 'Unmute audio' : 'Mute audio', muted ? VolumeX : Volume2, onMute],
-        ['Start over', RotateCcw, onRestart],
-        ['Call staff', HelpCircle, onHelp],
-      ] as const
-    ).map(([label, Icon, onClick]) => (
-      <button
-        key={label}
-        type="button"
-        aria-label={label}
-        title={label}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick();
-        }}
-        className="rx-panel rx-solid rx-pill flex items-center justify-center"
-      >
-        <Icon className="w-4 h-4" aria-hidden="true" />
-      </button>
-    ))}
   </div>
 );

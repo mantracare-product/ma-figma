@@ -97,7 +97,9 @@ import '../styles/avatarStage.css';
 import '../styles/receptionThemes.css';
 import { KioskBackdrop } from './components/KioskBackdrop';
 import { KioskStage } from './components/KioskStage';
-import { ActionCard, KioskCaption, KioskUtilityRow } from './components/KioskControls';
+import { ActionCard, KioskCaption } from './components/KioskControls';
+import { KioskBubbles } from './components/KioskBubbles';
+import { useKioskTransition } from './components/useKioskTransition';
 import { isPreviewFrame, useKioskAppearance } from '../lib/appearance/useKioskAppearance';
 import { kioskLook } from '../../config/receptionAppearance';
 
@@ -1990,14 +1992,6 @@ export const AvatarReceptionView: React.FC = () => {
     return () => clearInterval(timer);
   }, [handleResetSession, location.pathname]);
 
-  // Returning to the home screen ends the visitor's avatar session.
-  const previousScreenRef = useRef<ScreenState>(screen);
-  useEffect(() => {
-    if (screen === 'AMBIENT' && previousScreenRef.current !== 'AMBIENT') {
-      simliRef.current?.stop();
-    }
-    previousScreenRef.current = screen;
-  }, [screen]);
 
   // Global user activity event listeners (throttled)
   useEffect(() => {
@@ -3929,17 +3923,7 @@ export const AvatarReceptionView: React.FC = () => {
         </div>
   );
 
-  const utilityRow = (
-    <KioskUtilityRow
-      key="utility"
-      split={screen !== 'AMBIENT'}
-      muted={isMuted}
-      onLanguage={() => handleNavClick('lang')}
-      onMute={() => setIsMuted(!isMuted)}
-      onRestart={() => handleResetSession()}
-      onHelp={() => handleNavClick('staff')}
-    />
-  );
+  const { moving, panelRef, snapshot } = useKioskTransition(screen !== 'AMBIENT');
 
   // Lip sync needs a live session, and going home closes it, so any button reopens
   // it. Inside the click, so the browser allows the audio. No-op while running.
@@ -4009,43 +3993,9 @@ export const AvatarReceptionView: React.FC = () => {
     </div>
   );
 
-  if (screen === 'AMBIENT') {
-    return (
-      <>
-      <div
-        onClick={handleUserActivity}
-        onClickCapture={wakeAvatar}
-        {...themeProps}
-        style={look.vars as React.CSSProperties}
-        className="kiosk-root select-none font-sans"
-      >
-        <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
-        <KioskStage key="stage">
-        {/* Hidden live camera stream for anonymous presence detection */}
-        <video
-          key="camera"
-          ref={ambientVideoRef}
-          autoPlay
-          playsInline
-          muted
-          className="hidden pointer-events-none"
-        />
-
-        {/* Temporary Dev-Only Debug Overlay (Visible only when ?debug=1 or ?debug=true) */}
-        {isDebug && (
-          <div key="debug" className="absolute top-24 left-10 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-scrim/85 backdrop-blur-md border border-warning-400/50 text-warning-fg-300 font-mono text-xs shadow-xl pointer-events-none">
-            <span className="w-2 h-2 rounded-full bg-warning-400 animate-ping shrink-0" />
-            <span>
-              [DEBUG] Phase: <strong className="text-fg-on-emphasis uppercase">{ambientPhase}</strong> | Screen: {screen} | Cam: {ambientCameraActive ? 'Active' : ambientCameraDenied ? 'Denied' : 'Off'}
-            </span>
-          </div>
-        )}
-
-        {/* Top Header / Branding Bar */}
-        <header key="header" className="rx-header">
-          {brandChip}
-
-          <div className="flex items-center gap-2.5">
+  const hi = currentLanguage === 'hi';
+  const headerTools = (
+    <div key="tools" className="rx-tools flex items-center gap-2.5">
             {/* Minimal Camera Indicator (Conditional on active camera stream) */}
             {ambientCameraActive && !ambientCameraDenied && (
               <div
@@ -4080,11 +4030,12 @@ export const AvatarReceptionView: React.FC = () => {
               <Globe className="w-3.5 h-3.5 text-primary-fg-400-alt" />
               <span>{currentLanguage === 'en' ? 'हिन्दी' : 'English'}</span>
             </button>
-          </div>
-        </header>
+    </div>
+  );
 
-        {avatarStage}
-
+  // Kept in the task layout too, hidden, so portrait can fade them out and in.
+  const homeCards = (
+    <div key="home" className={`rx-home${screen === 'AMBIENT' ? '' : ' is-away'}`}>
         <ActionCard
           key="appointment"
           icon={CalendarCheck}
@@ -4153,9 +4104,242 @@ export const AvatarReceptionView: React.FC = () => {
             <Sparkles className="w-5 h-5 shrink-0" />
             <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
           </button>
+    </div>
+  );
 
+  const rail = (
+      <aside key="rail" className={`rx-rail${screen === 'AMBIENT' ? ' rx-portrait-only' : ''} shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible`}>
+        {/* Main Navigation Group */}
+        <div className="flex lg:flex-col items-center gap-2.5">
+          {/* Home Button */}
+          <button
+            onClick={() => handleNavClick('home')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              screen === 'IDLE' || screen === 'AMBIENT'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="Home"
+          >
+            <LayoutGrid className={`w-5 h-5 ${screen === 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Home
+            </span>
+          </button>
+
+          {/* Appointment Button */}
+          <button
+            onClick={() => handleNavClick('checkin')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              flowType === 'SCHEDULED' && screen !== 'IDLE'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="Appointment"
+          >
+            <CalendarCheck className={`w-5 h-5 ${flowType === 'SCHEDULED' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Appointment
+            </span>
+          </button>
+
+          {/* Billing Button */}
+          <button
+            onClick={() => handleNavClick('payment')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              flowType === 'PAYMENT' && screen !== 'IDLE'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="Billing"
+          >
+            <CreditCard className={`w-5 h-5 ${flowType === 'PAYMENT' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Billing
+            </span>
+          </button>
+
+          {/* Feedback Button */}
+          <button
+            onClick={() => handleNavClick('feedback')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              screen === 'COMING_SOON'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="Feedback"
+          >
+            <MessageSquare className={`w-5 h-5 ${screen === 'COMING_SOON' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Feedback
+            </span>
+          </button>
+
+          {/* Directions Button */}
+          <button
+            onClick={() => handleNavClick('directions')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="Directions"
+          >
+            <Navigation className={`w-5 h-5 ${screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Directions
+            </span>
+          </button>
+
+          {/* My Visit Button */}
+          <button
+            onClick={() => handleNavClick('my_visit')}
+            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
+              screen === 'MY_VISIT'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
+            }`}
+            title="My Visit"
+          >
+            <MapPin className={`w-5 h-5 ${screen === 'MY_VISIT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              My Visit
+            </span>
+          </button>
+
+          {/* Language Toggle Button */}
+          <button
+            onClick={() => handleNavClick('lang')}
+            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy"
+            title="Toggle Language"
+          >
+            <Globe className="w-4 h-4 text-primary-fg-600-alt" />
+            <span className="text-[10px] font-extrabold uppercase tracking-tight text-primary-fg-700 leading-none mt-0.5">
+              {currentLanguage === 'en' ? 'EN' : 'हिन्दी'}
+            </span>
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Language: {currentLanguage === 'en' ? 'English' : 'Hindi'}
+            </span>
+          </button>
+        </div>
+
+        {/* Quick Actions & Utility Group */}
+        <div className="flex lg:flex-col items-center gap-2.5 pt-1">
+          {/* Audio Toggle */}
+          <button
+            onClick={() => setIsMuted(!isMuted)}
+            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
+            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+          >
+            {isMuted ? <VolumeX className="w-4 h-4 text-danger-fg-500" /> : <Volume2 className="w-4 h-4 text-primary-fg-600" />}
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              {isMuted ? 'Unmute Audio' : 'Mute Audio'}
+            </span>
+          </button>
+
+          {/* Start Over Button (Reset Station) */}
+          <button
+            onClick={() => handleResetSession()}
+            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
+            title="Start over"
+          >
+            <RotateCcw className="w-4 h-4 text-fg-tertiary group-hover:rotate-180 transition-transform duration-500" />
+            {inactivitySeconds !== null && inactivitySeconds > 0 && screen !== 'IDLE' && (
+              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emphasis-soft text-fg-on-emphasis font-mono shadow-sm">
+                {inactivitySeconds}s
+              </span>
+            )}
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Start over
+            </span>
+          </button>
+
+          {/* Call Staff Button */}
+          <button
+            onClick={() => handleNavClick('staff')}
+            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-danger-50/90 hover:bg-danger-500 hover:text-fg-on-emphasis backdrop-blur-xl shadow-[0_8px_20px_rgba(239,68,68,0.18)] hover:shadow-[0_12px_28px_rgba(239,68,68,0.35)] text-danger-fg-600 hover:scale-108 active:scale-95"
+            title="Call Staff"
+          >
+            <HelpCircle className="w-5 h-5 transition-transform group-hover:scale-110" />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-danger-900/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+              Call Staff Assistance
+            </span>
+          </button>
+        </div>
+      </aside>
+  );
+
+  const bubbles = (
+    <KioskBubbles
+      key="bubbles"
+      split={screen !== 'AMBIENT'}
+      name={selectedAvatar.name}
+      speaking={captionState === 'speaking'}
+      thinking={captionState === 'thinking'}
+      status={
+        captionState === 'speaking'
+          ? hi ? 'बोल रही हैं' : 'Speaking'
+          : captionState === 'thinking'
+          ? hi ? 'एक क्षण...' : 'One moment'
+          : hi ? 'सुन रहे हैं' : 'Listening'
+      }
+      text={
+        captionState === 'speaking' || screen !== 'AMBIENT'
+          ? captionText
+          : hi ? 'कृपया बताएं कि मैं आपकी क्या मदद कर सकती हूँ...' : 'Tell me how I can help you today...'
+      }
+      userSpeaking={isUserSpeaking}
+      userText={userTranscriptText}
+    />
+  );
+  const shield = moving && <div key="shield" className="rx-shield" />;
+
+  if (screen === 'AMBIENT') {
+    return (
+      <>
+      <div
+        onClick={handleUserActivity}
+        onClickCapture={wakeAvatar}
+        {...themeProps}
+        style={look.vars as React.CSSProperties}
+        className="kiosk-root select-none font-sans"
+      >
+        <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
+        <KioskStage key="stage">
+        {/* Hidden live camera stream for anonymous presence detection */}
+        <video
+          key="camera"
+          ref={ambientVideoRef}
+          autoPlay
+          playsInline
+          muted
+          className="hidden pointer-events-none"
+        />
+
+        {/* Temporary Dev-Only Debug Overlay (Visible only when ?debug=1 or ?debug=true) */}
+        {isDebug && (
+          <div key="debug" className="absolute top-24 left-10 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-scrim/85 backdrop-blur-md border border-warning-400/50 text-warning-fg-300 font-mono text-xs shadow-xl pointer-events-none">
+            <span className="w-2 h-2 rounded-full bg-warning-400 animate-ping shrink-0" />
+            <span>
+              [DEBUG] Phase: <strong className="text-fg-on-emphasis uppercase">{ambientPhase}</strong> | Screen: {screen} | Cam: {ambientCameraActive ? 'Active' : ambientCameraDenied ? 'Denied' : 'Off'}
+            </span>
+          </div>
+        )}
+
+        {/* Top Header / Branding Bar */}
+        <header key="header" className="rx-header">
+          {brandChip}
+
+          {headerTools}
+        </header>
+
+        {avatarStage}
+
+        {homeCards}
+        {rail}
         {caption}
-        {utilityRow}
+        {bubbles}
+        {shield}
         {staffModal}
         </KioskStage>
       </div>
@@ -4166,18 +4350,23 @@ export const AvatarReceptionView: React.FC = () => {
 
   return (
     <>
-    <div {...themeProps} style={look.vars as React.CSSProperties} className="kiosk-root select-none font-sans text-fg-display" onClickCapture={wakeAvatar}>
+    <div {...themeProps} style={look.vars as React.CSSProperties} className="kiosk-root select-none font-sans text-fg-display" onClickCapture={(e) => { snapshot(); wakeAvatar(e); }}>
       <KioskBackdrop key="backdrop" backdrop={look.backdrop} orgId={appearanceOrgId} />
       <KioskStage key="stage">
-      <header key="header" className="rx-header">{brandChip}</header>
+      <header key="header" className="rx-header">
+        {brandChip}
+        {headerTools}
+      </header>
       {avatarStage}
+      {homeCards}
       {caption}
-      {utilityRow}
+      {bubbles}
+      {shield}
 
       {/* ========================================================================= */}
       {/* 2. RIGHT COLUMN: ACTION PANEL                                              */}
       {/* ========================================================================= */}
-      <main key="task" className="rx-task border border-line flex flex-col justify-between relative">
+      <main key="task" ref={panelRef} className="rx-task border border-line flex flex-col justify-between relative">
         {/* Header row with Step Progress Dots (Shown for active flows, hidden on Landing IDLE) */}
         {screen !== 'IDLE' && (
           <div className="flex items-center justify-between pb-2">
@@ -4717,7 +4906,7 @@ export const AvatarReceptionView: React.FC = () => {
                         }}
                       >
                         <Phone size={20} />
-                        <span>{currentLanguage === 'en' ? 'Use phone number instead' : 'फ़ोन नंबर से चेक-इन करें'}</span>
+                        <span>{currentLanguage === 'en' ? 'Use phone number' : 'फ़ोन नंबर का उपयोग करें'}</span>
                         <ArrowRight size={20} />
                       </button>
                     )}
@@ -4734,7 +4923,7 @@ export const AvatarReceptionView: React.FC = () => {
                   >
                     <span className="flex items-center gap-2.5">
                       <Phone size={20} />
-                      <span>{currentLanguage === 'en' ? 'Use phone number instead' : 'फ़ोन नंबर से चेक-इन करें'}</span>
+                      <span>{currentLanguage === 'en' ? 'Use phone number' : 'फ़ोन नंबर का उपयोग करें'}</span>
                     </span>
                     <ArrowRight size={20} />
                   </button>
@@ -4847,7 +5036,7 @@ export const AvatarReceptionView: React.FC = () => {
               >
                 <span className="flex items-center gap-2.5">
                   <ScanFace size={20} />
-                  <span>{currentLanguage === 'en' ? 'Use face check-in instead' : 'चेहरे से चेक-इन करें'}</span>
+                  <span>{currentLanguage === 'en' ? 'Use face check-in' : 'चेहरे से चेक-इन करें'}</span>
                 </span>
                 <ArrowRight size={20} />
               </button>
@@ -6449,165 +6638,7 @@ export const AvatarReceptionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* 3. FLOATING RIGHT CIRCULAR GLASS ACTIONS                                  */}
       {/* ========================================================================= */}
-      <aside key="rail" className="rx-rail shrink-0 flex lg:flex-col items-center justify-center self-center z-30 gap-2.5 lg:-ml-8 py-2 overflow-x-auto lg:overflow-visible">
-        {/* Main Navigation Group */}
-        <div className="flex lg:flex-col items-center gap-2.5">
-          {/* Home Button */}
-          <button
-            onClick={() => handleNavClick('home')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              screen === 'IDLE'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="Home"
-          >
-            <LayoutGrid className={`w-5 h-5 ${screen === 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Home
-            </span>
-          </button>
-
-          {/* Appointment Button */}
-          <button
-            onClick={() => handleNavClick('checkin')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              flowType === 'SCHEDULED' && screen !== 'IDLE'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="Appointment"
-          >
-            <CalendarCheck className={`w-5 h-5 ${flowType === 'SCHEDULED' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Appointment
-            </span>
-          </button>
-
-          {/* Billing Button */}
-          <button
-            onClick={() => handleNavClick('payment')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              flowType === 'PAYMENT' && screen !== 'IDLE'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="Billing"
-          >
-            <CreditCard className={`w-5 h-5 ${flowType === 'PAYMENT' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Billing
-            </span>
-          </button>
-
-          {/* Feedback Button */}
-          <button
-            onClick={() => handleNavClick('feedback')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              screen === 'COMING_SOON'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="Feedback"
-          >
-            <MessageSquare className={`w-5 h-5 ${screen === 'COMING_SOON' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Feedback
-            </span>
-          </button>
-
-          {/* Directions Button */}
-          <button
-            onClick={() => handleNavClick('directions')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="Directions"
-          >
-            <Navigation className={`w-5 h-5 ${screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Directions
-            </span>
-          </button>
-
-          {/* My Visit Button */}
-          <button
-            onClick={() => handleNavClick('my_visit')}
-            className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
-              screen === 'MY_VISIT'
-                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
-                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
-            }`}
-            title="My Visit"
-          >
-            <MapPin className={`w-5 h-5 ${screen === 'MY_VISIT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              My Visit
-            </span>
-          </button>
-
-          {/* Language Toggle Button */}
-          <button
-            onClick={() => handleNavClick('lang')}
-            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy"
-            title="Toggle Language"
-          >
-            <Globe className="w-4 h-4 text-primary-fg-600-alt" />
-            <span className="text-[10px] font-extrabold uppercase tracking-tight text-primary-fg-700 leading-none mt-0.5">
-              {currentLanguage === 'en' ? 'EN' : 'हिन्दी'}
-            </span>
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Language: {currentLanguage === 'en' ? 'English' : 'Hindi'}
-            </span>
-          </button>
-        </div>
-
-        {/* Quick Actions & Utility Group */}
-        <div className="flex lg:flex-col items-center gap-2.5 pt-1">
-          {/* Audio Toggle */}
-          <button
-            onClick={() => setIsMuted(!isMuted)}
-            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
-            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-danger-fg-500" /> : <Volume2 className="w-4 h-4 text-primary-fg-600" />}
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              {isMuted ? 'Unmute Audio' : 'Mute Audio'}
-            </span>
-          </button>
-
-          {/* Start Over Button (Reset Station) */}
-          <button
-            onClick={() => handleResetSession()}
-            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
-            title="Start over"
-          >
-            <RotateCcw className="w-4 h-4 text-fg-tertiary group-hover:rotate-180 transition-transform duration-500" />
-            {inactivitySeconds !== null && inactivitySeconds > 0 && screen !== 'IDLE' && (
-              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emphasis-soft text-fg-on-emphasis font-mono shadow-sm">
-                {inactivitySeconds}s
-              </span>
-            )}
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Start over
-            </span>
-          </button>
-
-          {/* Call Staff Button */}
-          <button
-            onClick={() => handleNavClick('staff')}
-            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-danger-50/90 hover:bg-danger-500 hover:text-fg-on-emphasis backdrop-blur-xl shadow-[0_8px_20px_rgba(239,68,68,0.18)] hover:shadow-[0_12px_28px_rgba(239,68,68,0.35)] text-danger-fg-600 hover:scale-108 active:scale-95"
-            title="Call Staff"
-          >
-            <HelpCircle className="w-5 h-5 transition-transform group-hover:scale-110" />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-danger-900/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
-              Call Staff Assistance
-            </span>
-          </button>
-        </div>
-      </aside>
+      {rail}
 
       {staffModal}
 
