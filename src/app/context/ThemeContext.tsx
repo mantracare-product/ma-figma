@@ -42,6 +42,23 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** Themes only apply to the Client MantraAssist app — never to Admin, Patient Portal, or AI Reception. */
+const THEME_EXCLUDED_RE = /^\/(admin|patient|reception)(\/|$)/i;
+const getPathname = () => (typeof window !== "undefined" ? window.location.pathname : "/");
+
+function resetRootToDefaultLight(root: HTMLElement, appliedVars: string[]) {
+  root.setAttribute("data-theme", "light");
+  root.classList.remove("dark");
+  root.style.colorScheme = "light";
+  root.removeAttribute("data-preset");
+  root.removeAttribute("data-bg");
+  root.removeAttribute("data-glass");
+  root.classList.remove("theme-transition");
+  for (const name of appliedVars) root.style.removeProperty(name);
+  root.style.removeProperty("--app-bg");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#fafafa");
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<ThemeConfig>(() => loadConfig());
   const [systemDark, setSystemDark] = useState<boolean>(() => systemPrefersDark());
@@ -49,6 +66,31 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [imageVersion, setImageVersion] = useState(0);
   const appliedVars = useRef<string[]>([]);
   const [customThemes, setCustomThemes] = useState<CustomTheme[]>(() => loadCustomThemes());
+  const [pathname, setPathname] = useState<string>(() => getPathname());
+
+  // Track client-side navigation (React Router sits inside ThemeProvider).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sync = () => setPathname(window.location.pathname);
+    const origPush = window.history.pushState;
+    const origReplace = window.history.replaceState;
+    window.history.pushState = function (...args) {
+      origPush.apply(this, args);
+      sync();
+    };
+    window.history.replaceState = function (...args) {
+      origReplace.apply(this, args);
+      sync();
+    };
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.history.pushState = origPush;
+      window.history.replaceState = origReplace;
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
+
+  const isExcludedRoute = THEME_EXCLUDED_RE.test(pathname);
 
   // Follow the OS setting live; the listener is cleaned up on unmount.
   useEffect(() => {
@@ -78,6 +120,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
+    if (isExcludedRoute) {
+      resetRootToDefaultLight(root, appliedVars.current);
+      appliedVars.current = [];
+      saveConfig(config);
+      try { localStorage.setItem(BOOT_KEY, JSON.stringify(buildBootCache(config))); } catch { /* ignore */ }
+      return;
+    }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const changing = root.getAttribute("data-theme") &&
       (root.getAttribute("data-theme") !== resolvedTheme || root.getAttribute("data-preset") !== config.preset);
@@ -100,20 +149,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas);
     saveConfig(config);
     try { localStorage.setItem(BOOT_KEY, JSON.stringify(boot)); } catch { /* first paint falls back to defaults */ }
-  }, [config, resolvedTheme, imageUrl]);
+  }, [config, resolvedTheme, imageUrl, isExcludedRoute]);
 
   // Printed/exported output must always be light, whatever the on-screen theme is (tokens.css also
   // pins Classic light under @media print).
   useEffect(() => {
     const before = () => applyResolvedTheme("light");
-    const after = () => applyResolvedTheme(resolvedTheme);
+    const after = () => applyResolvedTheme(isExcludedRoute ? "light" : resolvedTheme);
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
     return () => {
       window.removeEventListener("beforeprint", before);
       window.removeEventListener("afterprint", after);
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, isExcludedRoute]);
 
   const update = useCallback((patch: (c: ThemeConfig) => ThemeConfig) => setConfig((c) => parseConfig(patch(c))), []);
   const setPreference = useCallback((mode: ThemePreference) => update((c) => ({ ...c, mode })), [update]);

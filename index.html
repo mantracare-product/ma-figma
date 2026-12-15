@@ -7,10 +7,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#fafafa" />
   <script>
-    /* Apply the saved theme before first paint. Replays the cache written by ThemeProvider
-       (src/theme/boot.ts) and reads the mode from the config (or the v1 key). */
+    /* Apply the saved theme before first paint (Client MantraAssist only; never Admin, Patient Portal, or AI Reception). */
     (function () {
       try {
+        var r = document.documentElement;
+        var path = (window.location && window.location.pathname) || "/";
+        if (/^\/(admin|patient|reception)(\/|$)/i.test(path)) {
+          r.setAttribute("data-theme", "light");
+          r.classList.remove("dark");
+          r.style.colorScheme = "light";
+          r.removeAttribute("data-preset");
+          r.removeAttribute("data-bg");
+          r.removeAttribute("data-glass");
+          return;
+        }
         var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
         var json = function (k) { try { return JSON.parse(get(k)); } catch (e) { return null; } };
         var cfg = json("mantraassist-theme-config");
