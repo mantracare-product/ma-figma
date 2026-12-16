@@ -1772,28 +1772,72 @@ export default function DraggableOverviewSections({
             </button>
           </div>
         ) : key === "phone" ? (
-          <div className="flex items-center justify-between bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5 text-fg-soft font-medium">
-            <input
-              type="tel"
-              value={rawVal || ""}
-              onChange={(e) => setVal(e.target.value)}
-              placeholder="+1 (555) 000-0000"
-              className="w-full bg-transparent text-xs text-fg-soft focus:outline-none"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            />
-            <button
-              type="button"
-              onClick={() => handleCopy(rawVal || "", "Phone number")}
-              className="p-1 text-fg-subtle hover:text-fg-tertiary rounded transition-colors shrink-0 cursor-pointer"
-              title="Copy phone"
-            >
-              {copiedKey === "Phone number" ? (
-                <Check className="w-3.5 h-3.5 text-success-fg-500" />
-              ) : (
-                <PhoneOutgoing className="w-3.5 h-3.5" />
-              )}
-            </button>
-          </div>
+          (() => {
+            const PHONE_CODES = [
+              { flag: "🇺🇸", code: "+1" },
+              { flag: "🇮🇳", code: "+91" },
+              { flag: "🇬🇧", code: "+44" },
+              { flag: "🇦🇪", code: "+971" },
+              { flag: "🇦🇺", code: "+61" },
+              { flag: "🇸🇬", code: "+65" },
+              { flag: "🇩🇪", code: "+49" },
+              { flag: "🇫🇷", code: "+33" },
+              { flag: "🇯🇵", code: "+81" },
+              { flag: "🇸🇦", code: "+966" },
+            ];
+            const strVal = String(rawVal || "").trim();
+            const matchedPrefix = PHONE_CODES.find((c) => strVal.startsWith(c.code));
+            const fallbackCode = (client as any)?.countryCode || "+1";
+            const activeCode = matchedPrefix ? matchedPrefix.code : fallbackCode;
+            const localNumber = matchedPrefix
+              ? strVal.slice(matchedPrefix.code.length).trim()
+              : strVal.replace(/^\+\d+\s*/, "").trim();
+
+            return (
+              <div className="flex items-center gap-1.5 bg-surface-subtle/70 border border-line rounded-lg px-2 py-1 text-fg-soft font-medium">
+                <select
+                  aria-label="Country code"
+                  value={PHONE_CODES.some((c) => c.code === activeCode) ? activeCode : "+1"}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    setVal(localNumber ? `${nextCode} ${localNumber}` : nextCode);
+                  }}
+                  className="bg-transparent text-xs font-semibold text-fg-soft focus:outline-none cursor-pointer pr-1 border-r border-line shrink-0"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {PHONE_CODES.map((c) => (
+                    <option key={c.code} value={c.code} title={c.code}>
+                      {c.flag}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="tel"
+                  value={localNumber}
+                  onChange={(e) => {
+                    const nextNum = e.target.value;
+                    setVal(nextNum ? `${activeCode} ${nextNum}` : "");
+                  }}
+                  placeholder="(555) 000-0000"
+                  className="w-full min-w-0 bg-transparent text-xs font-mono tabular-nums text-fg-soft focus:outline-none px-1"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(localNumber ? `${activeCode} ${localNumber}` : "", "Phone number")
+                  }
+                  className="p-1 text-fg-subtle hover:text-fg-tertiary rounded transition-colors shrink-0 cursor-pointer"
+                  title="Copy phone"
+                >
+                  {copiedKey === "Phone number" ? (
+                    <Check className="w-3.5 h-3.5 text-success-fg-500" />
+                  ) : (
+                    <PhoneOutgoing className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            );
+          })()
         ) : key === "location" ? (
           <div className="flex items-center gap-1.5 bg-surface-subtle/70 border border-line rounded-lg px-2.5 py-1.5">
             <MapPin className="w-3 h-3 text-fg-subtle shrink-0" />

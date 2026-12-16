@@ -2959,7 +2959,19 @@ export default function Clients() {
               {
                 id: "phone",
                 header: "Phone",
-                render: (client) => <span className="text-xs text-muted-foreground">{client.countryCode} {client.phone}</span>,
+                render: (client) => {
+                  const rawPhone = String(client.phone || "").trim();
+                  const formatted = !rawPhone
+                    ? "—"
+                    : rawPhone.startsWith("+")
+                    ? rawPhone
+                    : `${client.countryCode ? `${client.countryCode} ` : ""}${rawPhone}`;
+                  return (
+                    <span className="text-xs font-mono tabular-nums text-muted-foreground whitespace-nowrap">
+                      {formatted}
+                    </span>
+                  );
+                },
               },
               {
                 id: "source",
@@ -2988,23 +3000,6 @@ export default function Clients() {
                       navigate(`/clients/${targetId}`);
                     }}
                   />
-                ),
-              },
-              {
-                id: "status",
-                header: "Status",
-                render: (client) => (
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-none text-[11px] font-medium ${
-                      client.status === "Active"
-                        ? "bg-success-50 text-success-fg-700 border border-success-200/60"
-                        : client.status === "Pending"
-                        ? "bg-warning-50 text-warning-fg-700 border border-warning-200/60"
-                        : "bg-surface-muted text-fg-tertiary"
-                    }`}
-                  >
-                    {client.status}
-                  </span>
                 ),
               },
             ];

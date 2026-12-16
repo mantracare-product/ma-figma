@@ -332,7 +332,7 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
             </p>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full">
             {settings.qrCodes.map((qr) => {
               const fullUrl = buildQRUrl(qr);
               const regPath = buildQRPath(qr);
@@ -352,7 +352,7 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
               return (
                 <div
                   key={qr.id}
-                  className="w-full sm:w-[360px] rounded-xl border border-slate-200 bg-white p-3.5 flex items-center gap-3.5 shadow-2xs hover:shadow-sm transition-shadow"
+                  className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 flex items-center gap-3.5 shadow-2xs hover:shadow-sm transition-shadow"
                 >
                   <QRCodePreview url={fullUrl} name={qr.name} />
 

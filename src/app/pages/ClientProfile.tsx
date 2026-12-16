@@ -2701,9 +2701,6 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="flex-1 min-w-0 space-y-5 w-full"
               >
-                <ClientInsuranceCard clientId={String(client.id)} />
-                <ClientDefaultsCards clientId={String(client.id)} />
-                <ClientClaimsCard patient={client.name} />
                 <DraggableOverviewSections
                   mode="client"
                   client={client}
