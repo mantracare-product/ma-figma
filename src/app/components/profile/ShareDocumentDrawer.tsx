@@ -370,6 +370,7 @@ export interface ShareDocumentDrawerProps {
     literals: ShareLiteralRecipient[];
     connectedAccount?: string;
   }) => void;
+  hideLinkOption?: boolean;
 }
 
 export default function ShareDocumentDrawer({
@@ -378,6 +379,7 @@ export default function ShareDocumentDrawer({
   documentTitle,
   client,
   onSend,
+  hideLinkOption = false,
 }: ShareDocumentDrawerProps) {
   const [channel, setChannel] = useState<ShareChannel>("email");
   const [shareFormat, setShareFormat] = useState<ShareDocumentFormat>("pdf");
@@ -421,8 +423,11 @@ export default function ShareDocumentDrawer({
       setCustomInputVal("");
       setIsRecipientDropdownOpen(false);
       setConnectedAccount(CONNECTED_ACCOUNTS[channel][0]?.value || "");
+      if (hideLinkOption && shareFormat === "link") {
+        setShareFormat("pdf");
+      }
     }
-  }, [isOpen, client.id, channel]);
+  }, [isOpen, client.id, channel, hideLinkOption]);
 
   if (!isOpen) return null;
 
@@ -444,7 +449,9 @@ export default function ShareDocumentDrawer({
   const formatOptions: CustomDropdownOption[] = [
     { value: "pdf", label: "PDF Document", subLabel: ".pdf File Attachment", icon: <FileText className="w-4 h-4 text-accent-rose-fg-500" /> },
     { value: "word", label: "Word Document", subLabel: ".docx File Attachment", icon: <FileCode className="w-4 h-4 text-primary-fg-500" /> },
-    { value: "link", label: "Web Link", subLabel: "Online Interactive Viewer", icon: <Link2 className="w-4 h-4 text-fg-muted" /> },
+    ...(!hideLinkOption
+      ? [{ value: "link", label: "Web Link", subLabel: "Online Interactive Viewer", icon: <Link2 className="w-4 h-4 text-fg-muted" /> }]
+      : []),
   ];
 
   const channelOptions: CustomDropdownOption[] = [

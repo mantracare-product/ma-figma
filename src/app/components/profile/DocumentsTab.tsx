@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   FileText, FileSpreadsheet, FileImage, Plus, Search, Eye, EyeOff, Download,
   Trash2, MoreVertical, ChevronDown, ChevronRight, Upload, PlusCircle, Sparkles,
-  Folder, Tag, Info, User, Layers, Edit, Star
+  Folder, Tag, Info, User, Layers, Edit, Star, Share2
 } from "lucide-react";
 import { toast } from "sonner";
 import { generateClientPdf } from "../../../lib/pdfGenerator";
@@ -27,6 +27,7 @@ import {
 import GenerateDocumentDrawer from "./GenerateDocumentDrawer";
 import DocumentPreviewDrawer from "./DocumentPreviewDrawer";
 import AddDocumentTemplateDrawer from "./AddDocumentTemplateDrawer";
+import ShareDocumentDrawer from "./ShareDocumentDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
 
@@ -76,6 +77,7 @@ export default function DocumentsTab({
   const [docSearchQuery, setDocSearchQuery] = useState("");
   const [selectedDocStatus, setSelectedDocStatus] = useState<string>("All");
   const [previewDoc, setPreviewDoc] = useState<StoredClientDocument | null>(null);
+  const [shareDoc, setShareDoc] = useState<StoredClientDocument | null>(null);
   const [showGenerateDocDrawer, setShowGenerateDocDrawer] = useState(false);
   const [activeMenuDoc, setActiveMenuDoc] = useState<StoredClientDocument | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
@@ -1028,6 +1030,11 @@ export default function DocumentsTab({
             icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
             onClick: (d) => handleDownloadDoc(d),
           },
+          {
+            label: "Share Document",
+            icon: <Share2 className="w-3.5 h-3.5 text-fg-muted" />,
+            onClick: (d) => setShareDoc(d),
+          },
           ...(doc.templateId && entityType
             ? [
                 {
@@ -1121,6 +1128,16 @@ export default function DocumentsTab({
                 : `Template "${newTpl.name}" created and added to templates!`
             );
           }}
+        />
+      )}
+      {/* Share Document Drawer (PDF / Word only, client pre-selected) */}
+      {shareDoc && (
+        <ShareDocumentDrawer
+          isOpen={Boolean(shareDoc)}
+          onClose={() => setShareDoc(null)}
+          documentTitle={shareDoc.name}
+          client={client}
+          hideLinkOption={true}
         />
       )}
     </div>
