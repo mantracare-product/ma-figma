@@ -648,6 +648,40 @@ export function deleteDocumentTemplate(id: string): void {
   window.dispatchEvent(new Event(DOCUMENT_TEMPLATES_EVENT));
 }
 
+const DEFAULT_TEMPLATE_KEY_PREFIX = "mantra_default_doc_template_";
+
+export function getDefaultDocumentTemplateId(entity: TemplateEntity = "invoice"): string {
+  try {
+    const saved = localStorage.getItem(`${DEFAULT_TEMPLATE_KEY_PREFIX}${entity}`);
+    if (saved) return saved;
+  } catch {}
+  if (entity === "invoice") return "tpl-inv-1";
+  if (entity === "claim") return "tpl-claim-cover";
+  if (entity === "appointment") return "tpl-appt-confirm";
+  if (entity === "process") return "tpl-proc-sop";
+  return "";
+}
+
+export function setDefaultDocumentTemplate(entity: TemplateEntity, templateId: string): void {
+  try {
+    localStorage.setItem(`${DEFAULT_TEMPLATE_KEY_PREFIX}${entity}`, templateId);
+  } catch {}
+  window.dispatchEvent(new Event(DOCUMENT_TEMPLATES_EVENT));
+}
+
+export function getDefaultDocumentTemplate(entity: TemplateEntity = "invoice"): DocumentTemplate | null {
+  const templates = getStoredDocumentTemplates();
+  const defaultId = getDefaultDocumentTemplateId(entity);
+  const byId = templates.find((t) => t.id === defaultId);
+  if (byId) return byId;
+  const scoped = templates.filter(
+    (t) =>
+      t.entities?.includes(entity) ||
+      (entity === "invoice" && (t.category || "").toLowerCase() === "invoices")
+  );
+  return scoped[0] || templates[0] || null;
+}
+
 export function getStoredTemplateCategories(): string[] {
   try {
     const raw = sessionStorage.getItem("clientTemplateCategories");

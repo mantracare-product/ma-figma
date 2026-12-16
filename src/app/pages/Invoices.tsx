@@ -7,14 +7,27 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import { CustomSideDrawer } from "../components/ui/drawer";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { useInvoices } from "../context/InvoiceContext";
 import { ClientInvoice, InvoiceStatus } from "../types/invoiceTypes";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
 import CreateInvoiceDrawer from "../components/invoices/CreateInvoiceDrawer";
-import InvoiceDocumentModal from "../components/invoices/InvoiceDocumentModal";
+import GenerateDocumentDrawer from "../components/profile/GenerateDocumentDrawer";
+import { getDefaultDocumentTemplate } from "../../lib/documentTemplatesStore";
 import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import RecordPaymentModal from "../components/invoices/RecordPaymentModal";
+import PaymentSettingsDrawer from "../components/invoices/PaymentSettingsDrawer";
+import PaymentDetailDrawer from "../components/invoices/PaymentDetailDrawer";
+import ShareFormDrawer from "../components/webform/ShareFormDrawer";
+import { resolveInstallmentStage } from "../../lib/useProcessStore";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import { toast } from "sonner";
@@ -39,6 +52,7 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  Send,
 } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, Process, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
@@ -51,10 +65,18 @@ import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib
 import { fmtMoney } from "../../lib/regionMoney";
 import { displayInvoicePaymentMode, whoPays } from "../../lib/invoiceWhoPays";
 import { getStoredClaims } from "../../lib/claimsStore";
+import {
+  ClientDeposit,
+  getStoredDeposits,
+  addDeposit,
+  refundDeposit,
+  DEPOSITS_CHANGED_EVENT,
+} from "../../lib/depositsStore";
+import { getActivePaymentMethods } from "../../lib/paymentSettingsStore";
 
 export default function Invoices() {
   const navigate = useNavigate();
-  const { invoices: contextInvoices, updateInvoiceStatus, sendInvoice, recordPayment, deleteInvoice, voidInvoice, getPaymentsByInvoice } = useInvoices();
+  const { invoices: contextInvoices, payments: allContextPayments, updateInvoiceStatus, sendInvoice, recordPayment, deleteInvoice, voidInvoice, getPaymentsByInvoice } = useInvoices();
   const { getAllFields } = useFieldRegistry();
   const allClients = getClientList();
 
@@ -75,6 +97,42 @@ export default function Invoices() {
   const [storedProcesses, setStoredProcesses] = useState<Process[]>(getStoredProcesses);
   const [storeTick, setStoreTick] = useState(0);
   const [liveInvoices, setLiveInvoices] = useState<ClientInvoice[]>(() => invoiceService.getInvoices());
+  const [deposits, setDeposits] = useState<ClientDeposit[]>(() => getStoredDeposits());
+  const [isAddDepositOpen, setIsAddDepositOpen] = useState(false);
+  const [isPaymentSettingsOpen, setIsPaymentSettingsOpen] = useState(false);
+  const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<any | null>(null);
+  const [shareLinkInvoice, setShareLinkInvoice] = useState<ClientInvoice | null>(null);
+  const [depClientId, setDepClientId] = useState("");
+  const [depAmount, setDepAmount] = useState("");
+  const [depMethod, setDepMethod] = useState("Bank Transfer");
+  const [depDate, setDepDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [depReference, setDepReference] = useState("");
+  const [depNote, setDepNote] = useState("");
+  const [refundDepositTarget, setRefundDepositTarget] = useState<ClientDeposit | null>(null);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundMethod, setRefundMethod] = useState("Bank Transfer");
+  const [refundDate, setRefundDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [refundReference, setRefundReference] = useState("");
+  const [refundNote, setRefundNote] = useState("");
+
+  const openRefundDrawer = (dep: ClientDeposit) => {
+    setRefundDepositTarget(dep);
+    setRefundAmount(dep.remainingBalance > 0 ? String(dep.remainingBalance) : "");
+    setRefundMethod(dep.method && dep.method !== "Deposit" ? dep.method : "Bank Transfer");
+    setRefundDate(new Date().toISOString().split("T")[0]);
+    setRefundReference("");
+    setRefundNote("");
+  };
+
+  useEffect(() => {
+    const refreshDeposits = () => setDeposits(getStoredDeposits());
+    window.addEventListener(DEPOSITS_CHANGED_EVENT, refreshDeposits);
+    window.addEventListener("storage", refreshDeposits);
+    return () => {
+      window.removeEventListener(DEPOSITS_CHANGED_EVENT, refreshDeposits);
+      window.removeEventListener("storage", refreshDeposits);
+    };
+  }, []);
 
   useEffect(() => {
     return invoiceService.subscribe((updated) => {
@@ -112,11 +170,47 @@ export default function Invoices() {
     return liveInvoices.length > 0 ? liveInvoices : contextInvoices;
   }, [liveInvoices, contextInvoices, storeTick]);
 
+  const getInvoicePaidBreakdown = (inv: ClientInvoice) => {
+    const matched = allContextPayments.filter((p: any) => p.invoiceId === inv.id);
+    let patientPaid = 0;
+    let insurancePaid = 0;
+    matched.forEach((p: any) => {
+      const amt = Number(p.amount) || 0;
+      const isIns =
+        String(p.paymentType || "").toLowerCase() === "insurance" ||
+        Boolean(p.insurerName || p.insurancePayer);
+      if (isIns) {
+        insurancePaid += amt;
+      } else {
+        patientPaid += amt;
+      }
+    });
+    const itemizedSum = Math.round((patientPaid + insurancePaid) * 100) / 100;
+    const totalPaid = Math.max(Number(inv.amountPaid) || 0, itemizedSum);
+    if (matched.length === 0 && totalPaid > 0) {
+      patientPaid = totalPaid;
+    }
+    const balance =
+      inv.status === "paid" || inv.status === "void"
+        ? 0
+        : Math.round(Math.max(0, (Number(inv.total) || 0) - totalPaid) * 100) / 100;
+    return {
+      patientPaid: Math.round(patientPaid * 100) / 100,
+      insurancePaid: Math.round(insurancePaid * 100) / 100,
+      totalPaid: Math.round(totalPaid * 100) / 100,
+      balance,
+    };
+  };
+
   // Metrics calculations
   const totalInvoiced = invoices.reduce((sum, i) => sum + i.total, 0);
-  const outstandingAmount = invoices
-    .filter((i) => ["sent", "viewed", "partial", "overdue"].includes(i.status))
-    .reduce((sum, i) => sum + (i.total - (i.amountPaid || 0)), 0);
+  const outstandingInvoices = invoices.filter(
+    (i) => i.status !== "paid" && i.status !== "void" && getInvoicePaidBreakdown(i).balance > 0
+  );
+  const outstandingAmount = outstandingInvoices.reduce(
+    (sum, i) => sum + getInvoicePaidBreakdown(i).balance,
+    0
+  );
   const paidThisMonth = invoices
     .filter((i) => i.status === "paid" || (i.amountPaid && i.amountPaid > 0))
     .reduce((sum, i) => sum + (i.amountPaid || (i.status === "paid" ? i.total : 0)), 0);
@@ -126,7 +220,7 @@ export default function Invoices() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [clientFilter, setClientFilter] = useState<string>("all");
   const unlinkedRows = useUnlinkedPayments();
-  const [viewMode, setViewMode] = useState<"list" | "kanban" | "unlinked">("list");
+  const [viewMode, setViewMode] = useState<"list" | "payments" | "deposits" | "unlinked">("list");
   const [paymentModalInvoice, setPaymentModalInvoice] = useState<ClientInvoice | null>(null);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -295,8 +389,21 @@ export default function Invoices() {
   };
 
   const location = useLocation();
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string>("");
+
+  const invoiceWorkflows = React.useMemo(() => {
+    const procs = getStoredProcesses();
+    const list = procs.filter(
+      (p) => p.entityType === "invoice" || p.id === "billing" || p.id === "billing-invoicing"
+    );
+    return list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.invoice];
+  }, [storedProcesses, storeTick]);
 
   const invoiceProcess = React.useMemo(() => {
+    if (selectedWorkflowId) {
+      const picked = invoiceWorkflows.find((p) => p.id === selectedWorkflowId);
+      if (picked) return picked;
+    }
     const procs = getStoredProcesses();
     const params = new URLSearchParams(location.search);
     const procId = params.get("processId");
@@ -309,8 +416,8 @@ export default function Invoices() {
       const found = procs.find((p) => p.name.trim().toLowerCase() === procName.trim().toLowerCase());
       if (found) return found;
     }
-    return procs.find((p) => p.entityType === "invoice" || p.id === "billing" || p.id === "billing-invoicing") || DEFAULT_ENTITY_PROCESSES.invoice;
-  }, [storedProcesses, storeTick, location.search]);
+    return invoiceWorkflows[0] || DEFAULT_ENTITY_PROCESSES.invoice;
+  }, [invoiceWorkflows, selectedWorkflowId, storeTick, location.search]);
 
   const isProcessFixed = useMemo(() => {
     const params = new URLSearchParams(location.search);
@@ -420,7 +527,7 @@ export default function Invoices() {
         </PageHeader>
 
         {/* Stats Cards — thin capsule style matching WebForms */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOTAL INVOICED</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), totalInvoiced)}</span>
@@ -429,12 +536,7 @@ export default function Invoices() {
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OUTSTANDING</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), outstandingAmount)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => ["sent", "viewed", "partial", "overdue"].includes(i.status)).length} due</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>PAID THIS MONTH</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), paidThisMonth)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => i.status === "paid").length} paid</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{outstandingInvoices.length} due</span>
           </div>
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OVERDUE COUNT</span>
@@ -465,16 +567,43 @@ export default function Invoices() {
 
         {/* View Mode Toggle & Filter Bar powered by PageTopBar */}
         <PageTopBar
-          isBottomPanelAttached={viewMode === "list"}
+          isBottomPanelAttached={false}
           modes={[
-            { id: "list", label: "List", icon: <List className="w-3.5 h-3.5" /> },
-            { id: "kanban", label: "Kanban", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+            { id: "list", label: "All Invoices" },
+            { id: "payments", label: "Payments" },
+            { id: "deposits", label: "Deposits" },
           ]}
+          leftElement={
+            viewMode === "list" && invoiceWorkflows.length > 0 ? (
+              <Select value={invoiceProcess.id} onValueChange={setSelectedWorkflowId}>
+                <SelectTrigger
+                  aria-label="Invoice workflow"
+                  className="h-[34px] px-3 rounded-lg border-border bg-surface text-xs font-semibold text-fg-secondary shadow-2xs w-auto min-w-[140px]"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <SelectValue placeholder="Workflow" />
+                </SelectTrigger>
+                <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                  {invoiceWorkflows.map((wf) => (
+                    <SelectItem key={wf.id} value={wf.id} className="text-xs rounded-lg cursor-pointer">
+                      {wf.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : undefined
+          }
           activeMode={viewMode}
           onModeChange={(m) => setViewMode(m as typeof viewMode)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search invoices..."
+          searchPlaceholder={
+            viewMode === "payments"
+              ? "Search payments..."
+              : viewMode === "deposits"
+              ? "Search deposits..."
+              : "Search invoices..."
+          }
           filterPresets={[
             {
               id: "all",
@@ -518,35 +647,47 @@ export default function Invoices() {
               onChange: (val) => setSearchQuery(val || ""),
             },
           ]}
-          secondaryActions={
-            <div className="flex items-center gap-2">
-              {/* Record Payment Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setPaymentModalInvoice(null);
-                  setIsRecordPaymentOpen(true);
-                }}
-                className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-                title="Add payment"
-              >
-                <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
-                <span>Add payment</span>
-              </button>
-            </div>
-          }
+          secondaryActions={undefined}
           onExport={() => setShowExportModal(true)}
-          primaryAction={{
-            label: "Create Invoice",
-            icon: <Plus className="w-3.5 h-3.5" />,
-            onClick: handleCreateInvoice,
-          }}
+          primaryAction={
+            viewMode === "payments"
+              ? {
+                  label: "Add Payment",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: () => {
+                    setPaymentModalInvoice(null);
+                    setIsRecordPaymentOpen(true);
+                  },
+                }
+              : viewMode === "deposits"
+              ? {
+                  label: "Add Deposit",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: () => {
+                    if (!depClientId && allClients.length > 0) {
+                      setDepClientId((allClients[0] as any).id || "");
+                    }
+                    setIsAddDepositOpen(true);
+                  },
+                }
+              : {
+                  label: "Create Invoice",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: handleCreateInvoice,
+                }
+          }
           afterPrimaryAction={
             <WorkflowGearDropdown
               entityType="invoice"
               processId={invoiceProcess?.id || "process-invoice-default"}
               processName={invoiceProcess?.name || "Invoice Processing"}
+              extraItems={[
+                {
+                  label: "Payment settings",
+                  onClick: () => setIsPaymentSettingsOpen(true),
+                  testId: "payment-settings-menu-item",
+                },
+              ]}
               buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
             />
           }
@@ -672,29 +813,23 @@ export default function Invoices() {
               },
               {
                 id: "patientPays",
-                header: "Patient pays",
+                header: "Patient Paid",
                 align: "right",
-                render: (inv) => {
-                  const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
-                  return (
-                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                      {money(currentRegion(), whoPays(inv, invClaims).patient)}
-                    </span>
-                  );
-                },
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).patientPaid)}
+                  </span>
+                ),
               },
               {
                 id: "insurancePays",
-                header: "Insurance pays",
+                header: "Insurance Paid",
                 align: "right",
-                render: (inv) => {
-                  const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
-                  return (
-                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                      {money(currentRegion(), whoPays(inv, invClaims).insurance)}
-                    </span>
-                  );
-                },
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).insurancePaid)}
+                  </span>
+                ),
               },
               {
                 id: "balance",
@@ -702,7 +837,7 @@ export default function Invoices() {
                 align: "right",
                 render: (inv) => (
                   <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                    {money(currentRegion(), inv.status === "paid" || inv.status === "void" ? 0 : Math.max(0, inv.total - (inv.amountPaid || 0)))}
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).balance)}
                   </span>
                 ),
               },
@@ -780,6 +915,17 @@ export default function Invoices() {
                 },
               },
               {
+                label: "Share Payment Link",
+                icon: <Send className="w-3.5 h-3.5 text-primary-fg-600" />,
+                onClick: (inv) => {
+                  if (inv.status !== "void") {
+                    setShareLinkInvoice(inv);
+                  } else {
+                    toast.error("Cannot share link for a void invoice");
+                  }
+                },
+              },
+              {
                 label: "View Document",
                 icon: <Eye className="w-3.5 h-3.5" />,
                 onClick: (inv) => handleOpenDocument(inv),
@@ -810,6 +956,173 @@ export default function Invoices() {
               />
             );
           })()}
+
+        {/* View Mode: Payments Table (Clean transactions only, no subtext or icons) */}
+        {viewMode === "payments" && (() => {
+          const q = searchQuery.trim().toLowerCase();
+          const paymentRows = allContextPayments
+            .map((p: any, idx: number) => {
+              const matchedInv = invoices.find((inv) => inv.id === p.invoiceId);
+              const clientName =
+                matchedInv?.clientName ||
+                allClients.find((c: any) => c.id === p.clientId)?.name ||
+                p.clientId ||
+                "-";
+              const shortId = /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`;
+              return {
+                ...p,
+                shortId,
+                date:
+                  p.date ||
+                  (p.paidAt ? String(p.paidAt).slice(0, 10) : "") ||
+                  (p.createdAt ? String(p.createdAt).slice(0, 10) : ""),
+                clientName,
+                invoiceLabel: matchedInv?.invoiceNumber || p.invoiceId || "-",
+                referenceLabel: p.reference || "-",
+                statusLabel: p.status || "Settled",
+              };
+            })
+            .filter((p: any) => {
+              if (!q) return true;
+              return (
+                String(p.invoiceLabel).toLowerCase().includes(q) ||
+                String(p.clientName).toLowerCase().includes(q) ||
+                String(p.method || "").toLowerCase().includes(q) ||
+                String(p.referenceLabel).toLowerCase().includes(q)
+              );
+            });
+
+          const paymentColumns: TableColumn<any>[] = [
+            { id: "paymentId", header: "Payment ID", render: (row) => <span className="text-xs font-medium text-fg font-mono">{row.shortId || row.id || "-"}</span> },
+            { id: "date", header: "Date", render: (row) => <span className="text-xs text-fg-secondary">{row.date || "-"}</span> },
+            { id: "entity", header: "Entity", render: (row) => <span className="text-xs font-medium text-fg">{row.invoiceLabel}</span> },
+            { id: "client", header: "Client", render: (row) => <span className="text-xs text-fg-secondary">{row.clientName}</span> },
+            { id: "method", header: "Method", render: (row) => <span className="text-xs text-fg-secondary">{row.method || "-"}</span> },
+            { id: "reference", header: "Reference", render: (row) => <span className="text-xs text-fg-secondary">{row.referenceLabel}</span> },
+            { id: "amount", header: "Amount", align: "right", render: (row) => <span className="text-xs font-semibold text-fg tabular-nums">{money(currentRegion(), Number(row.amount) || 0)}</span> },
+          ];
+
+          const paymentRowActions: TableRowAction<any>[] = [
+            {
+              label: "View Details",
+              onClick: (row) => setSelectedPaymentDetail(row),
+            },
+            {
+              label: "View Invoice",
+              onClick: (row) => {
+                const matched = invoices.find((inv) => inv.id === row.invoiceId);
+                if (matched) {
+                  handleOpenDetailDrawer(matched);
+                } else {
+                  toast.info("This payment is not linked to an invoice yet");
+                }
+              },
+            },
+            {
+              label: "Copy Reference",
+              onClick: (row) => {
+                const ref = row.reference || row.shortId || row.id;
+                navigator.clipboard?.writeText(String(ref));
+                toast.success(`Copied ${ref}`);
+              },
+            },
+          ];
+
+          return (
+            <TableComponent
+              data={paymentRows}
+              columns={paymentColumns}
+              rowActions={paymentRowActions}
+              onRowClick={(row) => setSelectedPaymentDetail(row)}
+              defaultRowsPerPage={20}
+              emptyMessage="No payments recorded yet."
+            />
+          );
+        })()}
+
+        {/* View Mode: Deposits Table (Client-level advance deposits, no subtext or icons) */}
+        {viewMode === "deposits" && (() => {
+          const q = searchQuery.trim().toLowerCase();
+          const depositRows = deposits.filter((d) => {
+            if (!q) return true;
+            return (
+              d.id.toLowerCase().includes(q) ||
+              d.clientName.toLowerCase().includes(q) ||
+              d.method.toLowerCase().includes(q) ||
+              (d.reference || "").toLowerCase().includes(q)
+            );
+          });
+
+          const depositColumns: TableColumn<ClientDeposit>[] = [
+            { id: "date", header: "Date", render: (row) => <span className="text-xs text-fg-secondary">{row.date}</span> },
+            { id: "id", header: "Deposit ID", render: (row) => <span className="text-xs font-medium text-fg">{row.id}</span> },
+            { id: "client", header: "Client", render: (row) => <span className="text-xs text-fg-secondary">{row.clientName}</span> },
+            { id: "method", header: "Method", render: (row) => <span className="text-xs text-fg-secondary">{row.method}</span> },
+            { id: "reference", header: "Reference", render: (row) => <span className="text-xs text-fg-secondary">{row.reference || "-"}</span> },
+            { id: "amount", header: "Amount", align: "right", render: (row) => <span className="text-xs font-semibold text-fg tabular-nums">{money(currentRegion(), row.amount)}</span> },
+            { id: "available", header: "Available", align: "right", render: (row) => <span className="text-xs font-semibold text-fg tabular-nums">{money(currentRegion(), row.remainingBalance)}</span> },
+            {
+              id: "activity",
+              header: "Activity",
+              render: (row) => <TableActivityCell clientId={row.clientId} />,
+            },
+            {
+              id: "action",
+              header: "Refund",
+              align: "right",
+              render: (row) =>
+                row.remainingBalance > 0 ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openRefundDrawer(row);
+                    }}
+                    className="px-3 py-1 rounded-lg border border-line bg-surface hover:bg-amber-50 hover:border-amber-300 text-xs font-semibold text-fg-secondary hover:text-amber-700 transition-colors cursor-pointer"
+                  >
+                    Refund
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface-muted text-fg-muted border border-line">
+                    Refunded
+                  </span>
+                ),
+            },
+          ];
+
+          const depositRowActions: TableRowAction<ClientDeposit>[] = [
+            ...( [
+              {
+                label: "Refund",
+                onClick: (row: ClientDeposit) => {
+                  if (row.remainingBalance <= 0) {
+                    toast.error("No remaining balance available to refund");
+                    return;
+                  }
+                  openRefundDrawer(row);
+                },
+              },
+              {
+                label: "Apply to Invoice",
+                onClick: (row: ClientDeposit) => {
+                  const clientInv = invoices.find((inv) => inv.clientId === row.clientId && inv.status !== "paid") || null;
+                  setPaymentModalInvoice(clientInv);
+                  setIsRecordPaymentOpen(true);
+                },
+              },
+            ] ),
+          ];
+
+          return (
+            <TableComponent<ClientDeposit>
+              data={depositRows}
+              columns={depositColumns}
+              rowActions={depositRowActions}
+              defaultRowsPerPage={20}
+              emptyMessage="No deposits recorded yet."
+            />
+          );
+        })()}
 
         {viewMode === "unlinked" && (
           <div className="mb-2 flex items-center gap-3">
@@ -1150,12 +1463,27 @@ export default function Invoices() {
         editingInvoice={editingInvoice}
       />
 
-      {/* Official Client-Facing Printable Document Modal */}
-      <InvoiceDocumentModal
-        isOpen={isDocumentModalOpen}
-        onClose={() => setIsDocumentModalOpen(false)}
-        invoice={selectedDocumentInvoice}
-      />
+      {/* Official Invoice Document View Drawer (Generate Document from Template) */}
+      {isDocumentModalOpen && selectedDocumentInvoice && (
+        <GenerateDocumentDrawer
+          isOpen={isDocumentModalOpen}
+          onClose={() => {
+            setIsDocumentModalOpen(false);
+            setSelectedDocumentInvoice(null);
+          }}
+          client={{
+            id: selectedDocumentInvoice.clientId || selectedDocumentInvoice.id,
+            name: selectedDocumentInvoice.clientName || "Client",
+            email: selectedDocumentInvoice.clientEmail || "",
+            phone: selectedDocumentInvoice.clientPhone || "",
+          }}
+          initialTemplate={getDefaultDocumentTemplate("invoice")}
+          entityType="invoice"
+          entityId={selectedDocumentInvoice.id}
+          invoiceData={selectedDocumentInvoice}
+          isReadOnly={true}
+        />
+      )}
 
       <HowItWorksModal
         isOpen={showHelp}
@@ -1171,6 +1499,261 @@ export default function Invoices() {
         guideUrl="/guide/invoices"
       />
       {clientDrawerId && <ContactDetailDrawer isOpen clientId={clientDrawerId} onClose={() => setClientDrawerId(null)} />}
+      {/* Add Deposit Drawer (Client-level advance deposit) */}
+      <CustomSideDrawer
+        isOpen={isAddDepositOpen}
+        onClose={() => setIsAddDepositOpen(false)}
+        maxWidth="sm:max-w-lg w-full"
+        title={
+          <div>
+            <h3 className="text-[17px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+              Add Deposit
+            </h3>
+            <p className="text-xs text-fg-muted mt-0.5">Client-level advance deposit</p>
+          </div>
+        }
+        footer={
+          <div className="flex w-full items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsAddDepositOpen(false)}
+              className="h-10 px-4 rounded-xl border border-line text-sm font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const amt = parseFloat(depAmount);
+                if (!depClientId) {
+                  toast.error("Please select a client");
+                  return;
+                }
+                if (isNaN(amt) || amt <= 0) {
+                  toast.error("Please enter a valid deposit amount");
+                  return;
+                }
+                const clientName = allClients.find((c: any) => c.id === depClientId)?.name || "Client";
+                const created = addDeposit({
+                  clientId: depClientId,
+                  clientName,
+                  amount: amt,
+                  method: depMethod,
+                  date: depDate,
+                  reference: depReference,
+                  note: depNote,
+                });
+                recordPayment([
+                  {
+                    invoiceId: created.id,
+                    clientId: depClientId,
+                    amount: amt,
+                    method: depMethod as any,
+                    date: depDate,
+                    paidAt: `${depDate}T12:00:00.000Z`,
+                    reference: depReference.trim() || created.id,
+                    note: depNote.trim() || `Advance deposit (${created.id})`,
+                    status: "settled",
+                  } as any,
+                ]);
+                toast.success(`Deposit ${created.id} recorded & receipt saved to Documents`);
+                setDepAmount("");
+                setDepReference("");
+                setDepNote("");
+                setIsAddDepositOpen(false);
+              }}
+              className="h-10 px-5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer"
+            >
+              Save Deposit
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4 py-2">
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+              Client *
+            </label>
+            <Select value={depClientId || undefined} onValueChange={setDepClientId}>
+              <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-sm text-fg shadow-none">
+                <SelectValue placeholder="Select client..." />
+              </SelectTrigger>
+              <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                {allClients.map((c: any) => (
+                  <SelectItem key={c.id} value={c.id} className="text-xs rounded-lg cursor-pointer">
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                Deposit Amount *
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="0.00"
+                value={depAmount}
+                onChange={(e) => setDepAmount(e.target.value)}
+                className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                Deposit Date *
+              </label>
+              <input
+                type="date"
+                value={depDate}
+                onChange={(e) => setDepDate(e.target.value)}
+                className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+              Payment Method *
+            </label>
+            <Select value={depMethod} onValueChange={setDepMethod}>
+              <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-sm text-fg shadow-none">
+                <SelectValue placeholder="Select method" />
+              </SelectTrigger>
+              <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                <SelectItem value="Bank Transfer" className="text-xs rounded-lg cursor-pointer">Bank Transfer</SelectItem>
+                <SelectItem value="Card" className="text-xs rounded-lg cursor-pointer">Credit / Debit Card</SelectItem>
+                <SelectItem value="Cash" className="text-xs rounded-lg cursor-pointer">Cash</SelectItem>
+                <SelectItem value="UPI" className="text-xs rounded-lg cursor-pointer">UPI</SelectItem>
+                <SelectItem value="Check" className="text-xs rounded-lg cursor-pointer">Check</SelectItem>
+                <SelectItem value="Other" className="text-xs rounded-lg cursor-pointer">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+              Receipt # / Transaction Ref
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. REC-28558"
+              value={depReference}
+              onChange={(e) => setDepReference(e.target.value)}
+              className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+              Notes
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Paid at reception / advance deposit"
+              value={depNote}
+              onChange={(e) => setDepNote(e.target.value)}
+              className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+            />
+          </div>
+        </div>
+      </CustomSideDrawer>
+
+      <PaymentSettingsDrawer
+        isOpen={isPaymentSettingsOpen}
+        onClose={() => setIsPaymentSettingsOpen(false)}
+      />
+
+      <PaymentDetailDrawer
+        isOpen={Boolean(selectedPaymentDetail)}
+        onClose={() => setSelectedPaymentDetail(null)}
+        payment={selectedPaymentDetail}
+        onViewInvoice={(invId) => {
+          const matched = invoices.find((i) => i.id === invId);
+          setSelectedPaymentDetail(null);
+          if (matched) handleOpenDetailDrawer(matched);
+        }}
+      />
+
+      <ShareFormDrawer
+        target={
+          shareLinkInvoice
+            ? {
+                id: 0,
+                name: `${shareLinkInvoice.invoiceNumber || shareLinkInvoice.id} · ${fmtMoney(getInvoicePaidBreakdown(shareLinkInvoice).balance)} due`,
+                kind: "form",
+                status: "live",
+              }
+            : null
+        }
+        headerLabel="SHARE PAYMENT LINK"
+        linkLabel="PAYMENT LINK"
+        customUrl={shareLinkInvoice ? `https://pay.mantra-assist.mock/${shareLinkInvoice.id}` : undefined}
+        fixedClient={
+          shareLinkInvoice
+            ? {
+                id: shareLinkInvoice.clientId || shareLinkInvoice.id,
+                name: shareLinkInvoice.clientName || "Client",
+                email: shareLinkInvoice.clientEmail || "",
+                phone: shareLinkInvoice.clientPhone || "",
+              }
+            : undefined
+        }
+        paymentAmountConfig={
+          shareLinkInvoice
+            ? (() => {
+                const { totalPaid, balance } = getInvoicePaidBreakdown(shareLinkInvoice);
+                let nextInst: number | undefined;
+                let nextInstLabel: string | undefined;
+                const availableInstallments: Array<{ id: string; label: string; amount: number }> = [];
+                const wf =
+                  invoiceWorkflows.find((w) => w.id === shareLinkInvoice.processId) || invoiceProcess;
+                if (wf?.allowInstallments && balance > 0) {
+                  const resolved = resolveInstallmentStage(wf, shareLinkInvoice.total || 0, totalPaid);
+                  resolved.thresholds.forEach((threshold, idx) => {
+                    if (threshold > totalPaid + 0.009) {
+                      const prev = idx === 0 ? 0 : resolved.thresholds[idx - 1];
+                      const amt = Math.round(Math.max(0, threshold - Math.max(prev, totalPaid)) * 100) / 100;
+                      const instIdx = idx + 1;
+                      const label =
+                        instIdx === 1
+                          ? "1st Installment"
+                          : instIdx === 2
+                          ? "2nd Installment"
+                          : instIdx === 3
+                          ? "3rd Installment"
+                          : `${instIdx}th Installment`;
+                      if (amt > 0) {
+                        availableInstallments.push({ id: `inst-${instIdx}`, label, amount: amt });
+                      }
+                      if (nextInst === undefined) {
+                        nextInst = Math.round(Math.max(0, threshold - totalPaid) * 100) / 100;
+                        nextInstLabel = label;
+                      }
+                    }
+                  });
+                }
+                return {
+                  balanceDue: balance,
+                  nextInstallment: nextInst,
+                  nextInstallmentLabel: nextInstLabel,
+                  availableInstallments,
+                  currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+                };
+              })()
+            : undefined
+        }
+        onClose={() => setShareLinkInvoice(null)}
+        onSend={({ channel }) => {
+          if (shareLinkInvoice) {
+            sendInvoice(
+              shareLinkInvoice.id,
+              channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"
+            );
+          }
+        }}
+      />
+
       {isRecordPaymentOpen && (
         <RecordPaymentModal
           isOpen={isRecordPaymentOpen}
@@ -1183,6 +1766,179 @@ export default function Invoices() {
           preSelectedInvoiceId={paymentModalInvoice?.id || null}
         />
       )}
+
+      {/* Refund Deposit Drawer */}
+      <CustomSideDrawer
+        isOpen={Boolean(refundDepositTarget)}
+        onClose={() => setRefundDepositTarget(null)}
+        maxWidth="max-w-xl w-full"
+        title={
+          <div>
+            <h3 className="text-[17px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+              Process Deposit Refund
+            </h3>
+            <p className="text-xs text-fg-muted mt-0.5">
+              {refundDepositTarget?.id} · Available {fmtMoney(refundDepositTarget?.remainingBalance || 0)}
+            </p>
+          </div>
+        }
+        footer={
+          <div className="flex w-full items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setRefundDepositTarget(null)}
+              className="h-10 px-4 rounded-xl border border-line text-sm font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!refundDepositTarget) return;
+                const amt = parseFloat(refundAmount);
+                if (isNaN(amt) || amt <= 0) {
+                  toast.error("Please enter a valid refund amount");
+                  return;
+                }
+                if (amt > refundDepositTarget.remainingBalance + 0.001) {
+                  toast.error(
+                    `Refund amount cannot exceed available balance (${fmtMoney(refundDepositTarget.remainingBalance)})`
+                  );
+                  return;
+                }
+                const res = refundDeposit(refundDepositTarget.id, amt);
+                if (!res) {
+                  toast.error("Could not process refund");
+                  return;
+                }
+                recordPayment([
+                  {
+                    invoiceId: refundDepositTarget.id,
+                    clientId: refundDepositTarget.clientId,
+                    amount: res.refunded,
+                    method: refundMethod as any,
+                    date: refundDate,
+                    paidAt: `${refundDate}T12:00:00.000Z`,
+                    reference: refundReference.trim() || `REF-${refundDepositTarget.id}`,
+                    note: refundNote.trim() || `Refund against deposit ${refundDepositTarget.id}`,
+                    paymentType: "Refund",
+                    status: "settled",
+                  } as any,
+                ]);
+                toast.success(
+                  `Refund of ${fmtMoney(res.refunded)} processed for ${refundDepositTarget.clientName}`
+                );
+                setRefundDepositTarget(null);
+              }}
+              className="h-10 px-5 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer"
+            >
+              Process Refund
+            </button>
+          </div>
+        }
+      >
+        {refundDepositTarget && (
+          <div className="space-y-4 py-2">
+            <div className="rounded-xl border border-line bg-surface-subtle/60 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-fg-muted font-medium">Client</span>
+                <span className="font-semibold text-fg">{refundDepositTarget.clientName}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-fg-muted font-medium">Deposit ID</span>
+                <span className="font-mono font-semibold text-fg">{refundDepositTarget.id}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-fg-muted font-medium">Payment Type</span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                  Refund
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-line-subtle">
+                <span className="text-fg-muted font-medium">Available Balance</span>
+                <span className="font-bold text-fg tabular-nums">
+                  {fmtMoney(refundDepositTarget.remainingBalance)}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                  Refund Amount *
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max={refundDepositTarget.remainingBalance}
+                  placeholder="0.00"
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                  Refund Date *
+                </label>
+                <input
+                  type="date"
+                  value={refundDate}
+                  onChange={(e) => setRefundDate(e.target.value)}
+                  className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                Payment Method *
+              </label>
+              <Select value={refundMethod} onValueChange={setRefundMethod}>
+                <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-sm text-fg shadow-none">
+                  <SelectValue placeholder="Select method..." />
+                </SelectTrigger>
+                <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                  {getActivePaymentMethods()
+                    .filter((m) => m.name !== "Deposit")
+                    .map((m) => (
+                      <SelectItem key={m.id} value={m.name} className="text-xs rounded-lg cursor-pointer">
+                        {m.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                Reference / TXN ID
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. REF-12345"
+                value={refundReference}
+                onChange={(e) => setRefundReference(e.target.value)}
+                className="w-full h-10 text-sm px-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                Notes
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Reason for refund or details..."
+                value={refundNote}
+                onChange={(e) => setRefundNote(e.target.value)}
+                className="w-full text-sm p-3 bg-surface border border-line rounded-xl focus:outline-none focus:border-primary-500 text-fg resize-none"
+              />
+            </div>
+          </div>
+        )}
+      </CustomSideDrawer>
 
       {/* Required Fields Modal when stage changes */}
       <RequiredFieldsModal

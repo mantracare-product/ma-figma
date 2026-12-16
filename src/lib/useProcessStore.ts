@@ -193,6 +193,136 @@ export interface Process {
   isDefaultWorkflow?: boolean;
   /** Appointment workflows only: "Show Non-Booked Appointments" toggle. Stored only. */
   showNonBookedAppointments?: boolean;
+  /** Invoice workflows only: allow collecting payments in installments. */
+  allowInstallments?: boolean;
+  /** Invoice workflows only: total number of installments (e.g., 2, 3, 4...). */
+  installmentCount?: number;
+  /** Invoice workflows only: mandatory first-payment percentage of invoice total (1–99%). */
+  installmentBasePercent?: number;
+}
+
+export function formatInstallmentOrdinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+export function buildInstallmentStages(existingStages: Stage[], count: number): Stage[] {
+  const safeCount = Math.max(2, Math.min(24, Math.round(count) || 2));
+  const isInstallmentOrDefaultPayment = (st: Stage) =>
+    /installment\s+recorded/i.test(st.name) || /^payment\s+recorded$/i.test(st.name.trim());
+
+  const draftStage =
+    existingStages.find((s) => /draft|created/i.test(s.name)) ||
+    existingStages[0];
+
+  const tailStages = existingStages.filter(
+    (s) =>
+      s.id !== draftStage?.id &&
+      !isInstallmentOrDefaultPayment(s)
+  );
+
+  const generatedInstallments: Stage[] = Array.from({ length: safeCount }, (_, i) => {
+    const idx = i + 1;
+    const label = `${formatInstallmentOrdinal(idx)} Installment recorded`;
+    const existing = existingStages.find(
+      (s) => s.name.trim().toLowerCase() === label.toLowerCase()
+    );
+    return (
+      existing || {
+        id: `stage-inst-${idx}`,
+        name: label,
+        color: "#3B82F6",
+        order: idx,
+        isSystem: false,
+        systemCategory: "partial",
+      }
+    );
+  });
+
+  const merged = [
+    ...(draftStage ? [draftStage] : []),
+    ...generatedInstallments,
+    ...tailStages,
+  ];
+  return merged.map((st, idx) => ({ ...st, order: idx }));
+}
+
+export interface InstallmentResolution {
+  reachedCount: number; // 0 = base not yet met, 1..count = installments met
+  thresholds: number[]; // cumulative amounts for each installment 1..count
+  stage?: Stage;
+  label?: string;
+  isFullPaid: boolean;
+}
+
+/**
+ * Cumulative installment stage resolver.
+ * Example: total=100, basePercent=40, count=3 -> thresholds [40, 70, 100].
+ * - paid 30 => reachedCount 0 (stays on current stage)
+ * - paid 50 => reachedCount 1 ("1st Installment recorded")
+ * - paid 70 => reachedCount 2 ("2nd Installment recorded")
+ * - paid 100 => isFullPaid true ("Paid")
+ */
+export function resolveInstallmentStage(
+  workflow: Process,
+  invoiceTotal: number,
+  cumulativePaid: number
+): InstallmentResolution {
+  const total = Math.max(0, Number(invoiceTotal) || 0);
+  const paid = Math.max(0, Number(cumulativePaid) || 0);
+  const count = Math.max(2, Math.round(Number(workflow.installmentCount) || 3));
+  const basePercent = Math.max(1, Math.min(99, Number(workflow.installmentBasePercent) || 30));
+
+  const firstThreshold = Math.round(total * (basePercent / 100) * 100) / 100;
+  const remaining = Math.max(0, total - firstThreshold);
+  const perInstallment = remaining / Math.max(1, count - 1);
+
+  const thresholds: number[] = [];
+  for (let k = 1; k <= count; k++) {
+    if (k === 1) {
+      thresholds.push(firstThreshold);
+    } else if (k === count) {
+      thresholds.push(Math.round(total * 100) / 100);
+    } else {
+      thresholds.push(Math.round((firstThreshold + perInstallment * (k - 1)) * 100) / 100);
+    }
+  }
+
+  const isFullPaid = total > 0 && paid + 0.009 >= total;
+  const stages = workflow.stages || [];
+
+  if (isFullPaid) {
+    const paidStage = stages.find((s) => /full\s*paid|^paid$/i.test(s.name.trim()));
+    return {
+      reachedCount: count,
+      thresholds,
+      stage: paidStage,
+      label: paidStage?.name || "Paid",
+      isFullPaid: true,
+    };
+  }
+
+  let reachedCount = 0;
+  for (let i = 0; i < thresholds.length; i++) {
+    if (paid + 0.009 >= thresholds[i]) {
+      reachedCount = i + 1;
+    }
+  }
+
+  if (reachedCount === 0) {
+    return { reachedCount: 0, thresholds, isFullPaid: false };
+  }
+
+  const targetName = `${formatInstallmentOrdinal(reachedCount)} Installment recorded`;
+  const instStage = stages.find((s) => s.name.trim().toLowerCase() === targetName.toLowerCase());
+  return {
+    reachedCount,
+    thresholds,
+    stage: instStage,
+    label: instStage?.name || targetName,
+    isFullPaid: false,
+  };
 }
 
 export function isProcessMatchingScope(

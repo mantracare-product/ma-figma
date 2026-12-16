@@ -1,8 +1,15 @@
 // ShareFormDrawer.tsx
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
-import { X, Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone } from "lucide-react";
+import { X, Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone, ChevronDown, Check } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import VariablePickerButton from "../process/VariablePickerButton";
 import {
   ShareFormDrawerProps,
@@ -249,12 +256,44 @@ const CHANNEL_CONFIG: Record<ShareChannel, { label: string; icon: React.ReactNod
   patient_app: { label: "Patient Companion App", icon: <Smartphone className="w-4 h-4" /> },
 };
 
-export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDrawerProps) {
+export default function ShareFormDrawer({
+  target,
+  onClose,
+  onSend,
+  headerLabel,
+  linkLabel,
+  customUrl,
+  fixedClient,
+  paymentAmountConfig,
+}: ShareFormDrawerProps) {
   const [channel, setChannel] = useState<ShareChannel>("sms");
   const [connectedAccount, setConnectedAccount] = useState<string>("");
+  const [amountMode, setAmountMode] = useState<"none" | "installments" | "custom">("none");
+  const [selectedInstallmentIds, setSelectedInstallmentIds] = useState<string[]>([]);
+  const [isInstallmentDropdownOpen, setIsInstallmentDropdownOpen] = useState(false);
+  const installmentDropdownRef = useRef<HTMLDivElement>(null);
+  const [customInputType, setCustomInputType] = useState<"amount" | "percent">("amount");
+  const [customAmountStr, setCustomAmountStr] = useState<string>("");
+
+  // Close installment multi-select dropdown on outside click
+  useEffect(() => {
+    if (!isInstallmentDropdownOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        installmentDropdownRef.current &&
+        !installmentDropdownRef.current.contains(e.target as Node)
+      ) {
+        setIsInstallmentDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isInstallmentDropdownOpen]);
 
   // Parallel recipient arrays: selectedClients and selectedLiterals
-  const [selectedClients, setSelectedClients] = useState<ShareClient[]>([]);
+  const [selectedClients, setSelectedClients] = useState<ShareClient[]>(() =>
+    fixedClient ? [fixedClient] : []
+  );
   const [selectedLiterals, setSelectedLiterals] = useState<ShareLiteralRecipient[]>([]);
 
   // Reset state when target changes
@@ -262,16 +301,70 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
     if (target) {
       setChannel("sms");
       setConnectedAccount("");
-      setSelectedClients([]);
+      setSelectedClients(fixedClient ? [fixedClient] : []);
       setSelectedLiterals([]);
+      setAmountMode("none");
+      setSelectedInstallmentIds([]);
+      setIsInstallmentDropdownOpen(false);
+      setCustomInputType("amount");
+      setCustomAmountStr(
+        paymentAmountConfig ? String(Math.round(paymentAmountConfig.balanceDue * 100) / 100) : ""
+      );
     }
-  }, [target?.id]);
+  }, [target?.id, fixedClient?.id, paymentAmountConfig?.balanceDue]);
 
   if (!target) return null;
 
-  const formUrl = target.kind === "flow"
-    ? `https://app.myaifrontdesk.com/flows/flow-${target.id}`
-    : `https://app.myaifrontdesk.com/forms/form-${target.id}`;
+  const maxAllowed = paymentAmountConfig
+    ? Math.max(0, Math.round(paymentAmountConfig.balanceDue * 100) / 100)
+    : 0;
+  const availableInstallments = paymentAmountConfig?.availableInstallments || [];
+  const selectedInstallments = availableInstallments.filter((inst) =>
+    selectedInstallmentIds.includes(inst.id)
+  );
+  const selectedInstallmentsTotal = Math.min(
+    maxAllowed,
+    Math.round(selectedInstallments.reduce((sum, inst) => sum + inst.amount, 0) * 100) / 100
+  );
+
+  const parsedCustom = parseFloat(customAmountStr);
+  const computedCustomAmount =
+    isNaN(parsedCustom) || parsedCustom <= 0
+      ? 0
+      : customInputType === "percent"
+      ? Math.round(maxAllowed * (parsedCustom / 100) * 100) / 100
+      : Math.round(parsedCustom * 100) / 100;
+
+  const activeRequestedAmount = paymentAmountConfig
+    ? amountMode === "none"
+      ? undefined
+      : amountMode === "installments"
+      ? selectedInstallmentsTotal
+      : computedCustomAmount
+    : undefined;
+
+  const isAmountInvalid = Boolean(
+    paymentAmountConfig &&
+      ((amountMode === "installments" &&
+        (selectedInstallmentIds.length === 0 || selectedInstallmentsTotal <= 0)) ||
+        (amountMode === "custom" &&
+          (isNaN(parsedCustom) ||
+            parsedCustom <= 0 ||
+            (customInputType === "percent"
+              ? parsedCustom > 100
+              : computedCustomAmount > maxAllowed + 0.001))))
+  );
+  const sym = paymentAmountConfig?.currencySymbol || "₹";
+
+  const baseShareUrl =
+    customUrl ||
+    (target.kind === "flow"
+      ? `https://app.myaifrontdesk.com/flows/flow-${target.id}`
+      : `https://app.myaifrontdesk.com/forms/form-${target.id}`);
+  const formUrl =
+    paymentAmountConfig && activeRequestedAmount && activeRequestedAmount > 0
+      ? `${baseShareUrl}?amount=${activeRequestedAmount}`
+      : baseShareUrl;
 
   const channelLabels: Record<ShareChannel, string> = {
     sms: "Send SMS",
@@ -283,7 +376,7 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
   const handleChannelChange = (newChannel: ShareChannel) => {
     setChannel(newChannel);
     setConnectedAccount("");
-    setSelectedClients([]);
+    setSelectedClients(fixedClient ? [fixedClient] : []);
     setSelectedLiterals([]);
   };
 
@@ -297,6 +390,7 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
         clients: selectedClients,
         literals: selectedLiterals,
         connectedAccount,
+        requestedAmount: activeRequestedAmount,
       });
     }
     if (channel === "patient_app") {
@@ -307,22 +401,22 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
     onClose();
   };
 
-  const hasValidAudience = selectedClients.length + selectedLiterals.length > 0;
-  const isSendDisabled = !hasValidAudience;
+  const hasValidAudience = Boolean(fixedClient) || selectedClients.length + selectedLiterals.length > 0;
+  const isSendDisabled = !hasValidAudience || isAmountInvalid;
 
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-scrim/40" onClick={onClose} />
+      <div className="fixed inset-0 z-[70] bg-scrim/40" onClick={onClose} />
 
       {/* Panel */}
-      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
+      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-[80] w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex-shrink-0">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={MUTED_STYLE}>
-                SHARE {target.kind === "flow" ? "FLOW" : "FORM"}
+                {headerLabel || `SHARE ${target.kind === "flow" ? "FLOW" : "FORM"}`}
               </p>
               <h2 className="text-lg font-bold truncate" style={LABEL_STYLE}>
                 {target.name}
@@ -339,10 +433,180 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {/* 0. Payment Link Amount Picker (when sharing a payment link) */}
+          {paymentAmountConfig && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
+                  Amount to Request
+                </p>
+                <span className="text-[11px] font-semibold text-fg-muted tabular-nums">
+                  Balance {sym}{maxAllowed.toFixed(2)}
+                </span>
+              </div>
+
+              <Select
+                value={amountMode}
+                onValueChange={(val) => {
+                  const next = val as "none" | "installments" | "custom";
+                  setAmountMode(next);
+                  setIsInstallmentDropdownOpen(false);
+                  if (next === "custom" && !customAmountStr) {
+                    setCustomAmountStr(customInputType === "percent" ? "100" : String(maxAllowed));
+                  }
+                }}
+              >
+                <SelectTrigger className="w-full h-10 bg-surface border border-border rounded-lg text-sm font-medium text-fg">
+                  <SelectValue placeholder="Select amount option" />
+                </SelectTrigger>
+                <SelectContent className="z-[999999]">
+                  <SelectItem value="none">No Fixed Amount</SelectItem>
+                  {availableInstallments.length > 0 && (
+                    <SelectItem value="installments">Available Installments</SelectItem>
+                  )}
+                  <SelectItem value="custom">Custom Amount</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {amountMode === "installments" && (
+                <div className="space-y-1.5" ref={installmentDropdownRef}>
+                  <label className="block text-xs font-semibold text-fg-secondary">
+                    Select Installments
+                  </label>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setIsInstallmentDropdownOpen((o) => !o)}
+                      className="w-full h-10 px-3 bg-surface border border-border rounded-lg text-sm flex items-center justify-between gap-2 hover:border-primary-400 transition-colors cursor-pointer"
+                    >
+                      <span className={`truncate ${selectedInstallments.length === 0 ? "text-fg-muted" : "text-fg font-medium"}`}>
+                        {selectedInstallments.length === 0
+                          ? "Choose one or more installments..."
+                          : `${selectedInstallments.map((i) => i.label).join(", ")} (${sym}${selectedInstallmentsTotal.toFixed(2)})`}
+                      </span>
+                      <ChevronDown className={`w-4 h-4 text-fg-muted shrink-0 transition-transform ${isInstallmentDropdownOpen ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {isInstallmentDropdownOpen && (
+                      <div className="absolute left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-[999] py-1 max-h-56 overflow-y-auto">
+                        {availableInstallments.map((inst) => {
+                          const checked = selectedInstallmentIds.includes(inst.id);
+                          return (
+                            <button
+                              key={inst.id}
+                              type="button"
+                              onClick={() =>
+                                setSelectedInstallmentIds((prev) =>
+                                  prev.includes(inst.id)
+                                    ? prev.filter((id) => id !== inst.id)
+                                    : [...prev, inst.id]
+                                )
+                              }
+                              className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-surface-subtle transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                                    checked
+                                      ? "bg-primary-600 border-primary-600 text-white"
+                                      : "border-line bg-surface"
+                                  }`}
+                                >
+                                  {checked && <Check className="w-3 h-3" />}
+                                </span>
+                                <span className="text-sm font-medium text-fg truncate">{inst.label}</span>
+                              </div>
+                              <span className="text-xs font-semibold text-fg-secondary tabular-nums shrink-0">
+                                {sym}{inst.amount.toFixed(2)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  {selectedInstallmentIds.length === 0 && (
+                    <p className="text-[11px] text-danger-fg-600 font-medium">
+                      Select at least one installment.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {amountMode === "custom" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <div className="w-36 shrink-0">
+                      <Select
+                        value={customInputType}
+                        onValueChange={(val) => {
+                          const nextType = val as "amount" | "percent";
+                          setCustomInputType(nextType);
+                          if (nextType === "percent") {
+                            setCustomAmountStr(
+                              maxAllowed > 0 && !isNaN(parsedCustom) && parsedCustom > 0
+                                ? String(Math.min(100, Math.round((parsedCustom / maxAllowed) * 10000) / 100))
+                                : "100"
+                            );
+                          } else {
+                            setCustomAmountStr(
+                              !isNaN(parsedCustom) && parsedCustom > 0
+                                ? String(Math.min(maxAllowed, Math.round(maxAllowed * (parsedCustom / 100) * 100) / 100))
+                                : String(maxAllowed)
+                            );
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-full h-9 bg-surface border border-border rounded-lg text-xs font-semibold text-fg">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="z-[999999]">
+                          <SelectItem value="amount">Amount ({sym})</SelectItem>
+                          <SelectItem value="percent">Percent (%)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="relative flex-1 flex items-center">
+                      <span className="absolute left-3 text-xs font-semibold text-fg-muted">
+                        {customInputType === "percent" ? "%" : sym}
+                      </span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max={customInputType === "percent" ? 100 : maxAllowed}
+                        value={customAmountStr}
+                        onChange={(e) => setCustomAmountStr(e.target.value)}
+                        placeholder={
+                          customInputType === "percent"
+                            ? "Enter % (max 100)"
+                            : `Enter amount (max ${maxAllowed.toFixed(2)})`
+                        }
+                        className="w-full h-9 pl-7 pr-3 rounded-lg border border-border bg-surface text-xs font-semibold text-fg focus:outline-none focus:border-primary-500 tabular-nums"
+                      />
+                    </div>
+                  </div>
+                  {customInputType === "percent" && !isAmountInvalid && computedCustomAmount > 0 && (
+                    <p className="text-[11px] text-fg-muted font-medium tabular-nums">
+                      Requests {sym}{computedCustomAmount.toFixed(2)} ({parsedCustom}% of {sym}{maxAllowed.toFixed(2)})
+                    </p>
+                  )}
+                  {isAmountInvalid && (
+                    <p className="text-[11px] text-danger-fg-600 font-medium">
+                      {customInputType === "percent"
+                        ? "Percentage must be greater than 0% and cannot exceed 100%."
+                        : `Amount must be greater than ${sym}0 and cannot exceed ${sym}${maxAllowed.toFixed(2)}.`}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 1. Copy Link block */}
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
-              {target.kind === "flow" ? "FLOW LINK" : "FORM LINK"}
+              {linkLabel || (target.kind === "flow" ? "FLOW LINK" : "FORM LINK")}
             </p>
             <div className="flex items-center gap-3 px-3 py-2.5 bg-surface border border-border rounded-lg">
               <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -422,18 +686,34 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
             </div>
           )}
 
-          {/* 4. Combined Recipients Section (Single Picker) */}
+          {/* 4. Combined Recipients Section (Fixed single client OR picker) */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-              Recipients
+              {fixedClient ? "Recipient" : "Recipients"}
             </label>
-            <ShareRecipientPicker
-              channel={channel}
-              selectedClients={selectedClients}
-              onClientsChange={setSelectedClients}
-              selectedLiterals={selectedLiterals}
-              onLiteralsChange={setSelectedLiterals}
-            />
+            {fixedClient ? (
+              <div className="flex items-center justify-between px-3 py-2.5 bg-surface-subtle border border-border rounded-lg">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-fg truncate">{fixedClient.name}</p>
+                  <p className="text-xs text-fg-muted truncate">
+                    {channel === "email"
+                      ? fixedClient.email || "No email on file"
+                      : fixedClient.phone || fixedClient.email || "No contact info"}
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-surface border border-line text-fg-muted shrink-0">
+                  Fixed
+                </span>
+              </div>
+            ) : (
+              <ShareRecipientPicker
+                channel={channel}
+                selectedClients={selectedClients}
+                onClientsChange={setSelectedClients}
+                selectedLiterals={selectedLiterals}
+                onLiteralsChange={setSelectedLiterals}
+              />
+            )}
           </div>
 
           {/* 5. Channel-specific message body panel */}

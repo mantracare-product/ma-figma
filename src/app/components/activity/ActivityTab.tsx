@@ -51,6 +51,13 @@ import ScheduleAppointmentDrawer, {
 } from "../appointments/ScheduleAppointmentDrawer";
 import { appointmentService } from "../../../lib/appointmentService";
 import { hasInvoiceAutomation, hasAppointmentInvoiceAutomation } from "../../../lib/invoiceService";
+import {
+  PAYMENT_SETTINGS_EVENT,
+  PaymentOptionItem,
+  getActivePaymentMethods,
+  getActivePaymentTypes,
+} from "../../../lib/paymentSettingsStore";
+import PaymentSettingsDrawer from "../invoices/PaymentSettingsDrawer";
 
 // ─── Legacy ActivityLogEntry (kept for backward compat) ───────────────────────
 
@@ -1486,6 +1493,15 @@ export interface ActivityTabProps {
   appointmentId?: string;
   invoiceId?: string;
   claimId?: string;
+  balanceDue?: number;
+  availableDeposit?: number;
+  onRecordPayment?: (payment: {
+    amount: number;
+    method: string;
+    date: string;
+    reference?: string;
+    notes?: string;
+  }) => void;
   onFillWithAi?: (scribeData: {
     transcriptPreview?: string;
     diagnosis?: string;
@@ -1561,6 +1577,9 @@ export default function ActivityTab({
   appointmentId,
   invoiceId,
   claimId,
+  balanceDue,
+  availableDeposit,
+  onRecordPayment,
   onFillWithAi,
 }: ActivityTabProps) {
   const navigate = useNavigate();
@@ -1586,6 +1605,39 @@ export default function ActivityTab({
   const [activeActionTab, setActiveActionTab] = useState<string>("reminder");
   const [actionText, setActionText] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
+  const [paymentAmount, setPaymentAmount] = useState<string>(() =>
+    balanceDue !== undefined && balanceDue > 0 ? String(Math.round(balanceDue * 100) / 100) : ""
+  );
+  const [paymentMethod, setPaymentMethod] = useState<string>("Bank Transfer");
+  const [paymentType, setPaymentType] = useState<string>("Self-Pay");
+  const [configuredMethods, setConfiguredMethods] = useState<PaymentOptionItem[]>(getActivePaymentMethods);
+  const [configuredTypes, setConfiguredTypes] = useState<PaymentOptionItem[]>(getActivePaymentTypes);
+  const [paymentSettingsOpen, setPaymentSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setConfiguredMethods(getActivePaymentMethods());
+      setConfiguredTypes(getActivePaymentTypes());
+    };
+    window.addEventListener(PAYMENT_SETTINGS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PAYMENT_SETTINGS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const [paymentDate, setPaymentDate] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  const [paymentReference, setPaymentReference] = useState<string>("");
+  const [paymentNotes, setPaymentNotes] = useState<string>("");
+
+  useEffect(() => {
+    if (balanceDue !== undefined && balanceDue > 0) {
+      setPaymentAmount(String(Math.round(balanceDue * 100) / 100));
+    }
+  }, [balanceDue]);
 
   // Activity (reminder) compose state
   const getTodayDateStr = () => {
@@ -2045,6 +2097,7 @@ export default function ActivityTab({
   const ACTION_TABS = [
     { id: "reminder", label: "Activity" },
     { id: "comment", label: "Comment" },
+    ...(onRecordPayment ? [{ id: "payment", label: "Payment" }] : []),
     { id: "whatsapp", label: "WhatsApp" },
     { id: "call", label: "Call" },
     { id: "sms", label: "SMS" },
@@ -2403,6 +2456,170 @@ export default function ActivityTab({
             </button>
           </div>
         </div>
+      )}
+
+      {/* ── Payment compose panel (Invoice Activity only) ── */}
+      {activeActionTab === "payment" && onRecordPayment && (
+        <div className="mb-4 p-3.5 rounded-xl border border-line-alt bg-surface-subtle/70 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-fg-alt font-semibold text-xs uppercase tracking-wider">
+              <CreditCard className="w-4 h-4 text-fg-soft-alt3" />
+              <span>Record Payment</span>
+            </div>
+            {invoiceId && (
+              <span className="text-xs text-fg-soft-alt2 font-medium bg-surface-strong-alt/80 px-2.5 py-0.5 rounded-full">
+                {invoiceId}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+                Amount *
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="0.00"
+                value={paymentAmount}
+                onChange={(e) => setPaymentAmount(e.target.value)}
+                className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+                Payment Method
+              </label>
+              <div className="flex items-center gap-1">
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => {
+                    if (e.target.value === "__add_method__") {
+                      setPaymentSettingsOpen(true);
+                      return;
+                    }
+                    setPaymentMethod(e.target.value);
+                  }}
+                  className="flex-1 text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+                >
+                  {configuredMethods.map((m) => (
+                    <option key={m.id} value={m.name}>
+                      {m.name}
+                    </option>
+                  ))}
+                  <option value="__add_method__">+ Add / manage methods…</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setPaymentSettingsOpen(true)}
+                  title="Manage payment methods"
+                  className="p-1.5 rounded-lg border border-line-alt bg-surface hover:bg-surface-muted text-fg-muted hover:text-fg cursor-pointer shrink-0"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+                Payment Type
+              </label>
+              <select
+                value={paymentType}
+                onChange={(e) => {
+                  if (e.target.value === "__add_type__") {
+                    setPaymentSettingsOpen(true);
+                    return;
+                  }
+                  setPaymentType(e.target.value);
+                }}
+                className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+              >
+                {configuredTypes.map((t) => (
+                  <option key={t.id} value={t.name}>
+                    {t.name}
+                  </option>
+                ))}
+                <option value="__add_type__">+ Add / manage types…</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+                Payment Date
+              </label>
+              <input
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+                className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+                Reference / Txn ID
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. TXN-12345"
+                value={paymentReference}
+                onChange={(e) => setPaymentReference(e.target.value)}
+                className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-subtle mb-1">
+              Notes (Optional)
+            </label>
+            <input
+              type="text"
+              placeholder="Add payment notes..."
+              value={paymentNotes}
+              onChange={(e) => setPaymentNotes(e.target.value)}
+              className="w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/10 focus:border-emphasis-soft-alt text-fg-soft-alt2"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                const amt = parseFloat(paymentAmount);
+                if (isNaN(amt) || amt <= 0) {
+                  toast.error("Please enter a valid payment amount");
+                  return;
+                }
+                if (paymentMethod === "Deposit" && availableDeposit !== undefined && amt > availableDeposit) {
+                  toast.error(`Insufficient deposit balance (${availableDeposit.toFixed(2)} available)`);
+                  return;
+                }
+                onRecordPayment({
+                  amount: Math.round(amt * 100) / 100,
+                  method: paymentMethod,
+                  date: paymentDate,
+                  reference: paymentReference.trim() || undefined,
+                  notes: paymentNotes.trim() || undefined,
+                });
+                setPaymentReference("");
+                setPaymentNotes("");
+              }}
+              className="px-4 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              style={{ fontFamily: "Outfit, sans-serif" }}
+            >
+              <CreditCard className="w-3.5 h-3.5" /> Record Payment
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Payment Settings Drawer (opened from inline Payment tab) ── */}
+      {paymentSettingsOpen && (
+        <PaymentSettingsDrawer
+          isOpen={paymentSettingsOpen}
+          onClose={() => setPaymentSettingsOpen(false)}
+        />
       )}
 
       {/* ── WhatsApp compose panel ── */}

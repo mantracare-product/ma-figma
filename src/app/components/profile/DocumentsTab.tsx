@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   FileText, FileSpreadsheet, FileImage, Plus, Search, Eye, EyeOff, Download,
   Trash2, MoreVertical, ChevronDown, ChevronRight, Upload, PlusCircle, Sparkles,
-  Folder, Tag, Info, User, Layers, Edit
+  Folder, Tag, Info, User, Layers, Edit, Star
 } from "lucide-react";
 import { toast } from "sonner";
+import { generateClientPdf } from "../../../lib/pdfGenerator";
 import {
   StoredClientDocument,
   getStoredClientDocuments,
@@ -19,6 +20,9 @@ import {
   DOCUMENT_TEMPLATES_EVENT,
   getStoredTemplateCategories,
   DOCUMENT_CATEGORIES_EVENT,
+  getDefaultDocumentTemplateId,
+  setDefaultDocumentTemplate,
+  TemplateEntity,
 } from "../../../lib/documentTemplatesStore";
 import GenerateDocumentDrawer from "./GenerateDocumentDrawer";
 import DocumentPreviewDrawer from "./DocumentPreviewDrawer";
@@ -118,9 +122,16 @@ export default function DocumentsTab({
     }
   };
 
+  const [defaultTemplateId, setDefaultTemplateId] = useState<string>(() =>
+    getDefaultDocumentTemplateId((entityType || "invoice") as TemplateEntity)
+  );
+
   // Sync templates and categories list
   useEffect(() => {
-    const refreshTemplates = () => setAvailableTemplates(getStoredDocumentTemplates());
+    const refreshTemplates = () => {
+      setAvailableTemplates(getStoredDocumentTemplates());
+      setDefaultTemplateId(getDefaultDocumentTemplateId((entityType || "invoice") as TemplateEntity));
+    };
     const refreshCategories = () => setCategories(getStoredTemplateCategories());
     refreshTemplates();
     refreshCategories();
@@ -130,7 +141,7 @@ export default function DocumentsTab({
       window.removeEventListener(DOCUMENT_TEMPLATES_EVENT, refreshTemplates);
       window.removeEventListener(DOCUMENT_CATEGORIES_EVENT, refreshCategories);
     };
-  }, []);
+  }, [entityType]);
 
   // Sync documents list from store and default initial documents
   useEffect(() => {
@@ -395,6 +406,40 @@ export default function DocumentsTab({
     }
   };
 
+  const handleDownloadTemplate = async (tpl: DocumentTemplate) => {
+    try {
+      const content = tpl.templateText || tpl.name;
+      const pdfResult = await generateClientPdf(tpl, content, {
+        id: client?.id || "client",
+        name: client?.name || "Client",
+        email: client?.email || "",
+        phone: client?.phone || "",
+        companyName: client?.companyName,
+        jobPosition: client?.jobPosition,
+        location: client?.location,
+        responsible: client?.responsible,
+        status: client?.status,
+      });
+      const link = window.document.createElement("a");
+      link.href = pdfResult.dataUrl;
+      link.download = `${tpl.name.replace(/[^a-z0-9]+/gi, "_")}.pdf`;
+      window.document.body.appendChild(link);
+      link.click();
+      window.document.body.removeChild(link);
+      toast.success(`Downloaded "${tpl.name}.pdf"`);
+    } catch {
+      const blob = new Blob([tpl.templateText || tpl.name], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = window.document.createElement("a");
+      link.href = url;
+      link.download = `${tpl.name.replace(/[^a-z0-9]+/gi, "_")}.txt`;
+      window.document.body.appendChild(link);
+      link.click();
+      window.document.body.removeChild(link);
+      toast.success(`Downloaded "${tpl.name}"`);
+    }
+  };
+
   // Generate document for client from an available template
   const handleGenerateFromTemplate = (template: DocumentTemplate) => {
     const dateStr = new Date().toISOString().replace("T", " ").substring(0, 16);
@@ -587,12 +632,12 @@ export default function DocumentsTab({
 
       {/* Top Header Controls Bar */}
       <div className="flex items-center justify-between p-4 border border-line-alt rounded-xl bg-surface shadow-xs gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-bold text-sm text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <div className="flex items-center gap-2 shrink-0">
+          <h3 className="font-bold text-sm text-fg-soft-alt2 whitespace-nowrap" style={{ fontFamily: "DM Sans, sans-serif" }}>
             {title || (entityType === "invoice" ? "Invoice Documents" : processName ? `${processName} Documents` : "Client Documents")}
           </h3>
           <span
-            className="text-xs text-fg-muted-alt font-medium px-2 py-0.5 bg-surface-muted-alt rounded-full"
+            className="text-xs text-fg-muted-alt font-medium px-2 py-0.5 bg-surface-muted-alt rounded-full whitespace-nowrap shrink-0"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {documents.length} files
@@ -600,29 +645,29 @@ export default function DocumentsTab({
         </div>
 
         {/* Filter & Action Controls */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative min-w-0">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle-alt" />
             <input
               type="text"
-              placeholder="Search documents, category..."
+              placeholder="Search documents..."
               value={docSearchQuery}
               onChange={(e) => setDocSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-48"
+              className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-44 sm:w-52"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
 
           {/* Upload / Generate Document Dropdown */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setShowActionDropdown((v) => !v)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               <span>Upload / Generate Document</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showActionDropdown ? "rotate-180" : ""}`} />
+              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${showActionDropdown ? "rotate-180" : ""}`} />
             </button>
 
             {/* Dropdown Popover */}
@@ -708,24 +753,64 @@ export default function DocumentsTab({
                                       key={tpl.id}
                                       className="w-full px-3.5 py-1.5 hover:bg-surface-subtle transition-colors flex items-center justify-between group border-b border-line-faint last:border-b-0"
                                     >
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setShowActionDropdown(false);
-                                          setDrawerInitialTemplate(tpl);
-                                          setShowGenerateDocDrawer(true);
-                                        }}
-                                        className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
-                                      >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-surface-stronger group-hover:bg-primary-500 shrink-0 transition-colors" />
-                                        <p className="text-xs text-fg-secondary truncate group-hover:text-primary-fg-700 font-medium">
-                                          {tpl.name}
-                                        </p>
-                                      </button>
-                                      <div className="flex items-center gap-1 shrink-0 ml-2">
                                         <button
                                           type="button"
-                                          title="Edit Template"
+                                          onClick={() => {
+                                            setShowActionDropdown(false);
+                                            setDrawerInitialTemplate(tpl);
+                                            setShowGenerateDocDrawer(true);
+                                          }}
+                                          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                                        >
+                                          <span
+                                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                                              defaultTemplateId === tpl.id
+                                                ? "bg-primary-500"
+                                                : "bg-surface-stronger group-hover:bg-primary-500"
+                                            }`}
+                                          />
+                                          <p className="text-xs text-fg-secondary truncate group-hover:text-primary-fg-700 font-medium">
+                                            {tpl.name}
+                                          </p>
+                                          {defaultTemplateId === tpl.id && (
+                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary-50 text-primary-fg-700 shrink-0">
+                                              Default
+                                            </span>
+                                          )}
+                                        </button>
+                                        <div className="flex items-center gap-0.5 shrink-0 ml-2">
+                                          <button
+                                            type="button"
+                                            title={defaultTemplateId === tpl.id ? "Default Template" : "Set as Default"}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              const targetEntity = (entityType || "invoice") as TemplateEntity;
+                                              setDefaultDocumentTemplate(targetEntity, tpl.id);
+                                              setDefaultTemplateId(tpl.id);
+                                              toast.success(`"${tpl.name}" set as default template`);
+                                            }}
+                                            className={`p-1 rounded hover:bg-surface-strong transition-colors cursor-pointer ${
+                                              defaultTemplateId === tpl.id
+                                                ? "text-amber-500"
+                                                : "text-fg-subtle hover:text-amber-500"
+                                            }`}
+                                          >
+                                            <Star className={`w-3 h-3 ${defaultTemplateId === tpl.id ? "fill-current" : ""}`} />
+                                          </button>
+                                          <button
+                                            type="button"
+                                            title="Download Template"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleDownloadTemplate(tpl);
+                                            }}
+                                            className="p-1 rounded hover:bg-surface-strong text-fg-subtle hover:text-fg-secondary transition-colors cursor-pointer"
+                                          >
+                                            <Download className="w-3 h-3" />
+                                          </button>
+                                          <button
+                                            type="button"
+                                            title="Edit Template"
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             setShowActionDropdown(false);
@@ -943,6 +1028,32 @@ export default function DocumentsTab({
             icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
             onClick: (d) => handleDownloadDoc(d),
           },
+          ...(doc.templateId && entityType
+            ? [
+                {
+                  label:
+                    defaultTemplateId === doc.templateId
+                      ? "Default Template"
+                      : "Set Template as Default",
+                  icon: (
+                    <Star
+                      className={`w-3.5 h-3.5 ${
+                        defaultTemplateId === doc.templateId
+                          ? "fill-amber-400 text-amber-500"
+                          : "text-fg-muted"
+                      }`}
+                    />
+                  ),
+                  onClick: (d: StoredClientDocument) => {
+                    if (d.templateId && entityType) {
+                      setDefaultDocumentTemplate(entityType as TemplateEntity, d.templateId);
+                      setDefaultTemplateId(d.templateId);
+                      toast.success(`Template set as default`);
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             label: "Delete",
             icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,

@@ -2649,34 +2649,98 @@ export function FieldInputRenderer({
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          {childFields.map((child) => (
-            <div key={child.id} className="space-y-1">
-              <label className="block text-[11px] font-semibold text-fg-tertiary">
-                {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
-              </label>
-              <FieldInputRenderer
-                parentField={field}
-                subField={child}
-                value={groupData[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
-                onChange={(childVal) => {
-                  let nextGroup = { ...groupData, [child.id]: childVal };
-                  const binding = field?.groupBindingConfig;
-                  if (binding?.enabled && (child.id === binding.primarySubFieldId || child.name.toLowerCase().includes("process"))) {
-                    const secId = binding.secondarySubFieldId || childFields.find((c) => c.name.toLowerCase().includes("stage"))?.id;
-                    if (secId && nextGroup[secId]) {
-                      nextGroup[secId] = "";
-                    }
-                  }
-                  onChange(nextGroup);
-                }}
-                mode={mode}
-                disabled={disabled}
-                isSubField={true}
-                recordData={{ ...recordData, ...groupData }}
-                rowValues={groupData}
-              />
-            </div>
-          ))}
+          {childFields.map((child) => {
+            const isNestedTable =
+              child.inputType === "table" ||
+              ((child as any).compositeDisplayMode === "table" && Array.isArray((child as any).subFields) && (child as any).subFields.length > 0);
+            const isNestedGroup =
+              !isNestedTable &&
+              child.inputType === "group" &&
+              Array.isArray((child as any).subFields) &&
+              (child as any).subFields.length > 0;
+            const spanFull = isNestedTable || isNestedGroup || (child as any).fullWidth === true || child.id === "discount_applied";
+            return (
+              <div key={child.id} className={`space-y-1 ${spanFull ? "col-span-2" : ""}`}>
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
+                  {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
+                </label>
+                {isNestedTable ? (
+                  <TableInputRenderer
+                    field={{
+                      ...(field as any),
+                      key: child.id,
+                      label: child.name,
+                      inputType: "group",
+                      compositeDisplayMode: "table",
+                      subFields: (child as any).subFields || [],
+                    }}
+                    value={groupData[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
+                    onChange={(childVal) => {
+                      onChange({ ...groupData, [child.id]: childVal });
+                    }}
+                    mode={mode}
+                    disabled={disabled}
+                    recordData={{ ...recordData, ...groupData }}
+                    isAdminDefault={isAdminDefault}
+                  />
+                ) : isNestedGroup ? (
+                  <div className="p-3 rounded-xl border border-line bg-surface-subtle/50 grid grid-cols-2 gap-3">
+                    {((child as any).subFields as SubFieldConfig[]).map((sub) => {
+                      const subObj =
+                        groupData[child.id] && typeof groupData[child.id] === "object" && !Array.isArray(groupData[child.id])
+                          ? groupData[child.id]
+                          : {};
+                      return (
+                        <div key={sub.id} className="space-y-1">
+                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-fg-muted">
+                            {sub.name}
+                          </label>
+                          <FieldInputRenderer
+                            parentField={field}
+                            subField={sub}
+                            value={subObj[sub.id] ?? (isAdminDefault ? sub.defaultValue : undefined)}
+                            onChange={(subVal) => {
+                              onChange({
+                                ...groupData,
+                                [child.id]: { ...subObj, [sub.id]: subVal },
+                              });
+                            }}
+                            mode={mode}
+                            disabled={disabled}
+                            isSubField={true}
+                            recordData={{ ...recordData, ...groupData, ...subObj }}
+                            rowValues={subObj}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <FieldInputRenderer
+                    parentField={field}
+                    subField={child}
+                    value={groupData[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
+                    onChange={(childVal) => {
+                      let nextGroup = { ...groupData, [child.id]: childVal };
+                      const binding = field?.groupBindingConfig;
+                      if (binding?.enabled && (child.id === binding.primarySubFieldId || child.name.toLowerCase().includes("process"))) {
+                        const secId = binding.secondarySubFieldId || childFields.find((c) => c.name.toLowerCase().includes("stage"))?.id;
+                        if (secId && nextGroup[secId]) {
+                          nextGroup[secId] = "";
+                        }
+                      }
+                      onChange(nextGroup);
+                    }}
+                    mode={mode}
+                    disabled={disabled}
+                    isSubField={true}
+                    recordData={{ ...recordData, ...groupData }}
+                    rowValues={groupData}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     );

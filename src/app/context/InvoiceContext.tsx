@@ -550,9 +550,10 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const recordPayment = (paymentDataList: Omit<Payment, "id" | "createdAt">[]) => {
     const now = new Date().toISOString();
+    const existingCount = payments.length;
     const createdPayments: Payment[] = paymentDataList.map((p, idx) => ({
       ...p,
-      id: `pmt-${Date.now()}-${idx}-${Math.random().toString(36).substr(2, 4)}`,
+      id: `pay_${existingCount + idx + 1}`,
       createdAt: now,
     }));
 
