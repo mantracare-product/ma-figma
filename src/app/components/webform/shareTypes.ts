@@ -50,8 +50,14 @@ export interface ShareFormDrawerProps {
   customUrl?: string;
   /** When set, locks the recipient to this single client (disables multi-select). */
   fixedClient?: ShareClient;
-  /** Optional payment link amount picker (Full balance / Next installment / Custom). */
+  /** Optional payment link amount picker (No fixed amount / Installments / Custom). */
   paymentAmountConfig?: SharePaymentAmountConfig;
+  /** Optional initial amount mode when opened from Send Invoice dropdown. */
+  initialAmountMode?: "none" | "installments" | "custom";
+  /** Optional callback when used as a payment link picker/editor inside Send Invoice. */
+  onApplyPaymentLink?: (link: { url: string; label: string; amount?: number }) => void;
+  /** Optional z-index override (useful when nested above another drawer). */
+  zIndex?: number;
   onSend?: (payload: {
     formId: number;
     channel: ShareChannel;

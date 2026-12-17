@@ -1,7 +1,8 @@
 // ShareFormDrawer.tsx
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
-import { X, Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone, ChevronDown, Check } from "lucide-react";
+import { Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone, ChevronDown, Check, Share2 } from "lucide-react";
+import { CustomSideDrawer } from "../ui/drawer";
 import { toast } from "sonner";
 import {
   Select,
@@ -265,10 +266,14 @@ export default function ShareFormDrawer({
   customUrl,
   fixedClient,
   paymentAmountConfig,
+  initialAmountMode,
+  onApplyPaymentLink,
+  zIndex = 9999,
 }: ShareFormDrawerProps) {
   const [channel, setChannel] = useState<ShareChannel>("sms");
   const [connectedAccount, setConnectedAccount] = useState<string>("");
-  const [amountMode, setAmountMode] = useState<"none" | "installments" | "custom">("none");
+  const [amountMode, setAmountMode] = useState<"none" | "installments" | "custom">(initialAmountMode || "none");
+  const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
   const [selectedInstallmentIds, setSelectedInstallmentIds] = useState<string[]>([]);
   const [isInstallmentDropdownOpen, setIsInstallmentDropdownOpen] = useState(false);
   const installmentDropdownRef = useRef<HTMLDivElement>(null);
@@ -303,15 +308,16 @@ export default function ShareFormDrawer({
       setConnectedAccount("");
       setSelectedClients(fixedClient ? [fixedClient] : []);
       setSelectedLiterals([]);
-      setAmountMode("none");
+      setAmountMode(initialAmountMode || "none");
       setSelectedInstallmentIds([]);
       setIsInstallmentDropdownOpen(false);
       setCustomInputType("amount");
+      setIsShareBlockOpen(true);
       setCustomAmountStr(
         paymentAmountConfig ? String(Math.round(paymentAmountConfig.balanceDue * 100) / 100) : ""
       );
     }
-  }, [target?.id, fixedClient?.id, paymentAmountConfig?.balanceDue]);
+  }, [target?.id, fixedClient?.id, paymentAmountConfig?.balanceDue, initialAmountMode]);
 
   if (!target) return null;
 
@@ -381,6 +387,24 @@ export default function ShareFormDrawer({
   };
 
   const handlePrimaryAction = () => {
+    if (onApplyPaymentLink) {
+      const linkLabelText =
+        amountMode === "none"
+          ? "Open Amount"
+          : amountMode === "installments"
+          ? selectedInstallments.map((i) => i.label).join(" + ") + ` (${sym}${selectedInstallmentsTotal.toFixed(2)})`
+          : customInputType === "percent"
+          ? `${parsedCustom}% (${sym}${computedCustomAmount.toFixed(2)})`
+          : `Custom (${sym}${computedCustomAmount.toFixed(2)})`;
+      onApplyPaymentLink({
+        url: formUrl,
+        label: linkLabelText,
+        amount: activeRequestedAmount,
+      });
+      onClose();
+      return;
+    }
+
     const totalSelected = selectedClients.length + selectedLiterals.length;
     if (totalSelected > 0) {
       onSend?.({
@@ -405,34 +429,44 @@ export default function ShareFormDrawer({
   const isSendDisabled = !hasValidAudience || isAmountInvalid;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div className="fixed inset-0 z-[70] bg-scrim/40" onClick={onClose} />
-
-      {/* Panel */}
-      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-[80] w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-border flex-shrink-0">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={MUTED_STYLE}>
-                {headerLabel || `SHARE ${target.kind === "flow" ? "FLOW" : "FORM"}`}
-              </p>
-              <h2 className="text-lg font-bold truncate" style={LABEL_STYLE}>
-                {target.name}
-              </h2>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg hover:bg-surface-muted-alt transition-colors flex-shrink-0 mt-0.5"
-            >
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
-          </div>
+    <CustomSideDrawer
+      isOpen={Boolean(target)}
+      onClose={onClose}
+      maxWidth="max-w-[520px] w-full"
+      zIndex={zIndex}
+      title={
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={MUTED_STYLE}>
+            {headerLabel || `SHARE ${target.kind === "flow" ? "FLOW" : "FORM"}`}
+          </p>
+          <h2 className="text-lg font-bold truncate" style={LABEL_STYLE}>
+            {target.name}
+          </h2>
         </div>
-
-        {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+      }
+      footer={
+        <div className="flex w-full items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-subtle transition-colors cursor-pointer"
+            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handlePrimaryAction}
+            disabled={isSendDisabled}
+            className="px-5 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            style={{ fontFamily: "DM Sans, sans-serif" }}
+          >
+            {onApplyPaymentLink ? "Save Payment Link" : channelLabels[channel]}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-6 py-1">
           {/* 0. Payment Link Amount Picker (when sharing a payment link) */}
           {paymentAmountConfig && (
             <div className="space-y-3">
@@ -634,116 +668,121 @@ export default function ShareFormDrawer({
             )}
           </div>
 
-          {/* 2. Channel Dropdown */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-              Channel
-            </label>
-            <select
-              value={channel}
-              onChange={(e) => handleChannelChange(e.target.value as ShareChannel)}
-              className={SELECT_STYLE}
-              style={SELECT_INLINE}
+          {/* Share Link Block (hidden when opened from Send Invoice since Send Invoice already handles sharing) */}
+          {!onApplyPaymentLink && (
+            <div className="rounded-xl border border-border bg-surface-subtle/40 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsShareBlockOpen((v) => !v)}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 bg-surface-subtle/80 border-b border-border/70 text-left cursor-pointer"
             >
-              <option value="sms">SMS</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="email">Email</option>
-              <option value="patient_app">Patient Companion App</option>
-            </select>
-          </div>
-
-          {/* 3. Connected Account / Delivery Channel */}
-          {channel === "patient_app" ? (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-                Delivery Destination
-              </label>
-              <div className="flex items-center gap-2.5 px-3 py-2.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-secondary">
-                <Smartphone className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                <span style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Direct Sync to Patient Companion App / Portal
+              <div className="flex items-center gap-2">
+                <Share2 className="w-3.5 h-3.5 text-fg-muted" />
+                <span className="text-xs font-bold uppercase tracking-wide" style={MUTED_STYLE}>
+                  Share Link
                 </span>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-                Connected Account
-              </label>
-              <select
-                value={connectedAccount}
-                onChange={(e) => setConnectedAccount(e.target.value)}
-                className={SELECT_STYLE}
-                style={SELECT_INLINE}
-              >
-                <option value="">Select {CHANNEL_CONFIG[channel].label} account...</option>
-                {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
-                  <option key={acc.value} value={acc.value}>
-                    {acc.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* 4. Combined Recipients Section (Fixed single client OR picker) */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-              {fixedClient ? "Recipient" : "Recipients"}
-            </label>
-            {fixedClient ? (
-              <div className="flex items-center justify-between px-3 py-2.5 bg-surface-subtle border border-border rounded-lg">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-fg truncate">{fixedClient.name}</p>
-                  <p className="text-xs text-fg-muted truncate">
-                    {channel === "email"
-                      ? fixedClient.email || "No email on file"
-                      : fixedClient.phone || fixedClient.email || "No contact info"}
-                  </p>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-surface border border-line text-fg-muted shrink-0">
-                  Fixed
-                </span>
-              </div>
-            ) : (
-              <ShareRecipientPicker
-                channel={channel}
-                selectedClients={selectedClients}
-                onClientsChange={setSelectedClients}
-                selectedLiterals={selectedLiterals}
-                onLiteralsChange={setSelectedLiterals}
+              <ChevronDown
+                className={`w-4 h-4 text-fg-muted transition-transform ${
+                  isShareBlockOpen ? "rotate-180" : ""
+                }`}
               />
+            </button>
+
+            {isShareBlockOpen && (
+              <div className="p-4 space-y-5 bg-surface">
+                {/* 2. Channel Dropdown */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                    Channel
+                  </label>
+                  <select
+                    value={channel}
+                    onChange={(e) => handleChannelChange(e.target.value as ShareChannel)}
+                    className={SELECT_STYLE}
+                    style={SELECT_INLINE}
+                  >
+                    <option value="sms">SMS</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">Email</option>
+                    <option value="patient_app">Patient Companion App</option>
+                  </select>
+                </div>
+
+                {/* 3. Connected Account / Delivery Channel */}
+                {channel === "patient_app" ? (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                      Delivery Destination
+                    </label>
+                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-secondary">
+                      <Smartphone className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                      <span style={{ fontFamily: "Outfit, sans-serif" }}>
+                        Direct Sync to Patient Companion App / Portal
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                      Connected Account
+                    </label>
+                    <select
+                      value={connectedAccount}
+                      onChange={(e) => setConnectedAccount(e.target.value)}
+                      className={SELECT_STYLE}
+                      style={SELECT_INLINE}
+                    >
+                      <option value="">Select {CHANNEL_CONFIG[channel].label} account...</option>
+                      {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
+                        <option key={acc.value} value={acc.value}>
+                          {acc.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* 4. Combined Recipients Section (Fixed single client OR picker) */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                    {fixedClient ? "Recipient" : "Recipients"}
+                  </label>
+                  {fixedClient ? (
+                    <div className="flex items-center justify-between px-3 py-2.5 bg-surface-subtle border border-border rounded-lg">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-fg truncate">{fixedClient.name}</p>
+                        <p className="text-xs text-fg-muted truncate">
+                          {channel === "email"
+                            ? fixedClient.email || "No email on file"
+                            : fixedClient.phone || fixedClient.email || "No contact info"}
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-surface border border-line text-fg-muted shrink-0">
+                        Fixed
+                      </span>
+                    </div>
+                  ) : (
+                    <ShareRecipientPicker
+                      channel={channel}
+                      selectedClients={selectedClients}
+                      onClientsChange={setSelectedClients}
+                      selectedLiterals={selectedLiterals}
+                      onLiteralsChange={setSelectedLiterals}
+                    />
+                  )}
+                </div>
+
+                {/* 5. Channel-specific message body panel */}
+                {channel === "sms" && <SmsPanel formUrl={formUrl} />}
+                {channel === "email" && <EmailPanel formName={target.name} formUrl={formUrl} />}
+                {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} />}
+                {channel === "patient_app" && <PatientAppPanel formName={target.name} />}
+              </div>
             )}
           </div>
-
-          {/* 5. Channel-specific message body panel */}
-          {channel === "sms" && <SmsPanel formUrl={formUrl} />}
-          {channel === "email" && <EmailPanel formName={target.name} formUrl={formUrl} />}
-          {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} />}
-          {channel === "patient_app" && <PatientAppPanel formName={target.name} />}
-        </div>
-
-        {/* Sticky footer */}
-        <div className="border-t border-border px-6 py-4 flex items-center justify-between flex-shrink-0 bg-surface">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-subtle transition-colors"
-            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            disabled={isSendDisabled}
-            className="px-5 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ fontFamily: "DM Sans, sans-serif" }}
-          >
-            {channelLabels[channel]}
-          </button>
-        </div>
+          )}
       </div>
-    </>
+    </CustomSideDrawer>
   );
 }

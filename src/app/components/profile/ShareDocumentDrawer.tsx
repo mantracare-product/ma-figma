@@ -5,6 +5,14 @@ import {
   X, Copy, Link2, MessageSquare, Mail, MessageCircle, Plus, Share2,
   FileText, FileCode, Check, Paperclip, Send, ChevronDown, User, UserPlus
 } from "lucide-react";
+import { CustomSideDrawer } from "../ui/drawer";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { toast } from "sonner";
 import VariablePickerButton from "../process/VariablePickerButton";
 import {
@@ -397,6 +405,7 @@ export default function ShareDocumentDrawer({
   const [selectedLiterals, setSelectedLiterals] = useState<ShareLiteralRecipient[]>([]);
   const [customInputVal, setCustomInputVal] = useState<string>("");
   const [isRecipientDropdownOpen, setIsRecipientDropdownOpen] = useState(false);
+  const [isShareBlockOpen, setIsShareBlockOpen] = useState(true);
   const recipientDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -540,54 +549,83 @@ export default function ShareDocumentDrawer({
     onClose();
   };
 
+  const baseFileName = documentTitle.replace(/\.(pdf|docx?|xlsx?|png|jpe?g)$/i, "");
+  const attachedFileName =
+    shareFormat === "pdf"
+      ? `${baseFileName}.pdf`
+      : shareFormat === "word"
+      ? `${baseFileName}.docx`
+      : documentTitle;
+
   return (
-    <>
-      {/* Backdrop */}
-      <div className="fixed inset-0 z-[750] bg-scrim/40 backdrop-blur-xs" onClick={onClose} />
-
-      {/* Panel */}
-      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-[800] w-full max-w-[520px] bg-surface shadow-2xl flex flex-col border-l border-line">
-        {/* Header */}
-        <div className="px-6 py-4.5 border-b border-line flex-shrink-0 bg-surface-subtle/80">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-primary-600 text-fg-on-emphasis flex items-center justify-center font-bold flex-shrink-0 shadow-xs">
-                <Share2 className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-fg-subtle mb-0.5" style={MUTED_STYLE}>
-                  SHARE DOCUMENT
-                </p>
-                <h2 className="text-sm font-bold truncate text-fg" style={LABEL_STYLE}>
-                  {documentTitle}
-                </h2>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-surface-strong text-fg-muted transition-colors flex-shrink-0 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+    <CustomSideDrawer
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-[540px] w-full"
+      zIndex={10020}
+      title={
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-fg-muted">
+            SHARE DOCUMENT
+          </p>
+          <h2
+            className="text-[17px] font-bold truncate text-fg mt-0.5"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {documentTitle}
+          </h2>
         </div>
+      }
+      footer={
+        <div className="flex w-full items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-4 rounded-xl border border-line text-sm font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handlePrimaryAction}
+            disabled={!hasValidRecipient}
+            className="h-10 px-5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5" />
+            {channelLabels[channel]}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-5 py-1">
+        {/* 1. Attached Document Card (same clean UI as Send Invoice) */}
+        <div className="rounded-xl border border-line bg-surface p-4 space-y-3 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Attached Document
+            </p>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              {shareFormat === "link" ? "Link Ready" : "Attached"}
+            </span>
+          </div>
 
-        {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          {/* 1. Share Format Dropdown */}
-          <CustomDropdown
-            label="Share Format"
-            options={formatOptions}
-            value={shareFormat}
-            onChange={(v) => setShareFormat(v as ShareDocumentFormat)}
-          />
-
-          {/* 2. Format Details & Attachment Indicator */}
           {shareFormat === "link" ? (
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-fg-secondary" style={LABEL_STYLE}>
-                Document Web Link
-              </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-fg-secondary">Share Mode</span>
+                <div className="w-36">
+                  <Select value={shareFormat} onValueChange={(v) => setShareFormat(v as ShareDocumentFormat)}>
+                    <SelectTrigger className="w-full h-8 px-2.5 rounded-lg border-line bg-surface text-xs font-semibold text-fg shadow-none">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="z-[999999]">
+                      <SelectItem value="pdf" className="text-xs">PDF (.pdf)</SelectItem>
+                      <SelectItem value="word" className="text-xs">Word (.docx)</SelectItem>
+                      {!hideLinkOption && <SelectItem value="link" className="text-xs">Web Link</SelectItem>}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               <div className="flex items-center gap-3 px-3.5 py-2 bg-surface-subtle border border-line rounded-xl">
                 <Link2 className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                 <span className="text-xs font-mono truncate flex-1 text-fg-tertiary">
@@ -597,7 +635,6 @@ export default function ShareDocumentDrawer({
                   type="button"
                   onClick={() => { navigator.clipboard.writeText(docUrl); toast.success("Document link copied to clipboard"); }}
                   className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-primary-fg-600 bg-surface hover:bg-primary-50 rounded-lg border border-line shrink-0 transition-colors cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Copy className="w-3 h-3" />
                   Copy
@@ -605,29 +642,66 @@ export default function ShareDocumentDrawer({
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3 p-2.5 bg-surface-subtle border border-line rounded-xl text-xs">
-              {shareFormat === "pdf" ? (
-                <div className="w-7 h-7 rounded-lg bg-accent-rose-100 text-accent-rose-fg-600 flex items-center justify-center shrink-0">
-                  <FileText className="w-3.5 h-3.5" />
-                </div>
-              ) : (
-                <div className="w-7 h-7 rounded-lg bg-primary-100 text-primary-fg-600 flex items-center justify-center shrink-0">
-                  <FileCode className="w-3.5 h-3.5" />
-                </div>
-              )}
+            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-subtle border border-line-subtle">
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  shareFormat === "pdf"
+                    ? "bg-rose-50 text-rose-600"
+                    : "bg-primary-50 text-primary-fg-600"
+                }`}
+              >
+                {shareFormat === "pdf" ? (
+                  <FileText className="w-4 h-4" />
+                ) : (
+                  <FileCode className="w-4 h-4" />
+                )}
+              </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-fg truncate text-xs">
-                  {documentTitle}.{shareFormat === "pdf" ? "pdf" : "docx"}
+                <p className="text-xs font-bold text-fg truncate">
+                  {attachedFileName}
                 </p>
-                <p className="text-[10px] text-fg-muted">
-                  {shareFormat === "pdf" ? "Attached as portable PDF file" : "Attached as editable Word document file"}
+                <p className="text-[11px] text-fg-muted">
+                  {shareFormat === "pdf" ? "Attached as PDF document" : "Attached as Word document"}
                 </p>
               </div>
-              <span className="px-2 py-0.5 bg-success-100 text-success-fg-800 text-[10px] font-bold rounded-md shrink-0">
-                Attached
-              </span>
+              <div className="w-32 shrink-0">
+                <Select value={shareFormat} onValueChange={(v) => setShareFormat(v as ShareDocumentFormat)}>
+                  <SelectTrigger className="w-full h-8 px-2.5 rounded-lg border-line bg-surface text-xs font-semibold text-fg shadow-none">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[999999]">
+                    <SelectItem value="pdf" className="text-xs">PDF (.pdf)</SelectItem>
+                    <SelectItem value="word" className="text-xs">Word (.docx)</SelectItem>
+                    {!hideLinkOption && <SelectItem value="link" className="text-xs">Web Link</SelectItem>}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           )}
+        </div>
+
+        {/* 2. Share Details Block (Channel, Account, Recipients, Message) */}
+        <div className="rounded-xl border border-line bg-surface-subtle/40 overflow-hidden shadow-2xs">
+          <button
+            type="button"
+            onClick={() => setIsShareBlockOpen((v) => !v)}
+            className="w-full px-4 py-3 flex items-center justify-between gap-2 bg-surface-subtle/80 border-b border-line-subtle text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              <Share2 className="w-3.5 h-3.5 text-fg-muted" />
+              <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Share Details
+              </span>
+            </div>
+            <ChevronDown
+              className={`w-4 h-4 text-fg-muted transition-transform ${
+                isShareBlockOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isShareBlockOpen && (
+            <div className="p-4 space-y-4 bg-surface">
 
           {/* 3. Delivery Channel Dropdown */}
           <CustomDropdown
@@ -787,30 +861,10 @@ export default function ShareDocumentDrawer({
           {channel === "sms" && <SmsPanel docUrl={docUrl} docName={documentTitle} format={shareFormat} />}
           {channel === "email" && <EmailPanel docName={documentTitle} docUrl={docUrl} clientName={selectedClients[0]?.name || ""} format={shareFormat} />}
           {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} />}
-        </div>
-
-        {/* Sticky footer */}
-        <div className="border-t border-line px-6 py-4 flex items-center justify-between flex-shrink-0 bg-surface">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-line text-xs font-semibold hover:bg-surface-subtle transition-colors text-fg-tertiary cursor-pointer"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            disabled={!hasValidRecipient}
-            className="flex items-center gap-1.5 px-5 py-2 bg-emphasis-soft-alt text-fg-on-emphasis rounded-xl text-xs font-bold hover:bg-emphasis-soft transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
-            style={{ fontFamily: "DM Sans, sans-serif" }}
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>{channelLabels[channel]}</span>
-          </button>
+            </div>
+          )}
         </div>
       </div>
-    </>
+    </CustomSideDrawer>
   );
 }

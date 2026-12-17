@@ -58,6 +58,7 @@ import { invoiceTitle } from "../../../lib/invoicePreview";
 import DocumentsTab from "../profile/DocumentsTab";
 import RecordPaymentModal from "./RecordPaymentModal";
 import ShareFormDrawer from "../webform/ShareFormDrawer";
+import SendInvoiceDrawer from "./SendInvoiceDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import {
   DropdownMenu,
@@ -162,6 +163,7 @@ export default function InvoiceDetailDrawer({
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
   const [isShareLinkOpen, setIsShareLinkOpen] = useState(false);
+  const [isSendInvoiceOpen, setIsSendInvoiceOpen] = useState(false);
   const [isCreateClaimOpen, setIsCreateClaimOpen] = useState(false);
   const [showScribeModal, setShowScribeModal] = useState(false);
   const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(null);
@@ -1700,36 +1702,34 @@ export default function InvoiceDetailDrawer({
                 type="button"
                 onClick={() => handleCreateSave("draft")}
                 disabled={!hasInvoiceAutomation()}
-                data-testid="save-draft-invoice"
-                className={`h-9 rounded-lg bg-surface-muted px-4 text-xs font-semibold text-fg-soft ${
-                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-strong cursor-pointer"
-                }`}
-              >
-                Save draft
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCreateSave("sent")}
-                disabled={!hasInvoiceAutomation()}
                 data-testid="save-send-invoice"
                 className={`h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs ${
                   !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-700 cursor-pointer"
                 }`}
               >
-                Save and send
+                Save
               </button>
             </>
           ) : (
             <>
               {liveInvoice.status !== "void" && (
-                <button
-                  type="button"
-                  onClick={() => setIsShareLinkOpen(true)}
-                  data-testid="send-invoice"
-                  className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
-                >
-                  Share Payment Link
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsShareLinkOpen(true)}
+                    className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
+                  >
+                    Generate Payment Link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsSendInvoiceOpen(true)}
+                    data-testid="send-invoice"
+                    className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
+                  >
+                    Send Invoice
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -1775,7 +1775,7 @@ export default function InvoiceDetailDrawer({
               }
             : null
         }
-        headerLabel="SHARE PAYMENT LINK"
+        headerLabel="GENERATE PAYMENT LINK"
         linkLabel="PAYMENT LINK"
         customUrl={`https://pay.mantra-assist.mock/${liveInvoice.id}`}
         fixedClient={{
@@ -1825,6 +1825,52 @@ export default function InvoiceDetailDrawer({
         onClose={() => setIsShareLinkOpen(false)}
         onSend={({ channel }) => {
           handleSendInvoice((channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"));
+        }}
+      />
+
+      <SendInvoiceDrawer
+        isOpen={isSendInvoiceOpen}
+        onClose={() => setIsSendInvoiceOpen(false)}
+        invoice={liveInvoice}
+        balanceDue={Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100)}
+        paymentAmountConfig={(() => {
+          const bal = Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100);
+          let nextInst: number | undefined;
+          let nextInstLabel: string | undefined;
+          const availableInstallments: Array<{ id: string; label: string; amount: number }> = [];
+          if (invoiceProcess?.allowInstallments && bal > 0) {
+            const resolved = resolveInstallmentStage(invoiceProcess, liveInvoice.total || 0, effectiveAmountPaid);
+            resolved.thresholds.forEach((threshold, idx) => {
+              if (threshold > effectiveAmountPaid + 0.009) {
+                const prev = idx === 0 ? 0 : resolved.thresholds[idx - 1];
+                const amt = Math.round(Math.max(0, threshold - Math.max(prev, effectiveAmountPaid)) * 100) / 100;
+                const instIdx = idx + 1;
+                const label =
+                  instIdx === 1
+                    ? "1st Installment"
+                    : instIdx === 2
+                    ? "2nd Installment"
+                    : instIdx === 3
+                    ? "3rd Installment"
+                    : `${instIdx}th Installment`;
+                if (amt > 0) availableInstallments.push({ id: `inst-${instIdx}`, label, amount: amt });
+                if (nextInst === undefined) {
+                  nextInst = Math.round(Math.max(0, threshold - effectiveAmountPaid) * 100) / 100;
+                  nextInstLabel = label;
+                }
+              }
+            });
+          }
+          return {
+            balanceDue: bal,
+            nextInstallment: nextInst,
+            nextInstallmentLabel: nextInstLabel,
+            availableInstallments,
+            currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+          };
+        })()}
+        onSendInvoice={({ channel }) => {
+          handleSendInvoice(channel);
         }}
       />
 

@@ -27,6 +27,7 @@ import RecordPaymentModal from "../components/invoices/RecordPaymentModal";
 import PaymentSettingsDrawer from "../components/invoices/PaymentSettingsDrawer";
 import PaymentDetailDrawer from "../components/invoices/PaymentDetailDrawer";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
+import SendInvoiceDrawer from "../components/invoices/SendInvoiceDrawer";
 import { resolveInstallmentStage } from "../../lib/useProcessStore";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
@@ -53,6 +54,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Send,
+  Link2,
 } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, Process, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
@@ -102,6 +104,7 @@ export default function Invoices() {
   const [isPaymentSettingsOpen, setIsPaymentSettingsOpen] = useState(false);
   const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<any | null>(null);
   const [shareLinkInvoice, setShareLinkInvoice] = useState<ClientInvoice | null>(null);
+  const [sendInvoiceTarget, setSendInvoiceTarget] = useState<ClientInvoice | null>(null);
   const [depClientId, setDepClientId] = useState("");
   const [depAmount, setDepAmount] = useState("");
   const [depMethod, setDepMethod] = useState("Bank Transfer");
@@ -915,13 +918,24 @@ export default function Invoices() {
                 },
               },
               {
-                label: "Share Payment Link",
-                icon: <Send className="w-3.5 h-3.5 text-primary-fg-600" />,
+                label: "Generate Payment Link",
+                icon: <Link2 className="w-3.5 h-3.5 text-primary-fg-600" />,
                 onClick: (inv) => {
                   if (inv.status !== "void") {
                     setShareLinkInvoice(inv);
                   } else {
-                    toast.error("Cannot share link for a void invoice");
+                    toast.error("Cannot generate link for a void invoice");
+                  }
+                },
+              },
+              {
+                label: "Send Invoice",
+                icon: <Send className="w-3.5 h-3.5 text-primary-fg-600" />,
+                onClick: (inv) => {
+                  if (inv.status !== "void") {
+                    setSendInvoiceTarget(inv);
+                  } else {
+                    toast.error("Cannot send a void invoice");
                   }
                 },
               },
@@ -1686,7 +1700,7 @@ export default function Invoices() {
               }
             : null
         }
-        headerLabel="SHARE PAYMENT LINK"
+        headerLabel="GENERATE PAYMENT LINK"
         linkLabel="PAYMENT LINK"
         customUrl={shareLinkInvoice ? `https://pay.mantra-assist.mock/${shareLinkInvoice.id}` : undefined}
         fixedClient={
@@ -1750,6 +1764,60 @@ export default function Invoices() {
               shareLinkInvoice.id,
               channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"
             );
+          }
+        }}
+      />
+
+      <SendInvoiceDrawer
+        isOpen={Boolean(sendInvoiceTarget)}
+        onClose={() => setSendInvoiceTarget(null)}
+        invoice={sendInvoiceTarget}
+        balanceDue={sendInvoiceTarget ? getInvoicePaidBreakdown(sendInvoiceTarget).balance : 0}
+        paymentAmountConfig={
+          sendInvoiceTarget
+            ? (() => {
+                const { totalPaid, balance } = getInvoicePaidBreakdown(sendInvoiceTarget);
+                let nextInst: number | undefined;
+                let nextInstLabel: string | undefined;
+                const availableInstallments: Array<{ id: string; label: string; amount: number }> = [];
+                const wf =
+                  invoiceWorkflows.find((w) => w.id === sendInvoiceTarget.processId) || invoiceProcess;
+                if (wf?.allowInstallments && balance > 0) {
+                  const resolved = resolveInstallmentStage(wf, sendInvoiceTarget.total || 0, totalPaid);
+                  resolved.thresholds.forEach((threshold, idx) => {
+                    if (threshold > totalPaid + 0.009) {
+                      const prev = idx === 0 ? 0 : resolved.thresholds[idx - 1];
+                      const amt = Math.round(Math.max(0, threshold - Math.max(prev, totalPaid)) * 100) / 100;
+                      const instIdx = idx + 1;
+                      const label =
+                        instIdx === 1
+                          ? "1st Installment"
+                          : instIdx === 2
+                          ? "2nd Installment"
+                          : instIdx === 3
+                          ? "3rd Installment"
+                          : `${instIdx}th Installment`;
+                      if (amt > 0) availableInstallments.push({ id: `inst-${instIdx}`, label, amount: amt });
+                      if (nextInst === undefined) {
+                        nextInst = Math.round(Math.max(0, threshold - totalPaid) * 100) / 100;
+                        nextInstLabel = label;
+                      }
+                    }
+                  });
+                }
+                return {
+                  balanceDue: balance,
+                  nextInstallment: nextInst,
+                  nextInstallmentLabel: nextInstLabel,
+                  availableInstallments,
+                  currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+                };
+              })()
+            : undefined
+        }
+        onSendInvoice={({ channel }) => {
+          if (sendInvoiceTarget) {
+            sendInvoice(sendInvoiceTarget.id, channel);
           }
         }}
       />
