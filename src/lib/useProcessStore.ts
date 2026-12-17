@@ -694,8 +694,8 @@ export function createDefaultStagesForEntity(entityType: EntityType, processIdPr
       },
       {
         id: `${processIdPrefix}-inv-payment-recorded`,
-        name: "Payment recorded",
-        description: "Payment or transaction has been received and recorded",
+        name: "Partial payment",
+        description: "Partial payment has been received and recorded",
         status: "active",
         color: "#3B82F6",
         systemCategory: "payment_recorded",
@@ -1515,6 +1515,36 @@ export function getStoredProcesses(): Process[] {
       } else if (p.name === "Insurance Verification" || p.name === "Insurance") {
         changed = true;
         return { ...p, name: "Insurance and Claims" };
+      }
+    }
+    return p;
+  });
+
+  // Normalize invoice workflows: remove legacy installment stages and use Draft -> Partial payment -> Paid -> Overdue
+  list = list.map((p) => {
+    if (p.entityType === "invoice") {
+      const hasInstallments =
+        Boolean(p.allowInstallments) ||
+        (p.stages || []).some((s) => /installment\s+recorded/i.test(s.name || ""));
+      if (hasInstallments) {
+        changed = true;
+        return {
+          ...p,
+          allowInstallments: false,
+          stages: createDefaultStagesForEntity("invoice", p.id),
+        };
+      }
+      const hasLegacyPaymentRecorded = (p.stages || []).some(
+        (s) => s.name === "Payment recorded"
+      );
+      if (hasLegacyPaymentRecorded) {
+        changed = true;
+        return {
+          ...p,
+          stages: (p.stages || []).map((s) =>
+            s.name === "Payment recorded" ? { ...s, name: "Partial payment" } : s
+          ),
+        };
       }
     }
     return p;

@@ -6,7 +6,7 @@ import { useInvoices } from "../../context/InvoiceContext";
 import { getStoredClaims } from "../../../lib/claimsStore";
 import { getAllClaimPayments } from "../../../lib/claimPayments";
 import { claimAmounts } from "../../../lib/claimAmounts";
-import { linkPayment, linkPaymentPartToClaim } from "../../../lib/paymentLinking";
+import { getPaymentUnallocatedBalance, linkPayment, linkPaymentPartToClaim } from "../../../lib/paymentLinking";
 import { migratePayments, isUnlinkedPayment } from "../../../lib/claimInvoiceMigration";
 import { fmtMoney } from "../../../lib/regionMoney";
 import type { Payment } from "../../types/invoiceTypes";
@@ -44,7 +44,8 @@ export function LinkPaymentDrawer({ paymentId, onClose }: { paymentId: string; o
     return () => window.removeEventListener("mantra_payments_changed", h);
   }, []);
   const pay = useMemo(() => readPayment(paymentId), [paymentId, tick]);
-  const unlinked = !!pay && isUnlinkedPayment(pay);
+  const remaining = pay ? getPaymentUnallocatedBalance(pay) : 0;
+  const canLink = !!pay && remaining > 0;
 
   const rows: Row[] = useMemo(() => {
     if (!pay) return [];
@@ -67,7 +68,6 @@ export function LinkPaymentDrawer({ paymentId, onClose }: { paymentId: string; o
   }, [pay, invoices, tick]);
 
   if (!pay) return null;
-  const remaining = pay.amount;
   const shown = showAll ? rows : rows.slice(0, 5);
   const amountFor = (r: Row) => amounts[r.key] ?? String(Math.min(remaining, r.due));
 
@@ -94,7 +94,7 @@ export function LinkPaymentDrawer({ paymentId, onClose }: { paymentId: string; o
       <div className="mx-auto flex max-w-3xl flex-col gap-4 py-2" data-testid="link-drawer">
         <div className="grid grid-cols-2 gap-4 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-4">
           {([
-            ["Unlinked", fmtMoney(remaining)],
+            [isUnlinkedPayment(pay) ? "Unlinked" : "Balance", fmtMoney(remaining)],
             ["Date", fmtDate(pay.paymentDate)],
             ["Method", pay.method.replace("_", " ")],
             ["Reference", pay.utr || pay.receiptNumber || "None"],
@@ -102,7 +102,7 @@ export function LinkPaymentDrawer({ paymentId, onClose }: { paymentId: string; o
             <div key={l}><p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">{l}</p><p className="mt-1 text-sm font-semibold capitalize text-fg tabular-nums" data-testid={`link-${l.toLowerCase()}`}>{v}</p></div>
           ))}
         </div>
-        {!unlinked ? (
+        {!canLink ? (
           <p className="text-sm text-fg-muted">This payment is already linked.</p>
         ) : rows.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center text-sm text-fg-muted">No open invoices or claims for this {pay.clientId ? "client" : "insurer"}.</p>

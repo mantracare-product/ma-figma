@@ -649,15 +649,6 @@ function ProcessSettingsDropdown({
   const hasNonBooked = showNonBooked !== undefined;
   const summary: { label: string; value: string; active: boolean }[] = [
     { label: "Default", value: isDefault ? "Yes" : "No", active: isDefault },
-    ...(isInvoiceWorkflow
-      ? [
-          {
-            label: "Installments",
-            value: allowInstallments ? `${installmentCount} (${installmentBasePercent}%)` : "Off",
-            active: allowInstallments,
-          },
-        ]
-      : []),
     ...(hasNonBooked ? [{ label: "Non-booked", value: showNonBooked ? "On" : "Off", active: Boolean(showNonBooked) }] : []),
     { label: "Disabled", value: temporarilyDisabled ? "On" : "Off", active: temporarilyDisabled },
   ];
@@ -736,97 +727,6 @@ function ProcessSettingsDropdown({
           <Row title="Temporary Disable" hint="Pause this workflow without deleting it.">
             <Toggle checked={temporarilyDisabled} onChange={onTemporarilyDisabledChange} label="Temporary Disable" />
           </Row>
-          {isInvoiceWorkflow && (
-            <>
-              <div className="my-1 border-t border-line-subtle" />
-              <Row title="Allow Installments" hint="Collect invoice payment across multiple installments.">
-                <Toggle
-                  checked={allowInstallments}
-                  onChange={(v) => onAllowInstallmentsChange?.(v)}
-                  label="Allow Installments"
-                />
-              </Row>
-              {allowInstallments && (
-                <div className="px-3 pb-2.5 pt-1 space-y-2.5">
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wide text-fg-muted mb-1">
-                        No. of Installments
-                      </label>
-                      <input
-                        type="number"
-                        min={2}
-                        max={24}
-                        value={installmentCount}
-                        onChange={(e) => {
-                          const next = Math.max(2, Math.min(24, parseInt(e.target.value, 10) || 2));
-                          onInstallmentCountChange?.(next);
-                        }}
-                        className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg focus:outline-none focus:border-primary-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wide text-fg-muted mb-1">
-                        Base Amount (%)
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={99}
-                        value={installmentBasePercent}
-                        onChange={(e) => {
-                          const next = Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1));
-                          onInstallmentBasePercentChange?.(next);
-                        }}
-                        className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-semibold text-fg focus:outline-none focus:border-primary-500"
-                      />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-fg-muted bg-surface-subtle rounded-lg px-2.5 py-1.5 border border-line-subtle">
-                    First payment: <b className="text-fg">{installmentBasePercent}%</b> mandatory · Remaining{" "}
-                    <b className="text-fg">{Math.max(0, 100 - installmentBasePercent)}%</b> split evenly across{" "}
-                    <b className="text-fg">{Math.max(1, installmentCount - 1)}</b> installment
-                    {installmentCount - 1 === 1 ? "" : "s"} (
-                    <b className="text-fg">
-                      {((Math.max(0, 100 - installmentBasePercent)) / Math.max(1, installmentCount - 1)).toFixed(1)}%
-                    </b>{" "}
-                    each)
-                  </p>
-                </div>
-              )}
-              <div className="my-1 border-t border-line-subtle" />
-              <div className="px-3 py-2 space-y-1.5">
-                <p className="text-[12px] font-semibold text-fg">Default Invoice Template</p>
-                <p className="text-[10.5px] text-fg-muted">
-                  Used when opening View Document on invoices.
-                </p>
-                <Select
-                  value={getDefaultDocumentTemplateId("invoice")}
-                  onValueChange={(tplId) => {
-                    setDefaultDocumentTemplate("invoice", tplId);
-                    toast.success("Default invoice document template updated");
-                  }}
-                >
-                  <SelectTrigger className="w-full h-8 text-xs bg-surface border border-line rounded-lg">
-                    <SelectValue placeholder="Select default template" />
-                  </SelectTrigger>
-                  <SelectContent className="z-[999999]">
-                    {getStoredDocumentTemplates()
-                      .filter(
-                        (t) =>
-                          t.entities?.includes("invoice") ||
-                          (t.category || "").toLowerCase() === "invoices"
-                      )
-                      .map((tpl) => (
-                        <SelectItem key={tpl.id} value={tpl.id} className="text-xs">
-                          {tpl.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </>
-          )}
         </div>
       )}
     </div>
@@ -4138,33 +4038,6 @@ export default function Process() {
                           toast.success(v ? "Temporary disable enabled" : "Temporary disable disabled");
                         }}
                         isInvoiceWorkflow={selectedProcessData.entityType === "invoice"}
-                        allowInstallments={Boolean(selectedProcessData.allowInstallments)}
-                        onAllowInstallmentsChange={(v) => {
-                          const count = selectedProcessData.installmentCount || 3;
-                          const base = selectedProcessData.installmentBasePercent || 30;
-                          if (v) {
-                            const nextStages = buildInstallmentStages(selectedProcessData.stages || [], count);
-                            handleUpdateProcess({
-                              allowInstallments: true,
-                              installmentCount: count,
-                              installmentBasePercent: base,
-                              stages: nextStages,
-                            });
-                            toast.success(`Installments enabled with ${count} stages`);
-                          } else {
-                            handleUpdateProcess({ allowInstallments: false });
-                            toast.info("Installments disabled");
-                          }
-                        }}
-                        installmentCount={selectedProcessData.installmentCount || 3}
-                        onInstallmentCountChange={(n) => {
-                          const nextStages = buildInstallmentStages(selectedProcessData.stages || [], n);
-                          handleUpdateProcess({ installmentCount: n, stages: nextStages });
-                        }}
-                        installmentBasePercent={selectedProcessData.installmentBasePercent || 30}
-                        onInstallmentBasePercentChange={(p) => {
-                          handleUpdateProcess({ installmentBasePercent: p });
-                        }}
                       />
                     </div>
                   </div>

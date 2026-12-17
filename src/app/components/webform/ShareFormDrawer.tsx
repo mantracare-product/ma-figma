@@ -272,28 +272,10 @@ export default function ShareFormDrawer({
 }: ShareFormDrawerProps) {
   const [channel, setChannel] = useState<ShareChannel>("sms");
   const [connectedAccount, setConnectedAccount] = useState<string>("");
-  const [amountMode, setAmountMode] = useState<"none" | "installments" | "custom">(initialAmountMode || "none");
+  const [amountMode, setAmountMode] = useState<"balance" | "custom">(initialAmountMode || "balance");
   const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
-  const [selectedInstallmentIds, setSelectedInstallmentIds] = useState<string[]>([]);
-  const [isInstallmentDropdownOpen, setIsInstallmentDropdownOpen] = useState(false);
-  const installmentDropdownRef = useRef<HTMLDivElement>(null);
   const [customInputType, setCustomInputType] = useState<"amount" | "percent">("amount");
   const [customAmountStr, setCustomAmountStr] = useState<string>("");
-
-  // Close installment multi-select dropdown on outside click
-  useEffect(() => {
-    if (!isInstallmentDropdownOpen) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (
-        installmentDropdownRef.current &&
-        !installmentDropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsInstallmentDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [isInstallmentDropdownOpen]);
 
   // Parallel recipient arrays: selectedClients and selectedLiterals
   const [selectedClients, setSelectedClients] = useState<ShareClient[]>(() =>
@@ -308,9 +290,7 @@ export default function ShareFormDrawer({
       setConnectedAccount("");
       setSelectedClients(fixedClient ? [fixedClient] : []);
       setSelectedLiterals([]);
-      setAmountMode(initialAmountMode || "none");
-      setSelectedInstallmentIds([]);
-      setIsInstallmentDropdownOpen(false);
+      setAmountMode(initialAmountMode || "balance");
       setCustomInputType("amount");
       setIsShareBlockOpen(true);
       setCustomAmountStr(
@@ -324,14 +304,6 @@ export default function ShareFormDrawer({
   const maxAllowed = paymentAmountConfig
     ? Math.max(0, Math.round(paymentAmountConfig.balanceDue * 100) / 100)
     : 0;
-  const availableInstallments = paymentAmountConfig?.availableInstallments || [];
-  const selectedInstallments = availableInstallments.filter((inst) =>
-    selectedInstallmentIds.includes(inst.id)
-  );
-  const selectedInstallmentsTotal = Math.min(
-    maxAllowed,
-    Math.round(selectedInstallments.reduce((sum, inst) => sum + inst.amount, 0) * 100) / 100
-  );
 
   const parsedCustom = parseFloat(customAmountStr);
   const computedCustomAmount =
@@ -342,23 +314,19 @@ export default function ShareFormDrawer({
       : Math.round(parsedCustom * 100) / 100;
 
   const activeRequestedAmount = paymentAmountConfig
-    ? amountMode === "none"
-      ? undefined
-      : amountMode === "installments"
-      ? selectedInstallmentsTotal
+    ? amountMode === "balance"
+      ? maxAllowed
       : computedCustomAmount
     : undefined;
 
   const isAmountInvalid = Boolean(
     paymentAmountConfig &&
-      ((amountMode === "installments" &&
-        (selectedInstallmentIds.length === 0 || selectedInstallmentsTotal <= 0)) ||
-        (amountMode === "custom" &&
-          (isNaN(parsedCustom) ||
-            parsedCustom <= 0 ||
-            (customInputType === "percent"
-              ? parsedCustom > 100
-              : computedCustomAmount > maxAllowed + 0.001))))
+      amountMode === "custom" &&
+      (isNaN(parsedCustom) ||
+        parsedCustom <= 0 ||
+        (customInputType === "percent"
+          ? parsedCustom > 100
+          : computedCustomAmount > maxAllowed + 0.001))
   );
   const sym = paymentAmountConfig?.currencySymbol || "₹";
 
@@ -389,10 +357,8 @@ export default function ShareFormDrawer({
   const handlePrimaryAction = () => {
     if (onApplyPaymentLink) {
       const linkLabelText =
-        amountMode === "none"
-          ? "Open Amount"
-          : amountMode === "installments"
-          ? selectedInstallments.map((i) => i.label).join(" + ") + ` (${sym}${selectedInstallmentsTotal.toFixed(2)})`
+        amountMode === "balance"
+          ? `Balance Amount (${sym}${maxAllowed.toFixed(2)})`
           : customInputType === "percent"
           ? `${parsedCustom}% (${sym}${computedCustomAmount.toFixed(2)})`
           : `Custom (${sym}${computedCustomAmount.toFixed(2)})`;
@@ -482,9 +448,8 @@ export default function ShareFormDrawer({
               <Select
                 value={amountMode}
                 onValueChange={(val) => {
-                  const next = val as "none" | "installments" | "custom";
+                  const next = val as "balance" | "custom";
                   setAmountMode(next);
-                  setIsInstallmentDropdownOpen(false);
                   if (next === "custom" && !customAmountStr) {
                     setCustomAmountStr(customInputType === "percent" ? "100" : String(maxAllowed));
                   }
@@ -494,78 +459,10 @@ export default function ShareFormDrawer({
                   <SelectValue placeholder="Select amount option" />
                 </SelectTrigger>
                 <SelectContent className="z-[999999]">
-                  <SelectItem value="none">No Fixed Amount</SelectItem>
-                  {availableInstallments.length > 0 && (
-                    <SelectItem value="installments">Available Installments</SelectItem>
-                  )}
+                  <SelectItem value="balance">Balance Amount</SelectItem>
                   <SelectItem value="custom">Custom Amount</SelectItem>
                 </SelectContent>
               </Select>
-
-              {amountMode === "installments" && (
-                <div className="space-y-1.5" ref={installmentDropdownRef}>
-                  <label className="block text-xs font-semibold text-fg-secondary">
-                    Select Installments
-                  </label>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setIsInstallmentDropdownOpen((o) => !o)}
-                      className="w-full h-10 px-3 bg-surface border border-border rounded-lg text-sm flex items-center justify-between gap-2 hover:border-primary-400 transition-colors cursor-pointer"
-                    >
-                      <span className={`truncate ${selectedInstallments.length === 0 ? "text-fg-muted" : "text-fg font-medium"}`}>
-                        {selectedInstallments.length === 0
-                          ? "Choose one or more installments..."
-                          : `${selectedInstallments.map((i) => i.label).join(", ")} (${sym}${selectedInstallmentsTotal.toFixed(2)})`}
-                      </span>
-                      <ChevronDown className={`w-4 h-4 text-fg-muted shrink-0 transition-transform ${isInstallmentDropdownOpen ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {isInstallmentDropdownOpen && (
-                      <div className="absolute left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-[999] py-1 max-h-56 overflow-y-auto">
-                        {availableInstallments.map((inst) => {
-                          const checked = selectedInstallmentIds.includes(inst.id);
-                          return (
-                            <button
-                              key={inst.id}
-                              type="button"
-                              onClick={() =>
-                                setSelectedInstallmentIds((prev) =>
-                                  prev.includes(inst.id)
-                                    ? prev.filter((id) => id !== inst.id)
-                                    : [...prev, inst.id]
-                                )
-                              }
-                              className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-surface-subtle transition-colors cursor-pointer"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span
-                                  className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                                    checked
-                                      ? "bg-primary-600 border-primary-600 text-white"
-                                      : "border-line bg-surface"
-                                  }`}
-                                >
-                                  {checked && <Check className="w-3 h-3" />}
-                                </span>
-                                <span className="text-sm font-medium text-fg truncate">{inst.label}</span>
-                              </div>
-                              <span className="text-xs font-semibold text-fg-secondary tabular-nums shrink-0">
-                                {sym}{inst.amount.toFixed(2)}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                  {selectedInstallmentIds.length === 0 && (
-                    <p className="text-[11px] text-danger-fg-600 font-medium">
-                      Select at least one installment.
-                    </p>
-                  )}
-                </div>
-              )}
 
               {amountMode === "custom" && (
                 <div className="space-y-1.5">

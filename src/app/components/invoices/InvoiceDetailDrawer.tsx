@@ -75,7 +75,7 @@ import {
   FIELD_REGISTRY_EVENT,
 } from "../../context/FieldRegistryContext";
 import { useOrganization } from "../../context/OrganizationContext";
-import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage, resolveInstallmentStage, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
+import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
 import UnlinkedBanner from "../payments/UnlinkedBanner";
 import PaymentRowMenu from "../payments/PaymentRowMenu";
@@ -1388,29 +1388,12 @@ export default function InvoiceDetailDrawer({
                         }
                         const newPaidTotal = Math.round((effectiveAmountPaid + pmt.amount) * 100) / 100;
                         const isFullPaid = newPaidTotal + 0.009 >= (liveInvoice.total || 0) && (liveInvoice.total || 0) > 0;
-                        let targetStatus: InvoiceStatus = isFullPaid ? "paid" : "partial";
-                        let targetLabel = isFullPaid ? "Full Paid" : "Payment recorded";
-                        let targetStage = isFullPaid
+                        const targetStatus: InvoiceStatus = isFullPaid ? "paid" : "partial";
+                        const targetLabel = isFullPaid ? "Paid" : "Partial payment";
+                        const targetStage = isFullPaid
                           ? (invoiceStages.find((s) => /full\s*paid|^paid$|won/i.test(s.name.trim())) || invoiceStages[invoiceStages.length - 1])
-                          : (invoiceStages.find((s) => /payment|partial|record/i.test(s.name)) || invoiceStages[1] || invoiceStages[0]);
-                        let shouldAdvanceStage = true;
-
-                        if (invoiceProcess?.allowInstallments) {
-                          const resolved = resolveInstallmentStage(invoiceProcess, liveInvoice.total || 0, newPaidTotal);
-                          if (resolved.isFullPaid) {
-                            targetStatus = "paid";
-                            targetStage = resolved.stage || targetStage;
-                            targetLabel = resolved.label || "Paid";
-                          } else if (resolved.reachedCount === 0) {
-                            shouldAdvanceStage = false;
-                            targetStatus = liveInvoice.status;
-                            targetLabel = liveInvoice.statusLabel || "Draft";
-                          } else {
-                            targetStatus = "partial";
-                            targetStage = resolved.stage || targetStage;
-                            targetLabel = resolved.label || targetLabel;
-                          }
-                        }
+                          : (invoiceStages.find((s) => /partial|payment\s*recorded/i.test(s.name)) || invoiceStages[1] || invoiceStages[0]);
+                        const shouldAdvanceStage = newPaidTotal > 0;
 
                         recordPayment([
                           {
@@ -1784,44 +1767,10 @@ export default function InvoiceDetailDrawer({
           email: liveInvoice.clientEmail || "",
           phone: liveInvoice.clientPhone || "",
         }}
-        paymentAmountConfig={(() => {
-          const bal = Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100);
-          let nextInst: number | undefined;
-          let nextInstLabel: string | undefined;
-          const availableInstallments: Array<{ id: string; label: string; amount: number }> = [];
-          if (invoiceProcess?.allowInstallments && bal > 0) {
-            const resolved = resolveInstallmentStage(invoiceProcess, liveInvoice.total || 0, effectiveAmountPaid);
-            resolved.thresholds.forEach((threshold, idx) => {
-              if (threshold > effectiveAmountPaid + 0.009) {
-                const prev = idx === 0 ? 0 : resolved.thresholds[idx - 1];
-                const amt = Math.round(Math.max(0, threshold - Math.max(prev, effectiveAmountPaid)) * 100) / 100;
-                const instIdx = idx + 1;
-                const label =
-                  instIdx === 1
-                    ? "1st Installment"
-                    : instIdx === 2
-                    ? "2nd Installment"
-                    : instIdx === 3
-                    ? "3rd Installment"
-                    : `${instIdx}th Installment`;
-                if (amt > 0) {
-                  availableInstallments.push({ id: `inst-${instIdx}`, label, amount: amt });
-                }
-                if (nextInst === undefined) {
-                  nextInst = Math.round(Math.max(0, threshold - effectiveAmountPaid) * 100) / 100;
-                  nextInstLabel = label;
-                }
-              }
-            });
-          }
-          return {
-            balanceDue: bal,
-            nextInstallment: nextInst,
-            nextInstallmentLabel: nextInstLabel,
-            availableInstallments,
-            currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
-          };
-        })()}
+        paymentAmountConfig={{
+          balanceDue: Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100),
+          currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+        }}
         onClose={() => setIsShareLinkOpen(false)}
         onSend={({ channel }) => {
           handleSendInvoice((channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"));
@@ -1833,42 +1782,10 @@ export default function InvoiceDetailDrawer({
         onClose={() => setIsSendInvoiceOpen(false)}
         invoice={liveInvoice}
         balanceDue={Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100)}
-        paymentAmountConfig={(() => {
-          const bal = Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100);
-          let nextInst: number | undefined;
-          let nextInstLabel: string | undefined;
-          const availableInstallments: Array<{ id: string; label: string; amount: number }> = [];
-          if (invoiceProcess?.allowInstallments && bal > 0) {
-            const resolved = resolveInstallmentStage(invoiceProcess, liveInvoice.total || 0, effectiveAmountPaid);
-            resolved.thresholds.forEach((threshold, idx) => {
-              if (threshold > effectiveAmountPaid + 0.009) {
-                const prev = idx === 0 ? 0 : resolved.thresholds[idx - 1];
-                const amt = Math.round(Math.max(0, threshold - Math.max(prev, effectiveAmountPaid)) * 100) / 100;
-                const instIdx = idx + 1;
-                const label =
-                  instIdx === 1
-                    ? "1st Installment"
-                    : instIdx === 2
-                    ? "2nd Installment"
-                    : instIdx === 3
-                    ? "3rd Installment"
-                    : `${instIdx}th Installment`;
-                if (amt > 0) availableInstallments.push({ id: `inst-${instIdx}`, label, amount: amt });
-                if (nextInst === undefined) {
-                  nextInst = Math.round(Math.max(0, threshold - effectiveAmountPaid) * 100) / 100;
-                  nextInstLabel = label;
-                }
-              }
-            });
-          }
-          return {
-            balanceDue: bal,
-            nextInstallment: nextInst,
-            nextInstallmentLabel: nextInstLabel,
-            availableInstallments,
-            currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
-          };
-        })()}
+        paymentAmountConfig={{
+          balanceDue: Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100),
+          currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+        }}
         onSendInvoice={({ channel }) => {
           handleSendInvoice(channel);
         }}

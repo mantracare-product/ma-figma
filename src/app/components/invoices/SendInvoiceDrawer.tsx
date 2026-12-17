@@ -80,7 +80,7 @@ export default function SendInvoiceDrawer({
   const [linkDrawerState, setLinkDrawerState] = useState<{
     open: boolean;
     editingId: string | null;
-    initialMode: "none" | "installments" | "custom";
+    initialMode: "balance" | "custom";
   }>({ open: false, editingId: null, initialMode: "custom" });
 
   const roundedBalance = Math.max(0, Math.round(balanceDue * 100) / 100);
@@ -312,7 +312,7 @@ export default function SendInvoiceDrawer({
                         setLinkDrawerState({
                           open: true,
                           editingId: lnk.id,
-                          initialMode: lnk.amount ? "custom" : "none",
+                          initialMode: lnk.id === "default-full" ? "balance" : "custom",
                         })
                       }
                       className="p-1.5 rounded-lg hover:bg-surface text-fg-muted hover:text-primary-fg-600 transition-colors cursor-pointer"

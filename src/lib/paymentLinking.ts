@@ -42,6 +42,18 @@ const setPaid = (inv: ClientInvoice, delta: number): ClientInvoice => {
   } as ClientInvoice;
 };
 
+export const getPaymentUnallocatedBalance = (p: Payment): number => {
+  const amt = Number(p.amount) || 0;
+  if (!(amt > 0)) return 0;
+  if (isUnlinkedPayment(p)) return round(amt);
+  const allocs = (p as any).allocations;
+  if (Array.isArray(allocs) && allocs.length > 0) {
+    const allocated = allocs.reduce((s: number, a: any) => s + (Number(a.amount) || 0), 0);
+    return Math.max(0, round(amt - allocated));
+  }
+  return 0;
+};
+
 export const unlinkedPayments = (list: Payment[] = payments()) => list.filter(isUnlinkedPayment);
 export const unlinkedTotal = (clientId?: string) =>
   round(unlinkedPayments().filter((p) => !clientId || p.clientId === clientId).reduce((s, p) => s + p.amount, 0));
@@ -55,16 +67,34 @@ export function linkPayment(paymentId: string, invoiceId: string, amount?: numbe
   const inv = invs.find((i) => i.id === invoiceId);
   if (!p) return { ok: false, error: "Payment not found" };
   if (!inv) return { ok: false, error: "Invoice not found" };
-  if (p.invoiceId && p.invoiceId !== "UNLINKED") return { ok: false, error: "Already linked" };
-  const take = round(amount ?? p.amount);
-  const due = round(inv.total - (inv.amountPaid || 0));
+  const avail = getPaymentUnallocatedBalance(p);
+  if (!(avail > 0)) return { ok: false, error: "Already linked" };
+  const take = round(amount ?? avail);
   if (!(take > 0)) return { ok: false, error: "Enter an amount" };
-  if (take > p.amount) return { ok: false, error: "More than the payment" };
-  if (take > due) return { ok: false, error: "More than the invoice balance" };
+  if (take > avail + 0.001) return { ok: false, error: "More than the remaining balance" };
 
   const now = new Date().toISOString();
   let next: Payment[];
-  if (take === p.amount) {
+  if (!isUnlinkedPayment(p)) {
+    const existingAllocs: Array<{ invoiceId: string; invoiceNumber?: string; amount: number }> = Array.isArray((p as any).allocations)
+      ? (p as any).allocations
+      : [];
+    const idx = existingAllocs.findIndex((a) => a.invoiceId === invoiceId);
+    const nextAllocs =
+      idx >= 0
+        ? existingAllocs.map((a, i) => (i === idx ? { ...a, amount: round((Number(a.amount) || 0) + take) } : a))
+        : [...existingAllocs, { invoiceId, invoiceNumber: inv.invoiceNumber || inv.id, amount: take }];
+    next = all.map((x) =>
+      x.id === p.id
+        ? ({
+            ...x,
+            allocations: nextAllocs,
+            invoiceNumber: nextAllocs.map((a) => a.invoiceNumber || a.invoiceId).join(", "),
+            linkedAt: now,
+          } as any)
+        : x
+    );
+  } else if (take === p.amount) {
     next = all.map((x) => (x.id === p.id ? { ...x, invoiceId, linkedAt: now, isUnlinked: false } : x));
   } else {
     const child: Payment = {

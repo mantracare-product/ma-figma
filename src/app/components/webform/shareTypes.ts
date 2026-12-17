@@ -20,21 +20,9 @@ export interface ShareLiteralRecipient {
   value: string;
 }
 
-export interface ShareInstallmentOption {
-  id: string;
-  label: string;
-  amount: number;
-}
-
 export interface SharePaymentAmountConfig {
   /** Maximum allowed amount (remaining balance or billed total if nothing paid). */
   balanceDue: number;
-  /** Optional next installment amount (when workflow has installments enabled). */
-  nextInstallment?: number;
-  /** Optional label for the next installment (e.g. "2nd Installment"). */
-  nextInstallmentLabel?: string;
-  /** Optional list of remaining unpaid installments for multi-select. */
-  availableInstallments?: ShareInstallmentOption[];
   /** Currency symbol for display (e.g. "₹" or "$"). */
   currencySymbol?: string;
 }
@@ -50,10 +38,10 @@ export interface ShareFormDrawerProps {
   customUrl?: string;
   /** When set, locks the recipient to this single client (disables multi-select). */
   fixedClient?: ShareClient;
-  /** Optional payment link amount picker (No fixed amount / Installments / Custom). */
+  /** Optional payment link amount picker (Balance Amount / Custom). */
   paymentAmountConfig?: SharePaymentAmountConfig;
   /** Optional initial amount mode when opened from Send Invoice dropdown. */
-  initialAmountMode?: "none" | "installments" | "custom";
+  initialAmountMode?: "balance" | "custom";
   /** Optional callback when used as a payment link picker/editor inside Send Invoice. */
   onApplyPaymentLink?: (link: { url: string; label: string; amount?: number }) => void;
   /** Optional z-index override (useful when nested above another drawer). */
