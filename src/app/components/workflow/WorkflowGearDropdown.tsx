@@ -50,7 +50,7 @@ export interface WorkflowGearDropdownProps {
   /** System workflows (managed by Mantra) cannot be edited by a clinic. */
   readOnly?: boolean;
   /** Extra entries shown above the standard ones (e.g. a page's own settings). */
-  extraItems?: Array<{ label: string; onClick: () => void; testId?: string }>;
+  extraItems?: Array<{ label: string; icon?: React.ReactNode; onClick: () => void; testId?: string }>;
 }
 
 export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
@@ -321,6 +321,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                 data-testid={it.testId}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-secondary focus:bg-surface-muted hover:bg-surface-muted data-[highlighted]:bg-surface-muted rounded-lg cursor-pointer transition-colors outline-none"
               >
+                {it.icon}
                 <span className="whitespace-nowrap">{it.label}</span>
               </DropdownMenuItem>
             ))}

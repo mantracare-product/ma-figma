@@ -11,9 +11,10 @@ interface ModalProps {
   footer?: ReactNode;
   maxWidth?: "sm" | "md" | "md-plus" | "lg" | "xl" | "2xl" | "voice-lib" | "custom-field";
   zIndex?: number;
+  backdropClassName?: string;
 }
 
-export function Modal({ isOpen, onClose, title, headerAction, children, footer, maxWidth = "md", zIndex = 10002 }: ModalProps) {
+export function Modal({ isOpen, onClose, title, headerAction, children, footer, maxWidth = "md", zIndex = 10002, backdropClassName }: ModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -88,7 +89,9 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
   // Standard modal behavior for other sizes
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 bg-scrim/50 backdrop-blur-sm p-4 overflow-y-auto"
+      className={`fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 p-4 overflow-y-auto ${
+        backdropClassName || "bg-scrim/50 backdrop-blur-sm"
+      }`}
       style={{ zIndex }}
       onClick={onClose}
     >

@@ -687,6 +687,7 @@ export default function Invoices() {
               extraItems={[
                 {
                   label: "Payment settings",
+                  icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted shrink-0" />,
                   onClick: () => setIsPaymentSettingsOpen(true),
                   testId: "payment-settings-menu-item",
                 },

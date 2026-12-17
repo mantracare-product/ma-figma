@@ -2,6 +2,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { CustomSideDrawer } from "../ui/drawer";
+import { Modal } from "../ui/Modal";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import PageTopBar from "../layout/PageTopBar";
 import { TableComponent, TableColumn, TableRowAction } from "../ui/TableComponent";
 import {
@@ -37,6 +45,9 @@ export default function PaymentSettingsDrawer({
   const [types, setTypes] = useState<PaymentOptionItem[]>(getPaymentTypes);
   const [providers, setProviders] = useState<PaymentOptionItem[]>(getInsuranceProviders);
   const [inputValue, setInputValue] = useState("");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [addKind, setAddKind] = useState<"methods" | "types" | "providers">(initialTab);
+  const [addName, setAddName] = useState("");
 
   useEffect(() => {
     if (isOpen) setActiveTab(initialTab);
@@ -65,29 +76,38 @@ export default function PaymentSettingsDrawer({
     return items.filter((item) => item.name.toLowerCase().includes(q));
   }, [items, inputValue]);
 
-  const handleAdd = () => {
-    const val = inputValue.trim();
+  const openAddModal = () => {
+    setAddKind(activeTab);
+    setAddName("");
+    setIsAddModalOpen(true);
+  };
+
+  const handleConfirmAdd = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const val = addName.trim();
     if (!val) {
       toast.error(
-        activeTab === "methods"
-          ? "Type a method name first"
-          : activeTab === "types"
-          ? "Type a type name first"
-          : "Type an insurance provider name first"
+        addKind === "methods"
+          ? "Please enter a method name"
+          : addKind === "types"
+          ? "Please enter a type name"
+          : "Please enter an insurance provider name"
       );
       return;
     }
-    if (activeTab === "methods") {
+    if (addKind === "methods") {
       setMethods(addPaymentMethod(val));
       toast.success(`Added method "${val}"`);
-    } else if (activeTab === "types") {
+    } else if (addKind === "types") {
       setTypes(addPaymentType(val));
       toast.success(`Added type "${val}"`);
     } else {
       setProviders(addInsuranceProvider(val));
       toast.success(`Added insurance provider "${val}"`);
     }
-    setInputValue("");
+    setActiveTab(addKind);
+    setIsAddModalOpen(false);
+    setAddName("");
   };
 
   const columns: TableColumn<PaymentOptionItem>[] = [
@@ -185,15 +205,15 @@ export default function PaymentSettingsDrawer({
           onSearchChange={setInputValue}
           searchPlaceholder={
             activeTab === "methods"
-              ? "Search or enter method (e.g. UPI, Zelle)..."
+              ? "Search methods..."
               : activeTab === "types"
-              ? "Search or enter type (e.g. Corporate, EMI)..."
-              : "Search or enter insurance provider..."
+              ? "Search types..."
+              : "Search insurance providers..."
           }
           primaryAction={{
             label: "Add Option",
             icon: <Plus className="w-3.5 h-3.5" />,
-            onClick: handleAdd,
+            onClick: openAddModal,
           }}
         />
         <TableComponent<PaymentOptionItem>
@@ -201,9 +221,85 @@ export default function PaymentSettingsDrawer({
           columns={columns}
           rowActions={rowActions}
           defaultRowsPerPage={20}
-          emptyMessage={`No ${activeTab} found. Click "Add Option" to add "${inputValue.trim()}".`}
+          emptyMessage={`No ${activeTab} found.`}
         />
       </div>
+
+      {/* Add Method / Type / Insurance Provider Popup */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add Payment Option"
+        maxWidth="sm"
+        backdropClassName="bg-white/10 backdrop-blur-[3px]"
+      >
+        <form onSubmit={handleConfirmAdd} className="space-y-3">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-fg-secondary mb-1">
+              Category
+            </label>
+            <Select
+              value={addKind}
+              onValueChange={(v) => setAddKind(v as "methods" | "types" | "providers")}
+            >
+              <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                <SelectItem value="methods" className="text-xs rounded-lg cursor-pointer">
+                  Payment Method
+                </SelectItem>
+                <SelectItem value="types" className="text-xs rounded-lg cursor-pointer">
+                  Payment Type
+                </SelectItem>
+                <SelectItem value="providers" className="text-xs rounded-lg cursor-pointer">
+                  Insurance Provider
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-fg-secondary mb-1">
+              {addKind === "methods"
+                ? "Method Name *"
+                : addKind === "types"
+                ? "Type Name *"
+                : "Insurance Provider Name *"}
+            </label>
+            <input
+              type="text"
+              autoFocus
+              value={addName}
+              onChange={(e) => setAddName(e.target.value)}
+              placeholder={
+                addKind === "methods"
+                  ? "e.g. UPI, Zelle, Cheque..."
+                  : addKind === "types"
+                  ? "e.g. Corporate, EMI..."
+                  : "e.g. UnitedHealthcare, Cigna..."
+              }
+              className="w-full h-10 px-3.5 rounded-xl border border-line bg-surface text-xs text-fg focus:outline-none focus:border-primary-500"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(false)}
+              className="h-9 px-4 rounded-xl border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="h-9 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              Add
+            </button>
+          </div>
+        </form>
+      </Modal>
     </CustomSideDrawer>
   );
 }
