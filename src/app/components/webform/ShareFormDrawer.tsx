@@ -67,10 +67,14 @@ function loadTemplates(): WhatsappTemplate[] {
 
 // ─── SMS Panel ───────────────────────────────────────────────────────────────
 
-function SmsPanel({ formUrl }: { formUrl: string }) {
-  const defaultMsg = `Hi! Please fill out this form: ${formUrl}`;
+function SmsPanel({ formUrl, initialMessage, hideLinkSection }: { formUrl: string; initialMessage?: string; hideLinkSection?: boolean }) {
+  const defaultMsg = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`;
   const [message, setMessage] = useState(defaultMsg);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setMessage(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`);
+  }, [initialMessage, hideLinkSection, formUrl]);
   const charCount = message.length;
   const smsSegments = Math.ceil(charCount / 160) || 1;
 
@@ -105,12 +109,29 @@ function SmsPanel({ formUrl }: { formUrl: string }) {
 
 // ─── Email Panel ─────────────────────────────────────────────────────────────
 
-function EmailPanel({ formName, formUrl }: { formName: string; formUrl: string }) {
-  const defaultSubject = `${formName} — please complete this form`;
-  const defaultBody = `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`;
+function EmailPanel({
+  formName,
+  formUrl,
+  initialSubject,
+  initialMessage,
+  hideLinkSection,
+}: {
+  formName: string;
+  formUrl: string;
+  initialSubject?: string;
+  initialMessage?: string;
+  hideLinkSection?: boolean;
+}) {
+  const defaultSubject = initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`;
+  const defaultBody = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`;
   const [subject, setSubject] = useState(defaultSubject);
   const [body, setBody] = useState(defaultBody);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setSubject(initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`);
+    setBody(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`);
+  }, [initialSubject, initialMessage, hideLinkSection, formName, formUrl]);
 
   return (
     <div className="space-y-4">
@@ -152,13 +173,22 @@ function EmailPanel({ formName, formUrl }: { formName: string; formUrl: string }
 
 // ─── WhatsApp Panel ──────────────────────────────────────────────────────────
 
-function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
+function WhatsAppPanel({ onCloseDrawer, initialTemplateId }: { onCloseDrawer: () => void; initialTemplateId?: string }) {
   const navigate = useNavigate();
   const [templates] = useState<WhatsappTemplate[]>(() => loadTemplates());
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() => {
+    if (initialTemplateId) return initialTemplateId;
     const t = loadTemplates();
     return t.length > 0 ? t[0].id : "";
   });
+
+  useEffect(() => {
+    if (initialTemplateId) {
+      setSelectedTemplateId(initialTemplateId);
+    }
+  }, [initialTemplateId]);
+
+  const selectedTemplate = templates.find((t) => t.id === selectedTemplateId);
 
   const handleNavigateToCreateTemplate = () => {
     onCloseDrawer();
@@ -183,18 +213,28 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
         <>
           <div>
             <label className="block text-sm font-semibold mb-1.5" style={LABEL_STYLE}>Template</label>
-            <select
-              value={selectedTemplateId}
-              onChange={e => setSelectedTemplateId(e.target.value)}
-              className={SELECT_STYLE}
-              style={SELECT_INLINE}
+            <Select
+              value={selectedTemplateId || undefined}
+              onValueChange={setSelectedTemplateId}
             >
-              <option value="">Select template...</option>
-              {templates.map(t => (
-                <option key={t.id} value={t.id}>{t.name} — {t.category}</option>
-              ))}
-            </select>
+              <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                <SelectValue placeholder="Select template..." />
+              </SelectTrigger>
+              <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                {templates.map((t) => (
+                  <SelectItem key={t.id} value={t.id} className="text-xs rounded-lg cursor-pointer">
+                    {t.name} — {t.category}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {selectedTemplate?.bodyText && (
+            <div className="p-3 rounded-lg border border-border bg-surface-subtle/60 text-xs text-fg-secondary whitespace-pre-wrap leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
+              {selectedTemplate.bodyText}
+            </div>
+          )}
 
           <button
             type="button"
@@ -269,8 +309,15 @@ export default function ShareFormDrawer({
   initialAmountMode,
   onApplyPaymentLink,
   zIndex = 9999,
+  initialChannel,
+  initialClients,
+  hideLinkSection = false,
+  initialTemplateId,
+  initialSubject,
+  initialMessage,
+  lockChannel = false,
 }: ShareFormDrawerProps) {
-  const [channel, setChannel] = useState<ShareChannel>("sms");
+  const [channel, setChannel] = useState<ShareChannel>(initialChannel || "sms");
   const [connectedAccount, setConnectedAccount] = useState<string>("");
   const [amountMode, setAmountMode] = useState<"balance" | "custom">(initialAmountMode || "balance");
   const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
@@ -279,16 +326,16 @@ export default function ShareFormDrawer({
 
   // Parallel recipient arrays: selectedClients and selectedLiterals
   const [selectedClients, setSelectedClients] = useState<ShareClient[]>(() =>
-    fixedClient ? [fixedClient] : []
+    fixedClient ? [fixedClient] : initialClients || []
   );
   const [selectedLiterals, setSelectedLiterals] = useState<ShareLiteralRecipient[]>([]);
 
   // Reset state when target changes
   useEffect(() => {
     if (target) {
-      setChannel("sms");
+      setChannel(initialChannel || "sms");
       setConnectedAccount("");
-      setSelectedClients(fixedClient ? [fixedClient] : []);
+      setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
       setSelectedLiterals([]);
       setAmountMode(initialAmountMode || "balance");
       setCustomInputType("amount");
@@ -297,7 +344,7 @@ export default function ShareFormDrawer({
         paymentAmountConfig ? String(Math.round(paymentAmountConfig.balanceDue * 100) / 100) : ""
       );
     }
-  }, [target?.id, fixedClient?.id, paymentAmountConfig?.balanceDue, initialAmountMode]);
+  }, [target?.id, target?.name, fixedClient?.id, initialChannel, initialClients?.length, paymentAmountConfig?.balanceDue, initialAmountMode]);
 
   if (!target) return null;
 
@@ -350,7 +397,7 @@ export default function ShareFormDrawer({
   const handleChannelChange = (newChannel: ShareChannel) => {
     setChannel(newChannel);
     setConnectedAccount("");
-    setSelectedClients(fixedClient ? [fixedClient] : []);
+    setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
     setSelectedLiterals([]);
   };
 
@@ -535,6 +582,7 @@ export default function ShareFormDrawer({
           )}
 
           {/* 1. Copy Link block */}
+          {!hideLinkSection && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
               {linkLabel || (target.kind === "flow" ? "FLOW LINK" : "FORM LINK")}
@@ -564,46 +612,56 @@ export default function ShareFormDrawer({
               </div>
             )}
           </div>
+          )}
 
           {/* Share Link Block (hidden when opened from Send Invoice since Send Invoice already handles sharing) */}
           {!onApplyPaymentLink && (
             <div className="rounded-xl border border-border bg-surface-subtle/40 overflow-hidden">
             <button
               type="button"
-              onClick={() => setIsShareBlockOpen((v) => !v)}
-              className="w-full px-4 py-3 flex items-center justify-between gap-2 bg-surface-subtle/80 border-b border-border/70 text-left cursor-pointer"
+              onClick={hideLinkSection || lockChannel ? undefined : () => setIsShareBlockOpen((v) => !v)}
+              disabled={hideLinkSection || lockChannel}
+              className={`w-full px-4 py-3 flex items-center justify-between gap-2 bg-surface-subtle/80 border-b border-border/70 text-left ${
+                hideLinkSection || lockChannel ? "cursor-default" : "cursor-pointer"
+              }`}
             >
               <div className="flex items-center gap-2">
                 <Share2 className="w-3.5 h-3.5 text-fg-muted" />
                 <span className="text-xs font-bold uppercase tracking-wide" style={MUTED_STYLE}>
-                  Share Link
+                  {hideLinkSection ? "Share Details" : "Share Link"}
                 </span>
               </div>
-              <ChevronDown
-                className={`w-4 h-4 text-fg-muted transition-transform ${
-                  isShareBlockOpen ? "rotate-180" : ""
-                }`}
-              />
+              {!(hideLinkSection || lockChannel) && (
+                <ChevronDown
+                  className={`w-4 h-4 text-fg-muted transition-transform ${
+                    isShareBlockOpen ? "rotate-180" : ""
+                  }`}
+                />
+              )}
             </button>
 
-            {isShareBlockOpen && (
+            {(hideLinkSection || lockChannel || isShareBlockOpen) && (
               <div className="p-4 space-y-5 bg-surface">
                 {/* 2. Channel Dropdown */}
                 <div className="space-y-2">
                   <label className="block text-sm font-semibold" style={LABEL_STYLE}>
                     Channel
                   </label>
-                  <select
+                  <Select
                     value={channel}
-                    onChange={(e) => handleChannelChange(e.target.value as ShareChannel)}
-                    className={SELECT_STYLE}
-                    style={SELECT_INLINE}
+                    disabled={lockChannel}
+                    onValueChange={(v) => handleChannelChange(v as ShareChannel)}
                   >
-                    <option value="sms">SMS</option>
-                    <option value="whatsapp">WhatsApp</option>
-                    <option value="email">Email</option>
-                    <option value="patient_app">Patient Companion App</option>
-                  </select>
+                    <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                      <SelectValue placeholder="Select channel" />
+                    </SelectTrigger>
+                    <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                      <SelectItem value="sms" className="text-xs rounded-lg cursor-pointer">SMS</SelectItem>
+                      <SelectItem value="whatsapp" className="text-xs rounded-lg cursor-pointer">WhatsApp</SelectItem>
+                      <SelectItem value="email" className="text-xs rounded-lg cursor-pointer">Email</SelectItem>
+                      <SelectItem value="patient_app" className="text-xs rounded-lg cursor-pointer">Patient Companion App</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* 3. Connected Account / Delivery Channel */}
@@ -624,19 +682,21 @@ export default function ShareFormDrawer({
                     <label className="block text-sm font-semibold" style={LABEL_STYLE}>
                       Connected Account
                     </label>
-                    <select
-                      value={connectedAccount}
-                      onChange={(e) => setConnectedAccount(e.target.value)}
-                      className={SELECT_STYLE}
-                      style={SELECT_INLINE}
+                    <Select
+                      value={connectedAccount || undefined}
+                      onValueChange={setConnectedAccount}
                     >
-                      <option value="">Select {CHANNEL_CONFIG[channel].label} account...</option>
-                      {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
-                        <option key={acc.value} value={acc.value}>
-                          {acc.label}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                        <SelectValue placeholder={`Select ${CHANNEL_CONFIG[channel].label} account...`} />
+                      </SelectTrigger>
+                      <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                        {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
+                          <SelectItem key={acc.value} value={acc.value} className="text-xs rounded-lg cursor-pointer">
+                            {acc.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 )}
 
@@ -671,9 +731,17 @@ export default function ShareFormDrawer({
                 </div>
 
                 {/* 5. Channel-specific message body panel */}
-                {channel === "sms" && <SmsPanel formUrl={formUrl} />}
-                {channel === "email" && <EmailPanel formName={target.name} formUrl={formUrl} />}
-                {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} />}
+                {channel === "sms" && <SmsPanel formUrl={formUrl} initialMessage={initialMessage} hideLinkSection={hideLinkSection} />}
+                {channel === "email" && (
+                  <EmailPanel
+                    formName={target.name}
+                    formUrl={formUrl}
+                    initialSubject={initialSubject}
+                    initialMessage={initialMessage}
+                    hideLinkSection={hideLinkSection}
+                  />
+                )}
+                {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} initialTemplateId={initialTemplateId} />}
                 {channel === "patient_app" && <PatientAppPanel formName={target.name} />}
               </div>
             )}

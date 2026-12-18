@@ -46,6 +46,20 @@ export interface ShareFormDrawerProps {
   onApplyPaymentLink?: (link: { url: string; label: string; amount?: number }) => void;
   /** Optional z-index override (useful when nested above another drawer). */
   zIndex?: number;
+  /** Optional initial channel (e.g. "whatsapp", "sms", "email"). */
+  initialChannel?: ShareChannel;
+  /** Optional pre-selected recipients (e.g. from Contacts bulk selection). */
+  initialClients?: ShareClient[];
+  /** Hide the Form/Flow Link copy block when sharing messages/templates directly. */
+  hideLinkSection?: boolean;
+  /** Optional pre-selected WhatsApp template ID. */
+  initialTemplateId?: string;
+  /** Optional pre-filled Email subject. */
+  initialSubject?: string;
+  /** Optional pre-filled SMS/Email message body. */
+  initialMessage?: string;
+  /** Lock the Channel dropdown so the user cannot switch channels. */
+  lockChannel?: boolean;
   onSend?: (payload: {
     formId: number;
     channel: ShareChannel;

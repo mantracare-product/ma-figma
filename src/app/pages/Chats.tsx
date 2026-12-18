@@ -113,6 +113,8 @@ import { Tooltip } from "../components/ui/Tooltip";
 import AssignChatbotModal from "../components/chats/AssignChatbotModal";
 import AssignResponsibleModal from "../components/chats/AssignResponsibleModal";
 import EnrollCampaignModal from "../components/chats/EnrollCampaignModal";
+import ShareFormDrawer from "../components/webform/ShareFormDrawer";
+import type { ShareChannel } from "../components/webform/shareTypes";
 import CampaignShareModal from "../components/chats/CampaignShareModal";
 import { getClientList } from "../../lib/getClientList";
 import TestProcessChatDrawer from "../components/process/TestProcessChatDrawer";
@@ -1403,6 +1405,17 @@ export default function Chats() {
       },
     },
     {
+      label: "Share Template",
+      icon: <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />,
+      onClick: (tpl) =>
+        setShareTemplateState({
+          name: tpl.name,
+          channel: "email",
+          subject: tpl.subject,
+          message: tpl.bodyText,
+        }),
+    },
+    {
       label: "Duplicate",
       icon: <Copy className="w-3.5 h-3.5 text-fg-muted" />,
       onClick: (tpl) => handleDuplicateEmailTemplate(tpl),
@@ -2197,6 +2210,13 @@ export default function Chats() {
   const [showSmsTemplateDrawer, setShowSmsTemplateDrawer] = useState(false);
   const [editingSmsTemplate, setEditingSmsTemplate] = useState<SmsTemplate | null>(null);
   const [selectedSmsTemplateIds, setSelectedSmsTemplateIds] = useState<Set<string>>(new Set());
+  const [shareTemplateState, setShareTemplateState] = useState<{
+    name: string;
+    channel: ShareChannel;
+    templateId?: string;
+    subject?: string;
+    message?: string;
+  } | null>(null);
 
   const filteredSmsTemplates = useMemo(() => {
     const q = smsTemplateSearch.toLowerCase().trim();
@@ -2281,6 +2301,16 @@ export default function Chats() {
         setEditingSmsTemplate(tpl);
         setShowSmsTemplateDrawer(true);
       },
+    },
+    {
+      label: "Share Template",
+      icon: <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />,
+      onClick: (tpl) =>
+        setShareTemplateState({
+          name: tpl.name,
+          channel: "sms",
+          message: tpl.bodyText,
+        }),
     },
     {
       label: "Delete",
@@ -4676,6 +4706,16 @@ export default function Chats() {
                   onClick: (tpl) => handleEditTemplate(tpl),
                 },
                 {
+                  label: "Share Template",
+                  icon: <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />,
+                  onClick: (tpl) =>
+                    setShareTemplateState({
+                      name: tpl.name,
+                      channel: "whatsapp",
+                      templateId: tpl.id,
+                    }),
+                },
+                {
                   label: "Get Approved",
                   icon: <ShieldCheck className="w-3.5 h-3.5 text-accent-green-fg-600" />,
                   hidden: (tpl) => tpl.approvalStatus === "approved",
@@ -5541,6 +5581,27 @@ export default function Chats() {
           "Set up chatbot flows with keyword triggers and escalation rules",
         ]}
         guideUrl="/guide/chats"
+      />
+
+      <ShareFormDrawer
+        target={
+          shareTemplateState
+            ? {
+                id: 0,
+                name: shareTemplateState.name,
+                kind: "form",
+                status: "live",
+              }
+            : null
+        }
+        onClose={() => setShareTemplateState(null)}
+        headerLabel="SHARE TEMPLATE"
+        hideLinkSection={true}
+        lockChannel={true}
+        initialChannel={shareTemplateState?.channel}
+        initialTemplateId={shareTemplateState?.templateId}
+        initialSubject={shareTemplateState?.subject}
+        initialMessage={shareTemplateState?.message}
       />
     </div>
   );
