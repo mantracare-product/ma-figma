@@ -16,24 +16,53 @@ export interface ResourceAudience {
 
 export const AUDIENCE_LABEL: Record<ResourceAudienceMode, string> = { team: "Team members", clients: "Clients", both: "Both" };
 
-// ── Mantra Page: structured JSON, rendered by the shared PageRenderer ──
-export type PageSectionType = "heading" | "richtext" | "image" | "video" | "checklist" | "callout" | "cta" | "faq" | "file" | "divider";
-export type PageSection =
-  | { id: string; type: "heading"; text: string; level: 1 | 2 | 3 }
-  | { id: string; type: "richtext"; text: string }
-  | { id: string; type: "image"; url: string; alt: string; caption?: string }
-  | { id: string; type: "video"; url: string; caption?: string }
-  | { id: string; type: "checklist"; title?: string; items: string[] }
-  | { id: string; type: "callout"; tone: "info" | "success" | "warning"; title?: string; text: string }
-  | { id: string; type: "cta"; label: string; url: string; description?: string }
-  | { id: string; type: "faq"; items: Array<{ q: string; a: string }> }
-  | { id: string; type: "file"; name: string; url: string; size?: string }
-  | { id: string; type: "divider" };
+// ── Mantra Page: structured JSON, rendered by the shared page viewer (inside Mantra Assist only: no route, no public URL) ──
+export type PageSectionType = "intro" | "features" | "richtext" | "image" | "gallery" | "video" | "steps" | "callout" | "faq" | "file" | "buttons";
+export interface PageImage { url: string; alt: string; caption?: string }
+export interface PageItem { title: string; description?: string }
+export type PageSection = { id: string; title?: string } & (
+  | { type: "intro"; heading: string; text: string }
+  | { type: "features"; items: PageItem[] }
+  | { type: "richtext"; text: string }
+  | { type: "image"; image: PageImage }
+  | { type: "gallery"; images: PageImage[] }
+  | { type: "video"; url: string; caption?: string }
+  | { type: "steps"; items: PageItem[] }
+  | { type: "callout"; tone: "info" | "success" | "warning"; heading?: string; text: string }
+  | { type: "faq"; items: Array<{ q: string; a: string }> }
+  | { type: "file"; name: string; url: string; size?: string }
+  | { type: "buttons"; items: Array<{ label: string; url: string }> }
+);
 export interface MantraPage {
-  version: 1;
+  version: 2;
+  /** Cover image (data URL) shown in the header; falls back to the icon. */
+  coverImage?: string;
+  /** Lucide-free emoji-less icon key; a letter tile is used when absent. */
+  badges?: string[];
+  /** Optional primary action shown in the viewer footer. */
+  primaryCta?: { label: string; url: string };
+  lastEditedBy?: string;
+  lastEditedAt?: string;
   sections: PageSection[];
 }
-export const emptyPage = (): MantraPage => ({ version: 1, sections: [] });
+export const emptyPage = (): MantraPage => ({ version: 2, sections: [] });
+
+/** Upgrades round-one pages (heading / checklist / cta / divider) to the current section set. */
+export function migratePage(page?: any): MantraPage | undefined {
+  if (!page) return undefined;
+  if (page.version === 2) return page as MantraPage;
+  const sections: PageSection[] = [];
+  for (const s of page.sections || []) {
+    if (s.type === "heading") sections.push({ id: s.id, type: "intro", title: "Overview", heading: s.text, text: "" });
+    else if (s.type === "checklist") sections.push({ id: s.id, type: "features", title: s.title || "Checklist", items: (s.items || []).map((t: string) => ({ title: t })) });
+    else if (s.type === "cta") sections.push({ id: s.id, type: "buttons", title: "Next step", items: [{ label: s.label, url: s.url }] });
+    else if (s.type === "image") sections.push({ id: s.id, type: "image", image: { url: s.url, alt: s.alt || "", caption: s.caption } });
+    else if (s.type === "callout") sections.push({ id: s.id, type: "callout", tone: s.tone, heading: s.title, text: s.text });
+    else if (s.type === "divider") continue;
+    else sections.push(s);
+  }
+  return { version: 2, sections };
+}
 
 export interface ResourceItem {
   id: string;
@@ -120,14 +149,17 @@ const SEED_RESOURCES: ResourceItem[] = [
     audience: { mode: "clients" },
     status: "published",
     page: {
-      version: 1,
+      version: 2,
+      badges: ["New"],
+      primaryCta: { label: "Book a visit", url: "/patient/book" },
+      lastEditedBy: "Platform Administrator",
+      lastEditedAt: "2026-12-05T10:00:00.000Z",
       sections: [
-        { id: "s1", type: "heading", text: "Welcome", level: 1 },
-        { id: "s2", type: "richtext", text: "We are glad you are here. This page covers **what to bring**, how to **join online visits** and what happens after you book." },
-        { id: "s3", type: "callout", tone: "info", title: "Before you arrive", text: "Please arrive 10 minutes early and bring a photo ID." },
-        { id: "s4", type: "checklist", title: "What to bring", items: ["Photo ID", "Previous reports", "A list of your questions"] },
-        { id: "s5", type: "faq", items: [{ q: "How do I join an online visit?", a: "Open Visits in the portal and press Join. The button appears once any advance payment is settled." }, { q: "Can I reschedule?", a: "Yes, from Visits > Upcoming." }] },
-        { id: "s6", type: "cta", label: "Book a visit", url: "/patient/book", description: "Pick a service and a time that works for you." },
+        { id: "s1", type: "intro", title: "What this covers", heading: "Welcome", text: "We are glad you are here. This guide covers **what to bring**, how to **join online visits** and what happens after you book." },
+        { id: "s2", type: "callout", title: "Before you arrive", tone: "info", heading: "Arrive a little early", text: "Please arrive 10 minutes early and bring a photo ID." },
+        { id: "s3", type: "features", title: "What to bring", items: [{ title: "Photo ID", description: "Any government issued ID works." }, { title: "Previous reports", description: "Bring printed or digital copies." }, { title: "A list of your questions" }] },
+        { id: "s4", type: "steps", title: "How your visit works", items: [{ title: "Book a time", description: "Pick a service and a slot in Visits." }, { title: "Pay any advance", description: "Online visits unlock the Join button once it is paid." }, { title: "Join or arrive", description: "Use Join for online visits, or come to the front desk." }] },
+        { id: "s5", type: "faq", title: "Frequently asked", items: [{ q: "How do I join an online visit?", a: "Open Visits in the portal and press Join." }, { q: "Can I reschedule?", a: "Yes, from Visits > Upcoming." }] },
       ],
     },
     createdBy: "Platform Administrator",
@@ -138,7 +170,8 @@ const SEED_RESOURCES: ResourceItem[] = [
 
 /** Read-time migration: resources created before audiences become "Team members". Persisted on next write. */
 export function migrateResource(r: ResourceItem): ResourceItem {
-  return r.audience ? r : { ...r, audience: { mode: "team" }, status: r.status || "published" };
+  const base = r.audience ? r : { ...r, audience: { mode: "team" as const }, status: r.status || ("published" as const) };
+  return base.page && (base.page as any).version !== 2 ? { ...base, page: migratePage(base.page) } : base;
 }
 
 const PAGE_SEED_FLAG = "ma_resources_page_seed_v1";

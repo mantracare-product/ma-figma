@@ -6,7 +6,7 @@ import { useResources, isResourceVisibleToClient, type ResourceItem, type Resour
 import { useClientPortalSettings } from "../../../lib/clientPortalSettingsStore";
 import { useOrganization } from "../../context/OrganizationContext";
 import DrawerShell from "../../components/ui/DrawerShell";
-import PageRenderer from "../../components/resources/PageRenderer";
+import MantraPageDrawer from "../../components/resources/MantraPageDrawer";
 import { getEmbedVideoUrl } from "../../../lib/taskNurtureStore";
 
 const FILTERS: Array<{ id: "all" | ResourceItemType; label: string }> = [
@@ -120,11 +120,11 @@ export default function PatientResourcesScreen() {
         </ul>
       )}
 
-      <DrawerShell isOpen={!!opened} onClose={close} title={opened?.title || ""} subtitle={opened?.category} icon={<BookOpen className="w-5 h-5 text-fg-secondary" />} width="max-w-2xl" bodyClassName="flex-1 overflow-y-auto p-5 sm:p-7 bg-surface">
+      <MantraPageDrawer isOpen={opened?.type === "page"} resourceId={opened?.type === "page" ? opened.id : null} canEdit={false} onClose={close} onNavigate={(u) => navigate(u)} />
+
+      <DrawerShell isOpen={!!opened && opened.type !== "page"} onClose={close} title={opened?.title || ""} subtitle={opened?.category} icon={<BookOpen className="w-5 h-5 text-fg-secondary" />} width="max-w-2xl" bodyClassName="flex-1 overflow-y-auto p-5 sm:p-7 bg-surface">
         {opened && (
-          opened.type === "page" ? (
-            <PageRenderer page={opened.page} onNavigate={(u) => { close(); navigate(u); }} />
-          ) : opened.type === "html" ? (
+          opened.type === "html" ? (
             <iframe title={opened.title} sandbox="" srcDoc={opened.htmlContent || opened.url} className="w-full min-h-[60vh] rounded-xl border border-line" />
           ) : opened.type === "video" ? (
             getEmbedVideoUrl(opened.url) ? <div className="aspect-video rounded-xl overflow-hidden border border-line"><iframe src={getEmbedVideoUrl(opened.url)!} title={opened.title} className="w-full h-full" allowFullScreen /></div> : <video src={opened.url} controls className="w-full rounded-xl" />

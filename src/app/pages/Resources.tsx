@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { useLocation, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Plus, Trash2, Upload, FolderOpen, ChevronDown, Check } from "lucide-react";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
@@ -10,7 +10,7 @@ import { useResources, ResourceItem, ResourceItemType, ResourceAudience, AUDIENC
 import PremiumSelect from "../components/ui/PremiumSelect";
 import { PillTabs } from "../components/ui/PillTabs";
 import AudiencePicker from "../components/resources/AudiencePicker";
-import PageBuilderDrawer from "../components/resources/PageBuilderDrawer";
+import MantraPageDrawer from "../components/resources/MantraPageDrawer";
 import { useAuth } from "../context/AuthContext";
 import { AdminControlAccordion } from "./admin/components/AdminControlAccordion";
 import type { ScopingRule } from "../context/FieldRegistryContext";
@@ -62,6 +62,8 @@ export default function Resources() {
   const [audience, setAudience] = useState<ResourceAudience>({ mode: "team" });
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderId, setBuilderId] = useState<string | null>(null);
+  const [builderEdit, setBuilderEdit] = useState(false);
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<ResourceItem | null>(null);
@@ -163,6 +165,7 @@ export default function Resources() {
   const openEditDrawer = (item: ResourceItem) => {
     if (item.type === "page") {
       setBuilderId(item.id);
+      setBuilderEdit(false);
       setBuilderOpen(true);
       return;
     }
@@ -570,6 +573,7 @@ export default function Resources() {
                     if (nextType === "page") {
                       setDrawerOpen(false);
                       setBuilderId(null);
+                      setBuilderEdit(true);
                       setBuilderOpen(true);
                       return;
                     }
@@ -793,7 +797,7 @@ export default function Resources() {
           </div>
         </div>
       </DrawerShell>
-      <PageBuilderDrawer isOpen={builderOpen} resourceId={builderId} onClose={() => setBuilderOpen(false)} />
+      <MantraPageDrawer isOpen={builderOpen} resourceId={builderId} startEditing={builderEdit} canEdit={true} authorName={user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta")} onClose={() => setBuilderOpen(false)} onNavigate={(u) => navigate(u)} />
     </div>
   );
 }
