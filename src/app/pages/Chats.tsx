@@ -105,6 +105,7 @@ export type Message = ConvMessage;
 export type Conversation = ConvConversation;
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
+import { useIsMobile } from "../components/layout/mobile/useIsMobile";
 import { useSidebar } from "../context/SidebarContext";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
@@ -243,7 +244,7 @@ function formatChatTimestamp(ts?: string) {
       if (!isNaN(d.getTime())) {
         return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
-    } catch {}
+    } catch { }
   }
   return ts;
 }
@@ -833,6 +834,7 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
 const LEGACY_CHATBOT_MODULE_ENABLED = false;
 
 export default function Chats() {
+  const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -918,13 +920,13 @@ export default function Chats() {
           }
         };
       }
-    } catch {}
+    } catch { }
     return () => {
       window.removeEventListener(TEAM_STORE_EVENT, handleUpdate);
       window.removeEventListener("storage", handleUpdate);
       try {
         bc?.close();
-      } catch {}
+      } catch { }
     };
   }, []);
 
@@ -986,7 +988,7 @@ export default function Chats() {
                 (cleanPhone && c.phoneNumber.replace(/\D/g, "") === cleanPhone)
             );
           }
-        } catch {}
+        } catch { }
       }
 
       if (matchedConv) {
@@ -1299,7 +1301,7 @@ export default function Chats() {
   useEffect(() => {
     try {
       localStorage.setItem("emailTemplates", JSON.stringify(emailTemplates));
-    } catch {}
+    } catch { }
   }, [emailTemplates]);
 
   const filteredEmailTemplates = useMemo(() => {
@@ -1732,8 +1734,8 @@ export default function Chats() {
         channelFilter === null
           ? false
           : channelFilter === "all"
-          ? true
-          : c.channel === channelFilter;
+            ? true
+            : c.channel === channelFilter;
 
       const matchesCompanionTab = (() => {
         if (channelFilter !== "companion") return true;
@@ -1757,10 +1759,10 @@ export default function Chats() {
         viewFilter === "all"
           ? true
           : viewFilter === "unread"
-          ? c.unreadCount > 0
-          : viewFilter === "assigned_to_me"
-          ? c.assignedPersonId === (currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID)
-          : c.status === viewFilter;
+            ? c.unreadCount > 0
+            : viewFilter === "assigned_to_me"
+              ? c.assignedPersonId === (currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID)
+              : c.status === viewFilter;
 
       return matchesSearch && matchesChannel && matchesCompanionTab && matchesView;
     });
@@ -1902,10 +1904,10 @@ export default function Chats() {
       prev.map((c) =>
         c.id === selectedConversationId
           ? {
-              ...c,
-              assignedPersonId: personId,
-              botStatus: "off",
-            }
+            ...c,
+            assignedPersonId: personId,
+            botStatus: "off",
+          }
           : c
       )
     );
@@ -1918,10 +1920,10 @@ export default function Chats() {
       prev.map((c) =>
         c.id === selectedConversationId
           ? {
-              ...c,
-              botStatus: "active",
-              assignedPersonId: "",
-            }
+            ...c,
+            botStatus: "active",
+            assignedPersonId: "",
+          }
           : c
       )
     );
@@ -2442,8 +2444,8 @@ export default function Chats() {
     templateForm.headerType === "image"
       ? ".png,.jpg,.jpeg"
       : templateForm.headerType === "video"
-      ? ".mp4"
-      : ".pdf,.doc,.docx";
+        ? ".mp4"
+        : ".pdf,.doc,.docx";
 
   const handleFileDrop = (file: File) => {
     const objectUrl = URL.createObjectURL(file);
@@ -2802,7 +2804,7 @@ export default function Chats() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
         <PageHeader
           title="Chats"
           subtitle="Message clients over WhatsApp, SMS, and Website, and manage templates & settings"
@@ -2831,8 +2833,25 @@ export default function Chats() {
 
         {/* ── Official PageTopBar matching DESIGN.md & other pages ── */}
         <PageTopBar
+          modes={
+            isMobile &&
+              chatAudience !== "team" &&
+              (channelFilter === "whatsapp" ||
+                channelFilter === "sms" ||
+                channelFilter === "website" ||
+                channelFilter === "companion" ||
+                channelFilter === "email")
+              ? [
+                { id: "inbox", label: channelFilter === "email" ? "Mails" : "Inbox" },
+                { id: "agent", label: "Agent" },
+                { id: "templates", label: channelFilter === "email" ? "Template" : "Templates" },
+              ]
+              : undefined
+          }
+          activeMode={subMode}
+          onModeChange={(id) => handleSubModeChange(id as "inbox" | "agent" | "templates")}
           leftElement={
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-md:contents" data-mtb-first="true">
               {/* Channel Dropdown: WhatsApp, SMS, Website, Email, Companion, Team Chat */}
               <div className="relative shrink-0" ref={channelDropdownRef}>
                 <button
@@ -2845,6 +2864,7 @@ export default function Chats() {
                   className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-bold text-fg-soft-alt flex items-center gap-2 transition-colors shadow-2xs cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title="Select Channel"
+                  aria-label={`Channel: ${channelFilter === "whatsapp" ? "WhatsApp" : channelFilter === "sms" ? "SMS" : channelFilter === "website" ? "Website" : channelFilter === "email" ? "Email" : channelFilter === "companion" ? "Companion" : channelFilter === "team" ? "Team Chat" : "All Channels"}`}
                 >
                   {channelFilter === "whatsapp" && (
                     <div className="flex items-center gap-1.5">
@@ -2853,7 +2873,7 @@ export default function Chats() {
                           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884" />
                         </svg>
                       </span>
-                      <span className="text-[#128C7E] font-bold">WhatsApp</span>
+                      <span className="text-[#128C7E] font-boldWhatsApp max-md:sr-only">WhatsApp</span>
                     </div>
                   )}
                   {channelFilter === "sms" && (
@@ -2867,13 +2887,13 @@ export default function Chats() {
                           <circle cx="31" cy="31" r="3" fill="white" />
                         </svg>
                       </span>
-                      <span className="text-success-fg-500-alt font-bold">SMS</span>
+                      <span className="text-success-fg-500-alt font-boldSMS max-md:sr-only">SMS</span>
                     </div>
                   )}
                   {channelFilter === "website" && (
                     <div className="flex items-center gap-1.5">
                       <Globe className="w-3.5 h-3.5 text-accent-indigo-fg-500-alt" />
-                      <span className="text-accent-indigo-fg-500-alt font-bold">Website</span>
+                      <span className="text-accent-indigo-fg-500-alt font-boldWebsite max-md:sr-only">Website</span>
                     </div>
                   )}
                   {channelFilter === "email" && (
@@ -2884,31 +2904,30 @@ export default function Chats() {
                         <path fill="#4285F4" d="M6 8l18 12.3L42 8H6z" />
                         <path fill="#FBBC05" d="M18 27.7V40h12V27.7L24 31.7l-6-4z" />
                       </svg>
-                      <span className="text-info-fg-600-alt font-bold">Email</span>
+                      <span className="text-info-fg-600-alt font-boldEmail max-md:sr-only">Email</span>
                     </div>
                   )}
                   {channelFilter === "companion" && (
                     <div className="flex items-center gap-1.5">
                       <img src={symbolLogo} alt="MantraAssist" className="w-4 h-4 rounded-sm object-contain shrink-0" />
-                      <span className="text-primary-fg-600-alt font-bold">Companion</span>
+                      <span className="text-primary-fg-600-alt font-boldCompanion max-md:sr-only">Companion</span>
                     </div>
                   )}
                   {channelFilter === "team" && (
                     <div className="flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-brand-fg" />
-                      <span className="text-brand-fg font-bold">Team Chat</span>
+                      <span className="text-brand-fg font-boldTeam Chat max-md:sr-only">Team Chat</span>
                     </div>
                   )}
                   {channelFilter === "all" && (
                     <div className="flex items-center gap-1.5">
                       <MessageCircle className="w-3.5 h-3.5 text-fg-tertiary" />
-                      <span className="text-fg-secondary font-bold">All Channels</span>
+                      <span className="text-fg-secondary font-boldAll Channels max-md:sr-only">All Channels</span>
                     </div>
                   )}
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                      showChannelDropdown ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showChannelDropdown ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -2920,9 +2939,8 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("whatsapp")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "whatsapp" ? "text-[#128C7E] font-bold bg-success-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "whatsapp" ? "text-[#128C7E] font-bold bg-success-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <span className="w-4 h-4 rounded-sm bg-[#25D366] flex items-center justify-center shrink-0">
@@ -2938,9 +2956,8 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("sms")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "sms" ? "text-success-fg-500-alt font-bold bg-success-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "sms" ? "text-success-fg-500-alt font-bold bg-success-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <span className="w-4 h-4 rounded-sm bg-[#F22F46] flex items-center justify-center shrink-0">
@@ -2960,9 +2977,8 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("website")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "website" ? "text-accent-indigo-fg-500-alt font-bold bg-accent-indigo-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "website" ? "text-accent-indigo-fg-500-alt font-bold bg-accent-indigo-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <Globe className="w-4 h-4 text-accent-indigo-fg-500-alt shrink-0" />
@@ -2974,9 +2990,8 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("email")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "email" ? "text-info-fg-600-alt font-bold bg-info-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "email" ? "text-info-fg-600-alt font-bold bg-info-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <svg viewBox="0 0 48 48" className="w-4 h-4 shrink-0" aria-hidden="true">
@@ -2993,9 +3008,8 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("companion")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "companion" ? "text-primary-fg-600-alt font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "companion" ? "text-primary-fg-600-alt font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <img src={symbolLogo} alt="MantraAssist" className="w-4 h-4 rounded-sm object-contain shrink-0" />
@@ -3009,11 +3023,13 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleChannelChange("team")}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "team" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                      }`}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${channelFilter === "team" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                        }`}
                     >
-                      <span>Team Chat</span>
+                      <span className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-brand-fg shrink-0 md:hidden" aria-hidden="true" />
+                        <span>Team Chat</span>
+                      </span>
                       {channelFilter === "team" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
                     </button>
                   </div>
@@ -3023,15 +3039,14 @@ export default function Chats() {
               {/* Sub-modes: Inbox | Agent | Templates for WhatsApp only */}
               {channelFilter === "whatsapp" && (
                 <>
-                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0 max-md:hidden">
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("inbox")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "inbox"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "inbox"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Inbox</span>
@@ -3039,11 +3054,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("agent")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "agent"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "agent"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Agent</span>
@@ -3051,11 +3065,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("templates")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "templates"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "templates"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Templates</span>
@@ -3080,11 +3093,10 @@ export default function Chats() {
                         title="Filter WhatsApp Rules"
                       >
                         <Filter className="w-3.5 h-3.5 text-fg-subtle" />
-                        <span>{whatsappAgentFilterLabel}</span>
+                        <span className="max-md:sr-only">{whatsappAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                            showWhatsAppAgentFilterDropdown ? "rotate-180" : ""
-                          }`}
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showWhatsAppAgentFilterDropdown ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -3099,9 +3111,8 @@ export default function Chats() {
                               setWhatsappAgentFilter("all");
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${whatsappAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>All Rules</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.all})</span>
@@ -3112,9 +3123,8 @@ export default function Chats() {
                               setWhatsappAgentFilter("active");
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${whatsappAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Active</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.active})</span>
@@ -3125,9 +3135,8 @@ export default function Chats() {
                               setWhatsappAgentFilter("template");
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${whatsappAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Template Replies</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.template})</span>
@@ -3138,9 +3147,8 @@ export default function Chats() {
                               setWhatsappAgentFilter("new_message");
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${whatsappAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>New Messages</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.newMessage})</span>
@@ -3155,15 +3163,14 @@ export default function Chats() {
               {/* Sub-modes: Inbox | Agent | Templates for SMS */}
               {channelFilter === "sms" && (
                 <>
-                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0 max-md:hidden">
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("inbox")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "inbox"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "inbox"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Inbox</span>
@@ -3171,11 +3178,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("agent")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "agent"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "agent"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Agent</span>
@@ -3183,11 +3189,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("templates")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "templates"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "templates"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Templates</span>
@@ -3212,11 +3217,10 @@ export default function Chats() {
                         title="Filter SMS Rules"
                       >
                         <Filter className="w-3.5 h-3.5 text-fg-subtle" />
-                        <span>{smsAgentFilterLabel}</span>
+                        <span className="max-md:sr-only">{smsAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                            showSmsAgentFilterDropdown ? "rotate-180" : ""
-                          }`}
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showSmsAgentFilterDropdown ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -3231,9 +3235,8 @@ export default function Chats() {
                               setSmsAgentFilter("all");
                               setShowSmsAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${smsAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>All Rules</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.all})</span>
@@ -3244,9 +3247,8 @@ export default function Chats() {
                               setSmsAgentFilter("active");
                               setShowSmsAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${smsAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Active</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.active})</span>
@@ -3257,9 +3259,8 @@ export default function Chats() {
                               setSmsAgentFilter("template");
                               setShowSmsAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${smsAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Template Replies</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.template})</span>
@@ -3270,9 +3271,8 @@ export default function Chats() {
                               setSmsAgentFilter("new_message");
                               setShowSmsAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${smsAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>New Messages</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.newMessage})</span>
@@ -3297,14 +3297,15 @@ export default function Chats() {
                     className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer font-mono tabular-nums"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Select phone number"
+                    aria-label={`Phone number: ${numberFilter || availableNumbersForChannel[0] || "none selected"}`}
                   >
-                    <span className="truncate max-w-[140px]">
+                    <span className="truncate max-w-[140px] max-md:hidden">
                       {numberFilter || availableNumbersForChannel[0] || "Select Number"}
                     </span>
+                    <Phone className="w-4 h-4 md:hidden text-fg-tertiary" aria-hidden="true" />
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                        showNumberFilterDropdown ? "rotate-180" : ""
-                      }`}
+                      className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showNumberFilterDropdown ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
 
@@ -3321,11 +3322,10 @@ export default function Chats() {
                             setNumberFilter(num);
                             setShowNumberFilterDropdown(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                            (numberFilter || availableNumbersForChannel[0]) === num
-                              ? "text-brand-fg font-bold bg-primary-50/60"
-                              : "text-fg-soft-alt"
-                          }`}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${(numberFilter || availableNumbersForChannel[0]) === num
+                            ? "text-brand-fg font-bold bg-primary-50/60"
+                            : "text-fg-soft-alt"
+                            }`}
                         >
                           <span>{num}</span>
                           {(numberFilter || availableNumbersForChannel[0]) === num && (
@@ -3359,9 +3359,8 @@ export default function Chats() {
                         {activeWebsiteChannel?.name || "Select Website Channel"}
                       </span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                          showWebsiteChannelDropdown ? "rotate-180" : ""
-                        }`}
+                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showWebsiteChannelDropdown ? "rotate-180" : ""
+                          }`}
                       />
                     </button>
 
@@ -3384,9 +3383,8 @@ export default function Chats() {
                                   }
                                   setShowWebsiteChannelDropdown(false);
                                 }}
-                                className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate ${
-                                  isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
-                                }`}
+                                className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate ${isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
+                                  }`}
                               >
                                 {ch.name}
                               </button>
@@ -3412,15 +3410,14 @@ export default function Chats() {
                   </div>
 
                   {/* Website Sub-modes: Inbox | Agent | Templates */}
-                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0 max-md:hidden">
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("inbox")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "inbox"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "inbox"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Inbox</span>
@@ -3428,11 +3425,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("agent")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "agent"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "agent"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Agent</span>
@@ -3440,11 +3436,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("templates")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "templates"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "templates"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Templates</span>
@@ -3468,9 +3463,8 @@ export default function Chats() {
                         <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                         <span className="truncate max-w-[160px]">{websiteAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                            showWebsiteAgentFilterDropdown ? "rotate-180" : ""
-                          }`}
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showWebsiteAgentFilterDropdown ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -3493,9 +3487,8 @@ export default function Chats() {
                                 setWebsiteAgentFilter(opt.id);
                                 setShowWebsiteAgentFilterDropdown(false);
                               }}
-                              className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                websiteAgentFilter === opt.id ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                              }`}
+                              className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${websiteAgentFilter === opt.id ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                                }`}
                             >
                               <span>{opt.label}</span>
                               <span className="text-fg-subtle font-mono text-[11px]">({opt.count})</span>
@@ -3515,11 +3508,10 @@ export default function Chats() {
                                     setWebsiteAgentFilter(`channel:${ch.id}`);
                                     setShowWebsiteAgentFilterDropdown(false);
                                   }}
-                                  className={`w-full text-left px-3.5 py-1.5 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                    websiteAgentFilter === `channel:${ch.id}`
-                                      ? "text-brand-fg font-bold bg-primary-50/60"
-                                      : "text-fg-soft-alt"
-                                  }`}
+                                  className={`w-full text-left px-3.5 py-1.5 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${websiteAgentFilter === `channel:${ch.id}`
+                                    ? "text-brand-fg font-bold bg-primary-50/60"
+                                    : "text-fg-soft-alt"
+                                    }`}
                                 >
                                   <span className="truncate">{ch.name}</span>
                                   {websiteAgentFilter === `channel:${ch.id}` && (
@@ -3555,9 +3547,8 @@ export default function Chats() {
                     >
                       <span>{companionInboxTab === "bot" ? "Care Bots" : "My Chats"}</span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                          showCompanionInboxTabDropdown ? "rotate-180" : ""
-                        }`}
+                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showCompanionInboxTabDropdown ? "rotate-180" : ""
+                          }`}
                       />
                     </button>
 
@@ -3572,9 +3563,8 @@ export default function Chats() {
                             setCompanionInboxTab("bot");
                             setShowCompanionInboxTabDropdown(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                            companionInboxTab === "bot" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                          }`}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${companionInboxTab === "bot" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                            }`}
                         >
                           <span>Care Bots</span>
                           {companionInboxTab === "bot" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
@@ -3585,9 +3575,8 @@ export default function Chats() {
                             setCompanionInboxTab("my");
                             setShowCompanionInboxTabDropdown(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                            companionInboxTab === "my" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                          }`}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${companionInboxTab === "my" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                            }`}
                         >
                           <span>My Chats</span>
                           {companionInboxTab === "my" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
@@ -3616,9 +3605,8 @@ export default function Chats() {
                           {activeCompanionChannel?.name || "Select Companion Bot"}
                         </span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                            showCompanionChannelDropdown ? "rotate-180" : ""
-                          }`}
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showCompanionChannelDropdown ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -3638,9 +3626,8 @@ export default function Chats() {
                                     selectCompanionChannel(ch.id);
                                     setShowCompanionChannelDropdown(false);
                                   }}
-                                  className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate flex items-center justify-between gap-2 ${
-                                    isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
-                                  }`}
+                                  className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate flex items-center justify-between gap-2 ${isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
+                                    }`}
                                 >
                                   <span className="truncate">{ch.name}</span>
                                   {!ch.isActive && (
@@ -3670,15 +3657,14 @@ export default function Chats() {
                   )}
 
                   {/* Companion Sub-modes: Inbox | Agent | Templates */}
-                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0 max-md:hidden">
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("inbox")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "inbox"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "inbox"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Inbox</span>
@@ -3686,11 +3672,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("agent")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "agent"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "agent"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Agent</span>
@@ -3698,11 +3683,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("templates")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "templates"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "templates"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Templates</span>
@@ -3714,15 +3698,14 @@ export default function Chats() {
               {/* Email Channel Navigation: Mails | Agent | Template */}
               {channelFilter === "email" && (
                 <>
-                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0 max-md:hidden">
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("inbox")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "inbox"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "inbox"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Mails</span>
@@ -3730,11 +3713,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("agent")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "agent"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "agent"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Agent</span>
@@ -3742,11 +3724,10 @@ export default function Chats() {
                     <button
                       type="button"
                       onClick={() => handleSubModeChange("templates")}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
-                        subMode === "templates"
-                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
-                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
-                      }`}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${subMode === "templates"
+                        ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <span>Template</span>
@@ -3770,11 +3751,10 @@ export default function Chats() {
                         title="Filter Rules"
                       >
                         <Filter className="w-3.5 h-3.5 text-fg-subtle" />
-                        <span>{emailAgentFilterLabel}</span>
+                        <span className="max-md:sr-only">{emailAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                            showAgentFilterDropdown ? "rotate-180" : ""
-                          }`}
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showAgentFilterDropdown ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -3789,9 +3769,8 @@ export default function Chats() {
                               setEmailAgentFilter("all");
                               setShowAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${emailAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>All Rules</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.all})</span>
@@ -3802,9 +3781,8 @@ export default function Chats() {
                               setEmailAgentFilter("active");
                               setShowAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${emailAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Active</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.active})</span>
@@ -3815,9 +3793,8 @@ export default function Chats() {
                               setEmailAgentFilter("custom");
                               setShowAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "custom" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${emailAgentFilter === "custom" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Custom</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.custom})</span>
@@ -3828,9 +3805,8 @@ export default function Chats() {
                               setEmailAgentFilter("templates");
                               setShowAgentFilterDropdown(false);
                             }}
-                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "templates" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                            }`}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${emailAgentFilter === "templates" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                              }`}
                           >
                             <span>Templates</span>
                             <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.templates})</span>
@@ -3861,9 +3837,8 @@ export default function Chats() {
                             {numberFilter || availableNumbersForChannel[0] || "navodya@mantra.care"}
                           </span>
                           <ChevronDown
-                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                              showNumberFilterDropdown ? "rotate-180" : ""
-                            }`}
+                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showNumberFilterDropdown ? "rotate-180" : ""
+                              }`}
                           />
                         </button>
 
@@ -3880,11 +3855,10 @@ export default function Chats() {
                                   setNumberFilter(num);
                                   setShowNumberFilterDropdown(false);
                                 }}
-                                className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                  (numberFilter || availableNumbersForChannel[0]) === num
-                                    ? "text-brand-fg font-bold bg-primary-50/60"
-                                    : "text-fg-soft-alt"
-                                }`}
+                                className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${(numberFilter || availableNumbersForChannel[0]) === num
+                                  ? "text-brand-fg font-bold bg-primary-50/60"
+                                  : "text-fg-soft-alt"
+                                  }`}
                               >
                                 <span className="truncate">{num}</span>
                                 {(numberFilter || availableNumbersForChannel[0]) === num && (
@@ -3925,12 +3899,12 @@ export default function Chats() {
                             {activeEmailFolder === "inbox"
                               ? "Inbox"
                               : activeEmailFolder === "drafts"
-                              ? "Drafts"
-                              : activeEmailFolder === "sent"
-                              ? "Sent"
-                              : activeEmailFolder === "spam"
-                              ? "Spam"
-                              : "Trash"}
+                                ? "Drafts"
+                                : activeEmailFolder === "sent"
+                                  ? "Sent"
+                                  : activeEmailFolder === "spam"
+                                    ? "Spam"
+                                    : "Trash"}
                           </span>
                           {activeEmailFolder === "inbox" && emailUnreadCount > 0 && (
                             <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums bg-emphasis-soft-alt3 text-fg-on-emphasis">
@@ -3938,9 +3912,8 @@ export default function Chats() {
                             </span>
                           )}
                           <ChevronDown
-                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
-                              showEmailFolderDropdown ? "rotate-180" : ""
-                            }`}
+                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${showEmailFolderDropdown ? "rotate-180" : ""
+                              }`}
                           />
                         </button>
 
@@ -3967,17 +3940,15 @@ export default function Chats() {
                                     setActiveEmailFolder(f.id);
                                     setShowEmailFolderDropdown(false);
                                   }}
-                                  className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                    isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
-                                  }`}
+                                  className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
+                                    }`}
                                 >
                                   <div className="flex items-center gap-2">
                                     <span>{f.label}</span>
                                     {f.id === "inbox" && emailUnreadCount > 0 && (
                                       <span
-                                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums ${
-                                          isSelected ? "bg-brand text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
-                                        }`}
+                                        className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums ${isSelected ? "bg-brand text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
+                                          }`}
                                       >
                                         {emailUnreadCount}
                                       </span>
@@ -4000,87 +3971,89 @@ export default function Chats() {
             chatAudience === "team"
               ? chatSearch
               : channelFilter === "email"
-              ? subMode === "templates"
-                ? emailTemplateSearch
-                : subMode === "agent"
-                ? emailAgentSearch
-                : emailSearch
-              : channelFilter === "whatsapp" && subMode === "agent"
-              ? whatsappAgentSearch
-              : channelFilter === "website" && subMode === "agent"
-              ? websiteAgentSearch
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
-              ? websiteTemplateSearch
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
-              ? websiteAgentSearch
-              : channelFilter === "sms" && subMode === "agent"
-              ? smsAgentSearch
-              : channelFilter === "sms" && subMode === "templates"
-              ? smsTemplateSearch
-              : subMode === "templates"
-              ? templateSearch
-              : chatSearch
+                ? subMode === "templates"
+                  ? emailTemplateSearch
+                  : subMode === "agent"
+                    ? emailAgentSearch
+                    : emailSearch
+                : channelFilter === "whatsapp" && subMode === "agent"
+                  ? whatsappAgentSearch
+                  : channelFilter === "website" && subMode === "agent"
+                    ? websiteAgentSearch
+                    : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
+                      ? websiteTemplateSearch
+                      : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
+                        ? websiteAgentSearch
+                        : channelFilter === "sms" && subMode === "agent"
+                          ? smsAgentSearch
+                          : channelFilter === "sms" && subMode === "templates"
+                            ? smsTemplateSearch
+                            : subMode === "templates"
+                              ? templateSearch
+                              : chatSearch
           }
           onSearchChange={
             chatAudience === "team"
               ? setChatSearch
               : channelFilter === "email"
-              ? subMode === "templates"
-                ? setEmailTemplateSearch
-                : subMode === "agent"
-                ? setEmailAgentSearch
-                : setEmailSearch
-              : channelFilter === "whatsapp" && subMode === "agent"
-              ? setWhatsappAgentSearch
-              : channelFilter === "website" && subMode === "agent"
-              ? setWebsiteAgentSearch
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
-              ? setWebsiteTemplateSearch
-              : channelFilter === "companion" && subMode === "agent"
-              ? setWebsiteAgentSearch
-              : channelFilter === "sms" && subMode === "agent"
-              ? setSmsAgentSearch
-              : channelFilter === "sms" && subMode === "templates"
-              ? setSmsTemplateSearch
-              : subMode === "templates"
-              ? setTemplateSearch
-              : setChatSearch
+                ? subMode === "templates"
+                  ? setEmailTemplateSearch
+                  : subMode === "agent"
+                    ? setEmailAgentSearch
+                    : setEmailSearch
+                : channelFilter === "whatsapp" && subMode === "agent"
+                  ? setWhatsappAgentSearch
+                  : channelFilter === "website" && subMode === "agent"
+                    ? setWebsiteAgentSearch
+                    : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
+                      ? setWebsiteTemplateSearch
+                      : channelFilter === "companion" && subMode === "agent"
+                        ? setWebsiteAgentSearch
+                        : channelFilter === "sms" && subMode === "agent"
+                          ? setSmsAgentSearch
+                          : channelFilter === "sms" && subMode === "templates"
+                            ? setSmsTemplateSearch
+                            : subMode === "templates"
+                              ? setTemplateSearch
+                              : setChatSearch
           }
           searchPlaceholder={
             chatAudience === "team"
               ? "Search team members, groups, messages..."
               : channelFilter === "email"
-              ? subMode === "templates"
-                ? "Search email templates (name, subject, body)..."
-                : subMode === "agent"
-                ? "Search rules, drafting prompt, email..."
-                : "Search emails (from, subject, body)..."
-              : channelFilter === "whatsapp" && subMode === "agent"
-              ? "Search WhatsApp rules, templates, prompts, entities..."
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
-              ? "Search agent rules, channels, prompts..."
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
-              ? "Search templates (name, shortcut, message)..."
-              : channelFilter === "sms" && subMode === "agent"
-              ? "Search SMS agent rules, templates, prompts..."
-              : channelFilter === "sms" && subMode === "templates"
-              ? "Search SMS templates (name, category, message)..."
-              : subMode === "templates"
-              ? "Search templates..."
-              : channelFilter === "website"
-              ? "Search visitor chats..."
-              : channelFilter === "companion"
-              ? "Search Companion client chats..."
-              : "Search conversations..."
+                ? subMode === "templates"
+                  ? "Search email templates (name, subject, body)..."
+                  : subMode === "agent"
+                    ? "Search rules, drafting prompt, email..."
+                    : "Search emails (from, subject, body)..."
+                : channelFilter === "whatsapp" && subMode === "agent"
+                  ? "Search WhatsApp rules, templates, prompts, entities..."
+                  : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
+                    ? "Search agent rules, channels, prompts..."
+                    : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
+                      ? "Search templates (name, shortcut, message)..."
+                      : channelFilter === "sms" && subMode === "agent"
+                        ? "Search SMS agent rules, templates, prompts..."
+                        : channelFilter === "sms" && subMode === "templates"
+                          ? "Search SMS templates (name, category, message)..."
+                          : subMode === "templates"
+                            ? "Search templates..."
+                            : channelFilter === "website"
+                              ? "Search visitor chats..."
+                              : channelFilter === "companion"
+                                ? "Search Companion client chats..."
+                                : "Search conversations..."
           }
           customFilterModalContent={undefined}
           secondaryActions={
             chatAudience === "contact" &&
-            subMode === "inbox" &&
-            (channelFilter === "whatsapp" || channelFilter === "sms" || channelFilter === "email") ? (
-              <div className="flex items-center gap-2 shrink-0">
+              subMode === "inbox" &&
+              (channelFilter === "whatsapp" || channelFilter === "sms" || channelFilter === "email") ? (
+              <div className="flex items-center gap-2 shrink-0" data-mtb-inline={channelFilter !== "email" ? "true" : undefined}>
                 <button
                   type="button"
+                  aria-label="Share Template"
+                  title="Share Template"
                   onClick={() =>
                     setShareTemplateState({
                       name: "Share Template",
@@ -4092,7 +4065,7 @@ export default function Chats() {
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />
-                  <span>Share Template</span>
+                  <span className="max-md:sr-only">Share Template</span>
                 </button>
                 {channelFilter === "email" && (
                   <button
@@ -4110,13 +4083,13 @@ export default function Chats() {
           primaryAction={
             chatAudience === "team"
               ? {
-                  label: "New Group",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => setShowCreateGroupDrawer(true),
-                }
+                label: "New Group",
+                icon: <Plus className="w-4 h-4" />,
+                onClick: () => setShowCreateGroupDrawer(true),
+              }
               : channelFilter === "email"
-              ? subMode === "templates"
-                ? {
+                ? subMode === "templates"
+                  ? {
                     label: "New Template",
                     icon: <Plus className="w-4 h-4" />,
                     onClick: () => {
@@ -4124,234 +4097,234 @@ export default function Chats() {
                       setShowEmailTemplateDrawer(true);
                     },
                   }
-                : subMode === "agent"
-                ? {
-                    label: "Add Rule",
+                  : subMode === "agent"
+                    ? {
+                      label: "Add Rule",
+                      icon: <Plus className="w-4 h-4" />,
+                      onClick: () => {
+                        window.dispatchEvent(new CustomEvent("open-add-label-rule-drawer"));
+                      },
+                    }
+                    : subMode === "inbox"
+                      ? {
+                        label: "Compose Email",
+                        icon: <Plus className="w-4 h-4" />,
+                        onClick: () => {
+                          window.dispatchEvent(new CustomEvent("open-webmail-compose"));
+                        },
+                      }
+                      : undefined
+                : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
+                  ? {
+                    label: "New Template",
                     icon: <Plus className="w-4 h-4" />,
                     onClick: () => {
-                      window.dispatchEvent(new CustomEvent("open-add-label-rule-drawer"));
+                      setEditingWebsiteTemplate(null);
+                      setShowWebsiteTemplateDrawer(true);
                     },
                   }
-                : subMode === "inbox"
-                ? {
-                    label: "Compose Email",
-                    icon: <Plus className="w-4 h-4" />,
-                    onClick: () => {
-                      window.dispatchEvent(new CustomEvent("open-webmail-compose"));
-                    },
-                  }
-                : undefined
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "templates"
-              ? {
-                  label: "New Template",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    setEditingWebsiteTemplate(null);
-                    setShowWebsiteTemplateDrawer(true);
-                  },
-                }
-              : channelFilter === "sms" && subMode === "templates"
-              ? {
-                  label: "New Template",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    setEditingSmsTemplate(null);
-                    setShowSmsTemplateDrawer(true);
-                  },
-                }
-              : subMode === "templates"
-              ? {
-                  label: "New Template",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    handleCreateNewTemplate();
-                  },
-                }
-              : channelFilter === "whatsapp" && subMode === "agent"
-              ? {
-                  label: "New Rule",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    setSelectedWhatsAppRule(null);
-                    setShowWhatsAppAgentDrawer(true);
-                  },
-                }
-              : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
-              ? {
-                  label: "New Rule",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    setSelectedWebsiteRule(null);
-                    setShowWebsiteAgentDrawer(true);
-                  },
-                }
-              : channelFilter === "sms" && subMode === "agent"
-              ? {
-                  label: "New Rule",
-                  icon: <Plus className="w-4 h-4" />,
-                  onClick: () => {
-                    setSelectedSmsRule(null);
-                    setShowSmsAgentDrawer(true);
-                  },
-                }
-              : undefined
+                  : channelFilter === "sms" && subMode === "templates"
+                    ? {
+                      label: "New Template",
+                      icon: <Plus className="w-4 h-4" />,
+                      onClick: () => {
+                        setEditingSmsTemplate(null);
+                        setShowSmsTemplateDrawer(true);
+                      },
+                    }
+                    : subMode === "templates"
+                      ? {
+                        label: "New Template",
+                        icon: <Plus className="w-4 h-4" />,
+                        onClick: () => {
+                          handleCreateNewTemplate();
+                        },
+                      }
+                      : channelFilter === "whatsapp" && subMode === "agent"
+                        ? {
+                          label: "New Rule",
+                          icon: <Plus className="w-4 h-4" />,
+                          onClick: () => {
+                            setSelectedWhatsAppRule(null);
+                            setShowWhatsAppAgentDrawer(true);
+                          },
+                        }
+                        : (channelFilter === "website" || channelFilter === "companion") && subMode === "agent"
+                          ? {
+                            label: "New Rule",
+                            icon: <Plus className="w-4 h-4" />,
+                            onClick: () => {
+                              setSelectedWebsiteRule(null);
+                              setShowWebsiteAgentDrawer(true);
+                            },
+                          }
+                          : channelFilter === "sms" && subMode === "agent"
+                            ? {
+                              label: "New Rule",
+                              icon: <Plus className="w-4 h-4" />,
+                              onClick: () => {
+                                setSelectedSmsRule(null);
+                                setShowSmsAgentDrawer(true);
+                              },
+                            }
+                            : undefined
           }
           afterPrimaryAction={
-            chatAudience === "team" ? undefined :
-            channelFilter === "email" ? (
-              <div className="relative shrink-0" ref={emailGearMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowEmailGearMenu((prev) => !prev)}
-                  className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
-                  title="Mailbox Settings"
-                >
-                  <Settings className="w-4 h-4" />
-                </button>
-
-                {showEmailGearMenu && (
-                  <div
-                    className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-line-alt/90 bg-surface shadow-xl p-1 z-50 text-xs font-semibold text-fg-soft-alt animate-in fade-in zoom-in-95 duration-100"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowBlacklistDrawer(true);
-                        setShowEmailGearMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
-                    >
-                      <Shield className="w-3.5 h-3.5 text-fg-subtle" />
-                      <span>Block list</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSubModeChange("inbox");
-                        setTimeout(() => {
-                          window.dispatchEvent(new CustomEvent("open-webmail-signatures"));
-                        }, 50);
-                        setShowEmailGearMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-primary-50/60 text-brand-fg transition-colors flex items-center gap-2 font-bold cursor-pointer"
-                    >
-                      <FileEdit className="w-3.5 h-3.5 text-brand-fg" />
-                      <span>Signatures</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSubModeChange("inbox");
-                        setTimeout(() => {
-                          window.dispatchEvent(new CustomEvent("mark-all-webmail-read"));
-                        }, 50);
-                        setShowEmailGearMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5 text-fg-subtle" />
-                      <span>Mark all as read</span>
-                    </button>
-                    <div className="my-1 border-t border-line-subtle-alt" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMailboxIntegrationDrawer(true);
-                        setShowEmailGearMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
-                    >
-                      <Settings className="w-3.5 h-3.5 text-fg-subtle" />
-                      <span>Mailbox settings</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSubModeChange("inbox");
-                        setTimeout(() => {
-                          window.dispatchEvent(new CustomEvent("open-webmail-compose"));
-                        }, 50);
-                        setShowEmailGearMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-fg-subtle" />
-                      <span>Open email</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                {channelFilter === "website" && (
+            chatAudience === "team" || (isMobile && (channelFilter === "whatsapp" || channelFilter === "sms")) ? undefined :
+              channelFilter === "email" ? (
+                <div className="relative shrink-0" ref={emailGearMenuRef}>
                   <button
                     type="button"
-                    onClick={() => {
-                      setEditingWebsiteChannel(activeWebsiteChannel);
-                      setShowWebsiteChannelDrawer(true);
-                    }}
+                    onClick={() => setShowEmailGearMenu((prev) => !prev)}
                     className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
-                    title="Website Channel Settings"
+                    title="Mailbox Settings"
                   >
                     <Settings className="w-4 h-4" />
                   </button>
-                )}
-                {channelFilter === "companion" && companionInboxTab === "my" && (
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateGroupDrawer(true)}
-                    className="h-[36px] px-4 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>New Group</span>
-                  </button>
-                )}
-                {channelFilter === "companion" && (
-                  <div className="relative" ref={companionGearMenuRef}>
+
+                  {showEmailGearMenu && (
+                    <div
+                      className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-line-alt/90 bg-surface shadow-xl p-1 z-50 text-xs font-semibold text-fg-soft-alt animate-in fade-in zoom-in-95 duration-100"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowBlacklistDrawer(true);
+                          setShowEmailGearMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <Shield className="w-3.5 h-3.5 text-fg-subtle" />
+                        <span>Block list</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSubModeChange("inbox");
+                          setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent("open-webmail-signatures"));
+                          }, 50);
+                          setShowEmailGearMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-primary-50/60 text-brand-fg transition-colors flex items-center gap-2 font-bold cursor-pointer"
+                      >
+                        <FileEdit className="w-3.5 h-3.5 text-brand-fg" />
+                        <span>Signatures</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSubModeChange("inbox");
+                          setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent("mark-all-webmail-read"));
+                          }, 50);
+                          setShowEmailGearMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5 text-fg-subtle" />
+                        <span>Mark all as read</span>
+                      </button>
+                      <div className="my-1 border-t border-line-subtle-alt" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMailboxIntegrationDrawer(true);
+                          setShowEmailGearMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <Settings className="w-3.5 h-3.5 text-fg-subtle" />
+                        <span>Mailbox settings</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSubModeChange("inbox");
+                          setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent("open-webmail-compose"));
+                          }, 50);
+                          setShowEmailGearMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <Mail className="w-3.5 h-3.5 text-fg-subtle" />
+                        <span>Open email</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  {channelFilter === "website" && (
                     <button
                       type="button"
-                      onClick={() => setShowCompanionGearMenu((prev) => !prev)}
+                      onClick={() => {
+                        setEditingWebsiteChannel(activeWebsiteChannel);
+                        setShowWebsiteChannelDrawer(true);
+                      }}
                       className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
-                      title="Companion Settings"
+                      title="Website Channel Settings"
                     >
                       <Settings className="w-4 h-4" />
                     </button>
-                    {showCompanionGearMenu && (
-                      <div
-                        className="absolute right-0 mt-1.5 w-52 bg-surface border border-border rounded-xl shadow-xl z-50 p-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
-                        style={{ fontFamily: "Outfit, sans-serif" }}
+                  )}
+                  {channelFilter === "companion" && companionInboxTab === "my" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateGroupDrawer(true)}
+                      className="h-[36px] px-4 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>New Group</span>
+                    </button>
+                  )}
+                  {channelFilter === "companion" && (
+                    <div className="relative" ref={companionGearMenuRef}>
+                      <button
+                        type="button"
+                        onClick={() => setShowCompanionGearMenu((prev) => !prev)}
+                        className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
+                        title="Companion Settings"
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowCompanionGearMenu(false);
-                            setEditingCompanionChannel(activeCompanionChannel);
-                            setShowCompanionChannelDrawer(true);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                        <Settings className="w-4 h-4" />
+                      </button>
+                      {showCompanionGearMenu && (
+                        <div
+                          className="absolute right-0 mt-1.5 w-52 bg-surface border border-border rounded-xl shadow-xl z-50 p-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
                         >
-                          <Bot className="w-3.5 h-3.5 text-brand-fg" />
-                          <span>Bot Settings</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowCompanionGearMenu(false);
-                            setShowCompanionGeneralDrawer(true);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
-                        >
-                          <Settings className="w-3.5 h-3.5 text-fg-subtle" />
-                          <span>General Settings</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCompanionGearMenu(false);
+                              setEditingCompanionChannel(activeCompanionChannel);
+                              setShowCompanionChannelDrawer(true);
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                          >
+                            <Bot className="w-3.5 h-3.5 text-brand-fg" />
+                            <span>Bot Settings</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCompanionGearMenu(false);
+                              setShowCompanionGeneralDrawer(true);
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
+                          >
+                            <Settings className="w-3.5 h-3.5 text-fg-subtle" />
+                            <span>General Settings</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
           }
         />
 
@@ -4405,151 +4378,148 @@ export default function Chats() {
               }}
             />
           ) : (
-          <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] max-lg:h-[calc(100dvh-17.5rem)] min-h-[620px] max-lg:min-h-[420px]">
-            {/* ── Left Side Panel: Contacts List (Separate Div / Card) ── */}
-            <div className={`w-[330px] sm:w-[360px] max-lg:w-full shrink-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "max-lg:hidden" : ""}`}>
-              <div className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
-                {chatAudience !== "team" && channelFilter === null ? (
-                  <div className="p-10 flex flex-col items-center text-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center">
-                      <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
+            <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] max-lg:h-[calc(100dvh-17.5rem)] min-h-[620px] max-lg:min-h-[420px]">
+              {/* ── Left Side Panel: Contacts List (Separate Div / Card) ── */}
+              <div className={`w-[330px] sm:w-[360px] max-lg:w-full shrink-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "max-lg:hidden" : ""}`}>
+                <div className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
+                  {chatAudience !== "team" && channelFilter === null ? (
+                    <div className="p-10 flex flex-col items-center text-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center">
+                        <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
+                      </div>
+                      <p className="text-sm font-semibold text-fg-tertiary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        Select a channel
+                      </p>
+                      <p className="text-xs text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        Choose WhatsApp, SMS, or Website to view conversations.
+                      </p>
                     </div>
-                    <p className="text-sm font-semibold text-fg-tertiary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                      Select a channel
-                    </p>
-                    <p className="text-xs text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      Choose WhatsApp, SMS, or Website to view conversations.
-                    </p>
-                  </div>
-                ) : filteredConversations.length === 0 ? (
-                  <div className="p-8 text-center text-fg-subtle-alt text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {chatAudience === "team" ? "No team conversations or members found." : "No conversations found."}
-                  </div>
-                ) : (
-                  filteredConversations.map((conv) => {
-                    const isSelected = conv.id === selectedConversationId;
-                    const assignedPerson = conv.assignedPersonId ? AVAILABLE_EMPLOYEES.find((e) => e.id === conv.assignedPersonId) : null;
+                  ) : filteredConversations.length === 0 ? (
+                    <div className="p-8 text-center text-fg-subtle-alt text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {chatAudience === "team" ? "No team conversations or members found." : "No conversations found."}
+                    </div>
+                  ) : (
+                    filteredConversations.map((conv) => {
+                      const isSelected = conv.id === selectedConversationId;
+                      const assignedPerson = conv.assignedPersonId ? AVAILABLE_EMPLOYEES.find((e) => e.id === conv.assignedPersonId) : null;
 
-                    return (
-                      <div
-                        key={conv.id}
-                        onClick={() => {
-                          setSelectedConversationId(conv.id);
-                          setMobileThreadOpen(true);
-                        }}
-                        className={`flex items-start gap-3 p-3.5 cursor-pointer hover:bg-surface-muted transition-all border-l-2 ${
-                          isSelected ? "bg-accent-indigo-50-alt2 border-l-brand" : "border-l-transparent bg-surface"
-                        }`}
-                      >
-                        {/* Profile Initials Avatar without channel icon */}
+                      return (
                         <div
-                          className={`w-9 h-9 rounded-xl font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs ${
-                            isSelected ? "bg-emphasis-soft-alt3 text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
-                          }`}
+                          key={conv.id}
+                          onClick={() => {
+                            setSelectedConversationId(conv.id);
+                            setMobileThreadOpen(true);
+                          }}
+                          className={`flex items-start gap-3 p-3.5 cursor-pointer hover:bg-surface-muted transition-all border-l-2 ${isSelected ? "bg-accent-indigo-50-alt2 border-l-brand" : "border-l-transparent bg-surface"
+                            }`}
                         >
-                          {conv.isGroup ? <Users className="w-4 h-4" /> : getInitials(conv.contactName)}
-                        </div>
-
-                        {/* Middle: Contact Name and Last Message */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 mb-0.5">
-                            <h4
-                              className={`text-sm truncate ${
-                                isSelected ? "text-fg-soft-alt font-bold" : "text-fg-soft-alt font-semibold"
+                          {/* Profile Initials Avatar without channel icon */}
+                          <div
+                            className={`w-9 h-9 rounded-xl font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs ${isSelected ? "bg-emphasis-soft-alt3 text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
                               }`}
+                          >
+                            {conv.isGroup ? <Users className="w-4 h-4" /> : getInitials(conv.contactName)}
+                          </div>
+
+                          {/* Middle: Contact Name and Last Message */}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              <h4
+                                className={`text-sm truncate ${isSelected ? "text-fg-soft-alt font-bold" : "text-fg-soft-alt font-semibold"
+                                  }`}
+                                style={{ fontFamily: "DM Sans, sans-serif" }}
+                              >
+                                {conv.contactName}
+                              </h4>
+                              {conv.handoffStatus === "pending" && (
+                                <span className="text-[9px] font-bold text-warning-fg-700 bg-warning-50 border border-warning-200 px-1.5 py-0.5 rounded-full shrink-0">
+                                  Requested
+                                </span>
+                              )}
+                              {assignedPerson && channelFilter !== "companion" && (
+                                <span className="text-[9px] text-fg-muted-alt2 font-semibold bg-surface-muted px-1.5 py-0.5 rounded-full shrink-0">
+                                  👤 {getInitials(assignedPerson.name)}
+                                </span>
+                              )}
+                            </div>
+                            <p
+                              className="text-xs text-fg-muted-alt2 truncate"
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             >
-                              {conv.contactName}
-                            </h4>
-                            {conv.handoffStatus === "pending" && (
-                              <span className="text-[9px] font-bold text-warning-fg-700 bg-warning-50 border border-warning-200 px-1.5 py-0.5 rounded-full shrink-0">
-                                Requested
-                              </span>
-                            )}
-                            {assignedPerson && channelFilter !== "companion" && (
-                              <span className="text-[9px] text-fg-muted-alt2 font-semibold bg-surface-muted px-1.5 py-0.5 rounded-full shrink-0">
-                                👤 {getInitials(assignedPerson.name)}
+                              {conv.lastMessage}
+                            </p>
+                          </div>
+
+                          {/* Right: Time on top, pending chats (unread badge) below it */}
+                          <div className="flex flex-col items-end shrink-0 gap-1.5 pt-0.5">
+                            <span
+                              className="text-[10px] text-fg-subtle-alt4 font-mono tabular-nums leading-none"
+                              style={{ fontFamily: "JetBrains Mono, monospace" }}
+                            >
+                              {formatChatTimestamp(conv.timestamp)}
+                            </span>
+                            {conv.unreadCount > 0 && (
+                              <span className="w-5 h-5 rounded-full bg-brand text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center shadow-2xs font-mono tabular-nums">
+                                {conv.unreadCount}
                               </span>
                             )}
                           </div>
-                          <p
-                            className="text-xs text-fg-muted-alt2 truncate"
-                            style={{ fontFamily: "DM Sans, sans-serif" }}
-                          >
-                            {conv.lastMessage}
-                          </p>
                         </div>
-
-                        {/* Right: Time on top, pending chats (unread badge) below it */}
-                        <div className="flex flex-col items-end shrink-0 gap-1.5 pt-0.5">
-                          <span
-                            className="text-[10px] text-fg-subtle-alt4 font-mono tabular-nums leading-none"
-                            style={{ fontFamily: "JetBrains Mono, monospace" }}
-                          >
-                            {formatChatTimestamp(conv.timestamp)}
-                          </span>
-                          {conv.unreadCount > 0 && (
-                            <span className="w-5 h-5 rounded-full bg-brand text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center shadow-2xs font-mono tabular-nums">
-                              {conv.unreadCount}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
+                      );
+                    })
+                  )}
+                </div>
               </div>
-            </div>
 
-            {/* ── Right Side Panel: Chat Window (Separate Div / Card) ── */}
-            <div className={`flex-1 min-w-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "" : "max-lg:hidden"}`}>
-              {activeConversation ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setMobileThreadOpen(false)}
-                    className="lg:hidden flex items-center gap-1.5 px-4 min-h-11 text-sm font-semibold text-brand-fg border-b border-line-alt/90 shrink-0 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                    Back to conversations
-                  </button>
-                  {/* Shared Chat Subcomponents */}
-                  <ConversationHeader
-                    conversation={activeConversation}
-                    channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
-                    onToggleBotStatus={handleToggleBotStatus}
-                    onOpenAssignBotModal={() => setShowAssignBotModal(true)}
-                    onOpenAssignPersonModal={() => setAssignAgentMenuOpen(true)}
-                    onAssignResponsible={handleAssignPerson}
-                    onAssignToAgent={handleAssignAgent}
-                    onOpenGroupSettings={() => setShowGroupSettingsDrawer(true)}
-                    hideAssignControls={channelFilter === "companion" && companionInboxTab === "my"}
-                    availableEmployees={AVAILABLE_EMPLOYEES}
-                  />
-                  {activeConversation.handoffStatus === "pending" && (
-                    <div className="px-5 py-2.5 bg-warning-50/80 border-b border-warning-200/80 flex items-center justify-between gap-3 shrink-0">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-warning-fg-700">
-                        <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse shrink-0" />
-                        <span>{activeConversation.contactName} requested to connect with a team member.</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const accepterName = currentUser?.name || "Team Member";
-                          const accepterId = currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID;
-                          const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                          const acceptedMsg = {
-                            id: `msg-sys-acc-${Date.now()}`,
-                            text: `${accepterName} accepted your request and entered the chat.`,
-                            timestamp: nowTime,
-                            sender: "me" as const,
-                            origin: "system" as const,
-                            status: "read" as const,
-                          };
-                          setConversations((prev) =>
-                            prev.map((c) =>
-                              c.id === activeConversation.id
-                                ? {
+              {/* ── Right Side Panel: Chat Window (Separate Div / Card) ── */}
+              <div className={`flex-1 min-w-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "" : "max-lg:hidden"}`}>
+                {activeConversation ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setMobileThreadOpen(false)}
+                      className="lg:hidden flex items-center gap-1.5 px-4 min-h-11 text-sm font-semibold text-brand-fg border-b border-line-alt/90 shrink-0 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      Back to conversations
+                    </button>
+                    {/* Shared Chat Subcomponents */}
+                    <ConversationHeader
+                      conversation={activeConversation}
+                      channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
+                      onToggleBotStatus={handleToggleBotStatus}
+                      onOpenAssignBotModal={() => setShowAssignBotModal(true)}
+                      onOpenAssignPersonModal={() => setAssignAgentMenuOpen(true)}
+                      onAssignResponsible={handleAssignPerson}
+                      onAssignToAgent={handleAssignAgent}
+                      onOpenGroupSettings={() => setShowGroupSettingsDrawer(true)}
+                      hideAssignControls={channelFilter === "companion" && companionInboxTab === "my"}
+                      availableEmployees={AVAILABLE_EMPLOYEES}
+                    />
+                    {activeConversation.handoffStatus === "pending" && (
+                      <div className="px-5 py-2.5 bg-warning-50/80 border-b border-warning-200/80 flex items-center justify-between gap-3 shrink-0">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-warning-fg-700">
+                          <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse shrink-0" />
+                          <span>{activeConversation.contactName} requested to connect with a team member.</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const accepterName = currentUser?.name || "Team Member";
+                            const accepterId = currentUser?.id ? String(currentUser.id) : CURRENT_USER_ID;
+                            const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                            const acceptedMsg = {
+                              id: `msg-sys-acc-${Date.now()}`,
+                              text: `${accepterName} accepted your request and entered the chat.`,
+                              timestamp: nowTime,
+                              sender: "me" as const,
+                              origin: "system" as const,
+                              status: "read" as const,
+                            };
+                            setConversations((prev) =>
+                              prev.map((c) =>
+                                c.id === activeConversation.id
+                                  ? {
                                     ...c,
                                     handoffStatus: "accepted",
                                     handoffAcceptedBy: accepterName,
@@ -4559,53 +4529,53 @@ export default function Chats() {
                                     lastMessage: acceptedMsg.text,
                                     timestamp: nowTime,
                                   }
-                                : c
-                            )
-                          );
-                          toast.success(`Accepted chat with ${activeConversation.contactName}`);
-                        }}
-                        className="px-3.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
-                      >
-                        Accept Chat
-                      </button>
+                                  : c
+                              )
+                            );
+                            toast.success(`Accepted chat with ${activeConversation.contactName}`);
+                          }}
+                          className="px-3.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
+                        >
+                          Accept Chat
+                        </button>
+                      </div>
+                    )}
+                    <MessageThreadList
+                      messages={activeConversation.messages}
+                      channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
+                      emptyMessage="No messages in this conversation yet."
+                      onReply={(msg) => setReplyingToMessage(msg)}
+                    />
+                    <MessageComposerBar
+                      conversation={activeConversation}
+                      channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
+                      session={computeSessionWindow(activeConversation)}
+                      onSendMessage={(text, opts) => handleSendMessage(text, opts)}
+                      onSendTemplate={handleSendTemplateDirectly}
+                      onEnrollCampaign={handleEnrollCampaign}
+                      onAssignResponsible={handleAssignPerson}
+                      onToggleBotStatus={handleToggleBotStatus}
+                      replyingTo={replyingToMessage}
+                      onCancelReply={() => setReplyingToMessage(null)}
+                      showTemplateAction={channelFilter === "companion" && companionInboxTab === "bot"}
+                    />
+                  </>
+                ) : (
+                  <div
+                    className="flex-1 flex flex-col items-center justify-center text-center p-8 text-fg-subtle-alt text-sm"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center mb-3">
+                      <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
                     </div>
-                  )}
-                  <MessageThreadList
-                    messages={activeConversation.messages}
-                    channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
-                    emptyMessage="No messages in this conversation yet."
-                    onReply={(msg) => setReplyingToMessage(msg)}
-                  />
-                  <MessageComposerBar
-                    conversation={activeConversation}
-                    channel={chatAudience === "team" ? "team" : (channelFilter || activeConversation.channel)}
-                    session={computeSessionWindow(activeConversation)}
-                    onSendMessage={(text, opts) => handleSendMessage(text, opts)}
-                    onSendTemplate={handleSendTemplateDirectly}
-                    onEnrollCampaign={handleEnrollCampaign}
-                    onAssignResponsible={handleAssignPerson}
-                    onToggleBotStatus={handleToggleBotStatus}
-                    replyingTo={replyingToMessage}
-                    onCancelReply={() => setReplyingToMessage(null)}
-                    showTemplateAction={channelFilter === "companion" && companionInboxTab === "bot"}
-                  />
-                </>
-              ) : (
-                <div
-                  className="flex-1 flex flex-col items-center justify-center text-center p-8 text-fg-subtle-alt text-sm"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center mb-3">
-                    <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
+                    <p className="font-semibold text-fg-tertiary-alt mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      Select a conversation
+                    </p>
+                    <p className="text-xs text-fg-subtle-alt">Choose a chat from the contact list to view the conversation</p>
                   </div>
-                  <p className="font-semibold text-fg-tertiary-alt mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    Select a conversation
-                  </p>
-                  <p className="text-xs text-fg-subtle-alt">Choose a chat from the contact list to view the conversation</p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
           )
         )}
 
@@ -4666,586 +4636,583 @@ export default function Chats() {
               emptyMessage="No SMS templates yet. Click '+ New Template' to create reusable SMS templates."
             />
           ) : (
-          <>
-            {(() => {
-              const templateColumns: TableColumn<WhatsappTemplate>[] = [
-                {
-                  id: "name",
-                  header: "Name",
-                  align: "left",
-                  render: (tpl) => (
-                    <button
-                      onClick={() => handleEditTemplate(tpl)}
-                      className="text-sm font-bold text-fg-alt hover:text-primary-fg-600 transition-colors text-left cursor-pointer"
-                      style={{ fontFamily: "DM Sans, sans-serif" }}
-                    >
-                      {tpl.name}
-                    </button>
-                  ),
-                },
-                {
-                  id: "identifier",
-                  header: "Identifier",
-                  align: "left",
-                  render: (tpl) => <span className="text-xs font-mono text-fg-muted-alt">{tpl.identifier}</span>,
-                },
-                {
-                  id: "category",
-                  header: "Category",
-                  align: "center",
-                  render: (tpl) => (
-                    <span className="text-xs font-medium text-fg-tertiary capitalize">
-                      {tpl.category}
-                    </span>
-                  ),
-                },
-                {
-                  id: "status",
-                  header: "Status",
-                  align: "center",
-                  render: (tpl) => (
-                    (!tpl.approvalStatus || tpl.approvalStatus === "pending") ? (
-                      <span className="text-xs font-medium text-fg-tertiary">Pending</span>
-                    ) : tpl.approvalStatus === "approved" ? (
-                      <span className="text-xs font-medium text-fg-tertiary">Approved</span>
-                    ) : (
-                      <span title={tpl.rejectionReason || "Denied by Meta"} className="text-xs font-medium text-fg-muted cursor-help">Denied</span>
-                    )
-                  ),
-                },
-                {
-                  id: "language",
-                  header: "Language",
-                  align: "center",
-                  render: (tpl) => <span className="text-xs text-fg-muted-alt">{tpl.language}</span>,
-                },
-              ];
-
-              const templateRowActions: TableRowAction<WhatsappTemplate>[] = [
-                {
-                  label: "Edit",
-                  icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-500" />,
-                  onClick: (tpl) => handleEditTemplate(tpl),
-                },
-                {
-                  label: "Share Template",
-                  icon: <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />,
-                  onClick: (tpl) =>
-                    setShareTemplateState({
-                      name: tpl.name,
-                      channel: "whatsapp",
-                      templateId: tpl.id,
-                    }),
-                },
-                {
-                  label: "Get Approved",
-                  icon: <ShieldCheck className="w-3.5 h-3.5 text-accent-green-fg-600" />,
-                  hidden: (tpl) => tpl.approvalStatus === "approved",
-                  onClick: (tpl) => {
-                    setApprovingTemplate(tpl);
-                    setShowApprovalModal(true);
+            <>
+              {(() => {
+                const templateColumns: TableColumn<WhatsappTemplate>[] = [
+                  {
+                    id: "name",
+                    header: "Name",
+                    align: "left",
+                    render: (tpl) => (
+                      <button
+                        onClick={() => handleEditTemplate(tpl)}
+                        className="text-sm font-bold text-fg-alt hover:text-primary-fg-600 transition-colors text-left cursor-pointer"
+                        style={{ fontFamily: "DM Sans, sans-serif" }}
+                      >
+                        {tpl.name}
+                      </button>
+                    ),
                   },
-                },
-                {
-                  label: "Delete",
-                  icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
-                  isDanger: true,
-                  onClick: (tpl) => handleDeleteTemplate(tpl.id),
-                },
-              ];
+                  {
+                    id: "identifier",
+                    header: "Identifier",
+                    align: "left",
+                    render: (tpl) => <span className="text-xs font-mono text-fg-muted-alt">{tpl.identifier}</span>,
+                  },
+                  {
+                    id: "category",
+                    header: "Category",
+                    align: "center",
+                    render: (tpl) => (
+                      <span className="text-xs font-medium text-fg-tertiary capitalize">
+                        {tpl.category}
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "status",
+                    header: "Status",
+                    align: "center",
+                    render: (tpl) => (
+                      (!tpl.approvalStatus || tpl.approvalStatus === "pending") ? (
+                        <span className="text-xs font-medium text-fg-tertiary">Pending</span>
+                      ) : tpl.approvalStatus === "approved" ? (
+                        <span className="text-xs font-medium text-fg-tertiary">Approved</span>
+                      ) : (
+                        <span title={tpl.rejectionReason || "Denied by Meta"} className="text-xs font-medium text-fg-muted cursor-help">Denied</span>
+                      )
+                    ),
+                  },
+                  {
+                    id: "language",
+                    header: "Language",
+                    align: "center",
+                    render: (tpl) => <span className="text-xs text-fg-muted-alt">{tpl.language}</span>,
+                  },
+                ];
 
-              return (
-                <TableComponent
-                  className="rounded-2xl border-line-alt/90 shadow-xs"
-                  data={filteredTemplates}
-                  columns={templateColumns}
-                  getRowId={(tpl) => tpl.id}
-                  rowActions={templateRowActions}
-                  selectedIds={selectedTemplates}
-                  onSelectionChange={(ids) => setSelectedTemplates(new Set(Array.from(ids) as string[]))}
-                  onRowClick={(tpl) => handleEditTemplate(tpl)}
-                  defaultRowsPerPage={20}
-                  emptyMessage="No templates yet. Build a pre-approved WhatsApp message template to reuse in campaigns and chatbot flows."
-                />
-              );
-            })()}
+                const templateRowActions: TableRowAction<WhatsappTemplate>[] = [
+                  {
+                    label: "Edit",
+                    icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-500" />,
+                    onClick: (tpl) => handleEditTemplate(tpl),
+                  },
+                  {
+                    label: "Share Template",
+                    icon: <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />,
+                    onClick: (tpl) =>
+                      setShareTemplateState({
+                        name: tpl.name,
+                        channel: "whatsapp",
+                        templateId: tpl.id,
+                      }),
+                  },
+                  {
+                    label: "Get Approved",
+                    icon: <ShieldCheck className="w-3.5 h-3.5 text-accent-green-fg-600" />,
+                    hidden: (tpl) => tpl.approvalStatus === "approved",
+                    onClick: (tpl) => {
+                      setApprovingTemplate(tpl);
+                      setShowApprovalModal(true);
+                    },
+                  },
+                  {
+                    label: "Delete",
+                    icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
+                    isDanger: true,
+                    onClick: (tpl) => handleDeleteTemplate(tpl.id),
+                  },
+                ];
 
-            {/* ── WhatsApp Template Side Drawer ── */}
-            <DrawerShell
-              isOpen={showTemplateDrawer}
-              onClose={() => {
-                setShowTemplateDrawer(false);
-                setEditingTemplateId(null);
-              }}
-              title={editingTemplateId ? "Edit WhatsApp Template" : "New WhatsApp Template"}
-              subtitle="Build a pre-approved WhatsApp message template to reuse in campaigns and chatbot flows."
-              icon={<FileText className="w-4 h-4 text-brand-fg" />}
-              width="max-w-3xl"
-              zIndex={600}
-              footer={
-                <div className="flex items-center justify-end gap-2 w-full">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowTemplateDrawer(false);
-                      setEditingTemplateId(null);
-                    }}
-                    className="px-4 py-2 border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSaveTemplate()}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Save Template</span>
-                  </button>
-                </div>
-              }
-            >
-              <div className="flex flex-col lg:flex-row gap-6 items-start">
-                {/* Form fields */}
-                <div className="flex-1 min-w-0 space-y-5">
-                  <div className="grid grid-cols-2 gap-4">
+                return (
+                  <TableComponent
+                    className="rounded-2xl border-line-alt/90 shadow-xs"
+                    data={filteredTemplates}
+                    columns={templateColumns}
+                    getRowId={(tpl) => tpl.id}
+                    rowActions={templateRowActions}
+                    selectedIds={selectedTemplates}
+                    onSelectionChange={(ids) => setSelectedTemplates(new Set(Array.from(ids) as string[]))}
+                    onRowClick={(tpl) => handleEditTemplate(tpl)}
+                    defaultRowsPerPage={20}
+                    emptyMessage="No templates yet. Build a pre-approved WhatsApp message template to reuse in campaigns and chatbot flows."
+                  />
+                );
+              })()}
+
+              {/* ── WhatsApp Template Side Drawer ── */}
+              <DrawerShell
+                isOpen={showTemplateDrawer}
+                onClose={() => {
+                  setShowTemplateDrawer(false);
+                  setEditingTemplateId(null);
+                }}
+                title={editingTemplateId ? "Edit WhatsApp Template" : "New WhatsApp Template"}
+                subtitle="Build a pre-approved WhatsApp message template to reuse in campaigns and chatbot flows."
+                icon={<FileText className="w-4 h-4 text-brand-fg" />}
+                width="max-w-3xl"
+                zIndex={600}
+                footer={
+                  <div className="flex items-center justify-end gap-2 w-full">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowTemplateDrawer(false);
+                        setEditingTemplateId(null);
+                      }}
+                      className="px-4 py-2 border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveTemplate()}
+                      className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save Template</span>
+                    </button>
+                  </div>
+                }
+              >
+                <div className="flex flex-col lg:flex-row gap-6 items-start">
+                  {/* Form fields */}
+                  <div className="flex-1 min-w-0 space-y-5">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Template Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={templateForm.name}
+                          onChange={(e) => handleNameChange(e.target.value)}
+                          placeholder="e.g. Appointment Reminder"
+                          className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Template Identifier *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={templateForm.identifier}
+                          onChange={(e) => setTemplateForm({ ...templateForm, identifier: e.target.value })}
+                          placeholder="appointment_reminder"
+                          className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Category *
+                        </label>
+                        <Select value={templateForm.category} onValueChange={(val: any) => setTemplateForm({ ...templateForm, category: val })}>
+                          <SelectTrigger className="w-full text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Marketing">Marketing</SelectItem>
+                            <SelectItem value="Utility">Utility</SelectItem>
+                            <SelectItem value="Authentication">Authentication</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Language *
+                        </label>
+                        <Select value={templateForm.language} onValueChange={(val: any) => setTemplateForm({ ...templateForm, language: val })}>
+                          <SelectTrigger className="w-full text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {LANGUAGES.map((lang) => (
+                              <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {/* Header */}
+                    <div className="border border-line-alt rounded-xl overflow-hidden">
+                      <div className="px-3.5 py-2.5 bg-surface-subtle border-b border-line-alt flex items-center justify-between">
+                        <label className="text-xs font-bold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Header <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
+                        </label>
+                        <div className="flex gap-1 text-[11px]">
+                          {(["none", "text", "image", "video", "document"] as const).map((ht) => (
+                            <button
+                              key={ht}
+                              type="button"
+                              onClick={() =>
+                                setTemplateForm((prev) => ({
+                                  ...prev,
+                                  headerType: ht,
+                                  headerText: ht === "text" ? prev.headerText || "" : "",
+                                  headerMediaUrl: ht !== "text" && ht !== "none" ? "" : "",
+                                  headerFileName: "",
+                                }))
+                              }
+                              className={`px-2 py-0.5 rounded-full border capitalize text-[10px] font-semibold transition-colors cursor-pointer ${templateForm.headerType === ht
+                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
+                                : "bg-surface border-line-alt text-fg-tertiary-alt hover:border-primary-300"
+                                }`}
+                            >
+                              {ht}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {templateForm.headerType && templateForm.headerType !== "none" && (
+                        <div className="p-3.5 space-y-3 bg-surface">
+                          {templateForm.headerType === "text" ? (
+                            <div>
+                              <label className="text-xs font-semibold text-fg-tertiary-alt mb-1 block">Header Text</label>
+                              <input
+                                type="text"
+                                value={templateForm.headerText || ""}
+                                onChange={(e) => setTemplateForm((prev) => ({ ...prev, headerText: e.target.value }))}
+                                placeholder="Bold headline text..."
+                                className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
+                                style={{ fontFamily: "Outfit, sans-serif" }}
+                              />
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              {templateForm.headerMediaUrl ? (
+                                <div className="flex items-center gap-2 p-2.5 bg-primary-50 border border-primary-200 rounded-xl">
+                                  <FileText className="w-4 h-4 text-primary-fg-500 shrink-0" />
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-semibold text-primary-fg-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                      {templateForm.headerFileName || "Uploaded file"}
+                                    </p>
+                                    <p className="text-[10px] text-primary-fg-500" style={{ fontFamily: "Outfit, sans-serif" }}>Stored as local object URL</p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => setTemplateForm((prev) => ({ ...prev, headerMediaUrl: "", headerFileName: "" }))}
+                                    className="p-1 text-primary-fg-400 hover:text-danger-fg-500 transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <div
+                                  onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-primary-500", "bg-primary-50"); }}
+                                  onDragLeave={(e) => { e.currentTarget.classList.remove("border-primary-500", "bg-primary-50"); }}
+                                  onDrop={(e) => {
+                                    e.preventDefault();
+                                    e.currentTarget.classList.remove("border-primary-500", "bg-primary-50");
+                                    const file = e.dataTransfer.files[0];
+                                    if (file) handleFileDrop(file);
+                                  }}
+                                  className="relative border-2 border-dashed border-line-strong-alt rounded-xl p-5 text-center transition-all hover:border-primary-400"
+                                >
+                                  <input
+                                    type="file"
+                                    accept={acceptForHeaderType}
+                                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileDrop(f); }}
+                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                  />
+                                  <div className="flex flex-col items-center gap-1.5 pointer-events-none">
+                                    <Upload className="w-6 h-6 text-fg-subtle-alt" />
+                                    <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                      <span className="text-primary-fg-600">Click to upload</span> or drag and drop
+                                    </p>
+                                    <p className="text-[10px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                      {templateForm.headerType === "image" ? "PNG, JPG up to 5MB" : templateForm.headerType === "video" ? "MP4 up to 16MB" : "PDF up to 100MB"}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Body Text */}
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Body Text *
+                        </label>
+                        <VariablePickerButton targetRef={textareaRef} value={templateForm.bodyText} onChange={(val) => setTemplateForm((prev) => ({ ...prev, bodyText: val }))} label="{ } Insert Variable" />
+                      </div>
+                      <textarea
+                        ref={textareaRef}
+                        required
+                        value={templateForm.bodyText}
+                        onChange={(e) => setTemplateForm({ ...templateForm, bodyText: e.target.value })}
+                        placeholder="Hello {{contact_name}}, your appointment is confirmed for {{appointment_date}}."
+                        rows={4}
+                        className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      />
+
+                      {/* Variable Field Mapping */}
+                      {(() => {
+                        const tokens = [...(templateForm.bodyText.matchAll(/\{\{([^}]+)\}\}/g))].map((m) => m[1].trim()).filter((v, i, a) => a.indexOf(v) === i);
+                        if (tokens.length === 0) return null;
+                        return (
+                          <div className="border border-primary-100 rounded-xl overflow-hidden mt-2">
+                            <button
+                              type="button"
+                              onClick={() => setShowVarMapping((v) => !v)}
+                              className="w-full flex items-center justify-between px-3.5 py-2 bg-primary-50 hover:bg-primary-100/60 transition-colors text-xs font-semibold text-primary-fg-700 cursor-pointer"
+                              style={{ fontFamily: "DM Sans, sans-serif" }}
+                            >
+                              <span>📌 Field Mapping — {tokens.length} variable{tokens.length !== 1 ? "s" : ""} detected</span>
+                              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showVarMapping ? "rotate-180" : ""}`} />
+                            </button>
+                            {showVarMapping && (
+                              <div className="p-3 space-y-2.5 bg-surface">
+                                <p className="text-[11px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                  Map each <code className="bg-surface-muted-alt px-1 rounded">&#123;&#123;variable&#125;&#125;</code> to a static value, a MantraAssist field, or live availability.
+                                </p>
+                                {tokens.map((token) => {
+                                  const mapping = (templateForm.variableMappings || {})[token] || { source: "static" as const, staticValue: "", fieldKey: "" };
+                                  const setMapping = (patch: Partial<typeof mapping>) =>
+                                    setTemplateForm((prev) => ({
+                                      ...prev,
+                                      variableMappings: {
+                                        ...(prev.variableMappings || {}),
+                                        [token]: { ...mapping, ...patch },
+                                      },
+                                    }));
+                                  return (
+                                    <div key={token} className="p-2.5 border border-line-subtle-alt rounded-lg bg-surface-subtle space-y-2">
+                                      <div className="flex items-center gap-2">
+                                        <code className="text-[11px] font-bold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">&#123;&#123;{token}&#125;&#125;</code>
+                                        <div className="flex gap-1 ml-auto">
+                                          {(["static", "field", "availability"] as const).map((src) => (
+                                            <button
+                                              key={src}
+                                              type="button"
+                                              onClick={() => setMapping({ source: src })}
+                                              className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors capitalize cursor-pointer ${mapping.source === src
+                                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
+                                                : "bg-surface text-fg-muted-alt border-line-alt hover:border-primary-400"
+                                                }`}
+                                            >
+                                              {src}
+                                            </button>
+                                          ))}
+                                        </div>
+                                      </div>
+                                      {mapping.source === "static" && (
+                                        <input
+                                          type="text"
+                                          value={mapping.staticValue || ""}
+                                          onChange={(e) => setMapping({ staticValue: e.target.value })}
+                                          placeholder="Static replacement value"
+                                          className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
+                                          style={{ fontFamily: "Outfit, sans-serif" }}
+                                        />
+                                      )}
+                                      {mapping.source === "field" && (
+                                        <select
+                                          value={mapping.fieldKey || ""}
+                                          onChange={(e) => setMapping({ fieldKey: e.target.value })}
+                                          className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
+                                        >
+                                          <option value="">Select a MantraAssist field…</option>
+                                          <optgroup label="Client">
+                                            <option value="client.name">Client Name</option>
+                                            <option value="client.email">Client Email</option>
+                                            <option value="client.phone">Client Phone</option>
+                                          </optgroup>
+                                          <optgroup label="Appointment">
+                                            <option value="appointment.date">Appointment Date</option>
+                                            <option value="appointment.time">Appointment Time</option>
+                                            <option value="appointment.service">Service Name</option>
+                                          </optgroup>
+                                          <optgroup label="Team Member">
+                                            <option value="teamMember.name">Provider Name</option>
+                                            <option value="teamMember.phone">Provider Phone</option>
+                                          </optgroup>
+                                        </select>
+                                      )}
+                                      {mapping.source === "availability" && (
+                                        <p className="text-[11px] text-fg-muted-alt italic" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                          Will resolve to the contact's next available slot at send time.
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {/* Footer Text */}
                     <div>
                       <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Template Name *
+                        Footer Text <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
                       </label>
                       <input
                         type="text"
-                        required
-                        value={templateForm.name}
-                        onChange={(e) => handleNameChange(e.target.value)}
-                        placeholder="e.g. Appointment Reminder"
+                        value={templateForm.footerText}
+                        onChange={(e) => setTemplateForm({ ...templateForm, footerText: e.target.value })}
+                        placeholder="e.g. Reply STOP to opt out"
                         className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Template Identifier *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={templateForm.identifier}
-                        onChange={(e) => setTemplateForm({ ...templateForm, identifier: e.target.value })}
-                        placeholder="appointment_reminder"
-                        className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      />
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Category *
-                      </label>
-                      <Select value={templateForm.category} onValueChange={(val: any) => setTemplateForm({ ...templateForm, category: val })}>
-                        <SelectTrigger className="w-full text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Marketing">Marketing</SelectItem>
-                          <SelectItem value="Utility">Utility</SelectItem>
-                          <SelectItem value="Authentication">Authentication</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Language *
-                      </label>
-                      <Select value={templateForm.language} onValueChange={(val: any) => setTemplateForm({ ...templateForm, language: val })}>
-                        <SelectTrigger className="w-full text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {LANGUAGES.map((lang) => (
-                            <SelectItem key={lang} value={lang}>{lang}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  {/* Header */}
-                  <div className="border border-line-alt rounded-xl overflow-hidden">
-                    <div className="px-3.5 py-2.5 bg-surface-subtle border-b border-line-alt flex items-center justify-between">
-                      <label className="text-xs font-bold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Header <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
-                      </label>
-                      <div className="flex gap-1 text-[11px]">
-                        {(["none", "text", "image", "video", "document"] as const).map((ht) => (
-                          <button
-                            key={ht}
-                            type="button"
-                            onClick={() =>
-                              setTemplateForm((prev) => ({
-                                ...prev,
-                                headerType: ht,
-                                headerText: ht === "text" ? prev.headerText || "" : "",
-                                headerMediaUrl: ht !== "text" && ht !== "none" ? "" : "",
-                                headerFileName: "",
-                              }))
-                            }
-                            className={`px-2 py-0.5 rounded-full border capitalize text-[10px] font-semibold transition-colors cursor-pointer ${
-                              templateForm.headerType === ht
-                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
-                                : "bg-surface border-line-alt text-fg-tertiary-alt hover:border-primary-300"
-                            }`}
-                          >
-                            {ht}
-                          </button>
-                        ))}
+                    {/* Buttons */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          Buttons <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
+                        </label>
+                        <span className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          {templateForm.buttons.length}/3
+                        </span>
                       </div>
-                    </div>
-                    {templateForm.headerType && templateForm.headerType !== "none" && (
-                      <div className="p-3.5 space-y-3 bg-surface">
-                        {templateForm.headerType === "text" ? (
-                          <div>
-                            <label className="text-xs font-semibold text-fg-tertiary-alt mb-1 block">Header Text</label>
+
+                      {templateForm.buttons.map((btn, index) => (
+                        <div key={index} className="p-3 border border-line-alt rounded-xl bg-surface-subtle/50 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-fg-tertiary-alt">Button {index + 1}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveButton(index)}
+                              className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Remove
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <select
+                              value={btn.type}
+                              onChange={(e) => handleButtonChange(index, "type", e.target.value)}
+                              className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg bg-surface"
+                            >
+                              <option value="quick_reply">Quick Reply</option>
+                              <option value="call">Call Phone Number</option>
+                              <option value="url">Visit Website</option>
+                              <option value="email">Send Email</option>
+                            </select>
                             <input
                               type="text"
-                              value={templateForm.headerText || ""}
-                              onChange={(e) => setTemplateForm((prev) => ({ ...prev, headerText: e.target.value }))}
-                              placeholder="Bold headline text..."
-                              className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
+                              value={btn.label}
+                              onChange={(e) => handleButtonChange(index, "label", e.target.value)}
+                              placeholder="Button text..."
+                              className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
                             />
                           </div>
-                        ) : (
-                          <div className="space-y-2">
-                            {templateForm.headerMediaUrl ? (
-                              <div className="flex items-center gap-2 p-2.5 bg-primary-50 border border-primary-200 rounded-xl">
-                                <FileText className="w-4 h-4 text-primary-fg-500 shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-semibold text-primary-fg-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                                    {templateForm.headerFileName || "Uploaded file"}
-                                  </p>
-                                  <p className="text-[10px] text-primary-fg-500" style={{ fontFamily: "Outfit, sans-serif" }}>Stored as local object URL</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setTemplateForm((prev) => ({ ...prev, headerMediaUrl: "", headerFileName: "" }))}
-                                  className="p-1 text-primary-fg-400 hover:text-danger-fg-500 transition-colors cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ) : (
-                              <div
-                                onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-primary-500", "bg-primary-50"); }}
-                                onDragLeave={(e) => { e.currentTarget.classList.remove("border-primary-500", "bg-primary-50"); }}
-                                onDrop={(e) => {
-                                  e.preventDefault();
-                                  e.currentTarget.classList.remove("border-primary-500", "bg-primary-50");
-                                  const file = e.dataTransfer.files[0];
-                                  if (file) handleFileDrop(file);
-                                }}
-                                className="relative border-2 border-dashed border-line-strong-alt rounded-xl p-5 text-center transition-all hover:border-primary-400"
-                              >
-                                <input
-                                  type="file"
-                                  accept={acceptForHeaderType}
-                                  onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileDrop(f); }}
-                                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                />
-                                <div className="flex flex-col items-center gap-1.5 pointer-events-none">
-                                  <Upload className="w-6 h-6 text-fg-subtle-alt" />
-                                  <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                                    <span className="text-primary-fg-600">Click to upload</span> or drag and drop
-                                  </p>
-                                  <p className="text-[10px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                    {templateForm.headerType === "image" ? "PNG, JPG up to 5MB" : templateForm.headerType === "video" ? "MP4 up to 16MB" : "PDF up to 100MB"}
-                                  </p>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Body Text */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Body Text *
-                      </label>
-                      <VariablePickerButton targetRef={textareaRef} value={templateForm.bodyText} onChange={(val) => setTemplateForm((prev) => ({ ...prev, bodyText: val }))} label="{ } Insert Variable" />
-                    </div>
-                    <textarea
-                      ref={textareaRef}
-                      required
-                      value={templateForm.bodyText}
-                      onChange={(e) => setTemplateForm({ ...templateForm, bodyText: e.target.value })}
-                      placeholder="Hello {{contact_name}}, your appointment is confirmed for {{appointment_date}}."
-                      rows={4}
-                      className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    />
-
-                    {/* Variable Field Mapping */}
-                    {(() => {
-                      const tokens = [...(templateForm.bodyText.matchAll(/\{\{([^}]+)\}\}/g))].map((m) => m[1].trim()).filter((v, i, a) => a.indexOf(v) === i);
-                      if (tokens.length === 0) return null;
-                      return (
-                        <div className="border border-primary-100 rounded-xl overflow-hidden mt-2">
-                          <button
-                            type="button"
-                            onClick={() => setShowVarMapping((v) => !v)}
-                            className="w-full flex items-center justify-between px-3.5 py-2 bg-primary-50 hover:bg-primary-100/60 transition-colors text-xs font-semibold text-primary-fg-700 cursor-pointer"
-                            style={{ fontFamily: "DM Sans, sans-serif" }}
-                          >
-                            <span>📌 Field Mapping — {tokens.length} variable{tokens.length !== 1 ? "s" : ""} detected</span>
-                            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showVarMapping ? "rotate-180" : ""}`} />
-                          </button>
-                          {showVarMapping && (
-                            <div className="p-3 space-y-2.5 bg-surface">
-                              <p className="text-[11px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                Map each <code className="bg-surface-muted-alt px-1 rounded">&#123;&#123;variable&#125;&#125;</code> to a static value, a MantraAssist field, or live availability.
-                              </p>
-                              {tokens.map((token) => {
-                                const mapping = (templateForm.variableMappings || {})[token] || { source: "static" as const, staticValue: "", fieldKey: "" };
-                                const setMapping = (patch: Partial<typeof mapping>) =>
-                                  setTemplateForm((prev) => ({
-                                    ...prev,
-                                    variableMappings: {
-                                      ...(prev.variableMappings || {}),
-                                      [token]: { ...mapping, ...patch },
-                                    },
-                                  }));
-                                return (
-                                  <div key={token} className="p-2.5 border border-line-subtle-alt rounded-lg bg-surface-subtle space-y-2">
-                                    <div className="flex items-center gap-2">
-                                      <code className="text-[11px] font-bold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">&#123;&#123;{token}&#125;&#125;</code>
-                                      <div className="flex gap-1 ml-auto">
-                                        {(["static", "field", "availability"] as const).map((src) => (
-                                          <button
-                                            key={src}
-                                            type="button"
-                                            onClick={() => setMapping({ source: src })}
-                                            className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors capitalize cursor-pointer ${
-                                              mapping.source === src
-                                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
-                                                : "bg-surface text-fg-muted-alt border-line-alt hover:border-primary-400"
-                                            }`}
-                                          >
-                                            {src}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-                                    {mapping.source === "static" && (
-                                      <input
-                                        type="text"
-                                        value={mapping.staticValue || ""}
-                                        onChange={(e) => setMapping({ staticValue: e.target.value })}
-                                        placeholder="Static replacement value"
-                                        className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
-                                        style={{ fontFamily: "Outfit, sans-serif" }}
-                                      />
-                                    )}
-                                    {mapping.source === "field" && (
-                                      <select
-                                        value={mapping.fieldKey || ""}
-                                        onChange={(e) => setMapping({ fieldKey: e.target.value })}
-                                        className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
-                                      >
-                                        <option value="">Select a MantraAssist field…</option>
-                                        <optgroup label="Client">
-                                          <option value="client.name">Client Name</option>
-                                          <option value="client.email">Client Email</option>
-                                          <option value="client.phone">Client Phone</option>
-                                        </optgroup>
-                                        <optgroup label="Appointment">
-                                          <option value="appointment.date">Appointment Date</option>
-                                          <option value="appointment.time">Appointment Time</option>
-                                          <option value="appointment.service">Service Name</option>
-                                        </optgroup>
-                                        <optgroup label="Team Member">
-                                          <option value="teamMember.name">Provider Name</option>
-                                          <option value="teamMember.phone">Provider Phone</option>
-                                        </optgroup>
-                                      </select>
-                                    )}
-                                    {mapping.source === "availability" && (
-                                      <p className="text-[11px] text-fg-muted-alt italic" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                        Will resolve to the contact's next available slot at send time.
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                          {btn.type === "call" && (
+                            <input
+                              type="tel"
+                              value={btn.value || ""}
+                              onChange={(e) => handleButtonChange(index, "value", e.target.value)}
+                              placeholder="+1 555 123 4567"
+                              className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
+                            />
+                          )}
+                          {btn.type === "url" && (
+                            <input
+                              type="url"
+                              value={btn.value || ""}
+                              onChange={(e) => handleButtonChange(index, "value", e.target.value)}
+                              placeholder="https://..."
+                              className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
+                            />
+                          )}
+                          {btn.type === "email" && (
+                            <input
+                              type="email"
+                              value={btn.value || ""}
+                              onChange={(e) => handleButtonChange(index, "value", e.target.value)}
+                              placeholder="support@example.com"
+                              className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
+                            />
                           )}
                         </div>
-                      );
-                    })()}
-                  </div>
+                      ))}
 
-                  {/* Footer Text */}
-                  <div>
-                    <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                      Footer Text <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={templateForm.footerText}
-                      onChange={(e) => setTemplateForm({ ...templateForm, footerText: e.target.value })}
-                      placeholder="e.g. Reply STOP to opt out"
-                      className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    />
-                  </div>
-
-                  {/* Buttons */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Buttons <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
-                      </label>
-                      <span className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        {templateForm.buttons.length}/3
-                      </span>
+                      <button
+                        type="button"
+                        onClick={handleAddButton}
+                        disabled={templateForm.buttons.length >= 3}
+                        className="w-full py-2 text-xs font-semibold border border-dashed border-line-strong-alt text-primary-fg-600 rounded-lg hover:bg-primary-50/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Button
+                      </button>
                     </div>
+                  </div>
 
-                    {templateForm.buttons.map((btn, index) => (
-                      <div key={index} className="p-3 border border-line-alt rounded-xl bg-surface-subtle/50 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-fg-tertiary-alt">Button {index + 1}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveButton(index)}
-                            className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" /> Remove
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <select
-                            value={btn.type}
-                            onChange={(e) => handleButtonChange(index, "type", e.target.value)}
-                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg bg-surface"
-                          >
-                            <option value="quick_reply">Quick Reply</option>
-                            <option value="call">Call Phone Number</option>
-                            <option value="url">Visit Website</option>
-                            <option value="email">Send Email</option>
-                          </select>
-                          <input
-                            type="text"
-                            value={btn.label}
-                            onChange={(e) => handleButtonChange(index, "label", e.target.value)}
-                            placeholder="Button text..."
-                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
-                          />
-                        </div>
-
-                        {btn.type === "call" && (
-                          <input
-                            type="tel"
-                            value={btn.value || ""}
-                            onChange={(e) => handleButtonChange(index, "value", e.target.value)}
-                            placeholder="+1 555 123 4567"
-                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
-                          />
-                        )}
-                        {btn.type === "url" && (
-                          <input
-                            type="url"
-                            value={btn.value || ""}
-                            onChange={(e) => handleButtonChange(index, "value", e.target.value)}
-                            placeholder="https://..."
-                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
-                          />
-                        )}
-                        {btn.type === "email" && (
-                          <input
-                            type="email"
-                            value={btn.value || ""}
-                            onChange={(e) => handleButtonChange(index, "value", e.target.value)}
-                            placeholder="support@example.com"
-                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
-                          />
-                        )}
+                  {/* Right: Live Preview Phone */}
+                  <div className="w-[260px] shrink-0 sticky top-0 space-y-2">
+                    <div className="flex items-center justify-between pb-1">
+                      <span className="text-[10px] font-bold text-fg-muted-alt uppercase tracking-wider">Live Preview</span>
+                    </div>
+                    <div className="rounded-2xl border-4 border-emphasis-soft-alt2 overflow-hidden shadow-md bg-[#E5DDD5] h-[340px] flex flex-col">
+                      <div className="bg-[#075E54] text-fg-on-emphasis p-2.5 flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-[10px]">WA</div>
+                        <p className="text-[10px] font-bold">Mantra Health</p>
                       </div>
-                    ))}
-
-                    <button
-                      type="button"
-                      onClick={handleAddButton}
-                      disabled={templateForm.buttons.length >= 3}
-                      className="w-full py-2 text-xs font-semibold border border-dashed border-line-strong-alt text-primary-fg-600 rounded-lg hover:bg-primary-50/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add Button
-                    </button>
-                  </div>
-                </div>
-
-                {/* Right: Live Preview Phone */}
-                <div className="w-[260px] shrink-0 sticky top-0 space-y-2">
-                  <div className="flex items-center justify-between pb-1">
-                    <span className="text-[10px] font-bold text-fg-muted-alt uppercase tracking-wider">Live Preview</span>
-                  </div>
-                  <div className="rounded-2xl border-4 border-emphasis-soft-alt2 overflow-hidden shadow-md bg-[#E5DDD5] h-[340px] flex flex-col">
-                    <div className="bg-[#075E54] text-fg-on-emphasis p-2.5 flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-[10px]">WA</div>
-                      <p className="text-[10px] font-bold">Mantra Health</p>
-                    </div>
-                    <div className="flex-1 p-2.5 overflow-y-auto flex flex-col justify-end">
-                      <div className="bg-surface rounded-lg shadow-xs p-2 text-[11px] text-fg-soft-alt2 max-w-[95%] rounded-tl-none space-y-1 select-none">
-                        {templateForm.headerType === "text" && templateForm.headerText && (
-                          <p className="font-bold text-[11px] text-fg-alt leading-tight">{templateForm.headerText}</p>
-                        )}
-                        {templateForm.headerType === "image" && templateForm.headerMediaUrl && (
-                          templateForm.headerMediaUrl.startsWith("blob:") ? (
-                            <img src={templateForm.headerMediaUrl} alt="Header preview" className="w-full rounded object-cover max-h-20" />
-                          ) : (
-                            <div className="w-full h-14 bg-surface-muted-alt rounded flex items-center justify-center">
-                              <ImageIcon className="w-5 h-5 text-fg-subtle-alt" />
+                      <div className="flex-1 p-2.5 overflow-y-auto flex flex-col justify-end">
+                        <div className="bg-surface rounded-lg shadow-xs p-2 text-[11px] text-fg-soft-alt2 max-w-[95%] rounded-tl-none space-y-1 select-none">
+                          {templateForm.headerType === "text" && templateForm.headerText && (
+                            <p className="font-bold text-[11px] text-fg-alt leading-tight">{templateForm.headerText}</p>
+                          )}
+                          {templateForm.headerType === "image" && templateForm.headerMediaUrl && (
+                            templateForm.headerMediaUrl.startsWith("blob:") ? (
+                              <img src={templateForm.headerMediaUrl} alt="Header preview" className="w-full rounded object-cover max-h-20" />
+                            ) : (
+                              <div className="w-full h-14 bg-surface-muted-alt rounded flex items-center justify-center">
+                                <ImageIcon className="w-5 h-5 text-fg-subtle-alt" />
+                              </div>
+                            )
+                          )}
+                          {templateForm.headerType === "video" && (
+                            <div className="w-full h-14 bg-emphasis-alt rounded flex items-center justify-center gap-1.5">
+                              <Play className="w-4 h-4 text-fg-on-emphasis" />
+                              <span className="text-[9px] text-fg-on-emphasis font-medium">Video</span>
                             </div>
-                          )
-                        )}
-                        {templateForm.headerType === "video" && (
-                          <div className="w-full h-14 bg-emphasis-alt rounded flex items-center justify-center gap-1.5">
-                            <Play className="w-4 h-4 text-fg-on-emphasis" />
-                            <span className="text-[9px] text-fg-on-emphasis font-medium">Video</span>
+                          )}
+                          {templateForm.headerType === "document" && (
+                            <div className="flex items-center gap-1.5 bg-surface-muted-alt rounded px-2 py-1">
+                              <FileText className="w-3.5 h-3.5 text-danger-fg-500" />
+                              <span className="text-[9px] text-fg-secondary-alt font-medium truncate">{templateForm.headerFileName || "document.pdf"}</span>
+                            </div>
+                          )}
+                          <p className="whitespace-pre-wrap leading-tight text-fg-secondary-alt text-[11px]">{templateForm.bodyText || "Template body goes here..."}</p>
+                          {templateForm.footerText && <p className="text-[9px] text-fg-subtle-alt">{templateForm.footerText}</p>}
+                        </div>
+                        {templateForm.buttons.length > 0 && (
+                          <div className="bg-surface rounded-b-lg shadow-xs max-w-[95%] mt-0.5 overflow-hidden">
+                            {templateForm.buttons.map((btn, i) => (
+                              <div
+                                key={i}
+                                className={`px-2.5 py-1.5 text-[10px] font-semibold text-center text-primary-fg-600 flex items-center justify-center gap-1 ${i > 0 ? "border-t border-line-subtle-alt" : ""
+                                  }`}
+                              >
+                                {btn.type === "template" && <Link2 className="w-3 h-3 shrink-0" />}
+                                <span>{btn.label || "Button"}</span>
+                              </div>
+                            ))}
                           </div>
                         )}
-                        {templateForm.headerType === "document" && (
-                          <div className="flex items-center gap-1.5 bg-surface-muted-alt rounded px-2 py-1">
-                            <FileText className="w-3.5 h-3.5 text-danger-fg-500" />
-                            <span className="text-[9px] text-fg-secondary-alt font-medium truncate">{templateForm.headerFileName || "document.pdf"}</span>
-                          </div>
-                        )}
-                        <p className="whitespace-pre-wrap leading-tight text-fg-secondary-alt text-[11px]">{templateForm.bodyText || "Template body goes here..."}</p>
-                        {templateForm.footerText && <p className="text-[9px] text-fg-subtle-alt">{templateForm.footerText}</p>}
                       </div>
-                      {templateForm.buttons.length > 0 && (
-                        <div className="bg-surface rounded-b-lg shadow-xs max-w-[95%] mt-0.5 overflow-hidden">
-                          {templateForm.buttons.map((btn, i) => (
-                            <div
-                              key={i}
-                              className={`px-2.5 py-1.5 text-[10px] font-semibold text-center text-primary-fg-600 flex items-center justify-center gap-1 ${
-                                i > 0 ? "border-t border-line-subtle-alt" : ""
-                              }`}
-                            >
-                              {btn.type === "template" && <Link2 className="w-3 h-3 shrink-0" />}
-                              <span>{btn.label || "Button"}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
-              </div>
-            </DrawerShell>
-          </>
+              </DrawerShell>
+            </>
           )
         )}
 
@@ -5609,11 +5576,11 @@ export default function Chats() {
         target={
           shareTemplateState
             ? {
-                id: 0,
-                name: shareTemplateState.name,
-                kind: "form",
-                status: "live",
-              }
+              id: 0,
+              name: shareTemplateState.name,
+              kind: "form",
+              status: "live",
+            }
             : null
         }
         onClose={() => setShareTemplateState(null)}

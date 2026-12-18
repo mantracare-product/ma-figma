@@ -30,7 +30,7 @@ import {
   Zap,
 } from "lucide-react";
 
-interface QuickJumpItem {
+export interface QuickJumpItem {
   id: string;
   label: string;
   category: "Workspace" | "Revenue & Insights" | "Customizations" | "Settings" | "Admin";
@@ -39,7 +39,7 @@ interface QuickJumpItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
+export const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   // Workspace
   { id: "overview", label: "Overview", category: "Workspace", path: "/", keywords: ["home", "dashboard", "summary"], icon: BarChart3 },
   { id: "clients", label: "Contacts / Clients", category: "Workspace", path: "/clients", keywords: ["patients", "leads", "directory", "people"], icon: Users },
@@ -94,7 +94,30 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   { id: "admin-telephony", label: "Admin: Telephony", category: "Admin", path: "/admin/integrations/telephony", keywords: ["admin", "numbers", "sip"], icon: Phone },
 ];
 
-export default function TopBarGlobalSearch() {
+/** Shared scoring used by the inline search and the mobile search overlay. */
+export function searchQuickJump(query: string): QuickJumpItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const score = (item: QuickJumpItem): number => {
+    const lbl = item.label.toLowerCase();
+    if (lbl === q) return 100;
+    if (lbl.startsWith(q)) return 80;
+    if (lbl.includes(q)) return 60;
+    if (item.keywords.some((kw) => kw === q)) return 45;
+    if (item.keywords.some((kw) => kw.startsWith(q))) return 35;
+    if (item.keywords.some((kw) => kw.includes(q))) return 20;
+    if (item.path.toLowerCase().includes(q)) return 10;
+    if (item.category.toLowerCase().includes(q)) return 5;
+    return 0;
+  };
+  return QUICK_JUMP_ITEMS.map((item) => ({ item, s: score(item) }))
+    .filter((entry) => entry.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 10)
+    .map((entry) => entry.item);
+}
+
+export default function TopBarGlobalSearch({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -102,27 +125,7 @@ export default function TopBarGlobalSearch() {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const score = (item: QuickJumpItem): number => {
-      const lbl = item.label.toLowerCase();
-      if (lbl === q) return 100;
-      if (lbl.startsWith(q)) return 80;
-      if (lbl.includes(q)) return 60;
-      if (item.keywords.some((kw) => kw === q)) return 45;
-      if (item.keywords.some((kw) => kw.startsWith(q))) return 35;
-      if (item.keywords.some((kw) => kw.includes(q))) return 20;
-      if (item.path.toLowerCase().includes(q)) return 10;
-      if (item.category.toLowerCase().includes(q)) return 5;
-      return 0;
-    };
-    return QUICK_JUMP_ITEMS.map((item) => ({ item, s: score(item) }))
-      .filter((entry) => entry.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, 10)
-      .map((entry) => entry.item);
-  }, [query]);
+  const results = useMemo(() => searchQuickJump(query), [query]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -160,7 +163,7 @@ export default function TopBarGlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative shrink-0">
+    <div ref={containerRef} className={`relative shrink-0 ${className}`.trim()}>
       <div
         className={`app-search-pill flex items-center gap-2 h-8 w-44 sm:w-56 md:w-64 rounded-full border px-3 transition-all ${
           isOpen

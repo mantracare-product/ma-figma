@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { InfoTooltip } from "../help/InfoTooltip";
 import { Tooltip } from "../ui/Tooltip";
+import { MobilePageTopBar } from "./mobile/MobilePageTopBar";
+import { useIsMobile } from "./mobile/useIsMobile";
 
 export interface FilterTag {
   field: string;
@@ -156,6 +158,7 @@ export function PageTopBar({
   className = "",
   isBottomPanelAttached = false,
 }: PageTopBarProps) {
+  const isMobile = useIsMobile();
   const [internalShowModal, setInternalShowModal] = useState(false);
   const [showAddFieldDropdown, setShowAddFieldDropdown] = useState(false);
   const [openDropdownFieldId, setOpenDropdownFieldId] = useState<string | null>(null);
@@ -195,6 +198,52 @@ export function PageTopBar({
     (filterFields && filterFields.length > 0) ||
     (availableFilterFieldsToAdd && availableFilterFieldsToAdd.length > 0)
   );
+
+  // Below md the toolbar is rendered by MobilePageTopBar (same props, same handlers).
+  if (isMobile) {
+    return (
+      <MobilePageTopBar
+        leftElement={leftElement}
+        modes={modes}
+        activeMode={activeMode}
+        onModeChange={onModeChange}
+        showSearch={showSearch}
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+        searchPlaceholder={searchPlaceholder}
+        activeFilters={activeFilters}
+        onRemoveFilter={onRemoveFilter}
+        onClearAllFilters={onClearAllFilters}
+        resultsCount={resultsCount}
+        filterPresets={filterPresets}
+        presetsTitle={presetsTitle}
+        filterFields={filterFields}
+        availableFilterFieldsToAdd={availableFilterFieldsToAdd}
+        activeFilterFieldNames={activeFilterFieldNames}
+        onAddFilterField={onAddFilterField}
+        onRestoreDefaultFields={onRestoreDefaultFields}
+        onSaveFilter={onSaveFilter}
+        customFilterModalContent={customFilterModalContent}
+        viewToggles={viewToggles}
+        showFilterToggle={showFilterToggle}
+        isFilterOpen={isFilterOpen}
+        onToggleFilter={onToggleFilter}
+        onImport={onImport}
+        isImporting={isImporting}
+        onExport={onExport}
+        isExporting={isExporting}
+        secondaryActions={secondaryActions}
+        primaryAction={primaryAction}
+        afterPrimaryAction={afterPrimaryAction}
+        className={className}
+        isModalOpen={isModalOpen}
+        setModalOpen={setModalOpen}
+        hasModalContent={hasModalContent}
+      >
+        {children}
+      </MobilePageTopBar>
+    );
+  }
 
   return (
     <div

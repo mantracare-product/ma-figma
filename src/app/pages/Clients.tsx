@@ -550,15 +550,15 @@ export default function Clients() {
   const teamMembers = storedTeam && storedTeam.length > 0
     ? storedTeam.map((m) => m.name)
     : [
-        "John Smith",
-        "Sarah Johnson",
-        "Michael Chen",
-        "Emily Davis",
-        "Robert Wilson",
-        "Jessica Brown",
-        "David Martinez",
-        "Amanda Taylor",
-      ];
+      "John Smith",
+      "Sarah Johnson",
+      "Michael Chen",
+      "Emily Davis",
+      "Robert Wilson",
+      "Jessica Brown",
+      "David Martinez",
+      "Amanda Taylor",
+    ];
 
   const countries = [
     { code: "+1", flag: "🇺🇸", name: "United States" },
@@ -955,9 +955,9 @@ export default function Clients() {
       numberOfEmployees: newClient.numberOfEmployees,
       ...(forceCreate
         ? {
-            relatedToPrimaryPhone: true,
-            primaryPhoneRelation: primaryPhoneRelation || "Family Member",
-          }
+          relatedToPrimaryPhone: true,
+          primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+        }
         : {}),
     } as Client;
 
@@ -996,7 +996,7 @@ export default function Clients() {
         };
         sessionStorage.setItem("deals", JSON.stringify([newDeal, ...existingDeals]));
         window.dispatchEvent(new Event("deals_updated"));
-      } catch {}
+      } catch { }
     });
 
     // Reset form
@@ -1568,7 +1568,7 @@ export default function Clients() {
   return (
     <>
       <div className="min-h-screen bg-canvas">
-        <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+        <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
           <PageHeader
             title={
               pinnedCategory
@@ -1590,56 +1590,57 @@ export default function Clients() {
             isBottomPanelAttached={showFilterPanel}
             leftElement={
               pinnedCategory ? undefined : (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="h-[36px] px-3.5 bg-surface border border-input hover:border-line-strong-alt rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[125px]"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <span>{categoryOptions.find((c) => c.id === activeCategoryMode)?.label || "Leads"}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-44 bg-surface shadow-lg rounded-xl border border-border p-1 z-50">
-                  {categoryOptions.map((opt) => {
-                    const isSelected = activeCategoryMode === opt.id;
-                    return (
-                      <DropdownMenuItem
-                        key={opt.id}
-                        onClick={() => {
-                          setActiveCategoryMode(opt.id);
-                          setCurrentPage(1);
-                        }}
-                        className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
-                          isSelected
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="h-[36px] px-3.5 bg-surface border border-input hover:border-line-strong-alt rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[125px]"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>{categoryOptions.find((c) => c.id === activeCategoryMode)?.label || "Leads"}</span>
+                      <span className="md:hidden ml-auto mr-1 text-[11px] font-bold text-muted-foreground">
+                        {contactCounts[categoryOptions.find((c) => c.id === activeCategoryMode)?.countKey as string] || 0}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-44 bg-surface shadow-lg rounded-xl border border-border p-1 z-50">
+                    {categoryOptions.map((opt) => {
+                      const isSelected = activeCategoryMode === opt.id;
+                      return (
+                        <DropdownMenuItem
+                          key={opt.id}
+                          onClick={() => {
+                            setActiveCategoryMode(opt.id);
+                            setCurrentPage(1);
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${isSelected
                             ? "bg-primary/10 text-primary font-bold"
                             : "text-foreground hover:bg-muted font-medium"
-                        }`}
-                        style={{ fontFamily: "Outfit, sans-serif" }}
-                      >
-                        <span>{opt.label}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                            isSelected ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
-                          }`}
+                            }`}
+                          style={{ fontFamily: "Outfit, sans-serif" }}
                         >
-                          {contactCounts[opt.countKey] || 0}
-                        </span>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                  <div className="h-px bg-border my-1" />
-                  <DropdownMenuItem
-                    onClick={() => setIsAddCategoryModalOpen(true)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50/70 rounded-lg cursor-pointer transition-colors"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>+ Add Category</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                          <span>{opt.label}</span>
+                          <span
+                            className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${isSelected ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                              }`}
+                          >
+                            {contactCounts[opt.countKey] || 0}
+                          </span>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                    <div className="h-px bg-border my-1" />
+                    <DropdownMenuItem
+                      onClick={() => setIsAddCategoryModalOpen(true)}
+                      className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50/70 rounded-lg cursor-pointer transition-colors"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>+ Add Category</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )
             }
             searchQuery={searchQuery}
@@ -1679,554 +1680,554 @@ export default function Clients() {
             }}
             customFilterModalContent={
               <div className="flex" style={{ maxHeight: '580px' }}>
-                          {/* Left Sidebar - Preset Filters */}
-                          <div className="w-56 border-r border-border p-5 overflow-y-auto bg-muted/20 flex-shrink-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-3 mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>Presets</p>
-                            <div className="space-y-1.5">
-                              <button
-                                className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 0 && searchQuery === ''
-                                  ? 'bg-primary/10 text-primary'
-                                  : 'hover:bg-muted text-foreground'
-                                  }`}
+                {/* Left Sidebar - Preset Filters */}
+                <div className="w-56 border-r border-border p-5 overflow-y-auto bg-muted/20 flex-shrink-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-3 mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>Presets</p>
+                  <div className="space-y-1.5">
+                    <button
+                      className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 0 && searchQuery === ''
+                        ? 'bg-primary/10 text-primary'
+                        : 'hover:bg-muted text-foreground'
+                        }`}
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                      onClick={() => {
+                        setActiveFilters([]);
+                        setSelectedName([]);
+                        setNameSearch("");
+                        setSelectedStatus([]);
+                        setSelectedProcess([]);
+                        setSelectedResponsible([]);
+                        setSelectedLastContact("Any date");
+                        setSelectedCreatedOn("Any date");
+                        setSearchQuery("");
+                      }}
+                    >
+                      All Contacts
+                    </button>
+                    <button
+                      className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 1 && activeFilters[0]?.field === 'status' && activeFilters[0]?.values.length === 1 && activeFilters[0]?.values[0] === 'Active'
+                        ? 'bg-primary/10 text-primary'
+                        : 'hover:bg-muted text-foreground'
+                        }`}
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                      onClick={() => {
+                        setSelectedStatus(['Active']);
+                        setSelectedName([]);
+                        setSelectedProcess([]);
+                        setSelectedResponsible([]);
+                        setSelectedLastContact("Any date");
+                        setSelectedCreatedOn("Any date");
+                        setSearchQuery("");
+                        setActiveFilters([{ field: 'status', label: 'Status', values: ['Active'] }]);
+                      }}
+                    >
+                      Active Contacts
+                    </button>
+                    <button
+                      className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 1 && activeFilters[0]?.field === 'status' && activeFilters[0]?.values.length === 1 && activeFilters[0]?.values[0] === 'Inactive'
+                        ? 'bg-primary/10 text-primary'
+                        : 'hover:bg-muted text-foreground'
+                        }`}
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                      onClick={() => {
+                        setSelectedStatus(['Inactive']);
+                        setSelectedName([]);
+                        setSelectedProcess([]);
+                        setSelectedResponsible([]);
+                        setSelectedLastContact("Any date");
+                        setSelectedCreatedOn("Any date");
+                        setSearchQuery("");
+                        setActiveFilters([{ field: 'status', label: 'Status', values: ['Inactive'] }]);
+                      }}
+                    >
+                      Inactive Contacts
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Side - Filter Fields */}
+                <div className="flex-1 p-6 overflow-y-auto">
+                  <div className="space-y-5">
+
+                    {/* Row 1: NAME and RESPONSIBLE PERSON */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Name — plain text input */}
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Name
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Filter by name..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+
+                      {/* Responsible person — multi-select dropdown with avatars */}
+                      <div className="relative">
+                        <div className="flex items-center gap-1 mb-2">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            Responsible person
+                          </label>
+                          <InfoTooltip text="Show clients assigned to this team member." />
+                        </div>
+                        <div
+                          onClick={() => setFilterDropdowns(prev => ({ ...prev, responsible: !prev.responsible }))}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
+                        >
+                          {selectedResponsible.length === 0 ? (
+                            <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select person(s)...</span>
+                          ) : (
+                            selectedResponsible.map((person) => (
+                              <span key={person} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                {person}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const next = selectedResponsible.filter(r => r !== person);
+                                    setSelectedResponsible(next);
+                                    if (next.length > 0) {
+                                      setActiveFilters(prev => {
+                                        const exists = prev.find(f => f.field === 'responsible');
+                                        return exists
+                                          ? prev.map(f => f.field === 'responsible' ? { ...f, values: next } : f)
+                                          : [...prev, { field: 'responsible', label: 'Responsible', values: next }];
+                                      });
+                                    } else {
+                                      setActiveFilters(prev => prev.filter(f => f.field !== 'responsible'));
+                                    }
+                                  }}
+                                  className="hover:opacity-70"
+                                >&times;</button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                        {filterDropdowns.responsible && (
+                          <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                            <div className="p-3 border-b border-border sticky top-0 bg-surface">
+                              <input
+                                type="text"
+                                placeholder="Search..."
+                                value={responsibleSearch}
+                                onChange={(e) => setResponsibleSearch(e.target.value)}
+                                className="w-full px-3 py-2 border border-border rounded-lg text-sm"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
-                                onClick={() => {
-                                  setActiveFilters([]);
-                                  setSelectedName([]);
-                                  setNameSearch("");
-                                  setSelectedStatus([]);
-                                  setSelectedProcess([]);
-                                  setSelectedResponsible([]);
-                                  setSelectedLastContact("Any date");
-                                  setSelectedCreatedOn("Any date");
-                                  setSearchQuery("");
-                                }}
-                              >
-                                All Contacts
-                              </button>
-                              <button
-                                className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 1 && activeFilters[0]?.field === 'status' && activeFilters[0]?.values.length === 1 && activeFilters[0]?.values[0] === 'Active'
-                                  ? 'bg-primary/10 text-primary'
-                                  : 'hover:bg-muted text-foreground'
-                                  }`}
-                                style={{ fontFamily: 'Outfit, sans-serif' }}
-                                onClick={() => {
-                                  setSelectedStatus(['Active']);
-                                  setSelectedName([]);
-                                  setSelectedProcess([]);
-                                  setSelectedResponsible([]);
-                                  setSelectedLastContact("Any date");
-                                  setSelectedCreatedOn("Any date");
-                                  setSearchQuery("");
-                                  setActiveFilters([{ field: 'status', label: 'Status', values: ['Active'] }]);
-                                }}
-                              >
-                                Active Contacts
-                              </button>
-                              <button
-                                className={`w-full text-left px-4 py-3 text-sm rounded-lg transition-colors font-medium ${activeFilters.length === 1 && activeFilters[0]?.field === 'status' && activeFilters[0]?.values.length === 1 && activeFilters[0]?.values[0] === 'Inactive'
-                                  ? 'bg-primary/10 text-primary'
-                                  : 'hover:bg-muted text-foreground'
-                                  }`}
-                                style={{ fontFamily: 'Outfit, sans-serif' }}
-                                onClick={() => {
-                                  setSelectedStatus(['Inactive']);
-                                  setSelectedName([]);
-                                  setSelectedProcess([]);
-                                  setSelectedResponsible([]);
-                                  setSelectedLastContact("Any date");
-                                  setSelectedCreatedOn("Any date");
-                                  setSearchQuery("");
-                                  setActiveFilters([{ field: 'status', label: 'Status', values: ['Inactive'] }]);
-                                }}
-                              >
-                                Inactive Contacts
-                              </button>
+                              />
+                            </div>
+                            {teamMembers
+                              .filter(m => m.toLowerCase().includes(responsibleSearch.toLowerCase()))
+                              .map((member) => {
+                                const initials = member.split(' ').map(n => n[0]).join('');
+                                return (
+                                  <label key={member} className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedResponsible.includes(member)}
+                                      onChange={(e) => {
+                                        const next = e.target.checked
+                                          ? [...selectedResponsible, member]
+                                          : selectedResponsible.filter(r => r !== member);
+                                        setSelectedResponsible(next);
+                                        if (next.length > 0) {
+                                          setActiveFilters(prev => {
+                                            const exists = prev.find(f => f.field === 'responsible');
+                                            return exists
+                                              ? prev.map(f => f.field === 'responsible' ? { ...f, values: next } : f)
+                                              : [...prev, { field: 'responsible', label: 'Responsible', values: next }];
+                                          });
+                                        } else {
+                                          setActiveFilters(prev => prev.filter(f => f.field !== 'responsible'));
+                                        }
+                                      }}
+                                      className="w-4 h-4"
+                                    />
+                                    <div
+                                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
+                                      style={{ backgroundColor: 'var(--link-alt)' }}
+                                    >
+                                      {initials}
+                                    </div>
+                                    <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{member}</span>
+                                  </label>
+                                );
+                              })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Row 2: STATUS and CREATED ON */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Status — dropdown selector */}
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Status
+                        </label>
+                        <select
+                          value={selectedStatusFilter}
+                          onChange={(e) => {
+                            setSelectedStatusFilter(e.target.value);
+                            if (e.target.value !== 'All') {
+                              setActiveFilters(prev => {
+                                const exists = prev.find(f => f.field === 'status');
+                                return exists
+                                  ? prev.map(f => f.field === 'status' ? { ...f, values: [e.target.value] } : f)
+                                  : [...prev, { field: 'status', label: 'Status', values: [e.target.value] }];
+                              });
+                            } else {
+                              setActiveFilters(prev => prev.filter(f => f.field !== 'status'));
+                            }
+                          }}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        >
+                          <option>All</option>
+                          <option>Active</option>
+                          <option>Inactive</option>
+                        </select>
+                      </div>
+
+                      {/* Created on — date select */}
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Created on
+                        </label>
+                        <select
+                          value={selectedCreatedOn}
+                          onChange={(e) => setSelectedCreatedOn(e.target.value)}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        >
+                          <option>Any date</option>
+                          <option>Today</option>
+                          <option>Yesterday</option>
+                          <option>Last 7 days</option>
+                          <option>Last 30 days</option>
+                          <option>Custom range</option>
+                        </select>
+                        {selectedCreatedOn === "Custom range" && (
+                          <div className="mt-3 grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-medium mb-1.5 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>From</label>
+                              <input
+                                type="date"
+                                value={customDateStart}
+                                onChange={(e) => setCustomDateStart(e.target.value)}
+                                className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium mb-1.5 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>To</label>
+                              <input
+                                type="date"
+                                value={customDateEnd}
+                                onChange={(e) => setCustomDateEnd(e.target.value)}
+                                className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                              />
                             </div>
                           </div>
+                        )}
+                      </div>
+                    </div>
 
-                          {/* Right Side - Filter Fields */}
-                          <div className="flex-1 p-6 overflow-y-auto">
-                            <div className="space-y-5">
-
-                              {/* Row 1: NAME and RESPONSIBLE PERSON */}
-                              <div className="grid grid-cols-2 gap-4">
-                                {/* Name — plain text input */}
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Name
-                                  </label>
+                    {/* Row 3: PROCESSES and Add field button */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Processes — multi-select dropdown */}
+                      <div className="relative">
+                        <div className="flex items-center gap-1 mb-2">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            Processes
+                          </label>
+                          <InfoTooltip text="Show clients enrolled in one or more of these workflows." />
+                        </div>
+                        <div
+                          onClick={() => setFilterDropdowns(prev => ({ ...prev, processes: !prev.processes }))}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
+                        >
+                          {selectedProcess.length === 0 ? (
+                            <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select processes...</span>
+                          ) : (
+                            selectedProcess.map((process) => (
+                              <span key={process} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                {process}
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const next = selectedProcess.filter(p => p !== process);
+                                    setSelectedProcess(next);
+                                    if (next.length > 0) {
+                                      setActiveFilters(prev => {
+                                        const exists = prev.find(f => f.field === 'processes');
+                                        return exists
+                                          ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
+                                          : [...prev, { field: 'processes', label: 'Processes', values: next }];
+                                      });
+                                    } else {
+                                      setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
+                                    }
+                                  }}
+                                  className="hover:opacity-70"
+                                >&times;</button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                        {filterDropdowns.processes && (
+                          <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                            <div className="p-2">
+                              <label className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedProcess.length === availableProcesses.length}
+                                  onChange={(e) => {
+                                    const next = e.target.checked ? availableProcesses : [];
+                                    setSelectedProcess(next);
+                                    if (next.length > 0) {
+                                      setActiveFilters(prev => {
+                                        const exists = prev.find(f => f.field === 'processes');
+                                        return exists
+                                          ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
+                                          : [...prev, { field: 'processes', label: 'Processes', values: next }];
+                                      });
+                                    } else {
+                                      setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
+                                    }
+                                  }}
+                                  className="w-4 h-4"
+                                />
+                                <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
+                              </label>
+                              {availableProcesses.map((process) => (
+                                <label key={process} className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
                                   <input
-                                    type="text"
-                                    placeholder="Filter by name..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-
-                                {/* Responsible person — multi-select dropdown with avatars */}
-                                <div className="relative">
-                                  <div className="flex items-center gap-1 mb-2">
-                                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                      Responsible person
-                                    </label>
-                                    <InfoTooltip text="Show clients assigned to this team member." />
-                                  </div>
-                                  <div
-                                    onClick={() => setFilterDropdowns(prev => ({ ...prev, responsible: !prev.responsible }))}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
-                                  >
-                                    {selectedResponsible.length === 0 ? (
-                                      <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select person(s)...</span>
-                                    ) : (
-                                      selectedResponsible.map((person) => (
-                                        <span key={person} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                          {person}
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              const next = selectedResponsible.filter(r => r !== person);
-                                              setSelectedResponsible(next);
-                                              if (next.length > 0) {
-                                                setActiveFilters(prev => {
-                                                  const exists = prev.find(f => f.field === 'responsible');
-                                                  return exists
-                                                    ? prev.map(f => f.field === 'responsible' ? { ...f, values: next } : f)
-                                                    : [...prev, { field: 'responsible', label: 'Responsible', values: next }];
-                                                });
-                                              } else {
-                                                setActiveFilters(prev => prev.filter(f => f.field !== 'responsible'));
-                                              }
-                                            }}
-                                            className="hover:opacity-70"
-                                          >&times;</button>
-                                        </span>
-                                      ))
-                                    )}
-                                  </div>
-                                  {filterDropdowns.responsible && (
-                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
-                                      <div className="p-3 border-b border-border sticky top-0 bg-surface">
-                                        <input
-                                          type="text"
-                                          placeholder="Search..."
-                                          value={responsibleSearch}
-                                          onChange={(e) => setResponsibleSearch(e.target.value)}
-                                          className="w-full px-3 py-2 border border-border rounded-lg text-sm"
-                                          style={{ fontFamily: 'Outfit, sans-serif' }}
-                                        />
-                                      </div>
-                                      {teamMembers
-                                        .filter(m => m.toLowerCase().includes(responsibleSearch.toLowerCase()))
-                                        .map((member) => {
-                                          const initials = member.split(' ').map(n => n[0]).join('');
-                                          return (
-                                            <label key={member} className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
-                                              <input
-                                                type="checkbox"
-                                                checked={selectedResponsible.includes(member)}
-                                                onChange={(e) => {
-                                                  const next = e.target.checked
-                                                    ? [...selectedResponsible, member]
-                                                    : selectedResponsible.filter(r => r !== member);
-                                                  setSelectedResponsible(next);
-                                                  if (next.length > 0) {
-                                                    setActiveFilters(prev => {
-                                                      const exists = prev.find(f => f.field === 'responsible');
-                                                      return exists
-                                                        ? prev.map(f => f.field === 'responsible' ? { ...f, values: next } : f)
-                                                        : [...prev, { field: 'responsible', label: 'Responsible', values: next }];
-                                                    });
-                                                  } else {
-                                                    setActiveFilters(prev => prev.filter(f => f.field !== 'responsible'));
-                                                  }
-                                                }}
-                                                className="w-4 h-4"
-                                              />
-                                              <div
-                                                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
-                                                style={{ backgroundColor: 'var(--link-alt)' }}
-                                              >
-                                                {initials}
-                                              </div>
-                                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{member}</span>
-                                            </label>
-                                          );
-                                        })}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Row 2: STATUS and CREATED ON */}
-                              <div className="grid grid-cols-2 gap-4">
-                                {/* Status — dropdown selector */}
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Status
-                                  </label>
-                                  <select
-                                    value={selectedStatusFilter}
+                                    type="checkbox"
+                                    checked={selectedProcess.includes(process)}
                                     onChange={(e) => {
-                                      setSelectedStatusFilter(e.target.value);
-                                      if (e.target.value !== 'All') {
+                                      const next = e.target.checked
+                                        ? [...selectedProcess, process]
+                                        : selectedProcess.filter(p => p !== process);
+                                      setSelectedProcess(next);
+                                      if (next.length > 0) {
                                         setActiveFilters(prev => {
-                                          const exists = prev.find(f => f.field === 'status');
+                                          const exists = prev.find(f => f.field === 'processes');
                                           return exists
-                                            ? prev.map(f => f.field === 'status' ? { ...f, values: [e.target.value] } : f)
-                                            : [...prev, { field: 'status', label: 'Status', values: [e.target.value] }];
+                                            ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
+                                            : [...prev, { field: 'processes', label: 'Processes', values: next }];
                                         });
                                       } else {
-                                        setActiveFilters(prev => prev.filter(f => f.field !== 'status'));
+                                        setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
                                       }
                                     }}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  >
-                                    <option>All</option>
-                                    <option>Active</option>
-                                    <option>Inactive</option>
-                                  </select>
-                                </div>
-
-                                {/* Created on — date select */}
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Created on
-                                  </label>
-                                  <select
-                                    value={selectedCreatedOn}
-                                    onChange={(e) => setSelectedCreatedOn(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  >
-                                    <option>Any date</option>
-                                    <option>Today</option>
-                                    <option>Yesterday</option>
-                                    <option>Last 7 days</option>
-                                    <option>Last 30 days</option>
-                                    <option>Custom range</option>
-                                  </select>
-                                  {selectedCreatedOn === "Custom range" && (
-                                    <div className="mt-3 grid grid-cols-2 gap-3">
-                                      <div>
-                                        <label className="block text-xs font-medium mb-1.5 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>From</label>
-                                        <input
-                                          type="date"
-                                          value={customDateStart}
-                                          onChange={(e) => setCustomDateStart(e.target.value)}
-                                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="block text-xs font-medium mb-1.5 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>To</label>
-                                        <input
-                                          type="date"
-                                          value={customDateEnd}
-                                          onChange={(e) => setCustomDateEnd(e.target.value)}
-                                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                        />
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Row 3: PROCESSES and Add field button */}
-                              <div className="grid grid-cols-2 gap-4">
-                                {/* Processes — multi-select dropdown */}
-                                <div className="relative">
-                                  <div className="flex items-center gap-1 mb-2">
-                                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                      Processes
-                                    </label>
-                                    <InfoTooltip text="Show clients enrolled in one or more of these workflows." />
-                                  </div>
-                                  <div
-                                    onClick={() => setFilterDropdowns(prev => ({ ...prev, processes: !prev.processes }))}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm cursor-pointer bg-surface min-h-[42px] flex items-center flex-wrap gap-1.5"
-                                  >
-                                    {selectedProcess.length === 0 ? (
-                                      <span className="text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>Select processes...</span>
-                                    ) : (
-                                      selectedProcess.map((process) => (
-                                        <span key={process} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary rounded-md text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                          {process}
-                                          <button
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              const next = selectedProcess.filter(p => p !== process);
-                                              setSelectedProcess(next);
-                                              if (next.length > 0) {
-                                                setActiveFilters(prev => {
-                                                  const exists = prev.find(f => f.field === 'processes');
-                                                  return exists
-                                                    ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
-                                                    : [...prev, { field: 'processes', label: 'Processes', values: next }];
-                                                });
-                                              } else {
-                                                setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
-                                              }
-                                            }}
-                                            className="hover:opacity-70"
-                                          >&times;</button>
-                                        </span>
-                                      ))
-                                    )}
-                                  </div>
-                                  {filterDropdowns.processes && (
-                                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
-                                      <div className="p-2">
-                                        <label className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
-                                          <input
-                                            type="checkbox"
-                                            checked={selectedProcess.length === availableProcesses.length}
-                                            onChange={(e) => {
-                                              const next = e.target.checked ? availableProcesses : [];
-                                              setSelectedProcess(next);
-                                              if (next.length > 0) {
-                                                setActiveFilters(prev => {
-                                                  const exists = prev.find(f => f.field === 'processes');
-                                                  return exists
-                                                    ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
-                                                    : [...prev, { field: 'processes', label: 'Processes', values: next }];
-                                                });
-                                              } else {
-                                                setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
-                                              }
-                                            }}
-                                            className="w-4 h-4"
-                                          />
-                                          <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
-                                        </label>
-                                        {availableProcesses.map((process) => (
-                                          <label key={process} className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-muted cursor-pointer">
-                                            <input
-                                              type="checkbox"
-                                              checked={selectedProcess.includes(process)}
-                                              onChange={(e) => {
-                                                const next = e.target.checked
-                                                  ? [...selectedProcess, process]
-                                                  : selectedProcess.filter(p => p !== process);
-                                                setSelectedProcess(next);
-                                                if (next.length > 0) {
-                                                  setActiveFilters(prev => {
-                                                    const exists = prev.find(f => f.field === 'processes');
-                                                    return exists
-                                                      ? prev.map(f => f.field === 'processes' ? { ...f, values: next } : f)
-                                                      : [...prev, { field: 'processes', label: 'Processes', values: next }];
-                                                  });
-                                                } else {
-                                                  setActiveFilters(prev => prev.filter(f => f.field !== 'processes'));
-                                                }
-                                              }}
-                                              className="w-4 h-4"
-                                            />
-                                            <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{process}</span>
-                                          </label>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Add field button */}
-                                <div className="relative">
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground opacity-0">Spacer</label>
-                                  <button
-                                    onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
-                                    className="w-full h-[42px] px-4 flex items-center gap-2 border border-dashed rounded-lg hover:bg-surface-subtle transition-colors add-field-button"
-                                    style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
-                                  >
-                                    <Plus className="w-4 h-4" />
-                                    Add field
-                                  </button>
-
-                                  {/* Nested Add Field Popup */}
-                                  {showAddFieldPopup && (
-                                    <div
-                                      className="absolute top-full left-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 add-field-popup-container"
-                                      style={{
-                                        width: '320px',
-                                        maxHeight: '400px',
-                                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-                                      }}
-                                    >
-                                      <div className="p-4">
-                                        <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-soft-alt3)' }}>
-                                          Add filter fields
-                                        </h3>
-                                        <div className="space-y-2 max-h-80 overflow-y-auto">
-                                          {['Phone', 'Email', 'Location', 'Company', 'Role', 'Last Contact Date', 'Tags'].map((field) => (
-                                            <label
-                                              key={field}
-                                              className="flex items-center gap-2 px-2 py-2 hover:bg-primary-50 rounded cursor-pointer"
-                                            >
-                                              <input
-                                                type="checkbox"
-                                                checked={activeFilterFields.includes(field)}
-                                                onChange={(e) => {
-                                                  if (e.target.checked) {
-                                                    setActiveFilterFields([...activeFilterFields, field]);
-                                                  } else {
-                                                    setActiveFilterFields(activeFilterFields.filter(f => f !== field));
-                                                  }
-                                                }}
-                                                className="w-4 h-4"
-                                                style={{ accentColor: 'var(--link-alt)' }}
-                                              />
-                                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
-                                                {field}
-                                              </span>
-                                            </label>
-                                          ))}
-                                        </div>
-                                        <div className="mt-4 pt-3 border-t border-border">
-                                          <button
-                                            onClick={() => setShowAddFieldPopup(false)}
-                                            className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
-                                            style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
-                                          >
-                                            Done
-                                          </button>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Optional fields that can be added */}
-                              {activeFilterFields.includes("Phone") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Phone
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter phone number..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                                    className="w-4 h-4"
                                   />
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Email") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Email
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter email..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Location") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Location
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter location..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Company") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Company
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter company..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Role") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Role
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter role..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Last Contact Date") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Last Contact Date
-                                  </label>
-                                  <select
-                                    value={selectedLastContact}
-                                    onChange={(e) => setSelectedLastContact(e.target.value)}
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  >
-                                    <option>Any date</option>
-                                    <option>Today</option>
-                                    <option>Yesterday</option>
-                                    <option>Last 7 days</option>
-                                    <option>Last 30 days</option>
-                                    <option>Custom range</option>
-                                  </select>
-                                </div>
-                              )}
-
-                              {activeFilterFields.includes("Tags") && (
-                                <div>
-                                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Tags
-                                  </label>
-                                  <input
-                                    type="text"
-                                    placeholder="Enter tags..."
-                                    className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
-                                    style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
-                                  />
-                                </div>
-                              )}
-
+                                  <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{process}</span>
+                                </label>
+                              ))}
                             </div>
+                          </div>
+                        )}
+                      </div>
 
-                            {/* Footer actions */}
-                            <div className="flex items-center justify-between mt-6 pt-5 border-t border-border">
-                              <div className="flex items-center gap-4">
+                      {/* Add field button */}
+                      <div className="relative">
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground opacity-0">Spacer</label>
+                        <button
+                          onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
+                          className="w-full h-[42px] px-4 flex items-center gap-2 border border-dashed rounded-lg hover:bg-surface-subtle transition-colors add-field-button"
+                          style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
+                        >
+                          <Plus className="w-4 h-4" />
+                          Add field
+                        </button>
+
+                        {/* Nested Add Field Popup */}
+                        {showAddFieldPopup && (
+                          <div
+                            className="absolute top-full left-0 mt-1.5 bg-surface border border-border rounded-lg shadow-lg z-50 add-field-popup-container"
+                            style={{
+                              width: '320px',
+                              maxHeight: '400px',
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+                            }}
+                          >
+                            <div className="p-4">
+                              <h3 className="font-semibold mb-3" style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-soft-alt3)' }}>
+                                Add filter fields
+                              </h3>
+                              <div className="space-y-2 max-h-80 overflow-y-auto">
+                                {['Phone', 'Email', 'Location', 'Company', 'Role', 'Last Contact Date', 'Tags'].map((field) => (
+                                  <label
+                                    key={field}
+                                    className="flex items-center gap-2 px-2 py-2 hover:bg-primary-50 rounded cursor-pointer"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={activeFilterFields.includes(field)}
+                                      onChange={(e) => {
+                                        if (e.target.checked) {
+                                          setActiveFilterFields([...activeFilterFields, field]);
+                                        } else {
+                                          setActiveFilterFields(activeFilterFields.filter(f => f !== field));
+                                        }
+                                      }}
+                                      className="w-4 h-4"
+                                      style={{ accentColor: 'var(--link-alt)' }}
+                                    />
+                                    <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
+                                      {field}
+                                    </span>
+                                  </label>
+                                ))}
+                              </div>
+                              <div className="mt-4 pt-3 border-t border-border">
                                 <button
-                                  className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
-                                  style={{ fontFamily: 'Outfit, sans-serif' }}
-                                  onClick={() => {
-                                    setActiveFilterFields(["Name", "Status", "Processes", "Responsible", "Created on"]);
-                                  }}
+                                  onClick={() => setShowAddFieldPopup(false)}
+                                  className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
+                                  style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                                 >
-                                  <span>&#8635;</span> Restore default fields
+                                  Done
                                 </button>
                               </div>
-                              <button
-                                className="text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 font-medium transition-colors"
-                                style={{ fontFamily: 'Outfit, sans-serif' }}
-                              >
-                                <span>+</span> Save filter
-                              </button>
                             </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Optional fields that can be added */}
+                    {activeFilterFields.includes("Phone") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Phone
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter phone number..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Email") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Email
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter email..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Location") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Location
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter location..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Company") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Company
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter company..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Role") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Role
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter role..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Last Contact Date") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Last Contact Date
+                        </label>
+                        <select
+                          value={selectedLastContact}
+                          onChange={(e) => setSelectedLastContact(e.target.value)}
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        >
+                          <option>Any date</option>
+                          <option>Today</option>
+                          <option>Yesterday</option>
+                          <option>Last 7 days</option>
+                          <option>Last 30 days</option>
+                          <option>Custom range</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {activeFilterFields.includes("Tags") && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Tags
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter tags..."
+                          className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
+                          style={{ fontFamily: 'Outfit, sans-serif', height: '42px' }}
+                        />
+                      </div>
+                    )}
+
+                  </div>
+
+                  {/* Footer actions */}
+                  <div className="flex items-center justify-between mt-6 pt-5 border-t border-border">
+                    <div className="flex items-center gap-4">
+                      <button
+                        className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
+                        style={{ fontFamily: 'Outfit, sans-serif' }}
+                        onClick={() => {
+                          setActiveFilterFields(["Name", "Status", "Processes", "Responsible", "Created on"]);
+                        }}
+                      >
+                        <span>&#8635;</span> Restore default fields
+                      </button>
+                    </div>
+                    <button
+                      className="text-sm text-primary hover:text-primary/80 flex items-center gap-1.5 font-medium transition-colors"
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                    >
+                      <span>+</span> Save filter
+                    </button>
+                  </div>
                 </div>
               </div>
             }
@@ -2967,8 +2968,8 @@ export default function Clients() {
                   const formatted = !rawPhone
                     ? "—"
                     : rawPhone.startsWith("+")
-                    ? rawPhone
-                    : `${client.countryCode ? `${client.countryCode} ` : ""}${rawPhone}`;
+                      ? rawPhone
+                      : `${client.countryCode ? `${client.countryCode} ` : ""}${rawPhone}`;
                   return (
                     <span className="text-xs font-mono tabular-nums text-muted-foreground whitespace-nowrap">
                       {formatted}
@@ -3508,11 +3509,10 @@ export default function Clients() {
                       key={tab.id}
                       type="button"
                       onClick={() => setImportMethod(tab.id)}
-                      className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                        active
-                          ? "border-brand text-brand"
-                          : "border-transparent text-fg-muted hover:text-fg"
-                      }`}
+                      className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${active
+                        ? "border-brand text-brand"
+                        : "border-transparent text-fg-muted hover:text-fg"
+                        }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -3558,528 +3558,524 @@ export default function Clients() {
           >
             {/* CSV Content */}
             {importMethod === "csv" && (
-                    <div className="space-y-4">
-                      <p className="text-xs text-fg-muted leading-relaxed">
-                        Upload a CSV file to import {entityLabel}. Make sure your file follows the correct format.
-                      </p>
+              <div className="space-y-4">
+                <p className="text-xs text-fg-muted leading-relaxed">
+                  Upload a CSV file to import {entityLabel}. Make sure your file follows the correct format.
+                </p>
 
-                      {/* Template Download Box */}
-                      <div className="p-4 bg-primary-50/50 border border-primary-100 rounded-2xl flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-semibold text-fg">Need a template?</p>
-                          <p className="text-xs text-fg-muted mt-0.5">Download our sample CSV file</p>
-                        </div>
-                        <Button variant="outline" size="sm" onClick={handleDownloadTemplate} className="gap-1.5 bg-surface shadow-xs">
-                          <Download className="w-3.5 h-3.5" />
-                          Template
-                        </Button>
+                {/* Template Download Box */}
+                <div className="p-4 bg-primary-50/50 border border-primary-100 rounded-2xl flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-fg">Need a template?</p>
+                    <p className="text-xs text-fg-muted mt-0.5">Download our sample CSV file</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={handleDownloadTemplate} className="gap-1.5 bg-surface shadow-xs">
+                    <Download className="w-3.5 h-3.5" />
+                    Template
+                  </Button>
+                </div>
+
+                {/* File Upload - Drag and Drop */}
+                <div>
+                  <label className="block text-xs font-semibold text-fg-secondary uppercase tracking-wider mb-2">Upload CSV File</label>
+                  <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all ${isDragging
+                      ? "border-primary-500 bg-primary-50/20"
+                      : "border-line bg-surface-subtle/50 hover:bg-surface-subtle"
+                      }`}
+                  >
+                    <input
+                      type="file"
+                      accept=".csv"
+                      onChange={handleFileSelect}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      id="file-upload"
+                    />
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
+                        <Upload className="w-5 h-5" />
                       </div>
-
-                      {/* File Upload - Drag and Drop */}
                       <div>
-                        <label className="block text-xs font-semibold text-fg-secondary uppercase tracking-wider mb-2">Upload CSV File</label>
-                        <div
-                          onDragOver={handleDragOver}
-                          onDragLeave={handleDragLeave}
-                          onDrop={handleDrop}
-                          className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
-                            isDragging
-                              ? "border-primary-500 bg-primary-50/20"
-                              : "border-line bg-surface-subtle/50 hover:bg-surface-subtle"
-                          }`}
-                        >
-                          <input
-                            type="file"
-                            accept=".csv"
-                            onChange={handleFileSelect}
-                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                            id="file-upload"
-                          />
-                          <div className="flex flex-col items-center gap-2">
-                            <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
-                              <Upload className="w-5 h-5" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-fg-secondary">
-                                <label htmlFor="file-upload" className="text-primary-fg-600 font-semibold cursor-pointer hover:underline">
-                                  Click to upload
-                                </label>
-                                {" "}or drag and drop
-                              </p>
-                              <p className="text-xs text-fg-subtle mt-1">CSV files only</p>
-                            </div>
-                          </div>
-                        </div>
-                        {selectedFile && (
-                          <div className="mt-3 p-3 bg-surface-subtle border border-line rounded-xl flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-primary-fg-600" />
-                              <span className="text-xs font-medium text-fg-soft">{selectedFile.name}</span>
-                            </div>
-                            <button
-                              onClick={() => setSelectedFile(null)}
-                              className="text-fg-subtle hover:text-danger-fg-500 transition-colors p-1"
-                              title="Remove file"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        )}
+                        <p className="text-sm font-medium text-fg-secondary">
+                          <label htmlFor="file-upload" className="text-primary-fg-600 font-semibold cursor-pointer hover:underline">
+                            Click to upload
+                          </label>
+                          {" "}or drag and drop
+                        </p>
+                        <p className="text-xs text-fg-subtle mt-1">CSV files only</p>
                       </div>
                     </div>
-                  )}
-
-                  {/* Webhook Content */}
-                  {importMethod === "webhook" && (
-                    <div className="space-y-4">
-                      <p className="text-xs text-fg-tertiary leading-relaxed">
-                        Use a webhook URL to automatically create single clients whenever an external system sends data to it.
-                      </p>
-
-                      {/* Search Bar */}
-                      <div className="relative">
-                        <Search className="absolute left-3 top-2.5 w-4 h-4 text-fg-subtle" />
-                        <input
-                          type="text"
-                          placeholder="Search webhooks..."
-                          value={webhookSearchQuery}
-                          onChange={(e) => setWebhookSearchQuery(e.target.value)}
-                          className="w-full pl-9 pr-8 py-2 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
-                        />
-                        {webhookSearchQuery && (
-                          <button
-                            type="button"
-                            onClick={() => setWebhookSearchQuery("")}
-                            className="absolute right-2.5 top-2.5 text-fg-subtle hover:text-fg-tertiary"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                  </div>
+                  {selectedFile && (
+                    <div className="mt-3 p-3 bg-surface-subtle border border-line rounded-xl flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-primary-fg-600" />
+                        <span className="text-xs font-medium text-fg-soft">{selectedFile.name}</span>
                       </div>
-
-                      {/* Webhook Cards */}
-                      <div className="space-y-3">
-                        {webhookConfigs
-                          .filter((config) => {
-                            if (!webhookSearchQuery.trim()) return true;
-                            const q = webhookSearchQuery.toLowerCase();
-                            return (
-                              config.title.toLowerCase().includes(q) ||
-                              config.webhookLabel.toLowerCase().includes(q)
-                            );
-                          })
-                          .map((config) => {
-                            const mergedClientFields = getMergedClientFields();
-                            const filtered = mergedClientFields.filter(f =>
-                              f.label.toLowerCase().includes(config.fieldSearchQuery.toLowerCase()) ||
-                              f.key.toLowerCase().includes(config.fieldSearchQuery.toLowerCase())
-                            );
-
-                            const handleSelectAll = () => {
-                              const keysToAdd = filtered.map(f => f.key);
-                              updateConfig(config.id, { selectedFields: Array.from(new Set([...config.selectedFields, ...keysToAdd])) });
-                            };
-                            const handleClearAll = () => {
-                              const keysToRemove = new Set(filtered.map(f => f.key));
-                              updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => !keysToRemove.has(k)) });
-                            };
-
-                            const availableStages = config.selectedProcess ? getStagesForProcess(config.selectedProcess) : [];
-
-                            return (
-                              <div
-                                key={config.id}
-                                className="border border-line rounded-2xl bg-surface shadow-xs overflow-hidden"
-                              >
-                                {/* Accordion Header */}
-                                <div
-                                  onClick={() => updateConfig(config.id, { isExpanded: !config.isExpanded })}
-                                  className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/50 transition-colors"
-                                >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-8 h-8 rounded-full bg-success-50 text-success-fg-600 border border-success-100 flex items-center justify-center shrink-0">
-                                      <Plus className="w-4 h-4 stroke-[2.5]" />
-                                    </div>
-                                    <div className="min-w-0">
-                                      <h3 className="text-sm font-bold text-fg-soft truncate leading-tight">
-                                        {config.webhookLabel.trim() || config.title || "Add another webhook"}
-                                      </h3>
-                                      <span className="text-[10px] font-bold tracking-wider text-fg-subtle uppercase">
-                                        CONFIGURE ENDPOINT
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    {webhookConfigs.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setWebhookConfigs(prev => prev.filter(c => c.id !== config.id));
-                                        }}
-                                        className="p-1 rounded text-fg-subtle hover:text-danger-fg-500 hover:bg-danger-50 transition-colors"
-                                        title="Delete webhook"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    )}
-                                    <ChevronDown
-                                      className={`w-4 h-4 text-fg-subtle transition-transform ${
-                                        config.isExpanded ? "rotate-180" : ""
-                                      }`}
-                                    />
-                                  </div>
-                                </div>
-
-                                {/* Accordion Body */}
-                                {config.isExpanded && (
-                                  <div className="p-5 pt-1 border-t border-line-subtle space-y-4">
-                                    {/* Webhook Label */}
-                                    <div className="space-y-1.5">
-                                      <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
-                                        WEBHOOK LABEL <span className="text-danger-fg-500">*</span>
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={config.webhookLabel}
-                                        onChange={(e) => updateConfig(config.id, { webhookLabel: e.target.value })}
-                                        placeholder="e.g. CRM Sync, Zapier Import"
-                                        className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
-                                      />
-                                    </div>
-
-                                    {/* Process and Stage Dropdowns */}
-                                    <div className="grid grid-cols-2 gap-3">
-                                      <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
-                                          PROCESS <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
-                                        </label>
-                                        <select
-                                          value={config.selectedProcess || ""}
-                                          onChange={(e) => updateConfig(config.id, { selectedProcess: e.target.value, selectedStage: "" })}
-                                          className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
-                                        >
-                                          <option value="">Select a process (optional)</option>
-                                          {availableProcesses.map((proc) => (
-                                            <option key={proc} value={proc}>{proc}</option>
-                                          ))}
-                                        </select>
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
-                                          STAGE <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
-                                        </label>
-                                        <select
-                                          value={config.selectedStage || ""}
-                                          onChange={(e) => updateConfig(config.id, { selectedStage: e.target.value })}
-                                          disabled={!config.selectedProcess}
-                                          className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs disabled:bg-surface-subtle disabled:text-fg-subtle"
-                                        >
-                                          {!config.selectedProcess ? (
-                                            <option value="">Select a process first</option>
-                                          ) : (
-                                            <>
-                                              <option value="">Select a stage (optional)</option>
-                                              {availableStages.map((stage) => (
-                                                <option key={stage.id} value={stage.label}>{stage.label}</option>
-                                              ))}
-                                            </>
-                                          )}
-                                        </select>
-                                      </div>
-                                    </div>
-
-                                    {/* Select Accepted Fields Multi-select */}
-                                    <div className="space-y-1.5">
-                                      <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
-                                        SELECT ACCEPTED FIELDS <span className="text-danger-fg-500">*</span>
-                                      </label>
-                                      <div className={`relative field-dropdown-${config.id}`}>
-                                        <div
-                                          onClick={() => updateConfig(config.id, { fieldDropdownOpen: !config.fieldDropdownOpen })}
-                                          className="min-h-[42px] px-2.5 py-1.5 bg-surface border border-primary-400 rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs"
-                                        >
-                                          <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
-                                            {config.selectedFields.length > 0 ? (
-                                              config.selectedFields.map((fKey) => {
-                                                const fieldDef = mergedClientFields.find(f => f.key === fKey);
-                                                const label = fieldDef?.label || fKey;
-                                                return (
-                                                  <span
-                                                    key={fKey}
-                                                    className="bg-primary-50 text-primary-fg-600 border border-primary-200 rounded-lg px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1.5 shadow-2xs"
-                                                  >
-                                                    {label}
-                                                    <button
-                                                      type="button"
-                                                      onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        updateConfig(config.id, {
-                                                          selectedFields: config.selectedFields.filter(k => k !== fKey),
-                                                        });
-                                                      }}
-                                                      className="hover:bg-primary-100 rounded p-0.5 text-primary-fg-500 hover:text-primary-fg-700"
-                                                    >
-                                                      <X className="w-3 h-3" />
-                                                    </button>
-                                                  </span>
-                                                );
-                                              })
-                                            ) : (
-                                              <span className="text-fg-subtle text-xs">Select fields...</span>
-                                            )}
-                                          </div>
-                                          <div className="flex items-center text-fg-subtle shrink-0">
-                                            <ChevronDown className={`w-4 h-4 transition-transform ${config.fieldDropdownOpen ? "rotate-180" : ""}`} />
-                                          </div>
-                                        </div>
-
-                                        {/* Dropdown Menu */}
-                                        {config.fieldDropdownOpen && (
-                                          <div className="absolute top-full left-0 mt-1 w-full bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden flex flex-col max-h-60">
-                                            <div className="p-2 border-b border-line-subtle bg-surface-subtle flex items-center gap-2">
-                                              <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
-                                              <input
-                                                type="text"
-                                                placeholder="Search fields..."
-                                                value={config.fieldSearchQuery}
-                                                onChange={(e) => updateConfig(config.id, { fieldSearchQuery: e.target.value })}
-                                                className="bg-transparent text-xs w-full focus:outline-none"
-                                              />
-                                              {config.fieldSearchQuery && (
-                                                <button type="button" onClick={() => updateConfig(config.id, { fieldSearchQuery: "" })}>
-                                                  <X className="w-3 h-3 text-fg-subtle" />
-                                                </button>
-                                              )}
-                                            </div>
-                                            <div className="px-3 py-1.5 border-b border-line-subtle bg-surface-subtle/50 flex items-center justify-between text-xs">
-                                              <span className="text-[11px] text-fg-muted font-medium">
-                                                {filtered.length} fields
-                                              </span>
-                                              <div className="flex items-center gap-2">
-                                                <button
-                                                  type="button"
-                                                  onClick={handleSelectAll}
-                                                  className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
-                                                >
-                                                  Select all
-                                                </button>
-                                                <span className="text-fg-faint">|</span>
-                                                <button
-                                                  type="button"
-                                                  onClick={handleClearAll}
-                                                  className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
-                                                >
-                                                  Clear all
-                                                </button>
-                                              </div>
-                                            </div>
-                                            <div className="overflow-y-auto divide-y divide-line-subtle flex-1">
-                                              {filtered.map(f => {
-                                                const isChecked = config.selectedFields.includes(f.key);
-                                                return (
-                                                  <label
-                                                    key={f.key}
-                                                    className="flex items-center justify-between px-3 py-2 hover:bg-surface-subtle cursor-pointer text-xs"
-                                                  >
-                                                    <div className="flex items-center gap-2">
-                                                      <input
-                                                        type="checkbox"
-                                                        checked={isChecked}
-                                                        onChange={(e) => {
-                                                          if (e.target.checked) {
-                                                            updateConfig(config.id, { selectedFields: [...config.selectedFields, f.key] });
-                                                          } else {
-                                                            updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => k !== f.key) });
-                                                          }
-                                                        }}
-                                                        className="rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 w-3.5 h-3.5"
-                                                      />
-                                                      <span className="font-medium text-fg-soft">{f.label}</span>
-                                                    </div>
-                                                    <span className="text-[10px] font-mono text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded">
-                                                      {f.key}
-                                                    </span>
-                                                  </label>
-                                                );
-                                              })}
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    {/* Generate Webhook Button */}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        updateConfig(config.id, {
-                                          generated: true,
-                                          apiKey: config.apiKey || {
-                                            id: crypto.randomUUID(),
-                                            label: "Production Key",
-                                            value: `wh_a8833bf4_${Math.random().toString(36).slice(2, 10)}`,
-                                          },
-                                        });
-                                        toast.success("Webhook endpoint generated!");
-                                      }}
-                                      className="w-full py-3 bg-neutral-solid-alt hover:bg-neutral-solid-strong-alt3 text-fg-on-emphasis font-medium text-sm rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
-                                    >
-                                      Generate Webhook
-                                    </button>
-
-                                    {/* Generated Request Box (POST / GET Toggle + Preview + Copy) */}
-                                    {config.generated && (
-                                      <div className="space-y-2 pt-2 animate-fade-in">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-xs font-bold tracking-wider text-fg-secondary uppercase">
-                                            SAMPLE {config.requestMethod || "GET"} REQUEST
-                                          </span>
-                                          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line">
-                                            <button
-                                              type="button"
-                                              onClick={() => updateConfig(config.id, { requestMethod: "POST" })}
-                                              className={`px-3 py-1 text-[11px] rounded-md transition-colors ${
-                                                config.requestMethod === "POST"
-                                                  ? "bg-surface text-fg shadow-xs border border-line font-bold"
-                                                  : "text-fg-muted hover:text-fg-soft font-semibold"
-                                              }`}
-                                            >
-                                              POST
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => updateConfig(config.id, { requestMethod: "GET" })}
-                                              className={`px-3 py-1 text-[11px] rounded-md transition-colors ${
-                                                config.requestMethod === "GET"
-                                                  ? "bg-surface text-fg shadow-xs border border-line font-bold"
-                                                  : "text-fg-muted hover:text-fg-soft font-semibold"
-                                              }`}
-                                            >
-                                              GET
-                                            </button>
-                                          </div>
-                                        </div>
-
-                                        {/* Code preview & copy */}
-                                        <div className="bg-surface-subtle border border-line rounded-2xl p-4 flex items-start justify-between gap-3 font-mono text-xs text-fg-secondary break-all shadow-2xs">
-                                          <div className="flex-1 whitespace-pre-wrap leading-relaxed select-all">
-                                            {config.requestMethod === "POST" ? (
-                                              JSON.stringify(
-                                                {
-                                                  url: "https://api.mantraassist.com/v1/webhooks/org-webhook/incoming",
-                                                  method: "POST",
-                                                  headers: {
-                                                    "Content-Type": "application/json",
-                                                    "x-api-key": config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>",
-                                                  },
-                                                  body: {
-                                                    event: "CLIENT_IMPORT",
-                                                    ...(config.selectedProcess ? { process: config.selectedProcess } : {}),
-                                                    ...(config.selectedStage ? { stage: config.selectedStage } : {}),
-                                                    ...Object.fromEntries(
-                                                      (config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => [f, "value"])
-                                                    ),
-                                                  },
-                                                },
-                                                null,
-                                                2
-                                              )
-                                            ) : (
-                                              `https://api.mantraassist.com/v1/webhooks/org-webhook/incoming?apiKey=${config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>"}&event=CLIENT_IMPORT${config.selectedProcess ? `&process=${encodeURIComponent(config.selectedProcess)}` : ""}${config.selectedStage ? `&stage=${encodeURIComponent(config.selectedStage)}` : ""}${(config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => `&${f}=value`).join("")}`
-                                            )}
-                                          </div>
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              const textToCopy = config.requestMethod === "POST"
-                                                ? JSON.stringify(
-                                                    {
-                                                      url: "https://api.mantraassist.com/v1/webhooks/org-webhook/incoming",
-                                                      method: "POST",
-                                                      headers: {
-                                                        "Content-Type": "application/json",
-                                                        "x-api-key": config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>",
-                                                      },
-                                                      body: {
-                                                        event: "CLIENT_IMPORT",
-                                                        ...(config.selectedProcess ? { process: config.selectedProcess } : {}),
-                                                        ...(config.selectedStage ? { stage: config.selectedStage } : {}),
-                                                        ...Object.fromEntries(
-                                                          (config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => [f, "value"])
-                                                        ),
-                                                      },
-                                                    },
-                                                    null,
-                                                    2
-                                                  )
-                                                : `https://api.mantraassist.com/v1/webhooks/org-webhook/incoming?apiKey=${config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>"}&event=CLIENT_IMPORT${config.selectedProcess ? `&process=${encodeURIComponent(config.selectedProcess)}` : ""}${config.selectedStage ? `&stage=${encodeURIComponent(config.selectedStage)}` : ""}${(config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => `&${f}=value`).join("")}`;
-                                              navigator.clipboard.writeText(textToCopy);
-                                              toast.success("Copied to clipboard");
-                                            }}
-                                            className="p-2.5 bg-surface border border-line rounded-xl hover:bg-surface-subtle text-fg-secondary shadow-xs shrink-0 transition-colors"
-                                            title="Copy sample request"
-                                          >
-                                            <Copy className="w-4 h-4" />
-                                          </button>
-                                        </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                      </div>
-
-                      {/* Add Another Webhook Button */}
                       <button
-                        type="button"
-                        onClick={() => {
-                          setWebhookConfigs(prev => [
-                            ...prev.map(c => ({ ...c, isExpanded: false })),
-                            {
-                              id: crypto.randomUUID(),
-                              title: `Webhook ${prev.length + 1}`,
-                              webhookLabel: "",
-                              selectedProcess: "",
-                              selectedStage: "",
-                              selectedFields: ["name", "phone"],
-                              fieldSearchQuery: "",
-                              fieldDropdownOpen: false,
-                              apiKey: { id: crypto.randomUUID(), label: `Key ${prev.length + 1}`, value: `wh_a8833bf4_${Math.random().toString(36).slice(2, 10)}` },
-                              apiKeyLabelInput: "",
-                              generated: false,
-                              requestMethod: "GET",
-                              isExpanded: true,
-                            },
-                          ]);
-                        }}
-                        className="w-full py-2.5 border border-dashed border-line-strong rounded-xl text-xs font-semibold text-fg-tertiary hover:border-primary-500 hover:text-primary-fg-600 transition-colors flex items-center justify-center gap-1.5 bg-surface-subtle/50"
+                        onClick={() => setSelectedFile(null)}
+                        className="text-fg-subtle hover:text-danger-fg-500 transition-colors p-1"
+                        title="Remove file"
                       >
-                        <Plus className="w-4 h-4" />
-                        Add another webhook
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   )}
+                </div>
+              </div>
+            )}
 
-                  {/* Integration Content */}
-                  {importMethod === "integration" && (
-                    <ImportIntegrationsTab entityType="clients" />
+            {/* Webhook Content */}
+            {importMethod === "webhook" && (
+              <div className="space-y-4">
+                <p className="text-xs text-fg-tertiary leading-relaxed">
+                  Use a webhook URL to automatically create single clients whenever an external system sends data to it.
+                </p>
+
+                {/* Search Bar */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-2.5 w-4 h-4 text-fg-subtle" />
+                  <input
+                    type="text"
+                    placeholder="Search webhooks..."
+                    value={webhookSearchQuery}
+                    onChange={(e) => setWebhookSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-8 py-2 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
+                  />
+                  {webhookSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setWebhookSearchQuery("")}
+                      className="absolute right-2.5 top-2.5 text-fg-subtle hover:text-fg-tertiary"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   )}
+                </div>
+
+                {/* Webhook Cards */}
+                <div className="space-y-3">
+                  {webhookConfigs
+                    .filter((config) => {
+                      if (!webhookSearchQuery.trim()) return true;
+                      const q = webhookSearchQuery.toLowerCase();
+                      return (
+                        config.title.toLowerCase().includes(q) ||
+                        config.webhookLabel.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((config) => {
+                      const mergedClientFields = getMergedClientFields();
+                      const filtered = mergedClientFields.filter(f =>
+                        f.label.toLowerCase().includes(config.fieldSearchQuery.toLowerCase()) ||
+                        f.key.toLowerCase().includes(config.fieldSearchQuery.toLowerCase())
+                      );
+
+                      const handleSelectAll = () => {
+                        const keysToAdd = filtered.map(f => f.key);
+                        updateConfig(config.id, { selectedFields: Array.from(new Set([...config.selectedFields, ...keysToAdd])) });
+                      };
+                      const handleClearAll = () => {
+                        const keysToRemove = new Set(filtered.map(f => f.key));
+                        updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => !keysToRemove.has(k)) });
+                      };
+
+                      const availableStages = config.selectedProcess ? getStagesForProcess(config.selectedProcess) : [];
+
+                      return (
+                        <div
+                          key={config.id}
+                          className="border border-line rounded-2xl bg-surface shadow-xs overflow-hidden"
+                        >
+                          {/* Accordion Header */}
+                          <div
+                            onClick={() => updateConfig(config.id, { isExpanded: !config.isExpanded })}
+                            className="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-subtle/50 transition-colors"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-8 h-8 rounded-full bg-success-50 text-success-fg-600 border border-success-100 flex items-center justify-center shrink-0">
+                                <Plus className="w-4 h-4 stroke-[2.5]" />
+                              </div>
+                              <div className="min-w-0">
+                                <h3 className="text-sm font-bold text-fg-soft truncate leading-tight">
+                                  {config.webhookLabel.trim() || config.title || "Add another webhook"}
+                                </h3>
+                                <span className="text-[10px] font-bold tracking-wider text-fg-subtle uppercase">
+                                  CONFIGURE ENDPOINT
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {webhookConfigs.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setWebhookConfigs(prev => prev.filter(c => c.id !== config.id));
+                                  }}
+                                  className="p-1 rounded text-fg-subtle hover:text-danger-fg-500 hover:bg-danger-50 transition-colors"
+                                  title="Delete webhook"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              <ChevronDown
+                                className={`w-4 h-4 text-fg-subtle transition-transform ${config.isExpanded ? "rotate-180" : ""
+                                  }`}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Accordion Body */}
+                          {config.isExpanded && (
+                            <div className="p-5 pt-1 border-t border-line-subtle space-y-4">
+                              {/* Webhook Label */}
+                              <div className="space-y-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                  WEBHOOK LABEL <span className="text-danger-fg-500">*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  value={config.webhookLabel}
+                                  onChange={(e) => updateConfig(config.id, { webhookLabel: e.target.value })}
+                                  placeholder="e.g. CRM Sync, Zapier Import"
+                                  className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
+                                />
+                              </div>
+
+                              {/* Process and Stage Dropdowns */}
+                              <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1.5">
+                                  <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                    PROCESS <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
+                                  </label>
+                                  <select
+                                    value={config.selectedProcess || ""}
+                                    onChange={(e) => updateConfig(config.id, { selectedProcess: e.target.value, selectedStage: "" })}
+                                    className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs"
+                                  >
+                                    <option value="">Select a process (optional)</option>
+                                    {availableProcesses.map((proc) => (
+                                      <option key={proc} value={proc}>{proc}</option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                    STAGE <span className="text-[10px] font-normal text-fg-subtle lowercase">(optional)</span>
+                                  </label>
+                                  <select
+                                    value={config.selectedStage || ""}
+                                    onChange={(e) => updateConfig(config.id, { selectedStage: e.target.value })}
+                                    disabled={!config.selectedProcess}
+                                    className="w-full px-3 py-2.5 bg-surface border border-line rounded-xl text-xs text-fg-secondary focus:outline-none focus:ring-1 focus:ring-primary-500 shadow-2xs disabled:bg-surface-subtle disabled:text-fg-subtle"
+                                  >
+                                    {!config.selectedProcess ? (
+                                      <option value="">Select a process first</option>
+                                    ) : (
+                                      <>
+                                        <option value="">Select a stage (optional)</option>
+                                        {availableStages.map((stage) => (
+                                          <option key={stage.id} value={stage.label}>{stage.label}</option>
+                                        ))}
+                                      </>
+                                    )}
+                                  </select>
+                                </div>
+                              </div>
+
+                              {/* Select Accepted Fields Multi-select */}
+                              <div className="space-y-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-fg-secondary">
+                                  SELECT ACCEPTED FIELDS <span className="text-danger-fg-500">*</span>
+                                </label>
+                                <div className={`relative field-dropdown-${config.id}`}>
+                                  <div
+                                    onClick={() => updateConfig(config.id, { fieldDropdownOpen: !config.fieldDropdownOpen })}
+                                    className="min-h-[42px] px-2.5 py-1.5 bg-surface border border-primary-400 rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs"
+                                  >
+                                    <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                                      {config.selectedFields.length > 0 ? (
+                                        config.selectedFields.map((fKey) => {
+                                          const fieldDef = mergedClientFields.find(f => f.key === fKey);
+                                          const label = fieldDef?.label || fKey;
+                                          return (
+                                            <span
+                                              key={fKey}
+                                              className="bg-primary-50 text-primary-fg-600 border border-primary-200 rounded-lg px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1.5 shadow-2xs"
+                                            >
+                                              {label}
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  updateConfig(config.id, {
+                                                    selectedFields: config.selectedFields.filter(k => k !== fKey),
+                                                  });
+                                                }}
+                                                className="hover:bg-primary-100 rounded p-0.5 text-primary-fg-500 hover:text-primary-fg-700"
+                                              >
+                                                <X className="w-3 h-3" />
+                                              </button>
+                                            </span>
+                                          );
+                                        })
+                                      ) : (
+                                        <span className="text-fg-subtle text-xs">Select fields...</span>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center text-fg-subtle shrink-0">
+                                      <ChevronDown className={`w-4 h-4 transition-transform ${config.fieldDropdownOpen ? "rotate-180" : ""}`} />
+                                    </div>
+                                  </div>
+
+                                  {/* Dropdown Menu */}
+                                  {config.fieldDropdownOpen && (
+                                    <div className="absolute top-full left-0 mt-1 w-full bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden flex flex-col max-h-60">
+                                      <div className="p-2 border-b border-line-subtle bg-surface-subtle flex items-center gap-2">
+                                        <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                                        <input
+                                          type="text"
+                                          placeholder="Search fields..."
+                                          value={config.fieldSearchQuery}
+                                          onChange={(e) => updateConfig(config.id, { fieldSearchQuery: e.target.value })}
+                                          className="bg-transparent text-xs w-full focus:outline-none"
+                                        />
+                                        {config.fieldSearchQuery && (
+                                          <button type="button" onClick={() => updateConfig(config.id, { fieldSearchQuery: "" })}>
+                                            <X className="w-3 h-3 text-fg-subtle" />
+                                          </button>
+                                        )}
+                                      </div>
+                                      <div className="px-3 py-1.5 border-b border-line-subtle bg-surface-subtle/50 flex items-center justify-between text-xs">
+                                        <span className="text-[11px] text-fg-muted font-medium">
+                                          {filtered.length} fields
+                                        </span>
+                                        <div className="flex items-center gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={handleSelectAll}
+                                            className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
+                                          >
+                                            Select all
+                                          </button>
+                                          <span className="text-fg-faint">|</span>
+                                          <button
+                                            type="button"
+                                            onClick={handleClearAll}
+                                            className="text-primary-fg-600 hover:underline text-[11px] font-semibold"
+                                          >
+                                            Clear all
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <div className="overflow-y-auto divide-y divide-line-subtle flex-1">
+                                        {filtered.map(f => {
+                                          const isChecked = config.selectedFields.includes(f.key);
+                                          return (
+                                            <label
+                                              key={f.key}
+                                              className="flex items-center justify-between px-3 py-2 hover:bg-surface-subtle cursor-pointer text-xs"
+                                            >
+                                              <div className="flex items-center gap-2">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={isChecked}
+                                                  onChange={(e) => {
+                                                    if (e.target.checked) {
+                                                      updateConfig(config.id, { selectedFields: [...config.selectedFields, f.key] });
+                                                    } else {
+                                                      updateConfig(config.id, { selectedFields: config.selectedFields.filter(k => k !== f.key) });
+                                                    }
+                                                  }}
+                                                  className="rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 w-3.5 h-3.5"
+                                                />
+                                                <span className="font-medium text-fg-soft">{f.label}</span>
+                                              </div>
+                                              <span className="text-[10px] font-mono text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded">
+                                                {f.key}
+                                              </span>
+                                            </label>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Generate Webhook Button */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  updateConfig(config.id, {
+                                    generated: true,
+                                    apiKey: config.apiKey || {
+                                      id: crypto.randomUUID(),
+                                      label: "Production Key",
+                                      value: `wh_a8833bf4_${Math.random().toString(36).slice(2, 10)}`,
+                                    },
+                                  });
+                                  toast.success("Webhook endpoint generated!");
+                                }}
+                                className="w-full py-3 bg-neutral-solid-alt hover:bg-neutral-solid-strong-alt3 text-fg-on-emphasis font-medium text-sm rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
+                              >
+                                Generate Webhook
+                              </button>
+
+                              {/* Generated Request Box (POST / GET Toggle + Preview + Copy) */}
+                              {config.generated && (
+                                <div className="space-y-2 pt-2 animate-fade-in">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-bold tracking-wider text-fg-secondary uppercase">
+                                      SAMPLE {config.requestMethod || "GET"} REQUEST
+                                    </span>
+                                    <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line">
+                                      <button
+                                        type="button"
+                                        onClick={() => updateConfig(config.id, { requestMethod: "POST" })}
+                                        className={`px-3 py-1 text-[11px] rounded-md transition-colors ${config.requestMethod === "POST"
+                                          ? "bg-surface text-fg shadow-xs border border-line font-bold"
+                                          : "text-fg-muted hover:text-fg-soft font-semibold"
+                                          }`}
+                                      >
+                                        POST
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => updateConfig(config.id, { requestMethod: "GET" })}
+                                        className={`px-3 py-1 text-[11px] rounded-md transition-colors ${config.requestMethod === "GET"
+                                          ? "bg-surface text-fg shadow-xs border border-line font-bold"
+                                          : "text-fg-muted hover:text-fg-soft font-semibold"
+                                          }`}
+                                      >
+                                        GET
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Code preview & copy */}
+                                  <div className="bg-surface-subtle border border-line rounded-2xl p-4 flex items-start justify-between gap-3 font-mono text-xs text-fg-secondary break-all shadow-2xs">
+                                    <div className="flex-1 whitespace-pre-wrap leading-relaxed select-all">
+                                      {config.requestMethod === "POST" ? (
+                                        JSON.stringify(
+                                          {
+                                            url: "https://api.mantraassist.com/v1/webhooks/org-webhook/incoming",
+                                            method: "POST",
+                                            headers: {
+                                              "Content-Type": "application/json",
+                                              "x-api-key": config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>",
+                                            },
+                                            body: {
+                                              event: "CLIENT_IMPORT",
+                                              ...(config.selectedProcess ? { process: config.selectedProcess } : {}),
+                                              ...(config.selectedStage ? { stage: config.selectedStage } : {}),
+                                              ...Object.fromEntries(
+                                                (config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => [f, "value"])
+                                              ),
+                                            },
+                                          },
+                                          null,
+                                          2
+                                        )
+                                      ) : (
+                                        `https://api.mantraassist.com/v1/webhooks/org-webhook/incoming?apiKey=${config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>"}&event=CLIENT_IMPORT${config.selectedProcess ? `&process=${encodeURIComponent(config.selectedProcess)}` : ""}${config.selectedStage ? `&stage=${encodeURIComponent(config.selectedStage)}` : ""}${(config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => `&${f}=value`).join("")}`
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const textToCopy = config.requestMethod === "POST"
+                                          ? JSON.stringify(
+                                            {
+                                              url: "https://api.mantraassist.com/v1/webhooks/org-webhook/incoming",
+                                              method: "POST",
+                                              headers: {
+                                                "Content-Type": "application/json",
+                                                "x-api-key": config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>",
+                                              },
+                                              body: {
+                                                event: "CLIENT_IMPORT",
+                                                ...(config.selectedProcess ? { process: config.selectedProcess } : {}),
+                                                ...(config.selectedStage ? { stage: config.selectedStage } : {}),
+                                                ...Object.fromEntries(
+                                                  (config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => [f, "value"])
+                                                ),
+                                              },
+                                            },
+                                            null,
+                                            2
+                                          )
+                                          : `https://api.mantraassist.com/v1/webhooks/org-webhook/incoming?apiKey=${config.apiKey?.value || "wh_a8833bf4_<YOUR_SECRET>"}&event=CLIENT_IMPORT${config.selectedProcess ? `&process=${encodeURIComponent(config.selectedProcess)}` : ""}${config.selectedStage ? `&stage=${encodeURIComponent(config.selectedStage)}` : ""}${(config.selectedFields.length > 0 ? config.selectedFields : ["name", "phone"]).map(f => `&${f}=value`).join("")}`;
+                                        navigator.clipboard.writeText(textToCopy);
+                                        toast.success("Copied to clipboard");
+                                      }}
+                                      className="p-2.5 bg-surface border border-line rounded-xl hover:bg-surface-subtle text-fg-secondary shadow-xs shrink-0 transition-colors"
+                                      title="Copy sample request"
+                                    >
+                                      <Copy className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+
+                {/* Add Another Webhook Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWebhookConfigs(prev => [
+                      ...prev.map(c => ({ ...c, isExpanded: false })),
+                      {
+                        id: crypto.randomUUID(),
+                        title: `Webhook ${prev.length + 1}`,
+                        webhookLabel: "",
+                        selectedProcess: "",
+                        selectedStage: "",
+                        selectedFields: ["name", "phone"],
+                        fieldSearchQuery: "",
+                        fieldDropdownOpen: false,
+                        apiKey: { id: crypto.randomUUID(), label: `Key ${prev.length + 1}`, value: `wh_a8833bf4_${Math.random().toString(36).slice(2, 10)}` },
+                        apiKeyLabelInput: "",
+                        generated: false,
+                        requestMethod: "GET",
+                        isExpanded: true,
+                      },
+                    ]);
+                  }}
+                  className="w-full py-2.5 border border-dashed border-line-strong rounded-xl text-xs font-semibold text-fg-tertiary hover:border-primary-500 hover:text-primary-fg-600 transition-colors flex items-center justify-center gap-1.5 bg-surface-subtle/50"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add another webhook
+                </button>
+              </div>
+            )}
+
+            {/* Integration Content */}
+            {importMethod === "integration" && (
+              <ImportIntegrationsTab entityType="clients" />
+            )}
           </DrawerShell>
 
           <UpgradeFeatureDrawer
             gate={
               showImportHowItWorks
                 ? {
-                    allowed: false,
-                    moduleId: "clients-import",
-                    moduleName: "Import Clients",
-                    targetCategory: "CRM",
-                    targetTier: "Included",
-                  }
+                  allowed: false,
+                  moduleId: "clients-import",
+                  moduleName: "Import Clients",
+                  targetCategory: "CRM",
+                  targetTier: "Included",
+                }
                 : null
             }
             featureLabel="Import Clients (CSV, Webhook & Sync)"
@@ -5028,23 +5024,23 @@ export default function Clients() {
             toast.success(`Stage updated to Stage ${newIdx}`);
           }}
           visibleFieldKeys={["client_name", "phone", "email", "source", "responsible", "created_at"]}
-          onVisibleFieldKeysChange={() => {}}
+          onVisibleFieldKeysChange={() => { }}
           editedValues={{}}
           editingField={null}
-          onStartEditingField={() => {}}
+          onStartEditingField={() => { }}
           onFieldSave={(key, val) => {
             if (selectedClientForProfile) {
               setClients(prev => prev.map(c => c.id === selectedClientForProfile.id ? { ...c, [key]: val } : c));
             }
           }}
           showResponsibleDropdown={false}
-          onToggleResponsibleDropdown={() => {}}
-          onOpenTeamMember={() => {}}
+          onToggleResponsibleDropdown={() => { }}
+          onOpenTeamMember={() => { }}
           isTeamMemberDrawerOpen={false}
           fieldManagerOpen={false}
           fieldManagerMode="select"
-          onOpenFieldManager={() => {}}
-          onCloseFieldManager={() => {}}
+          onOpenFieldManager={() => { }}
+          onCloseFieldManager={() => { }}
           teamMembersData={[]}
           dealFields={allRegistryProcessFields}
           historyFilters={processHistoryFilters}
@@ -5150,11 +5146,11 @@ export default function Clients() {
         target={
           shareContactsChannel
             ? {
-                id: 0,
-                name: `${selectedRows.size} Selected Contact${selectedRows.size === 1 ? "" : "s"}`,
-                kind: "form",
-                status: "live",
-              }
+              id: 0,
+              name: `${selectedRows.size} Selected Contact${selectedRows.size === 1 ? "" : "s"}`,
+              kind: "form",
+              status: "live",
+            }
             : null
         }
         onClose={() => setShareContactsChannel(null)}

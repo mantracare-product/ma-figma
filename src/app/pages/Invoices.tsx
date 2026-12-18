@@ -492,7 +492,7 @@ export default function Invoices() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7 max-md:flex max-md:flex-col max-md:gap-3 max-md:space-y-0">
         <PageHeader
           title={isProcessFixed && invoiceProcess?.name ? invoiceProcess.name : "Invoices"}
           subtitle={isProcessFixed && invoiceProcess?.name ? `Manage ${invoiceProcess.name} billing and payments` : "Manage client billing, view automated call-flow invoices, and collect payments"}
@@ -503,7 +503,7 @@ export default function Invoices() {
         </PageHeader>
 
         {/* Stats Cards — thin capsule style matching WebForms */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="mtb-kpi-strip grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOTAL INVOICED</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), totalInvoiced)}</span>
@@ -543,6 +543,7 @@ export default function Invoices() {
 
         {/* View Mode Toggle & Filter Bar powered by PageTopBar */}
         <PageTopBar
+          className="max-md:-order-1"
           isBottomPanelAttached={false}
           modes={[
             { id: "list", label: "All Invoices" },
@@ -553,7 +554,7 @@ export default function Invoices() {
               <Select value={invoiceProcess.id} onValueChange={setSelectedWorkflowId}>
                 <SelectTrigger
                   aria-label="Invoice workflow"
-                  className="h-[34px] px-3 rounded-lg border-border bg-surface text-xs font-semibold text-fg-secondary shadow-2xs w-auto min-w-[140px]"
+                  className="h-[34px] px-3 rounded-lg border-border bg-surface text-xs font-semibold text-fg-secondary shadow-2xs w-auto min-w-[140px] max-md:min-w-0"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <SelectValue placeholder="Workflow" />

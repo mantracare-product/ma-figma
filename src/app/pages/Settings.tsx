@@ -9,6 +9,8 @@ import { Drawer } from "../components/ui/drawer";
 import { Tooltip } from "../components/ui/Tooltip";
 import { toast } from "sonner";
 import { useNavigate, useLocation, useParams, useSearchParams } from "react-router";
+import { MobileSheet } from "../components/layout/mobile/MobileSheet";
+import { OPEN_SECTION_SWITCHER_EVENT } from "../components/layout/PageHeader";
 import { useSidebar } from "../context/SidebarContext";
 import { useSidebarMenu } from "../context/SidebarMenuContext";
 import { getSidebarIcon } from "../components/layout/ConfigureMenuModal";
@@ -925,6 +927,12 @@ export default function Settings() {
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("organization");
   const [settingsSidebarCollapsed, setSettingsSidebarCollapsed] = useState(false);
+  const [showSectionSwitcher, setShowSectionSwitcher] = useState(false);
+  useEffect(() => {
+    const open = () => setShowSectionSwitcher(true);
+    window.addEventListener(OPEN_SECTION_SWITCHER_EVENT, open);
+    return () => window.removeEventListener(OPEN_SECTION_SWITCHER_EVENT, open);
+  }, []);
   const { config: sidebarConfig } = useSidebarMenu();
   const [billingSubTab, setBillingSubTab] = useState<"overview" | "plans" | "payments" | "credit-usage" | "transactions">("overview");
   const [billingExpanded, setBillingExpanded] = useState(true);
@@ -4756,32 +4764,8 @@ export default function Settings() {
     );
   };
 
-  return (
-    <div className="min-h-screen bg-canvas flex items-start max-lg:flex-col max-lg:items-stretch">
-      {/* Hanging, Separate Rounded Settings Left Sidebar (below lg: a horizontally scrollable tab strip) */}
-      <aside
-        className={`${
-          settingsSidebarCollapsed ? "w-[64px]" : "w-60"
-        } bg-surface border border-line/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
-        style={{ fontFamily: "Outfit, sans-serif" }}
-      >
-        {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
-        <button
-          type="button"
-          onClick={() => setSettingsSidebarCollapsed((c) => !c)}
-          className="max-lg:hidden absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-surface border border-line-alt/90 shadow-xs hover:shadow-sm flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-subtle transition-all z-40 cursor-pointer"
-          title={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
-          aria-label={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
-        >
-          {settingsSidebarCollapsed ? (
-            <ChevronRight className="w-3 h-3 text-fg-tertiary-alt" />
-          ) : (
-            <ChevronLeft className="w-3 h-3 text-fg-tertiary-alt" />
-          )}
-        </button>
-
-        <nav aria-label="Settings sections" className="flex-1 overflow-y-auto scrollbar-thin-clean p-2.5 space-y-1 max-lg:flex max-lg:flex-row max-lg:space-y-0 max-lg:gap-1.5 max-lg:overflow-y-visible max-lg:overflow-x-auto max-lg:snap-x max-lg:px-3">
-          {(() => {
+  // Settings navigation entries (shared by the sidebar / tab strip and the mobile section switcher)
+  const getSettingsNav = () => {
             const SETTINGS_ORDER = [
               "settings-org",
               "settings-team",
@@ -4854,6 +4838,36 @@ export default function Settings() {
               return next;
             })();
 
+            return { navItems, mapPathToTab };
+  };
+
+  return (
+    <div className="min-h-screen bg-canvas flex items-start max-lg:flex-col max-lg:items-stretch">
+      {/* Hanging, Separate Rounded Settings Left Sidebar (below lg: a horizontally scrollable tab strip) */}
+      <aside
+        className={`${
+          settingsSidebarCollapsed ? "w-[64px]" : "w-60"
+        } bg-surface border border-line/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-md:hidden max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
+        style={{ fontFamily: "Outfit, sans-serif" }}
+      >
+        {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
+        <button
+          type="button"
+          onClick={() => setSettingsSidebarCollapsed((c) => !c)}
+          className="max-lg:hidden absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-surface border border-line-alt/90 shadow-xs hover:shadow-sm flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-subtle transition-all z-40 cursor-pointer"
+          title={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
+          aria-label={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
+        >
+          {settingsSidebarCollapsed ? (
+            <ChevronRight className="w-3 h-3 text-fg-tertiary-alt" />
+          ) : (
+            <ChevronLeft className="w-3 h-3 text-fg-tertiary-alt" />
+          )}
+        </button>
+
+        <nav aria-label="Settings sections" className="flex-1 overflow-y-auto scrollbar-thin-clean p-2.5 space-y-1 max-lg:flex max-lg:flex-row max-lg:space-y-0 max-lg:gap-1.5 max-lg:overflow-y-visible max-lg:overflow-x-auto max-lg:snap-x max-lg:px-3">
+          {(() => {
+            const { navItems, mapPathToTab } = getSettingsNav();
             return navItems.map((item) => {
               const IconComp = item.id === "settings-appearance" ? Palette : getSidebarIcon(item.iconName);
               const tabKey = mapPathToTab(item.path);
@@ -4895,7 +4909,43 @@ export default function Settings() {
         </nav>
       </aside>
 
-      <div className="flex-1 min-w-0 px-8 max-sm:px-4 sm:px-10 py-7.5 sm:py-8 space-y-7">
+      <MobileSheet
+        open={showSectionSwitcher}
+        onClose={() => setShowSectionSwitcher(false)}
+        title="Settings"
+      >
+        <div className="flex flex-col gap-0.5">
+          {(() => {
+            const { navItems, mapPathToTab } = getSettingsNav();
+            return navItems.map((item) => {
+              const IconComp = item.id === "settings-appearance" ? Palette : getSidebarIcon(item.iconName);
+              const tabKey = mapPathToTab(item.path);
+              const isActive =
+                activeTab === tabKey ||
+                (tabKey === "billing" && ["plans", "payments", "credit-usage"].includes(activeTab));
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => {
+                    setShowSectionSwitcher(false);
+                    navigate(item.path);
+                  }}
+                  className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold ${
+                    isActive ? "bg-primary-50 text-brand-fg" : "text-foreground active:bg-muted"
+                  }`}
+                >
+                  <IconComp className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            });
+          })()}
+        </div>
+      </MobileSheet>
+
+      <div className="flex-1 min-w-0 px-8 max-sm:px-4 sm:px-10 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 space-y-7">
         <PageHeader
           title={getSettingsPageTitle()}
           subtitle={getSettingsPageSubtitle()}

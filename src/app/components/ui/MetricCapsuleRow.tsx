@@ -88,7 +88,7 @@ export function MetricCapsule({
 
 export default function MetricCapsuleRow({ items, className = "" }: MetricCapsuleRowProps) {
   return (
-    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${className}`}>
+    <div className={`mtb-kpi-strip grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${className}`}>
       {items.map((item, idx) => (
         <MetricCapsule key={item.id || idx} {...item} />
       ))}

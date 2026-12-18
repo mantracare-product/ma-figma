@@ -190,7 +190,7 @@ export default function AIScribeConsole() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
         {/* ─── PageHeader (Clean and Unified) ─────────────────────────────────── */}
         <PageHeader
           title="AI Scribe"

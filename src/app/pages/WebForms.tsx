@@ -1414,7 +1414,7 @@ export default function WebForms() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
           title="Web Forms"
@@ -1426,7 +1426,7 @@ export default function WebForms() {
         </PageHeader>
 
         {/* Stats Cards — thin capsule style */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="mtb-kpi-strip grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>SUBMISSIONS 7D</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.submissions7d}</span>

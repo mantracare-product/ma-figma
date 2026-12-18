@@ -32,8 +32,30 @@ export default function AIAssistantCapsule() {
 
   return (
     <>
+      {/* Mobile (<md): icon-only Scribe, same handler as the desktop Scribe button below (that button is unconditional) */}
+      <button
+        type="button"
+        onClick={() => setIsNewConsultationOpen(true)}
+        className="mtb-hit-seg md:hidden order-last inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-fg-secondary-alt hover:bg-surface-muted-alt active:scale-[0.96] transition-transform cursor-pointer"
+        title="Start AI Scribe Consultation"
+        aria-label="Scribe"
+      >
+        <Mic className="h-5 w-5" aria-hidden="true" />
+      </button>
+
+      {/* Mobile (<md): single icon-only AI Assistant button; same click behavior as below */}
+      <button
+        type="button"
+        onClick={() => setIsAssistantOpen((prev) => !prev)}
+        className="mtb-hit-seg md:hidden order-last inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-brand-fg active:scale-[0.96] transition-transform cursor-pointer"
+        title={isAssistantOpen ? "Close AI Clinical Assistant" : "Open AI Clinical Assistant"}
+        aria-label="AI Assistant"
+      >
+        <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
+      </button>
+
       {/* ── Top Header AI Action Buttons (Crisp SaaS rectangular style) ── */}
-      <div className="flex items-center gap-2 shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <div className="flex items-center gap-2 shrink-0 max-md:hidden" style={{ fontFamily: "Outfit, sans-serif" }}>
         {/* AI Scribe Button */}
         <button
           type="button"

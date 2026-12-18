@@ -10,6 +10,7 @@ import { useSidebar } from "../../context/SidebarContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useSidebarMenu } from "../../context/SidebarMenuContext";
 import TopBarNotificationBell from "./TopBarNotificationBell";
+import MobileHeaderSearch from "./mobile/MobileHeaderSearch";
 import TeamMemberDrawer, { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
 import TaskNurturePopup from "../tasks/TaskNurturePopup";
 import { useAuth } from "../../context/AuthContext";
@@ -86,9 +87,9 @@ export default function MainLayout() {
   return (
     <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Compact Top Header ── */}
-      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap max-md:h-[52px] max-md:flex-nowrap max-md:overflow-x-clip max-md:bg-transparent max-md:border-b-0 max-md:pl-[max(6px,env(safe-area-inset-left))] max-md:pr-[max(6px,env(safe-area-inset-right))] bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
-        <div className="lg:hidden h-12 flex items-center shrink-0 gap-1 pl-1 pr-2">
+        <div className="lg:hidden h-12 max-md:h-[52px] flex items-center shrink-0 gap-1 pl-1 pr-2 max-md:p-0">
           <button
             ref={menuTriggerRef}
             type="button"
@@ -100,7 +101,7 @@ export default function MainLayout() {
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
-          <Link to="/" className="flex items-center shrink-0" aria-label="MantraAssist home">
+          <Link to="/" className="flex items-center shrink-0 max-md:hidden" aria-label="MantraAssist home">
             <img src={symbolLogo} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
           </Link>
         </div>
@@ -142,8 +143,9 @@ export default function MainLayout() {
         {/* Top Bar Page Header Slot */}
         {/* Below lg the slot wrapper is display:contents so the page title/actions can wrap onto a second, scrollable row */}
         <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0 max-lg:contents">
-          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:order-last max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max scrollbar-hide" />
-          <div className="flex items-center gap-2.5 shrink-0 max-lg:ml-auto max-lg:h-12 max-lg:pr-2">
+          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:order-last max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max max-md:order-none max-md:basis-0 max-md:flex-1 max-md:min-w-0 max-md:overflow-hidden max-md:px-1 max-md:pb-0 max-md:[&>*]:min-w-0 scrollbar-hide" />
+          <div className="flex items-center gap-2.5 shrink-0 max-lg:ml-auto max-lg:h-12 max-lg:pr-2 max-md:ml-0 max-md:h-[52px] max-md:gap-0.5 max-md:pr-0">
+            <MobileHeaderSearch />
             <AIAssistantCapsule />
             <TopBarNotificationBell />
           </div>

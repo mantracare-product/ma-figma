@@ -1388,7 +1388,7 @@ export default function CallLogs() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
         <PageHeader
           title="Calls"
           subtitle="View and manage calls, recordings and call agents"
@@ -1490,13 +1490,15 @@ export default function CallLogs() {
                   <button
                     key={tab}
                     type="button"
+                    aria-label={tab}
+                    title={tab}
                     onClick={() => {
                       setCallDirectionTab(tab);
                       setSelectedRows(new Set());
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${callDirectionTab === tab
-                        ? "bg-surface text-fg shadow-2xs font-bold"
-                        : "text-fg-muted hover:text-fg hover:bg-surface/50"
+                      ? "bg-surface text-fg shadow-2xs font-bold"
+                      : "text-fg-muted hover:text-fg hover:bg-surface/50"
                       }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -1505,7 +1507,7 @@ export default function CallLogs() {
                     ) : (
                       <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8]" />
                     )}
-                    <span>{tab}</span>
+                    <span className="max-md:sr-only">{tab}</span>
                   </button>
                 ))}
               </div>
@@ -2216,10 +2218,10 @@ export default function CallLogs() {
                   render: (log) => (
                     <span
                       className={`inline-block px-2 py-0.5 rounded-none text-[10px] font-semibold whitespace-nowrap ${log.status === "Completed"
-                          ? "bg-success-bg text-success"
-                          : log.status === "Pending"
-                            ? "bg-warning/10 text-warning"
-                            : "bg-error-bg text-error"
+                        ? "bg-success-bg text-success"
+                        : log.status === "Pending"
+                          ? "bg-warning/10 text-warning"
+                          : "bg-error-bg text-error"
                         }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >

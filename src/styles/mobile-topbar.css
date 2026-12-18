@@ -1,0 +1,198 @@
+/*
+ * Mobile (<768px) topbar helpers. Every rule here is either a new class that
+ * only the mobile components use, or is wrapped in a max-width:767px query, so
+ * nothing in this file can affect md+ layouts.
+ */
+
+/* Expanded hit area: a 40px control gets a 44px tap target without growing. */
+.mtb-hit { position: relative; }
+.mtb-hit::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+.mtb-hit-seg { position: relative; }
+.mtb-hit-seg::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.mtb-chip-fade {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+@media (max-width: 767px) {
+  /* Page-provided leftElement controls: 40px min height, roomy tap area. */
+  /* Select-style triggers inside leftElement: white 40px chips, 12.5px semibold */
+  .mtb-left button:not(.absolute *):not([role="menuitem"]),
+  .mtb-left [role="combobox"] {
+    position: relative;
+    height: 40px !important;
+    min-height: 40px;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: 12px !important;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border);
+  }
+  .mtb-left button:not(.absolute *):not([role="menuitem"])::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+  }
+  .mtb-left > div, .mtb-left > div > div { min-width: 0; }
+  .mtb-left-solo > *,
+  .mtb-left-solo > * > .relative,
+  .mtb-left-solo button:not(.absolute *):not([role="menuitem"]),
+  .mtb-left-solo [role="combobox"] { width: 100% !important; }
+  .mtb-left-solo button:not(.absolute *):not([role="menuitem"]) { justify-content: space-between; }
+  .mtb-left button:not(.absolute *) > span:not([class*="rounded"]) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /*
+   * Overflow sheet: page-provided secondaryActions / afterPrimaryAction nodes are
+   * re-presented as 52px rows without touching their handlers or menus.
+   */
+  .mtb-overflow-slot,
+  .mtb-overflow-slot > div { display: flex; flex-direction: column; width: 100%; gap: 2px; }
+  .mtb-overflow-slot div:not(.absolute) { width: 100%; }
+  .mtb-overflow-slot button {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 12px;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 52px;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 15px !important;
+    font-weight: 600;
+    text-align: left;
+    color: var(--foreground);
+  }
+  .mtb-overflow-slot button:active { background: var(--muted) !important; }
+  .mtb-overflow-slot button[title]:not(:has(span))::after {
+    content: attr(title);
+  }
+  .mtb-overflow-slot .absolute {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding-left: 12px;
+  }
+}
+
+/* Page-provided customFilterModalContent was laid out for the 720px modal. */
+@media (max-width: 767px) {
+  .mtb-filter-custom > .flex { flex-direction: column; max-height: none !important; }
+  .mtb-filter-custom .w-56 {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .mtb-filter-custom .w-56 > div {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mtb-filter-custom .w-56 > div > * { margin: 0 !important; }
+  .mtb-filter-custom .w-56 button {
+    width: auto !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 32px;
+    padding: 4px 14px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border);
+    font-size: 13px !important;
+  }
+  .mtb-filter-custom .w-56 > p { padding-left: 0 !important; }
+  .mtb-filter-custom > .flex > :not(.w-56) { padding-left: 0 !important; padding-right: 0 !important; }
+  .mtb-filter-custom .grid-cols-2,
+  .mtb-filter-custom .grid-cols-3 { grid-template-columns: minmax(0, 1fr); }
+  .mtb-filter-custom input:not([type="checkbox"]):not([type="radio"]),
+  .mtb-filter-custom select { min-height: 44px; font-size: 16px; }
+}
+
+.mtb-hit-chip { position: relative; }
+.mtb-hit-chip::before { content: ""; position: absolute; inset: -6px 0; }
+
+/* KPI cards: compact horizontally scrollable strip (126x56) below the toolbar */
+@media (max-width: 767px) {
+  .mtb-kpi-strip {
+    display: flex !important;
+    gap: 8px;
+    overflow-x: auto;
+    padding-right: 24px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  .mtb-kpi-strip::-webkit-scrollbar { display: none; }
+  .mtb-kpi-strip > * {
+    flex: 0 0 126px;
+    width: 126px;
+    height: 56px !important;
+    min-height: 56px;
+    padding: 6px 10px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "l l" "v s";
+    align-items: center;
+    gap: 0 4px !important;
+    text-align: left;
+  }
+  .mtb-kpi-strip > * > :nth-child(1) {
+    grid-area: l;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .mtb-kpi-strip > * > :nth-child(1),
+  .mtb-kpi-strip > * > :nth-child(1) span { font-size: 9.5px !important; }
+  .mtb-kpi-strip > * > :nth-child(2) {
+    grid-area: v;
+    font-size: 16px !important;
+    line-height: 1.2;
+    text-align: left !important;
+    padding: 0 !important;
+  }
+  .mtb-kpi-strip > * > :nth-child(3) { grid-area: s; font-size: 9.5px !important; }
+}
+
+/* Chats: channel first, then the modes dropdown, then the rest of the left controls */
+@media (max-width: 767px) {
+  .mtb-left [data-mtb-first] > :first-child { order: -2; }
+}
+
+@media (max-width: 767px) {
+  .mtb-inline-action button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+  }
+  .mtb-inline-action button::before { content: ""; position: absolute; inset: -2px; }
+}

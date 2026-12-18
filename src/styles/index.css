@@ -2,5 +2,6 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './globals.css';
+@import './mobile-topbar.css';
 @import './appearance.css';
 @import './presets.css';

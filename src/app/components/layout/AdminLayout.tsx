@@ -21,6 +21,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { HowItWorksModal } from "../help/HowItWorksModal";
 import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
+import MobileHeaderSearch from "./mobile/MobileHeaderSearch";
 
 export default function AdminLayout() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -92,13 +93,13 @@ export default function AdminLayout() {
   return (
     <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Full-Width Compact Top Header (Stays on top) ── */}
-      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-surface border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none relative max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap max-md:h-[52px] max-md:flex-nowrap max-md:overflow-x-clip max-md:bg-transparent max-md:border-b-0 max-md:pl-[max(6px,env(safe-area-inset-left))] max-md:pr-[max(6px,env(safe-area-inset-right))] bg-surface border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none relative max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Left Area: Hamburger Menu Trigger + Brand Logo (Aligned with drawer partition: w-64 / 256px) */}
-        <div className="h-full max-lg:h-12 w-64 min-w-[256px] max-w-[256px] max-lg:w-auto max-lg:min-w-0 max-lg:max-w-none max-lg:border-r-0 px-4 max-lg:px-3 flex items-center gap-3 shrink-0 border-r border-line-alt/90">
+        <div className="h-full max-lg:h-12 max-md:h-[52px] w-64 min-w-[256px] max-w-[256px] max-lg:w-auto max-lg:min-w-0 max-lg:max-w-none max-lg:border-r-0 px-4 max-lg:px-3 max-md:p-0 flex items-center gap-3 shrink-0 border-r border-line-alt/90">
           <button
             type="button"
             onClick={() => setIsDrawerOpen((prev) => !prev)}
-            className={`p-1.5 -ml-1 rounded-xl transition-colors cursor-pointer flex items-center justify-center group ${
+            className={`p-1.5 -ml-1 max-md:m-0 max-md:h-11 max-md:w-11 max-md:p-0 rounded-xl transition-colors cursor-pointer flex items-center justify-center group ${
               isDrawerOpen
                 ? "bg-primary-50 text-primary-fg-600"
                 : "text-fg-tertiary-alt hover:text-fg-alt hover:bg-surface-muted-alt"
@@ -113,7 +114,7 @@ export default function AdminLayout() {
             )}
           </button>
 
-          <Link to="/admin/workflows" className="flex items-center shrink-0">
+          <Link to="/admin/workflows" className="flex items-center shrink-0 max-md:hidden">
             <img
               src={resolvedTheme === "dark" ? "/images/logo-white.svg" : logo}
               alt="MantraAssist"
@@ -124,23 +125,24 @@ export default function AdminLayout() {
 
         {/* Top Bar Page Header Slot */}
         <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0 max-lg:contents">
-          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max scrollbar-hide" />
+          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max max-md:order-none max-md:basis-0 max-md:flex-1 max-md:min-w-0 max-md:overflow-hidden max-md:px-1 max-md:pb-0 max-md:[&>*]:min-w-0 scrollbar-hide" />
         </div>
+        <MobileHeaderSearch />
       </header>
 
       {/* ── Main Content Area + Below-Topbar Slide Drawer ── */}
       <div className="flex-1 flex overflow-hidden min-h-0 relative">
         {/* Slide-Out Side Drawer (Positioned below the h-12 topbar) */}
         {isDrawerOpen && (
-          <div className="fixed top-12 inset-x-0 bottom-0 z-35 flex">
+          <div className="fixed top-12 max-md:top-[52px] inset-x-0 bottom-0 z-35 flex">
             {/* Backdrop overlay below topbar */}
             <div
-              className="fixed top-12 inset-x-0 bottom-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+              className="fixed top-12 max-md:top-[52px] inset-x-0 bottom-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
               onClick={() => setIsDrawerOpen(false)}
             />
 
             {/* Slide Drawer Panel (Anchored to top-12, exactly below the header) */}
-            <div className="fixed top-12 bottom-0 left-0 z-35 w-64 min-w-[256px] max-w-[256px] bg-surface shadow-2xl border-r border-line-alt/90 flex flex-col select-none animate-in slide-in-from-left duration-250 ease-out">
+            <div className="fixed top-12 max-md:top-[52px] bottom-0 left-0 z-35 w-64 min-w-[256px] max-w-[256px] bg-surface shadow-2xl border-r border-line-alt/90 flex flex-col select-none animate-in slide-in-from-left duration-250 ease-out">
               <AdminSidebar onClose={() => setIsDrawerOpen(false)} />
             </div>
           </div>
