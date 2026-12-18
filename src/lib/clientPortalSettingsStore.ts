@@ -10,16 +10,44 @@ export interface ClientPortalFeaturesConfig {
   pharmacy: boolean;
   billing: boolean;
   careBot: boolean;
+  resources: boolean;
+}
+
+/** One workflow a QR enrolls a contact into, with its own initial stage and task templates. */
+export interface QRWorkflowMapping {
+  pipelineId: string;
+  pipelineName: string;
+  stageId?: string;
+  stageName?: string;
+  taskTemplateIds: string[];
 }
 
 export interface ClientPortalQRCode {
   id: string;
   name: string;
+  /** Legacy single-workflow fields. Always mirror the FIRST mapping so older readers keep working. */
   pipelineId: string;
   pipelineName: string;
   stageId?: string;
   stageName?: string;
+  /** Multi-workflow mappings. Absent on QR codes created before this feature (see getQRMappings). */
+  workflows?: QRWorkflowMapping[];
   createdAt: string;
+}
+
+/** Backward compatible: a legacy QR (no `workflows`) is read as a single mapping with no templates. */
+export function getQRMappings(qr: ClientPortalQRCode): QRWorkflowMapping[] {
+  if (Array.isArray(qr.workflows) && qr.workflows.length > 0) {
+    return qr.workflows.map((w) => ({ ...w, taskTemplateIds: w.taskTemplateIds || [] }));
+  }
+  if (!qr.pipelineId) return [];
+  return [{ pipelineId: qr.pipelineId, pipelineName: qr.pipelineName, stageId: qr.stageId, stageName: qr.stageName, taskTemplateIds: [] }];
+}
+
+/** Keeps the legacy fields in sync with the first mapping. */
+export function withLegacyFields<T extends { workflows?: QRWorkflowMapping[] }>(qr: T): T & Pick<ClientPortalQRCode, "pipelineId" | "pipelineName" | "stageId" | "stageName"> {
+  const first = qr.workflows?.[0];
+  return { ...qr, pipelineId: first?.pipelineId || "", pipelineName: first?.pipelineName || "", stageId: first?.stageId, stageName: first?.stageName };
 }
 
 export interface ClientPortalSettings {
@@ -41,6 +69,7 @@ export const DEFAULT_CLIENT_PORTAL_FEATURES: ClientPortalFeaturesConfig = {
   pharmacy: true,
   billing: true,
   careBot: true,
+  resources: true,
 };
 
 function readAllSettings(): Record<string, ClientPortalSettings> {
@@ -158,6 +187,19 @@ export function useClientPortalSettings(orgId?: string) {
     [effectiveOrgId]
   );
 
+  const updateQRCode = useCallback(
+    (qrId: string, patch: Partial<Omit<ClientPortalQRCode, "id" | "createdAt">>) => {
+      const current = getClientPortalSettings(effectiveOrgId);
+      const updated: ClientPortalSettings = {
+        ...current,
+        qrCodes: current.qrCodes.map((q) => (q.id === qrId ? { ...q, ...patch } : q)),
+      };
+      saveClientPortalSettings(effectiveOrgId, updated);
+      setSettings(updated);
+    },
+    [effectiveOrgId]
+  );
+
   const removeQRCode = useCallback(
     (qrId: string) => {
       const current = getClientPortalSettings(effectiveOrgId);
@@ -175,6 +217,7 @@ export function useClientPortalSettings(orgId?: string) {
     settings,
     updateFeatures,
     addQRCode,
+    updateQRCode,
     removeQRCode,
   };
 }

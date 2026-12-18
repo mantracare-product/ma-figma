@@ -15,7 +15,8 @@ import {
   Client,
   findClientsByPhone,
 } from "../../../lib/clientsStore";
-import { findClientPortalQRCode } from "../../../lib/clientPortalSettingsStore";
+import { findClientPortalQRCode, getQRMappings } from "../../../lib/clientPortalSettingsStore";
+import { enrollContactFromQR } from "../../../lib/qrEnrollment";
 import { addProcessCallLog } from "../../../lib/processLogsStore";
 import { useOrganization } from "../../context/OrganizationContext";
 import PatientAuthHero from "./components/PatientAuthHero";
@@ -40,8 +41,10 @@ export default function PatientRegisterScreen() {
     );
   }, [organizations, activeOrganization, qrMatch?.orgId, orgId]);
 
-  const pipelineName = qrMatch?.qr?.pipelineName || "Patient Intake";
-  const stageName = qrMatch?.qr?.stageName || "Client Checked In";
+  // Legacy QR / no QR: single default workflow. Multi-workflow QR: the contact is enrolled in all of them.
+  const qrMappings = qrMatch?.qr ? getQRMappings(qrMatch.qr) : [];
+  const pipelineName = qrMappings[0]?.pipelineName || "Patient Intake";
+  const stageName = qrMappings[0]?.stageName || "Client Checked In";
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -98,6 +101,11 @@ export default function PatientRegisterScreen() {
         ...(isRelated ? { relatedToPrimaryPhone: true } : {}),
       } as Client;
 
+      if (qrMatch?.qr && qrMappings.length > 0) {
+        // One contact, enrolled in every mapped workflow, with each workflow's task templates created once.
+        const enr = enrollContactFromQR(newClient, qrMatch.qr);
+        Object.assign(newClient, enr.clientPatch);
+      }
       const updated = [newClient, ...clients];
       saveStoredClients(updated);
       setClients(updated);
@@ -109,6 +117,10 @@ export default function PatientRegisterScreen() {
           processName: pipelineName,
           stageName,
         });
+        // extra workflows from a multi-workflow QR get their own call-log entry
+        qrMappings.slice(1).forEach((m) =>
+          addProcessCallLog({ clientId: newClient.id, clientName: newClient.name, processName: m.pipelineName, stageName: m.stageName || "" })
+        );
       } catch {}
 
       try {

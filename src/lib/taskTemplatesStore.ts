@@ -106,7 +106,35 @@ const SEED_TASK_TEMPLATES: TaskTemplate[] = [
   },
 ];
 
+const DEMO_SEED_FLAG = "ma_task_templates_demo_seed_v2";
+const mkDemo = (id: string, title: string, description: string): TaskTemplate => ({
+  id,
+  title,
+  description,
+  isImportant: false,
+  scopeLevel: "client",
+  checklists: [],
+  attachments: [],
+  createdBy: { id: "admin-1", name: "Platform Administrator", role: "SuperAdmin" },
+  createdAt: "2026-12-01T09:00:00.000Z",
+  updatedAt: "2026-12-01T09:00:00.000Z",
+});
+/** Templates used by the seeded multi-workflow QR. Added once to existing stores too. */
+const DEMO_TEMPLATES: TaskTemplate[] = [
+  mkDemo("tpl-task-qr-1", "Collect ID and consent", "Ask the new contact to upload an ID and sign the consent."),
+  mkDemo("tpl-task-qr-2", "Send welcome pack", "Share the welcome pack and first-visit instructions."),
+];
+
 function readStoredTemplates(): TaskTemplate[] {
+  try {
+    if (!localStorage.getItem(DEMO_SEED_FLAG)) {
+      const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const base: TaskTemplate[] = Array.isArray(cur) ? cur : SEED_TASK_TEMPLATES;
+      const have = new Set(base.map((t) => t.id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...base, ...DEMO_TEMPLATES.filter((t) => !have.has(t.id))]));
+      localStorage.setItem(DEMO_SEED_FLAG, "1");
+    }
+  } catch {}
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {

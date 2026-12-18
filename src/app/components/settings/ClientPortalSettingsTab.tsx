@@ -23,6 +23,8 @@ import {
   ClientPortalQRCode,
 } from "../../../lib/clientPortalSettingsStore";
 import { useProcessStore } from "../../../lib/useProcessStore";
+import { useTaskTemplates } from "../../../lib/taskTemplatesStore";
+import { getQRMappings, withLegacyFields, type QRWorkflowMapping } from "../../../lib/clientPortalSettingsStore";
 
 interface ClientPortalSettingsTabProps {
   orgId?: string;
@@ -128,30 +130,77 @@ function QRCodePreview({
 
 export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettingsTabProps) {
   const effectiveOrgId = orgId || "default";
-  const { settings, updateFeatures, addQRCode, removeQRCode } = useClientPortalSettings(effectiveOrgId);
+  const { settings, updateFeatures, addQRCode, updateQRCode, removeQRCode } = useClientPortalSettings(effectiveOrgId);
   const { processes } = useProcessStore();
 
+  const { templates: taskTemplates } = useTaskTemplates();
+  const clientWorkflows = processes.filter((p) => !p.entityType || p.entityType === "client");
+
   const [qrName, setQrName] = useState("");
-  const [selectedPipelineId, setSelectedPipelineId] = useState<string>(
-    () => processes[0]?.id || "proc-intake"
-  );
+  const [mappings, setMappings] = useState<QRWorkflowMapping[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [openTplRow, setOpenTplRow] = useState<number | null>(null);
 
+  // Demo data: one QR mapped to two workflows with task templates (once per org, only if the org has no QR yet).
   useEffect(() => {
-    if (processes.length > 0 && !processes.some((p) => p.id === selectedPipelineId)) {
-      setSelectedPipelineId(processes[0].id);
-    }
-  }, [processes, selectedPipelineId]);
+    const flag = `mantra_qr_seed_v2_${effectiveOrgId}`;
+    if (localStorage.getItem(flag) || settings.qrCodes.length > 0 || clientWorkflows.length < 2) return;
+    localStorage.setItem(flag, "1");
+    const [a, b] = clientWorkflows;
+    const init = (w: any) => w.stages?.find((x: any) => x.isInitial) || w.stages?.[0];
+    addQRCode(
+      withLegacyFields({
+        name: "Front Desk (2 workflows)",
+        workflows: [
+          { pipelineId: a.id, pipelineName: a.name, stageId: init(a)?.id, stageName: init(a)?.name, taskTemplateIds: ["tpl-task-qr-1"] },
+          { pipelineId: b.id, pipelineName: b.name, stageId: init(b)?.id, stageName: init(b)?.name, taskTemplateIds: ["tpl-task-qr-2"] },
+        ],
+      })
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [effectiveOrgId, clientWorkflows.length, settings.qrCodes.length]);
 
-  const selectedPipeline = processes.find((p) => p.id === selectedPipelineId) || processes[0];
-  const [selectedStageId, setSelectedStageId] = useState<string>("");
+  const blankMapping = (used: string[]): QRWorkflowMapping | null => {
+    const wf = clientWorkflows.find((p) => !used.includes(p.id));
+    if (!wf) return null;
+    const st = wf.stages?.find((x: any) => x.isInitial) || wf.stages?.[0];
+    return { pipelineId: wf.id, pipelineName: wf.name, stageId: st?.id, stageName: st?.name, taskTemplateIds: [] };
+  };
 
-  useEffect(() => {
-    if (selectedPipeline?.stages?.length) {
-      setSelectedStageId(selectedPipeline.stages[0].id);
-    } else {
-      setSelectedStageId("");
-    }
-  }, [selectedPipeline?.id]);
+  const startCreate = () => {
+    const first = blankMapping([]);
+    setEditingId(null);
+    setQrName("");
+    setMappings(first ? [first] : []);
+    setOpenTplRow(null);
+    setFormOpen(true);
+  };
+
+  const startEdit = (qr: ClientPortalQRCode) => {
+    setEditingId(qr.id);
+    setQrName(qr.name);
+    setMappings(getQRMappings(qr));
+    setOpenTplRow(null);
+    setFormOpen(true);
+  };
+
+  const cancelForm = () => {
+    setFormOpen(false);
+    setEditingId(null);
+    setQrName("");
+    setMappings([]);
+  };
+
+  const patchMapping = (i: number, patch: Partial<QRWorkflowMapping>) =>
+    setMappings((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
+
+  const changeWorkflow = (i: number, id: string) => {
+    const wf = clientWorkflows.find((p) => p.id === id);
+    if (!wf) return;
+    const st = wf.stages?.find((x: any) => x.isInitial) || wf.stages?.[0];
+    patchMapping(i, { pipelineId: wf.id, pipelineName: wf.name, stageId: st?.id, stageName: st?.name });
+  };
 
   const buildQRUrl = (qr: ClientPortalQRCode) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -172,27 +221,25 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
     return `/patient/register?${params.toString()}`;
   };
 
-  const handleCreateQR = (e: React.FormEvent) => {
+  const handleSaveQR = (e: React.FormEvent) => {
     e.preventDefault();
     if (!qrName.trim()) {
       toast.error("Please enter a QR code name");
       return;
     }
-    const pipeline = selectedPipeline || {
-      id: "proc-intake",
-      name: "Patient Intake",
-      stages: [],
-    };
-    const stage = pipeline.stages?.find((s: any) => s.id === selectedStageId) || pipeline.stages?.[0];
-    addQRCode({
-      name: qrName.trim(),
-      pipelineId: pipeline.id,
-      pipelineName: pipeline.name,
-      stageId: stage?.id,
-      stageName: stage?.name || "Client Checked In",
-    });
-    setQrName("");
-    toast.success("Registration QR code created");
+    if (mappings.length === 0) {
+      toast.error("Map at least one workflow");
+      return;
+    }
+    const payload = withLegacyFields({ name: qrName.trim(), workflows: mappings });
+    if (editingId) {
+      updateQRCode(editingId, payload);
+      toast.success("QR code updated. New registrations use the updated mapping.");
+    } else {
+      addQRCode(payload);
+      toast.success("Registration QR code created");
+    }
+    cancelForm();
   };
 
   return (
@@ -258,73 +305,150 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
           <div>
             <h3 className="text-sm font-bold text-fg">Registration QR Codes</h3>
             <p className="text-xs text-fg-muted mt-0.5">
-              Create QR codes for patient self-registration. Users registering via a QR code are automatically assigned to its default workflow.
+              Create QR codes for patient self-registration. A contact registering via a QR code is enrolled in every workflow mapped to it, and each workflow's task templates are created for them.
             </p>
           </div>
         </div>
 
-        {/* Create QR Form */}
-        <form
-          onSubmit={handleCreateQR}
-          className="p-4 rounded-xl bg-surface-subtle/80 border border-line grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
-        >
-          <div className="sm:col-span-4">
-            <label className="text-xs font-semibold text-fg-secondary block mb-1">
-              QR Name <span className="text-danger-fg-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={qrName}
-              onChange={(e) => setQrName(e.target.value)}
-              placeholder="e.g. Main Reception Desk"
-              className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-            />
-          </div>
+        {/* Create / Edit QR */}
+        {!formOpen ? (
+          <button
+            type="button"
+            onClick={startCreate}
+            className="h-9 px-3.5 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create QR</span>
+          </button>
+        ) : (
+          <form onSubmit={handleSaveQR} className="p-4 rounded-xl bg-surface-subtle/80 border border-line space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="m-0 text-xs font-bold text-fg">{editingId ? "Edit QR code" : "New QR code"}</h4>
+              {editingId && <span className="text-[11px] text-fg-muted">Changes apply to new registrations only.</span>}
+            </div>
+            <div className="max-w-sm">
+              <label className="text-xs font-semibold text-fg-secondary block mb-1" htmlFor="qr-name">
+                QR Name <span className="text-danger-fg-500">*</span>
+              </label>
+              <input
+                id="qr-name"
+                type="text"
+                value={qrName}
+                onChange={(e) => setQrName(e.target.value)}
+                placeholder="e.g. Main Reception Desk"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              />
+            </div>
 
-          <div className="sm:col-span-4">
-            <label className="text-xs font-semibold text-fg-secondary block mb-1">
-              Default Workflow
-            </label>
-            <select
-              value={selectedPipelineId}
-              onChange={(e) => setSelectedPipelineId(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer"
-            >
-              {processes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-fg-secondary">Workflows a new contact joins</div>
+              {mappings.map((m, i) => {
+                const wf = clientWorkflows.find((p) => p.id === m.pipelineId);
+                const used = mappings.map((x) => x.pipelineId);
+                const selectedTpls = taskTemplates.filter((t) => m.taskTemplateIds.includes(t.id));
+                return (
+                  <div key={i} className="rounded-lg border border-line bg-surface p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div className="sm:col-span-4">
+                      <label className="text-[11px] font-semibold text-fg-secondary block mb-1">Workflow</label>
+                      <select
+                        value={m.pipelineId}
+                        onChange={(e) => changeWorkflow(i, e.target.value)}
+                        aria-label={`Workflow ${i + 1}`}
+                        className="w-full h-9 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg cursor-pointer"
+                      >
+                        {clientWorkflows.map((p) => (
+                          <option key={p.id} value={p.id} disabled={used.includes(p.id) && p.id !== m.pipelineId}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="text-[11px] font-semibold text-fg-secondary block mb-1">Initial stage</label>
+                      <select
+                        value={m.stageId || ""}
+                        onChange={(e) => {
+                          const st = (wf?.stages || []).find((x: any) => x.id === e.target.value);
+                          patchMapping(i, { stageId: st?.id, stageName: st?.name });
+                        }}
+                        aria-label={`Initial stage for workflow ${i + 1}`}
+                        className="w-full h-9 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg cursor-pointer"
+                      >
+                        {(wf?.stages || []).map((s: any) => (
+                          <option key={s.id} value={s.id}>{s.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-4 relative">
+                      <label className="text-[11px] font-semibold text-fg-secondary block mb-1">Task templates</label>
+                      <button
+                        type="button"
+                        aria-expanded={openTplRow === i}
+                        onClick={() => setOpenTplRow(openTplRow === i ? null : i)}
+                        className="w-full h-9 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg text-left truncate cursor-pointer"
+                      >
+                        {selectedTpls.length === 0 ? "None attached" : `${selectedTpls.length} attached`}
+                      </button>
+                      {openTplRow === i && (
+                        <div className="absolute z-20 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg p-1.5">
+                          {taskTemplates.length === 0 && <p className="m-0 p-2 text-[11px] text-fg-muted">No task templates yet. Create one in Tasks.</p>}
+                          {taskTemplates.map((t) => (
+                            <label key={t.id} className="flex items-start gap-2 px-2 py-1.5 rounded-md hover:bg-surface-subtle cursor-pointer text-xs text-fg">
+                              <input
+                                type="checkbox"
+                                className="mt-0.5"
+                                checked={m.taskTemplateIds.includes(t.id)}
+                                onChange={(e) =>
+                                  patchMapping(i, {
+                                    taskTemplateIds: e.target.checked ? [...m.taskTemplateIds, t.id] : m.taskTemplateIds.filter((x) => x !== t.id),
+                                  })
+                                }
+                              />
+                              <span>{t.title}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="sm:col-span-1 flex sm:justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setMappings((prev) => prev.filter((_, idx) => idx !== i))}
+                        disabled={mappings.length === 1}
+                        aria-label={`Remove workflow ${i + 1}`}
+                        title={mappings.length === 1 ? "At least one workflow is required" : "Remove workflow"}
+                        className="h-9 w-9 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer inline-flex items-center justify-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              {mappings.length < clientWorkflows.length && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = blankMapping(mappings.map((m) => m.pipelineId));
+                    if (next) setMappings((prev) => [...prev, next]);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add workflow
+                </button>
+              )}
+            </div>
 
-          <div className="sm:col-span-2">
-            <label className="text-xs font-semibold text-fg-secondary block mb-1">
-              Initial Stage
-            </label>
-            <select
-              value={selectedStageId}
-              onChange={(e) => setSelectedStageId(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer"
-            >
-              {(selectedPipeline?.stages || []).map((s: any) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className="w-full h-9 px-3 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Create QR</span>
-            </button>
-          </div>
-        </form>
+            <div className="flex items-center gap-2 pt-1">
+              <button type="submit" className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-bold cursor-pointer">
+                {editingId ? "Save changes" : "Create QR"}
+              </button>
+              <button type="button" onClick={cancelForm} className="h-9 px-4 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* QR List */}
         {settings.qrCodes.length === 0 ? (
@@ -332,7 +456,7 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
             <QrCode className="w-8 h-8 text-fg-muted/50 mx-auto mb-2" />
             <p className="text-xs font-semibold text-fg-secondary">No registration QR codes yet</p>
             <p className="text-[11px] text-fg-muted mt-0.5">
-              Create your first QR code above and assign a default workflow.
+              Create your first QR code and map it to one or more workflows.
             </p>
           </div>
         ) : (
@@ -383,13 +507,28 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
                       </button>
                     </div>
 
-                    <p className="text-[11px] font-medium text-fg-secondary truncate">
-                      {qr.pipelineName}
-                      {qr.stageName ? ` · ${qr.stageName}` : ""}
-                    </p>
+                    <div className="space-y-0.5">
+                      {getQRMappings(qr).map((m) => (
+                        <p key={m.pipelineId} className="m-0 text-[11px] font-medium text-fg-secondary truncate" title={`${m.pipelineName}${m.stageName ? " · " + m.stageName : ""}`}>
+                          {m.pipelineName}
+                          {m.stageName ? ` · ${m.stageName}` : ""}
+                          {m.taskTemplateIds.length > 0 && <span className="text-fg-muted"> · {m.taskTemplateIds.length} task{m.taskTemplateIds.length === 1 ? "" : "s"}</span>}
+                        </p>
+                      ))}
+                      <p className="m-0 text-[10px] text-fg-muted">
+                        {getQRMappings(qr).length} workflow{getQRMappings(qr).length === 1 ? "" : "s"} · {getQRMappings(qr).reduce((n, m) => n + m.taskTemplateIds.length, 0)} task template{getQRMappings(qr).reduce((n, m) => n + m.taskTemplateIds.length, 0) === 1 ? "" : "s"}
+                      </p>
+                    </div>
 
                     <div className="flex items-center justify-between gap-1.5 pt-1">
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(qr)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer transition-colors"
+                        >
+                          <span>Edit</span>
+                        </button>
                         <button
                           type="button"
                           onClick={handleDownloadQR}
