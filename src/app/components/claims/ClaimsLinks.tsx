@@ -1,13 +1,12 @@
 import { fmtDate } from "../../../lib/dateFmt";
 import { fmtMoney } from "../../../lib/regionMoney";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ShieldCheck } from "lucide-react";
 import Button from "../ui/Button";
-import { getPoliciesForClient, saveClientInsurance, newPolicyId, migrateApptInsurance } from "../../../lib/clientInsuranceStore";
 import { appointmentService } from "../../../lib/appointmentService";
 import CreateClaimDrawer from "./CreateClaimDrawer";
-import { Claim, CLAIMS_CHANGED_EVENT, INDIA_PAYERS, POPULAR_PAYERS, claimMoney, getStoredClaims } from "../../../lib/claimsStore";
+import { Claim, CLAIMS_CHANGED_EVENT, claimMoney, getStoredClaims } from "../../../lib/claimsStore";
 import { needsYou, RAISED_STAGE_ID } from "../../../lib/claimRaise";
 
 /** Live list of the real claims (the same data the Insurance & Claims page shows). */
@@ -45,109 +44,6 @@ export function StatusPill({ claim }: { claim: Claim }) {
 const money = (n: number) => fmtMoney(n);
 
 /** Insurance on an appointment: the client's saved policies. Capture once on the client, reuse on every visit. */
-export function AppointmentClaimCard({
-  appointmentId,
-  patient,
-  clientId,
-}: {
-  appointmentId?: string | number;
-  patient?: string;
-  clientId?: string;
-}) {
-  const claims = useClaims();
-  const [open, setOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [version, setVersion] = useState(0);
-  const [payerId, setPayerId] = useState(INDIA_PAYERS[0].id);
-  const [policy, setPolicy] = useState("");
-  const claim = claims.find((c) => appointmentId != null && c.appointmentId != null && String(c.appointmentId) === String(appointmentId));
-  const policies = useMemo(() => (clientId ? getPoliciesForClient(clientId) : []), [clientId, version]);
-  const primary = policies.find((p) => p.priority === "primary") || policies[0];
-
-  useEffect(() => {
-    // Bring over insurance that used to be saved per appointment
-    try {
-      const appts = appointmentService.getAppointments() as any[];
-      const n = migrateApptInsurance((id) => appts.find((a) => String(a.id) === String(id))?.clientId);
-      if (n) setVersion((v) => v + 1);
-    } catch { /* nothing to migrate */ }
-  }, []);
-
-  const savePolicy = () => {
-    if (!clientId || !policy.trim()) return;
-    const payer = INDIA_PAYERS.find((p) => p.id === payerId)!;
-    saveClientInsurance({
-      id: newPolicyId(), clientId, insurerId: payer.id, insurerName: payer.name, policyNo: policy.trim(),
-      priority: policies.some((p) => p.priority === "primary") ? "secondary" : "primary",
-    });
-    setPolicy("");
-    setAdding(false);
-    setVersion((v) => v + 1);
-  };
-
-  return (
-    <div className="rounded-xl border border-line bg-surface p-4" data-testid="appt-claim-card">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-          <ShieldCheck className="h-4 w-4 text-brand-fg" /> Insurance
-        </h3>
-        {claim && <StatusPill claim={claim} />}
-      </div>
-
-      {claim ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="text-fg-tertiary">{claim.claimNumber} · {claim.payer?.name} · {claimMoney(claim, claim.totalCharge)}</span>
-          <Link to={`/claims?claim=${claim.id}`} className="font-semibold text-brand-fg hover:underline">Open claim</Link>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {policies.map((p) => (
-            <div key={p.id} className="flex items-center justify-between text-sm text-fg-secondary">
-              <span>{p.insurerName} · {p.policyNo}</span>
-              <span className="text-[11px] font-medium text-fg-subtle capitalize">{p.priority}</span>
-            </div>
-          ))}
-          {adding && (
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs text-fg-muted">Insurer
-                <select value={payerId} onChange={(e) => setPayerId(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm text-fg">
-                  {INDIA_PAYERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </label>
-              <label className="text-xs text-fg-muted">Policy number
-                <input value={policy} onChange={(e) => setPolicy(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-line px-2 text-sm text-fg" />
-              </label>
-              <div className="col-span-2 flex gap-2">
-                <Button size="sm" variant="blue" disabled={!policy.trim() || !clientId} onClick={savePolicy}>Save</Button>
-                <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
-              </div>
-            </div>
-          )}
-          {!adding && (
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => setAdding(true)}>Add insurance</Button>
-              <Button size="sm" variant="blue" onClick={() => setOpen(true)}>Create claim</Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {open && (
-        <CreateClaimDrawer
-          isOpen={open}
-          onClose={() => setOpen(false)}
-          initialAppointmentId={appointmentId != null ? String(appointmentId) : undefined}
-          initialClientId={clientId}
-          initialPatientName={patient}
-          initialInsurance={primary ? { payerId: primary.insurerId, policyNo: primary.policyNo, region: "IN" } : undefined}
-          onClaimCreated={() => setOpen(false)}
-        />
-      )}
-    </div>
-  );
-}
-
-/** One row on Overview: money waiting on insurers and claims that need the clinic. */
 export function ClaimsOverviewRow() {
   const claims = useClaims();
   const needs = claims.filter(needsYou).length;

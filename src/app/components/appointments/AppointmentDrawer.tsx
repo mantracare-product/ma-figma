@@ -3,6 +3,8 @@ import { useNavigate } from "react-router";
 import { AlertTriangle, Check, Copy, ExternalLink, Link2, Lock, MapPin, Plus, RefreshCw, Video } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../ui/DrawerShell";
+import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
+import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import BookingSelect, { type BookingSelectOption } from "./booking/BookingSelect";
 import DateField from "./booking/DateField";
 import VideoMeetingConfigDrawer from "../integrations/VideoMeetingConfigDrawer";
@@ -49,6 +51,9 @@ export interface AppointmentDrawerProps {
   detailProps?: Omit<AppointmentDetailDrawerProps, "isOpen" | "onClose" | "appointment" | "summarySlot" | "onEdit">;
 }
 
+const SECTION_IDS = ["workflow", "details", "place", "slots", "payment"];
+const SECTION_ORDER_KEY = "mantra_appt_create_section_order";
+
 const cardCls = "bg-surface rounded-2xl border border-line shadow-2xs";
 
 function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
@@ -67,18 +72,20 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
 
 function Row({ label, required, error, hint, htmlFor, children }: { label: string; required?: boolean; error?: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-fg-soft-alt">
+    <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1.5 items-start">
+      <label htmlFor={htmlFor} className="block text-xs font-semibold text-fg-soft-alt sm:pt-2.5">
         {label}
         {required && <span className="text-danger-fg-600"> *</span>}
       </label>
-      {children}
-      {hint && !error && <p className="m-0 text-[11px] text-fg-muted-alt2">{hint}</p>}
-      {error && (
-        <p className="m-0 text-[11px] text-danger-fg-600" role="alert">
-          {error}
-        </p>
-      )}
+      <div className="min-w-0 space-y-1.5">
+        {children}
+        {hint && !error && <p className="m-0 text-[11px] text-fg-muted-alt2">{hint}</p>}
+        {error && (
+          <p className="m-0 text-[11px] text-danger-fg-600" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -279,34 +286,39 @@ function AppointmentForm({
             ? "No time slots on this date. Try another date."
             : "";
 
-  return (
-    <>
-      <DrawerShell
-        isOpen={isOpen}
-        onClose={onClose}
-        title={mode === "create" ? "Book Appointment" : "Edit Appointment"}
-        subtitle={mode === "create" ? "Same layout as the appointment view" : appointment?.title}
-        width="max-w-[640px]"
-        zIndex={700}
-        bodyClassName="p-4 sm:p-5 space-y-4 bg-surface-subtle/50"
-        footer={footer}
-      >
-        {confirmLeave && (
-          <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Leave and keep draft">
-            <p className="m-0">You have unsaved changes. We will keep them as a draft so you can come back and finish this appointment.</p>
-            <div className="flex gap-2">
-              <button type="button" onClick={confirmAndLeave} className="h-8 px-3 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
-                Save draft and continue
-              </button>
-              <button type="button" onClick={() => setConfirmLeave(null)} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold cursor-pointer">
-                Stay here
-              </button>
-            </div>
-          </div>
-        )}
+  // Section cards use the same draggable section model as the appointment detail drawer.
+  const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SECTION_ORDER_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter((id: string) => SECTION_IDS.includes(id)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const sections = useMemo<OverviewSection[]>(() => {
+    const titles: Record<string, string> = { workflow: "Workflow", details: "Appointment details", place: online ? "Channel" : "Location", slots: "Date and slots", payment: "Payment" };
+    const base = SECTION_IDS.map((id) => ({
+      id,
+      title: titles[id],
+      iconName: "calendar" as const,
+      isCustom: true,
+      fieldKeys: [] as string[],
+      module: "appointment" as const,
+      source: "system" as const,
+      permissions: { canEdit: false, canHide: false, canAddFields: false } as any,
+    }));
+    const ordered = [...sectionOrder.filter((id) => SECTION_IDS.includes(id)), ...SECTION_IDS.filter((id) => !sectionOrder.includes(id))];
+    return ordered.map((id, i) => {
+      const sec = base.find((x) => x.id === id)!;
+      return { ...sec, title: `${i + 1}. ${sec.title}` };
+    });
+  }, [sectionOrder, online]);
 
-        {/* 1. Workflow */}
-        <Section n={1} title="Workflow">
+  const renderSection = (section: OverviewSection) => {
+    switch (section.id) {
+      case "workflow":
+        return (
+          <div className="space-y-3.5">
           <Row label="Workflow" required htmlFor="appt-workflow" error={f.visibleError("workflow")}>
             <BookingSelect
               id="appt-workflow"
@@ -381,10 +393,11 @@ function AppointmentForm({
               ))}
             </div>
           )}
-        </Section>
-
-        {/* 2. Appointment details */}
-        <Section n={2} title="Appointment details">
+          </div>
+        );
+      case "details":
+        return (
+          <div className="space-y-3.5">
           <Row label="Title" required htmlFor="appt-title" error={f.visibleError("title")}>
             <input
               id="appt-title"
@@ -460,10 +473,11 @@ function AppointmentForm({
               required
             />
           </Row>
-        </Section>
-
-        {/* 3. Location / Channel */}
-        <Section n={3} title={online ? "Channel" : "Location"}>
+          </div>
+        );
+      case "place":
+        return (
+          <div className="space-y-3.5">
           {!state.mode && <p className="m-0 text-xs text-fg-muted-alt2">Choose a session mode to set the {`location or video channel`}.</p>}
 
           {state.mode === "in-person" && (
@@ -574,10 +588,12 @@ function AppointmentForm({
               )}
             </>
           )}
-        </Section>
-
-        {/* 4. Date and slots */}
-        <Section n={4} title="Date and slots" aside={<span className="text-[11px] text-fg-muted-alt2">Times in {tzLabel}</span>}>
+          </div>
+        );
+      case "slots":
+        return (
+          <div className="space-y-3.5">
+          <p className="m-0 text-[11px] text-fg-muted-alt2">Times in {tzLabel}</p>
           <Row label="Date" required error={f.visibleError("date")}>
             <DateField label="Date" value={state.date} min={mode === "create" ? new Date().toISOString().slice(0, 10) : undefined} onChange={(d) => patch({ date: d, time: "" })} onBlur={() => touch("date")} invalid={Boolean(f.visibleError("date"))} />
           </Row>
@@ -621,10 +637,11 @@ function AppointmentForm({
               </p>
             )}
           </div>
-        </Section>
-
-        {/* 5. Payment */}
-        <Section n={5} title="Payment">
+          </div>
+        );
+      case "payment":
+        return (
+          <div className="space-y-3.5">
           {!f.service ? (
             <p className="m-0 text-xs text-fg-muted-alt2">Select a service to see payment options.</p>
           ) : free ? (
@@ -704,7 +721,80 @@ function AppointmentForm({
               )}
             </>
           )}
-        </Section>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <>
+      <DrawerShell
+        isOpen={isOpen}
+        onClose={onClose}
+        title={mode === "create" ? "New appointment" : "Edit appointment"}
+        width="max-w-[min(1150px,68vw)] min-w-[780px]"
+        zIndex={700}
+        customHeader={
+          <div className="shrink-0">
+            <div className="bg-surface-subtle-alt px-7 pt-5 pb-3 pr-14">
+              <h1 className="m-0 text-[17px] font-bold text-fg tracking-tight truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
+                {mode === "create" ? state.title.trim() || "New appointment" : appointment?.title || "Edit appointment"}
+              </h1>
+              <p className="m-0 text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                {mode === "create" ? "ID is created when you book" : `#${appointment?.id}`}
+                {f.workflow ? ` · ${f.workflow.name}` : ""}
+              </p>
+            </div>
+            {f.workflow && f.workflow.stages?.length > 0 && (
+              <div className="px-7 py-2 bg-surface-subtle-alt">
+                <ChevronStageRibbon
+                  stages={f.workflow.stages.map((st: any) => ({ id: st.id, name: st.name, color: st.color, isFinalStage: st.isFinalStage || st.isFinal, isFinal: st.isFinal || st.isFinalStage, systemCategory: st.systemCategory, stageCategory: st.stageCategory, stagePosition: st.stagePosition }))}
+                  activeStageId={state.stageId || f.workflow.stages[0]?.id}
+                  activeStageName={f.workflow.stages.find((st: any) => st.id === state.stageId)?.name || f.workflow.stages[0]?.name}
+                  onStageClick={() => {}}
+                  showAddButton={false}
+                />
+              </div>
+            )}
+            <div className="bg-surface-subtle-alt px-7 flex border-b border-line-subtle">
+              <span className="py-3 text-[13px] text-brand-fg font-semibold relative" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Overview
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
+              </span>
+            </div>
+          </div>
+        }
+        bodyClassName="p-6 bg-surface-subtle"
+        footer={footer}
+      >
+        {confirmLeave && (
+          <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Leave and keep draft">
+            <p className="m-0">You have unsaved changes. We will keep them as a draft so you can come back and finish this appointment.</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={confirmAndLeave} className="h-8 px-3 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
+                Save draft and continue
+              </button>
+              <button type="button" onClick={() => setConfirmLeave(null)} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold cursor-pointer">
+                Stay here
+              </button>
+            </div>
+          </div>
+        )}
+
+        <DraggableOverviewSections
+          mode="service"
+          sections={sections}
+          onSectionsChange={(next) => {
+            const order = next.map((x) => x.id).filter((id) => SECTION_IDS.includes(id));
+            try { localStorage.setItem(SECTION_ORDER_KEY, JSON.stringify(order)); } catch {}
+            setSectionOrder(order);
+          }}
+          fieldValues={{}}
+          onFieldValueChange={() => {}}
+          renderCustomSection={renderSection}
+        />
       </DrawerShell>
 
       {/* Stacked: add a video account without leaving the appointment */}

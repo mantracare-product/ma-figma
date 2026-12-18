@@ -2037,7 +2037,6 @@ export default function Appointments() {
         appointment={drawerMode === "reschedule" ? selectedAppointment : null}
         defaultWorkflowId={appointmentProcess?.id}
         initialState={resumeState}
-        initialDate={selectedDate}
         onClose={() => {
           setShowAddModal(false);
           setResumeState(null);

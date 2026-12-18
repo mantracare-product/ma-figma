@@ -84,7 +84,6 @@ import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/a
 import { logStageMove } from "../../../lib/useAutomationStore";
 import { hasInvoiceAutomation } from "../../../lib/invoiceService";
 import type { Appointment as ServiceAppointment } from "../../../lib/appointmentService";
-import { AppointmentClaimCard } from "../claims/ClaimsLinks";
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
 
@@ -1070,7 +1069,6 @@ export default function AppointmentDetailDrawer({
                     );
                   })()}
 
-                  <AppointmentClaimCard appointmentId={effectiveAppt.id} patient={appointment.clientName} clientId={(effectiveAppt as any).clientId || (appointment as any).clientId} />
 
                   <DraggableOverviewSections
                     mode="appointment"
