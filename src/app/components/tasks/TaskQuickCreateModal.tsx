@@ -1,3 +1,5 @@
+import TaskFormsPicker from "./TaskFormsPicker";
+import type { TaskAttachedForm } from "../../../types/task";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   X,
@@ -70,6 +72,7 @@ export interface QuickTaskDraft {
     checklistTitle?: string;
   }>;
   attachments: TaskFileAttachment[];
+  attachedForms?: TaskAttachedForm[];
 }
 
 interface TaskQuickCreateModalProps {
@@ -177,6 +180,7 @@ export default function TaskQuickCreateModal({
   const [showResourcesMenu, setShowResourcesMenu] = useState(false);
   const [showTemplateMenu, setShowTemplateMenu] = useState(false);
   const [showChecklistBox, setShowChecklistBox] = useState(false);
+  const [attachedForms, setAttachedForms] = useState<TaskAttachedForm[]>([]);
   const [openItemMenuId, setOpenItemMenuId] = useState<string | null>(null);
   const [openDraftItemMenuChkId, setOpenDraftItemMenuChkId] = useState<string | null>(null);
   const [draftItemOptions, setDraftItemOptions] = useState<
@@ -238,6 +242,7 @@ export default function TaskQuickCreateModal({
       );
       setShowChecklistBox((initialTemplate.checklists || []).length > 0);
       setAttachments(initialTemplate.attachments || []);
+      setAttachedForms(initialTemplate.attachedForms || []);
       if (initialTemplate.deadlineSettings) {
         setDeadlineSettings(initialTemplate.deadlineSettings);
       }
@@ -249,6 +254,7 @@ export default function TaskQuickCreateModal({
       setShowChecklistBox(false);
       setChecklists([]);
       setAttachments([]);
+      setAttachedForms([]);
       setDeadlineSettings({
         useDefaultDeadline: true,
         defaultDeadlineValue: 5,
@@ -562,6 +568,7 @@ export default function TaskQuickCreateModal({
     ).map((item, idx) => ({ ...item, order: idx }));
 
     const baseTaskFields = {
+      attachedForms,
       title: title.trim(),
       description: description.trim(),
       creator: {
@@ -779,6 +786,7 @@ export default function TaskQuickCreateModal({
           })),
         })),
       attachments,
+      attachedForms,
       deadlineSettings,
       createdBy: {
         id: user?.email || (isAdmin ? "admin-1" : "member-1"),
@@ -818,6 +826,7 @@ export default function TaskQuickCreateModal({
       workflowId: selectedProject?.id || workflowId,
       checklistItems: flattenedItems,
       attachments,
+      attachedForms,
     });
   };
 
@@ -1353,6 +1362,9 @@ export default function TaskQuickCreateModal({
               ))}
             </div>
           )}
+
+          {/* Forms: collapsible row */}
+          <TaskFormsPicker value={attachedForms} onChange={setAttachedForms} compact />
 
           {/* Inline Multi-Checklist Builder */}
           {showChecklistBox && (

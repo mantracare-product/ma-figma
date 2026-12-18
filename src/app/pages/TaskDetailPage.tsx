@@ -38,6 +38,9 @@ import { useTeamMembers } from "../../lib/teamStore";
 import { useAuth } from "../context/AuthContext";
 import ShareTaskDrawer from "../components/tasks/ShareTaskDrawer";
 import { CompleteTaskConfirmModal } from "../components/tasks/CompleteTaskConfirmModal";
+import TaskFormsSection from "../components/tasks/TaskFormsSection";
+import { useTaskFormSubmissions } from "../../lib/taskFormsStore";
+import { getCompletionBlockReason } from "../../lib/tasksStore";
 import { CircularProgressRing } from "../components/ui/CircularProgressRing";
 import { toast } from "sonner";
 
@@ -150,6 +153,7 @@ export default function TaskDetailPage() {
   const [showShareDrawer, setShowShareDrawer] = useState(false);
   const [showPeopleBreakdown, setShowPeopleBreakdown] = useState(false);
   const [showCompleteConfirm, setShowCompleteConfirm] = useState(false);
+  useTaskFormSubmissions(task?.id || ""); // re-render when a required form is submitted
 
   const backUrl = isAdmin ? "/admin/tasks" : "/tasks";
 
@@ -317,7 +321,13 @@ export default function TaskDetailPage() {
     toast.success("Task marked as done");
   };
 
+  const blockReason = task ? getCompletionBlockReason(task) : null;
+
   const handleMarkTaskDoneClick = () => {
+    if (blockReason) {
+      toast.error(blockReason);
+      return;
+    }
     if (incompleteItems.length > 0) {
       setShowCompleteConfirm(true);
     } else {
@@ -514,7 +524,9 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={handleMarkTaskDoneClick}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  aria-disabled={!!blockReason}
+                  title={blockReason || undefined}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors ${blockReason ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Mark as done</span>
@@ -562,6 +574,9 @@ export default function TaskDetailPage() {
               </div>
             )}
         </div>
+
+        {/* ── Forms attached to this task ── */}
+        <TaskFormsSection task={task} submittedBy={currentUserName || "Team member"} />
 
         {/* ── 2. BELOW IT: CHECKLISTS ── */}
         {items.length > 0 && (

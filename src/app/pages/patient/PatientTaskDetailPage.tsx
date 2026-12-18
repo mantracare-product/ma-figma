@@ -27,6 +27,9 @@ import type { Client } from "../../../lib/clientsStore";
 import { TaskEntity, TaskStudioItem } from "../../../types/task";
 import { CircularProgressRing } from "../../components/ui/CircularProgressRing";
 import { CompleteTaskConfirmModal } from "../../components/tasks/CompleteTaskConfirmModal";
+import TaskFormsSection from "../../components/tasks/TaskFormsSection";
+import { useTaskFormSubmissions } from "../../../lib/taskFormsStore";
+import { getCompletionBlockReason } from "../../../lib/tasksStore";
 
 interface OutletContextType {
   activeClient?: Client;
@@ -102,6 +105,8 @@ export default function PatientTaskDetailPage() {
   }, [task, activeClient]);
 
   // Not Found State
+  useTaskFormSubmissions(task?.id || ""); // re-render when a required form is submitted
+
   if (!task || !isAuthorized) {
     return (
       <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6">
@@ -212,7 +217,13 @@ export default function PatientTaskDetailPage() {
     toast.success("Task marked as done");
   };
 
+  const blockReason = getCompletionBlockReason(task);
+
   const handleMarkTaskDoneClick = () => {
+    if (blockReason) {
+      toast.error(blockReason);
+      return;
+    }
     if (incompleteItems.length > 0) {
       setShowCompleteConfirm(true);
     } else {
@@ -343,6 +354,8 @@ export default function PatientTaskDetailPage() {
               <button
                 type="button"
                 onClick={handleMarkTaskDoneClick}
+                aria-disabled={!!blockReason}
+                title={blockReason || undefined}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
               >
                 <CheckSquare className="w-3.5 h-3.5" />
@@ -352,6 +365,8 @@ export default function PatientTaskDetailPage() {
           </div>
         </div>
       </div>
+
+      <TaskFormsSection task={task} submittedBy={patientName || "Client"} />
 
       {/* ── 2. BELOW IT: CHECKLISTS ── */}
       {items.length > 0 && (

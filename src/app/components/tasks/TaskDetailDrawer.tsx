@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { Tooltip } from "../ui/Tooltip";
+import TaskFormsSection from "./TaskFormsSection";
+import { getCompletionBlockReason } from "../../../lib/tasksStore";
 import { InfoTooltip } from "../help/InfoTooltip";
 import {
   TaskEntity,
@@ -264,6 +266,7 @@ export default function TaskDetailDrawer({
                             : "in_progress";
                         onUpdateTask(task.id, { stageName: newStageName, stageId: found?.id, status: newStatus });
                       }
+                      if (getCompletionBlockReason(task) && newStageName.toLowerCase().includes("completed")) return;
                       toast.success(`Stage updated to ${newStageName}`);
                     }}
                     className="w-full text-xs font-bold text-fg bg-surface-subtle border border-line-alt rounded-xl p-2 cursor-pointer focus:outline-none"
@@ -293,6 +296,8 @@ export default function TaskDetailDrawer({
             </span>
           </div>
         )}
+
+        <TaskFormsSection task={task} />
 
         {/* ── Basic Info Card ── */}
         <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">

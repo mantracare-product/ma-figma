@@ -160,6 +160,14 @@ export interface TaskDeadlineSettings {
   timeTakenUnit?: "hour" | "day" | "week";
 }
 
+/** A Mantra Assist Form attached to a task or task template. `order` is display/fill order. */
+export interface TaskAttachedForm {
+  formId: number;
+  formName: string;
+  required: boolean;
+  order: number;
+}
+
 export interface TaskTemplate {
   id: string;
   title: string;
@@ -171,6 +179,7 @@ export interface TaskTemplate {
   scopingRules?: any[];
   checklists: TaskChecklist[];
   studioItems?: TaskStudioItem[];
+  attachedForms?: TaskAttachedForm[];
   attachments: TaskFileAttachment[];
   deadlineSettings?: TaskDeadlineSettings;
   timePlanning?: TaskTimePlanningConfig;
@@ -216,6 +225,10 @@ export interface TaskEntity {
   targetOrgId?: string;
   targetOrgName?: string;
   studioItems?: TaskStudioItem[];
+  attachedForms?: TaskAttachedForm[];
+  /** set when a task was created from a QR registration */
+  sourceQrId?: string;
+  templateId?: string;
   storytelling?: string;
   creator: {
     id: string;

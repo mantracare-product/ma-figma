@@ -1,3 +1,5 @@
+import TaskFormsPicker from "./TaskFormsPicker";
+import type { TaskAttachedForm } from "../../../types/task";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import {
   CheckSquare,
@@ -849,6 +851,7 @@ export default function TaskQuickCreateDrawer({
   const [newChecklistItemInputs, setNewChecklistItemInputs] = useState<Record<string, string>>({});
   const [isImportant, setIsImportant] = useState(false);
   const [taskAttachments, setTaskAttachments] = useState<TaskFileAttachment[]>([]);
+  const [attachedForms, setAttachedForms] = useState<TaskAttachedForm[]>([]);
   const taskAttachmentInputRef = useRef<HTMLInputElement>(null);
 
   // Settings: Repeat
@@ -1144,6 +1147,7 @@ export default function TaskQuickCreateDrawer({
         setStudioItems([]);
       }
       setTaskAttachments(taskToEdit.attachments || []);
+      setAttachedForms(taskToEdit.attachedForms || []);
     } else if (initialDraft) {
       setTitle(initialDraft.title || "");
       setDescription(initialDraft.description || "");
@@ -1174,6 +1178,7 @@ export default function TaskQuickCreateDrawer({
       if (initialDraft.deadlineTime) setDeadlineTime(initialDraft.deadlineTime);
       if (initialDraft.deadlineSettings) setDeadlineSettings(initialDraft.deadlineSettings);
       setTaskAttachments(initialDraft.attachments || []);
+      setAttachedForms(initialDraft.attachedForms || []);
       if (initialDraft.checklistItems.length > 0) {
         const derivedChecklists: Array<{ id: string; title: string }> = [];
         const seenChk = new Set<string>();
@@ -1213,6 +1218,7 @@ export default function TaskQuickCreateDrawer({
       if (tpl.categoryId) setSelectedPipelineId(tpl.categoryId);
       if (tpl.deadlineSettings) setDeadlineSettings(tpl.deadlineSettings);
       setTaskAttachments(tpl.attachments || []);
+      setAttachedForms(tpl.attachedForms || []);
       setSelectedTeamMemberIds([]);
       setSelectedContactIds([]);
       if (tpl.checklists && tpl.checklists.length > 0) {
@@ -1255,6 +1261,7 @@ export default function TaskQuickCreateDrawer({
       setNurtureTriggerPage("/overview");
       setNurtureScheduledAt("");
       setTaskAttachments([]);
+      setAttachedForms([]);
       setRepeatEnabled(false);
       setSelectedObserverMemberIds([]);
       setSelectedObserverDepartment("");
@@ -1869,6 +1876,7 @@ export default function TaskQuickCreateDrawer({
         targetOrgName: undefined,
         scopingRules: isAdmin ? adminScopingRules : taskToEdit.scopingRules,
         attachments: taskAttachments,
+        attachedForms,
       });
       toast.success(`Task ${taskToEdit.code} updated successfully`);
       onClose();
@@ -1947,6 +1955,7 @@ export default function TaskQuickCreateDrawer({
             recurrence,
             timePlanning,
             attachments: taskAttachments,
+        attachedForms,
           };
         }
       );
@@ -2009,6 +2018,7 @@ export default function TaskQuickCreateDrawer({
       recurrence,
       timePlanning,
       attachments: taskAttachments,
+        attachedForms,
     };
 
     onCreateTask(newTaskData);
@@ -2094,6 +2104,7 @@ export default function TaskQuickCreateDrawer({
       scopingRules: isAdmin ? adminScopingRules : undefined,
       checklists: groupedChecklists.filter((c) => c.items.length > 0),
       attachments: taskAttachments,
+        attachedForms,
       deadlineSettings,
       createdBy: {
         id: user?.email || (isAdmin ? "admin-1" : "member-1"),
@@ -3295,6 +3306,9 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
         </div>
+
+        {/* Forms Accordion Section */}
+        <TaskFormsPicker value={attachedForms} onChange={setAttachedForms} />
 
         {/* Checklists Accordion Section (with 3-dots menu per item for Description & Resources) */}
         <div className="border border-line rounded-lg bg-surface">

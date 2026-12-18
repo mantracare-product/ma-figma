@@ -18,6 +18,15 @@ import { addNotification } from "./notificationsStore";
 import { recordAuditLog } from "./auditLogsStore";
 import { addActivityEntry } from "./activityLog";
 import { eventBus } from "./eventBus";
+import { getPendingRequiredForms } from "./taskFormsStore";
+import { toast } from "sonner";
+
+/** Returns the reason a task cannot be completed yet, or null. Shared by every completion path. */
+export function getCompletionBlockReason(task: Pick<TaskEntity, "id" | "attachedForms">): string | null {
+  const pending = getPendingRequiredForms(task);
+  if (pending.length === 0) return null;
+  return `Submit the required form${pending.length === 1 ? "" : "s"} first: ${pending.map((f) => f.formName).join(", ")}`;
+}
 
 export const TASKS_STORAGE_KEY = "mantra_tasks_store";
 export const TASKS_STORE_EVENT = "mantra-tasks-updated";
@@ -100,6 +109,32 @@ export function checkAndNotifyOverdueTasks(): void {
 }
 
 export const INITIAL_TASKS: TaskEntity[] = [
+  {
+    id: "tsk-form-demo",
+    code: "TSK-100",
+    title: "Collect intake details (form attached)",
+    description: "Demo: this task has a required form. Mark as done stays blocked until it is submitted.",
+    status: "pending",
+    stageName: "Task Created",
+    stageId: "task-stg-created",
+    workflowId: "process-task-default",
+    workflowName: "Clinical & Operational Tasks",
+    isImportant: false,
+    scopeLevel: "client",
+    assignee: { scopeLevel: "client", assigneeName: "Dr. Alistair Mehta" },
+    creator: { id: "usr-admin-1", name: "Super Admin", role: "Platform Administrator" },
+    deadline: "Next week",
+    createdAt: "2026-12-10 09:00 AM",
+    updatedAt: "2026-12-10 09:00 AM",
+    checklists: [],
+    observers: [],
+    subtasks: [],
+    attachments: [],
+    attachedForms: [
+      { formId: 3, formName: "Support Request", required: true, order: 0 },
+      { formId: 1, formName: "Contact Us", required: false, order: 1 },
+    ],
+  },
   {
     id: "tsk-001",
     code: "TSK-101",
@@ -1543,6 +1578,14 @@ export function useTasks() {
 
   const updateTask = useCallback((id: string, patch: Partial<TaskEntity>) => {
     const current = getStoredTasks();
+    if (patch.status === "completed") {
+      const target = current.find((t) => t.id === id);
+      const reason = target && target.status !== "completed" ? getCompletionBlockReason(target) : null;
+      if (reason) {
+        toast.error(reason);
+        return;
+      }
+    }
     let updatedTask: TaskEntity | undefined;
     const updated = current.map((t) => {
       if (t.id === id) {
@@ -1640,6 +1683,15 @@ export function useTasks() {
       nextStatus = "deferred";
     } else if (normalized.includes("created")) {
       nextStatus = "pending";
+    }
+
+    if (nextStatus === "completed") {
+      const target = current.find((t) => t.id === id);
+      const reason = target && target.status !== "completed" ? getCompletionBlockReason(target) : null;
+      if (reason) {
+        toast.error(reason);
+        return;
+      }
     }
 
     let affectedTask: TaskEntity | undefined;
