@@ -421,7 +421,7 @@ export default function Resources() {
 
         <PageTopBar
           leftElement={
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-nowrap">
               <PillTabs
                 size="sm"
                 layoutId="resAudienceToggle"
@@ -439,6 +439,7 @@ export default function Resources() {
                 onChange={(v) => setParam("type", v, "all")}
                 options={typeOptions}
                 menuMinWidth={180}
+                className="!w-auto min-w-[135px] shrink-0"
               />
             </div>
           }

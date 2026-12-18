@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { motion } from "motion/react";
 import { AlertTriangle, Check, Copy, ExternalLink, Link2, Lock, MapPin, Plus, RefreshCw, Video } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../ui/DrawerShell";
 import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
+import ActivitySidebarShell from "../activity/ActivitySidebarShell";
+import ActivityTab from "../activity/ActivityTab";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import BookingSelect, { type BookingSelectOption } from "./booking/BookingSelect";
 import DateField from "./booking/DateField";
@@ -70,12 +73,12 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
   );
 }
 
-function Row({ label, required, error, hint, htmlFor, children }: { label: string; required?: boolean; error?: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
+function Row({ label, required, error, hint, htmlFor, fullWidth, children }: { label: string; required?: boolean; error?: string; hint?: string; htmlFor?: string; fullWidth?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1.5 items-start">
-      <label htmlFor={htmlFor} className="block text-xs font-semibold text-fg-soft-alt sm:pt-2.5">
-        {label}
-        {required && <span className="text-danger-fg-600"> *</span>}
+    <div className={`group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0 ${fullWidth ? "md:col-span-full" : ""}`}>
+      <label htmlFor={htmlFor} className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 mb-1.5">
+        <span>{label}</span>
+        {required && <span className="text-danger-fg-500 font-bold">*</span>}
       </label>
       <div className="min-w-0 space-y-1.5">
         {children}
@@ -127,6 +130,7 @@ function AppointmentForm({
   const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -314,12 +318,21 @@ function AppointmentForm({
     });
   }, [sectionOrder, online]);
 
+  const selectedClient = useMemo(
+    () => f.clients.find((c: any) => String(c.id) === String(state.clientId)) as any,
+    [f.clients, state.clientId]
+  );
+
+  const fieldGridCls = isActivityCollapsed
+    ? "grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1.5 items-start"
+    : "grid grid-cols-1 gap-y-1.5 items-start";
+
   const renderSection = (section: OverviewSection) => {
     switch (section.id) {
       case "workflow":
         return (
-          <div className="space-y-3.5">
-          <Row label="Workflow" required htmlFor="appt-workflow" error={f.visibleError("workflow")}>
+          <div className={fieldGridCls}>
+          <Row label="Workflow" required htmlFor="appt-workflow" error={f.visibleError("workflow")} fullWidth={f.customFields.length === 0}>
             <BookingSelect
               id="appt-workflow"
               label="Workflow"
@@ -331,7 +344,7 @@ function AppointmentForm({
             />
           </Row>
           {f.pendingWorkflow && (
-            <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Confirm workflow switch">
+            <div className="md:col-span-full rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Confirm workflow switch">
               <p className="m-0 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
@@ -348,56 +361,27 @@ function AppointmentForm({
               </div>
             </div>
           )}
-          {mode === "create" ? (
-            <div>
-              <div className="text-[11px] font-semibold text-fg-muted-alt2 mb-1.5">Stages in this workflow</div>
-              <ol className="m-0 p-0 list-none flex flex-wrap gap-1.5" aria-label="Workflow stages">
-                {f.stages.map((s) => {
-                  const isInitial = s.id === state.stageId;
-                  return (
-                    <li
-                      key={s.id}
-                      aria-current={isInitial ? "step" : undefined}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${isInitial ? "bg-primary-50 border-brand text-primary-fg-700-alt" : "bg-surface border-line text-fg-tertiary-alt2"}`}
-                    >
-                      {s.name}
-                    </li>
-                  );
-                })}
-                {f.stages.length === 0 && <li className="text-[11px] text-fg-muted-alt2">This workflow has no stages yet.</li>}
-              </ol>
-              <p className="m-0 mt-1.5 text-[11px] text-fg-muted-alt2">New appointments start in the first stage.</p>
-            </div>
-          ) : (
-            <Row label="Stage" htmlFor="appt-stage">
-              <BookingSelect
-                id="appt-stage"
-                label="Stage"
-                value={state.stageId}
-                options={f.stages.map((s) => ({ value: s.id, label: s.name }))}
-                onChange={(v) => patch({ stageId: v })}
-              />
-            </Row>
-          )}
           {f.customFields.length > 0 && (
-            <div className="space-y-3 pt-1">
-              <div className="text-[11px] font-semibold text-fg-muted-alt2">Fields for this workflow</div>
-              {f.customFields.map((field) => (
-                <div key={field.key} className="space-y-1.5">
-                  <div className="text-xs font-semibold text-fg-soft-alt">
-                    {field.label}
-                    {field.required && <span className="text-danger-fg-600"> *</span>}
+            <div className="md:col-span-full space-y-2 pt-1">
+              <div className="px-2 text-[11px] font-semibold text-fg-muted-alt2 uppercase tracking-wider">Fields for this workflow</div>
+              <div className={fieldGridCls}>
+                {f.customFields.map((field) => (
+                  <div key={field.key} className="group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0">
+                    <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 mb-1.5">
+                      <span>{field.label}</span>
+                      {field.required && <span className="text-danger-fg-500 font-bold">*</span>}
+                    </div>
+                    <FieldInputRenderer field={field} value={state.customValues[field.key]} onChange={(v: any) => patch({ customValues: { ...state.customValues, [field.key]: v } })} />
                   </div>
-                  <FieldInputRenderer field={field} value={state.customValues[field.key]} onChange={(v: any) => patch({ customValues: { ...state.customValues, [field.key]: v } })} />
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
           </div>
         );
       case "details":
         return (
-          <div className="space-y-3.5">
+          <div className={fieldGridCls}>
           <Row label="Title" required htmlFor="appt-title" error={f.visibleError("title")}>
             <input
               id="appt-title"
@@ -407,16 +391,6 @@ function AppointmentForm({
               aria-invalid={Boolean(f.visibleError("title")) || undefined}
               placeholder="e.g. Initial consultation"
               className={inputCls}
-            />
-          </Row>
-          <Row label="Description" htmlFor="appt-desc">
-            <textarea
-              id="appt-desc"
-              value={state.description}
-              onChange={(e) => patch({ description: e.target.value })}
-              rows={2}
-              placeholder="Optional notes for the team"
-              className={`${inputCls} h-auto py-2 resize-y`}
             />
           </Row>
           <Row label="Client" required htmlFor="appt-client" error={f.visibleError("client")}>
@@ -473,15 +447,25 @@ function AppointmentForm({
               required
             />
           </Row>
+          <Row label="Description" htmlFor="appt-desc" fullWidth>
+            <textarea
+              id="appt-desc"
+              value={state.description}
+              onChange={(e) => patch({ description: e.target.value })}
+              rows={2}
+              placeholder="Optional notes for the team"
+              className={`${inputCls} h-auto py-2 resize-y`}
+            />
+          </Row>
           </div>
         );
       case "place":
         return (
-          <div className="space-y-3.5">
-          {!state.mode && <p className="m-0 text-xs text-fg-muted-alt2">Choose a session mode to set the {`location or video channel`}.</p>}
+          <div className={fieldGridCls}>
+          {!state.mode && <p className="md:col-span-full m-0 px-2 text-xs text-fg-muted-alt2">Choose a session mode to set the {`location or video channel`}.</p>}
 
           {state.mode === "in-person" && (
-            <Row label="Location" required htmlFor="appt-location" error={f.visibleError("location")}>
+            <Row label="Location" required htmlFor="appt-location" error={f.visibleError("location")} fullWidth>
               <BookingSelect
                 id="appt-location"
                 label="Location"
@@ -500,7 +484,7 @@ function AppointmentForm({
           )}
 
           {online && f.channels.length === 0 && (
-            <div className="border-[1.5px] border-dashed border-line-strong rounded-xl p-5 text-center bg-surface-subtle flex flex-col items-center gap-2">
+            <div className="md:col-span-full border-[1.5px] border-dashed border-line-strong rounded-xl p-5 text-center bg-surface-subtle flex flex-col items-center gap-2">
               <Video className="w-5 h-5 text-fg-muted-alt2" aria-hidden="true" />
               <div className="text-xs font-semibold text-fg-soft-alt">No video channel connected</div>
               <p className="m-0 text-[11px] text-fg-muted-alt2 max-w-xs">Connect Zoom, Google Meet, Teams or another channel before booking an online appointment.</p>
@@ -548,7 +532,7 @@ function AppointmentForm({
                 />
               </Row>
               {state.meetingUrl && (
-                <div className="rounded-xl border border-line bg-surface-subtle p-3 space-y-2">
+                <div className="md:col-span-full rounded-xl border border-line bg-surface-subtle p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-fg-muted-alt2 inline-flex items-center gap-1.5">
                       <Link2 className="w-3.5 h-3.5" aria-hidden="true" /> Meeting link preview
@@ -592,14 +576,15 @@ function AppointmentForm({
         );
       case "slots":
         return (
-          <div className="space-y-3.5">
-          <p className="m-0 text-[11px] text-fg-muted-alt2">Times in {tzLabel}</p>
+          <div className="space-y-3">
+          <p className="m-0 px-2 text-[11px] text-fg-muted-alt2">Times in {tzLabel}</p>
           <Row label="Date" required error={f.visibleError("date")}>
             <DateField label="Date" value={state.date} min={mode === "create" ? new Date().toISOString().slice(0, 10) : undefined} onChange={(d) => patch({ date: d, time: "" })} onBlur={() => touch("date")} invalid={Boolean(f.visibleError("date"))} />
           </Row>
-          <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-fg-soft-alt">
-              Time slot<span className="text-danger-fg-600"> *</span>
+          <div className="p-2 space-y-1.5">
+            <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1">
+              <span>Time slot</span>
+              <span className="text-danger-fg-500 font-bold">*</span>
             </div>
             {slotHint ? (
               <div className="rounded-xl border border-dashed border-line-strong bg-surface-subtle px-3 py-4 text-center text-xs text-fg-muted-alt2" role="status">
@@ -783,18 +768,57 @@ function AppointmentForm({
           </div>
         )}
 
-        <DraggableOverviewSections
-          mode="service"
-          sections={sections}
-          onSectionsChange={(next) => {
-            const order = next.map((x) => x.id).filter((id) => SECTION_IDS.includes(id));
-            try { localStorage.setItem(SECTION_ORDER_KEY, JSON.stringify(order)); } catch {}
-            setSectionOrder(order);
-          }}
-          fieldValues={{}}
-          onFieldValueChange={() => {}}
-          renderCustomSection={renderSection}
-        />
+        <div className="flex flex-col lg:flex-row gap-6 items-start relative">
+          <motion.div
+            layout
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-w-0 space-y-5 w-full"
+          >
+            <DraggableOverviewSections
+              mode="service"
+              sections={sections}
+              onSectionsChange={(next) => {
+                const order = next.map((x) => x.id).filter((id) => SECTION_IDS.includes(id));
+                try { localStorage.setItem(SECTION_ORDER_KEY, JSON.stringify(order)); } catch {}
+                setSectionOrder(order);
+              }}
+              fieldValues={{}}
+              onFieldValueChange={() => {}}
+              renderCustomSection={renderSection}
+              columns={isActivityCollapsed ? 2 : 1}
+            />
+          </motion.div>
+
+          <ActivitySidebarShell
+            isCollapsed={isActivityCollapsed}
+            onCollapsedChange={setIsActivityCollapsed}
+            activities={[]}
+            clientId={state.clientId || undefined}
+            clientName={selectedClient?.name}
+            clientEmail={selectedClient?.email}
+            clientPhone={selectedClient?.phone ?? selectedClient?.phoneNumber}
+            appointmentId={appointment?.id ? String(appointment.id) : undefined}
+            processId={f.workflow?.id}
+            processName={f.workflow?.name}
+            exportFilenamePrefix={selectedClient?.name || state.title || "appointment"}
+            motionKeyPrefix="appointment-booking"
+          >
+            <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs">
+              <ActivityTab
+                activity={[]}
+                clientId={state.clientId || undefined}
+                clientName={selectedClient?.name}
+                clientEmail={selectedClient?.email}
+                clientPhone={selectedClient?.phone ?? selectedClient?.phoneNumber}
+                appointmentId={appointment?.id ? String(appointment.id) : undefined}
+                processId={f.workflow?.id}
+                processName={f.workflow?.name}
+                onCloseParentDrawer={onClose}
+                hideActivityCards
+              />
+            </div>
+          </ActivitySidebarShell>
+        </div>
       </DrawerShell>
 
       {/* Stacked: add a video account without leaving the appointment */}

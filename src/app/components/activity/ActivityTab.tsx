@@ -1486,6 +1486,7 @@ export interface ActivityTabProps {
   onProcessTabChange?: (tabId: string) => void;
   onCloseParentDrawer?: () => void;
   emptyMessage?: string;
+  hideActivityCards?: boolean;
   /** Called when user clicks "Create New Appointment" in the Appointment compose panel */
   onOpenScheduleAppointment?: () => void;
   processId?: string;
@@ -1571,6 +1572,7 @@ export default function ActivityTab({
   onProcessTabChange,
   onCloseParentDrawer,
   emptyMessage = "No activity yet",
+  hideActivityCards = false,
   onOpenScheduleAppointment,
   processId,
   processName,
@@ -3030,6 +3032,7 @@ export default function ActivityTab({
       )}
 
       {/* ── Timeline ── */}
+      {!hideActivityCards && (
       <div className="relative p-2">
         {timelineItems.length === 0 ? (
           <div className="text-center py-10 text-fg-subtle-alt italic text-sm">{emptyMessage}</div>
@@ -3108,6 +3111,7 @@ export default function ActivityTab({
           })
         )}
       </div>
+      )}
 
       {/* ── Extracted Schedule Call Drawer ── */}
       <ScheduleCallDrawer
