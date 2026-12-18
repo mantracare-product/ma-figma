@@ -24,6 +24,7 @@ import {
   modeToSessionType,
   toLegacyMeetingProvider,
 } from "../../../lib/appointmentBooking";
+import AppointmentPaymentSheet from "../payments/AppointmentPaymentSheet";
 import { getSessionModeLabel } from "../../../lib/terminology";
 import { fmtDate } from "../../../lib/dateFmt";
 import { getVideoProvider } from "../../../lib/videoMeetingsStore";
@@ -818,6 +819,7 @@ export function AppointmentSummary({
 }) {
   const { activeOrganization } = useOrganization();
   const industry = activeOrganization.industryCategory;
+  const [paySheet, setPaySheet] = useState<"advance" | "balance" | null>(null);
   const online = appointment.sessionType === "video";
   const payStatus = getPaymentStatus(appointment);
   const pay = appointment.payment;
@@ -897,10 +899,19 @@ export function AppointmentSummary({
               {pay.advanceEnabled && <Read label="Advance">{fmtMoney(pay.advanceAmount, pay.currency)}</Read>}
               <Read label="Balance due">{fmtMoney(pay.status === "paid" ? 0 : pay.balanceDue, pay.currency)}</Read>
             </dl>
-            {payStatus === "advance_due" && onPayAdvance && (
-              <button type="button" onClick={() => onPayAdvance(appointment)} className="h-8 px-4 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
-                Collect advance
+            {(payStatus === "advance_due" || payStatus === "balance_due") && (
+              <button type="button" onClick={() => setPaySheet(payStatus === "advance_due" ? "advance" : "balance")} className="h-8 px-4 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
+                {payStatus === "advance_due" ? "Collect advance" : "Collect balance"}
               </button>
+            )}
+            {paySheet && (
+              <AppointmentPaymentSheet
+                appointment={appointment}
+                kind={paySheet}
+                staff
+                onClose={() => setPaySheet(null)}
+                onPaid={(apt) => onPayAdvance?.(apt)}
+              />
             )}
           </div>
         )}
@@ -924,7 +935,7 @@ export default function AppointmentDrawer(props: AppointmentDrawerProps) {
         onClose={onClose}
         appointment={appointment}
         onEdit={() => onModeChange?.("edit")}
-        summarySlot={(apt: Appointment) => <AppointmentSummary appointment={apt} onEdit={() => onModeChange?.("edit")} />}
+        summarySlot={(apt: Appointment) => <AppointmentSummary appointment={apt} onEdit={() => onModeChange?.("edit")} onPayAdvance={(u) => detailProps?.onUpdateAppointment?.(u)} />}
       />
     );
   }

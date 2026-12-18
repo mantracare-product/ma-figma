@@ -54,6 +54,24 @@ import {
   LocationWithHours,
 } from "../../../lib/serviceAvailability";
 import { toast } from "sonner";
+import {
+  createBookedAppointment,
+  getAppointmentWorkflows,
+  getDefaultAdvancePercent,
+  getBookableChannels,
+  getBookingTimezone,
+  getPaymentStatus,
+  getServiceTotal,
+  PAYMENT_STATUS_LABEL,
+  PAYMENT_STATUS_STYLE,
+  resolveOnlineChannelForPortal,
+  recordAppointmentPayment,
+} from "../../../lib/appointmentBooking";
+import { getAppointmentChannelLabel } from "../../../lib/appointmentService";
+import { fmtDate } from "../../../lib/dateFmt";
+import AppointmentPaymentSheet from "../../components/payments/AppointmentPaymentSheet";
+import { formatMoney } from "../../components/payments/PaymentSheet";
+import { useVideoMeetings } from "../../../lib/videoMeetingsStore";
 
 interface PortalContext {
   activeClient: Client;
@@ -70,6 +88,8 @@ export default function PatientBookingScreen() {
   const { activeOrganization } = useOrganization();
 
   const [activeTab, setActiveTab] = useState<"upcoming" | "past">("upcoming");
+  const [paySheetAppt, setPaySheetAppt] = useState<Appointment | null>(null);
+  const videoMeetings = useVideoMeetings();
   const [invoices, setInvoices] = useState<ClientInvoice[]>(() => invoiceService.getInvoices());
 
   useEffect(() => {
@@ -364,7 +384,10 @@ export default function PatientBookingScreen() {
 
   // Available locations for current service (respects deliveryModes + adds Online virtual option if video is supported)
   const availableLocations = useMemo(() => {
-    const allowOnline = !selectedServiceObj?.deliveryModes || selectedServiceObj.deliveryModes.includes("video");
+    // Same rules as the admin drawer: the service must offer online AND the org needs a connected video channel.
+    const allowOnline =
+      (!selectedServiceObj?.deliveryModes || selectedServiceObj.deliveryModes.includes("video")) &&
+      getBookableChannels().length > 0;
     const allowInPerson = !selectedServiceObj?.deliveryModes || selectedServiceObj.deliveryModes.includes("inPerson");
 
     let base = fullOrgLocations;
@@ -399,7 +422,7 @@ export default function PatientBookingScreen() {
       if (!isOnline && !allowInPerson) return false;
       return true;
     });
-  }, [selectedServiceObj, fullOrgLocations]);
+  }, [selectedServiceObj, fullOrgLocations, videoMeetings.rev]);
 
   // Auto-sync location if current location is not valid for service
   useEffect(() => {
@@ -726,33 +749,49 @@ export default function PatientBookingScreen() {
           })
         : null;
 
-      const createdResult = appointmentService.createAppointment(
+      // Same data rules as the admin drawer: one shared booking function.
+      const workflows = getAppointmentWorkflows();
+      const workflow =
+        workflows.find((p) => (p.assignedServiceIds || (p as any).assignedProductIds || []).map(String).includes(String(selectedServiceObj?.id))) ||
+        workflows[0];
+      const channel = isSelectedLocationOnline ? resolveOnlineChannelForPortal() : null;
+      if (isSelectedLocationOnline && !channel) {
+        toast.error("Online visits are not available right now. Please choose an in-person visit.");
+        setIsSubmitting(false);
+        return;
+      }
+      const orgLoc = fullOrgLocations.find((l) => l.name === selectedLocation);
+      const booking = createBookedAppointment(
         {
+          workflowId: workflow?.id || "",
+          title,
+          clientId: activeClient.id ? String(activeClient.id) : undefined,
           clientName: activeClient.name,
           clientEmail: activeClient.email || "patient@example.com",
           clientPhone: activeClient.phone || "+1 (555) 123-4567",
-          clientId: activeClient.id,
-          employeeId: assignedEmpId,
-          serviceId: Number(selectedServiceObj?.id) || 1,
-          location: selectedLocation,
-          sessionType: isSelectedLocationOnline ? "video" : "inPerson",
-          meetingProvider: isSelectedLocationOnline
-            ? selectedServiceObj?.defaultVideoProvider || "google_meet"
-            : undefined,
-          paymentRequirement: isSelectedServicePrepaid ? "paid" : "bill_after_visit",
+          employeeId: assignedEmpId ?? "",
+          bookingType: selectedDoctorId ? "specialist" : "service",
+          serviceId: selectedServiceObj?.id ?? "",
+          mode: isSelectedLocationOnline ? "online" : "in-person",
+          locationId: isSelectedLocationOnline ? undefined : orgLoc?.id || selectedLocation,
+          locationName: isSelectedLocationOnline ? "Online" : selectedLocation,
+          channelProviderId: channel?.providerId,
+          channelAccountId: channel?.accountId,
           date,
           time: selectedTime,
-          duration: selectedServiceObj?.slotDuration || selectedServiceObj?.duration || 30,
-          title,
+          timezone: getBookingTimezone(orgLoc as any),
+          advanceEnabled: isSelectedServicePrepaid && getServiceTotal(selectedServiceObj as any) > 0,
+          advancePercent: getDefaultAdvancePercent(selectedServiceObj as any),
+          gateJoinLink: true,
           roomNumber: roomToAssign?.roomNumber,
           roomStationId: roomToAssign?.id,
           roomName: roomToAssign?.name,
-          bookingType: selectedDoctorId ? "specialist" : "service",
           source: "MA-Client",
-          generateInvoice: isSelectedServicePrepaid ? true : undefined,
         },
         { force: true, createdBy: "user" }
       );
+      if (!booking.ok || !booking.appointment) throw new Error(booking.error || "Booking failed");
+      const createdResult = { appointment: booking.appointment, invoiceId: booking.invoiceId };
 
       // Advance patient stage in clientsStore if needed
       const all = getStoredClients();
@@ -797,6 +836,10 @@ export default function PatientBookingScreen() {
           }
         }
 
+        if (createdResult.appointment?.payment?.advanceEnabled) {
+          // paid in the booking flow: mirror it on the appointment's payment record
+          recordAppointmentPayment(createdResult.appointment.id, "advance", paymentMethod === "qr" ? "upi" : "card");
+        }
         if (invId) {
           invoiceService.recordPayment(
             invId,
@@ -901,7 +944,9 @@ export default function PatientBookingScreen() {
           {displayAppts.map((appt) => {
             const isOnline = isOnlineAppointment(appt);
             const payLock = getAppointmentPaymentLockState(appt, invoices);
-            const providerLabel = getMeetingProviderLabel(appt.meetingProvider);
+            const providerLabel = getAppointmentChannelLabel(appt);
+            const payStatus = getPaymentStatus(appt);
+            const apay = appt.payment;
             const roomAllocated = !isOnline
               ? findRoomForAppointment({
                   serviceId: appt.serviceId,
@@ -932,6 +977,7 @@ export default function PatientBookingScreen() {
                     <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {appt.title || "Clinical Appointment"}
                     </h3>
+                    {appt.serviceName && <p className="m-0 text-xs text-fg-subtle">{appt.serviceName}</p>}
                   </div>
 
                   <span
@@ -951,7 +997,7 @@ export default function PatientBookingScreen() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-line-subtle text-xs text-fg-tertiary" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
-                    <span className="font-semibold text-fg-soft">{appt.date}</span>
+                    <span className="font-semibold text-fg-soft">{fmtDate(appt.date)}</span>
                     <span className="text-fg-subtle">·</span>
                     <Clock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                     <span>{appt.time}</span>
@@ -997,6 +1043,33 @@ export default function PatientBookingScreen() {
                   )}
                 </div>
 
+                {apay && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line-subtle">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${PAYMENT_STATUS_STYLE[payStatus]}`} data-testid="payment-status-chip">
+                        {PAYMENT_STATUS_LABEL[payStatus]}
+                      </span>
+                      {apay.total > 0 && <span className="text-[11px] text-fg-subtle">Total {formatMoney(apay.total, apay.currency)}</span>}
+                    </div>
+                    {payStatus === "advance_due" && appt.status !== "cancelled" && (
+                      <button
+                        type="button"
+                        onClick={() => setPaySheetAppt(appt)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold cursor-pointer"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        <span>Pay advance ({apay.percent}%) - {formatMoney(apay.advanceAmount, apay.currency)}</span>
+                      </button>
+                    )}
+                    {payStatus === "balance_due" && appt.status === "completed" && (
+                      <button type="button" onClick={() => setPaySheetAppt(appt)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer">
+                        <CreditCard className="w-3.5 h-3.5" />
+                        <span>Pay balance - {formatMoney(apay.balanceDue, apay.currency)}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {/* Online Teleconsultation Join OR Payment Lock CTA */}
                 {isOnline && appt.status !== "cancelled" && appt.status !== "completed" && (
                   payLock.isLocked ? (
@@ -1004,7 +1077,7 @@ export default function PatientBookingScreen() {
                       <div className="flex items-start gap-2 text-warning-fg-900">
                         <Lock className="w-4 h-4 text-warning-fg-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-bold">Payment Required to Unlock Video Call</p>
+                          <p className="font-bold">{appt.payment?.advanceEnabled ? "Pay advance to unlock the link" : "Payment Required to Unlock Video Call"}</p>
                           <p className="text-[11px] text-warning-fg-700 mt-0.5">
                             Settle {payLock.currency}{payLock.amountDue.toFixed(2)} to reveal your {providerLabel} join button.
                           </p>
@@ -1013,7 +1086,9 @@ export default function PatientBookingScreen() {
                       <button
                         type="button"
                         onClick={() =>
-                          navigate(
+                          appt.payment?.advanceEnabled
+                            ? setPaySheetAppt(appt)
+                            : navigate(
                             payLock.invoice?.id
                               ? `/patient/pay?invoiceId=${encodeURIComponent(payLock.invoice.id)}`
                               : "/patient/pay"
@@ -1070,6 +1145,15 @@ export default function PatientBookingScreen() {
             );
           })}
         </div>
+      )}
+
+      {paySheetAppt && (
+        <AppointmentPaymentSheet
+          appointment={paySheetAppt}
+          kind={getPaymentStatus(paySheetAppt) === "balance_due" ? "balance" : "advance"}
+          onClose={() => setPaySheetAppt(null)}
+          onPaid={() => toast.success("Payment received")}
+        />
       )}
 
       {/* ── Book Appointment Modal (2-Step Flow) ── */}

@@ -444,6 +444,11 @@ export interface BookingDraft {
   tags?: string[];
   source?: string;
   stageId?: string;
+  /** portal auto-assigns a clinician: still counts as a "service" booking */
+  bookingType?: "service" | "specialist";
+  roomNumber?: string;
+  roomStationId?: string;
+  roomName?: string;
 }
 
 export type BookingErrors = Partial<Record<
@@ -541,7 +546,10 @@ export function createBookedAppointment(draft: BookingDraft, opts: { createdBy?:
       clientId: draft.clientId,
       employeeId,
       serviceId: service.id,
-      bookingType: employeeId !== "" && draft.employeeId !== "" ? "specialist" : "service",
+      bookingType: draft.bookingType ?? (employeeId !== "" && draft.employeeId !== "" ? "specialist" : "service"),
+      roomNumber: draft.roomNumber,
+      roomStationId: draft.roomStationId,
+      roomName: draft.roomName,
       date: draft.date,
       time: draft.time,
       duration,
