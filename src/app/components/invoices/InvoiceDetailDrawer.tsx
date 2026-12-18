@@ -45,7 +45,9 @@ import { ClientInvoice, InvoiceStatus, InvoicePaymentRecord, InvoiceLineItem } f
 import { useInvoices } from "../../context/InvoiceContext";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
-import { appendActivity } from "../../../lib/activityEngine";
+import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
+import ActivitySidebarShell from "../activity/ActivitySidebarShell";
+import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/activityEngine";
 import { hasInvoiceAutomation } from "../../../lib/invoiceService";
 import { computeInvoiceTotals } from "../../../lib/invoiceWhoPays";
 import { useClients } from "../../../lib/clientsStore";
@@ -55,6 +57,8 @@ import CreateClaimDrawer from "../claims/CreateClaimDrawer";
 import { invoiceTitle } from "../../../lib/invoicePreview";
 import DocumentsTab from "../profile/DocumentsTab";
 import RecordPaymentModal from "./RecordPaymentModal";
+import ShareFormDrawer from "../webform/ShareFormDrawer";
+import SendInvoiceDrawer from "./SendInvoiceDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import {
   DropdownMenu,
@@ -71,11 +75,10 @@ import {
   FIELD_REGISTRY_EVENT,
 } from "../../context/FieldRegistryContext";
 import { useOrganization } from "../../context/OrganizationContext";
-import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage } from "../../../lib/useProcessStore";
+import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
 import UnlinkedBanner from "../payments/UnlinkedBanner";
 import PaymentRowMenu from "../payments/PaymentRowMenu";
-import InvoicePreviewPanel from "./InvoicePreviewPanel";
 import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
 import { getStoredAdvanceListById } from "../../../lib/advanceListStore";
@@ -83,6 +86,15 @@ import { getStoredClientDocuments, CLIENT_DOCUMENTS_EVENT } from "../../../lib/c
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
 import { fmtMoney } from "../../../lib/regionMoney";
+import { getClientDepositBalance, consumeClientDeposit } from "../../../lib/depositsStore";
+import {
+  autoGeneratePaymentReceiptDocument,
+  autoGenerateInvoiceReceiptDocument,
+  buildInvoiceReceiptHtml,
+  getReceiptTemplates,
+  setDefaultReceiptTemplate,
+  openHtmlPreviewWindow,
+} from "../../../lib/receiptTemplatesStore";
 
 export interface InvoiceDetailDrawerProps {
   isOpen: boolean;
@@ -101,15 +113,15 @@ const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
   {
     id: "sec-inv-details",
     title: "Invoice Details",
-    description: "Issue date, due date, and payment mode",
+    description: "Issue date and due date",
     iconName: "file-text",
     source: "system",
     module: "invoice",
     fieldKeys: [
+      "client_name",
       "invoice_number",
       "issue_date",
       "due_date",
-      "payment_mode",
     ],
   },
   {
@@ -120,21 +132,10 @@ const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
     source: "system",
     module: "invoice",
     fieldKeys: [
-      "line_items_summary",
+      "billing",
       "subtotal",
       "tax_amount",
-      "discount_applied",
-    ],
-  },
-  {
-    id: "sec-inv-payment-link",
-    title: "Shareable Payment Link",
-    description: "Online checkout and direct payment portal for client",
-    iconName: "link" as any,
-    source: "system",
-    module: "invoice",
-    fieldKeys: [
-      "payment_url",
+      "payable_amount",
     ],
   },
 ];
@@ -152,7 +153,7 @@ export default function InvoiceDetailDrawer({
   onInvoiceCreated,
 }: InvoiceDetailDrawerProps) {
   const navigate = useNavigate();
-  const { invoices, createInvoiceFromAppointment, updateInvoice, updateInvoiceStatus, sendInvoice, voidInvoice, getPaymentsByInvoice, getClientCredit } = useInvoices();
+  const { invoices, createInvoiceFromAppointment, updateInvoice, updateInvoiceStatus, sendInvoice, voidInvoice, getPaymentsByInvoice, getClientCredit, recordPayment } = useInvoices();
   const { clients } = useClients();
   const { activeOrganization } = useOrganization();
   const { getSectionsForOrg, getFieldsForOrg, getAllFields, addCustomSection, updateCustomSection } = useFieldRegistry();
@@ -161,6 +162,8 @@ export default function InvoiceDetailDrawer({
   const [activeTab, setActiveTab] = useState<"overview" | "claims" | "documents" | "payments">("overview");
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [isShareLinkOpen, setIsShareLinkOpen] = useState(false);
+  const [isSendInvoiceOpen, setIsSendInvoiceOpen] = useState(false);
   const [isCreateClaimOpen, setIsCreateClaimOpen] = useState(false);
   const [showScribeModal, setShowScribeModal] = useState(false);
   const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(null);
@@ -180,6 +183,7 @@ export default function InvoiceDetailDrawer({
   const [fieldManagerMode, setFieldManagerMode] = useState<"select" | "create">("select");
   const [sectionDrawerOpen, setSectionDrawerOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<SectionDefinition | null>(null);
+  const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
 
   const isCreateMode = (mode === "create" || !invoice) && !savedInvoiceId;
   const isSaved = !isCreateMode;
@@ -198,22 +202,25 @@ export default function InvoiceDetailDrawer({
       ? allServices.find((s) => s.name.toLowerCase() === String(prefillAppointmentTitle).toLowerCase()) || allServices[0]
       : allServices[0];
     const targetClient =
-      clients.find((c) => c.id === prefillClientId || (prefillClientName && c.name === prefillClientName)) ||
-      clients[0];
+      prefillClientId || prefillClientName
+        ? clients.find((c) => c.id === prefillClientId || (prefillClientName && c.name === prefillClientName))
+        : undefined;
     const today = new Date().toISOString().split("T")[0];
     const due = new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0];
-    const initialItems = [
-      {
-        id: "li-draft-1",
-        source: "service" as const,
-        serviceId: matchedSvc ? String(matchedSvc.id) : undefined,
-        code: (matchedSvc as any)?.cptCode || "",
-        description: prefillAppointmentTitle || matchedSvc?.name || "Initial Consultation",
-        quantity: 1,
-        unitPrice: Number(matchedSvc?.price ?? 150) || 150,
-        taxPercent: Number(matchedSvc?.tax ?? 5),
-      },
-    ];
+    const initialItems = prefillAppointmentTitle
+      ? [
+          {
+            id: "li-draft-1",
+            source: "service" as const,
+            serviceId: matchedSvc ? String(matchedSvc.id) : undefined,
+            code: (matchedSvc as any)?.cptCode || "",
+            description: prefillAppointmentTitle,
+            quantity: 1,
+            unitPrice: Number(matchedSvc?.price ?? 0) || 0,
+            taxPercent: Number(matchedSvc?.tax ?? 5),
+          },
+        ]
+      : [];
     const totals = computeInvoiceTotals(initialItems, "amount", 0);
     setDraftInvoice({
       id: "INV-NEW",
@@ -254,12 +261,28 @@ export default function InvoiceDetailDrawer({
   }, [invoices, invoice, savedInvoiceId, draftInvoice]);
   const invoiceClaims = isSaved && liveInvoice ? getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(liveInvoice.id)) : [];
 
-  // Invoice Process & Stages
+  // Invoice Process & Stages (always synced live with workflow changes)
+  const [processTick, setProcessTick] = useState(0);
+  useEffect(() => {
+    const sync = () => setProcessTick((t) => t + 1);
+    window.addEventListener(PROCESS_STORE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PROCESS_STORE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const invoiceProcess: Process = useMemo(() => {
     const procs = getStoredProcesses();
-    const invProcs = procs.filter((p) => p.entityType === "invoice");
-    return invProcs[0] || DEFAULT_ENTITY_PROCESSES.invoice;
-  }, []);
+    const invProcs = procs.filter((p) => p.entityType === "invoice" || p.id === "billing" || p.id === "billing-invoicing");
+    if (liveInvoice?.processId) {
+      const matched = invProcs.find((p) => p.id === liveInvoice.processId);
+      if (matched) return matched;
+    }
+    const defaultWf = invProcs.find((p) => p.isDefaultWorkflow);
+    return defaultWf || invProcs[0] || DEFAULT_ENTITY_PROCESSES.invoice;
+  }, [liveInvoice?.processId, processTick, isOpen]);
 
   const invoiceStages: Stage[] = useMemo(() => {
     return invoiceProcess.stages || DEFAULT_ENTITY_PROCESSES.invoice.stages;
@@ -379,6 +402,73 @@ export default function InvoiceDetailDrawer({
     };
   }, [liveInvoice?.id, liveInvoice?.appointmentId, effectiveClientId]);
 
+  // Activity logs subscription
+  const [activities, setActivities] = useState<ActivityLogEntry[]>([]);
+  useEffect(() => {
+    if (!liveInvoice) return;
+    if (isCreateMode || liveInvoice.id === "INV-NEW") {
+      setActivities([]);
+      return;
+    }
+
+    const candidateIds = [
+      liveInvoice.clientId,
+      effectiveClientId,
+      liveInvoice.id,
+      String(liveInvoice.appointmentId || ""),
+    ].filter(Boolean) as string[];
+
+    const load = () => {
+      let list = getActivity(candidateIds, undefined, {
+        appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+      });
+
+      const hasInvoiceCreated = list.some(
+        (e) => ((e.type as string) === "invoice_created" || e.type === "process_entry") &&
+               (e.details?.primary?.includes(liveInvoice.id) || (e as any).refId === liveInvoice.id)
+      );
+
+      if (!hasInvoiceCreated) {
+        const primaryId = liveInvoice.clientId || effectiveClientId;
+        const sourceLabel = liveInvoice.createdBy === "rule"
+          ? "Automation / Rule"
+          : liveInvoice.appointmentId
+          ? `Appointment #${liveInvoice.appointmentId}`
+          : "Standalone";
+        const baseTime = liveInvoice.createdAt ? new Date(liveInvoice.createdAt).getTime() : Date.now() - 300000;
+
+        appendActivity({
+          clientId: primaryId,
+          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+          processId: invoiceProcess.id,
+          processName: invoiceProcess.name,
+          type: "invoice_created" as any,
+          refId: liveInvoice.id,
+          status: "completed",
+          createdBy: liveInvoice.createdBy === "rule" ? "system" : "user",
+          sourceStepName: sourceLabel,
+          timestamp: new Date(baseTime).toISOString(),
+          details: {
+            primary: `Invoice ${liveInvoice.id} created for ${liveInvoice.clientName}`,
+            secondary: `Source: ${sourceLabel} · Total: ${fmtMoney(liveInvoice.total)} · Due: ${liveInvoice.dueDate || "On Receipt"}`,
+          },
+        });
+
+        list = getActivity(candidateIds, undefined, {
+          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+        });
+      }
+
+      setActivities(list as any);
+    };
+
+    load();
+    const unsub = subscribeToActivity(candidateIds, load, {
+      appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+    });
+    return unsub;
+  }, [liveInvoice?.id, liveInvoice?.status, liveInvoice?.currentStageId, effectiveClientId, invoiceProcess.name, currentInvoiceStage?.name]);
+
   // Overview Sections & Fields State
   const REMOVED_INVOICE_FIELDS = new Set([
     "total_amount",
@@ -386,18 +476,10 @@ export default function InvoiceDetailDrawer({
     "balance_due",
     "client_credit",
     "payment_mode",
-    "line_items_summary",
-    "subtotal",
-    "tax_amount",
-    "discount_applied",
-    "invoice_number",
-    "issue_date",
-    "due_date",
-    "payment_url",
   ]);
-  const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-items", "sec-inv-payment-link"]);
+  const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-payment-link"]);
 
-  const storageSectionKey = `mantra_inv_sections_layout_v4`;
+  const storageSectionKey = `mantra_inv_sections_layout_v8`;
   const [invoiceSections, setInvoiceSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -457,10 +539,12 @@ export default function InvoiceDetailDrawer({
     if (!liveInvoice) return;
 
     let storedCustom: Record<string, any> = {};
-    try {
-      const raw = localStorage.getItem(`mantra_inv_fields_${liveInvoice.id}`);
-      if (raw) storedCustom = JSON.parse(raw);
-    } catch {}
+    if (!isCreateMode && liveInvoice.id !== "INV-NEW") {
+      try {
+        const raw = localStorage.getItem(`mantra_inv_fields_${liveInvoice.id}`);
+        if (raw) storedCustom = JSON.parse(raw);
+      } catch {}
+    }
 
     const balance = Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || 0));
 
@@ -470,16 +554,19 @@ export default function InvoiceDetailDrawer({
         const pName = item.product_name || item.col_item_name || item.name || item.description || item.primaryValue || "Line Item";
         const qty = item.quantity !== undefined ? Number(item.quantity) : (item.col_quantity !== undefined ? Number(item.col_quantity) : 1);
         const price = item.unit_price !== undefined ? Number(item.unit_price) : (item.col_unit_price !== undefined ? Number(item.col_unit_price) : (item.unitPrice !== undefined ? Number(item.unitPrice) : (item.overrides?.col_unit_price ?? 0)));
+        const disc = item.discount !== undefined ? Number(item.discount) : (item.col_discount !== undefined ? Number(item.col_discount) : (item.discountAmount !== undefined ? Number(item.discountAmount) : 0));
         const tax = item.tax_rate !== undefined ? Number(item.tax_rate) : (item.col_tax_rate !== undefined ? Number(item.col_tax_rate) : (item.taxPercent !== undefined ? Number(item.taxPercent) : (item.overrides?.col_tax_rate ?? 5)));
         return {
           id: item.id || `row_${idx + 1}`,
           product_name: pName,
           quantity: qty,
           unit_price: price,
+          discount: disc,
           tax_rate: tax,
           col_item_name: pName,
           col_quantity: qty,
           col_unit_price: price,
+          col_discount: disc,
           col_tax_rate: tax,
         };
       });
@@ -489,27 +576,36 @@ export default function InvoiceDetailDrawer({
         product_name: li.description,
         quantity: li.quantity || 1,
         unit_price: li.unitPrice || 0,
+        discount: Number((li as any).discount ?? (li as any).discountAmount ?? 0),
         tax_rate: li.taxPercent ?? 5,
         col_item_name: li.description,
         col_quantity: li.quantity || 1,
         col_unit_price: li.unitPrice || 0,
+        col_discount: Number((li as any).discount ?? (li as any).discountAmount ?? 0),
         col_tax_rate: li.taxPercent ?? 5,
       }));
     } else {
-      initialTableRows = [
-        {
-          id: "row_1",
-          product_name: "Initial Comprehensive Consultation",
-          quantity: 1,
-          unit_price: 150,
-          tax_rate: 5,
-          col_item_name: "Initial Comprehensive Consultation",
-          col_quantity: 1,
-          col_unit_price: 150,
-          col_tax_rate: 5,
-        },
-      ];
+      initialTableRows = [];
     }
+
+    const rawAddDisc = storedCustom.discount_applied !== undefined
+      ? parseFloat(String(storedCustom.discount_applied).replace(/[^0-9.-]+/g, "")) || 0
+      : Number(liveInvoice.discountAmount ?? (liveInvoice as any).discount ?? 0) || 0;
+
+    let itemsNetSum = 0;
+    let calcTax = 0;
+    initialTableRows.forEach((row) => {
+      const qty = Number(row.quantity) || 0;
+      const price = Number(row.unit_price) || 0;
+      const itemDisc = Number(row.discount) || 0;
+      const taxRate = Number(row.tax_rate) || 0;
+      const itemNet = Math.max(0, qty * price - itemDisc);
+      itemsNetSum += itemNet;
+      calcTax += itemNet * (taxRate / 100);
+    });
+    const calcSubtotal = Math.round(Math.max(0, itemsNetSum - rawAddDisc) * 100) / 100;
+    const calcTaxRounded = Math.round(calcTax * 100) / 100;
+    const addDiscRounded = Math.round(rawAddDisc * 100) / 100;
 
     const sanitizedStored = { ...storedCustom, line_items_summary: initialTableRows };
 
@@ -528,19 +624,38 @@ export default function InvoiceDetailDrawer({
       client_email: liveInvoice.clientEmail || "",
       client_phone: liveInvoice.clientPhone || "",
       billing_address: liveInvoice.billingAddress || "123 Health Tech Ave, Suite 400, San Francisco, CA",
-      line_items_summary: initialTableRows,
-      subtotal: `${fmtMoney((liveInvoice.subtotal || liveInvoice.total * 0.95))}`,
-      tax_amount: `${fmtMoney((liveInvoice.tax || liveInvoice.total * 0.05))}`,
-      discount_applied: liveInvoice.discount ? `${fmtMoney(liveInvoice.discount)}` : fmtMoney(0),
       payment_url: `https://pay.mantra-assist.mock/${liveInvoice.id}`,
       ...sanitizedStored,
+      line_items_summary: initialTableRows,
+      billing: {
+        line_items_summary: initialTableRows.map((r: any) => {
+          const gross = (Number(r.quantity) || 0) * (Number(r.unit_price) || 0);
+          const dAmt = Number(r.discount) || 0;
+          const dPct =
+            r.discount_percent !== undefined
+              ? Number(r.discount_percent) || 0
+              : gross > 0
+              ? Math.round((dAmt / gross) * 10000) / 100
+              : 0;
+          return { ...r, discount_percent: dPct };
+        }),
+        discount_applied: {
+          discount_amount: addDiscRounded,
+          discount_percent:
+            itemsNetSum > 0 ? Math.round((addDiscRounded / itemsNetSum) * 10000) / 100 : 0,
+        },
+      },
+      subtotal: calcSubtotal,
+      tax_amount: calcTaxRounded,
+      payable_amount: Math.round((calcSubtotal + calcTaxRounded) * 100) / 100,
+      discount_applied: addDiscRounded,
     });
-  }, [liveInvoice, currentInvoiceStage?.name, availableCredit]);
+  }, [liveInvoice?.id, isOpen, currentInvoiceStage?.name, availableCredit]);
 
   const handleFieldValueChange = (key: string, value: any) => {
     setFieldValues((prev) => {
       const next = { ...prev, [key]: value };
-      if (liveInvoice) {
+      if (liveInvoice && !isCreateMode && liveInvoice.id !== "INV-NEW") {
         try {
           localStorage.setItem(`mantra_inv_fields_${liveInvoice.id}`, JSON.stringify(next));
         } catch {}
@@ -555,19 +670,148 @@ export default function InvoiceDetailDrawer({
         patch.paymentMode = value;
         patch.paymentMethod = value;
       }
+      if (key === "client_name") {
+        const pickedName =
+          typeof value === "object" && value
+            ? value.name || value.label || value.primaryValue || ""
+            : String(value || "");
+        const pickedId =
+          typeof value === "object" && value ? String(value.id || "") : "";
+        const matchedClient =
+          (pickedId && clients.find((c) => String(c.id) === pickedId)) ||
+          clients.find(
+            (c) =>
+              c.name.trim().toLowerCase() === pickedName.trim().toLowerCase() ||
+              String(c.id) === pickedName
+          );
+        patch.clientName = matchedClient?.name || pickedName;
+        patch.clientId = matchedClient?.id || pickedId || "";
+        if (matchedClient?.email) patch.clientEmail = matchedClient.email;
+        if (matchedClient?.phone) patch.clientPhone = matchedClient.phone;
+      }
       if (key === "billing_address") patch.billingAddress = value;
 
+      if (key === "billing" && value && typeof value === "object") {
+        const prevRows = Array.isArray(fieldValues.billing?.line_items_summary)
+          ? fieldValues.billing.line_items_summary
+          : Array.isArray(fieldValues.line_items_summary)
+          ? fieldValues.line_items_summary
+          : [];
+        const rawRows = Array.isArray(value.line_items_summary) ? value.line_items_summary : prevRows;
+
+        let itemsNetSum = 0;
+        let calcTax = 0;
+        const syncedRows = rawRows.map((item: any, idx: number) => {
+          const prev = prevRows[idx] || {};
+          const qty = Number(item.quantity ?? item.col_quantity ?? 1) || 0;
+          const price = Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? 0) || 0;
+          const gross = qty * price;
+          const prevDiscAmt = Number(prev.discount ?? prev.col_discount ?? 0) || 0;
+          const prevDiscPct = Number(prev.discount_percent ?? prev.col_discount_percent ?? 0) || 0;
+          const curDiscAmt = Number(item.discount ?? item.col_discount ?? item.discountAmount ?? 0) || 0;
+          const curDiscPct = Number(item.discount_percent ?? item.col_discount_percent ?? 0) || 0;
+
+          let finalDiscAmt = curDiscAmt;
+          let finalDiscPct = curDiscPct;
+          if (curDiscPct !== prevDiscPct && curDiscAmt === prevDiscAmt) {
+            finalDiscAmt = Math.round(gross * (Math.max(0, Math.min(100, curDiscPct)) / 100) * 100) / 100;
+          } else if (curDiscAmt !== prevDiscAmt) {
+            finalDiscPct = gross > 0 ? Math.round((curDiscAmt / gross) * 10000) / 100 : 0;
+          } else if (gross > 0 && curDiscPct > 0 && curDiscAmt === 0) {
+            finalDiscAmt = Math.round(gross * (curDiscPct / 100) * 100) / 100;
+          } else if (gross > 0 && curDiscAmt > 0 && curDiscPct === 0) {
+            finalDiscPct = Math.round((curDiscAmt / gross) * 10000) / 100;
+          }
+
+          const taxRate = Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? 5) || 0;
+          const itemNet = Math.max(0, gross - finalDiscAmt);
+          itemsNetSum += itemNet;
+          calcTax += itemNet * (taxRate / 100);
+
+          return {
+            ...item,
+            discount: finalDiscAmt,
+            col_discount: finalDiscAmt,
+            discount_percent: finalDiscPct,
+            col_discount_percent: finalDiscPct,
+          };
+        });
+
+        const prevAddObj =
+          fieldValues.billing?.discount_applied && typeof fieldValues.billing.discount_applied === "object"
+            ? fieldValues.billing.discount_applied
+            : { discount_amount: Number(fieldValues.discount_applied) || 0, discount_percent: 0 };
+        const curAddObj =
+          value.discount_applied && typeof value.discount_applied === "object"
+            ? value.discount_applied
+            : { discount_amount: Number(value.discount_applied) || 0, discount_percent: 0 };
+
+        const prevAddAmt = Number(prevAddObj.discount_amount) || 0;
+        const prevAddPct = Number(prevAddObj.discount_percent) || 0;
+        const curAddAmt = Number(curAddObj.discount_amount) || 0;
+        const curAddPct = Number(curAddObj.discount_percent) || 0;
+
+        let finalAddAmt = curAddAmt;
+        let finalAddPct = curAddPct;
+        if (curAddPct !== prevAddPct && curAddAmt === prevAddAmt) {
+          finalAddAmt = Math.round(itemsNetSum * (Math.max(0, Math.min(100, curAddPct)) / 100) * 100) / 100;
+        } else if (curAddAmt !== prevAddAmt) {
+          finalAddPct = itemsNetSum > 0 ? Math.round((curAddAmt / itemsNetSum) * 10000) / 100 : 0;
+        } else if (itemsNetSum > 0 && curAddPct > 0) {
+          finalAddAmt = Math.round(itemsNetSum * (curAddPct / 100) * 100) / 100;
+        }
+
+        const newLineItems: InvoiceLineItem[] = syncedRows.map((item: any, idx: number) => ({
+          id: item.id || `li-${Date.now()}-${idx}`,
+          source: "service" as const,
+          description: item.product_name || item.col_item_name || item.name || item.description || item.primaryValue || `Item ${idx + 1}`,
+          quantity: Number(item.quantity ?? item.col_quantity ?? 1) || 1,
+          unitPrice: Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? 0) || 0,
+          taxPercent: Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? 5) || 0,
+          discount: Number(item.discount) || 0,
+        })) as InvoiceLineItem[];
+
+        const calcSubtotal = Math.round(Math.max(0, itemsNetSum - finalAddAmt) * 100) / 100;
+        const calcTaxRounded = Math.round(calcTax * 100) / 100;
+        const calcTotal = Math.round((calcSubtotal + calcTaxRounded) * 100) / 100;
+        patch.lineItems = newLineItems;
+        patch.subtotal = calcSubtotal;
+        patch.taxAmount = calcTaxRounded;
+        patch.discountAmount = finalAddAmt;
+        patch.total = calcTotal;
+
+        setFieldValues((prev) => ({
+          ...prev,
+          billing: {
+            line_items_summary: syncedRows,
+            discount_applied: {
+              discount_amount: finalAddAmt,
+              discount_percent: finalAddPct,
+            },
+          },
+          line_items_summary: syncedRows,
+          discount_applied: finalAddAmt,
+          subtotal: calcSubtotal,
+          tax_amount: calcTaxRounded,
+          payable_amount: calcTotal,
+          total_amount: `${fmtMoney(calcTotal)}`,
+          balance_due: `${fmtMoney(Math.max(0, calcTotal - (liveInvoice.amountPaid || 0)))}`,
+        }));
+      }
+
       if (key === "line_items_summary" && Array.isArray(value)) {
-        let calcSubtotal = 0;
+        const additionalDiscount = parseFloat(String(fieldValues.discount_applied ?? liveInvoice.discountAmount ?? 0).replace(/[^0-9.-]+/g, "")) || 0;
+        let itemsNetSum = 0;
         let calcTax = 0;
         const newLineItems: InvoiceLineItem[] = value.map((item: any, idx: number) => {
           const desc = item.product_name || item.col_item_name || item.name || item.description || item.primaryValue || `Item ${idx + 1}`;
           const qty = Number(item.quantity ?? item.col_quantity ?? 1) || 1;
           const price = Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? item.overrides?.col_unit_price ?? 0);
+          const itemDiscount = Number(item.discount ?? item.col_discount ?? item.discountAmount ?? 0) || 0;
           const taxRate = Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? item.overrides?.col_tax_rate ?? 5);
-          const rowSubtotal = price * qty;
-          calcSubtotal += rowSubtotal;
-          calcTax += rowSubtotal * (taxRate / 100);
+          const itemNet = Math.max(0, qty * price - itemDiscount);
+          itemsNetSum += itemNet;
+          calcTax += itemNet * (taxRate / 100);
           return {
             id: item.id || `li-${Date.now()}-${idx}`,
             source: "service" as const,
@@ -575,41 +819,77 @@ export default function InvoiceDetailDrawer({
             quantity: qty,
             unitPrice: price,
             taxPercent: taxRate,
-          };
+            discount: itemDiscount,
+          } as InvoiceLineItem;
         });
-        const calcTotal = Math.round((calcSubtotal + calcTax) * 100) / 100;
+        const calcSubtotal = Math.round(Math.max(0, itemsNetSum - additionalDiscount) * 100) / 100;
+        const calcTaxRounded = Math.round(calcTax * 100) / 100;
+        const calcTotal = Math.round((calcSubtotal + calcTaxRounded) * 100) / 100;
         patch.lineItems = newLineItems;
         patch.subtotal = calcSubtotal;
-        patch.taxAmount = calcTax;
+        patch.taxAmount = calcTaxRounded;
+        patch.discountAmount = Math.round(additionalDiscount * 100) / 100;
         patch.total = calcTotal;
 
         setFieldValues((prev) => ({
           ...prev,
-          subtotal: `${fmtMoney(calcSubtotal)}`,
-          tax_amount: `${fmtMoney(calcTax)}`,
+          subtotal: calcSubtotal,
+          tax_amount: calcTaxRounded,
+          payable_amount: calcTotal,
           total_amount: `${fmtMoney(calcTotal)}`,
           balance_due: `${fmtMoney(Math.max(0, calcTotal - (liveInvoice.amountPaid || 0)))}`,
         }));
       }
 
       if (key === "subtotal") {
-        const parsed = parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0;
+        const parsed = Math.round((parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0) * 100) / 100;
         patch.subtotal = parsed;
-        patch.total = parsed + (liveInvoice.taxAmount || 0) - (liveInvoice.discountAmount || 0);
+        patch.total = Math.round((parsed + (liveInvoice.taxAmount || 0)) * 100) / 100;
       }
       if (key === "tax_amount") {
-        const parsed = parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0;
+        const parsed = Math.round((parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0) * 100) / 100;
         patch.taxAmount = parsed;
-        patch.total = (liveInvoice.subtotal || 0) + parsed - (liveInvoice.discountAmount || 0);
+        patch.total = Math.round(((liveInvoice.subtotal || 0) + parsed) * 100) / 100;
       }
       if (key === "discount_applied") {
-        const parsed = parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0;
-        patch.discountAmount = parsed;
-        patch.total = Math.max(0, (liveInvoice.subtotal || 0) + (liveInvoice.taxAmount || 0) - parsed);
+        const additionalDiscount = Math.round((parseFloat(String(value).replace(/[^0-9.-]+/g, "")) || 0) * 100) / 100;
+        const rows = Array.isArray(fieldValues.line_items_summary) ? fieldValues.line_items_summary : [];
+        let itemsNetSum = 0;
+        let calcTax = 0;
+        rows.forEach((item: any) => {
+          const qty = Number(item.quantity ?? item.col_quantity ?? 1) || 1;
+          const price = Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? 0);
+          const itemDiscount = Number(item.discount ?? item.col_discount ?? item.discountAmount ?? 0) || 0;
+          const taxRate = Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? 5);
+          const itemNet = Math.max(0, qty * price - itemDiscount);
+          itemsNetSum += itemNet;
+          calcTax += itemNet * (taxRate / 100);
+        });
+        const calcSubtotal = Math.round(Math.max(0, itemsNetSum - additionalDiscount) * 100) / 100;
+        const calcTaxRounded = Math.round(calcTax * 100) / 100;
+        const calcTotal = Math.round((calcSubtotal + calcTaxRounded) * 100) / 100;
+        patch.discountAmount = additionalDiscount;
+        patch.subtotal = calcSubtotal;
+        patch.taxAmount = calcTaxRounded;
+        patch.total = calcTotal;
+
+        setFieldValues((prev) => ({
+          ...prev,
+          discount_applied: additionalDiscount,
+          subtotal: calcSubtotal,
+          tax_amount: calcTaxRounded,
+          payable_amount: calcTotal,
+          total_amount: `${fmtMoney(calcTotal)}`,
+          balance_due: `${fmtMoney(Math.max(0, calcTotal - (liveInvoice.amountPaid || 0)))}`,
+        }));
       }
 
       if (Object.keys(patch).length > 0) {
-        (invoiceService as any).updateInvoice?.(liveInvoice.id, patch);
+        if (isCreateMode) {
+          setDraftInvoice((prev) => (prev ? { ...prev, ...patch } : prev));
+        } else {
+          (invoiceService as any).updateInvoice?.(liveInvoice.id, patch);
+        }
       }
     }
   };
@@ -746,12 +1026,34 @@ export default function InvoiceDetailDrawer({
     }
 
     const allInvFields = getAllFields("invoice");
+    const firstLineItem =
+      (Array.isArray(fieldValues.billing?.line_items_summary) && fieldValues.billing.line_items_summary[0]) ||
+      (Array.isArray(fieldValues.line_items_summary) && fieldValues.line_items_summary[0]) ||
+      liveInvoice.lineItems?.[0] ||
+      {};
     const missing = getMissingRequiredProcessFields({
       module: "invoice",
       currentStageName: finalStatus === "sent" ? "Sent" : "Draft",
       allFields: allInvFields,
       fieldValues: {
         ...fieldValues,
+        product_name:
+          fieldValues.product_name ||
+          firstLineItem.product_name ||
+          firstLineItem.col_item_name ||
+          firstLineItem.description ||
+          "",
+        quantity:
+          fieldValues.quantity ??
+          firstLineItem.quantity ??
+          firstLineItem.col_quantity ??
+          1,
+        unit_price:
+          fieldValues.unit_price ??
+          firstLineItem.unit_price ??
+          firstLineItem.col_unit_price ??
+          firstLineItem.unitPrice ??
+          0,
         client_name: liveInvoice.clientName,
         email: liveInvoice.clientEmail,
         total_amount: liveInvoice.total,
@@ -836,7 +1138,13 @@ export default function InvoiceDetailDrawer({
   const settledPayments = useMemo(() => {
     if (!liveInvoice) return [];
     const directPayments = getPaymentsByInvoice(liveInvoice.id);
-    if (directPayments && directPayments.length > 0) return directPayments;
+    if (directPayments && directPayments.length > 0) {
+      return directPayments.map((p: any) => ({
+        ...p,
+        date: p.date || (p.paidAt ? String(p.paidAt).slice(0, 10) : (p.createdAt ? String(p.createdAt).slice(0, 10) : new Date().toISOString().split("T")[0])),
+        status: p.status || "settled",
+      })) as InvoicePaymentRecord[];
+    }
 
     // If marked paid, create a synthetic settled record so table is complete
     if (liveInvoice.status === "paid" || (liveInvoice.amountPaid && liveInvoice.amountPaid > 0)) {
@@ -856,6 +1164,16 @@ export default function InvoiceDetailDrawer({
     return [];
   }, [liveInvoice, getPaymentsByInvoice]);
 
+  const effectiveAmountPaid = useMemo(() => {
+    if (!liveInvoice) return 0;
+    const settledSum = settledPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    return Math.max(
+      liveInvoice.amountPaid || 0,
+      settledSum,
+      liveInvoice.status === "paid" ? liveInvoice.total || 0 : 0
+    );
+  }, [liveInvoice, settledPayments]);
+
   const displayClaims = useMemo(() => {
     if (invoiceClaims.length > 0) return invoiceClaims;
     if (!liveInvoice) return [];
@@ -873,22 +1191,7 @@ export default function InvoiceDetailDrawer({
     ];
   }, [invoiceClaims, liveInvoice]);
 
-  const displayPayments = useMemo(() => {
-    if (settledPayments.length > 0) return settledPayments;
-    if (!liveInvoice) return [];
-    return [
-      {
-        id: "pay-sample-1",
-        date: liveInvoice.issueDate || new Date().toISOString().split("T")[0],
-        invoiceId: liveInvoice.id,
-        clientId: liveInvoice.clientId,
-        amount: liveInvoice.amountPaid || liveInvoice.total || 0,
-        method: liveInvoice.paymentMode || "Bank Transfer",
-        reference: "REC-SAMPLE",
-        status: "sample",
-      } as InvoicePaymentRecord,
-    ];
-  }, [settledPayments, liveInvoice]);
+  const displayPayments = settledPayments;
 
   const displayDocsCount = isSaved ? Math.max(1, invoiceDocsCount) : 1;
 
@@ -1047,12 +1350,133 @@ export default function InvoiceDetailDrawer({
                       phone: liveInvoice.clientPhone,
                       email: liveInvoice.clientEmail,
                     }}
-                    columns={1}
+                    columns={isActivityCollapsed ? 2 : 1}
                   />
                 </motion.div>
 
-                {/* RIGHT COLUMN: live invoice preview */}
-                <InvoicePreviewPanel invoice={liveInvoice} />
+                {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
+                <ActivitySidebarShell
+                  isCollapsed={isActivityCollapsed}
+                  onCollapsedChange={setIsActivityCollapsed}
+                  activities={activities}
+                  clientId={effectiveClientId}
+                  clientName={liveInvoice.clientName}
+                  clientEmail={liveInvoice.clientEmail}
+                  clientPhone={liveInvoice.clientPhone}
+                  invoiceId={liveInvoice.id}
+                  processId={liveInvoice.processId}
+                  processName="Billing & Invoicing"
+                  exportFilenamePrefix={liveInvoice.clientName || "invoice"}
+                  motionKeyPrefix="invoice"
+                >
+                  <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs">
+                    <ActivityTab
+                      activity={activities}
+                      clientId={effectiveClientId}
+                      clientName={liveInvoice.clientName}
+                      clientEmail={liveInvoice.clientEmail}
+                      clientPhone={liveInvoice.clientPhone}
+                      invoiceId={liveInvoice.id}
+                      processId={liveInvoice.processId}
+                      processName="Billing & Invoicing"
+                      balanceDue={Math.max(0, (liveInvoice.total || 0) - effectiveAmountPaid)}
+                      availableDeposit={getClientDepositBalance(effectiveClientId)}
+                      onRecordPayment={(pmt) => {
+                        const paymentDate = pmt.date || new Date().toISOString().split("T")[0];
+                        if (pmt.method === "Deposit") {
+                          consumeClientDeposit(effectiveClientId, pmt.amount);
+                        }
+                        const newPaidTotal = Math.round((effectiveAmountPaid + pmt.amount) * 100) / 100;
+                        const isFullPaid = newPaidTotal + 0.009 >= (liveInvoice.total || 0) && (liveInvoice.total || 0) > 0;
+                        const targetStatus: InvoiceStatus = isFullPaid ? "paid" : "partial";
+                        const targetLabel = isFullPaid ? "Paid" : "Partial payment";
+                        const targetStage = isFullPaid
+                          ? (invoiceStages.find((s) => /full\s*paid|^paid$|won/i.test(s.name.trim())) || invoiceStages[invoiceStages.length - 1])
+                          : (invoiceStages.find((s) => /partial|payment\s*recorded/i.test(s.name)) || invoiceStages[1] || invoiceStages[0]);
+                        const shouldAdvanceStage = newPaidTotal > 0;
+
+                        recordPayment([
+                          {
+                            invoiceId: liveInvoice.id,
+                            clientId: effectiveClientId,
+                            amount: pmt.amount,
+                            method: pmt.method as any,
+                            date: paymentDate,
+                            paidAt: `${paymentDate}T12:00:00.000Z`,
+                            reference: pmt.reference,
+                            note: pmt.notes,
+                            status: "settled",
+                          } as any,
+                        ]);
+                        autoGeneratePaymentReceiptDocument({
+                          id: `pay-${liveInvoice.id}-${Date.now()}`,
+                          clientId: effectiveClientId,
+                          clientName: liveInvoice.clientName,
+                          invoiceId: liveInvoice.id,
+                          date: paymentDate,
+                          method: pmt.method,
+                          reference: pmt.reference,
+                          amount: pmt.amount,
+                        });
+
+                        if (isCreateMode && draftInvoice) {
+                          setDraftInvoice((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  amountPaid: newPaidTotal,
+                                  ...(shouldAdvanceStage
+                                    ? {
+                                        status: targetStatus,
+                                        statusLabel: targetLabel,
+                                        currentStageId: targetStage?.id || prev.currentStageId,
+                                      }
+                                    : {}),
+                                }
+                              : prev
+                          );
+                        } else {
+                          updateInvoice(liveInvoice.id, {
+                            amountPaid: newPaidTotal,
+                            ...(shouldAdvanceStage
+                              ? {
+                                  status: targetStatus,
+                                  statusLabel: targetLabel,
+                                  ...(targetStage?.id ? { currentStageId: targetStage.id } : {}),
+                                }
+                              : {}),
+                          } as any);
+                          if (shouldAdvanceStage && targetStage?.id) {
+                            invoiceService.moveToStage(liveInvoice.id, targetStage.id, {
+                              type: "manual",
+                              ruleName: `Moved to ${targetLabel}`,
+                            });
+                          }
+                        }
+                        appendActivity({
+                          clientId: effectiveClientId,
+                          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+                          processId: invoiceProcess.id,
+                          processName: invoiceProcess.name,
+                          type: "payment_recorded" as any,
+                          refId: liveInvoice.id,
+                          status: "completed",
+                          createdBy: "user",
+                          sourceStepName: pmt.method,
+                          timestamp: new Date().toISOString(),
+                          details: {
+                            primary: `Payment of ${fmtMoney(pmt.amount)} recorded via ${pmt.method}`,
+                            secondary: [pmt.reference ? `Ref: ${pmt.reference}` : null, pmt.notes || null].filter(Boolean).join(" · ") || `Invoice ${liveInvoice.id}`,
+                          },
+                        });
+                        toast.success(`Payment of ${fmtMoney(pmt.amount)} recorded`);
+                      }}
+                      onFillWithAi={handleFillFromScribe}
+                      onCloseParentDrawer={onClose}
+                      emptyMessage="No activity logs yet for this invoice"
+                    />
+                  </div>
+                </ActivitySidebarShell>
               </div>
             </div>
           )}
@@ -1061,46 +1485,21 @@ export default function InvoiceDetailDrawer({
               TAB 2: DOCUMENTS (Templates, Invoice Document, Add Template)
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "documents" && (
-            <div className="p-6 space-y-6">
-              {!isSaved ? (
-                <div className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between border-b border-line-subtle pb-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        Invoice Documents (Sample)
-                      </h3>
-                      <p className="text-xs text-fg-muted">Save the invoice to generate and attach permanent documents.</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg border border-line bg-surface-subtle px-4 py-3 text-xs">
-                    <div className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-primary-fg-600" />
-                      <div>
-                        <p className="font-semibold text-fg-soft">{invoiceTitle(liveInvoice)} · Standard Invoice PDF</p>
-                        <p className="text-[11px] text-fg-muted">Auto-generated template preview · Ready on save</p>
-                      </div>
-                    </div>
-                    <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-fg-700 border border-primary-200">
-                      Preview
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <DocumentsTab
-                  client={{
-                    id: effectiveClientId,
-                    name: liveInvoice.clientName || "Client",
-                    email: liveInvoice.clientEmail || "",
-                    phone: liveInvoice.clientPhone || "",
-                  }}
-                  processName="Invoice"
-                  title="Invoice Documents"
-                  entityType="invoice"
-                  entityId={liveInvoice.id}
-                  invoiceData={liveInvoice}
-                  hideClientDefaultDocs={true}
-                />
-              )}
+            <div className="p-6 space-y-5">
+              <DocumentsTab
+                client={{
+                  id: effectiveClientId,
+                  name: liveInvoice.clientName || "Client",
+                  email: liveInvoice.clientEmail || "",
+                  phone: liveInvoice.clientPhone || "",
+                }}
+                processName="Invoice"
+                title="Invoice Documents"
+                entityType="invoice"
+                entityId={liveInvoice.id}
+                invoiceData={liveInvoice}
+                hideClientDefaultDocs={true}
+              />
             </div>
           )}
 
@@ -1153,13 +1552,13 @@ export default function InvoiceDetailDrawer({
                 <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
                   <p className="text-xs text-success-fg-600 font-medium">AMOUNT PAID</p>
                   <p className="text-xl font-bold text-success-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))}
+                    {fmtMoney(effectiveAmountPaid)}
                   </p>
                 </div>
                 <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
                   <p className="text-xs text-primary-fg-600 font-medium">BALANCE DUE</p>
                   <p className="text-xl font-bold text-primary-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))))}
+                    {fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid))}
                   </p>
                 </div>
                 <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
@@ -1175,7 +1574,7 @@ export default function InvoiceDetailDrawer({
                 <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      {settledPayments.length > 0 ? "Settled & Applied Payments" : "Payments (Sample Preview)"}
+                      Settled &amp; Applied Payments
                     </h3>
                     <p className="text-xs text-fg-muted mt-0.5">
                       Itemized transaction records and attached receipts for {liveInvoice.id}
@@ -1286,29 +1685,34 @@ export default function InvoiceDetailDrawer({
                 type="button"
                 onClick={() => handleCreateSave("draft")}
                 disabled={!hasInvoiceAutomation()}
-                data-testid="save-draft-invoice"
-                className={`h-9 rounded-lg bg-surface-muted px-4 text-xs font-semibold text-fg-soft ${
-                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-strong cursor-pointer"
-                }`}
-              >
-                Save draft
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCreateSave("sent")}
-                disabled={!hasInvoiceAutomation()}
                 data-testid="save-send-invoice"
                 className={`h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs ${
                   !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-700 cursor-pointer"
                 }`}
               >
-                Save and send
+                Save
               </button>
             </>
           ) : (
             <>
               {liveInvoice.status !== "void" && (
-                <button type="button" onClick={() => handleSendInvoice((liveInvoice.clientEmail ? "email" : "sms") as any)} data-testid="send-invoice" className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer">Send</button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsShareLinkOpen(true)}
+                    className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
+                  >
+                    Generate Payment Link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsSendInvoiceOpen(true)}
+                    data-testid="send-invoice"
+                    className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
+                  >
+                    Send Invoice
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -1343,6 +1747,50 @@ export default function InvoiceDetailDrawer({
           initialAppointmentId={liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined}
         />
       )}
+      <ShareFormDrawer
+        target={
+          isShareLinkOpen
+            ? {
+                id: 0,
+                name: `${liveInvoice.invoiceNumber || liveInvoice.id} · ${fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid))} due`,
+                kind: "form",
+                status: "live",
+              }
+            : null
+        }
+        headerLabel="GENERATE PAYMENT LINK"
+        linkLabel="PAYMENT LINK"
+        customUrl={`https://pay.mantra-assist.mock/${liveInvoice.id}`}
+        fixedClient={{
+          id: effectiveClientId,
+          name: liveInvoice.clientName || "Client",
+          email: liveInvoice.clientEmail || "",
+          phone: liveInvoice.clientPhone || "",
+        }}
+        paymentAmountConfig={{
+          balanceDue: Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100),
+          currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+        }}
+        onClose={() => setIsShareLinkOpen(false)}
+        onSend={({ channel }) => {
+          handleSendInvoice((channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"));
+        }}
+      />
+
+      <SendInvoiceDrawer
+        isOpen={isSendInvoiceOpen}
+        onClose={() => setIsSendInvoiceOpen(false)}
+        invoice={liveInvoice}
+        balanceDue={Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100)}
+        paymentAmountConfig={{
+          balanceDue: Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100),
+          currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+        }}
+        onSendInvoice={({ channel }) => {
+          handleSendInvoice(channel);
+        }}
+      />
+
       {/* Record Payment Modal */}
       {isRecordPaymentOpen && (
         <RecordPaymentModal

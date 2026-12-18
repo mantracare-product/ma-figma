@@ -12,6 +12,7 @@ import {
   ChevronDown,
   X,
   RotateCcw,
+  CheckCircle2,
 } from "lucide-react";
 import { Tooltip } from "./Tooltip";
 import { toast } from "sonner";
@@ -56,6 +57,7 @@ export interface TableComponentProps<T> {
   selectedIds?: Set<any>;
   onSelectionChange?: (selectedIds: Set<any>) => void;
   bulkActions?: TableBulkAction[];
+  bulkActionsPosition?: "top" | "bottom";
   enableColumnCustomization?: boolean;
   defaultRowsPerPage?: number;
   pageSizeOptions?: number[];
@@ -84,6 +86,7 @@ export function TableComponent<T>({
   selectedIds: controlledSelectedIds,
   onSelectionChange,
   bulkActions,
+  bulkActionsPosition = "top",
   enableColumnCustomization = true,
   defaultRowsPerPage = 20,
   pageSizeOptions = [20, 50, 100],
@@ -522,8 +525,8 @@ export function TableComponent<T>({
 
   return (
     <div className={`bg-surface border border-line-alt shadow-2xs overflow-hidden rounded-none ${className}`}>
-      {/* ── Selection Action Banner ── */}
-      {enableSelection && selectedIds.size > 0 && (
+      {/* ── Selection Action Banner (top) ── */}
+      {enableSelection && selectedIds.size > 0 && bulkActionsPosition === "top" && (
         <div className="bg-selection border-b border-line-alt5 px-4 py-2 flex items-center justify-between rounded-none">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-[#1967D2]" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -559,6 +562,52 @@ export function TableComponent<T>({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* ── Floating Bottom Capsule Bulk Actions ── */}
+      {enableSelection && selectedIds.size > 0 && bulkActionsPosition === "bottom" && (
+        <div
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1.5 px-4 py-2 rounded-full bg-emphasis text-fg-on-emphasis shadow-2xl border border-line/20 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[95vw] overflow-x-auto"
+          style={{ fontFamily: "Outfit, sans-serif" }}
+        >
+          <div className="flex items-center gap-2 pr-2 shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-fg-on-emphasis shrink-0" />
+            <span className="text-xs font-semibold whitespace-nowrap">
+              {selectedIds.size} {selectedIds.size === 1 ? "client" : "clients"} selected
+            </span>
+          </div>
+          {bulkActions && bulkActions.length > 0 && (
+            <>
+              <div className="h-4 w-px bg-fg-on-emphasis/20 shrink-0" />
+              <div className="flex items-center gap-1">
+                {bulkActions.map((action, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => action.onClick(selectedIds)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                      action.isDanger || action.variant === "danger"
+                        ? "text-danger-fg-300 hover:bg-danger-500/20"
+                        : "text-fg-on-emphasis hover:bg-fg-on-emphasis/15"
+                    }`}
+                  >
+                    {action.icon && <span className="shrink-0 flex items-center justify-center">{action.icon}</span>}
+                    <span>{action.label}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="h-4 w-px bg-fg-on-emphasis/20 shrink-0 ml-0.5" />
+          <button
+            type="button"
+            onClick={() => handleSelectionUpdate(new Set())}
+            className="p-1 rounded-full text-fg-on-emphasis/70 hover:text-fg-on-emphasis hover:bg-fg-on-emphasis/15 transition-colors cursor-pointer shrink-0"
+            title="Clear selection"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 

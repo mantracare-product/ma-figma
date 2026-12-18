@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate, useLocation, useSearchParams, Outlet } from "react-router";
-import { Search, Filter, Plus, Upload, Download, MoreVertical, Eye, Phone, Trash2, Settings as SettingsIcon, FileText, Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Mail, MapPin, Clock, MessageSquare, Edit, PhoneOutgoing, PhoneIncoming, PhoneOff, Settings, User, CalendarClock, ArrowRight, List, Play, ChevronDown, ChevronUp, GripVertical, X, Building, Briefcase, Users, GitBranch, Globe, Copy, Shield, Info, AlertCircle, AlertTriangle, CheckCircle2, RefreshCw, FileSpreadsheet, Webhook, Send, UserCheck, Truck, Building2, ShieldCheck } from "lucide-react";
+import { Search, Filter, Plus, Upload, Download, MoreVertical, Eye, Phone, Trash2, Settings as SettingsIcon, FileText, Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Mail, MapPin, Clock, MessageSquare, MessageCircle, Edit, PhoneOutgoing, PhoneIncoming, PhoneOff, Settings, User, CalendarClock, ArrowRight, List, Play, ChevronDown, ChevronUp, GripVertical, X, Building, Briefcase, Users, GitBranch, Globe, Copy, Shield, Info, AlertCircle, AlertTriangle, CheckCircle2, RefreshCw, FileSpreadsheet, Webhook, Send, UserCheck, Truck, Building2, ShieldCheck } from "lucide-react";
 import { useDrag, useDrop } from "react-dnd";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
@@ -40,6 +40,8 @@ import { useTeamMembers } from "../../lib/teamStore";
 import { useContactCategories, addContactCategory } from "../../lib/contactCategoriesStore";
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
+import ShareFormDrawer from "../components/webform/ShareFormDrawer";
+import type { ShareChannel } from "../components/webform/shareTypes";
 
 interface DraggableColumnHeaderProps {
   columnKey: string;
@@ -365,6 +367,7 @@ export default function Clients() {
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
   const [duplicatePhoneMatches, setDuplicatePhoneMatches] = useState<Client[]>([]);
   const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
+  const [shareContactsChannel, setShareContactsChannel] = useState<ShareChannel | null>(null);
   const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
   const [dateRange, setDateRange] = useState("Last 7 days");
   const [showBulkActionsDropdown, setShowBulkActionsDropdown] = useState(false);
@@ -3035,6 +3038,21 @@ export default function Clients() {
 
             const clientBulkActions: TableBulkAction[] = [
               {
+                label: "WhatsApp",
+                icon: <MessageCircle className="w-3.5 h-3.5" />,
+                onClick: () => setShareContactsChannel("whatsapp"),
+              },
+              {
+                label: "SMS",
+                icon: <MessageSquare className="w-3.5 h-3.5" />,
+                onClick: () => setShareContactsChannel("sms"),
+              },
+              {
+                label: "Email",
+                icon: <Mail className="w-3.5 h-3.5" />,
+                onClick: () => setShareContactsChannel("email"),
+              },
+              {
                 label: "Trigger Calls",
                 icon: <Phone className="w-3.5 h-3.5" />,
                 onClick: () => setShowTriggerCallsModal(true),
@@ -3062,6 +3080,7 @@ export default function Clients() {
                 selectedIds={selectedRows}
                 onSelectionChange={setSelectedRows}
                 bulkActions={clientBulkActions}
+                bulkActionsPosition="bottom"
                 defaultRowsPerPage={20}
                 emptyMessage="No clients found matching your filters."
               />
@@ -5125,6 +5144,32 @@ export default function Clients() {
         onRelationChange={setPrimaryPhoneRelation}
         onClose={() => setShowDuplicatePhoneModal(false)}
         onConfirmAddNew={() => handleAddClient(true)}
+      />
+
+      <ShareFormDrawer
+        target={
+          shareContactsChannel
+            ? {
+                id: 0,
+                name: `${selectedRows.size} Selected Contact${selectedRows.size === 1 ? "" : "s"}`,
+                kind: "form",
+                status: "live",
+              }
+            : null
+        }
+        onClose={() => setShareContactsChannel(null)}
+        headerLabel="SHARE MESSAGE"
+        hideLinkSection={true}
+        lockChannel={true}
+        initialChannel={shareContactsChannel || "whatsapp"}
+        initialClients={clients
+          .filter((c) => selectedRows.has(c.id))
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            email: c.email || "",
+            phone: c.phone || "",
+          }))}
       />
     </>
   );

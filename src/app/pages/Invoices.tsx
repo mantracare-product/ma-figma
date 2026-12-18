@@ -7,14 +7,29 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import { CustomSideDrawer } from "../components/ui/drawer";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { useInvoices } from "../context/InvoiceContext";
 import { ClientInvoice, InvoiceStatus } from "../types/invoiceTypes";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
 import CreateInvoiceDrawer from "../components/invoices/CreateInvoiceDrawer";
-import InvoiceDocumentModal from "../components/invoices/InvoiceDocumentModal";
+import GenerateDocumentDrawer from "../components/profile/GenerateDocumentDrawer";
+import ShareDocumentDrawer from "../components/profile/ShareDocumentDrawer";
+import { getDefaultDocumentTemplate } from "../../lib/documentTemplatesStore";
 import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import RecordPaymentModal from "../components/invoices/RecordPaymentModal";
+import PaymentSettingsDrawer from "../components/invoices/PaymentSettingsDrawer";
+import PaymentDetailDrawer from "../components/invoices/PaymentDetailDrawer";
+import ShareFormDrawer from "../components/webform/ShareFormDrawer";
+import SendInvoiceDrawer from "../components/invoices/SendInvoiceDrawer";
+import { openLinkPayment } from "../components/payments/LinkPaymentDrawer";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import { toast } from "sonner";
@@ -39,6 +54,8 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  Send,
+  Link2,
 } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, Process, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
@@ -51,10 +68,11 @@ import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib
 import { fmtMoney } from "../../lib/regionMoney";
 import { displayInvoicePaymentMode, whoPays } from "../../lib/invoiceWhoPays";
 import { getStoredClaims } from "../../lib/claimsStore";
+import { getActivePaymentMethods } from "../../lib/paymentSettingsStore";
 
 export default function Invoices() {
   const navigate = useNavigate();
-  const { invoices: contextInvoices, updateInvoiceStatus, sendInvoice, recordPayment, deleteInvoice, voidInvoice, getPaymentsByInvoice } = useInvoices();
+  const { invoices: contextInvoices, payments: allContextPayments, updateInvoiceStatus, sendInvoice, recordPayment, deleteInvoice, voidInvoice, getPaymentsByInvoice } = useInvoices();
   const { getAllFields } = useFieldRegistry();
   const allClients = getClientList();
 
@@ -75,6 +93,10 @@ export default function Invoices() {
   const [storedProcesses, setStoredProcesses] = useState<Process[]>(getStoredProcesses);
   const [storeTick, setStoreTick] = useState(0);
   const [liveInvoices, setLiveInvoices] = useState<ClientInvoice[]>(() => invoiceService.getInvoices());
+  const [isPaymentSettingsOpen, setIsPaymentSettingsOpen] = useState(false);
+  const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<any | null>(null);
+  const [shareLinkInvoice, setShareLinkInvoice] = useState<ClientInvoice | null>(null);
+  const [sendInvoiceTarget, setSendInvoiceTarget] = useState<ClientInvoice | null>(null);
 
   useEffect(() => {
     return invoiceService.subscribe((updated) => {
@@ -112,11 +134,57 @@ export default function Invoices() {
     return liveInvoices.length > 0 ? liveInvoices : contextInvoices;
   }, [liveInvoices, contextInvoices, storeTick]);
 
+  const getInvoicePaidBreakdown = (inv: ClientInvoice) => {
+    let patientPaid = 0;
+    let insurancePaid = 0;
+    let matchedCount = 0;
+    allContextPayments.forEach((p: any) => {
+      let amt = 0;
+      if (Array.isArray(p.allocations) && p.allocations.length > 0) {
+        const alloc = p.allocations.find((a: any) => a.invoiceId === inv.id);
+        if (!alloc) return;
+        amt = Number(alloc.amount) || 0;
+      } else if (p.invoiceId === inv.id) {
+        amt = Number(p.amount) || 0;
+      } else {
+        return;
+      }
+      matchedCount += 1;
+      const isIns =
+        String(p.paymentType || "").toLowerCase() === "insurance" ||
+        Boolean(p.insurerName || p.insurancePayer);
+      if (isIns) {
+        insurancePaid += amt;
+      } else {
+        patientPaid += amt;
+      }
+    });
+    const itemizedSum = Math.round((patientPaid + insurancePaid) * 100) / 100;
+    const totalPaid = Math.max(Number(inv.amountPaid) || 0, itemizedSum);
+    if (matchedCount === 0 && totalPaid > 0) {
+      patientPaid = totalPaid;
+    }
+    const balance =
+      inv.status === "paid" || inv.status === "void"
+        ? 0
+        : Math.round(Math.max(0, (Number(inv.total) || 0) - totalPaid) * 100) / 100;
+    return {
+      patientPaid: Math.round(patientPaid * 100) / 100,
+      insurancePaid: Math.round(insurancePaid * 100) / 100,
+      totalPaid: Math.round(totalPaid * 100) / 100,
+      balance,
+    };
+  };
+
   // Metrics calculations
   const totalInvoiced = invoices.reduce((sum, i) => sum + i.total, 0);
-  const outstandingAmount = invoices
-    .filter((i) => ["sent", "viewed", "partial", "overdue"].includes(i.status))
-    .reduce((sum, i) => sum + (i.total - (i.amountPaid || 0)), 0);
+  const outstandingInvoices = invoices.filter(
+    (i) => i.status !== "paid" && i.status !== "void" && getInvoicePaidBreakdown(i).balance > 0
+  );
+  const outstandingAmount = outstandingInvoices.reduce(
+    (sum, i) => sum + getInvoicePaidBreakdown(i).balance,
+    0
+  );
   const paidThisMonth = invoices
     .filter((i) => i.status === "paid" || (i.amountPaid && i.amountPaid > 0))
     .reduce((sum, i) => sum + (i.amountPaid || (i.status === "paid" ? i.total : 0)), 0);
@@ -126,9 +194,11 @@ export default function Invoices() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [clientFilter, setClientFilter] = useState<string>("all");
   const unlinkedRows = useUnlinkedPayments();
-  const [viewMode, setViewMode] = useState<"list" | "kanban" | "unlinked">("list");
+  const [viewMode, setViewMode] = useState<"list" | "payments" | "unlinked">("list");
   const [paymentModalInvoice, setPaymentModalInvoice] = useState<ClientInvoice | null>(null);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [applyPaymentTarget, setApplyPaymentTarget] = useState<any | null>(null);
+  const [sharePaymentDocRow, setSharePaymentDocRow] = useState<any | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   
   // Selection state (matching Deals.tsx)
@@ -295,8 +365,21 @@ export default function Invoices() {
   };
 
   const location = useLocation();
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string>("");
+
+  const invoiceWorkflows = React.useMemo(() => {
+    const procs = getStoredProcesses();
+    const list = procs.filter(
+      (p) => p.entityType === "invoice" || p.id === "billing" || p.id === "billing-invoicing"
+    );
+    return list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.invoice];
+  }, [storedProcesses, storeTick]);
 
   const invoiceProcess = React.useMemo(() => {
+    if (selectedWorkflowId) {
+      const picked = invoiceWorkflows.find((p) => p.id === selectedWorkflowId);
+      if (picked) return picked;
+    }
     const procs = getStoredProcesses();
     const params = new URLSearchParams(location.search);
     const procId = params.get("processId");
@@ -309,8 +392,8 @@ export default function Invoices() {
       const found = procs.find((p) => p.name.trim().toLowerCase() === procName.trim().toLowerCase());
       if (found) return found;
     }
-    return procs.find((p) => p.entityType === "invoice" || p.id === "billing" || p.id === "billing-invoicing") || DEFAULT_ENTITY_PROCESSES.invoice;
-  }, [storedProcesses, storeTick, location.search]);
+    return invoiceWorkflows[0] || DEFAULT_ENTITY_PROCESSES.invoice;
+  }, [invoiceWorkflows, selectedWorkflowId, storeTick, location.search]);
 
   const isProcessFixed = useMemo(() => {
     const params = new URLSearchParams(location.search);
@@ -420,7 +503,7 @@ export default function Invoices() {
         </PageHeader>
 
         {/* Stats Cards — thin capsule style matching WebForms */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOTAL INVOICED</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), totalInvoiced)}</span>
@@ -429,12 +512,7 @@ export default function Invoices() {
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OUTSTANDING</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), outstandingAmount)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => ["sent", "viewed", "partial", "overdue"].includes(i.status)).length} due</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>PAID THIS MONTH</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), paidThisMonth)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => i.status === "paid").length} paid</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{outstandingInvoices.length} due</span>
           </div>
           <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OVERDUE COUNT</span>
@@ -465,16 +543,40 @@ export default function Invoices() {
 
         {/* View Mode Toggle & Filter Bar powered by PageTopBar */}
         <PageTopBar
-          isBottomPanelAttached={viewMode === "list"}
+          isBottomPanelAttached={false}
           modes={[
-            { id: "list", label: "List", icon: <List className="w-3.5 h-3.5" /> },
-            { id: "kanban", label: "Kanban", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+            { id: "list", label: "All Invoices" },
+            { id: "payments", label: "Payments" },
           ]}
+          leftElement={
+            viewMode === "list" && invoiceWorkflows.length > 0 ? (
+              <Select value={invoiceProcess.id} onValueChange={setSelectedWorkflowId}>
+                <SelectTrigger
+                  aria-label="Invoice workflow"
+                  className="h-[34px] px-3 rounded-lg border-border bg-surface text-xs font-semibold text-fg-secondary shadow-2xs w-auto min-w-[140px]"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <SelectValue placeholder="Workflow" />
+                </SelectTrigger>
+                <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                  {invoiceWorkflows.map((wf) => (
+                    <SelectItem key={wf.id} value={wf.id} className="text-xs rounded-lg cursor-pointer">
+                      {wf.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : undefined
+          }
           activeMode={viewMode}
           onModeChange={(m) => setViewMode(m as typeof viewMode)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search invoices..."
+          searchPlaceholder={
+            viewMode === "payments"
+              ? "Search payments..."
+              : "Search invoices..."
+          }
           filterPresets={[
             {
               id: "all",
@@ -518,35 +620,37 @@ export default function Invoices() {
               onChange: (val) => setSearchQuery(val || ""),
             },
           ]}
-          secondaryActions={
-            <div className="flex items-center gap-2">
-              {/* Record Payment Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setPaymentModalInvoice(null);
-                  setIsRecordPaymentOpen(true);
-                }}
-                className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-                title="Add payment"
-              >
-                <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
-                <span>Add payment</span>
-              </button>
-            </div>
-          }
+          secondaryActions={undefined}
           onExport={() => setShowExportModal(true)}
-          primaryAction={{
-            label: "Create Invoice",
-            icon: <Plus className="w-3.5 h-3.5" />,
-            onClick: handleCreateInvoice,
-          }}
+          primaryAction={
+            viewMode === "payments"
+              ? {
+                  label: "Add Payment",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: () => {
+                    setPaymentModalInvoice(null);
+                    setIsRecordPaymentOpen(true);
+                  },
+                }
+              : {
+                  label: "Create Invoice",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: handleCreateInvoice,
+                }
+          }
           afterPrimaryAction={
             <WorkflowGearDropdown
               entityType="invoice"
               processId={invoiceProcess?.id || "process-invoice-default"}
               processName={invoiceProcess?.name || "Invoice Processing"}
+              extraItems={[
+                {
+                  label: "Payment settings",
+                  icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted shrink-0" />,
+                  onClick: () => setIsPaymentSettingsOpen(true),
+                  testId: "payment-settings-menu-item",
+                },
+              ]}
               buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
             />
           }
@@ -672,29 +776,23 @@ export default function Invoices() {
               },
               {
                 id: "patientPays",
-                header: "Patient pays",
+                header: "Patient Paid",
                 align: "right",
-                render: (inv) => {
-                  const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
-                  return (
-                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                      {money(currentRegion(), whoPays(inv, invClaims).patient)}
-                    </span>
-                  );
-                },
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).patientPaid)}
+                  </span>
+                ),
               },
               {
                 id: "insurancePays",
-                header: "Insurance pays",
+                header: "Insurance Paid",
                 align: "right",
-                render: (inv) => {
-                  const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
-                  return (
-                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                      {money(currentRegion(), whoPays(inv, invClaims).insurance)}
-                    </span>
-                  );
-                },
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).insurancePaid)}
+                  </span>
+                ),
               },
               {
                 id: "balance",
@@ -702,7 +800,7 @@ export default function Invoices() {
                 align: "right",
                 render: (inv) => (
                   <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                    {money(currentRegion(), inv.status === "paid" || inv.status === "void" ? 0 : Math.max(0, inv.total - (inv.amountPaid || 0)))}
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).balance)}
                   </span>
                 ),
               },
@@ -780,6 +878,28 @@ export default function Invoices() {
                 },
               },
               {
+                label: "Generate Payment Link",
+                icon: <Link2 className="w-3.5 h-3.5 text-primary-fg-600" />,
+                onClick: (inv) => {
+                  if (inv.status !== "void") {
+                    setShareLinkInvoice(inv);
+                  } else {
+                    toast.error("Cannot generate link for a void invoice");
+                  }
+                },
+              },
+              {
+                label: "Send Invoice",
+                icon: <Send className="w-3.5 h-3.5 text-primary-fg-600" />,
+                onClick: (inv) => {
+                  if (inv.status !== "void") {
+                    setSendInvoiceTarget(inv);
+                  } else {
+                    toast.error("Cannot send a void invoice");
+                  }
+                },
+              },
+              {
                 label: "View Document",
                 icon: <Eye className="w-3.5 h-3.5" />,
                 onClick: (inv) => handleOpenDocument(inv),
@@ -810,6 +930,265 @@ export default function Invoices() {
               />
             );
           })()}
+
+        {/* View Mode: Payments Table (Clean transactions only, no subtext or icons) */}
+        {viewMode === "payments" && (() => {
+          const q = searchQuery.trim().toLowerCase();
+          const refundedAmountByPaymentId = new Map<string, number>();
+          allContextPayments.forEach((p: any) => {
+            const amt = Number(p.amount) || 0;
+            const isRef = amt < 0 || String(p.paymentType || "").toLowerCase() === "refund";
+            if (!isRef) return;
+            const absRefund = Math.abs(amt);
+            const refStr = String(p.reference || "");
+            const mRef = /^REF-(.+)$/i.exec(refStr);
+            const targetId = mRef?.[1]?.trim() || (/(pay_\d+)/i.exec(String(p.note || ""))?.[1]?.trim());
+            if (targetId) {
+              refundedAmountByPaymentId.set(
+                targetId,
+                Math.round(((refundedAmountByPaymentId.get(targetId) || 0) + absRefund) * 100) / 100
+              );
+            }
+          });
+
+          const paymentRows = allContextPayments
+            .map((p: any, idx: number) => {
+              const matchedInv = invoices.find((inv) => inv.id === p.invoiceId);
+              const clientName =
+                matchedInv?.clientName ||
+                allClients.find((c: any) => c.id === p.clientId)?.name ||
+                p.clientId ||
+                "-";
+              const shortId = /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`;
+              const amt = Number(p.amount) || 0;
+              const isRefundRow = amt < 0 || String(p.paymentType || "").toLowerCase() === "refund";
+              const hasAllocations = Array.isArray(p.allocations) && p.allocations.length > 0;
+              const isUnlinkedRow =
+                !hasAllocations && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
+              const entityTypeLabel = isRefundRow
+                ? "Refund"
+                : isUnlinkedRow
+                ? "Deposit"
+                : "Invoice";
+
+              const refundedAmt =
+                (refundedAmountByPaymentId.get(String(p.id)) || 0) +
+                (shortId !== String(p.id) ? refundedAmountByPaymentId.get(shortId) || 0 : 0);
+              const allocatedSum = hasAllocations
+                ? p.allocations.reduce((s: number, a: any) => s + (Number(a.amount) || 0), 0)
+                : isUnlinkedRow
+                ? 0
+                : amt;
+              const remainingBalance =
+                !isRefundRow && amt > 0
+                  ? Math.max(0, Math.round((amt - allocatedSum - refundedAmt) * 100) / 100)
+                  : 0;
+              const isFullyRefunded = !isRefundRow && amt > 0 && refundedAmt > 0 && remainingBalance <= 0;
+
+              let entityRefId = "-";
+              if (entityTypeLabel === "Invoice") {
+                if (hasAllocations) {
+                  entityRefId = p.allocations
+                    .map((a: any) => {
+                      const invMatch = invoices.find((inv) => inv.id === a.invoiceId);
+                      return invMatch?.invoiceNumber || a.invoiceNumber || a.invoiceId;
+                    })
+                    .join(", ");
+                } else {
+                  entityRefId = matchedInv?.invoiceNumber || p.invoiceId || "-";
+                }
+              } else if (entityTypeLabel === "Refund") {
+                const mRef = /^REF-(.+)$/i.exec(String(p.reference || ""));
+                entityRefId =
+                  mRef?.[1]?.trim() ||
+                  /(pay_\d+)/i.exec(String(p.note || ""))?.[1]?.trim() ||
+                  p.reference ||
+                  "-";
+              }
+
+              return {
+                ...p,
+                shortId,
+                date:
+                  p.date ||
+                  (p.paidAt ? String(p.paidAt).slice(0, 10) : "") ||
+                  (p.createdAt ? String(p.createdAt).slice(0, 10) : ""),
+                clientName,
+                entityTypeLabel,
+                entityRefId,
+                invoiceLabel: isUnlinkedRow
+                  ? "Unlinked"
+                  : matchedInv?.invoiceNumber || p.invoiceId,
+                isUnlinkedRow,
+                isRefundRow,
+                isFullyRefunded,
+                remainingBalance,
+                refundedAmt,
+                referenceLabel: p.reference || "-",
+                statusLabel: p.status || "Settled",
+              };
+            })
+            .filter((p: any) => {
+              if (!q) return true;
+              return (
+                String(p.entityTypeLabel).toLowerCase().includes(q) ||
+                String(p.entityRefId).toLowerCase().includes(q) ||
+                String(p.clientName).toLowerCase().includes(q) ||
+                String(p.method || "").toLowerCase().includes(q) ||
+                String(p.referenceLabel).toLowerCase().includes(q)
+              );
+            });
+
+          const paymentColumns: TableColumn<any>[] = [
+            { id: "paymentId", header: "Payment ID", render: (row) => <span className="text-xs font-medium text-fg font-mono">{row.shortId || row.id || "-"}</span> },
+            { id: "date", header: "Date", render: (row) => <span className="text-xs text-fg-secondary">{row.date || "-"}</span> },
+            {
+              id: "entity",
+              header: "Entity",
+              render: (row) => (
+                <span
+                  className={`text-xs font-semibold ${
+                    row.entityTypeLabel === "Refund"
+                      ? "text-rose-600"
+                      : row.entityTypeLabel === "Deposit"
+                      ? "text-amber-700"
+                      : "text-fg"
+                  }`}
+                >
+                  {row.entityTypeLabel}
+                </span>
+              ),
+            },
+            { id: "client", header: "Client", render: (row) => <span className="text-xs text-fg-secondary">{row.clientName}</span> },
+            { id: "method", header: "Method", render: (row) => <span className="text-xs text-fg-secondary">{row.method || "-"}</span> },
+            {
+              id: "reference",
+              header: "Reference",
+              render: (row) =>
+                row.entityTypeLabel === "Deposit" ? (
+                  row.isFullyRefunded ? (
+                    <span className="text-xs font-medium text-fg-muted">Refunded</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setApplyPaymentTarget(row);
+                      }}
+                      className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
+                      title="Link to an invoice"
+                    >
+                      Link to Invoice
+                    </button>
+                  )
+                ) : (
+                  <span className="text-xs font-mono text-fg-secondary">{row.entityRefId}</span>
+                ),
+            },
+            {
+              id: "amount",
+              header: "Amount",
+              align: "right",
+              render: (row) => {
+                const amt = Number(row.amount) || 0;
+                const isNeg = amt < 0 || row.isRefundRow;
+                const absVal = Math.abs(amt);
+                return (
+                  <span
+                    className={`text-xs font-semibold tabular-nums ${
+                      isNeg ? "text-rose-600" : "text-fg"
+                    }`}
+                  >
+                    {isNeg ? `-${money(currentRegion(), absVal)}` : money(currentRegion(), absVal)}
+                  </span>
+                );
+              },
+            },
+            {
+              id: "balance",
+              header: "Balance",
+              align: "right",
+              render: (row) =>
+                row.entityTypeLabel === "Deposit" || row.remainingBalance > 0 ? (
+                  row.remainingBalance > 0 && !row.isFullyRefunded ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setApplyPaymentTarget(row);
+                      }}
+                      className="text-xs font-semibold tabular-nums text-primary-fg-600 hover:underline cursor-pointer"
+                      title="Apply remaining balance to an invoice"
+                    >
+                      {money(currentRegion(), row.remainingBalance)}
+                    </button>
+                  ) : (
+                    <span className="text-xs font-semibold tabular-nums text-fg">
+                      {money(currentRegion(), row.remainingBalance)}
+                    </span>
+                  )
+                ) : (
+                  <span className="text-xs text-fg-muted">-</span>
+                ),
+            },
+          ];
+
+          const paymentRowActions: TableRowAction<any>[] = [
+            {
+              label: "View Details",
+              onClick: (row) => setSelectedPaymentDetail(row),
+            },
+            {
+              label: "Share Document",
+              onClick: (row) => setSharePaymentDocRow(row),
+            },
+            {
+              label: "Apply to Invoice",
+              disabled: (row) => row.isFullyRefunded || row.isRefundRow || !(row.remainingBalance > 0),
+              onClick: (row) => {
+                if (row.isFullyRefunded || row.isRefundRow) {
+                  toast.error("Refunded payments cannot be applied to an invoice");
+                  return;
+                }
+                if (row.remainingBalance > 0) {
+                  setApplyPaymentTarget(row);
+                } else {
+                  toast.info("Only payments with remaining balance can be applied to an invoice");
+                }
+              },
+            },
+            {
+              label: "View Invoice",
+              onClick: (row) => {
+                const matched = invoices.find((inv) => inv.id === row.invoiceId);
+                if (matched) {
+                  handleOpenDetailDrawer(matched);
+                } else {
+                  toast.info("This payment is not linked to an invoice yet");
+                }
+              },
+            },
+            {
+              label: "Copy Reference",
+              onClick: (row) => {
+                const ref = row.reference || row.shortId || row.id;
+                navigator.clipboard?.writeText(String(ref));
+                toast.success(`Copied ${ref}`);
+              },
+            },
+          ];
+
+          return (
+            <TableComponent
+              data={paymentRows}
+              columns={paymentColumns}
+              rowActions={paymentRowActions}
+              onRowClick={(row) => setSelectedPaymentDetail(row)}
+              defaultRowsPerPage={20}
+              emptyMessage="No payments recorded yet."
+            />
+          );
+        })()}
 
         {viewMode === "unlinked" && (
           <div className="mb-2 flex items-center gap-3">
@@ -1150,12 +1529,27 @@ export default function Invoices() {
         editingInvoice={editingInvoice}
       />
 
-      {/* Official Client-Facing Printable Document Modal */}
-      <InvoiceDocumentModal
-        isOpen={isDocumentModalOpen}
-        onClose={() => setIsDocumentModalOpen(false)}
-        invoice={selectedDocumentInvoice}
-      />
+      {/* Official Invoice Document View Drawer (Generate Document from Template) */}
+      {isDocumentModalOpen && selectedDocumentInvoice && (
+        <GenerateDocumentDrawer
+          isOpen={isDocumentModalOpen}
+          onClose={() => {
+            setIsDocumentModalOpen(false);
+            setSelectedDocumentInvoice(null);
+          }}
+          client={{
+            id: selectedDocumentInvoice.clientId || selectedDocumentInvoice.id,
+            name: selectedDocumentInvoice.clientName || "Client",
+            email: selectedDocumentInvoice.clientEmail || "",
+            phone: selectedDocumentInvoice.clientPhone || "",
+          }}
+          initialTemplate={getDefaultDocumentTemplate("invoice")}
+          entityType="invoice"
+          entityId={selectedDocumentInvoice.id}
+          invoiceData={selectedDocumentInvoice}
+          isReadOnly={true}
+        />
+      )}
 
       <HowItWorksModal
         isOpen={showHelp}
@@ -1171,16 +1565,119 @@ export default function Invoices() {
         guideUrl="/guide/invoices"
       />
       {clientDrawerId && <ContactDetailDrawer isOpen clientId={clientDrawerId} onClose={() => setClientDrawerId(null)} />}
-      {isRecordPaymentOpen && (
+
+      <PaymentSettingsDrawer
+        isOpen={isPaymentSettingsOpen}
+        onClose={() => setIsPaymentSettingsOpen(false)}
+      />
+
+      <PaymentDetailDrawer
+        isOpen={Boolean(selectedPaymentDetail)}
+        onClose={() => setSelectedPaymentDetail(null)}
+        payment={selectedPaymentDetail}
+        onViewInvoice={(invId) => {
+          const matched = invoices.find((i) => i.id === invId);
+          setSelectedPaymentDetail(null);
+          if (matched) handleOpenDetailDrawer(matched);
+        }}
+      />
+
+      {sharePaymentDocRow && (
+        <ShareDocumentDrawer
+          isOpen={Boolean(sharePaymentDocRow)}
+          onClose={() => setSharePaymentDocRow(null)}
+          documentTitle={`Payment Receipt · ${sharePaymentDocRow.shortId || sharePaymentDocRow.id}`}
+          client={{
+            id: sharePaymentDocRow.clientId || sharePaymentDocRow.id,
+            name: sharePaymentDocRow.clientName || "Client",
+            email:
+              allClients.find((c: any) => c.id === sharePaymentDocRow.clientId)?.email ||
+              sharePaymentDocRow.clientEmail ||
+              "",
+            phone:
+              allClients.find((c: any) => c.id === sharePaymentDocRow.clientId)?.phone ||
+              sharePaymentDocRow.clientPhone ||
+              "",
+          }}
+          hideLinkOption={true}
+        />
+      )}
+
+      <ShareFormDrawer
+        target={
+          shareLinkInvoice
+            ? {
+                id: 0,
+                name: `${shareLinkInvoice.invoiceNumber || shareLinkInvoice.id} · ${fmtMoney(getInvoicePaidBreakdown(shareLinkInvoice).balance)} due`,
+                kind: "form",
+                status: "live",
+              }
+            : null
+        }
+        headerLabel="GENERATE PAYMENT LINK"
+        linkLabel="PAYMENT LINK"
+        customUrl={shareLinkInvoice ? `https://pay.mantra-assist.mock/${shareLinkInvoice.id}` : undefined}
+        fixedClient={
+          shareLinkInvoice
+            ? {
+                id: shareLinkInvoice.clientId || shareLinkInvoice.id,
+                name: shareLinkInvoice.clientName || "Client",
+                email: shareLinkInvoice.clientEmail || "",
+                phone: shareLinkInvoice.clientPhone || "",
+              }
+            : undefined
+        }
+        paymentAmountConfig={
+          shareLinkInvoice
+            ? {
+                balanceDue: getInvoicePaidBreakdown(shareLinkInvoice).balance,
+                currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+              }
+            : undefined
+        }
+        onClose={() => setShareLinkInvoice(null)}
+        onSend={({ channel }) => {
+          if (shareLinkInvoice) {
+            sendInvoice(
+              shareLinkInvoice.id,
+              channel === "whatsapp" ? "whatsapp" : channel === "sms" ? "sms" : "email"
+            );
+          }
+        }}
+      />
+
+      <SendInvoiceDrawer
+        isOpen={Boolean(sendInvoiceTarget)}
+        onClose={() => setSendInvoiceTarget(null)}
+        invoice={sendInvoiceTarget}
+        balanceDue={sendInvoiceTarget ? getInvoicePaidBreakdown(sendInvoiceTarget).balance : 0}
+        paymentAmountConfig={
+          sendInvoiceTarget
+            ? {
+                balanceDue: getInvoicePaidBreakdown(sendInvoiceTarget).balance,
+                currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
+              }
+            : undefined
+        }
+        onSendInvoice={({ channel }) => {
+          if (sendInvoiceTarget) {
+            sendInvoice(sendInvoiceTarget.id, channel);
+          }
+        }}
+      />
+
+      {(isRecordPaymentOpen || Boolean(applyPaymentTarget)) && (
         <RecordPaymentModal
-          isOpen={isRecordPaymentOpen}
+          isOpen={isRecordPaymentOpen || Boolean(applyPaymentTarget)}
           onClose={() => {
             setIsRecordPaymentOpen(false);
             setPaymentModalInvoice(null);
+            setApplyPaymentTarget(null);
           }}
-          clientId={paymentModalInvoice?.clientId || ""}
-          clientName={paymentModalInvoice?.clientName || ""}
+          clientId={applyPaymentTarget?.clientId || paymentModalInvoice?.clientId || ""}
+          clientName={applyPaymentTarget?.clientName || paymentModalInvoice?.clientName || ""}
           preSelectedInvoiceId={paymentModalInvoice?.id || null}
+          existingPayment={applyPaymentTarget}
         />
       )}
 

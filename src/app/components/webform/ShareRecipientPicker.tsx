@@ -268,22 +268,17 @@ export default function ShareRecipientPicker({
                     className="flex items-center justify-between px-4 py-2.5 hover:bg-muted/10 cursor-pointer transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p
-                          className="text-sm font-semibold"
-                          style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
-                        >
-                          {client.name}
-                        </p>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted-alt text-fg-tertiary-alt font-medium">
-                          {client.tag}
-                        </span>
-                      </div>
+                      <p
+                        className="text-sm font-semibold truncate"
+                        style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
+                      >
+                        {client.name}
+                      </p>
                       <p
                         className="text-xs text-fg-muted-alt truncate"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        {client.email} · {client.phone}
+                        {channel === "email" ? client.email : client.phone}
                       </p>
                     </div>
                     <input

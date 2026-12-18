@@ -33,6 +33,12 @@ import StepParametersFields from "../components/process/StepParametersFields";
 import StepDetailDrawer from "../components/process/StepDetailDrawer";
 import { assignNumberToStage } from "../../lib/useStageNumberRouting";
 import TestProcessChatDrawer from "../components/process/TestProcessChatDrawer";
+import {
+  getStoredDocumentTemplates,
+  getDefaultDocumentTemplateId,
+  setDefaultDocumentTemplate,
+  DOCUMENT_TEMPLATES_EVENT,
+} from "../../lib/documentTemplatesStore";
 import CallTriggerDrawer from "../components/process/CallTriggerDrawer";
 import ChatbotChannelDrawer from "../components/process/ChatbotChannelDrawer";
 import StagePortalReceptionSettingsModal from "../components/process/StagePortalReceptionSettingsModal";
@@ -58,6 +64,7 @@ import {
   isPredefinedStage,
   DEFAULT_ENTITY_PROCESSES,
   createDefaultStagesForEntity,
+  buildInstallmentStages,
 } from "../../lib/useProcessStore";
 import { getStoredVoices, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
 import { getActiveAIModels, AI_MODELS_STORE_EVENT, AIModelConfig } from "../../lib/aiModelsStore";
@@ -598,6 +605,13 @@ function ProcessSettingsDropdown({
   onShowNonBookedChange,
   temporarilyDisabled,
   onTemporarilyDisabledChange,
+  isInvoiceWorkflow = false,
+  allowInstallments = false,
+  onAllowInstallmentsChange,
+  installmentCount = 3,
+  onInstallmentCountChange,
+  installmentBasePercent = 30,
+  onInstallmentBasePercentChange,
 }: {
   isDefault: boolean;
   onDefaultChange: (v: boolean) => void;
@@ -605,6 +619,13 @@ function ProcessSettingsDropdown({
   onShowNonBookedChange: (v: boolean) => void;
   temporarilyDisabled: boolean;
   onTemporarilyDisabledChange: (v: boolean) => void;
+  isInvoiceWorkflow?: boolean;
+  allowInstallments?: boolean;
+  onAllowInstallmentsChange?: (v: boolean) => void;
+  installmentCount?: number;
+  onInstallmentCountChange?: (n: number) => void;
+  installmentBasePercent?: number;
+  onInstallmentBasePercentChange?: (p: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -4016,6 +4037,7 @@ export default function Process() {
                           setTemporaryDisableEnabled(v);
                           toast.success(v ? "Temporary disable enabled" : "Temporary disable disabled");
                         }}
+                        isInvoiceWorkflow={selectedProcessData.entityType === "invoice"}
                       />
                     </div>
                   </div>

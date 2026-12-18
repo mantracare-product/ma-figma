@@ -1,8 +1,16 @@
 // ShareFormDrawer.tsx
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
-import { X, Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone } from "lucide-react";
+import { Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone, ChevronDown, Check, Share2 } from "lucide-react";
+import { CustomSideDrawer } from "../ui/drawer";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import VariablePickerButton from "../process/VariablePickerButton";
 import {
   ShareFormDrawerProps,
@@ -59,10 +67,14 @@ function loadTemplates(): WhatsappTemplate[] {
 
 // ─── SMS Panel ───────────────────────────────────────────────────────────────
 
-function SmsPanel({ formUrl }: { formUrl: string }) {
-  const defaultMsg = `Hi! Please fill out this form: ${formUrl}`;
+function SmsPanel({ formUrl, initialMessage, hideLinkSection }: { formUrl: string; initialMessage?: string; hideLinkSection?: boolean }) {
+  const defaultMsg = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`;
   const [message, setMessage] = useState(defaultMsg);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setMessage(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`);
+  }, [initialMessage, hideLinkSection, formUrl]);
   const charCount = message.length;
   const smsSegments = Math.ceil(charCount / 160) || 1;
 
@@ -97,12 +109,29 @@ function SmsPanel({ formUrl }: { formUrl: string }) {
 
 // ─── Email Panel ─────────────────────────────────────────────────────────────
 
-function EmailPanel({ formName, formUrl }: { formName: string; formUrl: string }) {
-  const defaultSubject = `${formName} — please complete this form`;
-  const defaultBody = `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`;
+function EmailPanel({
+  formName,
+  formUrl,
+  initialSubject,
+  initialMessage,
+  hideLinkSection,
+}: {
+  formName: string;
+  formUrl: string;
+  initialSubject?: string;
+  initialMessage?: string;
+  hideLinkSection?: boolean;
+}) {
+  const defaultSubject = initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`;
+  const defaultBody = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`;
   const [subject, setSubject] = useState(defaultSubject);
   const [body, setBody] = useState(defaultBody);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setSubject(initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`);
+    setBody(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`);
+  }, [initialSubject, initialMessage, hideLinkSection, formName, formUrl]);
 
   return (
     <div className="space-y-4">
@@ -144,13 +173,22 @@ function EmailPanel({ formName, formUrl }: { formName: string; formUrl: string }
 
 // ─── WhatsApp Panel ──────────────────────────────────────────────────────────
 
-function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
+function WhatsAppPanel({ onCloseDrawer, initialTemplateId }: { onCloseDrawer: () => void; initialTemplateId?: string }) {
   const navigate = useNavigate();
   const [templates] = useState<WhatsappTemplate[]>(() => loadTemplates());
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() => {
+    if (initialTemplateId) return initialTemplateId;
     const t = loadTemplates();
     return t.length > 0 ? t[0].id : "";
   });
+
+  useEffect(() => {
+    if (initialTemplateId) {
+      setSelectedTemplateId(initialTemplateId);
+    }
+  }, [initialTemplateId]);
+
+  const selectedTemplate = templates.find((t) => t.id === selectedTemplateId);
 
   const handleNavigateToCreateTemplate = () => {
     onCloseDrawer();
@@ -175,18 +213,28 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
         <>
           <div>
             <label className="block text-sm font-semibold mb-1.5" style={LABEL_STYLE}>Template</label>
-            <select
-              value={selectedTemplateId}
-              onChange={e => setSelectedTemplateId(e.target.value)}
-              className={SELECT_STYLE}
-              style={SELECT_INLINE}
+            <Select
+              value={selectedTemplateId || undefined}
+              onValueChange={setSelectedTemplateId}
             >
-              <option value="">Select template...</option>
-              {templates.map(t => (
-                <option key={t.id} value={t.id}>{t.name} — {t.category}</option>
-              ))}
-            </select>
+              <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                <SelectValue placeholder="Select template..." />
+              </SelectTrigger>
+              <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                {templates.map((t) => (
+                  <SelectItem key={t.id} value={t.id} className="text-xs rounded-lg cursor-pointer">
+                    {t.name} — {t.category}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {selectedTemplate?.bodyText && (
+            <div className="p-3 rounded-lg border border-border bg-surface-subtle/60 text-xs text-fg-secondary whitespace-pre-wrap leading-relaxed" style={{ fontFamily: "Outfit, sans-serif" }}>
+              {selectedTemplate.bodyText}
+            </div>
+          )}
 
           <button
             type="button"
@@ -249,29 +297,95 @@ const CHANNEL_CONFIG: Record<ShareChannel, { label: string; icon: React.ReactNod
   patient_app: { label: "Patient Companion App", icon: <Smartphone className="w-4 h-4" /> },
 };
 
-export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDrawerProps) {
-  const [channel, setChannel] = useState<ShareChannel>("sms");
+export default function ShareFormDrawer({
+  target,
+  onClose,
+  onSend,
+  headerLabel,
+  linkLabel,
+  customUrl,
+  fixedClient,
+  paymentAmountConfig,
+  initialAmountMode,
+  onApplyPaymentLink,
+  zIndex = 9999,
+  initialChannel,
+  initialClients,
+  hideLinkSection = false,
+  initialTemplateId,
+  initialSubject,
+  initialMessage,
+  lockChannel = false,
+}: ShareFormDrawerProps) {
+  const [channel, setChannel] = useState<ShareChannel>(initialChannel || "sms");
   const [connectedAccount, setConnectedAccount] = useState<string>("");
+  const [amountMode, setAmountMode] = useState<"balance" | "custom">(initialAmountMode || "balance");
+  const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
+  const [customInputType, setCustomInputType] = useState<"amount" | "percent">("amount");
+  const [customAmountStr, setCustomAmountStr] = useState<string>("");
 
   // Parallel recipient arrays: selectedClients and selectedLiterals
-  const [selectedClients, setSelectedClients] = useState<ShareClient[]>([]);
+  const [selectedClients, setSelectedClients] = useState<ShareClient[]>(() =>
+    fixedClient ? [fixedClient] : initialClients || []
+  );
   const [selectedLiterals, setSelectedLiterals] = useState<ShareLiteralRecipient[]>([]);
 
   // Reset state when target changes
   useEffect(() => {
     if (target) {
-      setChannel("sms");
+      setChannel(initialChannel || "sms");
       setConnectedAccount("");
-      setSelectedClients([]);
+      setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
       setSelectedLiterals([]);
+      setAmountMode(initialAmountMode || "balance");
+      setCustomInputType("amount");
+      setIsShareBlockOpen(true);
+      setCustomAmountStr(
+        paymentAmountConfig ? String(Math.round(paymentAmountConfig.balanceDue * 100) / 100) : ""
+      );
     }
-  }, [target?.id]);
+  }, [target?.id, target?.name, fixedClient?.id, initialChannel, initialClients?.length, paymentAmountConfig?.balanceDue, initialAmountMode]);
 
   if (!target) return null;
 
-  const formUrl = target.kind === "flow"
-    ? `https://app.myaifrontdesk.com/flows/flow-${target.id}`
-    : `https://app.myaifrontdesk.com/forms/form-${target.id}`;
+  const maxAllowed = paymentAmountConfig
+    ? Math.max(0, Math.round(paymentAmountConfig.balanceDue * 100) / 100)
+    : 0;
+
+  const parsedCustom = parseFloat(customAmountStr);
+  const computedCustomAmount =
+    isNaN(parsedCustom) || parsedCustom <= 0
+      ? 0
+      : customInputType === "percent"
+      ? Math.round(maxAllowed * (parsedCustom / 100) * 100) / 100
+      : Math.round(parsedCustom * 100) / 100;
+
+  const activeRequestedAmount = paymentAmountConfig
+    ? amountMode === "balance"
+      ? maxAllowed
+      : computedCustomAmount
+    : undefined;
+
+  const isAmountInvalid = Boolean(
+    paymentAmountConfig &&
+      amountMode === "custom" &&
+      (isNaN(parsedCustom) ||
+        parsedCustom <= 0 ||
+        (customInputType === "percent"
+          ? parsedCustom > 100
+          : computedCustomAmount > maxAllowed + 0.001))
+  );
+  const sym = paymentAmountConfig?.currencySymbol || "₹";
+
+  const baseShareUrl =
+    customUrl ||
+    (target.kind === "flow"
+      ? `https://app.myaifrontdesk.com/flows/flow-${target.id}`
+      : `https://app.myaifrontdesk.com/forms/form-${target.id}`);
+  const formUrl =
+    paymentAmountConfig && activeRequestedAmount && activeRequestedAmount > 0
+      ? `${baseShareUrl}?amount=${activeRequestedAmount}`
+      : baseShareUrl;
 
   const channelLabels: Record<ShareChannel, string> = {
     sms: "Send SMS",
@@ -283,11 +397,27 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
   const handleChannelChange = (newChannel: ShareChannel) => {
     setChannel(newChannel);
     setConnectedAccount("");
-    setSelectedClients([]);
+    setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
     setSelectedLiterals([]);
   };
 
   const handlePrimaryAction = () => {
+    if (onApplyPaymentLink) {
+      const linkLabelText =
+        amountMode === "balance"
+          ? `Balance Amount (${sym}${maxAllowed.toFixed(2)})`
+          : customInputType === "percent"
+          ? `${parsedCustom}% (${sym}${computedCustomAmount.toFixed(2)})`
+          : `Custom (${sym}${computedCustomAmount.toFixed(2)})`;
+      onApplyPaymentLink({
+        url: formUrl,
+        label: linkLabelText,
+        amount: activeRequestedAmount,
+      });
+      onClose();
+      return;
+    }
+
     const totalSelected = selectedClients.length + selectedLiterals.length;
     if (totalSelected > 0) {
       onSend?.({
@@ -297,6 +427,7 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
         clients: selectedClients,
         literals: selectedLiterals,
         connectedAccount,
+        requestedAmount: activeRequestedAmount,
       });
     }
     if (channel === "patient_app") {
@@ -307,42 +438,154 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
     onClose();
   };
 
-  const hasValidAudience = selectedClients.length + selectedLiterals.length > 0;
-  const isSendDisabled = !hasValidAudience;
+  const hasValidAudience = Boolean(fixedClient) || selectedClients.length + selectedLiterals.length > 0;
+  const isSendDisabled = !hasValidAudience || isAmountInvalid;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-scrim/40" onClick={onClose} />
-
-      {/* Panel */}
-      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-border flex-shrink-0">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={MUTED_STYLE}>
-                SHARE {target.kind === "flow" ? "FLOW" : "FORM"}
-              </p>
-              <h2 className="text-lg font-bold truncate" style={LABEL_STYLE}>
-                {target.name}
-              </h2>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg hover:bg-surface-muted-alt transition-colors flex-shrink-0 mt-0.5"
-            >
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
-          </div>
+    <CustomSideDrawer
+      isOpen={Boolean(target)}
+      onClose={onClose}
+      maxWidth="max-w-[520px] w-full"
+      zIndex={zIndex}
+      title={
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={MUTED_STYLE}>
+            {headerLabel || `SHARE ${target.kind === "flow" ? "FLOW" : "FORM"}`}
+          </p>
+          <h2 className="text-lg font-bold truncate" style={LABEL_STYLE}>
+            {target.name}
+          </h2>
         </div>
+      }
+      footer={
+        <div className="flex w-full items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-subtle transition-colors cursor-pointer"
+            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handlePrimaryAction}
+            disabled={isSendDisabled}
+            className="px-5 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            style={{ fontFamily: "DM Sans, sans-serif" }}
+          >
+            {onApplyPaymentLink ? "Save Payment Link" : channelLabels[channel]}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-6 py-1">
+          {/* 0. Payment Link Amount Picker (when sharing a payment link) */}
+          {paymentAmountConfig && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
+                  Amount to Request
+                </p>
+                <span className="text-[11px] font-semibold text-fg-muted tabular-nums">
+                  Balance {sym}{maxAllowed.toFixed(2)}
+                </span>
+              </div>
 
-        {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+              <Select
+                value={amountMode}
+                onValueChange={(val) => {
+                  const next = val as "balance" | "custom";
+                  setAmountMode(next);
+                  if (next === "custom" && !customAmountStr) {
+                    setCustomAmountStr(customInputType === "percent" ? "100" : String(maxAllowed));
+                  }
+                }}
+              >
+                <SelectTrigger className="w-full h-10 bg-surface border border-border rounded-lg text-sm font-medium text-fg">
+                  <SelectValue placeholder="Select amount option" />
+                </SelectTrigger>
+                <SelectContent className="z-[999999]">
+                  <SelectItem value="balance">Balance Amount</SelectItem>
+                  <SelectItem value="custom">Custom Amount</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {amountMode === "custom" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <div className="w-36 shrink-0">
+                      <Select
+                        value={customInputType}
+                        onValueChange={(val) => {
+                          const nextType = val as "amount" | "percent";
+                          setCustomInputType(nextType);
+                          if (nextType === "percent") {
+                            setCustomAmountStr(
+                              maxAllowed > 0 && !isNaN(parsedCustom) && parsedCustom > 0
+                                ? String(Math.min(100, Math.round((parsedCustom / maxAllowed) * 10000) / 100))
+                                : "100"
+                            );
+                          } else {
+                            setCustomAmountStr(
+                              !isNaN(parsedCustom) && parsedCustom > 0
+                                ? String(Math.min(maxAllowed, Math.round(maxAllowed * (parsedCustom / 100) * 100) / 100))
+                                : String(maxAllowed)
+                            );
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-full h-9 bg-surface border border-border rounded-lg text-xs font-semibold text-fg">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="z-[999999]">
+                          <SelectItem value="amount">Amount ({sym})</SelectItem>
+                          <SelectItem value="percent">Percent (%)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="relative flex-1 flex items-center">
+                      <span className="absolute left-3 text-xs font-semibold text-fg-muted">
+                        {customInputType === "percent" ? "%" : sym}
+                      </span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max={customInputType === "percent" ? 100 : maxAllowed}
+                        value={customAmountStr}
+                        onChange={(e) => setCustomAmountStr(e.target.value)}
+                        placeholder={
+                          customInputType === "percent"
+                            ? "Enter % (max 100)"
+                            : `Enter amount (max ${maxAllowed.toFixed(2)})`
+                        }
+                        className="w-full h-9 pl-7 pr-3 rounded-lg border border-border bg-surface text-xs font-semibold text-fg focus:outline-none focus:border-primary-500 tabular-nums"
+                      />
+                    </div>
+                  </div>
+                  {customInputType === "percent" && !isAmountInvalid && computedCustomAmount > 0 && (
+                    <p className="text-[11px] text-fg-muted font-medium tabular-nums">
+                      Requests {sym}{computedCustomAmount.toFixed(2)} ({parsedCustom}% of {sym}{maxAllowed.toFixed(2)})
+                    </p>
+                  )}
+                  {isAmountInvalid && (
+                    <p className="text-[11px] text-danger-fg-600 font-medium">
+                      {customInputType === "percent"
+                        ? "Percentage must be greater than 0% and cannot exceed 100%."
+                        : `Amount must be greater than ${sym}0 and cannot exceed ${sym}${maxAllowed.toFixed(2)}.`}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 1. Copy Link block */}
+          {!hideLinkSection && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
-              {target.kind === "flow" ? "FLOW LINK" : "FORM LINK"}
+              {linkLabel || (target.kind === "flow" ? "FLOW LINK" : "FORM LINK")}
             </p>
             <div className="flex items-center gap-3 px-3 py-2.5 bg-surface border border-border rounded-lg">
               <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -369,101 +612,142 @@ export default function ShareFormDrawer({ target, onClose, onSend }: ShareFormDr
               </div>
             )}
           </div>
-
-          {/* 2. Channel Dropdown */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-              Channel
-            </label>
-            <select
-              value={channel}
-              onChange={(e) => handleChannelChange(e.target.value as ShareChannel)}
-              className={SELECT_STYLE}
-              style={SELECT_INLINE}
-            >
-              <option value="sms">SMS</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="email">Email</option>
-              <option value="patient_app">Patient Companion App</option>
-            </select>
-          </div>
-
-          {/* 3. Connected Account / Delivery Channel */}
-          {channel === "patient_app" ? (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-                Delivery Destination
-              </label>
-              <div className="flex items-center gap-2.5 px-3 py-2.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-secondary">
-                <Smartphone className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                <span style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Direct Sync to Patient Companion App / Portal
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-                Connected Account
-              </label>
-              <select
-                value={connectedAccount}
-                onChange={(e) => setConnectedAccount(e.target.value)}
-                className={SELECT_STYLE}
-                style={SELECT_INLINE}
-              >
-                <option value="">Select {CHANNEL_CONFIG[channel].label} account...</option>
-                {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
-                  <option key={acc.value} value={acc.value}>
-                    {acc.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           )}
 
-          {/* 4. Combined Recipients Section (Single Picker) */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold" style={LABEL_STYLE}>
-              Recipients
-            </label>
-            <ShareRecipientPicker
-              channel={channel}
-              selectedClients={selectedClients}
-              onClientsChange={setSelectedClients}
-              selectedLiterals={selectedLiterals}
-              onLiteralsChange={setSelectedLiterals}
-            />
+          {/* Share Link Block (hidden when opened from Send Invoice since Send Invoice already handles sharing) */}
+          {!onApplyPaymentLink && (
+            <div className="rounded-xl border border-border bg-surface-subtle/40 overflow-hidden">
+            <button
+              type="button"
+              onClick={hideLinkSection || lockChannel ? undefined : () => setIsShareBlockOpen((v) => !v)}
+              disabled={hideLinkSection || lockChannel}
+              className={`w-full px-4 py-3 flex items-center justify-between gap-2 bg-surface-subtle/80 border-b border-border/70 text-left ${
+                hideLinkSection || lockChannel ? "cursor-default" : "cursor-pointer"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Share2 className="w-3.5 h-3.5 text-fg-muted" />
+                <span className="text-xs font-bold uppercase tracking-wide" style={MUTED_STYLE}>
+                  {hideLinkSection ? "Share Details" : "Share Link"}
+                </span>
+              </div>
+              {!(hideLinkSection || lockChannel) && (
+                <ChevronDown
+                  className={`w-4 h-4 text-fg-muted transition-transform ${
+                    isShareBlockOpen ? "rotate-180" : ""
+                  }`}
+                />
+              )}
+            </button>
+
+            {(hideLinkSection || lockChannel || isShareBlockOpen) && (
+              <div className="p-4 space-y-5 bg-surface">
+                {/* 2. Channel Dropdown */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                    Channel
+                  </label>
+                  <Select
+                    value={channel}
+                    disabled={lockChannel}
+                    onValueChange={(v) => handleChannelChange(v as ShareChannel)}
+                  >
+                    <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                      <SelectValue placeholder="Select channel" />
+                    </SelectTrigger>
+                    <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                      <SelectItem value="sms" className="text-xs rounded-lg cursor-pointer">SMS</SelectItem>
+                      <SelectItem value="whatsapp" className="text-xs rounded-lg cursor-pointer">WhatsApp</SelectItem>
+                      <SelectItem value="email" className="text-xs rounded-lg cursor-pointer">Email</SelectItem>
+                      <SelectItem value="patient_app" className="text-xs rounded-lg cursor-pointer">Patient Companion App</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* 3. Connected Account / Delivery Channel */}
+                {channel === "patient_app" ? (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                      Delivery Destination
+                    </label>
+                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-secondary">
+                      <Smartphone className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                      <span style={{ fontFamily: "Outfit, sans-serif" }}>
+                        Direct Sync to Patient Companion App / Portal
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                      Connected Account
+                    </label>
+                    <Select
+                      value={connectedAccount || undefined}
+                      onValueChange={setConnectedAccount}
+                    >
+                      <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+                        <SelectValue placeholder={`Select ${CHANNEL_CONFIG[channel].label} account...`} />
+                      </SelectTrigger>
+                      <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+                        {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
+                          <SelectItem key={acc.value} value={acc.value} className="text-xs rounded-lg cursor-pointer">
+                            {acc.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {/* 4. Combined Recipients Section (Fixed single client OR picker) */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold" style={LABEL_STYLE}>
+                    {fixedClient ? "Recipient" : "Recipients"}
+                  </label>
+                  {fixedClient ? (
+                    <div className="flex items-center justify-between px-3 py-2.5 bg-surface-subtle border border-border rounded-lg">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-fg truncate">{fixedClient.name}</p>
+                        <p className="text-xs text-fg-muted truncate">
+                          {channel === "email"
+                            ? fixedClient.email || "No email on file"
+                            : fixedClient.phone || fixedClient.email || "No contact info"}
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-surface border border-line text-fg-muted shrink-0">
+                        Fixed
+                      </span>
+                    </div>
+                  ) : (
+                    <ShareRecipientPicker
+                      channel={channel}
+                      selectedClients={selectedClients}
+                      onClientsChange={setSelectedClients}
+                      selectedLiterals={selectedLiterals}
+                      onLiteralsChange={setSelectedLiterals}
+                    />
+                  )}
+                </div>
+
+                {/* 5. Channel-specific message body panel */}
+                {channel === "sms" && <SmsPanel formUrl={formUrl} initialMessage={initialMessage} hideLinkSection={hideLinkSection} />}
+                {channel === "email" && (
+                  <EmailPanel
+                    formName={target.name}
+                    formUrl={formUrl}
+                    initialSubject={initialSubject}
+                    initialMessage={initialMessage}
+                    hideLinkSection={hideLinkSection}
+                  />
+                )}
+                {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} initialTemplateId={initialTemplateId} />}
+                {channel === "patient_app" && <PatientAppPanel formName={target.name} />}
+              </div>
+            )}
           </div>
-
-          {/* 5. Channel-specific message body panel */}
-          {channel === "sms" && <SmsPanel formUrl={formUrl} />}
-          {channel === "email" && <EmailPanel formName={target.name} formUrl={formUrl} />}
-          {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} />}
-          {channel === "patient_app" && <PatientAppPanel formName={target.name} />}
-        </div>
-
-        {/* Sticky footer */}
-        <div className="border-t border-border px-6 py-4 flex items-center justify-between flex-shrink-0 bg-surface">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-subtle transition-colors"
-            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            disabled={isSendDisabled}
-            className="px-5 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ fontFamily: "DM Sans, sans-serif" }}
-          >
-            {channelLabels[channel]}
-          </button>
-        </div>
+          )}
       </div>
-    </>
+    </CustomSideDrawer>
   );
 }

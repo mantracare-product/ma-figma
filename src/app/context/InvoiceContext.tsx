@@ -550,13 +550,29 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const recordPayment = (paymentDataList: Omit<Payment, "id" | "createdAt">[]) => {
     const now = new Date().toISOString();
+    let currentStored: Payment[] = [];
+    try {
+      const raw = localStorage.getItem("mantra_payments_v1");
+      if (raw) currentStored = migratePayments(JSON.parse(raw));
+    } catch {}
+    const baseList = currentStored.length > 0 ? currentStored : payments;
+    const maxPayNum = baseList.reduce((max, p) => {
+      const m = /^pay_(\d+)$/.exec(String(p.id));
+      return m ? Math.max(max, parseInt(m[1], 10)) : max;
+    }, baseList.length);
+
     const createdPayments: Payment[] = paymentDataList.map((p, idx) => ({
       ...p,
-      id: `pmt-${Date.now()}-${idx}-${Math.random().toString(36).substr(2, 4)}`,
+      id: `pay_${maxPayNum + idx + 1}`,
       createdAt: now,
     }));
 
-    setPayments((prev) => [...createdPayments, ...prev]);
+    const nextPayments = [...createdPayments, ...baseList];
+    try {
+      localStorage.setItem("mantra_payments_v1", JSON.stringify(nextPayments));
+    } catch {}
+    setPayments(nextPayments);
+    window.dispatchEvent(new Event("mantra_payments_changed"));
 
     createdPayments.forEach((p) => {
       // If payment had applied credit, deduct it from client account
@@ -600,10 +616,20 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     setInvoices((prev) =>
       prev.map((inv) => {
-        const matchPmts = createdPayments.filter((p) => p.invoiceId === inv.id);
-        if (matchPmts.length === 0) return inv;
+        const matchedAllocations: Array<{ p: Payment; amt: number }> = [];
+        createdPayments.forEach((p: any) => {
+          if (Array.isArray(p.allocations) && p.allocations.length > 0) {
+            const alloc = p.allocations.find((a: any) => a.invoiceId === inv.id);
+            if (alloc && Number(alloc.amount) > 0) {
+              matchedAllocations.push({ p, amt: Number(alloc.amount) });
+            }
+          } else if (p.invoiceId === inv.id) {
+            matchedAllocations.push({ p, amt: Number(p.amount) || 0 });
+          }
+        });
+        if (matchedAllocations.length === 0) return inv;
 
-        const totalNewPaid = matchPmts.reduce((sum, p) => sum + p.amount, 0);
+        const totalNewPaid = matchedAllocations.reduce((sum, x) => sum + x.amt, 0);
         const remainingDue = Math.max(0, inv.total - (inv.amountPaid || 0));
         
         // Check for overpayment
@@ -625,7 +651,7 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ? "partial"
           : inv.status;
 
-        const lastPmt = matchPmts[matchPmts.length - 1];
+        const lastPmt = matchedAllocations[matchedAllocations.length - 1].p;
 
         const updated: ClientInvoice = {
           ...inv,
@@ -671,8 +697,18 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
 
     // Synchronize through invoiceService to trigger automations & eventBus triggers (e.g. invoice.paid)
-    createdPayments.forEach((p) => {
-      if (p.invoiceId && p.invoiceId !== "UNLINKED") {
+    createdPayments.forEach((p: any) => {
+      if (Array.isArray(p.allocations) && p.allocations.length > 0) {
+        p.allocations.forEach((alloc: any) => {
+          if (alloc.invoiceId && Number(alloc.amount) > 0) {
+            try {
+              invoiceService.recordPayment(alloc.invoiceId, Number(alloc.amount), p.method, p.note, p);
+            } catch (err) {
+              console.warn("[InvoiceContext] Error forwarding allocated payment to invoiceService:", err);
+            }
+          }
+        });
+      } else if (p.invoiceId && p.invoiceId !== "UNLINKED") {
         try {
           invoiceService.recordPayment(p.invoiceId, p.amount, p.method, p.note, p);
         } catch (err) {
@@ -692,7 +728,11 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const map = new Map<string, Payment>();
       payments.forEach((p) => map.set(p.id, p));
       storedList.forEach((p) => map.set(p.id, p));
-      return Array.from(map.values()).filter((p) => p.invoiceId === invoiceId);
+      return Array.from(map.values()).filter(
+        (p: any) =>
+          p.invoiceId === invoiceId ||
+          (Array.isArray(p.allocations) && p.allocations.some((a: any) => a.invoiceId === invoiceId))
+      );
     } catch {
       return payments.filter((p) => p.invoiceId === invoiceId);
     }
