@@ -60,6 +60,8 @@ export interface ShareFormDrawerProps {
   initialMessage?: string;
   /** Lock the Channel dropdown so the user cannot switch channels. */
   lockChannel?: boolean;
+  /** Pre-selected connected account / number. */
+  initialConnectedAccount?: string;
   onSend?: (payload: {
     formId: number;
     channel: ShareChannel;

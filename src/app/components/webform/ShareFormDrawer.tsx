@@ -1,5 +1,5 @@
 // ShareFormDrawer.tsx
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { Copy, Link2, MessageSquare, Mail, MessageCircle, AlertTriangle, Plus, Smartphone, ChevronDown, Check, Share2 } from "lucide-react";
 import { CustomSideDrawer } from "../ui/drawer";
@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import VariablePickerButton from "../process/VariablePickerButton";
+import { getStoredSmsTemplates, getStoredEmailTemplates } from "../../../lib/messagingTemplatesStore";
 import {
   ShareFormDrawerProps,
   ShareChannel,
@@ -67,19 +68,56 @@ function loadTemplates(): WhatsappTemplate[] {
 
 // ─── SMS Panel ───────────────────────────────────────────────────────────────
 
-function SmsPanel({ formUrl, initialMessage, hideLinkSection }: { formUrl: string; initialMessage?: string; hideLinkSection?: boolean }) {
+function SmsPanel({
+  formUrl,
+  initialMessage,
+  hideLinkSection,
+  initialTemplateId,
+}: {
+  formUrl: string;
+  initialMessage?: string;
+  hideLinkSection?: boolean;
+  initialTemplateId?: string;
+}) {
+  const smsTemplates = useMemo(() => getStoredSmsTemplates(), []);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(initialTemplateId || "");
   const defaultMsg = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`;
   const [message, setMessage] = useState(defaultMsg);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    setSelectedTemplateId(initialTemplateId || "");
     setMessage(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hi! Please fill out this form: ${formUrl}`);
-  }, [initialMessage, hideLinkSection, formUrl]);
+  }, [initialMessage, hideLinkSection, formUrl, initialTemplateId]);
   const charCount = message.length;
   const smsSegments = Math.ceil(charCount / 160) || 1;
 
   return (
     <div className="space-y-4">
+      {smsTemplates.length > 0 && (
+        <div>
+          <label className="block text-sm font-semibold mb-1.5" style={LABEL_STYLE}>Template</label>
+          <Select
+            value={selectedTemplateId || undefined}
+            onValueChange={(id) => {
+              setSelectedTemplateId(id);
+              const tpl = smsTemplates.find((t) => t.id === id);
+              if (tpl) setMessage(tpl.bodyText);
+            }}
+          >
+            <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+              <SelectValue placeholder="Select SMS template..." />
+            </SelectTrigger>
+            <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+              {smsTemplates.map((t) => (
+                <SelectItem key={t.id} value={t.id} className="text-xs rounded-lg cursor-pointer">
+                  {t.name} — {t.category}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-sm font-semibold" style={LABEL_STYLE}>Message</label>
@@ -115,13 +153,17 @@ function EmailPanel({
   initialSubject,
   initialMessage,
   hideLinkSection,
+  initialTemplateId,
 }: {
   formName: string;
   formUrl: string;
   initialSubject?: string;
   initialMessage?: string;
   hideLinkSection?: boolean;
+  initialTemplateId?: string;
 }) {
+  const emailTemplates = useMemo(() => getStoredEmailTemplates(), []);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(initialTemplateId || "");
   const defaultSubject = initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`;
   const defaultBody = initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`;
   const [subject, setSubject] = useState(defaultSubject);
@@ -129,12 +171,40 @@ function EmailPanel({
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    setSelectedTemplateId(initialTemplateId || "");
     setSubject(initialSubject !== undefined ? initialSubject : hideLinkSection ? "" : `${formName} — please complete this form`);
     setBody(initialMessage !== undefined ? initialMessage : hideLinkSection ? "" : `Hello,\n\nPlease complete the following form: ${formUrl}\n\nThanks!`);
-  }, [initialSubject, initialMessage, hideLinkSection, formName, formUrl]);
+  }, [initialSubject, initialMessage, hideLinkSection, formName, formUrl, initialTemplateId]);
 
   return (
     <div className="space-y-4">
+      {emailTemplates.length > 0 && (
+        <div>
+          <label className="block text-sm font-semibold mb-1.5" style={LABEL_STYLE}>Template</label>
+          <Select
+            value={selectedTemplateId || undefined}
+            onValueChange={(id) => {
+              setSelectedTemplateId(id);
+              const tpl = emailTemplates.find((t) => t.id === id);
+              if (tpl) {
+                setSubject(tpl.subject);
+                setBody(tpl.bodyText);
+              }
+            }}
+          >
+            <SelectTrigger className="w-full h-10 px-3.5 rounded-xl border-line bg-surface text-xs text-fg shadow-none">
+              <SelectValue placeholder="Select Email template..." />
+            </SelectTrigger>
+            <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
+              {emailTemplates.map((t) => (
+                <SelectItem key={t.id} value={t.id} className="text-xs rounded-lg cursor-pointer">
+                  {t.name} — {t.category}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div>
         <label className="block text-sm font-semibold mb-1.5" style={LABEL_STYLE}>Subject</label>
         <input
@@ -316,9 +386,10 @@ export default function ShareFormDrawer({
   initialSubject,
   initialMessage,
   lockChannel = false,
+  initialConnectedAccount,
 }: ShareFormDrawerProps) {
   const [channel, setChannel] = useState<ShareChannel>(initialChannel || "sms");
-  const [connectedAccount, setConnectedAccount] = useState<string>("");
+  const [connectedAccount, setConnectedAccount] = useState<string>(initialConnectedAccount || "");
   const [amountMode, setAmountMode] = useState<"balance" | "custom">(initialAmountMode || "balance");
   const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
   const [customInputType, setCustomInputType] = useState<"amount" | "percent">("amount");
@@ -334,7 +405,7 @@ export default function ShareFormDrawer({
   useEffect(() => {
     if (target) {
       setChannel(initialChannel || "sms");
-      setConnectedAccount("");
+      setConnectedAccount(initialConnectedAccount || "");
       setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
       setSelectedLiterals([]);
       setAmountMode(initialAmountMode || "balance");
@@ -344,7 +415,7 @@ export default function ShareFormDrawer({
         paymentAmountConfig ? String(Math.round(paymentAmountConfig.balanceDue * 100) / 100) : ""
       );
     }
-  }, [target?.id, target?.name, fixedClient?.id, initialChannel, initialClients?.length, paymentAmountConfig?.balanceDue, initialAmountMode]);
+  }, [target?.id, target?.name, fixedClient?.id, initialChannel, initialConnectedAccount, initialClients?.length, paymentAmountConfig?.balanceDue, initialAmountMode]);
 
   if (!target) return null;
 
@@ -690,11 +761,18 @@ export default function ShareFormDrawer({
                         <SelectValue placeholder={`Select ${CHANNEL_CONFIG[channel].label} account...`} />
                       </SelectTrigger>
                       <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg max-h-60">
-                        {CONNECTED_ACCOUNTS[channel]?.map((acc) => (
-                          <SelectItem key={acc.value} value={acc.value} className="text-xs rounded-lg cursor-pointer">
-                            {acc.label}
-                          </SelectItem>
-                        ))}
+                        {(() => {
+                          const base = CONNECTED_ACCOUNTS[channel] || [];
+                          const list =
+                            initialConnectedAccount && !base.some((a) => a.value === initialConnectedAccount)
+                              ? [{ value: initialConnectedAccount, label: initialConnectedAccount }, ...base]
+                              : base;
+                          return list.map((acc) => (
+                            <SelectItem key={acc.value} value={acc.value} className="text-xs rounded-lg cursor-pointer">
+                              {acc.label}
+                            </SelectItem>
+                          ));
+                        })()}
                       </SelectContent>
                     </Select>
                   </div>
@@ -731,7 +809,7 @@ export default function ShareFormDrawer({
                 </div>
 
                 {/* 5. Channel-specific message body panel */}
-                {channel === "sms" && <SmsPanel formUrl={formUrl} initialMessage={initialMessage} hideLinkSection={hideLinkSection} />}
+                {channel === "sms" && <SmsPanel formUrl={formUrl} initialMessage={initialMessage} hideLinkSection={hideLinkSection} initialTemplateId={initialTemplateId} />}
                 {channel === "email" && (
                   <EmailPanel
                     formName={target.name}
@@ -739,6 +817,7 @@ export default function ShareFormDrawer({
                     initialSubject={initialSubject}
                     initialMessage={initialMessage}
                     hideLinkSection={hideLinkSection}
+                    initialTemplateId={initialTemplateId}
                   />
                 )}
                 {channel === "whatsapp" && <WhatsAppPanel onCloseDrawer={onClose} initialTemplateId={initialTemplateId} />}

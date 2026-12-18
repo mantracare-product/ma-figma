@@ -2216,6 +2216,7 @@ export default function Chats() {
     templateId?: string;
     subject?: string;
     message?: string;
+    connectedAccount?: string;
   } | null>(null);
 
   const filteredSmsTemplates = useMemo(() => {
@@ -4074,15 +4075,36 @@ export default function Chats() {
           }
           customFilterModalContent={undefined}
           secondaryActions={
-            channelFilter === "email" && subMode === "inbox" && chatAudience === "contact" ? (
-              <button
-                type="button"
-                onClick={() => toast.success("Mailbox synchronized")}
-                className="h-[36px] w-[36px] bg-surface hover:bg-surface-subtle border border-border rounded-xl flex items-center justify-center text-fg-tertiary hover:text-fg transition-colors shadow-2xs cursor-pointer shrink-0"
-                title="Synchronize mailbox"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+            chatAudience === "contact" &&
+            subMode === "inbox" &&
+            (channelFilter === "whatsapp" || channelFilter === "sms" || channelFilter === "email") ? (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShareTemplateState({
+                      name: "Share Template",
+                      channel: channelFilter as ShareChannel,
+                      connectedAccount: numberFilter || availableNumbersForChannel[0] || "",
+                    })
+                  }
+                  className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl flex items-center gap-1.5 text-xs font-semibold text-fg-soft-alt hover:text-fg transition-colors shadow-2xs cursor-pointer shrink-0"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <Share2 className="w-3.5 h-3.5 text-primary-fg-600" />
+                  <span>Share Template</span>
+                </button>
+                {channelFilter === "email" && (
+                  <button
+                    type="button"
+                    onClick={() => toast.success("Mailbox synchronized")}
+                    className="h-[36px] w-[36px] bg-surface hover:bg-surface-subtle border border-border rounded-xl flex items-center justify-center text-fg-tertiary hover:text-fg transition-colors shadow-2xs cursor-pointer shrink-0"
+                    title="Synchronize mailbox"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             ) : undefined
           }
           primaryAction={
@@ -5599,6 +5621,7 @@ export default function Chats() {
         hideLinkSection={true}
         lockChannel={true}
         initialChannel={shareTemplateState?.channel}
+        initialConnectedAccount={shareTemplateState?.connectedAccount}
         initialTemplateId={shareTemplateState?.templateId}
         initialSubject={shareTemplateState?.subject}
         initialMessage={shareTemplateState?.message}
