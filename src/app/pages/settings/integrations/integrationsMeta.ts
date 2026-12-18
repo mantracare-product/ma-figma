@@ -3,6 +3,7 @@ import { INTEGRATIONS_REGISTRY, type SyncCapability } from "../../../../lib/inte
 export type MarketplaceCategoryId =
   | "all"
   | "telephony"
+  | "video-meetings"
   | "ehr"
   | "crm"
   | "mailbox"
@@ -22,6 +23,7 @@ export const CATEGORY_DEFINITIONS: {
   subtitle: string;
 }[] = [
   { id: "telephony", label: "Telephony", subtitle: "Numbers, routing and providers" },
+  { id: "video-meetings", label: "Video Meetings", subtitle: "Zoom, Meet, Teams and meeting links" },
   { id: "ehr", label: "EHR", subtitle: "Patient records and scheduling" },
   { id: "crm", label: "CRM / Data Source", subtitle: "Leads, deals and contacts" },
   { id: "mailbox", label: "Mailbox", subtitle: "Email sync into your CRM" },
@@ -31,6 +33,7 @@ export const CATEGORY_DEFINITIONS: {
 
 export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
   telephony: "Telephony",
+  "video-meetings": "Video Meetings",
   ehr: "EHR",
   crm: "CRM / Data Source",
   mailbox: "Mailbox",
@@ -104,6 +107,8 @@ export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
 export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
   telephony:
     "Use this provider for the numbers your AI agents answer and call from. Calls are routed by priority and country, recorded, and transcribed into Calls, so every conversation is searchable.",
+  "video-meetings":
+    "Create a meeting link for every online session automatically. Connect one or more accounts, pick a default, and the join link is added to appointments, reminders and the client portal.",
   ehr:
     "Let your AI receptionist work directly with patient records. It looks up clients, books and moves appointments, sends reminders, and writes call notes back, so your front desk stops re-typing what the agent already captured.",
   crm:
@@ -124,6 +129,11 @@ export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
     { id: "tel.inbound", label: "Inbound call routing", description: "Route incoming patient calls by priority, country, and agent workflow.", direction: "inbound" },
     { id: "tel.outbound", label: "Outbound AI calling", description: "Place automated follow-up and reminder calls from your assigned numbers.", direction: "outbound" },
     { id: "tel.recording", label: "Call recording and transcripts", description: "Record calls and transcribe every conversation into Calls.", direction: "inbound" },
+  ],
+  "video-meetings": [
+    { id: "vm.links", label: "Auto-create meeting links", description: "Generate a join link when an online appointment is booked.", direction: "outbound" },
+    { id: "vm.accounts", label: "Multiple accounts", description: "Connect several host accounts and choose a default.", direction: "outbound" },
+    { id: "vm.reminders", label: "Reminders with join link", description: "Include the join link in reminders and the client portal.", direction: "outbound" },
   ],
   ehr: [
     { id: "ehr.booking", label: "Book appointments from calls", description: "Schedule and reschedule patient visits directly in your EHR.", direction: "two-way" },

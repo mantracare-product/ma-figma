@@ -53,6 +53,7 @@ import {
   getStoredIntegrationConfig,
 } from "../../lib/integrationsRegistry";
 import IntegrationConfigDrawer from "../components/settings/IntegrationConfigDrawer";
+import { VIDEO_PROVIDERS, isVideoProviderConnected } from "../../lib/videoMeetingsStore";
 import IntegrationsPage from "./settings/integrations/IntegrationsPage";
 import AddOrBuyNumberDrawer, {
   type AddOrBuyMode,
@@ -437,7 +438,7 @@ interface Integration {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "mailbox" | "sms" | "marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing";
   connected: boolean;
   credentials?: Record<string, string>;
   processes?: string[];
@@ -3442,6 +3443,9 @@ export default function Settings() {
     { id: "zadarma", name: "Zadarma", description: "SIP trunk and VoIP provider", category: "telephony", connected: false },
     { id: "other-telephony", name: "Other Provider", description: "Custom telephony provider", category: "telephony", connected: false },
 
+    // Video Meetings (status is derived from connected accounts in videoMeetingsStore)
+    ...VIDEO_PROVIDERS.map((p) => ({ id: p.id, name: p.name, description: p.description, category: "video-meetings" as const, connected: isVideoProviderConnected(p.id) })),
+
     // Mailbox
     { id: "gmail", name: "Gmail", description: "Google email service for business communication", category: "mailbox", connected: true },
     { id: "outlook", name: "Outlook", description: "Microsoft email and calendar integration", category: "mailbox", connected: false },
@@ -3454,7 +3458,7 @@ export default function Settings() {
     { id: "meta-leads", name: "Meta Lead Ads", description: "Pull leads from your Meta Ad campaigns automatically", category: "marketing", connected: false },
     { id: "whatsapp-business", name: "WhatsApp Business", description: "Send and receive WhatsApp messages, manage templates, and automate conversations", category: "marketing", connected: false },
   ]);
-  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "mailbox" | "sms" | "marketing">("telephony");
+  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing">("telephony");
   const [integrationSearchQuery, setIntegrationSearchQuery] = useState("");
   const [selectedRegistryDef, setSelectedRegistryDef] = useState<IntegrationDefinition | null>(null);
   const [isRegistryDrawerOpen, setIsRegistryDrawerOpen] = useState(false);
@@ -10961,9 +10965,9 @@ export default function Settings() {
                   )}
 
                   {/* Actions */}
-                  {selectedIntegration.category !== "telephony" && (
+                  {(selectedIntegration.category as string) !== "telephony" && (
                   <div className="flex gap-3 pt-4 border-t border-border">
-                    {selectedIntegration.category !== "telephony" && (
+                    {(selectedIntegration.category as string) !== "telephony" && (
                       <Tooltip text="Discard changes and close setup.">
                         <Button
                           variant="outline"

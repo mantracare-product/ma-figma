@@ -15,6 +15,8 @@ interface IntegrationCardProps {
   includedInPlan?: boolean;
   hideRecommendedTag?: boolean;
   hideIncludedInPlanTag?: boolean;
+  /** Video Meetings: number of connected accounts, shown on the card. */
+  accountCount?: number;
   onOpenDetails: (id: string) => void;
   onManage: (id: string) => void;
 }
@@ -53,6 +55,7 @@ export default function IntegrationCard({
   includedInPlan = false,
   hideRecommendedTag = false,
   hideIncludedInPlanTag = false,
+  accountCount,
   onOpenDetails,
   onManage,
 }: IntegrationCardProps) {
@@ -114,6 +117,11 @@ export default function IntegrationCard({
           {showRecommendedTag && (
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700-alt">
               Recommended
+            </span>
+          )}
+          {accountCount !== undefined && accountCount > 0 && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-fg-tertiary-alt2">
+              {accountCount} account{accountCount === 1 ? "" : "s"}
             </span>
           )}
           {showIncludedTag && (

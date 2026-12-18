@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { isVideoProviderId, isVideoProviderConnected, VIDEO_MEETINGS_EVENT } from "../../../../lib/videoMeetingsStore";
 import {
   INTEGRATIONS_REGISTRY,
   getStoredIntegrationConfig,
@@ -9,7 +10,7 @@ export interface IntegrationListItem {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "mailbox" | "sms" | "marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing";
   connected: boolean;
   credentials?: Record<string, any>;
 }
@@ -21,7 +22,9 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
     const onUpdated = () => setRevision((r) => r + 1);
     window.addEventListener("mantra:integration_updated", onUpdated);
     window.addEventListener("storage", onUpdated);
+    window.addEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
     return () => {
+      window.removeEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
       window.removeEventListener("mantra:integration_updated", onUpdated);
       window.removeEventListener("storage", onUpdated);
     };
@@ -32,6 +35,10 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
     const registryIds = new Set(INTEGRATIONS_REGISTRY.map((d) => d.id));
 
     for (const item of integrations) {
+      if (isVideoProviderId(item.id)) {
+        map[item.id] = { connected: isVideoProviderConnected(item.id), storedConfig: null };
+        continue;
+      }
       if (registryIds.has(item.id)) {
         const stored = getStoredIntegrationConfig(item.id);
         let connected = stored.connected;

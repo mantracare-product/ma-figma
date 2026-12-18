@@ -5,6 +5,7 @@ import IntegrationLogo from "./IntegrationLogo";
 
 const HERO_CATEGORY_DESCRIPTIONS: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
   telephony: "Numbers and providers for AI calling",
+  "video-meetings": "Zoom, Meet, Teams and meeting links",
   ehr: "Records and scheduling systems",
   crm: "Leads, contacts and deals",
   mailbox: "Sync your business inbox",

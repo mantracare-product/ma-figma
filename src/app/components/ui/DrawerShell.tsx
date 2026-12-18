@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
@@ -21,6 +21,9 @@ export interface DrawerShellProps {
   children: React.ReactNode;
 }
 
+/** Open drawers, topmost last. Esc and focus trapping only act on the topmost one. */
+const DRAWER_STACK: string[] = [];
+
 export default function DrawerShell({
   isOpen,
   onClose,
@@ -39,19 +42,69 @@ export default function DrawerShell({
   isModal = false,
   children,
 }: DrawerShellProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef(`drawer_${Math.random().toString(36).slice(2)}`);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
+    const id = idRef.current;
     const prevOverflow = document.body.style.overflow;
+    const prevFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
+    DRAWER_STACK.push(id);
+
+    const focusables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      ).filter((el) => el.offsetParent !== null);
+
+    // Move focus into the drawer unless something inside already has it.
+    const t = window.setTimeout(() => {
+      if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
+        (focusables().find((el) => !el.hasAttribute("data-drawer-close")) ?? panelRef.current)?.focus();
+      }
+    }, 0);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // Only the topmost drawer reacts, so stacked drawers close one at a time.
+      if (DRAWER_STACK[DRAWER_STACK.length - 1] !== id) return;
+      if (e.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const els = focusables();
+        if (els.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus();
+          return;
+        }
+        const first = els[0];
+        const last = els[els.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey && (active === first || !panelRef.current.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !panelRef.current.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      window.clearTimeout(t);
+      const idx = DRAWER_STACK.lastIndexOf(id);
+      if (idx >= 0) DRAWER_STACK.splice(idx, 1);
+      document.body.style.overflow = DRAWER_STACK.length > 0 ? "hidden" : prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (prevFocus && document.contains(prevFocus)) prevFocus.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -78,6 +131,11 @@ export default function DrawerShell({
 
       {/* Modal Popup Panel */}
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
         className={`relative w-full ${width || "max-w-2xl"} max-h-[90vh] max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:rounded-b-none bg-surface rounded-2xl shadow-2xl border border-line-alt flex flex-col z-50 overflow-hidden animate-in zoom-in-95 duration-200`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
@@ -153,6 +211,11 @@ export default function DrawerShell({
       {/* Drawer Panel */}
       <div
         data-drawer-panel
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
         className={`relative w-full ${width} max-md:max-w-none! bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
@@ -161,6 +224,7 @@ export default function DrawerShell({
           <button
             type="button"
             onClick={handleAttemptClose}
+            data-drawer-close
             className="w-10 h-10 max-md:rounded-full rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close drawer"

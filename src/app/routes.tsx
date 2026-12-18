@@ -1,11 +1,17 @@
 import { lazy, Suspense, ComponentType } from "react";
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import MainLayout from "./components/layout/MainLayout";
 import AdminLayout from "./components/layout/AdminLayout";
 import SettingsGuard from "./components/auth/SettingsGuard";
 import Login from "./pages/auth/Login";
 import PageContentLoader from "./components/layout/PageContentLoader";
+
+/** Public deep link: /integrations?category=video-meetings&provider=zoom&drawer=config */
+function IntegrationsRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/settings/integrations${search}`} replace />;
+}
 
 const PageLoading = () => <PageContentLoader />;
 
@@ -295,6 +301,7 @@ export const router = createBrowserRouter([
               { path: "billing", Component: Settings },
               { path: "billing/:subtab", Component: Settings },
               { path: "receptionist", element: <Navigate to="/settings/reception" replace /> },
+              { path: "integrations", Component: IntegrationsRedirect },
               { path: "account/notifications", element: <Navigate to="/settings/notifications" replace /> },
             ],
           },

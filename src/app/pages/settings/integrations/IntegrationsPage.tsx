@@ -21,6 +21,9 @@ import IntegrationCard from "./components/IntegrationCard";
 import CategoryTiles from "./components/CategoryTiles";
 import IntegrationDetailsDrawer from "./components/IntegrationDetailsDrawer";
 import CategoryDetailDrawer from "./components/CategoryDetailDrawer";
+import VideoMeetingDetailsDrawer from "./components/VideoMeetingDetailsDrawer";
+import VideoMeetingConfigDrawer from "../../../components/integrations/VideoMeetingConfigDrawer";
+import { getVideoAccounts, isVideoProviderId } from "../../../../lib/videoMeetingsStore";
 
 export interface ExistingPhoneRow {
   id: number | string;
@@ -49,6 +52,7 @@ interface IntegrationsPageProps {
 
 const VALID_CATS = new Set<MarketplaceCategoryId>([
   "telephony",
+  "video-meetings",
   "ehr",
   "crm",
   "mailbox",
@@ -70,7 +74,8 @@ export default function IntegrationsPage({
   const [searchParams, setSearchParams] = useSearchParams();
   const topAnchorRef = useRef<HTMLDivElement>(null);
 
-  const rawCat = (searchParams.get("cat") || "telephony").toLowerCase() as MarketplaceCategoryId;
+  // `category` is the public deep-link param (/integrations?category=video-meetings); `cat` is the legacy one.
+  const rawCat = (searchParams.get("category") || searchParams.get("cat") || "telephony").toLowerCase() as MarketplaceCategoryId;
   const searchQuery = searchParams.get("q") || "";
   const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "telephony";
 
@@ -125,6 +130,29 @@ export default function IntegrationsPage({
     }
   }, [openDetailsRequest]);
 
+  // Video Meetings drawers: details (tabs) and accounts config. Deep link:
+  // ?category=video-meetings&provider=zoom&drawer=config
+  const [videoConfigProviderId, setVideoConfigProviderId] = useState<string | null>(null);
+  const deepLinkHandled = useRef<string>("");
+  useEffect(() => {
+    const provider = searchParams.get("provider");
+    const drawer = searchParams.get("drawer");
+    const key = `${provider}|${drawer}`;
+    if (!provider || !isVideoProviderId(provider) || deepLinkHandled.current === key) return;
+    deepLinkHandled.current = key;
+    if (drawer === "config") setVideoConfigProviderId(provider);
+    else setDetailsDrawerIntegrationId(provider);
+  }, [searchParams]);
+
+  const handleManage = (id: string) => {
+    if (isVideoProviderId(id)) {
+      setDetailsDrawerIntegrationId(null);
+      setVideoConfigProviderId(id);
+      return;
+    }
+    onOpenExistingConfig(id);
+  };
+
   const [testCallNumber, setTestCallNumber] = useState<AccountPhoneNumber | null>(null);
   const [activeTestNumberId, setActiveTestNumberId] = useState<string | number>("test-line-1");
   const [copiedNumber, setCopiedNumber] = useState("");
@@ -149,6 +177,7 @@ export default function IntegrationsPage({
   const categoryCounts = useMemo(() => {
     const counts: Record<Exclude<MarketplaceCategoryId, "all">, number> = {
       telephony: 0,
+      "video-meetings": 0,
       ehr: 0,
       crm: 0,
       mailbox: 0,
@@ -368,7 +397,8 @@ export default function IntegrationsPage({
                   isRecommended={cmsMetaMap[item.id]?.isRecommended}
                   includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                   onOpenDetails={handleOpenDetails}
-                  onManage={onOpenExistingConfig}
+                  onManage={handleManage}
+                  accountCount={isVideoProviderId(item.id) ? getVideoAccounts(item.id).length : undefined}
                 />
               ))}
             </div>
@@ -435,7 +465,8 @@ export default function IntegrationsPage({
                 includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                 hideRecommendedTag={true}
                 onOpenDetails={handleOpenDetails}
-                onManage={onOpenExistingConfig}
+                onManage={handleManage}
+                  accountCount={isVideoProviderId(item.id) ? getVideoAccounts(item.id).length : undefined}
               />
             ))}
           </div>
@@ -478,7 +509,8 @@ export default function IntegrationsPage({
                 includedInPlan={true}
                 hideIncludedInPlanTag={true}
                 onOpenDetails={handleOpenDetails}
-                onManage={onOpenExistingConfig}
+                onManage={handleManage}
+                  accountCount={isVideoProviderId(item.id) ? getVideoAccounts(item.id).length : undefined}
               />
             ))}
           </div>
@@ -516,7 +548,8 @@ export default function IntegrationsPage({
                       isRecommended={cmsMetaMap[item.id]?.isRecommended}
                       includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                       onOpenDetails={handleOpenDetails}
-                      onManage={onOpenExistingConfig}
+                      onManage={handleManage}
+                  accountCount={isVideoProviderId(item.id) ? getVideoAccounts(item.id).length : undefined}
                     />
                   ))}
                 </div>
@@ -594,7 +627,8 @@ export default function IntegrationsPage({
                   isRecommended={cmsMetaMap[item.id]?.isRecommended}
                   includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                   onOpenDetails={handleOpenDetails}
-                  onManage={onOpenExistingConfig}
+                  onManage={handleManage}
+                  accountCount={isVideoProviderId(item.id) ? getVideoAccounts(item.id).length : undefined}
                 />
               ))}
             </div>
@@ -626,8 +660,34 @@ export default function IntegrationsPage({
       />
 
       {/* Integration Details Slide-Over Drawer */}
+      <VideoMeetingDetailsDrawer
+        isOpen={Boolean(drawerTargetIntegration) && isVideoProviderId(drawerTargetIntegration?.id || "")}
+        providerId={drawerTargetIntegration && isVideoProviderId(drawerTargetIntegration.id) ? drawerTargetIntegration.id : null}
+        onClose={handleCloseDetails}
+        onBackToCategory={
+          detailsSourceCategory
+            ? () => {
+                const targetCat = detailsSourceCategory;
+                setDetailsDrawerIntegrationId(null);
+                setDetailsSourceCategory(null);
+                setCategoryDrawerId(targetCat);
+              }
+            : undefined
+        }
+        onOpenConfig={(id) => {
+          setDetailsDrawerIntegrationId(null);
+          setDetailsSourceCategory(null);
+          setVideoConfigProviderId(id);
+        }}
+      />
+      <VideoMeetingConfigDrawer
+        isOpen={Boolean(videoConfigProviderId)}
+        providerId={videoConfigProviderId}
+        onClose={() => setVideoConfigProviderId(null)}
+      />
+
       <IntegrationDetailsDrawer
-        isOpen={Boolean(drawerTargetIntegration)}
+        isOpen={Boolean(drawerTargetIntegration) && !isVideoProviderId(drawerTargetIntegration?.id || "")}
         integration={drawerTargetIntegration}
         connected={drawerTargetConnected}
         onClose={handleCloseDetails}

@@ -58,6 +58,7 @@ export default function AdminIntegrations() {
   const categoryCounts = useMemo(() => {
     const counts: Record<Exclude<MarketplaceCategoryId, "all">, number> = {
       telephony: 0,
+      "video-meetings": 0,
       ehr: 0,
       crm: 0,
       mailbox: 0,

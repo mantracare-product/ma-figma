@@ -1,5 +1,6 @@
 import React from "react";
 import { INTEGRATION_META } from "../integrationsMeta";
+import { getVideoProvider } from "../../../../../lib/videoMeetingsStore";
 
 interface IntegrationLogoProps {
   id: string;
@@ -15,8 +16,9 @@ export default function IntegrationLogo({
   className = "",
 }: IntegrationLogoProps) {
   const meta = INTEGRATION_META[id];
-  const letter = meta?.letter || name.charAt(0).toUpperCase();
-  const color = meta?.color || "#475569";
+  const video = getVideoProvider(id);
+  const letter = meta?.letter || video?.letter || name.charAt(0).toUpperCase();
+  const color = meta?.color || video?.color || "#475569";
 
   const boxSize =
     size === "lg"
