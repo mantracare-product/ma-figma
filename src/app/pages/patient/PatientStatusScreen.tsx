@@ -1,3 +1,4 @@
+import ClientResourcesStrip from "../../components/resources/ClientResourcesStrip";
 import React, { useState, useEffect, useMemo } from "react";
 import { useOutletContext, useNavigate, Link } from "react-router";
 import {
@@ -700,6 +701,8 @@ export default function PatientStatusScreen() {
           </div>
         </div>
       )}
+
+      {activeClient && <ClientResourcesStrip client={activeClient as any} />}
 
       {/* ─────────────────────────────────────────────────────────── */}
       {/* ── 2. HERO CARE STAGE CARD (Clean, Focused, Sketch-Aligned) ── */}

@@ -21,6 +21,7 @@ import {
   Bot,
   MessageSquare,
   CheckSquare,
+  BookOpen,
 } from "lucide-react";
 import { toast } from "sonner";
 import maLogo from "../../../imports/ma_logo-1.png";
@@ -300,6 +301,7 @@ export default function PatientPortalLayout() {
     ...(portalSettings.features.documents ? [{ to: "/patient/documents", label: "Documents", icon: FileText }] : []),
     ...(portalSettings.features.forms ? [{ to: "/patient/forms", label: "Forms", icon: ClipboardList }] : []),
     ...(portalSettings.features.billing ? [{ to: "/patient/bill", label: "Billing", icon: Receipt }] : []),
+    ...(portalSettings.features.resources ? [{ to: "/patient/resources", label: "Resources", icon: BookOpen }] : []),
     ...(portalSettings.features.messages ? [{ to: "/patient/messages", label: "Messages", icon: MessageSquare }] : []),
   ];
 

@@ -15,6 +15,7 @@ import {
   Bot,
   ShieldCheck,
   ExternalLink,
+  BookOpen,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -78,6 +79,12 @@ const FEATURE_ITEMS: Array<{
     label: "Billing & Payments",
     description: "Allow patients to view itemized statements and pay bills online.",
     icon: Receipt,
+  },
+  {
+    key: "resources",
+    label: "Resources",
+    description: "Show guides, videos and files that you mark as visible to clients.",
+    icon: BookOpen,
   },
   {
     key: "careBot",

@@ -69,6 +69,7 @@ import {
 } from "../../../lib/appointmentBooking";
 import { getAppointmentChannelLabel } from "../../../lib/appointmentService";
 import { fmtDate } from "../../../lib/dateFmt";
+import ClientResourcesStrip from "../../components/resources/ClientResourcesStrip";
 import AppointmentPaymentSheet from "../../components/payments/AppointmentPaymentSheet";
 import { formatMoney } from "../../components/payments/PaymentSheet";
 import { useVideoMeetings } from "../../../lib/videoMeetingsStore";
@@ -901,6 +902,10 @@ export default function PatientBookingScreen() {
           <span>+ Book appointment</span>
         </button>
       </div>
+
+      {activeTab === "upcoming" && upcomingAppts.length > 0 && activeClient && (
+        <ClientResourcesStrip client={activeClient as any} title="Prepare for your visit" limit={2} />
+      )}
 
       {/* ── Tab Switcher: Upcoming vs Past (Matches media_1792996748102.png) ── */}
       <div className="flex items-center gap-6 border-b border-line-subtle">
