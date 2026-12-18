@@ -62,3 +62,12 @@ Zoom and Meet accounts; services both / online-only / in-person-only; QR "Front 
 - View mode wraps the existing detail drawer to keep notes, documents, invoices and calls.
 - Signature, drawing and file form fields are captured as typed text in task forms.
 - Rich text uses a safe mini-syntax (bold, italic, links, lists), not full WYSIWYG.
+
+## Round 2
+
+- Video providers reuse `IntegrationDetailsDrawer` (Connect footer, no tabs) and the shared `Drawer` Configure pattern (`VideoMeetingConfigDrawer`, Accounts only). `VideoMeetingDetailsDrawer` deleted.
+- Book appointment (`AppointmentDrawer.tsx`): numbered, draggable section cards via `DraggableOverviewSections`, stage ribbon header, no Activity or extra tabs, nothing prefilled except the workflow. Insurance card (`AppointmentClaimCard`) removed from the detail drawer and deleted from `ClaimsLinks.tsx`; other claims features untouched.
+- Tasks: `TaskFormsPicker variant="chip"` in the quick-create modal; the row variant stays in the drawer.
+- Resources: For Team / For Contacts toggle and Type dropdown with counts, both stored in the URL (`?audience=&type=`). Add/Edit drawer uses `PremiumSelect`, chip audience picker, collapsible Source row.
+- Mantra Pages: `MantraPageDrawer` (view + edit), `PageSectionsView`, `pageTemplates.ts`; round-1 `PageRenderer` and `PageBuilderDrawer` deleted. Old pages migrate through `migratePage`. No public URL.
+- Not browser-verified: the extension was disconnected. Type-check shows no new errors versus baseline.
