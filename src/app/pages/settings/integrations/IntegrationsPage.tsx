@@ -21,9 +21,8 @@ import IntegrationCard from "./components/IntegrationCard";
 import CategoryTiles from "./components/CategoryTiles";
 import IntegrationDetailsDrawer from "./components/IntegrationDetailsDrawer";
 import CategoryDetailDrawer from "./components/CategoryDetailDrawer";
-import VideoMeetingDetailsDrawer from "./components/VideoMeetingDetailsDrawer";
 import VideoMeetingConfigDrawer from "../../../components/integrations/VideoMeetingConfigDrawer";
-import { getVideoAccounts, isVideoProviderId } from "../../../../lib/videoMeetingsStore";
+import { getVideoAccounts, getVideoProvider, isVideoProviderId } from "../../../../lib/videoMeetingsStore";
 
 export interface ExistingPhoneRow {
   id: number | string;
@@ -301,6 +300,25 @@ export default function IntegrationsPage({
     if (!detailsDrawerIntegrationId) return null;
     return integrations.find((i) => i.id === detailsDrawerIntegrationId) || null;
   }, [detailsDrawerIntegrationId, integrations]);
+
+  // Video providers feed the shared details drawer with provider config only.
+  const videoStaticContent = useMemo(() => {
+    const id = drawerTargetIntegration?.id;
+    const p = id && isVideoProviderId(id) ? getVideoProvider(id) : null;
+    if (!p) return undefined;
+    return {
+      rating: p.rating,
+      sections: [
+        {
+          id: `${p.id}-what`,
+          heading: `What ${p.name} does in MantraAssist`,
+          description: p.description,
+          keyPoints: p.features.map((f, i) => ({ id: `${p.id}-f${i}`, title: f.title, description: f.description, resourceType: "none" as const })),
+        },
+      ],
+    };
+  }, [drawerTargetIntegration?.id]);
+
 
   const drawerTargetConnected = drawerTargetIntegration
     ? statusMap[drawerTargetIntegration.id]?.connected ?? drawerTargetIntegration.connected
@@ -660,35 +678,21 @@ export default function IntegrationsPage({
       />
 
       {/* Integration Details Slide-Over Drawer */}
-      <VideoMeetingDetailsDrawer
-        isOpen={Boolean(drawerTargetIntegration) && isVideoProviderId(drawerTargetIntegration?.id || "")}
-        providerId={drawerTargetIntegration && isVideoProviderId(drawerTargetIntegration.id) ? drawerTargetIntegration.id : null}
-        onClose={handleCloseDetails}
-        onBackToCategory={
-          detailsSourceCategory
-            ? () => {
-                const targetCat = detailsSourceCategory;
-                setDetailsDrawerIntegrationId(null);
-                setDetailsSourceCategory(null);
-                setCategoryDrawerId(targetCat);
-              }
-            : undefined
-        }
-        onOpenConfig={(id) => {
-          setDetailsDrawerIntegrationId(null);
-          setDetailsSourceCategory(null);
-          setVideoConfigProviderId(id);
-        }}
-      />
       <VideoMeetingConfigDrawer
         isOpen={Boolean(videoConfigProviderId)}
         providerId={videoConfigProviderId}
         onClose={() => setVideoConfigProviderId(null)}
+        onHowItWorks={(id) => {
+          setDetailsSourceCategory(null);
+          setDetailsDrawerIntegrationId(id);
+        }}
       />
 
       <IntegrationDetailsDrawer
-        isOpen={Boolean(drawerTargetIntegration) && !isVideoProviderId(drawerTargetIntegration?.id || "")}
+        isOpen={Boolean(drawerTargetIntegration)}
         integration={drawerTargetIntegration}
+        staticContent={videoStaticContent}
+        connectLabel={drawerTargetIntegration && isVideoProviderId(drawerTargetIntegration.id) ? "Connect" : undefined}
         connected={drawerTargetConnected}
         onClose={handleCloseDetails}
         onBackToCategory={
@@ -705,6 +709,10 @@ export default function IntegrationsPage({
           // Close the details drawer first so the config drawer isn't hidden behind it
           setDetailsDrawerIntegrationId(null);
           setDetailsSourceCategory(null);
+          if (isVideoProviderId(id)) {
+            setVideoConfigProviderId(id);
+            return;
+          }
           onOpenExistingConfig(id);
         }}
       />

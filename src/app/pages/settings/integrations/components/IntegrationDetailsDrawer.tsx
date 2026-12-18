@@ -16,6 +16,10 @@ interface IntegrationDetailsDrawerProps {
   onClose: () => void;
   onBackToCategory?: () => void;
   onContinueOrManage: (integrationId: string) => void;
+  /** Provider-config content for integrations that are not managed through the CMS (e.g. video meetings). */
+  staticContent?: { rating?: string; sections: FeatureUpgradeSection[] };
+  /** Footer label when not connected. Defaults to "Continue". */
+  connectLabel?: string;
 }
 
 export default function IntegrationDetailsDrawer({
@@ -25,6 +29,8 @@ export default function IntegrationDetailsDrawer({
   onClose,
   onBackToCategory,
   onContinueOrManage,
+  staticContent,
+  connectLabel = "Continue",
 }: IntegrationDetailsDrawerProps) {
   const navigate = useNavigate();
   const { entries: cmsEntries } = useFeatureUpgradeCms();
@@ -42,6 +48,7 @@ export default function IntegrationDetailsDrawer({
   }, [cmsEntries, integration]);
 
   const cmsSections = useMemo<FeatureUpgradeSection[]>(() => {
+    if (integration && !cmsEntry && staticContent) return staticContent.sections;
     if (!integration || !cmsEntry) return [];
     if (cmsEntry.sections && cmsEntry.sections.length > 0) {
       return cmsEntry.sections;
@@ -65,14 +72,14 @@ export default function IntegrationDetailsDrawer({
         keyPoints: items,
       },
     ];
-  }, [cmsEntry, integration]);
+  }, [cmsEntry, integration, staticContent]);
 
   if (!integration) return null;
 
   const headerTitle = cmsEntry?.headerTitle?.trim() || integration.name;
   const headerDescription =
     cmsEntry?.headerDescription?.trim() || integration.description;
-  const rating = cmsEntry?.rating?.trim();
+  const rating = cmsEntry?.rating?.trim() || staticContent?.rating?.trim();
   const isRecommended = Boolean(cmsEntry?.isRecommended);
   const includedInPlan = Boolean(cmsEntry?.includedInPlan);
   const requiresUpgrade = !includedInPlan && !connected;
@@ -217,7 +224,7 @@ export default function IntegrationDetailsDrawer({
           onClick={() => onContinueOrManage(integration.id)}
           className="h-9 px-5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          {connected ? "Manage" : "Continue"}
+          {connected ? "Manage" : connectLabel}
         </button>
       )}
     </div>
