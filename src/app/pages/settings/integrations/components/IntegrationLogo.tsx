@@ -49,6 +49,61 @@ export default function IntegrationLogo({
       ? "text-xs"
       : "text-lg";
 
+  const videoMarks: Record<string, React.ReactNode> = {
+    zoom: (
+      <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#0B5CFF" />
+        <rect x="9" y="16" width="19" height="16" rx="4" fill="#fff" />
+        <path d="M30 21.5l9-5.5v16l-9-5.5z" fill="#fff" />
+      </svg>
+    ),
+    "google-meet": (
+      <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
+        <path fill="#00832D" d="M6 29h11v12H10a4 4 0 01-4-4z" />
+        <path fill="#0066DA" d="M6 19v10h11V19z" />
+        <path fill="#E94235" d="M17 7H10a4 4 0 00-4 4v8h11z" />
+        <path fill="#2684FC" d="M17 19v10h11V19z" />
+        <path fill="#00AC47" d="M17 7h18a4 4 0 014 4v8H17z" opacity=".0" />
+        <path fill="#FFBA00" d="M17 7h14a4 4 0 014 4v8H17z" />
+        <path fill="#00AC47" d="M17 29h18v8a4 4 0 01-4 4H17z" />
+        <path fill="#00AC47" d="M35 19l7-6v22l-7-6z" />
+      </svg>
+    ),
+    "microsoft-teams": (
+      <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
+        <circle cx="36" cy="14" r="5" fill="#7B83EB" />
+        <path fill="#5059C9" d="M30 20h12a2 2 0 012 2v10a6 6 0 01-6 6h-1a6 6 0 01-6-6z" />
+        <circle cx="21" cy="12" r="7" fill="#7B83EB" />
+        <path fill="#7B83EB" d="M8 20h24a2 2 0 012 2v12a14 14 0 01-14 14A14 14 0 016 34V22a2 2 0 012-2z" opacity=".0" />
+        <rect x="4" y="18" width="26" height="24" rx="4" fill="#4B53BC" />
+        <path fill="#fff" d="M11 24h12v3h-4.5v11h-3V27H11z" />
+      </svg>
+    ),
+    webex: (
+      <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#00BCEB" />
+        <path fill="#fff" d="M8 17h5l3.5 11 3.5-11h4l3.5 11 3.5-11h5l-6 18h-4l-3.2-10-3.3 10h-4z" />
+      </svg>
+    ),
+    "custom-link": (
+      <svg viewBox="0 0 24 24" className={svgSize} fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1" />
+        <path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" />
+      </svg>
+    ),
+  };
+  if (videoMarks[id]) {
+    return (
+      <div
+        role="img"
+        aria-label={`${name} logo`}
+        className={`${boxSize} shrink-0 bg-surface border border-line flex items-center justify-center shadow-2xs ${className}`}
+      >
+        {videoMarks[id]}
+      </div>
+    );
+  }
+
   if (id === "gmail") {
     return (
       <div
