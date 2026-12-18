@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { Plus, Trash2, Upload, FolderOpen, ChevronDown, Check } from "lucide-react";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
@@ -7,6 +7,8 @@ import TableComponent, { TableColumn, TableRowAction } from "../components/ui/Ta
 import DrawerShell from "../components/ui/DrawerShell";
 import { Tooltip } from "../components/ui/Tooltip";
 import { useResources, ResourceItem, ResourceItemType, ResourceAudience, AUDIENCE_LABEL, describeAudience, isResourceVisibleToTeam } from "../../lib/resourcesStore";
+import PremiumSelect from "../components/ui/PremiumSelect";
+import { PillTabs } from "../components/ui/PillTabs";
 import AudiencePicker from "../components/resources/AudiencePicker";
 import PageBuilderDrawer from "../components/resources/PageBuilderDrawer";
 import { useAuth } from "../context/AuthContext";
@@ -46,8 +48,17 @@ export default function Resources() {
   const { user } = useAuth();
   const { resources, addResource, updateResource, deleteResource } = useResources();
 
-  const [activeType, setActiveType] = useState<"all" | ResourceItemType>("all");
-  const [audienceFilter, setAudienceFilter] = useState<"all" | "team" | "clients" | "both">("all");
+  // Toggle and type filter live in the URL (?audience=team|contacts&type=video) so links and the portal share the logic.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const audienceView: "team" | "contacts" = searchParams.get("audience") === "contacts" ? "contacts" : "team";
+  const activeType = (searchParams.get("type") as "all" | ResourceItemType) || "all";
+  const setParam = (key: string, value: string, fallback: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === fallback) next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next, { replace: true });
+  };
+  const [sourceOpen, setSourceOpen] = useState(true);
   const [audience, setAudience] = useState<ResourceAudience>({ mode: "team" });
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderId, setBuilderId] = useState<string | null>(null);
@@ -106,10 +117,21 @@ export default function Resources() {
     [resources, isAdmin, user?.role]
   );
 
+  const audienceScoped = useMemo(
+    () => roleScopedResources.filter((r) => { const m = r.audience?.mode || "team"; return audienceView === "team" ? m !== "clients" : m !== "team"; }),
+    [roleScopedResources, audienceView]
+  );
+  const TYPE_FILTER_LABELS: Array<[string, string]> = [["all", "All types"], ["video", "Videos"], ["file", "Files"], ["image", "Images"], ["url", "Links"], ["html", "HTML"], ["page", "Pages"]];
+  const typeOptions = TYPE_FILTER_LABELS.map(([v, l]) => ({
+    value: v,
+    label: `${l} (${v === "all" ? audienceScoped.length : audienceScoped.filter((r) => r.type === v).length})`,
+  }));
+
   const visibleResources = useMemo(() => {
     return roleScopedResources.filter((r) => {
       if (activeType !== "all" && r.type !== activeType) return false;
-      if (audienceFilter !== "all" && (r.audience?.mode || "team") !== audienceFilter) return false;
+      const mode = r.audience?.mode || "team";
+      if (audienceView === "team" ? mode === "clients" : mode === "team") return false;
       const q = searchQuery.toLowerCase().trim();
       if (!q) return true;
       return (
@@ -119,7 +141,7 @@ export default function Resources() {
         (r.fileName || "").toLowerCase().includes(q)
       );
     });
-  }, [roleScopedResources, activeType, audienceFilter, searchQuery]);
+  }, [roleScopedResources, activeType, audienceView, searchQuery]);
 
   const openCreateDrawer = () => {
     setEditingResource(null);
@@ -395,17 +417,28 @@ export default function Resources() {
         />
 
         <PageTopBar
-          modes={[
-            { id: "all", label: "All", badge: roleScopedResources.length },
-            { id: "video", label: "Videos", badge: resources.filter((r) => r.type === "video").length },
-            { id: "file", label: "Files", badge: resources.filter((r) => r.type === "file").length },
-            { id: "image", label: "Images", badge: resources.filter((r) => r.type === "image").length },
-            { id: "url", label: "Links", badge: resources.filter((r) => r.type === "url").length },
-            { id: "html", label: "HTML", badge: resources.filter((r) => r.type === "html").length },
-            { id: "page", label: "Pages", badge: resources.filter((r) => r.type === "page").length },
-          ]}
-          activeMode={activeType}
-          onModeChange={(id) => setActiveType(id as "all" | ResourceItemType)}
+          leftElement={
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <PillTabs
+                size="sm"
+                layoutId="resAudienceToggle"
+                tabs={[
+                  { id: "team", label: "For Team" },
+                  { id: "contacts", label: "For Contacts" },
+                ]}
+                activeTab={audienceView}
+                onChange={(id) => setParam("audience", id, "team")}
+              />
+              <PremiumSelect
+                size="sm"
+                ariaLabel="Filter by type"
+                value={activeType}
+                onChange={(v) => setParam("type", v, "all")}
+                options={typeOptions}
+                menuMinWidth={180}
+              />
+            </div>
+          }
           searchPlaceholder="Search resources by name, description, category, or file..."
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -415,23 +448,6 @@ export default function Resources() {
             onClick: openCreateDrawer,
           }}
         />
-
-        <div className="flex flex-wrap items-center gap-3 -mt-3">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-fg-secondary">
-            Visible to
-            <select value={audienceFilter} onChange={(e) => setAudienceFilter(e.target.value as any)} className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs cursor-pointer">
-              <option value="all">Everyone</option>
-              <option value="team">Team members</option>
-              <option value="clients">Clients</option>
-              <option value="both">Both</option>
-            </select>
-          </label>
-          {isAdmin && (
-            <button type="button" onClick={() => { setBuilderId(null); setBuilderOpen(true); }} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer">
-              + New Mantra Page
-            </button>
-          )}
-        </div>
 
         <TableComponent<ResourceItem>
           data={visibleResources}
@@ -445,7 +461,7 @@ export default function Resources() {
               window.open(r.url, "_blank", "noopener,noreferrer");
             }
           }}
-          emptyMessage={activeType === "page" ? "No pages yet. Click '+ New Mantra Page' to build one." : "No resources found. Click '+ Add Resource' to upload videos, files, HTML blocks, or links."}
+          emptyMessage={activeType === "page" ? "No pages yet. Click '+ Add Resource' and choose Mantra Page." : "No resources found. Click '+ Add Resource' to upload videos, files, HTML blocks, or links."}
         />
       </div>
 
@@ -545,10 +561,12 @@ export default function Resources() {
                 <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                   Resource Type
                 </label>
-                <select
+                <PremiumSelect
+                  ariaLabel="Resource type"
                   value={type}
-                  onChange={(e) => {
-                    const nextType = e.target.value as ResourceItemType;
+                  options={TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                  onChange={(v) => {
+                    const nextType = v as ResourceItemType;
                     if (nextType === "page") {
                       setDrawerOpen(false);
                       setBuilderId(null);
@@ -556,20 +574,10 @@ export default function Resources() {
                       return;
                     }
                     setType(nextType);
-                    if (nextType === "url") {
-                      setSource("url");
-                    } else if (nextType === "file" || nextType === "image" || nextType === "video") {
-                      setSource("upload");
-                    }
+                    if (nextType === "url") setSource("url");
+                    else if (nextType === "file" || nextType === "image" || nextType === "video") setSource("upload");
                   }}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
-                >
-                  {TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
               <div className="relative" ref={categoryDropdownRef}>
                 <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
@@ -657,8 +665,22 @@ export default function Resources() {
             </div>
           </div>
 
-          {/* Card 3: Source / HTML Block */}
-          <div className="border border-line rounded-lg bg-surface p-4 space-y-3">
+          {/* Source: collapsible row, like Resources / Checklists in Create Task */}
+          <div className="border border-line rounded-lg bg-surface">
+            <button
+              type="button"
+              aria-expanded={sourceOpen}
+              onClick={() => setSourceOpen((o) => !o)}
+              className={`w-full flex items-center justify-between p-4 text-left cursor-pointer hover:bg-surface-subtle/80 ${sourceOpen ? "rounded-t-lg" : "rounded-lg"}`}
+            >
+              <span className="text-sm font-bold text-fg">{type === "html" ? "HTML content" : type === "url" ? "Link" : "Source"}</span>
+              <span className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted">
+                {type === "html" ? (htmlContent ? "Added" : "Required") : url || fileName ? "Added" : "Required"}
+                <ChevronDown className={`w-4 h-4 transition-transform ${sourceOpen ? "rotate-180" : ""}`} />
+              </span>
+            </button>
+          {sourceOpen && (
+          <div className="px-4 pb-4 pt-3 border-t border-line-subtle space-y-3">
             {type === "html" ? (
               <div>
                 <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
@@ -766,6 +788,8 @@ export default function Resources() {
                 )}
               </div>
             )}
+          </div>
+          )}
           </div>
         </div>
       </DrawerShell>
