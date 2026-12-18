@@ -6,7 +6,9 @@ import PageTopBar from "../components/layout/PageTopBar";
 import TableComponent, { TableColumn, TableRowAction } from "../components/ui/TableComponent";
 import DrawerShell from "../components/ui/DrawerShell";
 import { Tooltip } from "../components/ui/Tooltip";
-import { useResources, ResourceItem, ResourceItemType } from "../../lib/resourcesStore";
+import { useResources, ResourceItem, ResourceItemType, ResourceAudience, AUDIENCE_LABEL, describeAudience, isResourceVisibleToTeam } from "../../lib/resourcesStore";
+import AudiencePicker from "../components/resources/AudiencePicker";
+import PageBuilderDrawer from "../components/resources/PageBuilderDrawer";
 import { useAuth } from "../context/AuthContext";
 import { AdminControlAccordion } from "./admin/components/AdminControlAccordion";
 import type { ScopingRule } from "../context/FieldRegistryContext";
@@ -18,6 +20,7 @@ const TYPE_OPTIONS: Array<{ value: ResourceItemType; label: string }> = [
   { value: "image", label: "Image" },
   { value: "url", label: "External Link" },
   { value: "html", label: "HTML Block" },
+  { value: "page", label: "Mantra Page (builder)" },
 ];
 
 function formatTypeLabel(type: ResourceItemType): string {
@@ -30,6 +33,8 @@ function formatTypeLabel(type: ResourceItemType): string {
       return "Link";
     case "html":
       return "HTML";
+    case "page":
+      return "Page";
     default:
       return "File";
   }
@@ -42,6 +47,10 @@ export default function Resources() {
   const { resources, addResource, updateResource, deleteResource } = useResources();
 
   const [activeType, setActiveType] = useState<"all" | ResourceItemType>("all");
+  const [audienceFilter, setAudienceFilter] = useState<"all" | "team" | "clients" | "both">("all");
+  const [audience, setAudience] = useState<ResourceAudience>({ mode: "team" });
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [builderId, setBuilderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<ResourceItem | null>(null);
@@ -91,9 +100,16 @@ export default function Resources() {
     return availableCategories.filter((c) => c.toLowerCase().includes(q));
   }, [availableCategories, categorySearch]);
 
+  // Admins see everything. Team members only see resources whose audience includes team members (and their role).
+  const roleScopedResources = useMemo(
+    () => (isAdmin ? resources : resources.filter((r) => isResourceVisibleToTeam(r, user?.role))),
+    [resources, isAdmin, user?.role]
+  );
+
   const visibleResources = useMemo(() => {
-    return resources.filter((r) => {
+    return roleScopedResources.filter((r) => {
       if (activeType !== "all" && r.type !== activeType) return false;
+      if (audienceFilter !== "all" && (r.audience?.mode || "team") !== audienceFilter) return false;
       const q = searchQuery.toLowerCase().trim();
       if (!q) return true;
       return (
@@ -103,7 +119,7 @@ export default function Resources() {
         (r.fileName || "").toLowerCase().includes(q)
       );
     });
-  }, [resources, activeType, searchQuery]);
+  }, [roleScopedResources, activeType, audienceFilter, searchQuery]);
 
   const openCreateDrawer = () => {
     setEditingResource(null);
@@ -118,11 +134,18 @@ export default function Resources() {
     setMimeType("");
     setCategory("General");
     setAdminScopingRules([]);
+    setAudience({ mode: "team" });
     setDrawerOpen(true);
   };
 
   const openEditDrawer = (item: ResourceItem) => {
+    if (item.type === "page") {
+      setBuilderId(item.id);
+      setBuilderOpen(true);
+      return;
+    }
     setEditingResource(item);
+    setAudience(item.audience || { mode: "team" });
     setTitle(item.title);
     setDescription(item.description || "");
     setType(item.type);
@@ -184,6 +207,7 @@ export default function Resources() {
       fileSize: fileSize || undefined,
       mimeType: mimeType || undefined,
       category: category.trim() || "General",
+      audience,
       scopeLevel: isAdmin ? ("admin" as const) : ("client" as const),
       scopingRules: isAdmin ? adminScopingRules : undefined,
       createdBy: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
@@ -240,6 +264,25 @@ export default function Resources() {
       ),
     },
     {
+      key: "audience",
+      header: "VISIBLE TO",
+      width: "180px",
+      minWidth: "150px",
+      align: "left",
+      render: (row) => {
+        const mode = row.audience?.mode || "team";
+        const tone = mode === "team" ? "bg-surface-muted text-fg-secondary" : mode === "clients" ? "bg-primary-50 text-brand-fg" : "bg-accent-teal-50 text-accent-teal-fg-700";
+        return (
+          <Tooltip content={describeAudience(row.audience)}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${tone}`}>{AUDIENCE_LABEL[mode]}</span>
+              {row.type === "page" && <span className={`text-[10px] font-bold ${row.status === "published" ? "text-success-fg-700" : "text-fg-muted"}`}>{row.status === "published" ? "Published" : "Draft"}</span>}
+            </span>
+          </Tooltip>
+        );
+      },
+    },
+    {
       key: "category",
       header: "CATEGORY",
       width: "140px",
@@ -280,7 +323,9 @@ export default function Resources() {
       minWidth: "160px",
       align: "left",
       render: (row) =>
-        row.type === "html" ? (
+        row.type === "page" ? (
+          <span className="text-xs text-fg-tertiary">{row.page?.sections.length || 0} sections</span>
+        ) : row.type === "html" ? (
           <span className="text-xs text-fg-tertiary">HTML Block</span>
         ) : (
           <Tooltip content={row.url}>
@@ -312,7 +357,7 @@ export default function Resources() {
     {
       label: "Open / View",
       onClick: (row) => {
-        if (row.type === "html") {
+        if (row.type === "html" || row.type === "page") {
           openEditDrawer(row);
         } else {
           window.open(row.url, "_blank", "noopener,noreferrer");
@@ -351,12 +396,13 @@ export default function Resources() {
 
         <PageTopBar
           modes={[
-            { id: "all", label: "All", badge: resources.length },
+            { id: "all", label: "All", badge: roleScopedResources.length },
             { id: "video", label: "Videos", badge: resources.filter((r) => r.type === "video").length },
             { id: "file", label: "Files", badge: resources.filter((r) => r.type === "file").length },
             { id: "image", label: "Images", badge: resources.filter((r) => r.type === "image").length },
             { id: "url", label: "Links", badge: resources.filter((r) => r.type === "url").length },
             { id: "html", label: "HTML", badge: resources.filter((r) => r.type === "html").length },
+            { id: "page", label: "Pages", badge: resources.filter((r) => r.type === "page").length },
           ]}
           activeMode={activeType}
           onModeChange={(id) => setActiveType(id as "all" | ResourceItemType)}
@@ -370,19 +416,36 @@ export default function Resources() {
           }}
         />
 
+        <div className="flex flex-wrap items-center gap-3 -mt-3">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-fg-secondary">
+            Visible to
+            <select value={audienceFilter} onChange={(e) => setAudienceFilter(e.target.value as any)} className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs cursor-pointer">
+              <option value="all">Everyone</option>
+              <option value="team">Team members</option>
+              <option value="clients">Clients</option>
+              <option value="both">Both</option>
+            </select>
+          </label>
+          {isAdmin && (
+            <button type="button" onClick={() => { setBuilderId(null); setBuilderOpen(true); }} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer">
+              + New Mantra Page
+            </button>
+          )}
+        </div>
+
         <TableComponent<ResourceItem>
           data={visibleResources}
           columns={columns}
           getRowId={(r) => r.id}
           rowActions={rowActions}
           onRowClick={(r) => {
-            if (isAdmin || r.scopeLevel === "client" || r.type === "html") {
+            if (isAdmin || r.scopeLevel === "client" || r.type === "html" || r.type === "page") {
               openEditDrawer(r);
             } else {
               window.open(r.url, "_blank", "noopener,noreferrer");
             }
           }}
-          emptyMessage="No resources found. Click '+ Add Resource' to upload videos, files, HTML blocks, or links."
+          emptyMessage={activeType === "page" ? "No pages yet. Click '+ New Mantra Page' to build one." : "No resources found. Click '+ Add Resource' to upload videos, files, HTML blocks, or links."}
         />
       </div>
 
@@ -473,6 +536,8 @@ export default function Resources() {
             />
           )}
 
+          <AudiencePicker value={audience} onChange={setAudience} />
+
           {/* Card 3: Type & Category */}
           <div className="border border-line rounded-lg bg-surface p-4">
             <div className="grid grid-cols-2 gap-3">
@@ -484,6 +549,12 @@ export default function Resources() {
                   value={type}
                   onChange={(e) => {
                     const nextType = e.target.value as ResourceItemType;
+                    if (nextType === "page") {
+                      setDrawerOpen(false);
+                      setBuilderId(null);
+                      setBuilderOpen(true);
+                      return;
+                    }
                     setType(nextType);
                     if (nextType === "url") {
                       setSource("url");
@@ -698,6 +769,7 @@ export default function Resources() {
           </div>
         </div>
       </DrawerShell>
+      <PageBuilderDrawer isOpen={builderOpen} resourceId={builderId} onClose={() => setBuilderOpen(false)} />
     </div>
   );
 }

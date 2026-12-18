@@ -695,7 +695,9 @@ export default function TaskQuickCreateDrawer({
 }: TaskQuickCreateDrawerProps) {
   const { teamMembers } = useTeamMembers();
   const { processes } = useProcessStore();
-  const { resources: libraryResources } = useResources();
+  const { resources: allLibraryResources } = useResources();
+  // Mantra Pages are readers, not attachable files: keep them out of task attachments
+  const libraryResources = useMemo(() => allLibraryResources.filter((r): r is typeof r & { type: Exclude<typeof r.type, "page"> } => r.type !== "page"), [allLibraryResources]);
   const { user } = useAuth();
 
   // Task workflows (processes)
