@@ -163,6 +163,34 @@ export interface Appointment {
   checkedInAt?: string;
   source?: string;
   bookingType?: "service" | "specialist";
+  /** Video Meetings integration: which channel + connected account produced `meetingUrl`. */
+  channelProviderId?: string;
+  channelAccountId?: string;
+  /** Saved location id for in-person appointments. */
+  locationId?: string;
+  /** IANA time zone the slot was booked in. */
+  timezone?: string;
+  /** Advance payment record. Single source of truth for admin drawer and client portal. */
+  payment?: AppointmentPayment;
+}
+
+export type AppointmentPaymentStatus = "none" | "advance_due" | "advance_paid" | "balance_due" | "paid";
+
+export interface AppointmentPayment {
+  advanceEnabled: boolean;
+  /** 1-100 */
+  percent: number;
+  total: number;
+  advanceAmount: number;
+  balanceDue: number;
+  currency: string;
+  status: AppointmentPaymentStatus;
+  /** When true the join link stays locked until the advance is paid (only meaningful if advanceEnabled). */
+  gateJoinLink: boolean;
+  advancePaidAt?: string;
+  advanceMethod?: string;
+  paidAt?: string;
+  receiptId?: string;
 }
 
 export interface CreateAppointmentPayload {
@@ -197,6 +225,13 @@ export interface CreateAppointmentPayload {
   discountAmount?: number;
   source?: "MA-Client" | "Inbound Call" | "Walked In" | "screen" | "call" | "webhook" | "import" | "ai" | string;
   bookingType?: "service" | "specialist";
+  /** When true, `processId` is the user's explicit workflow choice and service-based routing must not override it. */
+  lockProcess?: boolean;
+  channelProviderId?: string;
+  channelAccountId?: string;
+  locationId?: string;
+  timezone?: string;
+  payment?: AppointmentPayment;
 }
 
 /**
@@ -237,8 +272,27 @@ export function isOnlineAppointment(apt?: Partial<Appointment> | null): boolean 
   return loc === "online" || loc.includes("virtual") || loc.includes("video") || loc.includes("tele");
 }
 
-export function getMeetingProviderLabel(_provider?: MeetingProvider): string {
+export function getMeetingProviderLabel(_provider?: MeetingProvider, channelProviderId?: string): string {
+  if (channelProviderId) {
+    const label = CHANNEL_LABELS[channelProviderId];
+    if (label) return label;
+  }
+  if (_provider === "zoom") return "Zoom";
+  if (_provider === "custom") return "Meeting link";
   return "Google Meet";
+}
+
+const CHANNEL_LABELS: Record<string, string> = {
+  zoom: "Zoom",
+  "google-meet": "Google Meet",
+  "microsoft-teams": "Microsoft Teams",
+  webex: "Webex",
+  "custom-link": "Meeting link",
+};
+
+/** Label for the video channel of an appointment (Zoom, Google Meet, ...). */
+export function getAppointmentChannelLabel(apt?: Partial<Appointment> | null): string {
+  return getMeetingProviderLabel(apt?.meetingProvider, apt?.channelProviderId);
 }
 
 export function getAppointmentPaymentLockState(
@@ -278,6 +332,20 @@ export function getAppointmentPaymentLockState(
 
   if (!apt) {
     return { isLocked: false, isPaid: false, hasUnpaidInvoice: false, amountDue: 0, currency };
+  }
+
+  // Advance payment record (set by the shared booking flow) is authoritative when present.
+  if (apt.payment) {
+    const pay = apt.payment;
+    const advanceOutstanding = pay.advanceEnabled && !pay.advancePaidAt && pay.status !== "paid";
+    return {
+      isLocked: Boolean(advanceOutstanding && pay.gateJoinLink),
+      isPaid: pay.status === "paid" || (pay.advanceEnabled && Boolean(pay.advancePaidAt) && pay.balanceDue <= 0),
+      hasUnpaidInvoice: advanceOutstanding,
+      amountDue: advanceOutstanding ? pay.advanceAmount : pay.status === "paid" ? 0 : pay.balanceDue,
+      currency: pay.currency || currency,
+      invoice: linkedInvoice,
+    };
   }
 
   if (apt.paymentRequirement === "waived" || apt.paymentRequirement === "bill_after_visit") {
@@ -806,7 +874,7 @@ class AppointmentService {
 
     // Route by assigned product / service: for whichever product/service is assigned to workflow,
     // when appointment is booked for that service, the appointment will automatically be created in that workflow
-    if (payload.serviceId) {
+    if (payload.serviceId && !payload.lockProcess) {
       const allApptProcs = getStoredProcesses().filter((p) => p.entityType === "appointment");
       const matchedByService = allApptProcs.find((p) => {
         const sIds = (p.assignedServiceIds || (p as any).assignedProductIds || []).map(String);
@@ -817,6 +885,10 @@ class AppointmentService {
       }
     }
 
+    if (payload.lockProcess && payload.processId) {
+      targetProcess =
+        getStoredProcesses().find((p) => p.id === payload.processId || p.name === payload.processId) || targetProcess;
+    }
     if (!targetProcess && payload.processId) {
       targetProcess = getStoredProcesses().find(
         (p) => p.id === payload.processId || p.name === payload.processId
@@ -920,6 +992,11 @@ class AppointmentService {
       roomName,
       source: payload.source,
       bookingType: payload.bookingType,
+      channelProviderId: payload.channelProviderId,
+      channelAccountId: payload.channelAccountId,
+      locationId: payload.locationId,
+      timezone: payload.timezone,
+      payment: payload.payment,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

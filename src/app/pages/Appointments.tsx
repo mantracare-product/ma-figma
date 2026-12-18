@@ -66,13 +66,13 @@ import ImportIntegrationsTab from "../components/common/ImportIntegrationsTab";
 
 import TableComponent, { TableColumn, TableRowAction } from "../components/ui/TableComponent";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
-import AppointmentDetailDrawer from "../components/appointments/AppointmentDetailDrawer";
+import AppointmentDrawer from "../components/appointments/AppointmentDrawer";
+import { loadAppointmentDraft, clearAppointmentDraft, type AppointmentFormState } from "../../hooks/useAppointmentForm";
 import JoinTeleconsultModal from "../components/appointments/JoinTeleconsultModal";
 import AppointmentCard from "../components/appointments/AppointmentCard";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
 import { useFieldRegistry, resolveVisibility } from "../context/FieldRegistryContext";
 import { SelectFieldsModal, CreateFieldModal } from "../components/help/FieldManager";
-import ScheduleAppointmentDrawer from "../components/appointments/ScheduleAppointmentDrawer";
 import TeamAvailabilityTab from "../components/appointments/TeamAvailabilityTab";
 import TargetUserLocationBar from "../components/appointments/TargetUserLocationBar";
 import AppointmentCalendarView from "../components/appointments/AppointmentCalendarView";
@@ -187,6 +187,25 @@ export default function Appointments() {
   const [selectedEmployee, setSelectedEmployee] = useState<number | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  // Unfinished draft saved when the user left to connect a channel / add a location
+  const [resumeState, setResumeState] = useState<AppointmentFormState | null>(null);
+  useEffect(() => {
+    const draft = loadAppointmentDraft();
+    if (!draft) return;
+    toast("You have an unfinished appointment", {
+      duration: 20000,
+      action: {
+        label: "Resume",
+        onClick: () => {
+          setResumeState(draft);
+          setDrawerMode("create");
+          setShowAddModal(true);
+        },
+      },
+      cancel: { label: "Discard", onClick: () => clearAppointmentDraft() },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [selectedAppointmentForDrawer, setSelectedAppointmentForDrawer] = useState<Appointment | null>(null);
@@ -759,57 +778,10 @@ export default function Appointments() {
     return weekDates;
   };
 
+  /** "Reschedule" / "Edit" open the shared AppointmentDrawer in edit mode. */
   const openBookingDrawerForReschedule = (apt: Appointment) => {
     setSelectedAppointment(apt);
     setDrawerMode("reschedule");
-
-    setBookingTitle(apt.title || `Appointment with ${apt.clientName}`);
-    setBookingDescription(apt.description || "");
-    setBookingType((apt as any).bookingType || "specialist");
-
-    const prov = employees.find((e) => String(e.id) === String(apt.employeeId)) || null;
-    setSelectedProvider(prov);
-
-    const cl = clients.find((c) => c.name === apt.clientName || c.email === apt.clientEmail) || {
-      id: (Number(apt.id) || 1) * 1000,
-      name: apt.clientName,
-      email: apt.clientEmail,
-      phone: apt.clientPhone,
-    };
-    setSelectedClient(cl);
-
-    setBookingProcessId(apt.processId || "");
-    setBookingStageId(apt.stageId || "");
-
-    setSelectedDate(apt.date || formatDate(new Date()));
-    if (apt.time) {
-      const parts = apt.time.split(":");
-      const hh = parseInt(parts[0], 10);
-      const mm = parseInt(parts[1], 10);
-      setBookingStartHour(isNaN(hh) ? 9 : hh);
-      setBookingStartMinute(isNaN(mm) ? 0 : mm);
-    } else {
-      setBookingStartHour(9);
-      setBookingStartMinute(0);
-    }
-
-    setBookingNote(apt.notes || "");
-    setBookingTags(apt.tags ? apt.tags.join(", ") : "");
-    const resolvedMode =
-      apt.sessionType ||
-      (apt.location?.toLowerCase().includes("online") || apt.location?.toLowerCase().includes("virtual")
-        ? "video"
-        : apt.notes?.toLowerCase().includes("in-person")
-        ? "inPerson"
-        : "video");
-    setSessionType(resolvedMode);
-    setBookingLocation(apt.location || (resolvedMode === "video" ? "Online" : "Main Clinic — Suite 400"));
-    setMeetingProvider((apt as any).meetingProvider || "google_meet");
-    setMeetingUrl((apt as any).meetingUrl || "");
-    setMeetingId((apt as any).meetingId || "");
-    setMeetingPasscode((apt as any).meetingPasscode || "");
-    setBookingSource(apt.source || "Inbound Call");
-
     setShowAddModal(true);
   };
 
@@ -2058,78 +2030,29 @@ export default function Appointments() {
       </div>
 
 
-      {/* Schedule Appointment Drawer */}
-      <ScheduleAppointmentDrawer
+      {/* Shared Appointment Drawer: create | edit */}
+      <AppointmentDrawer
         isOpen={showAddModal}
+        mode={drawerMode === "reschedule" ? "edit" : "create"}
+        appointment={drawerMode === "reschedule" ? selectedAppointment : null}
+        defaultWorkflowId={appointmentProcess?.id}
+        initialState={resumeState}
+        initialDate={selectedDate}
         onClose={() => {
           setShowAddModal(false);
+          setResumeState(null);
           resetBookingWorkflow();
         }}
-        mode={drawerMode}
-        values={{
-          bookingType,
-          title: bookingTitle,
-          description: bookingDescription,
-          note: bookingNote,
-          tags: bookingTags,
-          processId: bookingProcessId,
-          stageId: bookingStageId,
-          date: selectedDate,
-          startHour: bookingStartHour,
-          startMinute: bookingStartMinute,
-          sessionType: sessionType,
-          meetingProvider,
-          meetingUrl,
-          meetingId,
-          meetingPasscode,
-          paymentRequirement,
-          markPaidNow,
-          client: selectedClient,
-          provider: selectedProvider,
-          serviceId: bookingServiceId,
-          generateInvoice: bookingGenerateInvoice,
-          lineItems: bookingLineItems,
-          discountAmount: bookingDiscountAmount,
-          location: bookingLocation,
-          source: bookingSource,
+        onSaved={(apt, savedMode) => {
+          const all = appointmentService.getAppointments() as any;
+          setAppointments(all);
+          if (savedMode === "create") {
+            if (apt.processId && selectedProcessFilter !== apt.processId) setSelectedProcessFilter(apt.processId);
+            setStageFilter("all");
+          } else if (selectedAppointmentForDrawer && String(selectedAppointmentForDrawer.id) === String(apt.id)) {
+            setSelectedAppointmentForDrawer(apt as any);
+          }
         }}
-        onChange={(patch) => {
-          if (patch.bookingType !== undefined) setBookingType(patch.bookingType);
-          if (patch.title !== undefined) setBookingTitle(patch.title);
-          if (patch.description !== undefined) setBookingDescription(patch.description);
-          if (patch.note !== undefined) setBookingNote(patch.note);
-          if (patch.tags !== undefined) setBookingTags(patch.tags);
-          if (patch.processId !== undefined) setBookingProcessId(patch.processId);
-          if (patch.stageId !== undefined) setBookingStageId(patch.stageId);
-          if (patch.date !== undefined) setSelectedDate(patch.date);
-          if (patch.startHour !== undefined) setBookingStartHour(patch.startHour);
-          if (patch.startMinute !== undefined) setBookingStartMinute(patch.startMinute);
-          if (patch.sessionType !== undefined) setSessionType(patch.sessionType);
-          if (patch.meetingProvider !== undefined) setMeetingProvider(patch.meetingProvider);
-          if (patch.meetingUrl !== undefined) setMeetingUrl(patch.meetingUrl);
-          if (patch.meetingId !== undefined) setMeetingId(patch.meetingId);
-          if (patch.meetingPasscode !== undefined) setMeetingPasscode(patch.meetingPasscode);
-          if (patch.paymentRequirement !== undefined) setPaymentRequirement(patch.paymentRequirement);
-          if (patch.markPaidNow !== undefined) setMarkPaidNow(patch.markPaidNow);
-          if (patch.location !== undefined) setBookingLocation(patch.location);
-          if (patch.client !== undefined) setSelectedClient(patch.client);
-          if (patch.provider !== undefined) setSelectedProvider(patch.provider as any);
-          if (patch.serviceId !== undefined) setBookingServiceId(patch.serviceId);
-          if (patch.generateInvoice !== undefined) setBookingGenerateInvoice(patch.generateInvoice);
-          if (patch.lineItems !== undefined) setBookingLineItems(patch.lineItems);
-          if (patch.discountAmount !== undefined) setBookingDiscountAmount(patch.discountAmount);
-          if (patch.source !== undefined) setBookingSource(patch.source);
-        }}
-        onSave={handleBookingComplete}
-        employees={employees}
-        clients={clients}
-        processStages={dynamicProcessStages}
-        customFields={appointmentCustomFields}
-        visibleCustomFieldKeys={apptVisibleFieldKeys}
-        customFieldValues={customFieldValues}
-        onCustomFieldChange={(key, val) => setCustomFieldValues((prev) => ({ ...prev, [key]: val }))}
-        onOpenSelectFields={() => setApptSelectFieldsOpen(true)}
-        onOpenCreateField={() => setApptCreateFieldOpen(true)}
       />
 
       {/* Appointment Select Fields Modal */}
@@ -2154,10 +2077,15 @@ export default function Appointments() {
       )}
 
       {/* Appointment Detail Drawer */}
-      <AppointmentDetailDrawer
+      <AppointmentDrawer
+        mode="view"
         isOpen={isDetailDrawerOpen && Boolean(selectedAppointmentForDrawer)}
-        initialTab={detailInitialTab}
-        openScribeOnOpen={detailOpenScribe}
+        onModeChange={(m) => {
+          if (m === "edit" && selectedAppointmentForDrawer) {
+            setIsDetailDrawerOpen(false);
+            openBookingDrawerForReschedule(selectedAppointmentForDrawer);
+          }
+        }}
         onClose={() => {
           setIsDetailDrawerOpen(false);
           setSelectedAppointmentForDrawer(null);
@@ -2166,52 +2094,56 @@ export default function Appointments() {
         }}
         appointment={
           selectedAppointmentForDrawer
-            ? appointments.find((a) => String(a.id) === String(selectedAppointmentForDrawer.id)) || selectedAppointmentForDrawer
+            ? ((appointments.find((a) => String(a.id) === String(selectedAppointmentForDrawer.id)) || selectedAppointmentForDrawer) as any)
             : null
         }
-        onUpdateAppointment={(updated) => {
-          setAppointments((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-          setSelectedAppointmentForDrawer(updated);
-        }}
-        onReschedule={(apt) => {
-          setIsDetailDrawerOpen(false);
-          openBookingDrawerForReschedule(apt);
-        }}
-        onMarkComplete={(id) => {
-          try {
-            const completed = appointmentService.completeAppointment(id);
-            setAppointments(appointmentService.getAppointments() as any);
-            if (selectedAppointmentForDrawer && selectedAppointmentForDrawer.id === id) {
-              setSelectedAppointmentForDrawer(completed);
-            }
-          } catch (e) {
-            console.warn(e);
-          }
-        }}
-        onMarkNoShow={(id) => {
-          try {
-            const noShow = appointmentService.markNoShow(id);
-            setAppointments(appointmentService.getAppointments() as any);
-            if (selectedAppointmentForDrawer && selectedAppointmentForDrawer.id === id) {
-              setSelectedAppointmentForDrawer(noShow);
-            }
-          } catch (e) {
-            console.warn(e);
-          }
-        }}
-        onDelete={(id) => {
-          try {
-            appointmentService.cancelAppointment(id, "Cancelled from drawer");
-            setAppointments(appointmentService.getAppointments() as any);
+        detailProps={{
+          initialTab: detailInitialTab,
+          openScribeOnOpen: detailOpenScribe,
+          onUpdateAppointment: (updated) => {
+            setAppointments((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+            setSelectedAppointmentForDrawer(updated);
+          },
+          onReschedule: (apt) => {
             setIsDetailDrawerOpen(false);
-            setSelectedAppointmentForDrawer(null);
-            toast.success("Appointment cancelled & invoice voided if unpaid");
-          } catch (e) {
-            console.warn(e);
-          }
+            openBookingDrawerForReschedule(apt);
+          },
+          onMarkComplete: (id) => {
+            try {
+              const completed = appointmentService.completeAppointment(id);
+              setAppointments(appointmentService.getAppointments() as any);
+              if (selectedAppointmentForDrawer && selectedAppointmentForDrawer.id === id) {
+                setSelectedAppointmentForDrawer(completed);
+              }
+            } catch (e) {
+              console.warn(e);
+            }
+          },
+          onMarkNoShow: (id) => {
+            try {
+              const noShow = appointmentService.markNoShow(id);
+              setAppointments(appointmentService.getAppointments() as any);
+              if (selectedAppointmentForDrawer && selectedAppointmentForDrawer.id === id) {
+                setSelectedAppointmentForDrawer(noShow);
+              }
+            } catch (e) {
+              console.warn(e);
+            }
+          },
+          onDelete: (id) => {
+            try {
+              appointmentService.cancelAppointment(id, "Cancelled from drawer");
+              setAppointments(appointmentService.getAppointments() as any);
+              setIsDetailDrawerOpen(false);
+              setSelectedAppointmentForDrawer(null);
+              toast.success("Appointment cancelled & invoice voided if unpaid");
+            } catch (e) {
+              console.warn(e);
+            }
+          },
+          employees,
+          services,
         }}
-        employees={employees}
-        services={services}
       />
 
       <HowItWorksModal

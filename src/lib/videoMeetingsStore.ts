@@ -499,6 +499,11 @@ function bumpUsage(providerId: VideoProviderId) {
   write(USAGE_KEY, usage);
 }
 
+/** Count a meeting that was created from a previewed link (preview generation does not count). */
+export function recordMeetingCreated(providerId: VideoProviderId) {
+  bumpUsage(providerId);
+}
+
 // -------------------------------------------------------------- link creation
 
 export interface GeneratedMeetingLink {

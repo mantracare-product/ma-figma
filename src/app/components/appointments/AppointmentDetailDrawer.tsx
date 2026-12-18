@@ -75,6 +75,7 @@ import {
   isOnlineAppointment,
   generateTeleconsultMeeting,
   getMeetingProviderLabel,
+  getAppointmentChannelLabel,
   getAppointmentPaymentLockState,
   MeetingProvider,
 } from "../../../lib/appointmentService";
@@ -98,6 +99,10 @@ export interface AppointmentDetailDrawerProps {
   onMarkComplete?: (id: number | string) => void;
   onMarkNoShow?: (id: number | string) => void;
   onDelete?: (id: number | string) => void;
+  /** Shared AppointmentDrawer: opens the same form in edit mode. */
+  onEdit?: () => void;
+  /** Shared AppointmentDrawer: read-only version of the booking sections, rendered at the top of Overview. */
+  summarySlot?: (appointment: any) => React.ReactNode;
   employees: Array<{ id: number | string; name: string; email?: string; role?: string }>;
   services: Array<{ id: number | string; name: string; duration?: number; price?: number }>;
 }
@@ -144,6 +149,8 @@ export default function AppointmentDetailDrawer({
   onMarkComplete,
   onMarkNoShow,
   onDelete,
+  onEdit,
+  summarySlot,
   employees = [],
   services = [],
 }: AppointmentDetailDrawerProps) {
@@ -818,13 +825,22 @@ export default function AppointmentDetailDrawer({
               {[
                 formattedApptId.startsWith("#") ? formattedApptId : `#${formattedApptId}`,
                 isOnlineAppointment(effectiveAppt)
-                  ? `Online · ${getMeetingProviderLabel(effectiveAppt.meetingProvider)}`
+                  ? `Online · ${getAppointmentChannelLabel(effectiveAppt)}`
                   : effectiveAppt.roomNumber
                     ? `Room ${effectiveAppt.roomNumber}`
                     : effectiveAppt.location || "In-Person",
               ].join(" · ")}
             </p>
           </div>
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              className="shrink-0 h-8 px-4 rounded-lg border border-line-strong bg-surface text-fg-soft-alt hover:bg-surface-muted text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              Edit
+            </button>
+          )}
         </div>
 
         {/* ── Stage Pipeline Bar (Chevron Stage Ribbon identical to Process Tab) ── */}
@@ -923,6 +939,8 @@ export default function AppointmentDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
+                  {summarySlot && summarySlot(effectiveAppt)}
+
                   {/* ── Session Mode & Teleconsultation Card ── */}
                   {(() => {
                     const isOnline = isOnlineAppointment(effectiveAppt);
@@ -982,7 +1000,7 @@ export default function AppointmentDetailDrawer({
                               </h3>
                               <p className="text-[11px] text-fg-muted truncate">
                                 {isOnline
-                                  ? "Google Meet"
+                                  ? getAppointmentChannelLabel(effectiveAppt)
                                   : effectiveAppt.roomNumber
                                   ? `Room ${effectiveAppt.roomNumber}${effectiveAppt.roomName ? ` (${effectiveAppt.roomName})` : ""}`
                                   : effectiveAppt.location || "Physical clinic visit"}
@@ -1016,7 +1034,7 @@ export default function AppointmentDetailDrawer({
                                 type="button"
                                 onClick={() => {
                                   navigator.clipboard?.writeText(ensureUrl);
-                                  toast.success("Google Meet link copied");
+                                  toast.success(`${getAppointmentChannelLabel(effectiveAppt)} link copied`);
                                 }}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-medium cursor-pointer"
                                 title={ensureUrl}

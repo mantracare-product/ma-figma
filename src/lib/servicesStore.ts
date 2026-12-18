@@ -100,17 +100,38 @@ export const INIT_FORM = {
 // ─── Default seed data ────────────────────────────────────────────────────────
 
 const DEFAULT_SERVICES: Service[] = [
-  { id: 1, name: "Initial Consultation",  description: "Comprehensive first-time patient consultation and assessment", category: "Consultation", cptCode: "99204", duration: 60, slotDuration: 60, price: 150, currency: "USD", tax: 5, isActive: true,  availableForAppointment: true, isPrepaid: true, prepaidDepositType: "full", prepaidDepositAmount: 150, assignedEmployees: [1, 2], createdAt: "2024-04-13 14:30", activity: "Last updated Apr 13" },
-  { id: 2, name: "Follow-up Visit",       description: "Regular follow-up appointment for existing patients",          category: "Consultation", cptCode: "99213", duration: 30, slotDuration: 30, price: 75,  currency: "USD", tax: 5, isActive: true,  availableForAppointment: true, assignedEmployees: [1, 2, 4], createdAt: "2024-04-12 11:15", activity: "Last updated Apr 12" },
-  { id: 3, name: "Dental Cleaning",       description: "Professional teeth cleaning and oral hygiene maintenance",     category: "Dental",       cptCode: "D1110", duration: 45, slotDuration: 45, price: 120, currency: "USD", tax: 10, isActive: true,  availableForAppointment: true, assignedEmployees: [5, 6], createdAt: "2024-04-10 09:45", activity: "Last updated Apr 10" },
-  { id: 4, name: "X-Ray Imaging",         description: "Digital radiographic imaging for diagnostic purposes",         category: "Diagnostics",  cptCode: "70450", duration: 20, slotDuration: 20, price: 80,  currency: "USD", tax: 0, isActive: false, availableForAppointment: false, assignedEmployees: [1], createdAt: "2024-04-08 16:20", activity: "Deactivated Apr 08" },
+  { id: 1, name: "Initial Consultation",  description: "Comprehensive first-time patient consultation and assessment", category: "Consultation", cptCode: "99204", duration: 60, slotDuration: 60, price: 150, currency: "USD", tax: 5, isActive: true,  availableForAppointment: true, isPrepaid: true, prepaidDepositType: "full", prepaidDepositAmount: 150, deliveryModes: ["inPerson", "video"], assignedEmployees: [1, 2], createdAt: "2024-04-13 14:30", activity: "Last updated Apr 13" },
+  { id: 2, name: "Follow-up Visit",       description: "Regular follow-up appointment for existing patients",          category: "Consultation", cptCode: "99213", duration: 30, slotDuration: 30, price: 75,  currency: "USD", tax: 5, isActive: true,  availableForAppointment: true, deliveryModes: ["video"], assignedEmployees: [1, 2, 4], createdAt: "2024-04-12 11:15", activity: "Last updated Apr 12" },
+  { id: 3, name: "Dental Cleaning",       description: "Professional teeth cleaning and oral hygiene maintenance",     category: "Dental",       cptCode: "D1110", duration: 45, slotDuration: 45, price: 120, currency: "USD", tax: 10, isActive: true,  availableForAppointment: true, deliveryModes: ["inPerson"], assignedEmployees: [5, 6], createdAt: "2024-04-10 09:45", activity: "Last updated Apr 10" },
+  { id: 4, name: "X-Ray Imaging",         description: "Digital radiographic imaging for diagnostic purposes",         category: "Diagnostics",  cptCode: "70450", duration: 20, slotDuration: 20, price: 80,  currency: "USD", tax: 0, isActive: false, availableForAppointment: false, deliveryModes: ["inPerson"], assignedEmployees: [1], createdAt: "2024-04-08 16:20", activity: "Deactivated Apr 08" },
 ];
 
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 
 // ─── Store helpers ────────────────────────────────────────────────────────────
 
+/**
+ * Migration (read-time, idempotent): services saved before delivery modes existed get sensible defaults
+ * so the appointment drawer can enforce "which session modes does this service offer".
+ * The availability flag lives on `Service.deliveryModes` ("inPerson" | "video"), edited in the Service drawer.
+ */
+const DEFAULT_MODES_BY_NAME: Array<[RegExp, ServiceDeliveryMode[]]> = [
+  [/follow[- ]?up/i, ["video"]],
+  [/dental|x-?ray|physio|blood test|lab panel|imaging/i, ["inPerson"]],
+];
+export function migrateServiceModes(list: Service[]): Service[] {
+  return list.map((s) => {
+    if (s.deliveryModes && s.deliveryModes.length > 0) return s;
+    const hit = DEFAULT_MODES_BY_NAME.find(([re]) => re.test(s.name || ""));
+    return { ...s, deliveryModes: hit ? hit[1] : ["inPerson", "video"] };
+  });
+}
+
 function loadServices(): Service[] {
+  return migrateServiceModes(loadServicesRaw());
+}
+
+function loadServicesRaw(): Service[] {
   try {
     if (isDemoMantraActive()) {
       const demoRaw = localStorage.getItem("ma_services_demo");
