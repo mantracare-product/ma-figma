@@ -1266,6 +1266,8 @@ export default function TaskQuickCreateModal({
               </span>
             </button>
 
+            <TaskFormsPicker variant="chip" value={attachedForms} onChange={setAttachedForms} />
+
             <div className="relative" ref={projectRef}>
               <button
                 type="button"
@@ -1364,9 +1366,6 @@ export default function TaskQuickCreateModal({
               ))}
             </div>
           )}
-
-          {/* Forms: collapsible row */}
-          <TaskFormsPicker value={attachedForms} onChange={setAttachedForms} compact />
 
           {/* Inline Multi-Checklist Builder */}
           {showChecklistBox && (
