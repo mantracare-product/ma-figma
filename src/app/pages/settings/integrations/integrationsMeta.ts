@@ -23,7 +23,7 @@ export const CATEGORY_DEFINITIONS: {
   subtitle: string;
 }[] = [
   { id: "telephony", label: "Telephony", subtitle: "Numbers, routing and providers" },
-  { id: "video-meetings", label: "Video Meetings", subtitle: "Zoom, Meet, Teams and meeting links" },
+  { id: "video-meetings", label: "Teleconsultation", subtitle: "Zoom, Meet, Teams and meeting links" },
   { id: "ehr", label: "EHR", subtitle: "Patient records and scheduling" },
   { id: "crm", label: "CRM / Data Source", subtitle: "Leads, deals and contacts" },
   { id: "mailbox", label: "Mailbox", subtitle: "Email sync into your CRM" },
@@ -33,7 +33,7 @@ export const CATEGORY_DEFINITIONS: {
 
 export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
   telephony: "Telephony",
-  "video-meetings": "Video Meetings",
+  "video-meetings": "Teleconsultation",
   ehr: "EHR",
   crm: "CRM / Data Source",
   mailbox: "Mailbox",
