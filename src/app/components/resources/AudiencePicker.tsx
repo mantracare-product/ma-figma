@@ -1,119 +1,374 @@
-import React, { useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { Checkbox } from "../ui/checkbox";
+import React, { useMemo, useRef, useState, useEffect } from "react";
+import { Check, ChevronDown, Users, X } from "lucide-react";
 import { getStoredClients } from "../../../lib/clientsStore";
+import { getStoredTeamMembers } from "../../../lib/teamStore";
 import type { ResourceAudience, ResourceAudienceMode } from "../../../lib/resourcesStore";
+import { TaskAssigneePicker, type AssigneePickerMode } from "../tasks/TaskAssigneePicker";
 
-const TEAM_ROLES = ["Admin", "Manager", "Agent", "Reception"];
-const CHIPS: Array<{ mode: ResourceAudienceMode; label: string }> = [
-  { mode: "team", label: "For Team" },
-  { mode: "clients", label: "For Contacts" },
+const MODE_OPTIONS: Array<{ mode: ResourceAudienceMode; label: string }> = [
+  { mode: "team", label: "Team Members" },
+  { mode: "clients", label: "Clients" },
   { mode: "both", label: "Both" },
 ];
 
-function CheckRow({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
-  return (
-    <label className="inline-flex items-center gap-2 text-xs text-fg-secondary cursor-pointer">
-      <Checkbox checked={checked} onCheckedChange={onChange} aria-label={label} />
-      {label}
-    </label>
-  );
-}
+const CONTACT_CATEGORIES = ["Client", "Lead", "Supplier", "Vendor"];
 
 /**
- * Audience: For Team | For Contacts | Both as capsule chips. Narrowing (roles, contact categories, specific contacts)
- * lives in a collapsible row that only appears when it applies.
+ * Audience picker matching the Task Assignee UI:
+ * - Header with "Audience" on the left and mode dropdown ("Team Members" | "Clients" | "Both") on the right.
+ * - Team Members: uses TaskAssigneePicker (Users | Department tabs, multi-select users & multi-select departments).
+ * - Clients: multi-select Category dropdown + multi-select Contacts dropdown (filtered by selected categories).
  */
-export default function AudiencePicker({ value, onChange }: { value: ResourceAudience; onChange: (a: ResourceAudience) => void }) {
+export default function AudiencePicker({
+  value,
+  onChange,
+}: {
+  value: ResourceAudience;
+  onChange: (a: ResourceAudience) => void;
+}) {
+  const teamMembers = useMemo(() => getStoredTeamMembers().filter((m) => m.status !== false), []);
   const clients = useMemo(() => getStoredClients(), []);
-  const categories = useMemo(() => Array.from(new Set(clients.map((c: any) => c.contactType || c.contact_type).filter(Boolean))) as string[], [clients]);
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
+
+  const [modeOpen, setModeOpen] = useState(false);
+  const [teamPickerOpen, setTeamPickerOpen] = useState(false);
+  const [teamPickerMode, setTeamPickerMode] = useState<AssigneePickerMode>("user");
+  const [catPickerOpen, setCatPickerOpen] = useState(false);
+  const [clientPickerOpen, setClientPickerOpen] = useState(false);
+  const [clientQuery, setClientQuery] = useState("");
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setModeOpen(false);
+        setTeamPickerOpen(false);
+        setCatPickerOpen(false);
+        setClientPickerOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
+
   const showTeam = value.mode === "team" || value.mode === "both";
   const showClients = value.mode === "clients" || value.mode === "both";
-  const toggle = (list: string[] | undefined, v: string) => ((list || []).includes(v) ? (list || []).filter((x) => x !== v) : [...(list || []), v]);
-  const matches = q.trim() ? clients.filter((c: any) => c.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
-  const limitCount = (showTeam ? value.teamRoles?.length || 0 : 0) + (showClients ? (value.clientCategories?.length || 0) + (value.clientIds?.length || 0) : 0);
+  const currentModeLabel = MODE_OPTIONS.find((m) => m.mode === value.mode)?.label || "Team Members";
+
+  const selectedUserIds = value.teamUserIds || [];
+  const selectedDepartments = value.teamDepartments || [];
+  const selectedCategories = value.clientCategories || [];
+  const selectedClientIds = value.clientIds || [];
+
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>(CONTACT_CATEGORIES);
+    clients.forEach((c: any) => {
+      const cat = c.contactType || c.contact_type;
+      if (cat) set.add(cat);
+    });
+    return Array.from(set);
+  }, [clients]);
+
+  const categoryFilteredClients = useMemo(() => {
+    if (selectedCategories.length === 0) return clients;
+    const lowered = selectedCategories.map((c) => c.toLowerCase());
+    return clients.filter((c: any) =>
+      lowered.includes((c.contactType || c.contact_type || "Client").toLowerCase())
+    );
+  }, [clients, selectedCategories]);
+
+  const filteredClients = useMemo(() => {
+    const q = clientQuery.trim().toLowerCase();
+    if (!q) return categoryFilteredClients;
+    return categoryFilteredClients.filter(
+      (c: any) => (c.name || "").toLowerCase().includes(q) || (c.email || "").toLowerCase().includes(q)
+    );
+  }, [categoryFilteredClients, clientQuery]);
+
+  const toggleCategory = (cat: string) => {
+    const next = selectedCategories.includes(cat)
+      ? selectedCategories.filter((c) => c !== cat)
+      : [...selectedCategories, cat];
+    onChange({ ...value, clientCategories: next });
+  };
+
+  const toggleClient = (id: string) => {
+    const next = selectedClientIds.includes(id)
+      ? selectedClientIds.filter((x) => x !== id)
+      : [...selectedClientIds, id];
+    onChange({ ...value, clientIds: next });
+  };
 
   return (
-    <div className="border border-line rounded-lg bg-surface" data-testid="audience-picker">
-      <div className="p-4 space-y-2.5">
+    <div ref={containerRef} className="border border-line rounded-xl bg-surface p-4 space-y-3" data-testid="audience-picker">
+      {/* Header Row: "Audience" + Mode Dropdown */}
+      <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-bold text-fg">Audience</span>
-        <div role="radiogroup" aria-label="Audience" className="flex flex-wrap gap-2">
-          {CHIPS.map((c) => (
-            <button
-              key={c.mode}
-              type="button"
-              role="radio"
-              aria-checked={value.mode === c.mode}
-              onClick={() => onChange({ ...value, mode: c.mode })}
-              className={`h-8 px-3 rounded-lg border text-xs font-medium inline-flex items-center transition-colors cursor-pointer ${
-                value.mode === c.mode ? "border-primary-200 bg-primary-50/70 text-brand-fg" : "border-line bg-surface hover:bg-surface-subtle text-fg-tertiary"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setModeOpen((v) => !v);
+              setTeamPickerOpen(false);
+              setCatPickerOpen(false);
+              setClientPickerOpen(false);
+            }}
+            className="h-9 px-3.5 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg flex items-center gap-2 cursor-pointer"
+          >
+            <span>{currentModeLabel}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-fg-muted transition-transform ${modeOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {modeOpen && (
+            <div className="absolute right-0 top-full mt-1.5 w-44 bg-surface border border-line rounded-xl shadow-xl p-1 z-50">
+              {MODE_OPTIONS.map((opt) => {
+                const active = opt.mode === value.mode;
+                return (
+                  <button
+                    key={opt.mode}
+                    type="button"
+                    onClick={() => {
+                      onChange({ ...value, mode: opt.mode });
+                      setModeOpen(false);
+                    }}
+                    className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                      active ? "bg-primary-50 text-brand-fg font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {active && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="border-t border-line-subtle">
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-surface-subtle/80 rounded-b-lg">
-          <span className="text-xs font-semibold text-fg-secondary">Limit who can see it (optional)</span>
-          <span className="inline-flex items-center gap-2 text-xs text-fg-muted">
-            {limitCount > 0 ? `${limitCount} selected` : "Everyone in the audience"}
-            <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
-          </span>
-        </button>
-        {open && (
-          <div className="px-4 pb-4 space-y-3">
-            {showTeam && (
-              <div>
-                <p className="m-0 mb-1.5 text-[11px] font-semibold text-fg-muted">Team roles</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                  {TEAM_ROLES.map((r) => <CheckRow key={r} label={r} checked={(value.teamRoles || []).includes(r)} onChange={() => onChange({ ...value, teamRoles: toggle(value.teamRoles, r) })} />)}
-                </div>
+      {/* Team Members Picker (Users | Department) */}
+      {showTeam && (
+        <div className="space-y-2 relative">
+          <label className="text-xs font-medium text-fg-secondary block">Choose users</label>
+          <button
+            type="button"
+            onClick={() => {
+              setTeamPickerOpen((v) => !v);
+              setCatPickerOpen(false);
+              setClientPickerOpen(false);
+              setModeOpen(false);
+            }}
+            className="w-full h-10 px-3.5 rounded-xl border border-line bg-surface hover:border-line-strong text-xs text-fg flex items-center justify-between cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Users className="w-4 h-4 text-fg-muted shrink-0" />
+              <span className={selectedUserIds.length > 0 || selectedDepartments.length > 0 ? "text-fg font-medium" : "text-fg-muted"}>
+                {selectedDepartments.length > 0 && selectedUserIds.length > 0
+                  ? `${selectedDepartments.length} dept, ${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"}`
+                  : selectedDepartments.length > 0
+                  ? selectedDepartments.join(", ")
+                  : selectedUserIds.length > 0
+                  ? `${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"} selected`
+                  : "All Team Members"}
+              </span>
+            </span>
+            <ChevronDown className={`w-4 h-4 text-fg-muted transition-transform ${teamPickerOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {teamPickerOpen && (
+            <div className="absolute left-0 top-full mt-1.5 z-50">
+              <TaskAssigneePicker
+                mode={teamPickerMode}
+                onModeChange={setTeamPickerMode}
+                teamMembers={teamMembers}
+                multiSelectMembers
+                selectedMemberIds={selectedUserIds}
+                onToggleMember={(member) => {
+                  const idStr = String(member.id);
+                  const next = selectedUserIds.includes(idStr)
+                    ? selectedUserIds.filter((id) => id !== idStr)
+                    : [...selectedUserIds, idStr];
+                  onChange({ ...value, teamUserIds: next });
+                }}
+                selectedDepartment={selectedDepartments[0] || ""}
+                selectedDepartments={selectedDepartments}
+                onSelectDepartment={(deptName) => {
+                  const exists = selectedDepartments.includes(deptName);
+                  const nextDepts = exists
+                    ? selectedDepartments.filter((d) => d !== deptName)
+                    : [...selectedDepartments, deptName];
+                  onChange({ ...value, teamDepartments: nextDepts });
+                }}
+              />
+            </div>
+          )}
+
+          {(selectedDepartments.length > 0 || selectedUserIds.length > 0) && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {selectedDepartments.map((dept) => (
+                <button
+                  key={`dept-${dept}`}
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...value,
+                      teamDepartments: selectedDepartments.filter((d) => d !== dept),
+                    })
+                  }
+                  className="h-7 px-2.5 rounded-full border border-line-strong bg-surface-subtle text-fg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-surface-muted"
+                >
+                  <span>Dept: {dept}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              ))}
+              {selectedUserIds.map((id) => {
+                const m = teamMembers.find((x) => String(x.id) === id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...value,
+                        teamUserIds: selectedUserIds.filter((x) => x !== id),
+                      })
+                    }
+                    className="h-7 px-2.5 rounded-full border border-primary-200 bg-primary-50/70 text-brand-fg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-primary-100/70"
+                  >
+                    <span>{m?.name || id}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Clients Picker (Multi-select Category + Multi-select Contacts) */}
+      {showClients && (
+        <div className="space-y-3">
+          {/* Category Multi-Select */}
+          <div className="space-y-1.5 relative">
+            <label className="text-xs font-medium text-fg-secondary block">Category</label>
+            <button
+              type="button"
+              onClick={() => {
+                setCatPickerOpen((v) => !v);
+                setClientPickerOpen(false);
+                setTeamPickerOpen(false);
+                setModeOpen(false);
+              }}
+              className="w-full h-10 px-3.5 rounded-xl border border-line bg-surface hover:border-line-strong text-xs text-fg flex items-center justify-between cursor-pointer"
+            >
+              <span className={selectedCategories.length > 0 ? "text-fg font-medium truncate" : "text-fg-muted truncate"}>
+                {selectedCategories.length > 0 ? selectedCategories.join(", ") : "All Categories"}
+              </span>
+              <ChevronDown className={`w-4 h-4 text-fg-muted transition-transform ${catPickerOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {catPickerOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-xl shadow-xl p-1.5 z-50 space-y-0.5">
+                {availableCategories.map((cat) => {
+                  const checked = selectedCategories.includes(cat);
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => toggleCategory(cat)}
+                      className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                        checked ? "bg-primary-50 text-brand-fg font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
             )}
-            {showClients && categories.length > 0 && (
-              <div>
-                <p className="m-0 mb-1.5 text-[11px] font-semibold text-fg-muted">Contact categories</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                  {categories.map((c) => <CheckRow key={c} label={c} checked={(value.clientCategories || []).includes(c)} onChange={() => onChange({ ...value, clientCategories: toggle(value.clientCategories, c) })} />)}
-                </div>
-              </div>
-            )}
-            {showClients && (
-              <div>
-                <p className="m-0 mb-1.5 text-[11px] font-semibold text-fg-muted">Specific contacts</p>
-                <div className="flex flex-wrap gap-1.5 mb-1.5">
-                  {(value.clientIds || []).map((id) => {
-                    const c: any = clients.find((x: any) => x.id === id);
+          </div>
+
+          {/* Contacts Multi-Select */}
+          <div className="space-y-1.5 relative">
+            <label className="text-xs font-medium text-fg-secondary block">Select contacts</label>
+            <button
+              type="button"
+              onClick={() => {
+                setClientPickerOpen((v) => !v);
+                setCatPickerOpen(false);
+                setTeamPickerOpen(false);
+                setModeOpen(false);
+              }}
+              className="w-full h-10 px-3.5 rounded-xl border border-line bg-surface hover:border-line-strong text-xs text-fg flex items-center justify-between cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                <span className={selectedClientIds.length > 0 ? "text-fg font-medium" : "text-fg-muted"}>
+                  {selectedClientIds.length > 0
+                    ? `${selectedClientIds.length} selected`
+                    : selectedCategories.length > 0
+                    ? `All ${selectedCategories.join(", ")} contacts (${categoryFilteredClients.length})`
+                    : "All Contacts"}
+                </span>
+              </span>
+              <ChevronDown className={`w-4 h-4 text-fg-muted transition-transform ${clientPickerOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {clientPickerOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-xl shadow-xl p-2 z-50 space-y-1.5">
+                <input
+                  type="text"
+                  value={clientQuery}
+                  onChange={(e) => setClientQuery(e.target.value)}
+                  placeholder="Search contacts..."
+                  autoFocus
+                  className="w-full h-8 px-2.5 text-xs rounded-lg border border-line bg-surface-subtle text-fg outline-none focus:bg-surface focus:border-brand"
+                />
+                <div className="max-h-44 overflow-y-auto space-y-0.5">
+                  {filteredClients.map((c: any) => {
+                    const id = String(c.id);
+                    const checked = selectedClientIds.includes(id);
                     return (
-                      <button key={id} type="button" onClick={() => onChange({ ...value, clientIds: toggle(value.clientIds, id) })} className="h-7 px-2.5 rounded-lg border border-primary-200 bg-primary-50/70 text-brand-fg text-[11px] font-medium cursor-pointer" aria-label={`Remove ${c?.name || id}`}>
-                        {c?.name || id} ×
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => toggleClient(id)}
+                        className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                          checked ? "bg-primary-50 text-brand-fg font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                        }`}
+                      >
+                        <span className="truncate">
+                          {c.name}{" "}
+                          <span className="text-fg-muted font-normal">· {c.contactType || c.contact_type || "Client"}</span>
+                        </span>
+                        {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search contacts" aria-label="Search contacts" className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs outline-none focus:border-brand" />
-                {matches.length > 0 && (
-                  <ul className="m-0 mt-1 p-1 list-none border border-line rounded-xl bg-surface shadow-lg">
-                    {matches.map((c: any) => (
-                      <li key={c.id}>
-                        <button type="button" onClick={() => { onChange({ ...value, clientIds: Array.from(new Set([...(value.clientIds || []), c.id])) }); setQ(""); }} className="w-full text-left px-2.5 py-1.5 text-xs rounded-lg hover:bg-surface-subtle cursor-pointer">
-                          {c.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             )}
-            {!showTeam && !showClients && null}
+
+            {selectedClientIds.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {selectedClientIds.map((id) => {
+                  const c: any = clients.find((x: any) => String(x.id) === id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => toggleClient(id)}
+                      className="h-7 px-2.5 rounded-full border border-primary-200 bg-primary-50/70 text-brand-fg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-primary-100/70"
+                    >
+                      <span>{c?.name || id}</span>
+                      <X className="w-3 h-3" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,10 @@ export type ResourceItemType = "video" | "file" | "image" | "url" | "html" | "pa
 export type ResourceAudienceMode = "team" | "clients" | "both";
 export interface ResourceAudience {
   mode: ResourceAudienceMode;
+  /** narrow team visibility to specific team member IDs */
+  teamUserIds?: string[];
+  /** narrow team visibility to specific departments */
+  teamDepartments?: string[];
   /** narrow team visibility to these roles (e.g. "Manager") */
   teamRoles?: string[];
   /** narrow client visibility to these contact categories */
@@ -64,6 +68,32 @@ export function migratePage(page?: any): MantraPage | undefined {
   return { version: 2, sections };
 }
 
+export type KeyPointResourceType = "none" | "photo" | "video" | "url" | "html" | "file";
+
+export interface ResourceKeyPoint {
+  id: string;
+  title: string;
+  description?: string;
+  resourceType?: KeyPointResourceType;
+  resourceUrl?: string;
+  htmlContent?: string;
+  fileName?: string;
+}
+
+export interface ResourcePageSection {
+  id: string;
+  heading: string;
+  description: string;
+  keyPoints: Array<string | ResourceKeyPoint>;
+}
+
+export interface ResourceSubPage {
+  id: string;
+  title: string;
+  description: string;
+  sections: ResourcePageSection[];
+}
+
 export interface ResourceItem {
   id: string;
   title: string;
@@ -71,6 +101,7 @@ export interface ResourceItem {
   type: ResourceItemType;
   source: "upload" | "url";
   url: string;
+  thumbnailUrl?: string;
   htmlContent?: string;
   fileName?: string;
   fileSize?: string;
@@ -80,8 +111,10 @@ export interface ResourceItem {
   scopingRules?: any[];
   /** Defaults to Team members for every resource that existed before audiences. */
   audience?: ResourceAudience;
-  /** Only for type "page". */
+  /** Only for type "page" (legacy). */
   page?: MantraPage;
+  /** Multi-page structured sections for type "page". */
+  pages?: ResourceSubPage[];
   /** Pages are draft until published. Other types are always published. */
   status?: "draft" | "published";
   createdBy: string;
@@ -93,6 +126,7 @@ const STORAGE_KEY = "ma_resources_library_v1";
 const SYNC_EVENT = "ma_resources_library_updated";
 
 const SEED_RESOURCES: ResourceItem[] = [
+  // ── 8 Team Resources ──────────────────────────────────────────────────────
   {
     id: "res-1",
     title: "Workspace Quickstart & Task Management Walkthrough",
@@ -101,8 +135,11 @@ const SEED_RESOURCES: ResourceItem[] = [
     source: "url",
     url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     fileName: "quickstart-walkthrough.mp4",
+    thumbnailUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80",
     category: "Onboarding",
     scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
     createdBy: "Platform Administrator",
     createdAt: "2026-11-15T10:00:00.000Z",
     updatedAt: "2026-11-15T10:00:00.000Z",
@@ -113,12 +150,15 @@ const SEED_RESOURCES: ResourceItem[] = [
     description: "Standard operating procedure for verifying patient insurance eligibility prior to visits.",
     type: "file",
     source: "url",
-    url: "https://example.com/docs/clinical-intake-sop.pdf",
+    url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
     fileName: "Clinical-Intake-SOP.pdf",
     fileSize: "420 KB",
     mimeType: "application/pdf",
+    thumbnailUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80",
     category: "Clinical",
     scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
     createdBy: "Platform Administrator",
     createdAt: "2026-11-18T14:30:00.000Z",
     updatedAt: "2026-11-18T14:30:00.000Z",
@@ -131,12 +171,179 @@ const SEED_RESOURCES: ResourceItem[] = [
     source: "url",
     url: "https://www.hhs.gov/hipaa/index.html",
     fileName: "HHS HIPAA Reference",
+    thumbnailUrl: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80",
     category: "Compliance",
     scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
     createdBy: "Platform Administrator",
     createdAt: "2026-11-20T09:15:00.000Z",
     updatedAt: "2026-11-20T09:15:00.000Z",
   },
+  {
+    id: "res-team-4",
+    title: "Clinic Operations & Front-Desk Playbook",
+    description: "Daily opening, patient check-in, appointment triage, and closing procedures for front-desk staff.",
+    type: "page",
+    source: "url",
+    url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&q=80",
+    category: "Operations",
+    scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
+    pages: [
+      {
+        id: "t4-p1",
+        title: "Morning Opening & Check-In",
+        description: "Checklist for opening the reception desk and preparing for the first wave of patients.",
+        sections: [
+          {
+            id: "t4-p1-s1",
+            heading: "Desk Readiness (8:00 AM – 8:30 AM)",
+            description: "Complete these steps before the first patient arrives.",
+            keyPoints: [
+              { id: "t4-k1", title: "Verify Today's Schedule", description: "Review all confirmed and pending appointments in the Calendar view.", resourceType: "none" },
+              { id: "t4-k2", title: "Check Telehealth Queue", description: "Ensure virtual consultation rooms are active and clinician links are synced.", resourceType: "none" },
+            ],
+          },
+          {
+            id: "t4-p1-s2",
+            heading: "Patient Arrival Workflow",
+            description: "Standard check-in steps for walk-ins and scheduled visits.",
+            keyPoints: [
+              { id: "t4-k3", title: "Confirm Photo ID & Insurance", description: "Scan updated insurance cards if coverage changed since the last visit.", resourceType: "none" },
+              { id: "t4-k4", title: "Collect Copay or Advance", description: "Record payment directly on the appointment invoice before marking Checked In.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "t4-p2",
+        title: "End-of-Day Reconciliation",
+        description: "Closing tasks for billing, pending follow-ups, and next-day reminders.",
+        sections: [
+          {
+            id: "t4-p2-s1",
+            heading: "Payment & Invoice Closeout",
+            description: "Reconcile daily receipts and unlinked deposits.",
+            keyPoints: [
+              { id: "t4-k5", title: "Match Unlinked Payments", description: "Apply any unlinked deposits to open invoices before 6:00 PM.", resourceType: "none" },
+              { id: "t4-k6", title: "Send Next-Day Reminders", description: "Verify automated SMS/WhatsApp reminders went out for tomorrow's slots.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
+    createdBy: "Platform Administrator",
+    createdAt: "2026-11-22T11:00:00.000Z",
+    updatedAt: "2026-11-22T11:00:00.000Z",
+  },
+  {
+    id: "res-team-5",
+    title: "Teleconsultation Setup & Audio/Video Guide",
+    description: "Clinician guide for configuring Zoom/Google Meet, camera lighting, and handling connection drops.",
+    type: "page",
+    source: "url",
+    url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80",
+    category: "Telehealth",
+    scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
+    pages: [
+      {
+        id: "t5-p1",
+        title: "Pre-Session Hardware Check",
+        description: "Recommended audio, video, and network settings for crisp teleconsultations.",
+        sections: [
+          {
+            id: "t5-p1-s1",
+            heading: "Camera & Microphone Standards",
+            description: "Ensure patients can see and hear you clearly.",
+            keyPoints: [
+              { id: "t5-k1", title: "Use Headset or Echo-Cancelling Mic", description: "Avoid built-in laptop speakers in shared clinical rooms.", resourceType: "none" },
+              { id: "t5-k2", title: "Eye-Level Lighting", description: "Position a soft key light in front of you rather than a bright window behind.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "t5-p2",
+        title: "Handling Dropped Connections",
+        description: "Fallback protocol when a patient cannot join the video room.",
+        sections: [
+          {
+            id: "t5-p2-s1",
+            heading: "5-Minute Recovery Steps",
+            description: "Keep the visit on track without losing the slot.",
+            keyPoints: [
+              { id: "t5-k3", title: "Resend Join Link via SMS", description: "Use the appointment drawer to trigger an instant SMS link.", resourceType: "none" },
+              { id: "t5-k4", title: "Switch to Phone Consult", description: "After 5 minutes, call the patient's primary number and log the call in Calls.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
+    createdBy: "Platform Administrator",
+    createdAt: "2026-11-25T09:00:00.000Z",
+    updatedAt: "2026-11-25T09:00:00.000Z",
+  },
+  {
+    id: "res-team-6",
+    title: "Clinic Floor Plan & Triage Zones",
+    description: "Visual layout of consultation rooms, imaging suites, and emergency exits.",
+    type: "image",
+    source: "url",
+    url: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80",
+    thumbnailUrl: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80",
+    fileName: "clinic-floor-plan.jpg",
+    category: "Facilities",
+    scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-11-28T13:20:00.000Z",
+    updatedAt: "2026-11-28T13:20:00.000Z",
+  },
+  {
+    id: "res-team-7",
+    title: "Emergency Escalation & Code Blue Protocol",
+    description: "Mandatory clinical escalation steps, emergency contacts, and incident reporting template.",
+    type: "file",
+    source: "url",
+    url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    fileName: "Emergency-Escalation-Protocol.pdf",
+    fileSize: "680 KB",
+    mimeType: "application/pdf",
+    thumbnailUrl: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=600&q=80",
+    category: "Safety",
+    scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-01T08:45:00.000Z",
+    updatedAt: "2026-12-01T08:45:00.000Z",
+  },
+  {
+    id: "res-team-8",
+    title: "AI Scribe & Clinical Notes Best Practices",
+    description: "Video walkthrough on reviewing AI-generated SOAP notes and signing off encounters.",
+    type: "video",
+    source: "url",
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    fileName: "ai-scribe-best-practices.mp4",
+    thumbnailUrl: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=600&q=80",
+    category: "Clinical",
+    scopeLevel: "admin",
+    audience: { mode: "team" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-03T16:10:00.000Z",
+    updatedAt: "2026-12-03T16:10:00.000Z",
+  },
+
+  // ── 8 Contact (Client Portal) Resources ───────────────────────────────────
   {
     id: "res-page-welcome",
     title: "Welcome: what to expect at your first visit",
@@ -144,27 +351,261 @@ const SEED_RESOURCES: ResourceItem[] = [
     type: "page",
     source: "url",
     url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=600&q=80",
     category: "Getting started",
     scopeLevel: "admin",
     audience: { mode: "clients" },
     status: "published",
-    page: {
-      version: 2,
-      badges: ["New"],
-      primaryCta: { label: "Book a visit", url: "/patient/book" },
-      lastEditedBy: "Platform Administrator",
-      lastEditedAt: "2026-12-05T10:00:00.000Z",
-      sections: [
-        { id: "s1", type: "intro", title: "What this covers", heading: "Welcome", text: "We are glad you are here. This guide covers **what to bring**, how to **join online visits** and what happens after you book." },
-        { id: "s2", type: "callout", title: "Before you arrive", tone: "info", heading: "Arrive a little early", text: "Please arrive 10 minutes early and bring a photo ID." },
-        { id: "s3", type: "features", title: "What to bring", items: [{ title: "Photo ID", description: "Any government issued ID works." }, { title: "Previous reports", description: "Bring printed or digital copies." }, { title: "A list of your questions" }] },
-        { id: "s4", type: "steps", title: "How your visit works", items: [{ title: "Book a time", description: "Pick a service and a slot in Visits." }, { title: "Pay any advance", description: "Online visits unlock the Join button once it is paid." }, { title: "Join or arrive", description: "Use Join for online visits, or come to the front desk." }] },
-        { id: "s5", type: "faq", title: "Frequently asked", items: [{ q: "How do I join an online visit?", a: "Open Visits in the portal and press Join." }, { q: "Can I reschedule?", a: "Yes, from Visits > Upcoming." }] },
-      ],
-    },
+    pages: [
+      {
+        id: "w-p1",
+        title: "Preparing for Your Visit",
+        description: "What to bring and how to get ready before you arrive.",
+        sections: [
+          {
+            id: "w-p1-s1",
+            heading: "What to Bring",
+            description: "Please arrive 10 minutes early with these essentials.",
+            keyPoints: [
+              { id: "w-k1", title: "Photo ID", description: "Any government-issued ID is accepted (passport, driver's license, or state ID).", resourceType: "none" },
+              { id: "w-k2", title: "Previous Medical Reports", description: "Bring printed or digital copies of any recent test results or prescriptions.", resourceType: "none" },
+              { id: "w-k3", title: "Your Questions", description: "Jot down any symptoms or questions you want to discuss with your clinician.", resourceType: "none" },
+            ],
+          },
+          {
+            id: "w-p1-s2",
+            heading: "Online & In-Person Visits",
+            description: "How your visit works from booking to check-in.",
+            keyPoints: [
+              { id: "w-k4", title: "Book a Slot", description: "Pick a service and time slot in the Visits tab.", resourceType: "none" },
+              { id: "w-k5", title: "Join Online or Check In", description: "For teleconsultations, use the Join button 10 minutes before your session; for clinic visits, check in at the front desk.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "w-p2",
+        title: "After Your Visit",
+        description: "Viewing visit summaries, prescriptions, and booking follow-ups.",
+        sections: [
+          {
+            id: "w-p2-s1",
+            heading: "Follow-Up & Records",
+            description: "Everything from your visit stays available in your portal.",
+            keyPoints: [
+              { id: "w-k6", title: "Visit Summary & Notes", description: "Review clinician notes and care instructions anytime under Visits.", resourceType: "none" },
+              { id: "w-k7", title: "Rescheduling", description: "Need to change a slot? Open Visits > Upcoming to reschedule.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
     createdBy: "Platform Administrator",
     createdAt: "2026-12-05T10:00:00.000Z",
     updatedAt: "2026-12-05T10:00:00.000Z",
+  },
+  {
+    id: "res-contact-2",
+    title: "Post-Visit Recovery & Care Guide",
+    description: "Step-by-step recovery tips, medication schedules, and warning signs to watch for.",
+    type: "page",
+    source: "url",
+    url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=600&q=80",
+    category: "Care Guides",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    pages: [
+      {
+        id: "c2-p1",
+        title: "First 24 Hours",
+        description: "Essential rest, hydration, and activity guidelines right after your appointment.",
+        sections: [
+          {
+            id: "c2-p1-s1",
+            heading: "Rest & Hydration",
+            description: "Give your body time to recover smoothly.",
+            keyPoints: [
+              { id: "c2-k1", title: "Stay Hydrated", description: "Drink plenty of water throughout the first 24 hours unless advised otherwise.", resourceType: "none" },
+              { id: "c2-k2", title: "Avoid Strenuous Activity", description: "Skip heavy lifting or intense workouts for at least 48 hours.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "c2-p2",
+        title: "Medication & Follow-Up",
+        description: "How to take prescribed drops or medications safely and when to return.",
+        sections: [
+          {
+            id: "c2-p2-s1",
+            heading: "Medication Schedule",
+            description: "Follow the exact dosage printed on your prescription summary.",
+            keyPoints: [
+              { id: "c2-k3", title: "Set Daily Reminders", description: "Keep doses spaced evenly and finish the full prescribed course.", resourceType: "none" },
+              { id: "c2-k4", title: "Book Your Follow-Up", description: "Schedule your 2-week check-in directly from the Visits tab.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-06T09:30:00.000Z",
+    updatedAt: "2026-12-06T09:30:00.000Z",
+  },
+  {
+    id: "res-contact-3",
+    title: "Virtual Visit Walkthrough for Patients",
+    description: "Quick 2-minute video showing how to test your audio/camera and join your teleconsultation.",
+    type: "video",
+    source: "url",
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    fileName: "patient-virtual-visit.mp4",
+    thumbnailUrl: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80",
+    category: "Telehealth",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-07T11:15:00.000Z",
+    updatedAt: "2026-12-07T11:15:00.000Z",
+  },
+  {
+    id: "res-contact-4",
+    title: "Patient Consent & Privacy Notice",
+    description: "Downloadable PDF copy of our HIPAA privacy practices and informed consent policy.",
+    type: "file",
+    source: "url",
+    url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    fileName: "Patient-Privacy-Notice.pdf",
+    fileSize: "310 KB",
+    mimeType: "application/pdf",
+    thumbnailUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80",
+    category: "Legal & Forms",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-08T14:00:00.000Z",
+    updatedAt: "2026-12-08T14:00:00.000Z",
+  },
+  {
+    id: "res-contact-5",
+    title: "Insurance, Invoices & Billing FAQ",
+    description: "Answers to common questions about insurance claims, advance payments, and receipts.",
+    type: "page",
+    source: "url",
+    url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=600&q=80",
+    category: "Billing",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    pages: [
+      {
+        id: "c5-p1",
+        title: "Payments & Receipts",
+        description: "Understanding advance deposits, partial payments, and downloading tax receipts.",
+        sections: [
+          {
+            id: "c5-p1-s1",
+            heading: "How Billing Works",
+            description: "Transparent pricing with instant digital receipts.",
+            keyPoints: [
+              { id: "c5-k1", title: "Online Payment Links", description: "Pay securely via card or bank transfer using the link on your invoice.", resourceType: "none" },
+              { id: "c5-k2", title: "Download Official Receipts", description: "Open Billing > Invoices anytime to download PDF receipts for reimbursement.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+      {
+        id: "c5-p2",
+        title: "Insurance Coverage",
+        description: "What to check before your appointment.",
+        sections: [
+          {
+            id: "c5-p2-s1",
+            heading: "Pre-Visit Verification",
+            description: "How we verify your benefits.",
+            keyPoints: [
+              { id: "c5-k3", title: "Keep Card Details Updated", description: "Upload your latest insurance card in Profile > Insurance.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-09T10:20:00.000Z",
+    updatedAt: "2026-12-09T10:20:00.000Z",
+  },
+  {
+    id: "res-contact-6",
+    title: "Clinic Campus & Parking Map",
+    description: "Directions to main entrance, accessible drop-off zone, and visitor parking.",
+    type: "image",
+    source: "url",
+    url: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1200&q=80",
+    thumbnailUrl: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&q=80",
+    fileName: "clinic-campus-map.jpg",
+    category: "Directions",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-10T12:00:00.000Z",
+    updatedAt: "2026-12-10T12:00:00.000Z",
+  },
+  {
+    id: "res-contact-7",
+    title: "24/7 Nurse Triage & Health Library",
+    description: "Trusted external medical reference and after-hours symptom checker.",
+    type: "url",
+    source: "url",
+    url: "https://medlineplus.gov/",
+    fileName: "MedlinePlus Health Library",
+    thumbnailUrl: "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=600&q=80",
+    category: "Support",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-11T15:30:00.000Z",
+    updatedAt: "2026-12-11T15:30:00.000Z",
+  },
+  {
+    id: "res-contact-8",
+    title: "Medication & Prescription Refill Guide",
+    description: "How to request prescription refills, transfer pharmacies, and view active medications.",
+    type: "page",
+    source: "url",
+    url: "",
+    thumbnailUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80",
+    category: "Pharmacy",
+    scopeLevel: "admin",
+    audience: { mode: "clients" },
+    status: "published",
+    pages: [
+      {
+        id: "c8-p1",
+        title: "Requesting a Refill",
+        description: "Fastest way to renew your ongoing prescriptions.",
+        sections: [
+          {
+            id: "c8-p1-s1",
+            heading: "Refill Timeline",
+            description: "Submit requests at least 48 hours before you run out.",
+            keyPoints: [
+              { id: "c8-k1", title: "Use the Pharmacy Tab", description: "Select your active prescription and click Request Refill.", resourceType: "none" },
+              { id: "c8-k2", title: "Confirm Preferred Pharmacy", description: "Double-check your pharmacy address before submitting.", resourceType: "none" },
+            ],
+          },
+        ],
+      },
+    ],
+    createdBy: "Platform Administrator",
+    createdAt: "2026-12-12T09:00:00.000Z",
+    updatedAt: "2026-12-12T09:00:00.000Z",
   },
 ];
 
@@ -175,6 +616,9 @@ export function migrateResource(r: ResourceItem): ResourceItem {
 }
 
 const PAGE_SEED_FLAG = "ma_resources_page_seed_v1";
+const SEED_V2_FLAG = "ma_resources_seed_8x8_v1";
+const SEED_THUMB_FLAG = "ma_resources_seed_thumbs_v1";
+const WELCOME_PAGES_FLAG = "ma_resources_welcome_pages_v1";
 
 function readStoredResources(): ResourceItem[] {
   try {
@@ -186,6 +630,43 @@ function readStoredResources(): ResourceItem[] {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(withSeed.map(migrateResource)));
       }
       localStorage.setItem(PAGE_SEED_FLAG, "1");
+    }
+    if (!localStorage.getItem(SEED_V2_FLAG)) {
+      const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(cur)) {
+        const existingIds = new Set(cur.map((r: any) => r?.id));
+        const missing = SEED_RESOURCES.filter((r) => !existingIds.has(r.id));
+        if (missing.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...cur, ...missing].map(migrateResource)));
+        }
+      }
+      localStorage.setItem(SEED_V2_FLAG, "1");
+    }
+    if (!localStorage.getItem(SEED_THUMB_FLAG)) {
+      const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(cur)) {
+        const thumbById = new Map(SEED_RESOURCES.map((r) => [r.id, r.thumbnailUrl]));
+        const updated = cur.map((r: any) =>
+          !r?.thumbnailUrl && thumbById.get(r?.id)
+            ? { ...r, thumbnailUrl: thumbById.get(r.id) }
+            : r
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated.map(migrateResource)));
+      }
+      localStorage.setItem(SEED_THUMB_FLAG, "1");
+    }
+    if (!localStorage.getItem(WELCOME_PAGES_FLAG)) {
+      const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const welcomeSeed = SEED_RESOURCES.find((r) => r.id === "res-page-welcome");
+      if (Array.isArray(cur) && welcomeSeed) {
+        const updated = cur.map((r: any) =>
+          r?.id === "res-page-welcome" && !r?.pages?.length
+            ? welcomeSeed
+            : r
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated.map(migrateResource)));
+      }
+      localStorage.setItem(WELCOME_PAGES_FLAG, "1");
     }
   } catch {}
   return readStoredResourcesRaw().map(migrateResource);
@@ -283,11 +764,17 @@ export function isResourceVisibleToClient(r: ResourceItem, client: { id: string;
   return ids.includes(client.id) || (!!cat && cats.includes(cat));
 }
 
-export function isResourceVisibleToTeam(r: ResourceItem, role?: string): boolean {
+export function isResourceVisibleToTeam(r: ResourceItem, role?: string, userId?: string, department?: string): boolean {
   const a = r.audience || { mode: "team" as const };
   if (a.mode === "clients") return false;
+  const userIds = a.teamUserIds || [];
+  const depts = a.teamDepartments || [];
   const roles = a.teamRoles || [];
-  return roles.length === 0 || !role || roles.includes(role);
+  if (userIds.length === 0 && depts.length === 0 && roles.length === 0) return true;
+  if (userId && userIds.includes(String(userId))) return true;
+  if (department && depts.some((d) => d.toLowerCase() === department.toLowerCase())) return true;
+  if (roles.length > 0 && (!role || roles.includes(role))) return true;
+  return false;
 }
 
 export function getClientResources(client: { id: string; contactType?: string; category?: string }): ResourceItem[] {
@@ -296,7 +783,5 @@ export function getClientResources(client: { id: string; contactType?: string; c
 
 export function describeAudience(a?: ResourceAudience): string {
   const x = a || { mode: "team" as const };
-  const parts: string[] = [AUDIENCE_LABEL[x.mode]];
-  const n = [x.teamRoles?.length ? `${x.teamRoles.length} role${x.teamRoles.length === 1 ? "" : "s"}` : "", x.clientCategories?.length ? `${x.clientCategories.length} categor${x.clientCategories.length === 1 ? "y" : "ies"}` : "", x.clientIds?.length ? `${x.clientIds.length} contact${x.clientIds.length === 1 ? "" : "s"}` : ""].filter(Boolean);
-  return n.length ? `${parts[0]} (${n.join(", ")})` : parts[0];
+  return AUDIENCE_LABEL[x.mode];
 }

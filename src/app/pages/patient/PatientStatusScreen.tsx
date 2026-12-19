@@ -1,4 +1,3 @@
-import ClientResourcesStrip from "../../components/resources/ClientResourcesStrip";
 import React, { useState, useEffect, useMemo } from "react";
 import { useOutletContext, useNavigate, Link } from "react-router";
 import {
@@ -31,6 +30,7 @@ import {
   Star,
   Video,
   Lock,
+  BookOpen,
 } from "lucide-react";
 import { useTasks, getPersonTaskProgress } from "../../../lib/tasksStore";
 import { CircularProgressRing } from "../../components/ui/CircularProgressRing";
@@ -702,8 +702,6 @@ export default function PatientStatusScreen() {
         </div>
       )}
 
-      {activeClient && <ClientResourcesStrip client={activeClient as any} />}
-
       {/* ─────────────────────────────────────────────────────────── */}
       {/* ── 2. HERO CARE STAGE CARD (Clean, Focused, Sketch-Aligned) ── */}
       {/* ─────────────────────────────────────────────────────────── */}
@@ -1017,6 +1015,17 @@ export default function PatientStatusScreen() {
           }
           right={totalBalanceDue > 0 ? "Pay" : "Invoices"}
           onClick={() => navigate(totalBalanceDue > 0 ? "/patient/pay" : "/patient/bill")}
+        />
+
+        {/* Resources Row */}
+        <QuietRow
+          icon={<BookOpen className="w-4 h-4" />}
+          iconBg="#eff6ff"
+          iconColor="#2563eb"
+          title="Resources"
+          subtitle="Guides, videos & clinic handouts"
+          right="View"
+          onClick={() => navigate("/patient/resources")}
         />
 
         {/* Care Bot Assistant Row */}

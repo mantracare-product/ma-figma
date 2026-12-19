@@ -110,9 +110,7 @@ export default function TaskFormsPicker({
         onClick={() => setOpen((o) => !o)}
         className={`w-full flex items-center justify-between ${compact ? "px-3 py-2" : "p-4"} text-left cursor-pointer hover:bg-surface-subtle/80 rounded-lg`}
       >
-        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-fg">
-          <ClipboardList className="w-4 h-4 text-fg-muted" aria-hidden="true" /> Forms
-        </span>
+        <span className="text-sm font-bold text-fg">Forms</span>
         <span className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted">
           {value.length} {value.length === 1 ? "form" : "forms"}
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}

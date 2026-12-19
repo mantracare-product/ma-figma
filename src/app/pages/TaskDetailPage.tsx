@@ -339,6 +339,7 @@ export default function TaskDetailPage() {
     <div className="min-h-screen bg-canvas pb-16">
       <PageHeader
         title={task.code ? `${task.code}: ${task.title}` : task.title}
+        showDefaultHowItWorks={false}
         subtitle={
           isMyTask
             ? `Assigned to you • Created ${task.createdAt}`

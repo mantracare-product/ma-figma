@@ -13,6 +13,7 @@ export interface TaskAssigneePickerProps {
   selectedMemberIds: string[];
   onToggleMember: (member: TeamMember) => void;
   selectedDepartment: string;
+  selectedDepartments?: string[];
   onSelectDepartment: (deptName: string, membersInDept: TeamMember[]) => void;
   // Optional Contact mode (used in New Task popup)
   allowContact?: boolean;
@@ -46,6 +47,7 @@ export function TaskAssigneePicker({
   selectedMemberIds,
   onToggleMember,
   selectedDepartment,
+  selectedDepartments,
   onSelectDepartment,
   allowContact = false,
   contacts = [],
@@ -216,8 +218,9 @@ export function TaskAssigneePicker({
             </div>
           ) : (
             filteredDepartments.map((dept) => {
-              const active =
-                selectedDepartment.trim().toLowerCase() === dept.name.trim().toLowerCase();
+              const active = selectedDepartments
+                ? selectedDepartments.some((d) => d.trim().toLowerCase() === dept.name.trim().toLowerCase())
+                : selectedDepartment.trim().toLowerCase() === dept.name.trim().toLowerCase();
               return (
                 <button
                   key={dept.name}

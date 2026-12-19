@@ -733,22 +733,24 @@ export default function TaskQuickCreateDrawer({
   const [showAssigneePickerDropdown, setShowAssigneePickerDropdown] = useState(false);
   const [assigneePickerMode, setAssigneePickerMode] = useState<AssigneePickerMode>("user");
   const [selectedAssigneeDepartment, setSelectedAssigneeDepartment] = useState("");
+  const [selectedAssigneeDepartments, setSelectedAssigneeDepartments] = useState<string[]>([]);
   const assigneePickerRef = useRef<HTMLDivElement>(null);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState("All Roles");
   const [selectedTeamMemberIds, setSelectedTeamMemberIds] = useState<string[]>(() => {
     return teamMembers[0] ? [String(teamMembers[0].id)] : ["1"];
   });
 
-  // Clinic: Contact Assignment
-  const [selectedContactCategory, setSelectedContactCategory] = useState("All Categories");
+  // Clinic: Contact Assignment (multi-select categories)
+  const [selectedContactCategories, setSelectedContactCategories] = useState<string[]>([]);
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([initialClients[0]?.id || "CL-001"]);
 
   const filteredContacts = useMemo(() => {
-    if (selectedContactCategory === "All Categories") return initialClients;
-    return initialClients.filter(
-      (c) => (c.contactType || c.contact_type || "Client").toLowerCase() === selectedContactCategory.toLowerCase()
+    if (selectedContactCategories.length === 0) return initialClients;
+    const lowered = selectedContactCategories.map((c) => c.toLowerCase());
+    return initialClients.filter((c) =>
+      lowered.includes((c.contactType || c.contact_type || "Client").toLowerCase())
     );
-  }, [selectedContactCategory]);
+  }, [selectedContactCategories]);
 
   // Admin Control (Scope Rules) & Departments / Users
   const [adminScopingRules, setAdminScopingRules] = useState<ScopingRule[]>([]);
@@ -1423,9 +1425,10 @@ export default function TaskQuickCreateDrawer({
             type: "contact" as const,
           };
         });
-      } else if (selectedContactCategory !== "All Categories") {
-        const matching = initialClients.filter(
-          (c) => (c.contactType || c.contact_type || "Client").toLowerCase() === selectedContactCategory.toLowerCase()
+      } else if (selectedContactCategories.length > 0) {
+        const lowered = selectedContactCategories.map((c) => c.toLowerCase());
+        const matching = initialClients.filter((c) =>
+          lowered.includes((c.contactType || c.contact_type || "Client").toLowerCase())
         );
         if (matching.length > 0) {
           return matching.map((c) => ({
@@ -1436,12 +1439,13 @@ export default function TaskQuickCreateDrawer({
             type: "contact" as const,
           }));
         }
+        const catLabel = selectedContactCategories.join(", ");
         return [
           {
-            id: `cat-all-${selectedContactCategory}`,
-            name: `All ${selectedContactCategory} Contacts`,
-            role: selectedContactCategory,
-            category: selectedContactCategory,
+            id: `cat-all-${catLabel}`,
+            name: `All ${catLabel} Contacts`,
+            role: catLabel,
+            category: catLabel,
             type: "contact" as const,
           },
         ];
@@ -1468,7 +1472,7 @@ export default function TaskQuickCreateDrawer({
     selectedTeamMemberIds,
     teamMembers,
     selectedContactIds,
-    selectedContactCategory,
+    selectedContactCategories,
   ]);
 
   const selectedPipeline = useMemo(() => {
@@ -1873,7 +1877,7 @@ export default function TaskQuickCreateDrawer({
         timePlanning,
         observers: effectiveObservers,
         targetRole: isAdmin ? adminTargetRoleValue : undefined,
-        targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
+        targetCategory: responsibleType === "contact" && selectedContactCategories.length > 0 ? selectedContactCategories.join(", ") : undefined,
         targetOrgId: undefined,
         targetOrgName: undefined,
         scopingRules: isAdmin ? adminScopingRules : taskToEdit.scopingRules,
@@ -1932,8 +1936,8 @@ export default function TaskQuickCreateDrawer({
             responsibleType: isAdmin ? "org_role" : r.type === "contact" ? "contact" : "team",
             targetRole: isAdmin ? adminTargetRoleValue : r.role || undefined,
             targetCategory:
-              r.type === "contact" && selectedContactCategory !== "All Categories"
-                ? selectedContactCategory
+              r.type === "contact" && selectedContactCategories.length > 0
+                ? selectedContactCategories.join(", ")
                 : undefined,
             scopingRules: isAdmin ? adminScopingRules : undefined,
             studioItems: indivStudioItems,
@@ -1997,7 +2001,7 @@ export default function TaskQuickCreateDrawer({
       responsiblePeople,
       responsibleType: isAdmin ? "org_role" : responsibleType,
       targetRole: isAdmin ? adminTargetRoleValue : undefined,
-      targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
+      targetCategory: responsibleType === "contact" && selectedContactCategories.length > 0 ? selectedContactCategories.join(", ") : undefined,
       scopingRules: isAdmin ? adminScopingRules : undefined,
       studioItems: finalStudioItems,
       deadline: isAdmin ? undefined : deadlineFormatted,
@@ -2493,9 +2497,9 @@ export default function TaskQuickCreateDrawer({
                     >
                       <span className="inline-flex items-center gap-2 truncate">
                         <Users className="w-4 h-4 text-fg-muted shrink-0" />
-                        <span className={selectedTeamMemberIds.length > 0 || selectedAssigneeDepartment ? "text-fg font-medium" : "text-fg-subtle"}>
-                          {selectedAssigneeDepartment
-                            ? `${selectedAssigneeDepartment} (${selectedTeamMemberIds.length})`
+                        <span className={selectedTeamMemberIds.length > 0 || selectedAssigneeDepartments.length > 0 ? "text-fg font-medium" : "text-fg-subtle"}>
+                          {selectedAssigneeDepartments.length > 0
+                            ? `${selectedAssigneeDepartments.join(", ")} (${selectedTeamMemberIds.length})`
                             : selectedTeamMemberIds.length === 0
                             ? "Select team member"
                             : selectedTeamMemberIds.length === 1
@@ -2515,7 +2519,6 @@ export default function TaskQuickCreateDrawer({
                           multiSelectMembers
                           selectedMemberIds={selectedTeamMemberIds}
                           onToggleMember={(member) => {
-                            setSelectedAssigneeDepartment("");
                             const idStr = String(member.id);
                             setSelectedTeamMemberIds((prev) =>
                               prev.includes(idStr)
@@ -2524,10 +2527,20 @@ export default function TaskQuickCreateDrawer({
                             );
                           }}
                           selectedDepartment={selectedAssigneeDepartment}
+                          selectedDepartments={selectedAssigneeDepartments}
                           onSelectDepartment={(deptName, membersInDept) => {
-                            setSelectedAssigneeDepartment(deptName);
-                            setSelectedTeamMemberIds(membersInDept.map((m) => String(m.id)));
-                            setShowAssigneePickerDropdown(false);
+                            const exists = selectedAssigneeDepartments.includes(deptName);
+                            const nextDepts = exists
+                              ? selectedAssigneeDepartments.filter((d) => d !== deptName)
+                              : [...selectedAssigneeDepartments, deptName];
+                            setSelectedAssigneeDepartments(nextDepts);
+                            setSelectedAssigneeDepartment(nextDepts[0] || "");
+                            const deptMemberIds = membersInDept.map((m) => String(m.id));
+                            setSelectedTeamMemberIds((prev) =>
+                              exists
+                                ? prev.filter((id) => !deptMemberIds.includes(id))
+                                : Array.from(new Set([...prev, ...deptMemberIds]))
+                            );
                           }}
                         />
                       </div>
@@ -2561,24 +2574,23 @@ export default function TaskQuickCreateDrawer({
                 )}
               </div>
             ) : (
-              /* Clinic Contacts: Vertically aligned Category -> Searchable Multi-select contacts */
+              /* Clinic Contacts: Multi-select Category -> Searchable Multi-select contacts */
               <div className="space-y-3">
                 <div>
-                  <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">Category</label>
-                  <select
-                    value={selectedContactCategory}
-                    onChange={(e) => {
-                      setSelectedContactCategory(e.target.value);
+                  <SearchableMultiSelectPicker
+                    label="Category"
+                    placeholder="All Categories"
+                    searchPlaceholder="Search categories..."
+                    options={CONTACT_CATEGORIES.filter((c) => c !== "All Categories").map((cat) => ({
+                      id: cat,
+                      name: cat,
+                    }))}
+                    selectedIds={selectedContactCategories}
+                    onChange={(nextCats) => {
+                      setSelectedContactCategories(nextCats);
                       setSelectedContactIds([]);
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer transition-colors"
-                  >
-                    {CONTACT_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 <div>
@@ -2594,17 +2606,17 @@ export default function TaskQuickCreateDrawer({
                     selectedIds={selectedContactIds}
                     onChange={setSelectedContactIds}
                     autoRoleText={
-                      selectedContactCategory !== "All Categories" && selectedContactIds.length === 0
-                        ? `All ${selectedContactCategory} contacts (${filteredContacts.length} contacts)`
+                      selectedContactCategories.length > 0 && selectedContactIds.length === 0
+                        ? `All ${selectedContactCategories.join(", ")} contacts (${filteredContacts.length} contacts)`
                         : undefined
                     }
                   />
                 </div>
 
                 {/* If Category is selected and no individual contacts are picked */}
-                {selectedContactCategory !== "All Categories" && selectedContactIds.length === 0 && (
+                {selectedContactCategories.length > 0 && selectedContactIds.length === 0 && (
                   <div className="p-3 bg-primary-50/60 border border-primary-200 rounded-lg text-xs text-primary-fg-900">
-                    Assigned to all <strong>{filteredContacts.length} {selectedContactCategory}</strong> contacts.
+                    Assigned to all <strong>{filteredContacts.length} {selectedContactCategories.join(", ")}</strong> contacts.
                   </div>
                 )}
 
