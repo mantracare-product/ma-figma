@@ -882,6 +882,7 @@ export default function MemberLocationScheduleTab({
                           checked={hasSlots && !isLocClosed}
                           disabled={isLocClosed}
                           onChange={(e) => handleToggleDayEnabled(key, e.target.checked)}
+                          style={{ accentColor: "var(--primary)" }}
                           className={`w-4 h-4 rounded border-line-strong text-primary focus:ring-primary/20 ${
                             isLocClosed ? "cursor-not-allowed opacity-40" : "cursor-pointer"
                           }`}

@@ -747,6 +747,7 @@ export default function TeamAvailabilityTab({
                         checked={hasSlots}
                         disabled={isLocClosed}
                         onChange={(e) => handleToggleDayEnabled(key, e.target.checked)}
+                        style={{ accentColor: "var(--primary)" }}
                         className={`w-4 h-4 rounded border-line-strong text-primary focus:ring-primary/20 ${
                           isLocClosed ? "opacity-30 cursor-not-allowed" : "cursor-pointer"
                         }`}

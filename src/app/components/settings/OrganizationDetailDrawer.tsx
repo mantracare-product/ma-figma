@@ -2096,6 +2096,7 @@ export default function OrganizationDetailDrawer({
                                               id={`loc-${loc.id}-toggle-${key}`}
                                               checked={hasSlots}
                                               onChange={(e) => handleToggleDay(loc.id, key, e.target.checked)}
+                                              style={{ accentColor: "var(--primary)" }}
                                               className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500/20 cursor-pointer"
                                             />
                                             <label

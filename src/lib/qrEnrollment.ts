@@ -35,41 +35,49 @@ export function enrollContactFromQR(client: Pick<Client, "id" | "name">, qr: Cli
   const created: TaskEntity[] = [];
   const now = new Date().toISOString();
 
+  const addTaskFromTemplate = (tid: string, workflowId: string, workflowName: string) => {
+    const tpl = templates.find((t) => t.id === tid);
+    if (!tpl || already.has(`${workflowId}::${tid}`)) return;
+    already.add(`${workflowId}::${tid}`);
+    const seq = existing.length + created.length + 1;
+    const task: any = {
+      id: `tsk-qr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      code: `TSK-${1000 + seq}`,
+      title: tpl.title,
+      description: tpl.description,
+      status: "pending",
+      stageName: "Task Created",
+      stageId: "task-stg-created",
+      workflowId,
+      workflowName,
+      isImportant: tpl.isImportant,
+      scopeLevel: "client",
+      assignee: { scopeLevel: "client", clientId: client.id, clientName: client.name, assigneeName: client.name },
+      creator: { id: "system", name: "Client Portal QR", role: "System" },
+      createdAt: now,
+      updatedAt: now,
+      checklists: (tpl.checklists || []).map((c) => ({ ...c, id: `${c.id}-${Date.now()}`, items: c.items.map((i) => ({ ...i, isCompleted: false })) })),
+      studioItems: tpl.studioItems,
+      attachedForms: (tpl as any).attachedForms,
+      observers: [],
+      subtasks: [],
+      attachments: tpl.attachments || [],
+      deadlineSettings: tpl.deadlineSettings,
+      timePlanning: tpl.timePlanning,
+      sourceQrId: qr.id,
+      templateId: tid,
+    };
+    created.push(task);
+  };
+
   for (const m of mappings) {
     for (const tid of m.taskTemplateIds || []) {
-      const tpl = templates.find((t) => t.id === tid);
-      if (!tpl || already.has(`${m.pipelineId}::${tid}`)) continue;
-      already.add(`${m.pipelineId}::${tid}`);
-      const seq = existing.length + created.length + 1;
-      const task: any = {
-        id: `tsk-qr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        code: `TSK-${1000 + seq}`,
-        title: tpl.title,
-        description: tpl.description,
-        status: "pending",
-        stageName: "Task Created",
-        stageId: "task-stg-created",
-        workflowId: m.pipelineId,
-        workflowName: m.pipelineName,
-        isImportant: tpl.isImportant,
-        scopeLevel: "client",
-        assignee: { scopeLevel: "client", clientId: client.id, clientName: client.name, assigneeName: client.name },
-        creator: { id: "system", name: "Client Portal QR", role: "System" },
-        createdAt: now,
-        updatedAt: now,
-        checklists: (tpl.checklists || []).map((c) => ({ ...c, id: `${c.id}-${Date.now()}`, items: c.items.map((i) => ({ ...i, isCompleted: false })) })),
-        studioItems: tpl.studioItems,
-        attachedForms: (tpl as any).attachedForms,
-        observers: [],
-        subtasks: [],
-        attachments: tpl.attachments || [],
-        deadlineSettings: tpl.deadlineSettings,
-        timePlanning: tpl.timePlanning,
-        sourceQrId: qr.id,
-        templateId: tid,
-      };
-      created.push(task);
+      addTaskFromTemplate(tid, m.pipelineId, m.pipelineName);
     }
+  }
+  const primaryWf = mappings[0];
+  for (const tid of qr.taskTemplateIds || []) {
+    addTaskFromTemplate(tid, primaryWf?.pipelineId || "", primaryWf?.pipelineName || "");
   }
   if (created.length) saveStoredTasks([...created, ...existing]);
 

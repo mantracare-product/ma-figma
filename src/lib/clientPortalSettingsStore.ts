@@ -32,6 +32,8 @@ export interface ClientPortalQRCode {
   stageName?: string;
   /** Multi-workflow mappings. Absent on QR codes created before this feature (see getQRMappings). */
   workflows?: QRWorkflowMapping[];
+  /** Standalone task templates created on registration (separate from workflows). */
+  taskTemplateIds?: string[];
   createdAt: string;
 }
 
@@ -42,6 +44,14 @@ export function getQRMappings(qr: ClientPortalQRCode): QRWorkflowMapping[] {
   }
   if (!qr.pipelineId) return [];
   return [{ pipelineId: qr.pipelineId, pipelineName: qr.pipelineName, stageId: qr.stageId, stageName: qr.stageName, taskTemplateIds: [] }];
+}
+
+/** Returns all task template IDs configured on a QR (standalone `taskTemplateIds` or legacy per-workflow IDs). */
+export function getQRTaskTemplateIds(qr: ClientPortalQRCode): string[] {
+  if (Array.isArray(qr.taskTemplateIds)) {
+    return Array.from(new Set(qr.taskTemplateIds));
+  }
+  return Array.from(new Set(getQRMappings(qr).flatMap((m) => m.taskTemplateIds || [])));
 }
 
 /** Keeps the legacy fields in sync with the first mapping. */
