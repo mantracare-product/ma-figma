@@ -205,7 +205,7 @@ export default function PatientBookingScreen() {
   // ── 3. Booking Modal State ──
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [bookingStep, setBookingStep] = useState<1 | 2 | 3>(1);
-  const [openDropdown, setOpenDropdown] = useState<"service" | "physician" | "location" | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<"service" | "mode" | "physician" | "location" | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(() => String(services[0]?.id || ""));
   const [selectedLocation, setSelectedLocation] = useState<string>(() => fullOrgLocations[0]?.name || "California");
@@ -1310,84 +1310,7 @@ export default function PatientBookingScreen() {
                     )}
                   </div>
 
-                  {/* 2. Attending Physician Dropdown (Matches Reference 1:1) */}
-                  <div className="space-y-1.5 relative">
-                    <label className="text-[13px] font-semibold text-fg-secondary block">
-                      Attending Physician
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setOpenDropdown((prev) => (prev === "physician" ? null : "physician"))}
-                      className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
-                        openDropdown === "physician"
-                          ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
-                          : "border-line hover:border-line-strong shadow-2xs"
-                      }`}
-                    >
-                      <span className="truncate">
-                        {selectedDoctorObj ? selectedDoctorObj.name : "Any Available Clinician"}
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
-                          openDropdown === "physician" ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-
-                    {openDropdown === "physician" && (
-                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
-                        {/* Any Available Clinician Option */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedDoctorId("");
-                            setOpenDropdown(null);
-                          }}
-                          className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
-                            !selectedDoctorId
-                              ? "bg-primary-50 text-fg font-semibold"
-                              : "text-fg-secondary hover:bg-surface-subtle font-normal"
-                          }`}
-                        >
-                          {!selectedDoctorId ? (
-                            <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
-                          ) : (
-                            <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
-                          )}
-                          <span className="truncate">Any Available Clinician</span>
-                        </button>
-
-                        {/* Doctors List */}
-                        {serviceResponsibleDoctors.map((doc) => {
-                          const isSelected = selectedDoctorId === String(doc.id);
-                          return (
-                            <button
-                              key={doc.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedDoctorId(String(doc.id));
-                                setOpenDropdown(null);
-                              }}
-                              className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
-                                isSelected
-                                  ? "bg-primary-50 text-fg font-semibold"
-                                  : "text-fg-secondary hover:bg-surface-subtle font-normal"
-                              }`}
-                            >
-                              {isSelected ? (
-                                <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
-                              ) : (
-                                <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
-                              )}
-                              <span className="truncate">{doc.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 3. Consultation Mode & Location (supports both In-Person & Online) */}
+                  {/* 2. Consultation Mode & Location (above Attending Physician so physician list filters by mode/location) */}
                   {(() => {
                     const physicalLocs = availableLocations.filter(
                       (l) => l.type !== "online" && l.name.toLowerCase() !== "online"
@@ -1399,50 +1322,88 @@ export default function PatientBookingScreen() {
                     const portalChannel = resolveOnlineChannelForPortal(activeOrganization.id);
                     return (
                       <div className="space-y-3">
-                        <div className="space-y-1.5">
+                        <div className="space-y-1.5 relative">
                           <label className="text-[13px] font-semibold text-fg-secondary block">
                             Consultation Mode
                           </label>
-                          <div className="grid grid-cols-2 gap-2">
-                            <button
-                              type="button"
-                              disabled={!hasInPerson}
-                              onClick={() => {
-                                if (physicalLocs[0]) {
-                                  setSelectedLocation(physicalLocs[0].name);
-                                }
-                                setOpenDropdown(null);
-                              }}
-                              className={`h-11 px-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
-                                !isSelectedLocationOnline && hasInPerson
-                                  ? "border-primary-500 bg-primary-50 text-primary-fg-700 ring-2 ring-primary-500/10 cursor-pointer"
-                                  : hasInPerson
-                                  ? "border-line bg-surface text-fg-secondary hover:border-line-strong cursor-pointer"
-                                  : "border-line bg-surface-muted text-fg-muted opacity-55 cursor-not-allowed"
+                          <button
+                            type="button"
+                            onClick={() => setOpenDropdown((prev) => (prev === "mode" ? null : "mode"))}
+                            className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
+                              openDropdown === "mode"
+                                ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                                : "border-line hover:border-line-strong shadow-2xs"
+                            }`}
+                          >
+                            <span className="truncate flex items-center gap-2">
+                              {isSelectedLocationOnline ? (
+                                <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                              ) : (
+                                <Building2 className="w-4 h-4 text-fg-muted shrink-0" />
+                              )}
+                              <span>{isSelectedLocationOnline ? "Online (Teleconsultation)" : "In-Person"}</span>
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
+                                openDropdown === "mode" ? "rotate-180" : ""
                               }`}
-                            >
-                              <Building2 className="w-4 h-4 shrink-0" />
-                              <span>In-Person</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!hasOnline}
-                              onClick={() => {
-                                setSelectedLocation("Online");
-                                setOpenDropdown(null);
-                              }}
-                              className={`h-11 px-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
-                                isSelectedLocationOnline && hasOnline
-                                  ? "border-primary-500 bg-primary-50 text-primary-fg-700 ring-2 ring-primary-500/10 cursor-pointer"
-                                  : hasOnline
-                                  ? "border-line bg-surface text-fg-secondary hover:border-line-strong cursor-pointer"
-                                  : "border-line bg-surface-muted text-fg-muted opacity-55 cursor-not-allowed"
-                              }`}
-                            >
-                              <Video className="w-4 h-4 shrink-0" />
-                              <span>Online</span>
-                            </button>
-                          </div>
+                            />
+                          </button>
+
+                          {openDropdown === "mode" && (
+                            <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100">
+                              <button
+                                type="button"
+                                disabled={!hasInPerson}
+                                onClick={() => {
+                                  if (physicalLocs[0]) setSelectedLocation(physicalLocs[0].name);
+                                  setOpenDropdown(null);
+                                }}
+                                className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between ${
+                                  !hasInPerson
+                                    ? "text-fg-muted opacity-55 cursor-not-allowed"
+                                    : !isSelectedLocationOnline
+                                    ? "bg-primary-50 text-fg font-semibold cursor-pointer"
+                                    : "text-fg-secondary hover:bg-surface-subtle font-normal cursor-pointer"
+                                }`}
+                              >
+                                <div className="flex items-center min-w-0">
+                                  {!isSelectedLocationOnline && hasInPerson ? (
+                                    <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                  ) : (
+                                    <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
+                                  )}
+                                  <span className="truncate">In-Person</span>
+                                </div>
+                                {!hasInPerson && <span className="text-[11px] text-fg-muted">Unavailable</span>}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!hasOnline}
+                                onClick={() => {
+                                  setSelectedLocation("Online");
+                                  setOpenDropdown(null);
+                                }}
+                                className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between ${
+                                  !hasOnline
+                                    ? "text-fg-muted opacity-55 cursor-not-allowed"
+                                    : isSelectedLocationOnline
+                                    ? "bg-primary-50 text-fg font-semibold cursor-pointer"
+                                    : "text-fg-secondary hover:bg-surface-subtle font-normal cursor-pointer"
+                                }`}
+                              >
+                                <div className="flex items-center min-w-0">
+                                  {isSelectedLocationOnline && hasOnline ? (
+                                    <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                  ) : (
+                                    <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
+                                  )}
+                                  <span className="truncate">Online (Teleconsultation)</span>
+                                </div>
+                                {!hasOnline && <span className="text-[11px] text-fg-muted">Unavailable</span>}
+                              </button>
+                            </div>
+                          )}
                         </div>
 
                         {!isSelectedLocationOnline && hasInPerson && (
@@ -1519,6 +1480,83 @@ export default function PatientBookingScreen() {
                       </div>
                     );
                   })()}
+
+                  {/* 3. Attending Physician Dropdown (filtered by Service + Mode/Location) */}
+                  <div className="space-y-1.5 relative">
+                    <label className="text-[13px] font-semibold text-fg-secondary block">
+                      Attending Physician
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDropdown((prev) => (prev === "physician" ? null : "physician"))}
+                      className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
+                        openDropdown === "physician"
+                          ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                          : "border-line hover:border-line-strong shadow-2xs"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {selectedDoctorObj ? selectedDoctorObj.name : "Any Available Clinician"}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
+                          openDropdown === "physician" ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {openDropdown === "physician" && (
+                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
+                        {/* Any Available Clinician Option */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedDoctorId("");
+                            setOpenDropdown(null);
+                          }}
+                          className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
+                            !selectedDoctorId
+                              ? "bg-primary-50 text-fg font-semibold"
+                              : "text-fg-secondary hover:bg-surface-subtle font-normal"
+                          }`}
+                        >
+                          {!selectedDoctorId ? (
+                            <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
+                          ) : (
+                            <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
+                          )}
+                          <span className="truncate">Any Available Clinician</span>
+                        </button>
+
+                        {/* Doctors List */}
+                        {serviceResponsibleDoctors.map((doc) => {
+                          const isSelected = selectedDoctorId === String(doc.id);
+                          return (
+                            <button
+                              key={doc.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDoctorId(String(doc.id));
+                                setOpenDropdown(null);
+                              }}
+                              className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
+                                isSelected
+                                  ? "bg-primary-50 text-fg font-semibold"
+                                  : "text-fg-secondary hover:bg-surface-subtle font-normal"
+                              }`}
+                            >
+                              {isSelected ? (
+                                <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
+                              ) : (
+                                <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
+                              )}
+                              <span className="truncate">{doc.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
 
                   {/* Step 1 Action Button: Continue to Step 2 */}
                   <div className="pt-3">
