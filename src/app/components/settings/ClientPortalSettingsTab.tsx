@@ -462,39 +462,42 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
                       const wf = clientWorkflows.find((p) => p.id === m.pipelineId);
                       const used = mappings.map((x) => x.pipelineId);
                       return (
-                        <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2 flex items-center gap-2">
-                          <select
-                            value={m.pipelineId}
-                            onChange={(e) => changeWorkflow(i, e.target.value)}
-                            aria-label={`Workflow ${i + 1}`}
-                            className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg cursor-pointer"
-                          >
-                            {clientWorkflows.map((p) => (
-                              <option key={p.id} value={p.id} disabled={used.includes(p.id) && p.id !== m.pipelineId}>
-                                {p.name}
-                              </option>
-                            ))}
-                          </select>
-                          <select
-                            value={m.stageId || ""}
-                            onChange={(e) => {
-                              const st = (wf?.stages || []).find((x: any) => x.id === e.target.value);
-                              patchMapping(i, { stageId: st?.id, stageName: st?.name });
-                            }}
-                            aria-label={`Initial stage for workflow ${i + 1}`}
-                            className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg cursor-pointer"
-                          >
-                            {(wf?.stages || []).map((s: any) => (
-                              <option key={s.id} value={s.id}>{s.name}</option>
-                            ))}
-                          </select>
+                        <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2.5 flex items-center gap-2">
+                          <div className="flex-1 min-w-0">
+                            <BookingSelect
+                              label=""
+                              value={m.pipelineId}
+                              onChange={(val) => changeWorkflow(i, val)}
+                              placeholder="Select workflow..."
+                              options={clientWorkflows.map((p) => ({
+                                value: p.id,
+                                label: p.name,
+                                disabled: used.includes(p.id) && p.id !== m.pipelineId,
+                              }))}
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <BookingSelect
+                              label=""
+                              value={m.stageId || ""}
+                              onChange={(val) => {
+                                const st = (wf?.stages || []).find((x: any) => x.id === val);
+                                patchMapping(i, { stageId: st?.id, stageName: st?.name });
+                              }}
+                              placeholder="Initial stage..."
+                              options={(wf?.stages || []).map((s: any) => ({
+                                value: s.id,
+                                label: s.name,
+                              }))}
+                            />
+                          </div>
                           <button
                             type="button"
                             onClick={() => setMappings((prev) => prev.filter((_, idx) => idx !== i))}
                             disabled={mappings.length === 1}
                             aria-label={`Remove workflow ${i + 1}`}
                             title={mappings.length === 1 ? "At least one workflow is required" : "Remove workflow"}
-                            className="h-8 w-8 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer inline-flex items-center justify-center shrink-0"
+                            className="h-9 w-9 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer inline-flex items-center justify-center shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -512,7 +515,7 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
                       }}
                       title="Add workflow"
                       aria-label="Add workflow"
-                      className="mt-2 h-8 w-8 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
+                      className="mt-2.5 h-9 w-9 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -541,28 +544,29 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
                       ) : (
                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
                           {qrTaskIds.map((tid, i) => (
-                            <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2 flex items-center gap-2">
-                              <select
-                                value={tid}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setQrTaskIds((prev) => prev.map((x, idx) => (idx === i ? val : x)));
-                                }}
-                                aria-label={`Task template ${i + 1}`}
-                                className="flex-1 min-w-0 h-8 px-2.5 rounded-lg border border-line bg-surface text-xs text-fg cursor-pointer"
-                              >
-                                {taskTemplates.map((t) => (
-                                  <option key={t.id} value={t.id} disabled={qrTaskIds.includes(t.id) && t.id !== tid}>
-                                    {t.title}
-                                  </option>
-                                ))}
-                              </select>
+                            <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2.5 flex items-center gap-2">
+                              <div className="flex-1 min-w-0">
+                                <BookingSelect
+                                  label=""
+                                  value={tid}
+                                  onChange={(val) =>
+                                    setQrTaskIds((prev) => prev.map((x, idx) => (idx === i ? val : x)))
+                                  }
+                                  placeholder="Select task template..."
+                                  searchable
+                                  options={taskTemplates.map((t) => ({
+                                    value: t.id,
+                                    label: t.title,
+                                    disabled: qrTaskIds.includes(t.id) && t.id !== tid,
+                                  }))}
+                                />
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => setQrTaskIds((prev) => prev.filter((_, idx) => idx !== i))}
                                 aria-label={`Remove task ${i + 1}`}
                                 title="Remove task template"
-                                className="h-8 w-8 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 cursor-pointer inline-flex items-center justify-center shrink-0"
+                                className="h-9 w-9 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 cursor-pointer inline-flex items-center justify-center shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -581,7 +585,7 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
                         }}
                         title="Add task"
                         aria-label="Add task"
-                        className="mt-1.5 h-8 w-8 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
+                        className="mt-2 h-9 w-9 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                       </button>

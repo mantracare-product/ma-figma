@@ -316,39 +316,40 @@ export default function PatientPortalLayout() {
 
   return (
     <div className="min-h-screen h-screen flex flex-col overflow-hidden bg-surface-subtle text-fg font-sans antialiased selection:bg-accent-indigo-100 selection:text-primary-fg-700-alt">
-      {/* ── Slide-Out Navigation Drawer (Both Web and Mobile) ── */}
+      {/* ── Slide-Out Navigation Drawer on Right Side (Both Web and Mobile) ── */}
       {isNavDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex">
+        <div className="fixed inset-0 z-50 flex justify-end">
           {/* Backdrop overlay */}
           <div
             className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
             onClick={() => setIsNavDrawerOpen(false)}
           />
 
-          {/* Drawer Panel */}
-          <div className="relative w-72 sm:w-80 bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-250 ease-out select-none">
-            {/* Drawer Header */}
-            <div className="h-16 px-4 flex items-center justify-between border-b border-line-subtle shrink-0">
-              <NavLink
-                to={overviewPath}
-                onClick={() => setIsNavDrawerOpen(false)}
-                className="flex items-center gap-2.5"
-              >
-                <img src={maLogo} alt="MantraAssist" className="h-6 w-auto object-contain" />
-                <div className="h-4 w-px bg-surface-strong" />
-                <span className="text-[11px] font-bold text-fg-muted uppercase tracking-wider font-display">
-                  Companion
-                </span>
-              </NavLink>
+          {/* Drawer Panel (Right Side) with Floating Outside Close Capsule */}
+          <div className="relative flex h-full z-10 animate-in slide-in-from-right duration-250 ease-out select-none">
+            <div className="absolute top-5 right-full z-20">
               <button
                 type="button"
                 onClick={() => setIsNavDrawerOpen(false)}
-                className="p-1.5 rounded-xl text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-l-full rounded-r-none bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Close navigation"
+                title="Close navigation"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
+
+            <div className="w-72 sm:w-80 bg-surface h-full shadow-2xl border-l border-line flex flex-col">
+              {/* Drawer Header */}
+              <div className="h-16 px-4 flex items-center justify-between border-b border-line-subtle shrink-0">
+                <NavLink
+                  to={overviewPath}
+                  onClick={() => setIsNavDrawerOpen(false)}
+                  className="flex items-center"
+                >
+                  <img src={maLogo} alt="MantraAssist" className="h-6 w-auto object-contain" />
+                </NavLink>
+              </div>
 
             {/* Clinic Switcher / Organization Badge */}
             <div className="p-3" ref={orgMenuRef}>
@@ -538,47 +539,31 @@ export default function PatientPortalLayout() {
                 <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg-tertiary shrink-0" />
               </button>
             </div>
+            </div>
           </div>
         </div>
       )}
 
       {/* ── Main Viewport Area ── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        {/* Top Header with Hamburger on Top Left (Both Web and Mobile) */}
+        {/* Top Header */}
         <header className="h-16 bg-surface/90 backdrop-blur-md border-b border-line/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-20">
           <div className="flex items-center gap-3">
-            {/* Top-Left Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setIsNavDrawerOpen(true)}
-              className="p-2 -ml-2 rounded-xl text-fg-secondary hover:text-fg-max hover:bg-surface-muted transition-colors cursor-pointer"
-              aria-label="Open navigation menu"
-              title="Open navigation menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            {/* Brand / Companion Badge */}
-            <div className="flex items-center gap-2.5">
-              <NavLink to={overviewPath} className="flex items-center">
-                {/* Desktop & Tablet: Full logo */}
-                <img
-                  src={maLogo}
-                  alt="MantraAssist"
-                  className="h-6 w-auto object-contain hidden md:block"
-                />
-                {/* Mobile: Symbol mark */}
-                <img
-                  src={symbolLogo}
-                  alt="MantraAssist"
-                  className="h-7 w-auto object-contain block md:hidden"
-                />
-              </NavLink>
-              <div className="h-3.5 w-px bg-surface-strong" />
-              <span className="text-xs font-bold text-fg-soft">
-                Companion
-              </span>
-            </div>
+            {/* Brand Logo */}
+            <NavLink to={overviewPath} className="flex items-center">
+              {/* Desktop & Tablet: Full logo */}
+              <img
+                src={maLogo}
+                alt="MantraAssist"
+                className="h-6 w-auto object-contain hidden md:block"
+              />
+              {/* Mobile: Symbol mark */}
+              <img
+                src={symbolLogo}
+                alt="MantraAssist"
+                className="h-7 w-auto object-contain block md:hidden"
+              />
+            </NavLink>
           </div>
 
           {/* Right Header items */}
@@ -676,14 +661,25 @@ export default function PatientPortalLayout() {
                 </div>
               )}
             </div>
+
+            {/* Right-Side Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setIsNavDrawerOpen(true)}
+              className="p-2 rounded-xl text-fg-secondary hover:text-fg-max hover:bg-surface-muted transition-colors cursor-pointer"
+              aria-label="Open navigation menu"
+              title="Open navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
           </div>
         </header>
 
         {/* ── Main Scrollable Viewport ── */}
         <main
           className={`flex-1 ${location.pathname.includes("messages") || location.pathname.includes("care-bot") || location.pathname.includes("/bot")
-              ? "overflow-hidden bg-surface-subtle flex flex-col"
-              : "overflow-y-auto bg-surface-subtle p-4 sm:p-6 lg:p-8 pb-10 sm:pb-12"
+              ? "overflow-hidden bg-surface-subtle flex flex-col max-md:pb-16"
+              : "overflow-y-auto bg-surface-subtle p-4 sm:p-6 lg:p-8 pb-24 md:pb-12"
             }`}
         >
           <div
@@ -724,7 +720,7 @@ export default function PatientPortalLayout() {
 
         return (
           <div
-            className={`fixed ${posClass} z-40 flex ${isLeft ? "flex-row-reverse" : "flex-row"} items-center gap-3`}
+            className={`fixed ${posClass} z-40 flex ${isLeft ? "flex-row-reverse" : "flex-row"} items-center gap-3 ${!isTop ? "max-md:!bottom-20" : ""}`}
             style={containerStyle}
           >
             {/* Welcome Message Bubble */}
@@ -800,6 +796,76 @@ export default function PatientPortalLayout() {
         onSelectPatient={(id) => handleSelectClient(id)}
         activePatientId={activeClient.id}
       />
+
+      {/* Mobile Bottom Footer Navigation with Centered Scan QR */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line px-2 py-1.5 flex items-center justify-around"
+        style={{ paddingBottom: "calc(0.375rem + env(safe-area-inset-bottom, 0px))" }}
+      >
+        {portalSettings.features.checkIn && (
+          <NavLink
+            to={overviewPath}
+            end
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
+                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
+              }`
+            }
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            <span>Today</span>
+          </NavLink>
+        )}
+        {portalSettings.features.appointments && (
+          <NavLink
+            to="/patient/book"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
+                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
+              }`
+            }
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Visits</span>
+          </NavLink>
+        )}
+
+        {/* Centered Prominent Scan QR Action */}
+        <NavLink
+          to="/patient/scan-qr"
+          className="flex flex-col items-center -mt-4 no-underline"
+          aria-label="Scan QR"
+        >
+          <div className="w-12 h-12 rounded-full bg-emphasis text-fg-on-emphasis shadow-lg border-4 border-surface flex items-center justify-center">
+            <QrCode className="w-5 h-5" />
+          </div>
+          <span className="text-[10px] font-bold text-fg mt-0.5">Scan QR</span>
+        </NavLink>
+
+        {portalSettings.features.tasks && (
+          <NavLink
+            to="/patient/tasks"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
+                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
+              }`
+            }
+          >
+            <CheckSquare className="w-4 h-4" />
+            <span>Tasks</span>
+          </NavLink>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsNavDrawerOpen(true)}
+          className="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-fg-muted hover:text-fg bg-transparent border-0 cursor-pointer"
+        >
+          <Menu className="w-4 h-4" />
+          <span>More</span>
+        </button>
+      </nav>
 
       {/* Feature Nurture Entry Popup */}
       <TaskNurturePopup

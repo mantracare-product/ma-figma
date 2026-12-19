@@ -1209,7 +1209,8 @@ INITIAL_TASKS.unshift(...DEMO_MANAGEMENT_TASKS);
 export function getPersonTaskProgress(task: TaskEntity, personIdOrName?: string) {
   const items = task.studioItems || [];
   if (items.length === 0) {
-    return { completed: 0, total: 0, percent: 100, isFinished: true };
+    const done = task.status === "completed";
+    return { completed: 0, total: 0, percent: done ? 100 : 0, isFinished: done };
   }
   const key = (personIdOrName || task.responsiblePeople?.[0]?.id || task.responsiblePeople?.[0]?.name || "").toLowerCase().trim();
   const completed = items.filter((it) => {
