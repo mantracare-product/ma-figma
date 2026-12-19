@@ -21,6 +21,7 @@ import {
 } from "./videoMeetingsStore";
 import { generateId } from "./ids";
 import type { SessionMode } from "./terminology";
+import { getClientPortalSettings } from "./clientPortalSettingsStore";
 
 // ───────────────────────────── session mode rules ─────────────────────────────
 
@@ -518,12 +519,8 @@ export function createBookedAppointment(draft: BookingDraft, opts: { createdBy?:
   const online = draft.mode === "online";
   const duration = service.slotDuration || service.duration || 30;
 
-  // Resolve "any available staff"
-  let employeeId: string | number | "" = draft.employeeId;
-  if (employeeId === "") {
-    const pool = (service.assignedEmployees ?? []) as Array<string | number>;
-    employeeId = pickAvailableStaff(pool, draft.date, draft.time, duration);
-  }
+  // Keep unassigned when "No preference / Any available staff" is chosen
+  const employeeId: string | number | "" = draft.employeeId;
 
   // Join link (online): generated now; real backend generates through the provider API.
   let meetingUrl = draft.meetingUrl;
@@ -577,8 +574,61 @@ export function createBookedAppointment(draft: BookingDraft, opts: { createdBy?:
   return { ok: true, appointment: res.appointment, invoiceId: res.invoiceId };
 }
 
-/** Convenience for the portal: org default channel + account resolved automatically. */
-export function resolveOnlineChannelForPortal(): { providerId: string; accountId: string; providerName: string } | null {
+/** Returns whether an online appointment's meeting link is active (within 10 minutes before session start). */
+export function isMeetingLinkActive(
+  apt: { date?: string; time?: string; status?: string },
+  nowMs: number = Date.now()
+): boolean {
+  if (!apt?.date || !apt?.time) return false;
+  if (apt.status === "cancelled" || apt.status === "completed") return false;
+  const dateMatch = String(apt.date).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!dateMatch) return false;
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]) - 1;
+  const day = Number(dateMatch[3]);
+
+  const timeStr = String(apt.time).trim();
+  const match12 = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  const match24 = timeStr.match(/^(\d{1,2}):(\d{2})/);
+  let hours = 0;
+  let minutes = 0;
+  if (match12) {
+    hours = Number(match12[1]) % 12;
+    if (match12[3].toUpperCase() === "PM") hours += 12;
+    minutes = Number(match12[2]);
+  } else if (match24) {
+    hours = Number(match24[1]);
+    minutes = Number(match24[2]);
+  } else {
+    return false;
+  }
+
+  const startMs = new Date(year, month, day, hours, minutes, 0, 0).getTime();
+  if (Number.isNaN(startMs)) return false;
+  return startMs - nowMs <= 10 * 60 * 1000;
+}
+
+/** Convenience for the portal: org default channel + account resolved automatically from Client Portal settings. */
+export function resolveOnlineChannelForPortal(orgId?: string): { providerId: string; accountId: string; providerName: string } | null {
+  const portalSettings = getClientPortalSettings(orgId);
+  const channels = getBookableChannels();
+  if (portalSettings.defaultTeleconsultChannelId) {
+    const ch = channels.find((c) => c.providerId === portalSettings.defaultTeleconsultChannelId);
+    if (ch && ch.accounts.length > 0) {
+      const acc =
+        (portalSettings.defaultTeleconsultAccountId &&
+          ch.accounts.find((a) => a.id === portalSettings.defaultTeleconsultAccountId)) ||
+        ch.accounts.find((a) => a.isDefault) ||
+        ch.accounts[0];
+      if (acc) {
+        return {
+          providerId: ch.providerId,
+          accountId: acc.id,
+          providerName: getVideoProvider(ch.providerId)?.name ?? ch.providerId,
+        };
+      }
+    }
+  }
   const r = resolveDefaultChannel();
   if (!r) return null;
   return { ...r, providerName: getVideoProvider(r.providerId)?.name ?? r.providerId };

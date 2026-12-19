@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Calendar, Clock, Check, X, Video, Building2, Star, User, MoreVertical, CalendarIcon, Trash2, Sparkles, MapPin, Ticket, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { isOnlineAppointment, getMeetingProviderLabel } from "../../../lib/appointmentService";
+import { isMeetingLinkActive } from "../../../lib/appointmentBooking";
 
 interface Appointment {
   id: number;
@@ -227,7 +228,7 @@ export default function AppointmentCard({
                   <Video className="w-3 h-3" />
                   Online · {getMeetingProviderLabel(appointment.meetingProvider)}
                 </span>
-                {appointment.meetingUrl && (
+                {appointment.meetingUrl && isMeetingLinkActive(appointment) && (
                   <a
                     href={appointment.meetingUrl}
                     target="_blank"

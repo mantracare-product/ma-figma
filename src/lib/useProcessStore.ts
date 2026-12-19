@@ -581,6 +581,19 @@ export function createDefaultStagesForEntity(entityType: EntityType, processIdPr
         ],
       },
       {
+        id: processIdPrefix === "appt" ? "appt-session-started" : `${processIdPrefix}-appt-session-started`,
+        name: "Session Started",
+        description: "Marked automatically when a participant joins the session",
+        status: "active",
+        color: "#6366F1",
+        systemCategory: "session_started",
+        isSystemCategoryRequired: true,
+        isPredefined: true,
+        stageCategory: "in_progress",
+        stagePosition: "intermediate",
+        workflowSteps: [],
+      },
+      {
         id: processIdPrefix === "appt" ? "appt-3" : `${processIdPrefix}-appt-completed`,
         name: "Completed",
         description: "Consultation successfully completed",
@@ -1032,7 +1045,7 @@ export function isPredefinedStage(stage: Stage | null | undefined, entityType?: 
   const ent = (entityType || "client").toLowerCase();
 
   if (ent === "appointment") {
-    if (["booked", "reminder", "completed", "reschedule", "no show", "no-show"].includes(nameLower)) {
+    if (["booked", "reminder", "session started", "completed", "reschedule", "no show", "no-show"].includes(nameLower)) {
       return true;
     }
   }
@@ -1057,6 +1070,7 @@ export function isPredefinedStage(stage: Stage | null | undefined, entityType?: 
     [
       "booked",
       "reminder",
+      "session started",
       "completed",
       "reschedule",
       "no show",
@@ -1709,12 +1723,12 @@ export function getStoredProcesses(): Process[] {
     });
   }
 
-  // Ensure systemCategory and isSystemCategoryRequired flags are set properly
+  // Ensure systemCategory and isSystemCategoryRequired flags are set properly, and sync appointment default stages
   list = list.map((p) => {
     if (p.entityType && p.entityType !== "client") {
       const defaultProc = DEFAULT_ENTITY_PROCESSES[p.entityType];
       if (defaultProc) {
-        const updatedStages = p.stages.map((st) => {
+        let updatedStages = p.stages.map((st) => {
           const defaultStage = defaultProc.stages.find((ds) => ds.id === st.id || ds.systemCategory === st.systemCategory);
           const req = isRequiredSystemCategory(p.entityType, st.systemCategory || defaultStage?.systemCategory);
           return {
@@ -1723,6 +1737,33 @@ export function getStoredProcesses(): Process[] {
             isSystemCategoryRequired: req || defaultStage?.isSystemCategoryRequired || false,
           };
         });
+        if (p.entityType === "appointment") {
+          const hadVisited = updatedStages.some(
+            (st) => st.systemCategory === "visited_joined" || /visited\/joined/i.test(st.name || "")
+          );
+          if (hadVisited) {
+            updatedStages = updatedStages.filter(
+              (st) => st.systemCategory !== "visited_joined" && !/visited\/joined/i.test(st.name || "")
+            );
+            changed = true;
+          }
+          const hasSessionStarted = updatedStages.some(
+            (st) => st.systemCategory === "session_started" || /session started/i.test(st.name || "")
+          );
+          const sessionStartedTemplate = defaultProc.stages.find((ds) => ds.systemCategory === "session_started");
+          if (!hasSessionStarted && sessionStartedTemplate) {
+            const completedIdx = updatedStages.findIndex(
+              (st) => st.systemCategory === "completed" || /completed/i.test(st.name || "")
+            );
+            const insertAt = completedIdx >= 0 ? completedIdx : updatedStages.length;
+            updatedStages = [
+              ...updatedStages.slice(0, insertAt),
+              { ...sessionStartedTemplate, id: p.id === defaultProc.id ? sessionStartedTemplate.id : `${p.id}-session-started` },
+              ...updatedStages.slice(insertAt),
+            ];
+            changed = true;
+          }
+        }
         return { ...p, stages: updatedStages };
       }
     }

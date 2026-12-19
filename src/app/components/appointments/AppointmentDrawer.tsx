@@ -13,6 +13,7 @@ import DateField from "./booking/DateField";
 import VideoMeetingConfigDrawer from "../integrations/VideoMeetingConfigDrawer";
 import ServiceDrawer from "../services/ServiceDrawer";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
+import { useFieldRegistry } from "../../context/FieldRegistryContext";
 import AppointmentDetailDrawer, { type AppointmentDetailDrawerProps } from "./AppointmentDetailDrawer";
 import { useOrganization } from "../../context/OrganizationContext";
 import { clearAppointmentDraft, useAppointmentForm, type AppointmentFormState } from "../../../hooks/useAppointmentForm";
@@ -121,20 +122,25 @@ function AppointmentForm({
 }) {
   const navigate = useNavigate();
   const { activeOrganization } = useOrganization();
+  const { getFieldsForOrg, getSectionsForOrg } = useFieldRegistry();
   const industry = activeOrganization.industryCategory;
+  const appointmentFields = useMemo(
+    () => getFieldsForOrg("appointment", activeOrganization),
+    [getFieldsForOrg, activeOrganization]
+  );
+  const advanceAmountField = appointmentFields.find((fld) => fld.key === "advance_amount");
+  const balanceAmountField = appointmentFields.find((fld) => fld.key === "balance_amount");
   const f = useAppointmentForm({ isOpen, appointment: mode === "edit" ? appointment : null, defaultWorkflowId, initialState, initialDate });
   const { state, patch, touch } = f;
 
   const [configProvider, setConfigProvider] = useState<string | null>(null);
   const [showAddService, setShowAddService] = useState(false);
-  const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
-      setConfirmLeave(null);
       setConfigProvider(null);
       setSaving(false);
     }
@@ -181,22 +187,13 @@ function AppointmentForm({
     meta: a.isDefault ? `${a.email} · Default` : a.email,
   }));
 
-  // ── navigation with unsaved changes ──
+  // ── direct navigation (draft persisted silently if dirty) ──
   const leaveTo = (path: string) => {
-    if (f.isDirty) setConfirmLeave(path);
-    else {
-      onClose();
-      navigate(path);
+    if (f.isDirty) {
+      f.saveDraft();
     }
-  };
-  const confirmAndLeave = () => {
-    if (!confirmLeave) return;
-    f.saveDraft();
-    toast.success("Draft saved. You can resume it when you come back.");
-    const p = confirmLeave;
-    setConfirmLeave(null);
     onClose();
-    navigate(p);
+    navigate(path);
   };
 
   const channelFooter = [
@@ -247,34 +244,21 @@ function AppointmentForm({
   };
 
   const footer = (
-    <div className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <div className="min-w-0 flex-1 basis-48 text-[11px]" aria-live="polite">
-        {f.valid ? (
-          <span className="text-success-fg-700-alt font-semibold inline-flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" aria-hidden="true" /> Ready to {mode === "create" ? "book" : "save"}
-          </span>
-        ) : (
-          <button type="button" onClick={() => f.setShowAll(true)} className="text-left bg-transparent border-0 p-0 text-warning-fg-700 font-semibold cursor-pointer hover:underline">
-            {f.firstError}. <span className="underline">What is missing?</span>
-          </button>
-        )}
-      </div>
-      <div className="flex items-center gap-2 shrink-0 ml-auto">
-        <button type="button" onClick={onClose} className="h-9 px-4 rounded-xl border border-line-strong bg-surface text-fg-soft-alt text-xs font-semibold cursor-pointer hover:bg-surface-subtle">
-          Cancel
+    <div className="w-full flex flex-wrap items-center justify-end gap-2">
+      <button type="button" onClick={onClose} className="h-9 px-4 rounded-xl border border-line-strong bg-surface text-fg-soft-alt text-xs font-semibold cursor-pointer hover:bg-surface-subtle">
+        Cancel
+      </button>
+      <span title={f.valid ? undefined : f.firstError}>
+        <button
+          type="button"
+          onClick={submit}
+          disabled={!f.valid || saving}
+          aria-disabled={!f.valid || saving}
+          className="h-9 px-5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand whitespace-nowrap"
+        >
+          {saving ? "Saving..." : mode === "create" ? "Book Appointment" : "Save changes"}
         </button>
-        <span title={f.valid ? undefined : f.firstError}>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!f.valid || saving}
-            aria-disabled={!f.valid || saving}
-            className="h-9 px-5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand whitespace-nowrap"
-          >
-            {saving ? "Saving..." : mode === "create" ? "Book Appointment" : "Save changes"}
-          </button>
-        </span>
-      </div>
+      </span>
     </div>
   );
 
@@ -294,14 +278,17 @@ function AppointmentForm({
   const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(SECTION_ORDER_KEY) || "[]");
-      return Array.isArray(raw) ? raw.filter((id: string) => SECTION_IDS.includes(id)) : [];
+      return Array.isArray(raw) ? raw.filter((id: any) => typeof id === "string") : [];
     } catch {
       return [];
     }
   });
+  const orgCustomSections = getSectionsForOrg("appointment", activeOrganization).filter(
+    (s) => !SECTION_IDS.includes(s.id) && s.id !== "sec-appt-details" && s.id !== "sec-appt-client" && s.id !== "sec-appt-custom"
+  );
   const sections = useMemo<OverviewSection[]>(() => {
     const titles: Record<string, string> = { workflow: "Workflow", details: "Appointment details", place: online ? "Channel" : "Location", slots: "Date and slots", payment: "Payment" };
-    const base = SECTION_IDS.map((id) => ({
+    const base: OverviewSection[] = SECTION_IDS.map((id) => ({
       id,
       title: titles[id],
       iconName: "calendar" as const,
@@ -311,12 +298,29 @@ function AppointmentForm({
       source: "system" as const,
       permissions: { canEdit: false, canHide: false, canAddFields: false } as any,
     }));
-    const ordered = [...sectionOrder.filter((id) => SECTION_IDS.includes(id)), ...SECTION_IDS.filter((id) => !sectionOrder.includes(id))];
-    return ordered.map((id, i) => {
-      const sec = base.find((x) => x.id === id)!;
-      return { ...sec, title: `${i + 1}. ${sec.title}` };
+    const customMapped: OverviewSection[] = orgCustomSections.map((s) => ({
+      id: s.id,
+      title: s.title,
+      description: s.description,
+      iconName: (s.iconName as any) || "layers",
+      isCustom: false,
+      fieldKeys: s.fieldKeys || [],
+      module: "appointment" as const,
+      source: s.source || "custom",
+      permissions: s.permissions || { canEdit: true, canHide: true, canAddFields: true },
+    }));
+    const allSecs = [...base, ...customMapped];
+    const allIds = allSecs.map((x) => x.id);
+    const orderedIds = [
+      ...sectionOrder.filter((id) => allIds.includes(id)),
+      ...allIds.filter((id) => !sectionOrder.includes(id)),
+    ];
+    return orderedIds.map((id, i) => {
+      const sec = allSecs.find((x) => x.id === id)!;
+      const cleanTitle = sec.title.replace(/^\d+\.\s*/, "");
+      return { ...sec, title: `${i + 1}. ${cleanTitle}` };
     });
-  }, [sectionOrder, online]);
+  }, [sectionOrder, online, orgCustomSections]);
 
   const selectedClient = useMemo(
     () => f.clients.find((c: any) => String(c.id) === String(state.clientId)) as any,
@@ -408,7 +412,7 @@ function AppointmentForm({
               emptyText="No clients found"
             />
           </Row>
-          <Row label="Team member" htmlFor="appt-staff" hint="Leave as 'No preference' to book any available staff.">
+          <Row label="Team member" htmlFor="appt-staff">
             <BookingSelect id="appt-staff" label="Team member" value={state.employeeId} options={staffOptions} onChange={(v) => patch({ employeeId: v, time: "" })} searchable={f.staff.length > 6} />
           </Row>
           <Row label="Service" required htmlFor="appt-service" error={f.visibleError("service")}>
@@ -431,7 +435,6 @@ function AppointmentForm({
             required
             htmlFor="appt-mode"
             error={f.visibleError("mode")}
-            hint={f.service && f.modeStates.filter((m) => m.enabled).length === 1 ? "This service is offered in one mode only, so it was selected for you." : undefined}
           >
             <BookingSelect
               id="appt-mode"
@@ -462,7 +465,21 @@ function AppointmentForm({
       case "place":
         return (
           <div className={fieldGridCls}>
-          {!state.mode && <p className="md:col-span-full m-0 px-2 text-xs text-fg-muted-alt2">Choose a session mode to set the {`location or video channel`}.</p>}
+          {!state.mode && (
+            <Row label="Location / Channel" required htmlFor="appt-place-locked" fullWidth>
+              <BookingSelect
+                id="appt-place-locked"
+                label="Location / Channel"
+                value=""
+                options={[]}
+                placeholder="Select a session mode first"
+                disabled
+                disabledHint="Choose a session mode first"
+                onChange={() => {}}
+                required
+              />
+            </Row>
+          )}
 
           {state.mode === "in-person" && (
             <Row label="Location" required htmlFor="appt-location" error={f.visibleError("location")} fullWidth>
@@ -479,7 +496,6 @@ function AppointmentForm({
                 emptyText="No locations saved yet"
                 footerActions={[{ label: "Add location", icon: <MapPin className="w-3.5 h-3.5" aria-hidden="true" />, onClick: () => leaveTo("/settings/organization") }]}
               />
-              {f.locations.length === 0 && <p className="m-0 mt-1 text-[11px] text-fg-muted-alt2">Add a location in Settings to book in-person visits.</p>}
             </Row>
           )}
 
@@ -487,7 +503,6 @@ function AppointmentForm({
             <div className="md:col-span-full border-[1.5px] border-dashed border-line-strong rounded-xl p-5 text-center bg-surface-subtle flex flex-col items-center gap-2">
               <Video className="w-5 h-5 text-fg-muted-alt2" aria-hidden="true" />
               <div className="text-xs font-semibold text-fg-soft-alt">No video channel connected</div>
-              <p className="m-0 text-[11px] text-fg-muted-alt2 max-w-xs">Connect Zoom, Google Meet, Teams or another channel before booking an online appointment.</p>
               <button
                 type="button"
                 onClick={() => leaveTo("/integrations?category=video-meetings")}
@@ -531,45 +546,6 @@ function AppointmentForm({
                   footerActions={accountFooter}
                 />
               </Row>
-              {state.meetingUrl && (
-                <div className="md:col-span-full rounded-xl border border-line bg-surface-subtle p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-fg-muted-alt2 inline-flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5" aria-hidden="true" /> Meeting link preview
-                    </span>
-                    <span className="text-[11px] text-fg-muted-alt2">{getVideoProvider(state.channelProviderId)?.name}</span>
-                  </div>
-                  <div className="text-xs font-mono text-fg-soft-alt break-all bg-surface border border-line rounded-lg px-2.5 py-2" data-testid="meeting-link">
-                    {state.meetingUrl}
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(state.meetingUrl);
-                        } catch {
-                          // ignore
-                        }
-                        setCopied(true);
-                        toast.success("Link copied");
-                        setTimeout(() => setCopied(false), 1500);
-                      }}
-                      className="h-8 px-3 rounded-lg border border-line-strong bg-surface text-xs font-semibold text-fg-soft-alt hover:bg-surface-muted cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "Copied" : "Copy"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={f.regenerateLink}
-                      className="h-8 px-3 rounded-lg border border-line-strong bg-surface text-xs font-semibold text-fg-soft-alt hover:bg-surface-muted cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" /> Regenerate
-                    </button>
-                  </div>
-                  <p className="m-0 text-[11px] text-fg-muted-alt2">The link is created when you book. It is added to reminders and the client portal.</p>
-                </div>
-              )}
             </>
           )}
           </div>
@@ -577,7 +553,6 @@ function AppointmentForm({
       case "slots":
         return (
           <div className="space-y-3">
-          <p className="m-0 px-2 text-[11px] text-fg-muted-alt2">Times in {tzLabel}</p>
           <Row label="Date" required error={f.visibleError("date")}>
             <DateField label="Date" value={state.date} min={mode === "create" ? new Date().toISOString().slice(0, 10) : undefined} onChange={(d) => patch({ date: d, time: "" })} onBlur={() => touch("date")} invalid={Boolean(f.visibleError("date"))} />
           </Row>
@@ -624,90 +599,114 @@ function AppointmentForm({
           </div>
           </div>
         );
-      case "payment":
+      case "payment": {
+        const paymentDisabled = !f.service || free;
+        const advDisabled = paymentDisabled || advancePaid || !state.advanceEnabled;
         return (
           <div className="space-y-3.5">
-          {!f.service ? (
-            <p className="m-0 text-xs text-fg-muted-alt2">Select a service to see payment options.</p>
-          ) : free ? (
-            <p className="m-0 text-xs text-fg-soft-alt font-medium">No payment required. This service is free.</p>
-          ) : (
-            <>
-              {advancePaid && (
-                <div className="rounded-lg bg-success-50 text-success-fg-800 text-xs px-3 py-2 flex items-center gap-2" role="status">
-                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> The advance has been paid, so payment settings are locked.
-                </div>
-              )}
-              <label className={`flex items-center justify-between gap-3 ${advancePaid ? "opacity-60" : "cursor-pointer"}`}>
-                <span>
-                  <span className="block text-xs font-semibold text-fg-soft-alt">Advance payment</span>
-                  <span className="block text-[11px] text-fg-muted-alt2">Collect part of the fee before the session</span>
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={state.advanceEnabled}
-                  aria-label="Advance payment"
-                  disabled={advancePaid}
-                  onClick={() => patch({ advanceEnabled: !state.advanceEnabled })}
-                  className={`relative w-10 h-6 rounded-full transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed ${state.advanceEnabled ? "bg-emphasis-soft-alt3" : "bg-surface-stronger"}`}
-                >
-                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface shadow transition-transform ${state.advanceEnabled ? "translate-x-4" : ""}`} />
-                </button>
-              </label>
+            {advancePaid && (
+              <div className="rounded-lg bg-success-50 text-success-fg-800 text-xs px-3 py-2 flex items-center gap-2" role="status">
+                <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> The advance has been paid, so payment settings are locked.
+              </div>
+            )}
 
-              {state.advanceEnabled ? (
-                <div className="space-y-3">
-                  <Row label="Advance percentage" required htmlFor="appt-adv" error={f.visibleError("advancePercent") ?? (!isValidPercent(state.advancePercent) ? "Enter a percentage between 1 and 100" : undefined)}>
-                    <div className="flex items-center gap-2 max-w-[160px]">
-                      <input
-                        id="appt-adv"
-                        type="number"
-                        min={1}
-                        max={100}
-                        step={1}
-                        inputMode="numeric"
-                        disabled={advancePaid}
-                        value={Number.isFinite(state.advancePercent) ? state.advancePercent : ""}
-                        onChange={(e) => f.setAdvancePercent(e.target.value === "" ? NaN : Number(e.target.value))}
-                        onBlur={() => touch("advancePercent")}
-                        aria-invalid={!isValidPercent(state.advancePercent) || undefined}
-                        className={inputCls}
-                      />
-                      <span className="text-xs text-fg-muted-alt2">%</span>
-                    </div>
-                  </Row>
-                  <dl className="m-0 rounded-xl border border-line bg-surface-subtle divide-y divide-line text-xs" aria-label="Payment summary">
-                    {[
-                      ["Service price", fmtMoney(f.summary.total, f.summary.currency)],
-                      [`Advance (${isValidPercent(state.advancePercent) ? state.advancePercent : "-"}%)`, fmtMoney(f.summary.advanceAmount, f.summary.currency)],
-                      ["Balance due", fmtMoney(f.summary.balanceDue, f.summary.currency)],
-                    ].map(([k, v], i) => (
-                      <div key={k} className={`flex justify-between px-3 py-2 ${i === 1 ? "font-semibold text-fg-soft-alt" : "text-fg-tertiary-alt2"}`}>
-                        <dt>{k}</dt>
-                        <dd className="m-0 tabular-nums">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {online && (
-                    <label className="flex items-start gap-2 text-xs text-fg-soft-alt cursor-pointer">
-                      <input type="checkbox" checked={state.gateJoinLink} disabled={advancePaid} onChange={(e) => patch({ gateJoinLink: e.target.checked })} className="mt-0.5 accent-[var(--color-brand,#1456f0)]" />
-                      <span>
-                        Gate join link until advance is paid
-                        <span className="block text-[11px] text-fg-muted-alt2">The client sees "Pay advance to unlock the link" until the advance is paid.</span>
-                      </span>
-                    </label>
-                  )}
+            <label className={`flex items-center justify-between gap-3 px-2 ${paymentDisabled || advancePaid ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}>
+              <span className="block text-xs font-semibold text-fg-soft-alt">Advance payment</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={state.advanceEnabled}
+                aria-label="Advance payment"
+                disabled={paymentDisabled || advancePaid}
+                onClick={() => patch({ advanceEnabled: !state.advanceEnabled })}
+                className={`relative w-10 h-6 rounded-full transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed ${state.advanceEnabled && !paymentDisabled ? "bg-emphasis-soft-alt3" : "bg-surface-stronger"}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface shadow transition-transform ${state.advanceEnabled && !paymentDisabled ? "translate-x-4" : ""}`} />
+              </button>
+            </label>
+
+            <Row
+              label="Advance percentage"
+              required={state.advanceEnabled && !paymentDisabled}
+              htmlFor="appt-adv"
+              fullWidth
+              error={state.advanceEnabled && !paymentDisabled ? (f.visibleError("advancePercent") ?? (!isValidPercent(state.advancePercent) ? "Enter a percentage between 1 and 100" : undefined)) : undefined}
+            >
+              <div className="flex items-center gap-2 w-full">
+                <input
+                  id="appt-adv"
+                  type="number"
+                  min={1}
+                  max={100}
+                  step={1}
+                  inputMode="numeric"
+                  disabled={advDisabled}
+                  value={Number.isFinite(state.advancePercent) ? state.advancePercent : ""}
+                  onChange={(e) => f.setAdvancePercent(e.target.value === "" ? NaN : Number(e.target.value))}
+                  onBlur={() => touch("advancePercent")}
+                  aria-invalid={state.advanceEnabled && !paymentDisabled && !isValidPercent(state.advancePercent) ? true : undefined}
+                  className={`${inputCls} flex-1 disabled:opacity-60 disabled:bg-surface-muted disabled:cursor-not-allowed`}
+                />
+                <span className="text-xs text-fg-muted-alt2 shrink-0">%</span>
+              </div>
+            </Row>
+
+            <div className={fieldGridCls}>
+              <div className="group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0">
+                <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                  <span>{advanceAmountField?.label || "Advance Amount"}</span>
+                  <span
+                    className="text-[9px] font-bold text-primary-fg-700 bg-primary-50 border border-primary-200 px-1 py-0.2 rounded shadow-2xs tracking-normal lowercase font-mono"
+                    title="Calculated via formula from Field Registry"
+                  >
+                    fx
+                  </span>
                 </div>
-              ) : (
-                <p className="m-0 text-xs text-fg-muted-alt2">
-                  Payment of <strong className="text-fg-soft-alt">{fmtMoney(f.summary.total, f.summary.currency)}</strong> will be collected after the visit.
-                </p>
-              )}
-            </>
-          )}
+                <input
+                  type="text"
+                  readOnly
+                  disabled={paymentDisabled || !state.advanceEnabled}
+                  value={
+                    !f.service
+                      ? "Select a service first"
+                      : free
+                      ? "Free"
+                      : state.advanceEnabled
+                      ? fmtMoney(f.summary.advanceAmount, f.summary.currency)
+                      : fmtMoney(0, f.summary.currency)
+                  }
+                  className={`${inputCls} bg-surface-muted text-fg-muted-alt2 cursor-not-allowed`}
+                />
+              </div>
+
+              <div className="group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0">
+                <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                  <span>{balanceAmountField?.label || "Balance Amount"}</span>
+                  <span
+                    className="text-[9px] font-bold text-primary-fg-700 bg-primary-50 border border-primary-200 px-1 py-0.2 rounded shadow-2xs tracking-normal lowercase font-mono"
+                    title="Calculated via formula from Field Registry"
+                  >
+                    fx
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  readOnly
+                  disabled={paymentDisabled}
+                  value={
+                    !f.service
+                      ? "Select a service first"
+                      : free
+                      ? "Free"
+                      : fmtMoney(state.advanceEnabled ? f.summary.balanceDue : f.summary.total, f.summary.currency)
+                  }
+                  className={`${inputCls} bg-surface-muted text-fg-muted-alt2 cursor-not-allowed`}
+                />
+              </div>
+            </div>
           </div>
         );
+      }
       default:
         return null;
     }
@@ -754,20 +753,6 @@ function AppointmentForm({
         bodyClassName="p-6 bg-surface-subtle"
         footer={footer}
       >
-        {confirmLeave && (
-          <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Leave and keep draft">
-            <p className="m-0">You have unsaved changes. We will keep them as a draft so you can come back and finish this appointment.</p>
-            <div className="flex gap-2">
-              <button type="button" onClick={confirmAndLeave} className="h-8 px-3 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
-                Save draft and continue
-              </button>
-              <button type="button" onClick={() => setConfirmLeave(null)} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold cursor-pointer">
-                Stay here
-              </button>
-            </div>
-          </div>
-        )}
-
         <div className="flex flex-col lg:flex-row gap-6 items-start relative">
           <motion.div
             layout
@@ -775,15 +760,15 @@ function AppointmentForm({
             className="flex-1 min-w-0 space-y-5 w-full"
           >
             <DraggableOverviewSections
-              mode="service"
+              mode="appointment"
               sections={sections}
               onSectionsChange={(next) => {
-                const order = next.map((x) => x.id).filter((id) => SECTION_IDS.includes(id));
+                const order = next.map((x) => x.id);
                 try { localStorage.setItem(SECTION_ORDER_KEY, JSON.stringify(order)); } catch {}
                 setSectionOrder(order);
               }}
-              fieldValues={{}}
-              onFieldValueChange={() => {}}
+              fieldValues={state.customValues}
+              onFieldValueChange={(k, v) => patch({ customValues: { ...state.customValues, [k]: v } })}
               renderCustomSection={renderSection}
               columns={isActivityCollapsed ? 2 : 1}
             />

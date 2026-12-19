@@ -1694,6 +1694,38 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "appointment_date", label: "Appointment Date", module: "appointment", inputType: "date", showAlways: true },
     { key: "appointment_time", label: "Appointment Time", module: "appointment", inputType: "text", placeholder: "HH:MM", showAlways: true },
     {
+      key: "advance_amount",
+      label: "Advance Amount",
+      module: "appointment",
+      inputType: "money",
+      placeholder: "Calculated advance amount",
+      showAlways: true,
+      formulaConfig: {
+        mode: "formula",
+        template: "{service_price} * {advance_percentage} / 100",
+        terms: [
+          { fieldKey: "service_price", operator: "*" },
+          { fieldKey: "advance_percentage", operator: undefined },
+        ],
+      },
+    },
+    {
+      key: "balance_amount",
+      label: "Balance Amount",
+      module: "appointment",
+      inputType: "money",
+      placeholder: "Calculated balance amount",
+      showAlways: true,
+      formulaConfig: {
+        mode: "formula",
+        template: "{service_price} - {advance_amount}",
+        terms: [
+          { fieldKey: "service_price", operator: "-" },
+          { fieldKey: "advance_amount", operator: undefined },
+        ],
+      },
+    },
+    {
       key: "appointment_type", label: "Appointment Type", module: "appointment", inputType: "select", placeholder: "Select type", showAlways: true,
       options: [
         { id: 1, label: "Video Call", value: "video" },
@@ -2456,35 +2488,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       createdAt: 0,
     },
   ],
-  appointment: [
-    {
-      id: "sec-appt-details",
-      title: "Appointment Details",
-      description: "Date, time, duration, and assigned provider",
-      module: "appointment",
-      source: "system",
-      fieldKeys: ["appointmentDate", "appointmentTime", "service", "provider"],
-      createdAt: 0,
-    },
-    {
-      id: "sec-appt-client",
-      title: "Client Information",
-      description: "Client contact details and notes",
-      module: "appointment",
-      source: "system",
-      fieldKeys: ["clientName", "email", "phone"],
-      createdAt: 0,
-    },
-    {
-      id: "sec-appt-custom",
-      title: "Custom Fields",
-      description: "Additional appointment custom attributes",
-      module: "appointment",
-      source: "system",
-      fieldKeys: [],
-      createdAt: 0,
-    },
-  ],
+  appointment: [],
   call: [
     {
       id: "sec-call-meta",

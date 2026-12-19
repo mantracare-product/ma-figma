@@ -66,6 +66,7 @@ import {
   PAYMENT_STATUS_STYLE,
   resolveOnlineChannelForPortal,
   recordAppointmentPayment,
+  isMeetingLinkActive,
 } from "../../../lib/appointmentBooking";
 import { getAppointmentChannelLabel } from "../../../lib/appointmentService";
 import { fmtDate } from "../../../lib/dateFmt";
@@ -755,7 +756,7 @@ export default function PatientBookingScreen() {
       const workflow =
         workflows.find((p) => (p.assignedServiceIds || (p as any).assignedProductIds || []).map(String).includes(String(selectedServiceObj?.id))) ||
         workflows[0];
-      const channel = isSelectedLocationOnline ? resolveOnlineChannelForPortal() : null;
+      const channel = isSelectedLocationOnline ? resolveOnlineChannelForPortal(activeOrganization.id) : null;
       if (isSelectedLocationOnline && !channel) {
         toast.error("Online visits are not available right now. Please choose an in-person visit.");
         setIsSubmitting(false);
@@ -1049,92 +1050,107 @@ export default function PatientBookingScreen() {
                 </div>
 
                 {apay && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line-subtle">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${PAYMENT_STATUS_STYLE[payStatus]}`} data-testid="payment-status-chip">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-line-subtle">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${PAYMENT_STATUS_STYLE[payStatus]}`} data-testid="payment-status-chip">
                         {PAYMENT_STATUS_LABEL[payStatus]}
                       </span>
-                      {apay.total > 0 && <span className="text-[11px] text-fg-subtle">Total {formatMoney(apay.total, apay.currency)}</span>}
+                      {apay.total > 0 && (
+                        <span className="text-xs text-fg-subtle tabular-nums">
+                          {payStatus === "advance_due"
+                            ? `${formatMoney(apay.advanceAmount, apay.currency)} of ${formatMoney(apay.total, apay.currency)}`
+                            : `Total ${formatMoney(apay.total, apay.currency)}`}
+                        </span>
+                      )}
+                      {isOnline && payLock.isLocked && appt.status !== "cancelled" && appt.status !== "completed" && (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-fg-muted">
+                          <Lock className="w-3 h-3 shrink-0" />
+                          <span>Link unlocks after payment</span>
+                        </span>
+                      )}
                     </div>
                     {payStatus === "advance_due" && appt.status !== "cancelled" && (
                       <button
                         type="button"
                         onClick={() => setPaySheetAppt(appt)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold cursor-pointer shrink-0 transition-colors"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
-                        <span>Pay advance ({apay.percent}%) - {formatMoney(apay.advanceAmount, apay.currency)}</span>
+                        <span>Pay {formatMoney(apay.advanceAmount, apay.currency)}</span>
                       </button>
                     )}
                     {payStatus === "balance_due" && appt.status === "completed" && (
-                      <button type="button" onClick={() => setPaySheetAppt(appt)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer">
+                      <button type="button" onClick={() => setPaySheetAppt(appt)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer shrink-0 transition-colors">
                         <CreditCard className="w-3.5 h-3.5" />
-                        <span>Pay balance - {formatMoney(apay.balanceDue, apay.currency)}</span>
+                        <span>Pay {formatMoney(apay.balanceDue, apay.currency)}</span>
                       </button>
                     )}
                   </div>
                 )}
 
-                {/* Online Teleconsultation Join OR Payment Lock CTA */}
+                {/* Online Teleconsultation Join OR Payment Lock CTA (when no advance sheet) */}
                 {isOnline && appt.status !== "cancelled" && appt.status !== "completed" && (
                   payLock.isLocked ? (
-                    <div className="p-3 rounded-2xl bg-warning-50/90 border border-warning-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                      <div className="flex items-start gap-2 text-warning-fg-900">
-                        <Lock className="w-4 h-4 text-warning-fg-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-bold">{appt.payment?.advanceEnabled ? "Pay advance to unlock the link" : "Payment Required to Unlock Video Call"}</p>
-                          <p className="text-[11px] text-warning-fg-700 mt-0.5">
-                            Settle {payLock.currency}{payLock.amountDue.toFixed(2)} to reveal your {providerLabel} join button.
-                          </p>
-                        </div>
+                    !apay || payStatus !== "advance_due" ? (
+                      <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-3 text-xs">
+                        <span className="inline-flex items-center gap-1.5 text-fg-muted">
+                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Pay {payLock.currency}{payLock.amountDue.toFixed(2)} to unlock join link</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              payLock.invoice?.id
+                                ? `/patient/pay?invoiceId=${encodeURIComponent(payLock.invoice.id)}`
+                                : "/patient/pay"
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          <span>Pay &amp; Unlock</span>
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          appt.payment?.advanceEnabled
-                            ? setPaySheetAppt(appt)
-                            : navigate(
-                            payLock.invoice?.id
-                              ? `/patient/pay?invoiceId=${encodeURIComponent(payLock.invoice.id)}`
-                              : "/patient/pay"
-                          )
-                        }
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold shrink-0 cursor-pointer transition-colors"
-                      >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>Pay {payLock.currency}{payLock.amountDue.toFixed(2)} &amp; Unlock</span>
-                      </button>
-                    </div>
+                    ) : null
                   ) : appt.meetingUrl ? (
-                    <div className="p-3 rounded-2xl bg-primary-50/70 border border-primary-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-fg">Ready for Teleconsultation</p>
-                        <p className="text-[11px] text-fg-tertiary truncate font-mono">{appt.meetingUrl}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                    isMeetingLinkActive(appt) ? (
+                      <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2.5">
+                        <span className="text-xs text-fg-muted inline-flex items-center gap-1.5">
+                          <Video className="w-3.5 h-3.5 text-brand-fg shrink-0" />
+                          <span>Teleconsultation via <strong className="text-fg-soft">{providerLabel}</strong></span>
+                        </span>
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard?.writeText(appt.meetingUrl!);
-                            toast.success("Video call link copied");
+                            const wf = workflows.find((p) => p.id === appt.processId) || workflows[0];
+                            const startedStage = wf?.stages?.find(
+                              (s) => s.systemCategory === "session_started" || /session started/i.test(s.name)
+                            );
+                            if (startedStage && appt.currentStageId !== startedStage.id && appt.stageId !== startedStage.id) {
+                              appointmentService.updateAppointment(appt.id, {
+                                stageId: startedStage.id,
+                                currentStageId: startedStage.id,
+                                statusLabel: startedStage.name,
+                              });
+                            }
+                            window.open(appt.meetingUrl!, "_blank", "noopener,noreferrer");
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-200 text-fg-secondary hover:bg-surface-subtle text-xs font-semibold cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy</span>
-                        </button>
-                        <a
-                          href={appt.meetingUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer shrink-0"
                         >
                           <Video className="w-3.5 h-3.5" />
                           <span>Join Video Call</span>
                           <ExternalLink className="w-3 h-3 opacity-80" />
-                        </a>
+                        </button>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2.5 text-xs text-fg-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Join button activates 10 minutes before the session</span>
+                        </span>
+                      </div>
+                    )
                   ) : null
                 )}
 
@@ -1371,90 +1387,138 @@ export default function PatientBookingScreen() {
                     )}
                   </div>
 
-                  {/* 3. Consultation Mode & Location Dropdown (if multiple locations exist) */}
-                  {availableLocations.length > 1 && (
-                    <div className="space-y-1.5 relative">
-                      <label className="text-[13px] font-semibold text-fg-secondary block">
-                        Consultation Mode &amp; Location
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setOpenDropdown((prev) => (prev === "location" ? null : "location"))}
-                        className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
-                          openDropdown === "location"
-                            ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
-                            : "border-line hover:border-line-strong shadow-2xs"
-                        }`}
-                      >
-                        <span className="truncate flex items-center gap-2">
-                          {isSelectedLocationOnline ? (
-                            <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                          ) : (
-                            <Building2 className="w-4 h-4 text-fg-muted shrink-0" />
-                          )}
-                          <span>
-                            {isSelectedLocationOnline
-                              ? `Online · Video Consultation (${getMeetingProviderLabel(selectedServiceObj?.defaultVideoProvider)})`
-                              : selectedLocation}
-                          </span>
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
-                            openDropdown === "location" ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      {openDropdown === "location" && (
-                        <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
-                          {availableLocations.map((loc) => {
-                            const isSelected = loc.name.toLowerCase() === selectedLocation.toLowerCase();
-                            const locOnline = loc.type === "online" || loc.name.toLowerCase() === "online";
-                            return (
-                              <button
-                                key={loc.id || loc.name}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedLocation(loc.name);
-                                  setOpenDropdown(null);
-                                }}
-                                className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between cursor-pointer ${
-                                  isSelected
-                                    ? "bg-primary-50 text-fg font-semibold"
-                                    : "text-fg-secondary hover:bg-surface-subtle font-normal"
-                                }`}
-                              >
-                                <div className="flex items-center min-w-0">
-                                  {isSelected ? (
-                                    <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
-                                  ) : (
-                                    <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
-                                  )}
-                                  <span className="truncate">
-                                    {locOnline ? "Online (Video Consultation)" : loc.name}
-                                  </span>
-                                </div>
-                                {locOnline && (
-                                  <span className="text-[10px] font-bold text-primary-fg-600 bg-primary-50 px-2 py-0.5 rounded shrink-0">
-                                    Video
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
+                  {/* 3. Consultation Mode & Location (supports both In-Person & Online) */}
+                  {(() => {
+                    const physicalLocs = availableLocations.filter(
+                      (l) => l.type !== "online" && l.name.toLowerCase() !== "online"
+                    );
+                    const hasOnline = availableLocations.some(
+                      (l) => l.type === "online" || l.name.toLowerCase() === "online"
+                    );
+                    const hasInPerson = physicalLocs.length > 0;
+                    const portalChannel = resolveOnlineChannelForPortal(activeOrganization.id);
+                    return (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <label className="text-[13px] font-semibold text-fg-secondary block">
+                            Consultation Mode
+                          </label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={!hasInPerson}
+                              onClick={() => {
+                                if (physicalLocs[0]) {
+                                  setSelectedLocation(physicalLocs[0].name);
+                                }
+                                setOpenDropdown(null);
+                              }}
+                              className={`h-11 px-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                                !isSelectedLocationOnline && hasInPerson
+                                  ? "border-primary-500 bg-primary-50 text-primary-fg-700 ring-2 ring-primary-500/10 cursor-pointer"
+                                  : hasInPerson
+                                  ? "border-line bg-surface text-fg-secondary hover:border-line-strong cursor-pointer"
+                                  : "border-line bg-surface-muted text-fg-muted opacity-55 cursor-not-allowed"
+                              }`}
+                            >
+                              <Building2 className="w-4 h-4 shrink-0" />
+                              <span>In-Person</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!hasOnline}
+                              onClick={() => {
+                                setSelectedLocation("Online");
+                                setOpenDropdown(null);
+                              }}
+                              className={`h-11 px-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                                isSelectedLocationOnline && hasOnline
+                                  ? "border-primary-500 bg-primary-50 text-primary-fg-700 ring-2 ring-primary-500/10 cursor-pointer"
+                                  : hasOnline
+                                  ? "border-line bg-surface text-fg-secondary hover:border-line-strong cursor-pointer"
+                                  : "border-line bg-surface-muted text-fg-muted opacity-55 cursor-not-allowed"
+                              }`}
+                            >
+                              <Video className="w-4 h-4 shrink-0" />
+                              <span>Online</span>
+                            </button>
+                          </div>
                         </div>
-                      )}
 
-                      {isSelectedLocationOnline && (
-                        <p className="text-[11px] text-fg-muted flex items-center gap-1.5 px-1 pt-0.5">
-                          <Video className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
-                          <span>
-                            Your {getMeetingProviderLabel(selectedServiceObj?.defaultVideoProvider)} link will appear in Visits once confirmed{isSelectedServicePrepaid ? " & paid" : ""}.
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  )}
+                        {!isSelectedLocationOnline && hasInPerson && (
+                          <div className="space-y-1.5 relative">
+                            <label className="text-[13px] font-semibold text-fg-secondary block">
+                              Location
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setOpenDropdown((prev) => (prev === "location" ? null : "location"))}
+                              className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
+                                openDropdown === "location"
+                                  ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                                  : "border-line hover:border-line-strong shadow-2xs"
+                              }`}
+                            >
+                              <span className="truncate flex items-center gap-2">
+                                <Building2 className="w-4 h-4 text-fg-muted shrink-0" />
+                                <span>{selectedLocation}</span>
+                              </span>
+                              <ChevronDown
+                                className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
+                                  openDropdown === "location" ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+
+                            {openDropdown === "location" && (
+                              <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
+                                {physicalLocs.map((loc) => {
+                                  const isSelected = loc.name.toLowerCase() === selectedLocation.toLowerCase();
+                                  return (
+                                    <button
+                                      key={loc.id || loc.name}
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedLocation(loc.name);
+                                        setOpenDropdown(null);
+                                      }}
+                                      className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between cursor-pointer ${
+                                        isSelected
+                                          ? "bg-primary-50 text-fg font-semibold"
+                                          : "text-fg-secondary hover:bg-surface-subtle font-normal"
+                                      }`}
+                                    >
+                                      <div className="flex items-center min-w-0">
+                                        {isSelected ? (
+                                          <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                        ) : (
+                                          <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
+                                        )}
+                                        <span className="truncate">{loc.name}</span>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {isSelectedLocationOnline && (
+                          <div className="px-3.5 py-2.5 rounded-xl bg-surface-subtle border border-line text-xs text-fg-muted flex items-center gap-2">
+                            <Video className="w-3.5 h-3.5 text-brand-fg shrink-0" />
+                            <span>
+                              Video link via{" "}
+                              <strong className="text-fg-soft">
+                                {portalChannel?.providerName || getMeetingProviderLabel(selectedServiceObj?.defaultVideoProvider)}
+                              </strong>{" "}
+                              will be shared after booking.
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Step 1 Action Button: Continue to Step 2 */}
                   <div className="pt-3">

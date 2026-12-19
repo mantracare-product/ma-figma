@@ -53,6 +53,7 @@ import {
   getMeetingProviderLabel,
   getAppointmentPaymentLockState,
 } from "../../lib/appointmentService";
+import { isMeetingLinkActive } from "../../lib/appointmentBooking";
 import { hasInvoiceAutomation, hasAppointmentInvoiceAutomation } from "../../lib/invoiceService";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, Process, Stage, isProcessMatchingOrg, PROCESS_STORE_EVENT } from "../../lib/useProcessStore";
 import { AUTOMATION_STORE_EVENT } from "../../lib/useAutomationStore";
@@ -1724,7 +1725,7 @@ export default function Appointments() {
                   render: (apt) => {
                     const clientName = apt.clientName || "Client";
                     const dateStr = apt.date || (apt.createdAt ? apt.createdAt.slice(0, 10) : "2026-10-15");
-                    const titleStr = `${clientName}_Appointment_${dateStr}`;
+                    const titleStr = apt.title?.trim() || `${clientName}_Appointment_${dateStr}`;
                     return (
                       <span
                         className="font-medium text-xs text-fg-soft"
@@ -1881,35 +1882,46 @@ export default function Appointments() {
                   },
                 },
                 {
-                  header: "Mode & Link",
+                  header: "Location",
                   accessorKey: "sessionType",
                   align: "left",
-                  minWidth: 150,
+                  minWidth: 180,
                   render: (apt) => {
                     const online = isOnlineAppointment(apt);
+                    const linkActive = online && isMeetingLinkActive(apt);
+                    const providerLabel = getMeetingProviderLabel(apt.meetingProvider);
                     return online ? (
                       <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          onClick={() => setJoinPopupAppt(apt)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/80 hover:bg-primary-100 hover:border-primary-300 transition-colors cursor-pointer"
-                          title="Open teleconsultation join popup"
-                        >
-                          <Video className="w-3 h-3" />
-                          <span>{getMeetingProviderLabel(apt.meetingProvider)}</span>
-                        </button>
+                        {linkActive ? (
+                          <button
+                            type="button"
+                            onClick={() => setJoinPopupAppt(apt)}
+                            className="text-xs font-medium text-brand-fg hover:underline inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0 text-left"
+                            title="Join teleconsultation"
+                          >
+                            <Video className="w-3.5 h-3.5 shrink-0" />
+                            <span>{providerLabel}</span>
+                          </button>
+                        ) : (
+                          <span
+                            className="text-xs text-fg-muted-alt2 inline-flex items-center gap-1.5 cursor-not-allowed opacity-70 select-none"
+                            title="Link activates 10 minutes before the session"
+                          >
+                            <Lock className="w-3 h-3 shrink-0" />
+                            <span>{providerLabel}</span>
+                          </span>
+                        )}
                       </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-muted text-fg-tertiary">
-                        <Building2 className="w-3 h-3" />
-                        <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
+                      <span className="text-xs text-fg-tertiary truncate">
+                        {apt.location || (apt.roomNumber ? `Room ${apt.roomNumber}` : "In-Person")}
                       </span>
                     );
                   },
                 },
                 {
                   header: "Activity",
-                  accessorKey: "activity",
+                  accessorKey: "id",
                   align: "left",
                   minWidth: 260,
                   render: (apt) => {
@@ -1917,7 +1929,7 @@ export default function Appointments() {
                     return (
                       <TableActivityCell
                         clientId={apt.clientId}
-                        appointmentId={apt.id}
+                        appointmentId={String(apt.id)}
                         defaultAssignee={emp?.name}
                         onOpenActivity={() => {
                           setSelectedAppointmentForDrawer(apt);
@@ -2188,8 +2200,16 @@ export default function Appointments() {
         appointment={joinPopupAppt}
         onClose={() => setJoinPopupAppt(null)}
         onConfirmJoin={(apt, withAiScribe) => {
+          const targetApt = apt as Appointment;
+          const aptProc = appointmentProcesses.find((p) => p.id === targetApt.processId || p.name === targetApt.processId) || appointmentProcess;
+          const startedStage = aptProc?.stages?.find(
+            (s) => s.systemCategory === "session_started" || /session started/i.test(s.name)
+          );
+          if (startedStage && targetApt.currentStageId !== startedStage.id && targetApt.stageId !== startedStage.id) {
+            executeQuickStageChange(targetApt, startedStage);
+          }
           if (withAiScribe) {
-            setScribeTargetAppt(apt as Appointment);
+            setScribeTargetAppt(targetApt);
             setShowScribeModal(true);
           }
         }}

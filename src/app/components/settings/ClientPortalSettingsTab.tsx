@@ -16,13 +16,18 @@ import {
   ShieldCheck,
   ExternalLink,
   BookOpen,
+  Video,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router";
 import {
   useClientPortalSettings,
   ClientPortalFeaturesConfig,
   ClientPortalQRCode,
 } from "../../../lib/clientPortalSettingsStore";
+import { getBookableChannels } from "../../../lib/appointmentBooking";
+import { useVideoMeetings } from "../../../lib/videoMeetingsStore";
+import BookingSelect from "../appointments/booking/BookingSelect";
 import { useProcessStore } from "../../../lib/useProcessStore";
 import { useTaskTemplates } from "../../../lib/taskTemplatesStore";
 import { getQRMappings, withLegacyFields, type QRWorkflowMapping } from "../../../lib/clientPortalSettingsStore";
@@ -137,7 +142,16 @@ function QRCodePreview({
 
 export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettingsTabProps) {
   const effectiveOrgId = orgId || "default";
-  const { settings, updateFeatures, addQRCode, updateQRCode, removeQRCode } = useClientPortalSettings(effectiveOrgId);
+  const navigate = useNavigate();
+  const { settings, updateFeatures, updateTeleconsultDefaults, addQRCode, updateQRCode, removeQRCode } = useClientPortalSettings(effectiveOrgId);
+  const { rev: videoRev } = useVideoMeetings();
+  const channels = React.useMemo(() => getBookableChannels(), [videoRev]);
+  const selectedChannelId = settings.defaultTeleconsultChannelId || channels[0]?.providerId || "";
+  const selectedChannelObj = channels.find((c) => c.providerId === selectedChannelId);
+  const selectedAccountId =
+    settings.defaultTeleconsultAccountId && selectedChannelObj?.accounts.some((a) => a.id === settings.defaultTeleconsultAccountId)
+      ? settings.defaultTeleconsultAccountId
+      : selectedChannelObj?.accounts.find((a) => a.isDefault)?.id || selectedChannelObj?.accounts[0]?.id || "";
   const { processes } = useProcessStore();
 
   const { templates: taskTemplates } = useTaskTemplates();
@@ -306,7 +320,86 @@ export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortal
         </div>
       </div>
 
-      {/* 2. Registration QR Codes */}
+      {/* 2. Default Teleconsulting Account */}
+      <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-fg flex items-center gap-2">
+              <Video className="w-4 h-4 text-brand-fg" />
+              <span>Default Teleconsulting Account</span>
+            </h3>
+            <p className="text-xs text-fg-muted mt-0.5">
+              Choose which video channel and account will be used automatically for online appointments booked from the Client Portal.
+            </p>
+          </div>
+        </div>
+
+        {channels.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-line-strong bg-surface-subtle p-4 flex items-center justify-between gap-3">
+            <p className="m-0 text-xs text-fg-muted">No video conferencing channel connected yet.</p>
+            <button
+              type="button"
+              onClick={() => navigate("/settings/integrations?category=video-meetings")}
+              className="h-8 px-3.5 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer shrink-0"
+            >
+              Connect Channel
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider block">
+                Channel
+              </label>
+              <BookingSelect
+                label="Default teleconsulting channel"
+                value={selectedChannelId}
+                options={channels.map((c) => ({
+                  value: c.providerId,
+                  label: c.name,
+                  meta: `${c.accounts.length} account${c.accounts.length === 1 ? "" : "s"}`,
+                }))}
+                onChange={(nextProviderId) => {
+                  const ch = channels.find((c) => c.providerId === nextProviderId);
+                  const defAcc = ch?.accounts.find((a) => a.isDefault)?.id || ch?.accounts[0]?.id || "";
+                  updateTeleconsultDefaults(nextProviderId, defAcc);
+                  toast.success("Default teleconsulting channel updated");
+                }}
+                footerActions={[
+                  {
+                    label: "Connect another channel",
+                    icon: <Plus className="w-3.5 h-3.5" />,
+                    onClick: () => navigate("/settings/integrations?category=video-meetings"),
+                  },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider block">
+                Account
+              </label>
+              <BookingSelect
+                label="Default teleconsulting account"
+                value={selectedAccountId}
+                disabled={!selectedChannelObj}
+                disabledHint="Select a channel first"
+                options={(selectedChannelObj?.accounts ?? []).map((a) => ({
+                  value: a.id,
+                  label: a.displayName,
+                  meta: a.isDefault ? `${a.email} · Default` : a.email,
+                }))}
+                onChange={(nextAccountId) => {
+                  updateTeleconsultDefaults(selectedChannelId, nextAccountId);
+                  toast.success("Default teleconsulting account updated");
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 3. Registration QR Codes */}
       <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>

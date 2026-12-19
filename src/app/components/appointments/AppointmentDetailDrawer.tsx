@@ -106,36 +106,7 @@ export interface AppointmentDetailDrawerProps {
   services: Array<{ id: number | string; name: string; duration?: number; price?: number }>;
 }
 
-const DEFAULT_APPOINTMENT_SECTIONS: OverviewSection[] = [
-  {
-    id: "sec-appt-details",
-    title: "Appointment Details",
-    description: "Date, time, duration, service, and provider assignment",
-    iconName: "calendar",
-    source: "system",
-    module: "appointment",
-    fieldKeys: [
-      "appointment_date",
-      "appointment_time",
-      "duration",
-      "service",
-      "provider",
-      "session_type",
-      "location",
-      "rating",
-      "notes",
-    ],
-  },
-  {
-    id: "sec-appt-client",
-    title: "Client Information",
-    description: "Client contact coordinates and identity",
-    iconName: "user",
-    source: "system",
-    module: "appointment",
-    fieldKeys: ["client_name", "email", "phone"],
-  },
-];
+const DEFAULT_APPOINTMENT_SECTIONS: OverviewSection[] = [];
 
 export default function AppointmentDetailDrawer({
   isOpen,
@@ -350,9 +321,14 @@ export default function AppointmentDetailDrawer({
   useEffect(() => {
     const handleSync = () => {
       try {
-        const customSecs = getSectionsForOrg("appointment", activeOrganization);
+        const customSecs = getSectionsForOrg("appointment", activeOrganization).filter(
+          (cs) => cs.id !== "sec-appt-details" && cs.id !== "sec-appt-client" && cs.id !== "sec-appt-custom"
+        );
         const storedLayout = localStorage.getItem(storageSectionKey);
-        const base = storedLayout ? JSON.parse(storedLayout) : DEFAULT_APPOINTMENT_SECTIONS;
+        const parsedBase: OverviewSection[] = storedLayout ? JSON.parse(storedLayout) : DEFAULT_APPOINTMENT_SECTIONS;
+        const base = parsedBase.filter(
+          (s) => s.id !== "sec-appt-details" && s.id !== "sec-appt-client" && s.id !== "sec-appt-custom"
+        );
 
         const merged: OverviewSection[] = [...base];
         customSecs.forEach((cs) => {
@@ -1557,6 +1533,17 @@ export default function AppointmentDetailDrawer({
         appointment={joinPopupAppt}
         onClose={() => setJoinPopupAppt(null)}
         onConfirmJoin={(_appt, withAiScribe) => {
+          const startedStage = appointmentProcess?.stages?.find(
+            (s) => s.systemCategory === "session_started" || /session started/i.test(s.name)
+          );
+          if (startedStage && effectiveAppt.currentStageId !== startedStage.id && effectiveAppt.stageId !== startedStage.id) {
+            const updated = appointmentService.updateAppointment(effectiveAppt.id, {
+              stageId: startedStage.id,
+              currentStageId: startedStage.id,
+              statusLabel: startedStage.name,
+            });
+            if (updated) onUpdateAppointment?.(updated);
+          }
           if (withAiScribe) setShowScribeModal(true);
         }}
       />

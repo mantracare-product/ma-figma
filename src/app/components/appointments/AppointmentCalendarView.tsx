@@ -24,6 +24,7 @@ import {
   getAppointmentPaymentLockState,
 } from "../../../lib/appointmentService";
 import { invoiceService } from "../../../lib/invoiceService";
+import { isMeetingLinkActive } from "../../../lib/appointmentBooking";
 export type { Appointment };
 
 export interface Employee {
@@ -343,54 +344,27 @@ export default function AppointmentCalendarView({
                   }
                   className="p-4 rounded-2xl bg-surface border border-line/90 shadow-2xs hover:border-primary-300 hover:shadow-xs transition-all cursor-pointer group space-y-3"
                 >
-                  {/* Top row: Title + subtle modality */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4
-                        className="text-sm font-bold text-fg truncate group-hover:text-primary-fg-600 transition-colors"
-                        style={{ fontFamily: "DM Sans, sans-serif" }}
-                      >
-                        {apt.title || service?.name || `Appointment with ${apt.clientName}`}
-                      </h4>
+                  {/* Top row: Title + Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <h4
+                      className="text-sm font-bold text-fg truncate group-hover:text-primary-fg-600 transition-colors"
+                      style={{ fontFamily: "DM Sans, sans-serif" }}
+                    >
+                      {apt.title || service?.name || `Appointment with ${apt.clientName}`}
+                    </h4>
 
-                      <span
-                        className="text-[10px] font-semibold uppercase tracking-wider text-success-fg-700 shrink-0"
-                        style={{ fontFamily: "Outfit, sans-serif" }}
-                      >
-                        {apt.status === "completed" ? "Completed" : apt.status === "cancelled" ? "Cancelled" : "Confirmed"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {isOnline ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (onJoinCall) {
-                              onJoinCall(apt);
-                            } else if (apt.meetingUrl) {
-                              window.open(apt.meetingUrl, "_blank", "noopener,noreferrer");
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70 hover:bg-primary-100 cursor-pointer transition-colors"
-                        >
-                          <Video className="w-2.5 h-2.5" />
-                          <span>Google Meet</span>
-                        </button>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-surface-muted text-fg-tertiary">
-                          <Building2 className="w-2.5 h-2.5" />
-                          <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
-                        </span>
-                      )}
-                    </div>
+                    <span
+                      className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-muted text-fg-secondary shrink-0"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {apt.statusLabel || (apt.status === "completed" ? "Completed" : apt.status === "cancelled" ? "Cancelled" : "Confirmed")}
+                    </span>
                   </div>
 
-                  {/* Details */}
-                  <div className="space-y-1.5">
+                  {/* Clean Details */}
+                  <div className="space-y-1.5 text-xs">
                     <div
-                      className="flex items-center gap-2 text-xs text-fg-muted font-medium"
+                      className="flex items-center gap-2 text-fg-muted font-medium"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Clock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
@@ -400,22 +374,34 @@ export default function AppointmentCalendarView({
                     </div>
 
                     <div
-                      className="flex items-center gap-2 text-xs text-fg-secondary font-medium"
+                      className="flex items-center gap-2 text-fg-muted font-medium min-w-0"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <User className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
-                      <span>
-                        For: <strong className="text-fg">{apt.clientName}</strong>
-                      </span>
+                      {isOnline ? (
+                        <>
+                          <Video className="w-3.5 h-3.5 text-brand-fg shrink-0" />
+                          <span className="truncate">
+                            {getMeetingProviderLabel(apt.meetingProvider) || "Teleconsultation"}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Building2 className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                          <span className="truncate">
+                            {apt.location || (apt.roomNumber ? `Room ${apt.roomNumber}` : "In-Person")}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <div
-                      className="flex items-center gap-2 text-xs text-fg-muted font-medium"
+                      className="flex items-center gap-2 text-fg-secondary font-medium"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <User className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
-                      <span>
-                        With: {employee?.name || apt.employeeName || "Assigned Provider"}
+                      <span className="truncate">
+                        <strong className="text-fg">{apt.clientName}</strong>
+                        <span className="text-fg-subtle"> · {employee?.name || apt.employeeName || "Unassigned"}</span>
                       </span>
                     </div>
                   </div>
@@ -426,7 +412,7 @@ export default function AppointmentCalendarView({
                     onClick={(e) => e.stopPropagation()}
                   >
                     {isOnline && (
-                      <>
+                      isMeetingLinkActive(apt) ? (
                         <button
                           type="button"
                           onClick={() => {
@@ -441,21 +427,15 @@ export default function AppointmentCalendarView({
                           <Video className="w-3 h-3" />
                           <span>Join Call</span>
                         </button>
-                        {apt.meetingUrl && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(apt.meetingUrl!);
-                              toast.success("Teleconsultation link copied");
-                            }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary text-[11px] font-medium cursor-pointer"
-                            title="Copy meeting link"
-                          >
-                            <Copy className="w-3 h-3" />
-                            <span>Copy</span>
-                          </button>
-                        )}
-                      </>
+                      ) : (
+                        <span
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-muted text-fg-muted text-[11px] font-medium cursor-not-allowed"
+                          title="Link activates 10 minutes before the session"
+                        >
+                          <Lock className="w-3 h-3" />
+                          <span>Active 10m before session</span>
+                        </span>
+                      )
                     )}
 
                     {!isOnline && onOpenAiNote && (

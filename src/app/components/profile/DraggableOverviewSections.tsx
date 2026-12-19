@@ -2817,7 +2817,7 @@ export default function DraggableOverviewSections({
           activeProcessId={activeProcessId}
           activeProcessName={activeProcessName}
           processStages={activeProcessStages}
-          isAdmin={isUserAdmin}
+          isAdmin={false}
           onClose={() => setAddSectionModalOpen(false)}
           onSaved={(savedSection) => {
             const newSection: OverviewSection & Partial<SectionDefinition> = {

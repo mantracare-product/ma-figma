@@ -54,6 +54,8 @@ export interface ClientPortalSettings {
   orgId: string;
   features: ClientPortalFeaturesConfig;
   qrCodes: ClientPortalQRCode[];
+  defaultTeleconsultChannelId?: string;
+  defaultTeleconsultAccountId?: string;
 }
 
 export const CLIENT_PORTAL_SETTINGS_KEY = "mantra_client_portal_settings_v1";
@@ -103,6 +105,8 @@ export function getClientPortalSettings(orgId?: string): ClientPortalSettings {
       orgId: key,
       features: { ...DEFAULT_CLIENT_PORTAL_FEATURES, ...(existing.features || {}) },
       qrCodes: Array.isArray(existing.qrCodes) ? existing.qrCodes : [],
+      defaultTeleconsultChannelId: existing.defaultTeleconsultChannelId,
+      defaultTeleconsultAccountId: existing.defaultTeleconsultAccountId,
     };
   }
   return {
@@ -213,9 +217,24 @@ export function useClientPortalSettings(orgId?: string) {
     [effectiveOrgId]
   );
 
+  const updateTeleconsultDefaults = useCallback(
+    (channelId?: string, accountId?: string) => {
+      const current = getClientPortalSettings(effectiveOrgId);
+      const updated: ClientPortalSettings = {
+        ...current,
+        defaultTeleconsultChannelId: channelId || undefined,
+        defaultTeleconsultAccountId: accountId || undefined,
+      };
+      saveClientPortalSettings(effectiveOrgId, updated);
+      setSettings(updated);
+    },
+    [effectiveOrgId]
+  );
+
   return {
     settings,
     updateFeatures,
+    updateTeleconsultDefaults,
     addQRCode,
     updateQRCode,
     removeQRCode,
