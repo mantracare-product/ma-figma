@@ -212,6 +212,7 @@ export default function Invoices() {
   const [paymentModalInvoice, setPaymentModalInvoice] = useState<ClientInvoice | null>(null);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
   const [applyPaymentTarget, setApplyPaymentTarget] = useState<any | null>(null);
+  const [refundFromPaymentRow, setRefundFromPaymentRow] = useState<any | null>(null);
   const [sharePaymentDocRow, setSharePaymentDocRow] = useState<any | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   
@@ -1367,6 +1368,21 @@ export default function Invoices() {
               },
             },
             {
+              label: "Refund",
+              disabled: (row) => row.isFullyRefunded || row.isRefundRow || !(row.remainingBalance > 0),
+              onClick: (row) => {
+                if (row.isFullyRefunded || row.isRefundRow) {
+                  toast.error("This payment cannot be refunded");
+                  return;
+                }
+                if (row.remainingBalance > 0) {
+                  setRefundFromPaymentRow(row);
+                } else {
+                  toast.info("Only payments with remaining balance can be refunded");
+                }
+              },
+            },
+            {
               label: "View Invoice",
               onClick: (row) => {
                 const matched = invoices.find((inv) => inv.id === row.invoiceId);
@@ -1789,12 +1805,18 @@ export default function Invoices() {
       )}
 
       <PaymentDetailDrawer
-        isOpen={Boolean(selectedPaymentDetail)}
-        onClose={() => setSelectedPaymentDetail(null)}
+        isOpen={Boolean(selectedPaymentDetail) || Boolean(refundFromPaymentRow)}
+        onClose={() => {
+          setSelectedPaymentDetail(null);
+          setRefundFromPaymentRow(null);
+        }}
         payment={selectedPaymentDetail}
+        clientId={refundFromPaymentRow?.clientId || undefined}
+        preSelectedRefundPaymentId={refundFromPaymentRow?.id || null}
         onViewInvoice={(invId) => {
           const matched = invoices.find((i) => i.id === invId);
           setSelectedPaymentDetail(null);
+          setRefundFromPaymentRow(null);
           if (matched) handleOpenDetailDrawer(matched);
         }}
       />

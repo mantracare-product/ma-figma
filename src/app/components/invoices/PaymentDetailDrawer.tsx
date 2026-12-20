@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { CreditCard, Copy, Plus, Trash2 } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronsUpDown, CreditCard, Copy, Lock, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import DrawerShell from "../ui/DrawerShell";
+import PremiumSelect from "../ui/PremiumSelect";
+import { InfoTooltip } from "../help/InfoTooltip";
 import DocumentsTab from "../profile/DocumentsTab";
 import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
 import ChevronStageRibbon from "../common/ChevronStageRibbon";
@@ -21,7 +23,7 @@ import { invoiceService } from "../../../lib/invoiceService";
 import { linkPaymentToInvoices, getPaymentUnallocatedBalance } from "../../../lib/paymentLinking";
 import { getInvoiceCategoryBreakdown } from "../../../lib/invoiceBalance";
 import { autoGeneratePaymentReceiptDocument } from "../../../lib/receiptTemplatesStore";
-import { getStoredProcesses } from "../../../lib/useProcessStore";
+import { getStoredProcesses, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import {
   PAYMENT_ENTITIES_EVENT,
   getPaymentWorkflows,
@@ -38,9 +40,117 @@ import {
 
 const SECTION_ORDER_KEY = "mantra_payment_drawer_section_order_v1";
 const BASE_SECTIONS = [
-  { id: "workflow", title: "Workflow" },
   { id: "details", title: "Transaction Details" },
 ];
+
+function MultiLinkSelect({
+  label,
+  selectedIds,
+  options,
+  placeholder = "Select...",
+  emptyText = "No items available",
+  onToggle,
+  onRemove,
+}: {
+  label: string;
+  selectedIds: string[];
+  options: BookingSelectOption[];
+  placeholder?: string;
+  emptyText?: string;
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [open]);
+
+  return (
+    <div ref={boxRef} className="relative space-y-1.5">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-tertiary">{label}</div>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen((v) => !v);
+          }
+        }}
+        className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:border-line-strong transition-colors"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+          {selectedIds.length === 0 ? (
+            <span className="text-xs text-fg-muted-alt2">{placeholder}</span>
+          ) : (
+            selectedIds.map((id) => {
+              const opt = options.find((o) => o.value === id);
+              const text = opt ? (opt.meta ? `${opt.label} (${opt.meta})` : opt.label) : id;
+              return (
+                <span
+                  key={id}
+                  className="inline-flex items-center gap-1 max-w-[190px] px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-fg-700 border border-primary-200"
+                >
+                  <span className="truncate">{text}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemove(id);
+                    }}
+                    className="hover:text-primary-fg-900 cursor-pointer shrink-0"
+                    aria-label={`Remove ${opt?.label || id}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              );
+            })
+          )}
+        </div>
+        <ChevronsUpDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+      </div>
+
+      {open && (
+        <div className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-surface shadow-lg p-1">
+          {options.length === 0 ? (
+            <div className="px-3 py-2 text-xs text-fg-muted text-center">{emptyText}</div>
+          ) : (
+            options.map((opt) => {
+              const isSel = selectedIds.includes(opt.value);
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => onToggle(opt.value)}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
+                    isSel ? "bg-primary-50/70 text-primary-fg-700 font-semibold" : "text-fg-soft-alt hover:bg-surface-subtle"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate">{opt.label}</div>
+                    {opt.meta && <div className="text-[11px] text-fg-muted truncate">{opt.meta}</div>}
+                  </div>
+                  {isSel && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
+                </button>
+              );
+            })
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface PaymentDetailDrawerProps {
   isOpen: boolean;
@@ -53,6 +163,7 @@ export interface PaymentDetailDrawerProps {
   clientName?: string;
   preSelectedInvoiceId?: string | null;
   preSelectedClaimId?: string | null;
+  preSelectedRefundPaymentId?: string | null;
   defaultFrom?: "patient" | "insurer";
 }
 
@@ -66,6 +177,7 @@ export default function PaymentDetailDrawer({
   clientId,
   preSelectedInvoiceId,
   preSelectedClaimId,
+  preSelectedRefundPaymentId,
   defaultFrom,
 }: PaymentDetailDrawerProps) {
   const isCreate = !payment;
@@ -82,9 +194,11 @@ export default function PaymentDetailDrawer({
     const h = () => setTick((t) => t + 1);
     window.addEventListener(PAYMENT_ENTITIES_EVENT, h);
     window.addEventListener("ma_recorded_payment_stages_updated", h);
+    window.addEventListener(PROCESS_STORE_EVENT, h);
     return () => {
       window.removeEventListener(PAYMENT_ENTITIES_EVENT, h);
       window.removeEventListener("ma_recorded_payment_stages_updated", h);
+      window.removeEventListener(PROCESS_STORE_EVENT, h);
     };
   }, []);
 
@@ -106,17 +220,20 @@ export default function PaymentDetailDrawer({
     setTouched(false);
     const wf = defaultPaymentWorkflow();
     if (isCreate) {
+      const targetRefundPm = preSelectedRefundPaymentId
+        ? allContextPayments.find((p: any) => String(p.id) === String(preSelectedRefundPaymentId))
+        : null;
       setForm({
-        clientId: clientId || "",
+        clientId: clientId || targetRefundPm?.clientId || "",
         invoiceId: preSelectedInvoiceId || "",
         amount: "", date: today(),
-        type: defaultFrom === "insurer" ? "Insurance" : "Self-Pay",
+        type: preSelectedRefundPaymentId ? "Refund" : defaultFrom === "insurer" ? "Insurance" : "Self-Pay",
         method: "Card", reference: "", notes: "", insurer: "",
       });
       setWorkflowId(wf.id);
       setStageId(wf.stages[0]?.id || ""); // a new payment starts at the first stage (Created)
     }
-  }, [isOpen, payment?.id]);
+  }, [isOpen, payment?.id, preSelectedRefundPaymentId]);
 
   // ── workflow + stage ──
   const workflows = useMemo(() => getPaymentWorkflows(), [isOpen, tick]);
@@ -157,14 +274,36 @@ export default function PaymentDetailDrawer({
     }
     return base;
   }, [types]);
-  const methodOptions: BookingSelectOption[] = methods.map((m) => ({ value: m.name, label: m.name }));
+  const isInsuranceFormType = form.type.toLowerCase() === "insurance";
+  const isRefundFormType = form.type.toLowerCase() === "refund";
+  const nonDepositMethods = useMemo(
+    () => methods.filter((m) => m.name.trim().toLowerCase() !== "deposit"),
+    [methods]
+  );
+  const creditMethodName = useMemo(
+    () => nonDepositMethods.find((m) => /credit/i.test(m.name))?.name || "Credit (Insurance/ EMI)",
+    [nonDepositMethods]
+  );
+  const firstNonCreditMethodName = useMemo(
+    () => nonDepositMethods.find((m) => !/credit/i.test(m.name))?.name || "Card",
+    [nonDepositMethods]
+  );
+  const methodOptions: BookingSelectOption[] = nonDepositMethods.map((m) => {
+    const isCredit = /credit/i.test(m.name);
+    return {
+      value: m.name,
+      label: m.name,
+      disabled: isRefundFormType && isCredit,
+      reason: isRefundFormType && isCredit ? "Credit method is blocked for refunds" : undefined,
+    };
+  });
   const providerOptions: BookingSelectOption[] = providers.map((p) => ({ value: p.name, label: p.name }));
 
   const selectedInvoice = invoices.find((i) => i.id === form.invoiceId);
   const parsedAmount = parseFloat(form.amount);
   const errors: Record<string, string> = {};
   if (!form.clientId) errors.client = "Select a client";
-  if (!(parsedAmount > 0)) errors.amount = "Enter an amount greater than 0";
+  if (!isRefundFormType && !(parsedAmount > 0)) errors.amount = "Enter an amount greater than 0";
   if (!form.date) errors.date = "Pick the payment date";
   const valid = Object.keys(errors).length === 0;
   const err = (k: string) => (touched ? errors[k] : undefined);
@@ -172,7 +311,13 @@ export default function PaymentDetailDrawer({
   // ── save a new payment ──
   const save = () => {
     if (!valid) { setTouched(true); return; }
-    const amount = Math.round(parsedAmount * 100) / 100;
+    const isRefundType = form.type.toLowerCase() === "refund";
+    const totalRefundCombinedCheck = Math.round((totalRefundAllocatedInput + totalRefundPaymentInput) * 100) / 100;
+    if (isRefundType && !(totalRefundCombinedCheck > 0)) {
+      toast.error("Link at least one refund invoice or payment with an amount greater than 0");
+      return;
+    }
+    const amount = Math.round((isRefundType ? totalRefundCombinedCheck : parsedAmount) * 100) / 100;
     const clientName = clients.find((c: any) => String(c.id) === form.clientId)?.name || "Client";
     // Manually recorded payments are already received, so start at the workflow's Won/Completed stage.
     const wonStage =
@@ -186,7 +331,6 @@ export default function PaymentDetailDrawer({
       ...(form.type === "Insurance" && form.insurer ? { insurancePayer: form.insurer, insurerName: form.insurer } : {}),
       ...(preSelectedClaimId ? { claimId: preSelectedClaimId } : {}),
     };
-    const isRefundType = form.type.toLowerCase() === "refund";
     const entries = !isRefundType
       ? selectedApplyIds
           .map((id) => ({ id, amt: Math.round((parseFloat(applyAmounts[id] || "0") || 0) * 100) / 100 }))
@@ -219,6 +363,10 @@ export default function PaymentDetailDrawer({
     const totalRefundCombined = Math.round((totalRefundAllocatedInput + totalRefundPaymentInput) * 100) / 100;
     if (isRefundType && totalRefundCombined > amount + 0.009) {
       toast.error(`Total refund allocated (${fmtMoney(totalRefundCombined)}) exceeds refund amount (${fmtMoney(amount)})`);
+      return;
+    }
+    if (isRefundType && amount > totalRefundCombined + 0.009) {
+      toast.error(`Refund payment (${fmtMoney(amount)}) cannot exceed linked invoices & payments (${fmtMoney(totalRefundCombined)})`);
       return;
     }
 
@@ -465,9 +613,21 @@ export default function PaymentDetailDrawer({
         },
       ]);
       setRefundRows([{ key: `ref-row-${Date.now()}`, invoiceId: "", amount: "" }]);
-      setRefundPaymentRows([{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]);
+      if (isCreate && preSelectedRefundPaymentId) {
+        const targetPm = allContextPayments.find((p: any) => String(p.id) === String(preSelectedRefundPaymentId));
+        const unalloc = targetPm ? Math.max(0, Math.round((Number(targetPm.remainingBalance ?? getPaymentUnallocatedBalance(targetPm)) || 0) * 100) / 100) : 0;
+        setRefundPaymentRows([
+          {
+            key: `ref-pay-${preSelectedRefundPaymentId}-${Date.now()}`,
+            paymentId: preSelectedRefundPaymentId,
+            amount: unalloc > 0 ? String(unalloc) : "",
+          },
+        ]);
+      } else {
+        setRefundPaymentRows([{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]);
+      }
     }
-  }, [isOpen, payment?.id, preSelectedInvoiceId]);
+  }, [isOpen, payment?.id, preSelectedInvoiceId, preSelectedRefundPaymentId]);
 
   const totalAllocatedInput = useMemo(
     () =>
@@ -585,16 +745,16 @@ export default function PaymentDetailDrawer({
   const sections = useMemo<OverviewSection[]>(() => {
     const activeBase = [
       ...BASE_SECTIONS,
-      ...(canApplyToInvoice ? [{ id: "apply", title: "Apply to Invoice" }] : []),
-      ...(showRefundSection ? [{ id: "refund_apply", title: "Refund Invoice" }] : []),
+      ...(isCreate || canApplyToInvoice ? [{ id: "apply", title: "Deposit Details", lockedCollapsed: isRefundPaymentType }] : []),
+      ...(isCreate || showRefundSection ? [{ id: "refund_apply", title: "Refund Details", lockedCollapsed: !isRefundPaymentType }] : []),
     ];
-    const base: OverviewSection[] = activeBase.map((b) => ({ id: b.id, title: b.title, iconName: "credit-card" as any, isCustom: true, fieldKeys: [], module: "payment" as const, source: "system" as const, permissions: { canEdit: false, canHide: false, canAddFields: false } as any }));
+    const base: OverviewSection[] = activeBase.map((b: any) => ({ id: b.id, title: b.title, lockedCollapsed: Boolean(b.lockedCollapsed), iconName: "credit-card" as any, isCustom: true, fieldKeys: [], module: "payment" as const, source: "system" as const, permissions: { canEdit: false, canHide: false, canAddFields: false } as any }));
     const custom: OverviewSection[] = customSecs.map((s) => ({ id: s.id, title: s.title, description: s.description, iconName: (s.iconName as any) || "layers", isCustom: false, fieldKeys: s.fieldKeys || [], module: "payment" as const, source: s.source || "custom", permissions: s.permissions || { canEdit: true, canHide: true, canAddFields: true } }));
     const all = [...base, ...custom];
     const ids = all.map((x) => x.id);
     const ordered = [...sectionOrder.filter((id) => ids.includes(id)), ...ids.filter((id) => !sectionOrder.includes(id))];
     return ordered.map((id, i) => { const s = all.find((x) => x.id === id)!; return { ...s, title: `${i + 1}. ${s.title.replace(/^\d+\.\s*/, "")}` }; });
-  }, [sectionOrder, customSecs.length, canApplyToInvoice, showRefundSection]);
+  }, [sectionOrder, customSecs.length, isCreate, canApplyToInvoice, showRefundSection, isRefundPaymentType]);
 
   const [customValues, setCustomValues] = useState<Record<string, any>>({});
   useEffect(() => { setCustomValues(recordId ? getPaymentFieldValues(recordId) : {}); }, [recordId]);
@@ -608,15 +768,6 @@ export default function PaymentDetailDrawer({
   };
 
   const renderSection = (section: OverviewSection) => {
-    if (section.id === "workflow") {
-      return (
-        <div className={gridCls}>
-          <Row label="Workflow" required htmlFor="pay-workflow" fullWidth>
-            <BookingSelect id="pay-workflow" label="Workflow" value={workflow?.id || ""} options={workflowOptions} onChange={changeWorkflow} />
-          </Row>
-        </div>
-      );
-    }
     if (section.id === "apply") return renderApplySection();
     if (section.id === "refund_apply") return renderRefundSection();
     if (section.id !== "details") return null;
@@ -635,7 +786,14 @@ export default function PaymentDetailDrawer({
               value={form.type}
               options={typeOptions}
               onChange={(v) => {
-                patch({ type: v });
+                const lower = v.toLowerCase();
+                const nextMethod =
+                  lower === "insurance"
+                    ? creditMethodName
+                    : lower === "refund" && /credit/i.test(form.method)
+                    ? firstNonCreditMethodName
+                    : form.method;
+                patch({ type: v, method: nextMethod, ...(lower === "refund" ? { amount: "" } : {}) });
                 setSelectedApplyIds([]);
                 setApplyAmounts({});
                 setSelectedRefundIds([]);
@@ -644,9 +802,6 @@ export default function PaymentDetailDrawer({
               }}
             />
           )}
-        </Row>
-        <Row label="Payment amount" required htmlFor="pay-amount" error={err("amount")}>
-          <input id="pay-amount" type="number" min="0" step="0.01" className={`${inputCls} ${ro ? "bg-surface-muted" : ""}`} readOnly={ro} value={ro ? String(view.amount) : form.amount} onChange={(e) => patch({ amount: e.target.value })} placeholder="0.00" />
         </Row>
         <Row label="Payment date" required htmlFor="pay-date" error={err("date")}>
           <input id="pay-date" type="date" className={`${inputCls} ${ro ? "bg-surface-muted" : ""}`} readOnly={ro} value={ro ? String(payment?.date || "").slice(0, 10) : form.date} onChange={(e) => patch({ date: e.target.value })} />
@@ -658,7 +813,15 @@ export default function PaymentDetailDrawer({
         )}
         <Row label="Payment method" htmlFor="pay-method">
           {ro ? <input className={`${inputCls} bg-surface-muted`} readOnly value={entity ? "Payment link" : payment?.method || ""} /> : (
-            <BookingSelect id="pay-method" label="Payment method" value={form.method} options={methodOptions} onChange={(v) => patch({ method: v })} />
+            <BookingSelect
+              id="pay-method"
+              label="Payment method"
+              value={isInsuranceFormType ? creditMethodName : form.method}
+              options={methodOptions}
+              disabled={isInsuranceFormType}
+              disabledHint="Insurance payments use Credit (Insurance/ EMI)"
+              onChange={(v) => patch({ method: v })}
+            />
           )}
         </Row>
         <Row label="Receipt # / Transaction ref" htmlFor="pay-ref">
@@ -671,213 +834,153 @@ export default function PaymentDetailDrawer({
     );
   };
 
-  // Render the dedicated Apply to Invoice section (Group field table: Deposit Invoices, then Payment balance)
+  // Render the dedicated Payment Details section (Amount -> Link Invoice multi-select -> Group field -> Payment balance)
   const renderApplySection = () => {
-    const editableRows = applyRows.filter((r) => r.invoiceId && (parseFloat(r.amount || "0") || 0) > 0);
+    if (isRefundPaymentType) {
+      return (
+        <div className="rounded-xl border border-dashed border-line bg-surface-subtle/60 px-4 py-3 flex items-center gap-2.5 text-xs text-fg-muted">
+          <Lock className="w-3.5 h-3.5 shrink-0" />
+          <span>Blocked — Payment Details is only available for Self-Pay, Insurance, or Write-off payments.</span>
+        </div>
+      );
+    }
+    const activeApplyRows = applyRows.filter((r) => Boolean(r.invoiceId));
+    const applyInvoiceOptions: BookingSelectOption[] = openClientInvoices.map((i) => ({
+      value: i.id,
+      label: i.invoiceNumber || i.id,
+      meta: `Bal ${fmtMoney(getCategoryDueForInvoice(i))}`,
+    }));
+
+    const toggleApplyInvoice = (invId: string) => {
+      const exists = applyRows.some((r) => r.invoiceId === invId);
+      if (exists) {
+        setApplyRows((prev) => prev.filter((r) => r.invoiceId !== invId));
+        return;
+      }
+      const nextInv = openClientInvoices.find((i) => i.id === invId);
+      const nextDue = nextInv ? getCategoryDueForInvoice(nextInv) : 0;
+      const otherAllocated = applyRows.reduce(
+        (s, r) => (!r.invoiceId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+        0
+      );
+      const avail = Math.max(0, Math.round((depositAvailable - otherAllocated) * 100) / 100);
+      const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
+      setApplyRows((prev) => [
+        ...prev.filter((r) => Boolean(r.invoiceId)),
+        { key: `dep-row-${invId}-${Date.now()}`, invoiceId: invId, amount: suggested > 0 ? String(suggested) : "" },
+      ]);
+    };
+
     return (
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted px-0.5">
-            Deposit Invoices
-          </div>
-          <div className="rounded-2xl border border-line bg-surface overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[580px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-line bg-surface-subtle/50 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
-                    <th className="py-2.5 pl-4 pr-2 w-10">#</th>
-                    <th className="py-2.5 px-2 min-w-[190px]">Invoice</th>
-                    <th className="py-2.5 px-2 min-w-[120px]">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Balance</span>
-                        <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                      </span>
-                    </th>
-                    <th className="py-2.5 px-2 min-w-[110px]">Amount</th>
-                    <th className="py-2.5 px-2 min-w-[100px]">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Percentage %</span>
-                        <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                      </span>
-                    </th>
-                    <th className="py-2.5 pl-2 pr-3 w-10" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {existingAllocations.map((alloc, idx) => {
-                    const inv = invoices.find((i) => i.id === alloc.invoiceId);
-                    const due = inv ? getCategoryDueForInvoice(inv) : 0;
-                    const appliedAmt = Number(alloc.amount) || 0;
-                    const fixedBal = Math.round((due + appliedAmt) * 100) / 100;
-                    const pct = fixedBal > 0 ? Math.round((appliedAmt / fixedBal) * 10000) / 100 : 100;
-                    return (
-                      <tr key={`existing-${alloc.invoiceId}`} className="bg-surface-subtle/30">
-                        <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">{idx + 1}</td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`}
-                            value={inv?.invoiceNumber || alloc.invoiceNumber || alloc.invoiceId}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                            value={fmtMoney(due)}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg tabular-nums`}
-                            value={fmtMoney(appliedAmt)}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                            value={`${pct}%`}
-                          />
-                        </td>
-                        <td className="py-2.5 pl-2 pr-3" />
-                      </tr>
-                    );
-                  })}
+      <div className="space-y-3.5">
+        <div className={gridCls}>
+          <Row label="Amount" required htmlFor="pay-amount" error={err("amount")}>
+            <input
+              id="pay-amount"
+              type="number"
+              min="0"
+              step="0.01"
+              className={`${inputCls} ${ro ? "bg-surface-muted" : ""} tabular-nums`}
+              readOnly={ro}
+              value={ro ? String(view.amount) : form.amount}
+              onChange={(e) => patch({ amount: e.target.value })}
+              placeholder="0.00"
+            />
+          </Row>
+        </div>
 
-                  {depositAvailable > 0 &&
-                    applyRows.map((row, rIdx) => {
-                      const inv = openClientInvoices.find((i) => i.id === row.invoiceId);
-                      const due = inv ? getCategoryDueForInvoice(inv) : 0;
-                      const otherAllocated = applyRows.reduce(
-                        (s, r) => (r.key === row.key || !r.invoiceId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
-                        0
-                      );
-                      const maxAllowed = Math.max(0, Math.min(due, Math.round((depositAvailable - otherAllocated) * 100) / 100));
-                      const numAmt = Math.max(0, parseFloat(row.amount || "0") || 0);
-                      const pct = due > 0 ? Math.round((numAmt / due) * 10000) / 100 : 0;
-                      const rowOptions: BookingSelectOption[] = openClientInvoices
-                        .filter((i) => i.id === row.invoiceId || !applyRows.some((r) => r.key !== row.key && r.invoiceId === i.id))
-                        .map((i) => ({
-                          value: i.id,
-                          label: i.invoiceNumber || i.id,
-                          meta: `Bal ${fmtMoney(getCategoryDueForInvoice(i))}`,
-                        }));
+        <MultiLinkSelect
+          label="Link Invoice"
+          selectedIds={selectedApplyIds}
+          options={applyInvoiceOptions}
+          placeholder="Select invoices to link..."
+          emptyText="No open invoices"
+          onToggle={toggleApplyInvoice}
+          onRemove={(id) => setApplyRows((prev) => prev.filter((r) => r.invoiceId !== id))}
+        />
 
-                      return (
-                        <tr key={row.key} className="bg-surface">
-                          <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">
-                            {existingAllocations.length + rIdx + 1}
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <BookingSelect
-                              label="Invoice"
-                              value={row.invoiceId}
-                              options={rowOptions}
-                              placeholder="Search and select invoice..."
-                              emptyText="No open invoices"
-                              onChange={(nextId) => {
-                                const nextInv = openClientInvoices.find((i) => i.id === nextId);
-                                const nextDue = nextInv ? getCategoryDueForInvoice(nextInv) : 0;
-                                const avail = Math.max(0, Math.round((depositAvailable - otherAllocated) * 100) / 100);
-                                const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
-                                setApplyRows((prev) =>
-                                  prev.map((r) =>
-                                    r.key === row.key
-                                      ? { ...r, invoiceId: nextId, amount: suggested > 0 ? String(suggested) : "" }
-                                      : r
-                                  )
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              readOnly
-                              className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                              value={inv ? fmtMoney(due) : "-"}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              max={maxAllowed}
-                              disabled={!inv}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0.00"
-                              value={row.amount}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                if (raw === "") {
-                                  setApplyRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
-                                  return;
-                                }
-                                const parsed = Math.max(0, parseFloat(raw) || 0);
-                                const clamped = parsed > maxAllowed + 0.001 ? String(maxAllowed) : raw;
-                                setApplyRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max="100"
-                              step="0.01"
-                              disabled={!inv}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0"
-                              value={!inv || row.amount === "" ? "" : String(pct)}
-                              onChange={(e) => {
-                                const pVal = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
-                                const computedAmt = Math.round(((pVal / 100) * due) * 100) / 100;
-                                const capped = Math.min(maxAllowed, computedAmt);
-                                setApplyRows((prev) =>
-                                  prev.map((r) => (r.key === row.key ? { ...r, amount: e.target.value === "" ? "" : String(capped) } : r))
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 pl-2 pr-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setApplyRows((prev) =>
-                                  prev.length > 1
-                                    ? prev.filter((r) => r.key !== row.key)
-                                    : [{ key: `dep-row-${Date.now()}`, invoiceId: "", amount: "" }]
-                                );
-                              }}
-                              className="text-fg-muted hover:text-rose-600 cursor-pointer p-1"
-                              title="Remove row"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
+        <div className="rounded-xl border border-line bg-surface overflow-hidden">
+          <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
+            <div className="inline-flex items-center gap-1">
+              <span>Invoice ID</span>
+              <InfoTooltip text="Identifier of the linked invoice" size="sm" />
             </div>
-
-            {depositAvailable > 0 && (
-              <div className="border-t border-line px-4 py-2.5 flex items-center justify-end bg-surface">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setApplyRows((prev) => [...prev, { key: `dep-row-${Date.now()}`, invoiceId: "", amount: "" }])
-                  }
-                  className="text-xs font-semibold text-primary-fg-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Row
-                </button>
-              </div>
-            )}
+            <div className="inline-flex items-center gap-1">
+              <span>Invoice Balance</span>
+              <InfoTooltip text="Remaining unpaid balance on the invoice" size="sm" />
+            </div>
+            <div className="inline-flex items-center gap-1">
+              <span>Applied Payment</span>
+              <InfoTooltip text="Payment amount applied toward this invoice" size="sm" />
+            </div>
+            <span />
           </div>
+
+          {existingAllocations.length === 0 && activeApplyRows.length === 0 ? (
+            <div className="px-3 py-3 text-xs text-fg-muted text-center">
+              No invoices linked yet — select an invoice above.
+            </div>
+          ) : (
+            <div className="divide-y divide-line">
+              {existingAllocations.map((alloc) => {
+                const inv = invoices.find((i) => i.id === alloc.invoiceId);
+                const due = inv ? getCategoryDueForInvoice(inv) : 0;
+                const appliedAmt = Number(alloc.amount) || 0;
+                return (
+                  <div key={`existing-${alloc.invoiceId}`} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 items-center bg-surface-subtle/30">
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`} value={inv?.invoiceNumber || alloc.invoiceNumber || alloc.invoiceId} />
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`} value={fmtMoney(due)} />
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg tabular-nums`} value={fmtMoney(appliedAmt)} />
+                    <span />
+                  </div>
+                );
+              })}
+
+              {activeApplyRows.map((row) => {
+                  const inv = openClientInvoices.find((i) => i.id === row.invoiceId);
+                  const due = inv ? getCategoryDueForInvoice(inv) : 0;
+                  const otherAllocated = activeApplyRows.reduce(
+                    (s, r) => (r.key === row.key ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+                    0
+                  );
+                  const maxAllowed = Math.max(0, Math.min(due, Math.round((depositAvailable - otherAllocated) * 100) / 100));
+                  return (
+                    <div key={row.key} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 items-center bg-surface">
+                      <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`} value={inv?.invoiceNumber || row.invoiceId} />
+                      <input readOnly className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`} value={inv ? fmtMoney(due) : "-"} />
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        max={maxAllowed}
+                        disabled={!inv}
+                        className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
+                        placeholder="0.00"
+                        value={row.amount}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw === "") {
+                            setApplyRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
+                            return;
+                          }
+                          const parsed = Math.max(0, parseFloat(raw) || 0);
+                          const clamped = parsed > maxAllowed + 0.001 ? String(maxAllowed) : raw;
+                          setApplyRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setApplyRows((prev) => prev.filter((r) => r.key !== row.key))}
+                        className="text-fg-muted hover:text-rose-600 cursor-pointer p-1 flex items-center justify-center"
+                        title="Remove invoice"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
         </div>
 
         <div className={gridCls}>
@@ -902,374 +1005,246 @@ export default function PaymentDetailDrawer({
     );
   };
 
-  // Render the dedicated Refund Invoice section (Group field table: Refund Invoices, then Refund balance)
+  // Render the dedicated Refund Details section (Link Invoice / Link Payment -> Group fields -> Auto-computed Refund Amount)
   const renderRefundSection = () => {
+    if (!isRefundPaymentType) {
+      return (
+        <div className="rounded-xl border border-dashed border-line bg-surface-subtle/60 px-4 py-3 flex items-center gap-2.5 text-xs text-fg-muted">
+          <Lock className="w-3.5 h-3.5 shrink-0" />
+          <span>Blocked — Refund Details is only available when Payment type is Refund.</span>
+        </div>
+      );
+    }
     const existingRefundAllocs: Array<{ invoiceId: string; invoiceNumber?: string; amount: number }> =
       Array.isArray(payment?.refundAllocations) ? payment.refundAllocations : [];
     const baseAmt = Math.abs(depositAvailable);
-    const availForRefund = Math.max(0, Math.round((baseAmt - totalRefundPaymentInput) * 100) / 100);
-    const availForRefundPay = Math.max(0, Math.round((baseAmt - totalRefundAllocatedInput) * 100) / 100);
-    const netAfterRefund = Math.max(0, Math.round((baseAmt - totalRefundAllocatedInput - totalRefundPaymentInput) * 100) / 100);
+    const availForRefund = isCreate ? Infinity : Math.max(0, Math.round((baseAmt - totalRefundPaymentInput) * 100) / 100);
+    const availForRefundPay = isCreate ? Infinity : Math.max(0, Math.round((baseAmt - totalRefundAllocatedInput) * 100) / 100);
+    const totalRefundCombined = Math.round((totalRefundAllocatedInput + totalRefundPaymentInput) * 100) / 100;
+
+    const activeRefundRows = refundRows.filter((r) => Boolean(r.invoiceId));
+    const activeRefundPayRows = refundPaymentRows.filter((r) => Boolean(r.paymentId));
+
+    const refundInvOptions: BookingSelectOption[] = openRefundInvoices.map((i) => ({
+      value: i.id,
+      label: i.invoiceNumber || i.id,
+      meta: `Bal -${fmtMoney(Math.abs(getInvoiceCategoryBreakdown(i, allContextPayments).totalBalance))}`,
+    }));
+
+    const refundPayOptions: BookingSelectOption[] = openClientPayments.map((p: any) => ({
+      value: p.id,
+      label: `${p.shortId} · ${p.paymentType || "Self-Pay"}`,
+      meta: `Bal ${fmtMoney(Number(p.unallocated) || 0)}`,
+    }));
+
+    const toggleRefundInvoice = (invId: string) => {
+      const exists = refundRows.some((r) => r.invoiceId === invId);
+      if (exists) {
+        setRefundRows((prev) => prev.filter((r) => r.invoiceId !== invId));
+        return;
+      }
+      const nextInv = openRefundInvoices.find((i) => i.id === invId);
+      const nextDue = nextInv ? Math.abs(getInvoiceCategoryBreakdown(nextInv, allContextPayments).totalBalance) : 0;
+      const otherAllocated = refundRows.reduce(
+        (s, r) => (!r.invoiceId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+        0
+      );
+      const avail = isCreate ? nextDue : Math.max(0, Math.round((availForRefund - otherAllocated) * 100) / 100);
+      const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
+      setRefundRows((prev) => [
+        ...prev.filter((r) => Boolean(r.invoiceId)),
+        { key: `ref-row-${invId}-${Date.now()}`, invoiceId: invId, amount: suggested > 0 ? String(suggested) : "" },
+      ]);
+    };
+
+    const toggleRefundPayment = (payId: string) => {
+      const exists = refundPaymentRows.some((r) => r.paymentId === payId);
+      if (exists) {
+        setRefundPaymentRows((prev) => prev.filter((r) => r.paymentId !== payId));
+        return;
+      }
+      const nextPm = openClientPayments.find((p: any) => p.id === payId);
+      const nextDue = nextPm ? Number(nextPm.unallocated) || 0 : 0;
+      const otherAllocated = refundPaymentRows.reduce(
+        (s, r) => (!r.paymentId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+        0
+      );
+      const avail = isCreate ? nextDue : Math.max(0, Math.round((availForRefundPay - otherAllocated) * 100) / 100);
+      const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
+      setRefundPaymentRows((prev) => [
+        ...prev.filter((r) => Boolean(r.paymentId)),
+        { key: `ref-pay-${payId}-${Date.now()}`, paymentId: payId, amount: suggested > 0 ? String(suggested) : "" },
+      ]);
+    };
+
     return (
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted px-0.5">
-            Refund Invoices
-          </div>
-          <div className="rounded-2xl border border-line bg-surface overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[580px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-line bg-surface-subtle/50 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
-                    <th className="py-2.5 pl-4 pr-2 w-10">#</th>
-                    <th className="py-2.5 px-2 min-w-[190px]">Refund Invoice</th>
-                    <th className="py-2.5 px-2 min-w-[120px]">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Balance</span>
-                        <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                      </span>
-                    </th>
-                    <th className="py-2.5 px-2 min-w-[110px]">Amount</th>
-                    <th className="py-2.5 px-2 min-w-[100px]">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Percentage %</span>
-                        <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                      </span>
-                    </th>
-                    <th className="py-2.5 pl-2 pr-3 w-10" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {existingRefundAllocs.map((alloc, idx) => {
-                    const inv = invoices.find((i) => i.id === alloc.invoiceId);
-                    const due = inv ? Math.max(0, Math.round(((inv.total || 0) - (inv.amountPaid || 0)) * 100) / 100) : 0;
-                    const appliedAmt = Number(alloc.amount) || 0;
-                    const fixedBal = Math.round((due + appliedAmt) * 100) / 100;
-                    const pct = fixedBal > 0 ? Math.round((appliedAmt / fixedBal) * 10000) / 100 : 100;
-                    return (
-                      <tr key={`existing-ref-${alloc.invoiceId}`} className="bg-surface-subtle/30">
-                        <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">{idx + 1}</td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`}
-                            value={inv?.invoiceNumber || alloc.invoiceNumber || alloc.invoiceId}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                            value={fmtMoney(due)}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg tabular-nums`}
-                            value={`-${fmtMoney(appliedAmt)}`}
-                          />
-                        </td>
-                        <td className="py-2.5 px-2">
-                          <input
-                            readOnly
-                            className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                            value={`${pct}%`}
-                          />
-                        </td>
-                        <td className="py-2.5 pl-2 pr-3" />
-                      </tr>
-                    );
-                  })}
-
-                  {(isCreate || baseAmt > 0) &&
-                    refundRows.map((row, rIdx) => {
-                      const inv = openRefundInvoices.find((i) => i.id === row.invoiceId);
-                      const due = inv ? Math.abs(getInvoiceCategoryBreakdown(inv, allContextPayments).totalBalance) : 0;
-                      const otherRefundAllocated = refundRows.reduce(
-                        (s, r) => (r.key === row.key || !r.invoiceId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
-                        0
-                      );
-                      const maxRefundAllowed = Math.max(0, Math.min(due, Math.round((availForRefund - otherRefundAllocated) * 100) / 100));
-                      const numAmt = Math.max(0, parseFloat(row.amount || "0") || 0);
-                      const pct = due > 0 ? Math.round((numAmt / due) * 10000) / 100 : 0;
-                      const rowOptions: BookingSelectOption[] = openRefundInvoices
-                        .filter((i) => i.id === row.invoiceId || !refundRows.some((r) => r.key !== row.key && r.invoiceId === i.id))
-                        .map((i) => ({
-                          value: i.id,
-                          label: i.invoiceNumber || i.id,
-                          meta: `Bal -${fmtMoney(Math.abs(getInvoiceCategoryBreakdown(i, allContextPayments).totalBalance))}`,
-                        }));
-
-                      return (
-                        <tr key={row.key} className="bg-surface">
-                          <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">
-                            {existingRefundAllocs.length + rIdx + 1}
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <BookingSelect
-                              label="Refund Invoice"
-                              value={row.invoiceId}
-                              options={rowOptions}
-                              placeholder="Search and select refund invoice..."
-                              emptyText="No refund invoices"
-                              onChange={(nextId) => {
-                                const nextInv = openRefundInvoices.find((i) => i.id === nextId);
-                                const nextDue = nextInv ? Math.abs(getInvoiceCategoryBreakdown(nextInv, allContextPayments).totalBalance) : 0;
-                                const avail = Math.max(0, Math.round((availForRefund - otherRefundAllocated) * 100) / 100);
-                                const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
-                                setRefundRows((prev) =>
-                                  prev.map((r) =>
-                                    r.key === row.key
-                                      ? { ...r, invoiceId: nextId, amount: suggested > 0 ? String(suggested) : "" }
-                                      : r
-                                  )
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              readOnly
-                              className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                              value={inv ? fmtMoney(due) : "-"}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max={maxRefundAllowed}
-                              step="0.01"
-                              disabled={!inv}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0.00"
-                              value={row.amount}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                if (raw === "") {
-                                  setRefundRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
-                                  return;
-                                }
-                                const parsed = Math.max(0, parseFloat(raw) || 0);
-                                const clamped = parsed > maxRefundAllowed + 0.001 ? String(maxRefundAllowed) : raw;
-                                setRefundRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max="100"
-                              step="0.01"
-                              disabled={!inv}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0"
-                              value={!inv || row.amount === "" ? "" : String(pct)}
-                              onChange={(e) => {
-                                const pVal = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
-                                const computedAmt = Math.round(((pVal / 100) * due) * 100) / 100;
-                                const capped = Math.min(maxRefundAllowed, computedAmt);
-                                setRefundRows((prev) =>
-                                  prev.map((r) => (r.key === row.key ? { ...r, amount: e.target.value === "" ? "" : String(capped) } : r))
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 pl-2 pr-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRefundRows((prev) =>
-                                  prev.length > 1
-                                    ? prev.filter((r) => r.key !== row.key)
-                                    : [{ key: `ref-row-${Date.now()}`, invoiceId: "", amount: "" }]
-                                );
-                              }}
-                              className="text-fg-muted hover:text-rose-600 cursor-pointer p-1"
-                              title="Remove row"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
-            </div>
-
-            {(isCreate || baseAmt > 0) && (
-              <div className="border-t border-line px-4 py-2.5 flex items-center justify-end bg-surface">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRefundRows((prev) => [...prev, { key: `ref-row-${Date.now()}`, invoiceId: "", amount: "" }])
-                  }
-                  className="text-xs font-semibold text-primary-fg-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Row
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
+      <div className="space-y-3.5">
         {(isCreate || baseAmt > 0) && (
-          <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted px-0.5">
-              Existing Payments
-            </div>
-            <div className="rounded-2xl border border-line bg-surface overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[580px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-line bg-surface-subtle/50 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
-                      <th className="py-2.5 pl-4 pr-2 w-10">#</th>
-                      <th className="py-2.5 px-2 min-w-[190px]">Existing Payment</th>
-                      <th className="py-2.5 px-2 min-w-[120px]">
-                        <span className="inline-flex items-center gap-1">
-                          <span>Balance</span>
-                          <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                        </span>
-                      </th>
-                      <th className="py-2.5 px-2 min-w-[110px]">Amount</th>
-                      <th className="py-2.5 px-2 min-w-[100px]">
-                        <span className="inline-flex items-center gap-1">
-                          <span>Percentage %</span>
-                          <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
-                        </span>
-                      </th>
-                      <th className="py-2.5 pl-2 pr-3 w-10" />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {refundPaymentRows.map((row, rIdx) => {
-                      const pm = openClientPayments.find((p: any) => p.id === row.paymentId);
-                      const due = pm ? Number(pm.unallocated) || 0 : 0;
-                      const otherPayAllocated = refundPaymentRows.reduce(
-                        (s, r) => (r.key === row.key || !r.paymentId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
-                        0
-                      );
-                      const maxPayAllowed = Math.max(0, Math.min(due, Math.round((availForRefundPay - otherPayAllocated) * 100) / 100));
-                      const numAmt = Math.max(0, parseFloat(row.amount || "0") || 0);
-                      const pct = due > 0 ? Math.round((numAmt / due) * 10000) / 100 : 0;
-                      const rowOptions: BookingSelectOption[] = openClientPayments
-                        .filter((p: any) => p.id === row.paymentId || !refundPaymentRows.some((r) => r.key !== row.key && r.paymentId === p.id))
-                        .map((p: any) => ({
-                          value: p.id,
-                          label: `${p.shortId} · ${p.paymentType || "Self-Pay"}`,
-                          meta: `Bal ${fmtMoney(p.unallocated)}`,
-                        }));
+          <div className={gridCls}>
+            <MultiLinkSelect
+              label="Link Invoice"
+              selectedIds={selectedRefundIds}
+              options={refundInvOptions}
+              placeholder="Select refund invoices..."
+              emptyText="No refund invoices"
+              onToggle={toggleRefundInvoice}
+              onRemove={(id) => setRefundRows((prev) => prev.filter((r) => r.invoiceId !== id))}
+            />
+            <MultiLinkSelect
+              label="Link Payment"
+              selectedIds={activeRefundPayRows.map((r) => r.paymentId)}
+              options={refundPayOptions}
+              placeholder="Select existing payments..."
+              emptyText="No payments with balance"
+              onToggle={toggleRefundPayment}
+              onRemove={(id) => setRefundPaymentRows((prev) => prev.filter((r) => r.paymentId !== id))}
+            />
+          </div>
+        )}
 
-                      return (
-                        <tr key={row.key} className="bg-surface">
-                          <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">{rIdx + 1}</td>
-                          <td className="py-2.5 px-2">
-                            <BookingSelect
-                              label="Existing Payment"
-                              value={row.paymentId}
-                              options={rowOptions}
-                              placeholder="Select existing payment..."
-                              emptyText="No payments with balance"
-                              onChange={(nextId) => {
-                                const nextPm = openClientPayments.find((p: any) => p.id === nextId);
-                                const nextDue = nextPm ? Number(nextPm.unallocated) || 0 : 0;
-                                const avail = Math.max(0, Math.round((availForRefundPay - otherPayAllocated) * 100) / 100);
-                                const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
-                                setRefundPaymentRows((prev) =>
-                                  prev.map((r) =>
-                                    r.key === row.key
-                                      ? { ...r, paymentId: nextId, amount: suggested > 0 ? String(suggested) : "" }
-                                      : r
-                                  )
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              readOnly
-                              className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
-                              value={pm ? fmtMoney(due) : "-"}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max={maxPayAllowed}
-                              step="0.01"
-                              disabled={!pm}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0.00"
-                              value={row.amount}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                if (raw === "") {
-                                  setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
-                                  return;
-                                }
-                                const parsed = Math.max(0, parseFloat(raw) || 0);
-                                const clamped = parsed > maxPayAllowed + 0.001 ? String(maxPayAllowed) : raw;
-                                setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 px-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max="100"
-                              step="0.01"
-                              disabled={!pm}
-                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
-                              placeholder="0"
-                              value={!pm || row.amount === "" ? "" : String(pct)}
-                              onChange={(e) => {
-                                const pVal = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
-                                const computedAmt = Math.round(((pVal / 100) * due) * 100) / 100;
-                                const capped = Math.min(maxPayAllowed, computedAmt);
-                                setRefundPaymentRows((prev) =>
-                                  prev.map((r) => (r.key === row.key ? { ...r, amount: e.target.value === "" ? "" : String(capped) } : r))
-                                );
-                              }}
-                            />
-                          </td>
-                          <td className="py-2.5 pl-2 pr-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRefundPaymentRows((prev) =>
-                                  prev.length > 1
-                                    ? prev.filter((r) => r.key !== row.key)
-                                    : [{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]
-                                );
-                              }}
-                              className="text-fg-muted hover:text-rose-600 cursor-pointer p-1"
-                              title="Remove row"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+        {(existingRefundAllocs.length > 0 || activeRefundRows.length > 0) && (
+          <div className="rounded-xl border border-line bg-surface overflow-hidden">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
+              <div className="inline-flex items-center gap-1">
+                <span>Invoice ID</span>
+                <InfoTooltip text="Identifier of the linked refund invoice" size="sm" />
               </div>
-              <div className="border-t border-line px-4 py-2.5 flex items-center justify-end bg-surface">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRefundPaymentRows((prev) => [...prev, { key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }])
-                  }
-                  className="text-xs font-semibold text-primary-fg-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Row
-                </button>
+              <div className="inline-flex items-center gap-1">
+                <span>Invoice Balance</span>
+                <InfoTooltip text="Remaining refundable balance on this invoice" size="sm" />
               </div>
+              <div className="inline-flex items-center gap-1">
+                <span>Applied Refund</span>
+                <InfoTooltip text="Refund amount applied toward this invoice" size="sm" />
+              </div>
+              <span />
+            </div>
+
+            <div className="divide-y divide-line">
+              {existingRefundAllocs.map((alloc) => {
+                const inv = invoices.find((i) => i.id === alloc.invoiceId);
+                const due = inv ? Math.max(0, Math.round(((inv.total || 0) - (inv.amountPaid || 0)) * 100) / 100) : 0;
+                const appliedAmt = Number(alloc.amount) || 0;
+                return (
+                  <div key={`existing-ref-${alloc.invoiceId}`} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 items-center bg-surface-subtle/30">
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`} value={inv?.invoiceNumber || alloc.invoiceNumber || alloc.invoiceId} />
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`} value={fmtMoney(due)} />
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg tabular-nums`} value={`-${fmtMoney(appliedAmt)}`} />
+                    <span />
+                  </div>
+                );
+              })}
+
+              {(isCreate || baseAmt > 0) &&
+                activeRefundRows.map((row) => {
+                  const inv = openRefundInvoices.find((i) => i.id === row.invoiceId);
+                  const due = inv ? Math.abs(getInvoiceCategoryBreakdown(inv, allContextPayments).totalBalance) : 0;
+                  const otherRefundAllocated = activeRefundRows.reduce(
+                    (s, r) => (r.key === row.key ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+                    0
+                  );
+                  const maxRefundAllowed = Math.max(0, Math.min(due, Math.round((availForRefund - otherRefundAllocated) * 100) / 100));
+                  return (
+                    <div key={row.key} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 items-center bg-surface">
+                      <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`} value={inv?.invoiceNumber || row.invoiceId} />
+                      <input readOnly className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`} value={inv ? fmtMoney(due) : "-"} />
+                      <input
+                        type="number"
+                        min="0"
+                        max={maxRefundAllowed}
+                        step="0.01"
+                        disabled={!inv}
+                        className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
+                        placeholder="0.00"
+                        value={row.amount}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw === "") {
+                            setRefundRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
+                            return;
+                          }
+                          const parsed = Math.max(0, parseFloat(raw) || 0);
+                          const clamped = parsed > maxRefundAllowed + 0.001 ? String(maxRefundAllowed) : raw;
+                          setRefundRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setRefundRows((prev) => prev.filter((r) => r.key !== row.key))}
+                        className="text-fg-muted hover:text-rose-600 cursor-pointer p-1 flex items-center justify-center"
+                        title="Remove invoice"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        )}
+
+        {(isCreate || baseAmt > 0) && activeRefundPayRows.length > 0 && (
+          <div className="rounded-xl border border-line bg-surface overflow-hidden">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
+              <div className="inline-flex items-center gap-1">
+                <span>Payment ID</span>
+                <InfoTooltip text="Identifier of the linked payment being refunded" size="sm" />
+              </div>
+              <div className="inline-flex items-center gap-1">
+                <span>Payment Balance</span>
+                <InfoTooltip text="Unallocated balance available to refund on this payment" size="sm" />
+              </div>
+              <div className="inline-flex items-center gap-1">
+                <span>Applied Refund</span>
+                <InfoTooltip text="Refund amount applied toward this payment" size="sm" />
+              </div>
+              <span />
+            </div>
+
+            <div className="divide-y divide-line">
+              {activeRefundPayRows.map((row) => {
+                const pm = openClientPayments.find((p: any) => p.id === row.paymentId);
+                const due = pm ? Number(pm.unallocated) || 0 : 0;
+                const otherPayAllocated = activeRefundPayRows.reduce(
+                  (s, r) => (r.key === row.key ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+                  0
+                );
+                const maxPayAllowed = Math.max(0, Math.min(due, Math.round((availForRefundPay - otherPayAllocated) * 100) / 100));
+                return (
+                  <div key={row.key} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 items-center bg-surface">
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted font-semibold text-fg`} value={pm?.shortId || row.paymentId} />
+                    <input readOnly className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`} value={pm ? fmtMoney(due) : "-"} />
+                    <input
+                      type="number"
+                      min="0"
+                      max={maxPayAllowed}
+                      step="0.01"
+                      disabled={!pm}
+                      className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
+                      placeholder="0.00"
+                      value={row.amount}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === "") {
+                          setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
+                          return;
+                        }
+                        const parsed = Math.max(0, parseFloat(raw) || 0);
+                        const clamped = parsed > maxPayAllowed + 0.001 ? String(maxPayAllowed) : raw;
+                        setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setRefundPaymentRows((prev) => prev.filter((r) => r.key !== row.key))}
+                      className="text-fg-muted hover:text-rose-600 cursor-pointer p-1 flex items-center justify-center"
+                      title="Remove payment"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1278,17 +1253,17 @@ export default function PaymentDetailDrawer({
           <Row
             label={
               <span className="inline-flex items-center gap-1.5">
-                <span>Refund balance</span>
+                <span>Refund Amount</span>
                 <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-soft text-primary-fg-600 border border-primary-subtle">fx</span>
               </span>
             }
-            htmlFor="pay-refund-bal"
+            htmlFor="pay-refund-amt-auto"
           >
             <input
-              id="pay-refund-bal"
+              id="pay-refund-amt-auto"
               readOnly
               className={`${inputCls} bg-surface-muted font-semibold tabular-nums`}
-              value={fmtMoney(netAfterRefund)}
+              value={fmtMoney(ro ? Math.abs(view.amount) : totalRefundCombined)}
             />
           </Row>
         </div>
@@ -1316,6 +1291,21 @@ export default function PaymentDetailDrawer({
       title={title}
       subtitle={`${subtitle}${workflow ? ` · ${workflow.name}` : ""}`}
       icon={<CreditCard className="w-4 h-4" />}
+      headerRight={
+        workflowOptions.length > 0 ? (
+          <div className="flex items-center gap-2 shrink-0 mr-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Workflow</span>
+            <PremiumSelect
+              size="sm"
+              ariaLabel="Payment workflow"
+              value={workflow?.id || ""}
+              options={workflowOptions.map((w) => ({ value: w.value, label: w.label }))}
+              onChange={changeWorkflow}
+              className="!w-auto min-w-[165px]"
+            />
+          </div>
+        ) : undefined
+      }
       stageRibbon={
         payStages.length > 0 ? (
           <ChevronStageRibbon

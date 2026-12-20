@@ -44,6 +44,7 @@ import NewConsultationDrawer from "../scribe/NewConsultationDrawer";
 import { ClientInvoice, InvoiceStatus, InvoicePaymentRecord, InvoiceLineItem } from "../../types/invoiceTypes";
 import { useInvoices } from "../../context/InvoiceContext";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
+import PremiumSelect from "../ui/PremiumSelect";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
@@ -122,16 +123,6 @@ export interface InvoiceDetailDrawerProps {
 }
 
 const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
-  {
-    id: "sec-inv-workflow",
-    title: "Workflow",
-    description: "Select invoice workflow",
-    iconName: "sliders-horizontal" as any,
-    source: "system",
-    module: "invoice",
-    isCustom: true,
-    fieldKeys: [],
-  },
   {
     id: "sec-inv-details",
     title: "Invoice Summary",
@@ -1318,16 +1309,13 @@ export default function InvoiceDetailDrawer({
         { value: "deposit", label: "Deposit" },
         { value: "refund", label: "Refund" },
       ];
-      const claimOpts: BookingSelectOption[] = [
-        { value: "none", label: "No (Standalone Invoice)" },
-        ...SAMPLE_INVOICE_CLAIMS.map((clm) => ({
-          value: clm.id,
-          label: `${clm.claimNumber} · ${clm.summary}`,
-          meta: `${clm.payerName} · Cover ${fmtMoney(clm.insuranceCover)}`,
-        })),
-      ];
+      const claimOpts: BookingSelectOption[] = SAMPLE_INVOICE_CLAIMS.map((clm) => ({
+        value: clm.id,
+        label: `${clm.claimNumber} · ${clm.summary}`,
+        meta: `${clm.payerName} · Cover ${fmtMoney(clm.insuranceCover)}`,
+      }));
       const activeCategory = (liveInvoice as any).invoiceCategory === "refund" ? "refund" : "deposit";
-      const activeClaimId = (liveInvoice.claimIds && liveInvoice.claimIds[0]) || "none";
+      const activeClaimId = (liveInvoice.claimIds && liveInvoice.claimIds[0]) || "";
 
       const patchInv = (patch: Partial<ClientInvoice> & Record<string, any>) => {
         if (!isSaved) {
@@ -1338,7 +1326,7 @@ export default function InvoiceDetailDrawer({
       };
 
       const handleClaimSelect = (claimId: string) => {
-        if (claimId === "none") {
+        if (!claimId || claimId === "none") {
           patchInv({ claimIds: [], billingType: "cash", insuranceExpected: 0, patientExpected: liveInvoice.total });
           return;
         }
@@ -1475,6 +1463,7 @@ export default function InvoiceDetailDrawer({
               label="Link with claim"
               value={activeClaimId}
               options={claimOpts}
+              placeholder="Select claim"
               onChange={handleClaimSelect}
             />
           </Row>
@@ -1563,7 +1552,7 @@ export default function InvoiceDetailDrawer({
         </button>
 
         {/* ── Pearl-White Top Header ── */}
-        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1
               className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
@@ -1572,6 +1561,41 @@ export default function InvoiceDetailDrawer({
               {invoiceTitle(liveInvoice)}
             </h1>
           </div>
+          {(() => {
+            const invWfs = getStoredProcesses().filter((p) => p.entityType === "invoice");
+            if (invWfs.length === 0) return null;
+            return (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Workflow</span>
+                <PremiumSelect
+                  size="sm"
+                  ariaLabel="Invoice workflow"
+                  value={invoiceProcess.id}
+                  options={invWfs.map((w) => ({ value: w.id, label: w.name }))}
+                  className="!w-auto min-w-[165px]"
+                  onChange={(wfId) => {
+                    const nextWf = invWfs.find((w) => w.id === wfId);
+                    if (!nextWf) return;
+                    const firstStage = nextWf.stages[0];
+                    if (!isSaved) {
+                      setDraftInvoice((prev) => ({
+                        ...prev,
+                        processId: nextWf.id,
+                        currentStageId: firstStage?.id,
+                        statusLabel: firstStage?.name || prev.statusLabel,
+                      }));
+                    } else {
+                      updateInvoice(liveInvoice.id, {
+                        processId: nextWf.id,
+                        currentStageId: firstStage?.id,
+                        statusLabel: firstStage?.name || liveInvoice.statusLabel,
+                      } as any);
+                    }
+                  }}
+                />
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── Stage Pipeline Bar (Chevron Stage Ribbon) ── */}

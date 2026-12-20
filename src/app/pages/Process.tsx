@@ -1319,8 +1319,8 @@ export default function Process() {
       if (p.permissions?.canHide === false) return false;
       return isProcessMatchingOrg(p, organization);
     });
-    // For appointment, insurance, and task entities, allow multiple processes matching the client organization's category, industry, and location
-    if (selectedEntity === "appointment" || selectedEntity === "insurance" || selectedEntity === "task") {
+    // For appointment, insurance, task, and payment entities, allow multiple processes matching the client organization's category, industry, and location
+    if (selectedEntity === "appointment" || selectedEntity === "insurance" || selectedEntity === "task" || selectedEntity === "payment") {
       if (matching.length > 0) {
         return matching;
       }
@@ -1331,6 +1331,8 @@ export default function Process() {
               ? DEFAULT_ENTITY_PROCESSES.appointment
               : selectedEntity === "insurance"
               ? DEFAULT_ENTITY_PROCESSES.insurance
+              : selectedEntity === "payment"
+              ? DEFAULT_ENTITY_PROCESSES.payment
               : DEFAULT_ENTITY_PROCESSES.task,
           ];
     }
@@ -3835,7 +3837,7 @@ export default function Process() {
           ]}
           onExport={() => setShowExportModal(true)}
           primaryAction={
-            selectedEntity === "client" || selectedEntity === "appointment" || selectedEntity === "insurance" || selectedEntity === "invoice" || selectedEntity === "task"
+            selectedEntity === "client" || selectedEntity === "appointment" || selectedEntity === "insurance" || selectedEntity === "invoice" || selectedEntity === "task" || selectedEntity === "payment"
               ? {
                 label:
                   selectedEntity === "appointment"
@@ -3844,6 +3846,8 @@ export default function Process() {
                     ? "Add Insurance & Claim Workflow"
                     : selectedEntity === "invoice"
                     ? "Add Invoice Workflow"
+                    : selectedEntity === "payment"
+                    ? "Add Payment Workflow"
                     : selectedEntity === "task"
                     ? "Add Task Workflow"
                     : "Add Workflow",
@@ -3871,6 +3875,7 @@ export default function Process() {
             { label: "Client", value: "client" },
             { label: "Appointment", value: "appointment" },
             { label: "Invoice", value: "invoice" },
+            { label: "Payment", value: "payment" },
             { label: "WebForm", value: "webform" },
           ]}
           allFields={[
@@ -4937,6 +4942,8 @@ export default function Process() {
               ? "Add Appointment Workflow"
               : selectedEntity === "insurance"
               ? "Add Insurance & Claim Workflow"
+              : selectedEntity === "payment"
+              ? "Add Payment Workflow"
               : selectedEntity === "task"
               ? "Add Task Workflow"
               : "Add Workflow"
@@ -4957,6 +4964,8 @@ export default function Process() {
                   ? "Add Appointment Workflow"
                   : selectedEntity === "insurance"
                   ? "Add Insurance & Claim Workflow"
+                  : selectedEntity === "payment"
+                  ? "Add Payment Workflow"
                   : selectedEntity === "task"
                   ? "Add Task Workflow"
                   : "Add Workflow"}
@@ -4974,6 +4983,8 @@ export default function Process() {
                   ? "e.g., Clinical Consultation Workflow"
                   : selectedEntity === "insurance"
                   ? "e.g., Pre-Authorization & Claims Workflow"
+                  : selectedEntity === "payment"
+                  ? "e.g., Standard Payment & Refund Workflow"
                   : selectedEntity === "task"
                   ? "e.g., Clinical Tasks & QA Review"
                   : "Enter process name"

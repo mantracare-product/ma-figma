@@ -85,6 +85,7 @@ export interface OverviewSection {
   requiredFieldKeys?: string[];
   gridColumns?: number;
   showAsDropdown?: boolean;
+  lockedCollapsed?: boolean;
   permissions?: SectionPermissions;
   processIds?: string[];
   scopingRules?: ScopingRule[];
@@ -2600,19 +2601,33 @@ export default function DraggableOverviewSections({
                 <div className="flex items-center gap-1 shrink-0">
                   {/* Section Collapse/Expand Toggle Button */}
                   {(() => {
-                    const isSectionCollapsed =
-                      collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown);
+                    const isLockedClosed = Boolean(section.lockedCollapsed);
+                    const isSectionCollapsed = isLockedClosed
+                      ? true
+                      : (collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown));
                     return (
                       <button
                         type="button"
-                        onClick={() =>
+                        disabled={isLockedClosed}
+                        onClick={() => {
+                          if (isLockedClosed) return;
                           setCollapsedDropdownSections((prev) => ({
                             ...prev,
                             [section.id]: !isSectionCollapsed,
-                          }))
+                          }));
+                        }}
+                        className={`p-1 rounded-lg transition-colors ${
+                          isLockedClosed
+                            ? "text-fg-faint cursor-not-allowed opacity-50"
+                            : "text-fg-subtle hover:text-primary-fg-600 hover:bg-surface-muted cursor-pointer"
+                        }`}
+                        title={
+                          isLockedClosed
+                            ? "Section locked for current selection"
+                            : isSectionCollapsed
+                            ? "Expand section"
+                            : "Collapse section"
                         }
-                        className="p-1 text-fg-subtle hover:text-primary-fg-600 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
-                        title={isSectionCollapsed ? "Expand section" : "Collapse section"}
                       >
                         <ChevronDown
                           className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -2648,7 +2663,7 @@ export default function DraggableOverviewSections({
               </div>
 
               {/* Section Fields Area */}
-              {!(collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown)) && (() => {
+              {!(Boolean(section.lockedCollapsed) || (collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown))) && (() => {
                 const sectionGridCols = section.gridColumns && section.gridColumns > 0 ? section.gridColumns : 2;
                 const isMultiCol = columns === 2;
                 const gridContainerClass = isMultiCol

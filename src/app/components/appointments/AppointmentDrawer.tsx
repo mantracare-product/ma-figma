@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { AlertTriangle, Check, Copy, ExternalLink, Link2, Lock, MapPin, Plus, RefreshCw, Video } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../ui/DrawerShell";
+import PremiumSelect from "../ui/PremiumSelect";
 import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
 import ActivityTab from "../activity/ActivityTab";
@@ -56,7 +57,7 @@ export interface AppointmentDrawerProps {
   detailProps?: Omit<AppointmentDetailDrawerProps, "isOpen" | "onClose" | "appointment" | "summarySlot" | "onEdit">;
 }
 
-const SECTION_IDS = ["workflow", "details", "place", "slots", "payment"];
+const SECTION_IDS = ["details", "place", "slots", "payment"];
 const SECTION_ORDER_KEY = "mantra_appt_create_section_order";
 
 const cardCls = "bg-surface rounded-2xl border border-line shadow-2xs";
@@ -335,56 +336,6 @@ function AppointmentForm({
 
   const renderSection = (section: OverviewSection) => {
     switch (section.id) {
-      case "workflow":
-        return (
-          <div className={fieldGridCls}>
-          <Row label="Workflow" required htmlFor="appt-workflow" error={f.visibleError("workflow")} fullWidth={f.customFields.length === 0}>
-            <BookingSelect
-              id="appt-workflow"
-              label="Workflow"
-              value={state.workflowId}
-              options={workflowOptions}
-              onChange={f.requestWorkflowChange}
-              invalid={Boolean(f.visibleError("workflow"))}
-              required
-            />
-          </Row>
-          {f.pendingWorkflow && (
-            <div className="md:col-span-full rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Confirm workflow switch">
-              <p className="m-0 flex items-start gap-2">
-                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Switching workflow will discard values for fields that do not exist in it: <strong>{f.pendingWorkflow.discarded.join(", ")}</strong>.
-                </span>
-              </p>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => f.applyWorkflow(f.pendingWorkflow!.id)} className="h-8 px-3 rounded-lg bg-warning-600 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
-                  Discard and switch
-                </button>
-                <button type="button" onClick={f.cancelWorkflowChange} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold cursor-pointer">
-                  Keep current workflow
-                </button>
-              </div>
-            </div>
-          )}
-          {f.customFields.length > 0 && (
-            <div className="md:col-span-full space-y-2 pt-1">
-              <div className="px-2 text-[11px] font-semibold text-fg-muted-alt2 uppercase tracking-wider">Fields for this workflow</div>
-              <div className={fieldGridCls}>
-                {f.customFields.map((field) => (
-                  <div key={field.key} className="group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0">
-                    <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 mb-1.5">
-                      <span>{field.label}</span>
-                      {field.required && <span className="text-danger-fg-500 font-bold">*</span>}
-                    </div>
-                    <FieldInputRenderer field={field} value={state.customValues[field.key]} onChange={(v: any) => patch({ customValues: { ...state.customValues, [field.key]: v } })} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          </div>
-        );
       case "details":
         return (
           <div className={fieldGridCls}>
@@ -462,6 +413,22 @@ function AppointmentForm({
               className={`${inputCls} h-auto py-2 resize-y`}
             />
           </Row>
+          {f.customFields.length > 0 && (
+            <div className="md:col-span-full space-y-2 pt-1">
+              <div className="px-2 text-[11px] font-semibold text-fg-muted-alt2 uppercase tracking-wider">Fields for this workflow</div>
+              <div className={fieldGridCls}>
+                {f.customFields.map((field) => (
+                  <div key={field.key} className="group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0">
+                    <div className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 mb-1.5">
+                      <span>{field.label}</span>
+                      {field.required && <span className="text-danger-fg-500 font-bold">*</span>}
+                    </div>
+                    <FieldInputRenderer field={field} value={state.customValues[field.key]} onChange={(v: any) => patch({ customValues: { ...state.customValues, [field.key]: v } })} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           </div>
         );
       case "place":
@@ -724,14 +691,29 @@ function AppointmentForm({
         zIndex={700}
         customHeader={
           <div className="shrink-0">
-            <div className="bg-surface-subtle-alt px-7 pt-5 pb-3 pr-14">
-              <h1 className="m-0 text-[17px] font-bold text-fg tracking-tight truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
-                {mode === "create" ? state.title.trim() || "New appointment" : appointment?.title || "Edit appointment"}
-              </h1>
-              <p className="m-0 text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
-                {mode === "create" ? "ID is created when you book" : `#${appointment?.id}`}
-                {f.workflow ? ` · ${f.workflow.name}` : ""}
-              </p>
+            <div className="bg-surface-subtle-alt px-7 pt-5 pb-3 pr-14 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="m-0 text-[17px] font-bold text-fg tracking-tight truncate leading-snug" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  {mode === "create" ? state.title.trim() || "New appointment" : appointment?.title || "Edit appointment"}
+                </h1>
+                <p className="m-0 text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  {mode === "create" ? "ID is created when you book" : `#${appointment?.id}`}
+                  {f.workflow ? ` · ${f.workflow.name}` : ""}
+                </p>
+              </div>
+              {workflowOptions.length > 0 && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Workflow</span>
+                  <PremiumSelect
+                    size="sm"
+                    ariaLabel="Appointment workflow"
+                    value={state.workflowId}
+                    options={workflowOptions.map((w) => ({ value: w.value, label: w.label }))}
+                    onChange={f.requestWorkflowChange}
+                    className="!w-auto min-w-[165px]"
+                  />
+                </div>
+              )}
             </div>
             {f.workflow && f.workflow.stages?.length > 0 && (
               <div className="px-7 py-2 bg-surface-subtle-alt">
@@ -761,6 +743,24 @@ function AppointmentForm({
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="flex-1 min-w-0 space-y-5 w-full"
           >
+            {f.pendingWorkflow && (
+              <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-warning-fg-900 space-y-2" role="alertdialog" aria-label="Confirm workflow switch">
+                <p className="m-0 flex items-start gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Switching workflow will discard values for fields that do not exist in it: <strong>{f.pendingWorkflow.discarded.join(", ")}</strong>.
+                  </span>
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => f.applyWorkflow(f.pendingWorkflow!.id)} className="h-8 px-3 rounded-lg bg-warning-600 text-fg-on-emphasis text-xs font-semibold cursor-pointer">
+                    Discard and switch
+                  </button>
+                  <button type="button" onClick={f.cancelWorkflowChange} className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold cursor-pointer">
+                    Keep current workflow
+                  </button>
+                </div>
+              </div>
+            )}
             <DraggableOverviewSections
               mode="appointment"
               sections={sections}
