@@ -42,11 +42,6 @@ const BASE_SECTIONS = [
   { id: "details", title: "Transaction Details" },
 ];
 
-const YES_NO_OPTIONS: BookingSelectOption[] = [
-  { value: "no", label: "No" },
-  { value: "yes", label: "Yes" },
-];
-
 export interface PaymentDetailDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -99,7 +94,7 @@ export default function PaymentDetailDrawer({
   const providers = useMemo(() => getActiveInsuranceProviders(), [isOpen]);
   const [form, setForm] = useState({
     clientId: "", invoiceId: "", amount: "", date: today(),
-    type: "Self-Pay", refundApplicable: "no" as "yes" | "no", method: "Card", reference: "", notes: "", insurer: "",
+    type: "Self-Pay", method: "Card", reference: "", notes: "", insurer: "",
   });
   const [workflowId, setWorkflowId] = useState("");
   const [stageId, setStageId] = useState("");
@@ -116,7 +111,6 @@ export default function PaymentDetailDrawer({
         invoiceId: preSelectedInvoiceId || "",
         amount: "", date: today(),
         type: defaultFrom === "insurer" ? "Insurance" : "Self-Pay",
-        refundApplicable: "no",
         method: "Card", reference: "", notes: "", insurer: "",
       });
       setWorkflowId(wf.id);
@@ -198,12 +192,17 @@ export default function PaymentDetailDrawer({
           .map((id) => ({ id, amt: Math.round((parseFloat(applyAmounts[id] || "0") || 0) * 100) / 100 }))
           .filter((e) => e.amt > 0)
       : [];
-    const refundEntries =
-      isRefundType || form.refundApplicable === "yes"
-        ? selectedRefundIds
-            .map((id) => ({ id, amt: Math.round((parseFloat(refundAmounts[id] || "0") || 0) * 100) / 100 }))
-            .filter((e) => e.amt > 0)
-        : [];
+    const refundEntries = isRefundType
+      ? selectedRefundIds
+          .map((id) => ({ id, amt: Math.round((parseFloat(refundAmounts[id] || "0") || 0) * 100) / 100 }))
+          .filter((e) => e.amt > 0)
+      : [];
+    const refundPaymentEntries = isRefundType
+      ? refundPaymentRows
+          .filter((r) => r.paymentId)
+          .map((r) => ({ id: r.paymentId, amt: Math.round((parseFloat(r.amount || "0") || 0) * 100) / 100 }))
+          .filter((e) => e.amt > 0)
+      : [];
 
     for (const e of entries) {
       const inv = invoices.find((i) => i.id === e.id);
@@ -217,9 +216,9 @@ export default function PaymentDetailDrawer({
       toast.error(`Total allocated (${fmtMoney(totalAllocatedInput)}) exceeds payment amount (${fmtMoney(amount)})`);
       return;
     }
-    const maxRefundAvail = isRefundType ? amount : Math.max(0, Math.round((amount - totalAllocatedInput) * 100) / 100);
-    if (totalRefundAllocatedInput > maxRefundAvail + 0.009) {
-      toast.error(`Refund allocated (${fmtMoney(totalRefundAllocatedInput)}) exceeds available refund balance (${fmtMoney(maxRefundAvail)})`);
+    const totalRefundCombined = Math.round((totalRefundAllocatedInput + totalRefundPaymentInput) * 100) / 100;
+    if (isRefundType && totalRefundCombined > amount + 0.009) {
+      toast.error(`Total refund allocated (${fmtMoney(totalRefundCombined)}) exceeds refund amount (${fmtMoney(amount)})`);
       return;
     }
 
@@ -228,18 +227,27 @@ export default function PaymentDetailDrawer({
         const inv = invoices.find((i) => i.id === e.id);
         return { invoiceId: e.id, invoiceNumber: inv?.invoiceNumber || e.id, amount: e.amt };
       });
-      const hasRemainder = amount - totalRefundAllocatedInput > 0.009;
+      const payAllocObjs = refundPaymentEntries.map((e) => {
+        const p = openClientPayments.find((x) => x.id === e.id);
+        return { paymentId: e.id, shortId: p?.shortId || e.id, amount: e.amt };
+      });
+      const hasRemainder = amount - totalRefundCombined > 0.009;
+      const defaultRef =
+        payAllocObjs.length > 0
+          ? `REF-${payAllocObjs[0].paymentId}`
+          : `REF-${Date.now().toString().slice(-6)}`;
       recordPayment([
         {
           ...common,
-          invoiceId: allocObjs.length === 1 && !hasRemainder ? allocObjs[0].invoiceId : "UNLINKED",
-          isUnlinked: allocObjs.length === 0 || hasRemainder,
+          invoiceId: allocObjs.length === 1 && !hasRemainder && payAllocObjs.length === 0 ? allocObjs[0].invoiceId : "UNLINKED",
+          isUnlinked: (allocObjs.length === 0 && payAllocObjs.length === 0) || hasRemainder,
           invoiceNumber: allocObjs.length > 0 ? allocObjs.map((a) => a.invoiceNumber).join(", ") : undefined,
           ...(allocObjs.length > 0 ? { allocations: allocObjs } : {}),
+          ...(payAllocObjs.length > 0 ? { refundedPaymentAllocations: payAllocObjs } : {}),
           amount: -Math.abs(amount),
           note: form.notes.trim() || "Refund payment",
           paymentType: "Refund",
-          reference: form.reference.trim() || `REF-${Date.now().toString().slice(-6)}`,
+          reference: form.reference.trim() || defaultRef,
           status: "settled",
         } as any,
       ]);
@@ -266,9 +274,8 @@ export default function PaymentDetailDrawer({
       if (r.used + 0.009 < amount) { toast.error("The client's deposit balance does not cover this amount"); return; }
     }
 
-    const allAllocEntries = [...entries, ...refundEntries];
-    if (allAllocEntries.length === 0) {
-      recordPayment([{ ...common, invoiceId: "UNLINKED", isUnlinked: true, refundApplicable: form.refundApplicable === "yes", amount, note: form.notes.trim() || "Unlinked advance payment / Deposit", reference: form.reference.trim() || `UNL-${Date.now().toString().slice(-6)}`, status: "unlinked" } as any]);
+    if (entries.length === 0) {
+      recordPayment([{ ...common, invoiceId: "UNLINKED", isUnlinked: true, amount, note: form.notes.trim() || "Unlinked advance payment / Deposit", reference: form.reference.trim() || `UNL-${Date.now().toString().slice(-6)}`, status: "unlinked" } as any]);
       toast.success(`Payment of ${fmtMoney(amount)} saved (unlinked)`);
       onClose();
       return;
@@ -278,21 +285,14 @@ export default function PaymentDetailDrawer({
       const inv = invoices.find((i) => i.id === e.id);
       return { invoiceId: e.id, invoiceNumber: inv?.invoiceNumber || e.id, amount: e.amt };
     });
-    const refundAllocObjs = refundEntries.map((e) => {
-      const inv = invoices.find((i) => i.id === e.id);
-      return { invoiceId: e.id, invoiceNumber: inv?.invoiceNumber || e.id, amount: e.amt };
-    });
-    const combinedAllocs = [...allocObjs, ...refundAllocObjs];
     const hasRemainder = amount - totalAllocatedInput > 0.009;
     recordPayment([
       {
         ...common,
-        invoiceId: hasRemainder || combinedAllocs.length > 1 ? "UNLINKED" : combinedAllocs[0].invoiceId,
+        invoiceId: hasRemainder || allocObjs.length > 1 ? "UNLINKED" : allocObjs[0].invoiceId,
         isUnlinked: hasRemainder,
-        refundApplicable: form.refundApplicable === "yes",
-        invoiceNumber: combinedAllocs.map((a) => a.invoiceNumber).join(", "),
+        invoiceNumber: allocObjs.map((a) => a.invoiceNumber).join(", "),
         allocations: allocObjs,
-        ...(refundAllocObjs.length > 0 ? { refundAllocations: refundAllocObjs } : {}),
         amount,
         note: form.notes.trim() || undefined,
         status: hasRemainder ? "unlinked" : "settled",
@@ -326,11 +326,7 @@ export default function PaymentDetailDrawer({
   const isUnlinked = !isCreate && !entity && (payment.invoiceId === "UNLINKED" || payment.isUnlinked);
   const activePaymentType = isCreate ? form.type : String(payment?.paymentType || "Self-Pay");
   const isRefundPaymentType = activePaymentType.toLowerCase() === "refund" || (!isCreate && Number(payment?.amount) < 0);
-  const isSelfOrIns = /self|insur/i.test(activePaymentType);
-  const isRefundApplicable = isCreate
-    ? isSelfOrIns && form.refundApplicable === "yes"
-    : Boolean(payment?.refundApplicable);
-  const showRefundSection = isRefundPaymentType || isRefundApplicable;
+  const showRefundSection = isRefundPaymentType;
 
   const getCategoryDueForInvoice = (inv: any) => {
     const bd = getInvoiceCategoryBreakdown(inv, allContextPayments);
@@ -379,11 +375,25 @@ export default function PaymentDetailDrawer({
         : [],
     [invoices, activeClientId]
   );
+  const openClientPayments = useMemo(() => {
+    if (!activeClientId) return [];
+    return allContextPayments
+      .filter((p: any) => p.clientId === activeClientId && (Number(p.amount) || 0) > 0)
+      .map((p: any, idx: number) => ({
+        ...p,
+        shortId: /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`,
+        unallocated: getPaymentUnallocatedBalance(p),
+      }))
+      .filter((p: any) => p.unallocated > 0);
+  }, [allContextPayments, activeClientId, tick]);
   const [applyRows, setApplyRows] = useState<Array<{ key: string; invoiceId: string; amount: string }>>([
     { key: "dep-row-1", invoiceId: "", amount: "" },
   ]);
   const [refundRows, setRefundRows] = useState<Array<{ key: string; invoiceId: string; amount: string }>>([
     { key: "ref-row-1", invoiceId: "", amount: "" },
+  ]);
+  const [refundPaymentRows, setRefundPaymentRows] = useState<Array<{ key: string; paymentId: string; amount: string }>>([
+    { key: "ref-pay-1", paymentId: "", amount: "" },
   ]);
 
   const selectedApplyIds = useMemo(
@@ -437,6 +447,13 @@ export default function PaymentDetailDrawer({
       ) / 100,
     [refundRows]
   );
+  const totalRefundPaymentInput = useMemo(
+    () =>
+      Math.round(
+        refundPaymentRows.reduce((sum, r) => sum + (r.paymentId ? Math.max(0, parseFloat(r.amount || "0") || 0) : 0), 0) * 100
+      ) / 100,
+    [refundPaymentRows]
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -448,6 +465,7 @@ export default function PaymentDetailDrawer({
         },
       ]);
       setRefundRows([{ key: `ref-row-${Date.now()}`, invoiceId: "", amount: "" }]);
+      setRefundPaymentRows([{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]);
     }
   }, [isOpen, payment?.id, preSelectedInvoiceId]);
 
@@ -622,31 +640,11 @@ export default function PaymentDetailDrawer({
                 setApplyAmounts({});
                 setSelectedRefundIds([]);
                 setRefundAmounts({});
+                setRefundPaymentRows([{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]);
               }}
             />
           )}
         </Row>
-        {isSelfOrIns && (
-          <Row label="Refund applicable" htmlFor="pay-refund-app">
-            {ro ? (
-              <input className={`${inputCls} bg-surface-muted`} readOnly value={isRefundApplicable ? "Yes" : "No"} />
-            ) : (
-              <BookingSelect
-                id="pay-refund-app"
-                label="Refund applicable"
-                value={form.refundApplicable}
-                options={YES_NO_OPTIONS}
-                onChange={(v) => {
-                  patch({ refundApplicable: v as "yes" | "no" });
-                  if (v === "no") {
-                    setSelectedRefundIds([]);
-                    setRefundAmounts({});
-                  }
-                }}
-              />
-            )}
-          </Row>
-        )}
         <Row label="Payment amount" required htmlFor="pay-amount" error={err("amount")}>
           <input id="pay-amount" type="number" min="0" step="0.01" className={`${inputCls} ${ro ? "bg-surface-muted" : ""}`} readOnly={ro} value={ro ? String(view.amount) : form.amount} onChange={(e) => patch({ amount: e.target.value })} placeholder="0.00" />
         </Row>
@@ -909,10 +907,9 @@ export default function PaymentDetailDrawer({
     const existingRefundAllocs: Array<{ invoiceId: string; invoiceNumber?: string; amount: number }> =
       Array.isArray(payment?.refundAllocations) ? payment.refundAllocations : [];
     const baseAmt = Math.abs(depositAvailable);
-    const availForRefund = isRefundPaymentType
-      ? baseAmt
-      : Math.max(0, Math.round((baseAmt - totalAllocatedInput) * 100) / 100);
-    const netAfterRefund = Math.max(0, Math.round((availForRefund - totalRefundAllocatedInput) * 100) / 100);
+    const availForRefund = Math.max(0, Math.round((baseAmt - totalRefundPaymentInput) * 100) / 100);
+    const availForRefundPay = Math.max(0, Math.round((baseAmt - totalRefundAllocatedInput) * 100) / 100);
+    const netAfterRefund = Math.max(0, Math.round((baseAmt - totalRefundAllocatedInput - totalRefundPaymentInput) * 100) / 100);
     return (
       <div className="space-y-3">
         <div className="space-y-1.5">
@@ -1119,11 +1116,169 @@ export default function PaymentDetailDrawer({
           </div>
         </div>
 
+        {(isCreate || baseAmt > 0) && (
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted px-0.5">
+              Existing Payments
+            </div>
+            <div className="rounded-2xl border border-line bg-surface overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[580px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-subtle/50 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+                      <th className="py-2.5 pl-4 pr-2 w-10">#</th>
+                      <th className="py-2.5 px-2 min-w-[190px]">Existing Payment</th>
+                      <th className="py-2.5 px-2 min-w-[120px]">
+                        <span className="inline-flex items-center gap-1">
+                          <span>Balance</span>
+                          <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
+                        </span>
+                      </th>
+                      <th className="py-2.5 px-2 min-w-[110px]">Amount</th>
+                      <th className="py-2.5 px-2 min-w-[100px]">
+                        <span className="inline-flex items-center gap-1">
+                          <span>Percentage %</span>
+                          <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-primary-soft text-primary-fg-600">fx</span>
+                        </span>
+                      </th>
+                      <th className="py-2.5 pl-2 pr-3 w-10" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {refundPaymentRows.map((row, rIdx) => {
+                      const pm = openClientPayments.find((p: any) => p.id === row.paymentId);
+                      const due = pm ? Number(pm.unallocated) || 0 : 0;
+                      const otherPayAllocated = refundPaymentRows.reduce(
+                        (s, r) => (r.key === row.key || !r.paymentId ? s : s + Math.max(0, parseFloat(r.amount || "0") || 0)),
+                        0
+                      );
+                      const maxPayAllowed = Math.max(0, Math.min(due, Math.round((availForRefundPay - otherPayAllocated) * 100) / 100));
+                      const numAmt = Math.max(0, parseFloat(row.amount || "0") || 0);
+                      const pct = due > 0 ? Math.round((numAmt / due) * 10000) / 100 : 0;
+                      const rowOptions: BookingSelectOption[] = openClientPayments
+                        .filter((p: any) => p.id === row.paymentId || !refundPaymentRows.some((r) => r.key !== row.key && r.paymentId === p.id))
+                        .map((p: any) => ({
+                          value: p.id,
+                          label: `${p.shortId} · ${p.paymentType || "Self-Pay"}`,
+                          meta: `Bal ${fmtMoney(p.unallocated)}`,
+                        }));
+
+                      return (
+                        <tr key={row.key} className="bg-surface">
+                          <td className="py-2.5 pl-4 pr-2 text-xs text-fg-muted tabular-nums">{rIdx + 1}</td>
+                          <td className="py-2.5 px-2">
+                            <BookingSelect
+                              label="Existing Payment"
+                              value={row.paymentId}
+                              options={rowOptions}
+                              placeholder="Select existing payment..."
+                              emptyText="No payments with balance"
+                              onChange={(nextId) => {
+                                const nextPm = openClientPayments.find((p: any) => p.id === nextId);
+                                const nextDue = nextPm ? Number(nextPm.unallocated) || 0 : 0;
+                                const avail = Math.max(0, Math.round((availForRefundPay - otherPayAllocated) * 100) / 100);
+                                const suggested = Math.round(Math.min(nextDue, avail) * 100) / 100;
+                                setRefundPaymentRows((prev) =>
+                                  prev.map((r) =>
+                                    r.key === row.key
+                                      ? { ...r, paymentId: nextId, amount: suggested > 0 ? String(suggested) : "" }
+                                      : r
+                                  )
+                                );
+                              }}
+                            />
+                          </td>
+                          <td className="py-2.5 px-2">
+                            <input
+                              readOnly
+                              className={`${inputCls} h-9 bg-surface-muted text-fg-secondary tabular-nums`}
+                              value={pm ? fmtMoney(due) : "-"}
+                            />
+                          </td>
+                          <td className="py-2.5 px-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max={maxPayAllowed}
+                              step="0.01"
+                              disabled={!pm}
+                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
+                              placeholder="0.00"
+                              value={row.amount}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw === "") {
+                                  setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: "" } : r)));
+                                  return;
+                                }
+                                const parsed = Math.max(0, parseFloat(raw) || 0);
+                                const clamped = parsed > maxPayAllowed + 0.001 ? String(maxPayAllowed) : raw;
+                                setRefundPaymentRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, amount: clamped } : r)));
+                              }}
+                            />
+                          </td>
+                          <td className="py-2.5 px-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.01"
+                              disabled={!pm}
+                              className={`${inputCls} h-9 tabular-nums disabled:bg-surface-muted`}
+                              placeholder="0"
+                              value={!pm || row.amount === "" ? "" : String(pct)}
+                              onChange={(e) => {
+                                const pVal = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+                                const computedAmt = Math.round(((pVal / 100) * due) * 100) / 100;
+                                const capped = Math.min(maxPayAllowed, computedAmt);
+                                setRefundPaymentRows((prev) =>
+                                  prev.map((r) => (r.key === row.key ? { ...r, amount: e.target.value === "" ? "" : String(capped) } : r))
+                                );
+                              }}
+                            />
+                          </td>
+                          <td className="py-2.5 pl-2 pr-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRefundPaymentRows((prev) =>
+                                  prev.length > 1
+                                    ? prev.filter((r) => r.key !== row.key)
+                                    : [{ key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }]
+                                );
+                              }}
+                              className="text-fg-muted hover:text-rose-600 cursor-pointer p-1"
+                              title="Remove row"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="border-t border-line px-4 py-2.5 flex items-center justify-end bg-surface">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRefundPaymentRows((prev) => [...prev, { key: `ref-pay-${Date.now()}`, paymentId: "", amount: "" }])
+                  }
+                  className="text-xs font-semibold text-primary-fg-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Row
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className={gridCls}>
           <Row
             label={
               <span className="inline-flex items-center gap-1.5">
-                <span>{isRefundPaymentType ? "Refund balance" : "Refund offset balance"}</span>
+                <span>Refund balance</span>
                 <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-soft text-primary-fg-600 border border-primary-subtle">fx</span>
               </span>
             }

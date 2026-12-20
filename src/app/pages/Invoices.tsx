@@ -1055,6 +1055,16 @@ export default function Invoices() {
             const isRef = amt < 0 || String(p.paymentType || "").toLowerCase() === "refund";
             if (!isRef) return;
             const absRefund = Math.abs(amt);
+            if (Array.isArray(p.refundedPaymentAllocations) && p.refundedPaymentAllocations.length > 0) {
+              p.refundedPaymentAllocations.forEach((ra: any) => {
+                if (!ra.paymentId) return;
+                refundedAmountByPaymentId.set(
+                  String(ra.paymentId),
+                  Math.round(((refundedAmountByPaymentId.get(String(ra.paymentId)) || 0) + Math.abs(Number(ra.amount) || 0)) * 100) / 100
+                );
+              });
+              return;
+            }
             const refStr = String(p.reference || "");
             const mRef = /^REF-(.+)$/i.exec(refStr);
             const targetId = mRef?.[1]?.trim() || (/(pay_\d+)/i.exec(String(p.note || ""))?.[1]?.trim());
