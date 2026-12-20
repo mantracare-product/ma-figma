@@ -36,6 +36,9 @@ import {
   useFieldRegistry,
 } from "../../context/FieldRegistryContext";
 import { getStoredAdvanceListById, type AdvanceListColumn, type AdvanceListDefinition } from "../../../lib/advanceListStore";
+import { ChartAnnotator } from "./ChartAnnotator";
+import { filterOptionsForOrg, type OrgScope } from "../../../lib/optionScope";
+import { useOrganization } from "../../context/OrganizationContext";
 import { useCrmBindOptions } from "./useCrmBindOptions";
 import { useDynamicListOptions, formatEntryValue } from "./useDynamicListOptions";
 import { RichTextEditor } from "./RichTextEditor";
@@ -822,6 +825,12 @@ function NewListInputRenderer({
   const sourceMode = config?.sourceMode || "manual";
   const label = subField?.name || field?.label || "List";
   const [localExtraOptions, setLocalExtraOptions] = useState<FieldOption[]>([]);
+  const { activeOrganization: scopeOrg } = useOrganization();
+  const orgScope: OrgScope = {
+    category: scopeOrg?.industryCategory,
+    industry: scopeOrg?.industry,
+    locations: [...(scopeOrg?.locations || []), ...(scopeOrg?.country ? [scopeOrg.country] : [])],
+  };
 
   const handleAddLocalOption = (newOptVal: string) => {
     if (!newOptVal.trim()) return;
@@ -840,7 +849,7 @@ function NewListInputRenderer({
     const isMulti = field?.selectionMode === "multiple" || config?.selectionMode === "multiple";
     const allowCustom = Boolean(config?.allowCustomOptions ?? field?.allowCustomOptions);
 
-    let rawOptions: FieldOption[] = field?.options && field.options.length > 0 ? [...field.options] : [];
+    let rawOptions: FieldOption[] = field?.options && field.options.length > 0 ? filterOptionsForOrg([...field.options], orgScope) : [];
     if (rawOptions.length === 0 && advanceListDef && advanceListDef.rows.length > 0) {
       const primaryCol = advanceListDef.columns.find((c) => c.isPrimary) || advanceListDef.columns[0];
       rawOptions = advanceListDef.rows.map((r, idx) => ({
@@ -1294,7 +1303,7 @@ function NewListInputRenderer({
   // 1. MODE 1 — BASIC LIST (Manual Options)
   // ─────────────────────────────────────────────────────────────
   if (sourceMode === "manual" || sourceMode === "basic_list") {
-    const rawOptions: FieldOption[] = [...(field?.options || subField?.options || []), ...localExtraOptions];
+    const rawOptions: FieldOption[] = [...filterOptionsForOrg(field?.options || subField?.options || [], orgScope), ...localExtraOptions];
     const isMulti = field?.selectionMode === "multiple" || config?.selectionMode === "multiple";
     const allowCustom = Boolean(config?.allowCustomOptions ?? field?.allowCustomOptions);
 
@@ -2983,6 +2992,10 @@ export function FieldInputRenderer({
         size={isSubField ? "sm" : "md"}
       />
     );
+  }
+
+  if ((effectiveType as string) === "chart") {
+    return <ChartAnnotator value={value} onChange={(v) => onChange(v as any)} label={label} disabled={disabled} />;
   }
 
   if (effectiveType === "file") {

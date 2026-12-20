@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type LayoutEntity = "client" | "appointment" | "invoice" | "process" | "sidebar";
+export type LayoutEntity = "client" | "appointment" | "invoice" | "process" | "payment" | "sidebar";
 export type LayoutAudienceMode = "me" | "all" | "specific";
 
 export interface OrgLayoutTemplate<T = any> {

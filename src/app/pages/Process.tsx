@@ -1271,6 +1271,7 @@ export default function Process() {
     { id: "client", label: "Processes", icon: GitBranch },
     { id: "appointment", label: "Appointments", icon: Calendar },
     { id: "invoice", label: "Invoices", icon: FileText },
+    { id: "payment", label: "Payments", icon: CreditCard },
     { id: "insurance", label: "Insurance & Claims", icon: Shield },
     { id: "task", label: "Tasks", icon: CheckSquare },
   ];
@@ -1292,10 +1293,10 @@ export default function Process() {
     const nextEntity = modeId as EntityType;
     setSelectedEntity(nextEntity);
     let firstOfEntity = processes.find((p) => (p.entityType || "client") === nextEntity);
-    if (!firstOfEntity && nextEntity === "task") {
-      const defaultTaskProc = DEFAULT_ENTITY_PROCESSES.task;
-      firstOfEntity = defaultTaskProc;
-      setProcesses((prev) => [...prev, defaultTaskProc]);
+    if (!firstOfEntity && (nextEntity === "task" || nextEntity === "payment")) {
+      const defaultProc = DEFAULT_ENTITY_PROCESSES[nextEntity];
+      firstOfEntity = defaultProc;
+      setProcesses((prev) => [...prev, defaultProc]);
     }
     if (firstOfEntity) {
       setSelectedProcess(firstOfEntity.id);
@@ -2997,6 +2998,7 @@ export default function Process() {
     const isAppointment = selectedEntity === "appointment";
     const isInsurance = selectedEntity === "insurance";
     const isInvoice = selectedEntity === "invoice";
+    const isPayment = selectedEntity === "payment";
     const isTask = selectedEntity === "task";
     const newProcessId = `proc-${selectedEntity}-${Date.now()}`;
     const targetEntityType: EntityType = isAppointment
@@ -3005,6 +3007,8 @@ export default function Process() {
       ? "insurance"
       : isInvoice
       ? "invoice"
+      : isPayment
+      ? "payment"
       : isTask
       ? "task"
       : "client";
@@ -3050,6 +3054,8 @@ export default function Process() {
                 ? ["insurance"]
                 : isInvoice
                 ? ["invoice"]
+                : isPayment
+                ? ["payment"]
                 : isTask
                 ? ["task"]
                 : ["client", "process"],
@@ -3080,6 +3086,8 @@ export default function Process() {
           ? "Insurance & Claim workflow"
           : isInvoice
           ? "Invoice workflow"
+          : isPayment
+          ? "Payment workflow"
           : isTask
           ? "Task workflow"
           : "Workflow"
@@ -3106,7 +3114,7 @@ export default function Process() {
 
   const handleDeleteProcess = (processId: string) => {
     const target = processes.find((p) => p.id === processId);
-    if (target?.entityType && target.entityType !== "client" && target.entityType !== "appointment" && target.entityType !== "insurance" && target.entityType !== "task") {
+    if (target?.entityType && target.entityType !== "client" && target.entityType !== "appointment" && target.entityType !== "insurance" && target.entityType !== "task" && target.entityType !== "payment") {
       toast.error("Standard entity processes cannot be deleted.");
       return;
     }

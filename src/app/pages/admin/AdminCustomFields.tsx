@@ -213,6 +213,7 @@ const MODULE_TABS: { label: string; value: Exclude<FieldModule, "deal"> }[] = [
   { label: "Services",      value: "service" },
   { label: "Invoices",      value: "invoice" },
   { label: "Insurance & Claims", value: "claim" },
+  { label: "Payments",      value: "payment" },
   { label: "Organizations", value: "organization" },
   { label: "Team Members",  value: "teamMember" },
 ];
@@ -233,6 +234,7 @@ const FIELD_TYPES: { label: string; value: FieldInputType }[] = [
   { label: "Group Field", value: "composite" as any },
   { label: "Link to Mantra Entities", value: "crm_bind" },
   { label: "Digital Signature", value: "signature" },
+  { label: "Charts", value: "chart" },
   { label: "Media Attach", value: "file" },
   { label: "User / Member", value: "user" },
 ];
@@ -243,6 +245,7 @@ const FIELD_TYPE_REVERSE_MAP: Record<string, string> = {
   table: "Group Field (Table)",
   signature: "Digital Signature",
   drawing: "Digital Signature",
+  chart: "Charts",
   list_select: "List",
   new_list: "List",
   list_open: "Open List",
@@ -829,7 +832,7 @@ export function AdminCustomFields() {
                   typeBadgeStyle = "bg-accent-purple-50 text-accent-purple-fg-700";
                   TypeIcon = Layers;
                 }
-                else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = PenTool; }
+                else if (field.inputType === "signature" || field.inputType === "drawing" || field.inputType === "chart") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = PenTool; }
                 else if (field.inputType === "select" || field.inputType === "list" || field.inputType === "list_select") {
                   typeBadgeStyle = field.selectionMode === "multiple" ? "bg-accent-teal-50 text-accent-teal-fg-700" : "bg-success-50 text-success-fg-700";
                   TypeIcon = ClipboardList;
@@ -1342,6 +1345,7 @@ export function AdminCustomFields() {
       {fieldModalOpen && (
         <AdminFieldDrawer
           field={editingField}
+          adminRoute
           initialModule={activeModule}
           initialContactCategory={activeModule === "client" ? contactCategoryFilter : undefined}
           sections={allSections}
@@ -1357,6 +1361,7 @@ export function AdminCustomFields() {
       {sectionDrawerOpen && (
         <AdminSectionDrawer
           section={editingSection}
+          adminRoute
           initialModule={activeModule}
           initialContactCategory={activeModule === "client" ? contactCategoryFilter : undefined}
           onClose={() => {

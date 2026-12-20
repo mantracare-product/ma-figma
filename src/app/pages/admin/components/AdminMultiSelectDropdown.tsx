@@ -194,7 +194,7 @@ export function AdminMultiSelectDropdown({
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
           ref={panelRef}
-          className="fixed bg-surface border border-line-alt rounded-xl shadow-2xl z-[99999] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+          className="fixed bg-surface border border-line-alt rounded-xl shadow-2xl z-[999999] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
           style={{
             top: coords.top,
             left: coords.left,

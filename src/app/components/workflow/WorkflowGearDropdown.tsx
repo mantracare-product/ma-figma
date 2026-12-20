@@ -41,7 +41,7 @@ export const AVAILABLE_SIDEBAR_ICONS = [
 ];
 
 export interface WorkflowGearDropdownProps {
-  entityType: "process" | "appointment" | "invoice" | "insurance" | "task";
+  entityType: "process" | "appointment" | "invoice" | "insurance" | "task" | "payment";
   processId?: string;
   processName?: string;
   className?: string;
@@ -215,6 +215,38 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
           path: "/claims",
           workflowPath: `/process?entity=insurance&processId=${encodeURIComponent(pId)}`,
           workflowState: { processId: pId, processName: pName },
+        };
+      }
+      case "payment": {
+        const pName = (processName || "").trim();
+        const pId = processId || "process-payment-default";
+        const isSpecific = Boolean(
+          pName &&
+          pName.toLowerCase() !== "payment" &&
+          pName.toLowerCase() !== "payments"
+        );
+        const slug = pName
+          ? pName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
+          : "";
+
+        if (isSpecific) {
+          return {
+            id: `payment-${slug || pId}`,
+            label: pName,
+            iconName: "Receipt",
+            path: `/invoices?tab=payments&process=${encodeURIComponent(pName)}&processId=${encodeURIComponent(pId)}`,
+            workflowPath: `/process?entity=payment&processId=${encodeURIComponent(pId)}&processName=${encodeURIComponent(pName)}`,
+            workflowState: { processId: pId, processName: pName, entityType: "payment" },
+          };
+        }
+
+        return {
+          id: "payments",
+          label: "Payments",
+          iconName: "Receipt",
+          path: "/invoices?tab=payments",
+          workflowPath: `/process?entity=payment&processId=${encodeURIComponent(pId)}`,
+          workflowState: { processId: pId, processName: pName, entityType: "payment" },
         };
       }
       case "task": {

@@ -40,6 +40,8 @@ export interface ShareFormDrawerProps {
   fixedClient?: ShareClient;
   /** Optional payment link amount picker (Balance Amount / Custom). */
   paymentAmountConfig?: SharePaymentAmountConfig;
+  /** What the generated Payment is for (shown on the Payment, linked back to the invoice). */
+  paymentContext?: { invoiceId?: string; invoiceLabel?: string };
   /** Optional initial amount mode when opened from Send Invoice dropdown. */
   initialAmountMode?: "balance" | "custom";
   /** Optional callback when used as a payment link picker/editor inside Send Invoice. */

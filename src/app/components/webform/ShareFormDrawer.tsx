@@ -20,6 +20,13 @@ import {
   ShareLiteralRecipient,
 } from "./shareTypes";
 import ShareRecipientPicker from "./ShareRecipientPicker";
+import {
+  createPaymentFromLink,
+  defaultPaymentWorkflow,
+  getPaymentWorkflows,
+  markPaymentSent,
+} from "../../../lib/paymentWorkflow";
+
 
 // ─── Style constants ──────────────────────────────────────────────────────────
 const SELECT_STYLE = "px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer w-full";
@@ -376,6 +383,7 @@ export default function ShareFormDrawer({
   customUrl,
   fixedClient,
   paymentAmountConfig,
+  paymentContext,
   initialAmountMode,
   onApplyPaymentLink,
   zIndex = 9999,
@@ -394,6 +402,10 @@ export default function ShareFormDrawer({
   const [isShareBlockOpen, setIsShareBlockOpen] = useState<boolean>(true);
   const [customInputType, setCustomInputType] = useState<"amount" | "percent">("amount");
   const [customAmountStr, setCustomAmountStr] = useState<string>("");
+  // Payment workflow (category) the generated Payment follows; the default one unless changed
+  const paymentWorkflows = useMemo(() => (paymentAmountConfig ? getPaymentWorkflows() : []), [paymentAmountConfig, target?.id, target?.name]);
+  const [paymentWorkflowId, setPaymentWorkflowId] = useState<string>("");
+  const createdPaymentIdRef = useRef<string | null>(null);
 
   // Parallel recipient arrays: selectedClients and selectedLiterals
   const [selectedClients, setSelectedClients] = useState<ShareClient[]>(() =>
@@ -409,6 +421,8 @@ export default function ShareFormDrawer({
       setSelectedClients(fixedClient ? [fixedClient] : initialClients || []);
       setSelectedLiterals([]);
       setAmountMode(initialAmountMode || "balance");
+      setPaymentWorkflowId(defaultPaymentWorkflow().id);
+      createdPaymentIdRef.current = null;
       setCustomInputType("amount");
       setIsShareBlockOpen(true);
       setCustomAmountStr(
@@ -472,8 +486,27 @@ export default function ShareFormDrawer({
     setSelectedLiterals([]);
   };
 
+  /** A Payment is created the first time its link is generated (copied, saved or sent). */
+  const ensurePayment = (): string | null => {
+    if (!paymentAmountConfig || !fixedClient) return null;
+    if (createdPaymentIdRef.current) return createdPaymentIdRef.current;
+    const amt = activeRequestedAmount && activeRequestedAmount > 0 ? activeRequestedAmount : maxAllowed;
+    const created = createPaymentFromLink({
+      workflowId: paymentWorkflowId || undefined,
+      invoiceId: paymentContext?.invoiceId,
+      invoiceLabel: paymentContext?.invoiceLabel,
+      clientId: fixedClient.id,
+      clientName: fixedClient.name,
+      amount: amt,
+      linkUrl: formUrl,
+    });
+    createdPaymentIdRef.current = created.id;
+    return created.id;
+  };
+
   const handlePrimaryAction = () => {
     if (onApplyPaymentLink) {
+      ensurePayment();
       const linkLabelText =
         amountMode === "balance"
           ? `Balance Amount (${sym}${maxAllowed.toFixed(2)})`
@@ -491,6 +524,8 @@ export default function ShareFormDrawer({
 
     const totalSelected = selectedClients.length + selectedLiterals.length;
     if (totalSelected > 0) {
+      const payId = ensurePayment();
+      if (payId) markPaymentSent(payId, channel);
       onSend?.({
         formId: target.id,
         channel,
@@ -652,6 +687,28 @@ export default function ShareFormDrawer({
             </div>
           )}
 
+          {/* Payment category: the workflow this Payment follows (default workflow unless changed) */}
+          {paymentAmountConfig && paymentWorkflows.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
+                Payment Category
+              </p>
+              <Select value={paymentWorkflowId} onValueChange={setPaymentWorkflowId} disabled={Boolean(createdPaymentIdRef.current)}>
+                <SelectTrigger className="w-full h-10 bg-surface border border-border rounded-lg text-sm font-medium text-fg">
+                  <SelectValue placeholder="Select workflow" />
+                </SelectTrigger>
+                <SelectContent className="z-[999999]">
+                  {paymentWorkflows.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.name}{w.id === defaultPaymentWorkflow(paymentWorkflows).id ? " (default)" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-fg-muted">The payment starts in the first stage of this workflow. You can change it later in the payment.</p>
+            </div>
+          )}
+
           {/* 1. Copy Link block */}
           {!hideLinkSection && (
           <div className="space-y-2">
@@ -665,7 +722,7 @@ export default function ShareFormDrawer({
               </span>
               <button
                 type="button"
-                onClick={() => { navigator.clipboard.writeText(formUrl); toast.success("Link copied to clipboard"); }}
+                onClick={() => { ensurePayment(); navigator.clipboard.writeText(formUrl); toast.success("Link copied to clipboard"); }}
                 className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-50 rounded-lg border border-border shrink-0 transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >

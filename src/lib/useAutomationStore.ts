@@ -224,6 +224,12 @@ export const EVENT_CATALOG: Record<
     { event: "claim.denied", label: "Claim denied", description: "Payer denied coverage or requested pre-authorization" },
     { event: "claim.paid", label: "Claim paid", description: "Insurance remittance payment received" },
   ],
+  payment: [
+    { event: "payment.created", label: "Payment created", description: "Fires when a payment link is generated" },
+    { event: "payment.sent", label: "Payment link sent", description: "Payment link sent to the client" },
+    { event: "payment.completed", label: "Payment completed", description: "Full payment received" },
+    { event: "payment.failed", label: "Payment failed", description: "Payment failed or expired" },
+  ],
   task: [
     { event: "task.created", label: "Task created", description: "Fires when a new task is created" },
     { event: "task.updated", label: "Task updated", description: "Fires when task details, status, stage, or assignee are modified" },

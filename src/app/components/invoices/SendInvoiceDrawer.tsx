@@ -495,6 +495,7 @@ export default function SendInvoiceDrawer({
         }
         headerLabel="GENERATE PAYMENT LINK"
         linkLabel="PAYMENT LINK"
+        paymentContext={{ invoiceId: invoice.id, invoiceLabel: invoice.invoiceNumber || invoice.id }}
         customUrl={`https://pay.mantra-assist.mock/${invoice.id}`}
         fixedClient={{
           id: invoice.clientId || invoice.id,

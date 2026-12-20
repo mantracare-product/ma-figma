@@ -22,6 +22,7 @@ export const CRM_MODULE_LABELS: Record<CrmBindModule, string> = {
   service: "Services",
   invoice: "Invoices",
   claim: "Insurance Claims",
+  payment: "Payments",
   organization: "Organizations",
   teamMember: "Team Members",
   scribe: "AI Scribe",
@@ -35,6 +36,7 @@ export const CRM_MODULE_DEFAULT_DISPLAY_FIELDS: Record<CrmBindModule, string[]> 
   service: ["name", "price", "duration", "category"],
   invoice: ["invoiceNumber", "clientName", "amount", "status", "dueDate"],
   claim: ["claimNumber", "patientName", "serviceDate", "totalCharge", "status"],
+  payment: ["id", "clientName", "amount", "stageName", "createdAt"],
   organization: ["name", "industry", "website", "location"],
   teamMember: ["name", "role", "email", "department"],
   scribe: ["sessionName", "patientName", "chiefComplaint", "diagnosis", "doctorName"],
@@ -68,6 +70,10 @@ export function fetchCrmRecords(module: CrmBindModule): any[] {
       }
       case "claim": {
         const raw = localStorage.getItem("mantra_claims_v1");
+        return raw ? JSON.parse(raw) : [];
+      }
+      case "payment": {
+        const raw = localStorage.getItem("mantra_payment_entities_v1");
         return raw ? JSON.parse(raw) : [];
       }
       default:
@@ -206,6 +212,7 @@ export function useCrmBindOptions(
       appointment: "ma_appointments_changed",
       invoice: "ma_invoices_changed",
       claim: "mantra_claims_changed",
+      payment: "mantra_payment_entities_changed",
       scribe: "ma_scribe_changed",
     };
 

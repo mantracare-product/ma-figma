@@ -18,6 +18,7 @@ import type {
 } from "../../../context/FieldRegistryContext";
 import { useFieldRegistry, isFieldMatchingContactCategory } from "../../../context/FieldRegistryContext";
 import { MODULE_OPTIONS } from "./AdminFieldDrawer";
+import { AdminControlAccordion } from "./AdminControlAccordion";
 import { AdminScopingRulesEditor } from "./AdminScopingRulesEditor";
 import { getStoredProcesses, Process, PROCESS_STORE_EVENT } from "../../../../lib/useProcessStore";
 import { getStoredTeamMembers, TeamMember, TEAM_STORE_EVENT } from "../../../../lib/teamStore";
@@ -188,6 +189,8 @@ export interface AdminSectionDrawerProps {
   initialModule: Exclude<FieldModule, "deal">;
   initialContactCategory?: string;
   isAdmin?: boolean;
+  /** True only on the /admin fields page: shows Admin Control (scope + permissions). Client-side modals never show it. */
+  adminRoute?: boolean;
   zIndex?: number;
   activeProcessId?: string;
   activeProcessName?: string;
@@ -201,6 +204,7 @@ export function AdminSectionDrawer({
   initialModule,
   initialContactCategory,
   isAdmin = true,
+  adminRoute = false,
   zIndex = 500,
   activeProcessId,
   activeProcessName,
@@ -949,168 +953,25 @@ export function AdminSectionDrawer({
             );
           })()}
 
-          {/* Admin Control Dropdown (Scope & Permissions) */}
-          {isAdmin && (
-            <div>
-              <div className="border border-line-alt rounded-xl overflow-hidden bg-surface shadow-2xs">
-                {/* Admin Control Main Dropdown Header */}
-                <button
-                  type="button"
-                  onClick={() => setAdminControlOpen((v) => !v)}
-                  className="w-full px-3.5 py-2.5 bg-surface-subtle/80 hover:bg-surface-muted-alt/70 flex items-center justify-between text-left transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Shield className="w-4 h-4 text-fg-tertiary-alt shrink-0" />
-                    <span className="text-xs font-semibold text-fg-soft-alt2 uppercase tracking-wider" title="Configure scope rules and permissions">
-                      Admin Control
-                    </span>
-                  </div>
-                  <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${adminControlOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {adminControlOpen && (
-                  <div className="p-3 space-y-2.5 border-t border-line-subtle-alt bg-surface-subtle/30">
-                    {/* 1. Scope Option Dropdown */}
-                    <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => setScopeDropdownOpen((v) => !v)}
-                        className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <Globe className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
-                          <span className="text-xs font-semibold text-fg-soft-alt2">
-                            Scope Rules
-                          </span>
-                          <span onClick={(e) => e.stopPropagation()}>
-                            <InfoTooltip text="Define which tenant organizations have visibility to this section." size="sm" />
-                          </span>
-                        </div>
-                        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
-                      </button>
-
-                      {scopeDropdownOpen && (
-                        <div className="p-3 border-t border-line-subtle-alt bg-surface">
-                          <AdminScopingRulesEditor
-                            rules={form.scopingRules}
-                            onChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 2. Permissions Dropdown */}
-                    <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
-                      <button
-                        type="button"
-                        onClick={() => setPermissionsDropdownOpen((v) => !v)}
-                        className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <Lock className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
-                          <span className="text-xs font-semibold text-fg-soft-alt2">
-                            Permissions
-                          </span>
-                          <span onClick={(e) => e.stopPropagation()}>
-                            <InfoTooltip text="Configure what tenant users are permitted to do with this section." size="sm" />
-                          </span>
-                        </div>
-                        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
-                      </button>
-
-                      {permissionsDropdownOpen && (
-                        <div className="p-3 border-t border-line-subtle-alt bg-surface">
-                          <div className="flex items-center gap-6">
-                            {/* 1. Hide permission */}
-                            <div className="flex items-center">
-                              <label
-                                className="flex items-center gap-1.5 select-none cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={form.permissions.canHide !== false}
-                                  onChange={(e) => setForm((p) => ({
-                                    ...p,
-                                    permissions: { ...p.permissions, canHide: e.target.checked }
-                                  }))}
-                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                />
-                                <span className="text-xs font-medium text-fg-soft-alt2">Hide</span>
-                              </label>
-                              <InfoTooltip text="Tenant users can choose to hide or collapse this section in record overviews." size="sm" />
-                            </div>
-
-                            {/* 2. Edit permission */}
-                            <div className="flex items-center">
-                              <label
-                                className="flex items-center gap-1.5 select-none cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={form.permissions.canEdit !== false}
-                                  onChange={(e) => setForm((p) => ({
-                                    ...p,
-                                    permissions: { ...p.permissions, canEdit: e.target.checked }
-                                  }))}
-                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                />
-                                <span className="text-xs font-medium text-fg-soft-alt2">Edit</span>
-                              </label>
-                              <InfoTooltip text="Tenant users can rename the section title and edit its description." size="sm" />
-                            </div>
-
-                            {/* 3. Add permission */}
-                            <div className="flex items-center">
-                              <label
-                                className="flex items-center gap-1.5 select-none cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={form.permissions.canAdd !== false && form.permissions.canAddFields !== false}
-                                  onChange={(e) => setForm((p) => ({
-                                    ...p,
-                                    permissions: {
-                                      ...p.permissions,
-                                      canAdd: e.target.checked,
-                                      canAddFields: e.target.checked,
-                                    }
-                                  }))}
-                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                />
-                                <span className="text-xs font-medium text-fg-soft-alt2">Add</span>
-                              </label>
-                              <InfoTooltip text="Tenant users can add more custom fields to this section in client and record profiles." size="sm" />
-                            </div>
-
-                            {/* 4. Delete permission */}
-                            <div className="flex items-center">
-                              <label
-                                className="flex items-center gap-1.5 select-none cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={form.permissions.canDelete !== false}
-                                  onChange={(e) => setForm((p) => ({
-                                    ...p,
-                                    permissions: {
-                                      ...p.permissions,
-                                      canDelete: e.target.checked,
-                                    }
-                                  }))}
-                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                />
-                                <span className="text-xs font-medium text-fg-soft-alt2">Delete</span>
-                              </label>
-                              <InfoTooltip text="Section will be deleted from the user only, not admin." size="sm" />
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+          {/* Admin Control: only on the /admin fields route (scope = which organisations get this section) */}
+          {adminRoute && (
+            <AdminControlAccordion
+              scopingRules={form.scopingRules}
+              onScopingRulesChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
+              scopeTooltip="Define which tenant organizations get this section, by industry category, industries and countries."
+              permissions={{
+                canHide: form.permissions.canHide !== false,
+                canEdit: form.permissions.canEdit !== false,
+                canAdd: form.permissions.canAdd !== false && form.permissions.canAddFields !== false,
+                canDelete: form.permissions.canDelete !== false,
+              }}
+              onPermissionsChange={(pm) =>
+                setForm((p) => ({
+                  ...p,
+                  permissions: { ...p.permissions, ...pm, canAddFields: pm.canAdd !== false },
+                }))
+              }
+            />
           )}
 
           {/* Title */}

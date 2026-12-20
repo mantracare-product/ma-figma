@@ -731,7 +731,8 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return Array.from(map.values()).filter(
         (p: any) =>
           p.invoiceId === invoiceId ||
-          (Array.isArray(p.allocations) && p.allocations.some((a: any) => a.invoiceId === invoiceId))
+          (Array.isArray(p.allocations) && p.allocations.some((a: any) => a.invoiceId === invoiceId)) ||
+          (Array.isArray(p.refundAllocations) && p.refundAllocations.some((a: any) => a.invoiceId === invoiceId))
       );
     } catch {
       return payments.filter((p) => p.invoiceId === invoiceId);

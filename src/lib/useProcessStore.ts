@@ -89,7 +89,7 @@ export interface ProcessTransitionTarget {
   endCurrentProcess?: boolean;
 }
 
-export type EntityType = "client" | "appointment" | "invoice" | "insurance" | "claim" | "task";
+export type EntityType = "client" | "appointment" | "invoice" | "insurance" | "claim" | "task" | "payment";
 
 export interface StagePortalReceptionSettings {
   enabled?: boolean;
@@ -526,6 +526,7 @@ export const REQUIRED_SYSTEM_CATEGORIES: Record<EntityType, string[]> = {
   insurance: ["draft", "submitted", "paid", "failed"],
   claim: ["draft", "submitted", "paid", "denied"],
   task: ["created", "completed", "overdue"],
+  payment: ["created", "sent", "completed", "failed"],
 };
 
 export function createDefaultStagesForEntity(entityType: EntityType, processIdPrefix: string): Stage[] {
@@ -787,6 +788,15 @@ export function createDefaultStagesForEntity(entityType: EntityType, processIdPr
     ];
   }
 
+  if (entityType === "payment") {
+    return [
+      { id: `${processIdPrefix}-pay-created`, name: "Created", description: "Payment created when the link is generated", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: `${processIdPrefix}-pay-sent`, name: "Sent", description: "Payment link sent to the client", status: "active", color: "#3B82F6", systemCategory: "sent", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
+      { id: `${processIdPrefix}-pay-completed`, name: "Completed", description: "Full payment received", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: `${processIdPrefix}-pay-failed`, name: "Payment Failed", description: "Payment attempt failed or expired", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+    ];
+  }
+
   if (entityType === "task") {
     return [
       {
@@ -961,6 +971,26 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
       { id: "clm-3", name: "In Review", description: "Under adjudication by payer", status: "active", color: "#8B5CF6", systemCategory: "in_review", isSystemCategoryRequired: false, stagePosition: "intermediate" },
       { id: "clm-4", name: "Paid", description: "Claim paid and reconciled", status: "active", color: "#10B981", systemCategory: "paid", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "clm-5", name: "Denied", description: "Claim denied or rejected by payer", status: "active", color: "#EF4444", systemCategory: "denied", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+    ],
+  },
+  payment: {
+    id: "process-payment-default",
+    name: "Payments",
+    description: "Payment link lifecycle from generation to full receipt",
+    assignedToUserId: 1,
+    entityType: "payment",
+    aiSettings: {
+      platform: "OpenAI - GPT-4o",
+      voiceSpeed: 1.0,
+      voice: "Ava",
+      tone: "Professional",
+      style: "Balanced",
+    },
+    stages: [
+      { id: "pay-created", name: "Created", description: "Payment created when the link is generated", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "pay-sent", name: "Sent", description: "Payment link sent to the client", status: "active", color: "#3B82F6", systemCategory: "sent", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
+      { id: "pay-completed", name: "Completed", description: "Full payment received", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "pay-failed", name: "Payment Failed", description: "Payment attempt failed or expired", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
   },
   task: {
@@ -1149,6 +1179,10 @@ export function getWorkflowsForModule(module: string, allProcesses: Process[]): 
   if (module === "invoice") {
     const list = allProcesses.filter((p) => p.entityType === "invoice");
     return list.length > 0 ? list : (DEFAULT_ENTITY_PROCESSES.invoice ? [DEFAULT_ENTITY_PROCESSES.invoice] : []);
+  }
+  if (module === "payment") {
+    const list = allProcesses.filter((p) => p.entityType === "payment");
+    return list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.payment];
   }
   if (module === "claim") {
     const list = allProcesses.filter((p) => p.entityType === "claim" || p.entityType === "insurance");
@@ -1706,7 +1740,7 @@ export function getStoredProcesses(): Process[] {
 
   // Ensure singleton processes for non-client entities exist only if non-empty or not fresh
   if (!isFresh || list.length > 0) {
-    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task"];
+    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment"];
     for (const et of nonClientTypes) {
       const exists = list.some((p) => p.entityType === et);
       if (!exists) {
@@ -1722,6 +1756,13 @@ export function getStoredProcesses(): Process[] {
       }
     });
   }
+
+  // Payment workflows no longer have a Partial Received stage (part payments stay in Sent)
+  list = list.map((p) => {
+    if (p.entityType !== "payment" || !p.stages.some((st) => st.systemCategory === "partial_received")) return p;
+    changed = true;
+    return { ...p, stages: p.stages.filter((st) => st.systemCategory !== "partial_received") };
+  });
 
   // Ensure systemCategory and isSystemCategoryRequired flags are set properly, and sync appointment default stages
   list = list.map((p) => {
@@ -1811,7 +1852,7 @@ export function getActiveOrganizationSync(): {
 
 export function saveStoredProcesses(processes: Process[]) {
   try {
-    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task"];
+    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment"];
     const sanitized: Process[] = [];
 
     // 1. Client processes (free to add, edit, delete, reorder)

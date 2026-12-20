@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import type { ListBindConfig, FieldOption, FieldDefinition, ListFieldConfig } from "../../context/FieldRegistryContext";
 import { useFieldRegistry, normalizeLegacyColumn } from "../../context/FieldRegistryContext";
+import { useScopedOptions } from "../../../lib/optionScope";
 import { fetchCrmRecords } from "./useCrmBindOptions";
 import { TEAM_STORE_EVENT } from "../../../lib/teamStore";
 import { CLIENTS_STORE_EVENT } from "../../../lib/clientProcessState";
@@ -68,11 +69,12 @@ function applySortOrder(options: FieldOption[], sortOrder?: ListFieldConfig["sor
 
 export function useDynamicListOptions(
   listBindConfig?: ListBindConfig,
-  staticOptions: FieldOption[] = [],
+  rawStaticOptions: FieldOption[] = [],
   recordData?: Record<string, any>,
   listConfig?: ListFieldConfig
 ): { options: FieldOption[]; loading: boolean } {
   const { getAllFields } = useFieldRegistry();
+  const staticOptions = useScopedOptions(rawStaticOptions);
   const [version, setVersion] = useState(0);
 
   // Re-fetch on storage, CRM, and record state change events

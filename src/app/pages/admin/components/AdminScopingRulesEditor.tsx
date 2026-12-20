@@ -8,6 +8,7 @@ import {
 } from "../../../../data/industryReferenceData";
 import { AdminMultiSelectDropdown } from "./AdminMultiSelectDropdown";
 import { AdminCategoryDropdown } from "./AdminCategoryDropdown";
+import { getScopeAllowance } from "../../../../lib/optionScope";
 import { InfoTooltip } from "../../../components/help/InfoTooltip";
 
 interface AdminScopingRulesEditorProps {
@@ -16,6 +17,8 @@ interface AdminScopingRulesEditorProps {
   isReadOnly?: boolean;
   showHeader?: boolean;
   allowEntities?: boolean;
+  /** When set, choices are limited to this (field-level) admin scope. */
+  parentRules?: ScopingRule[];
 }
 
 export function AdminScopingRulesEditor({
@@ -24,7 +27,12 @@ export function AdminScopingRulesEditor({
   isReadOnly = false,
   showHeader = false,
   allowEntities = false,
+  parentRules,
 }: AdminScopingRulesEditorProps) {
+  const allowance = parentRules ? getScopeAllowance(parentRules) : null;
+  const allowedCategories = allowance?.categories
+    ? INITIAL_CATEGORIES.filter((c) => allowance.categories!.some((n) => n.toLowerCase() === c.name.toLowerCase()))
+    : INITIAL_CATEGORIES;
   const [openRuleIds, setOpenRuleIds] = useState<Record<string, boolean>>({});
 
   const isRuleOpen = (key: string) => {
@@ -41,11 +49,13 @@ export function AdminScopingRulesEditor({
   const handleAddRule = () => {
     if (isReadOnly) return;
     const newId = `rule_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    // Under a parent (field) scope, a new rule starts as a copy of that scope and can then be narrowed
+    const seed = parentRules?.find((r) => r.industryCategory && r.industryCategory !== "All" && !rules.some((x) => x.industryCategory === r.industryCategory && JSON.stringify(x.industries) === JSON.stringify(r.industries)));
     const newRule: ScopingRule = {
       id: newId,
-      industryCategory: INITIAL_CATEGORIES[0]?.name || "Automobile",
-      industries: [],
-      locations: [],
+      industryCategory: seed?.industryCategory || allowedCategories[0]?.name || INITIAL_CATEGORIES[0]?.name || "Automobile",
+      industries: seed?.industries ? [...seed.industries] : [],
+      locations: seed?.locations ? [...seed.locations] : [],
       ...(allowEntities ? { entities: ["client", "process", "appointment", "invoice"] } : {}),
     };
     setOpenRuleIds((prev) => ({ ...prev, [newId]: true }));
@@ -115,10 +125,12 @@ export function AdminScopingRulesEditor({
             const activeCategory =
               rule.industryCategory && rule.industryCategory !== "All"
                 ? rule.industryCategory
-                : INITIAL_CATEGORIES[0]?.name || "Automobile";
-            const availableIndustries = getIndustriesForCategory(activeCategory).filter(
-              (ind) => !/^(all|all\s+industr(y|ies))$/i.test(ind.trim())
-            );
+                : allowedCategories[0]?.name || INITIAL_CATEGORIES[0]?.name || "Automobile";
+            const availableIndustries = (allowance
+              ? allowance.industriesFor(activeCategory)
+              : getIndustriesForCategory(activeCategory)
+            ).filter((ind) => !/^(all|all\s+industr(y|ies))$/i.test(ind.trim()));
+            const availableLocations = allowance ? allowance.locationsFor(activeCategory) : STANDARD_LOCATIONS;
             const selectedIndustries = (rule.industries || []).filter(
               (ind) => !/^(all|all\s+industr(y|ies))$/i.test(ind.trim())
             );
@@ -167,6 +179,7 @@ export function AdminScopingRulesEditor({
                       <AdminCategoryDropdown
                         value={activeCategory}
                         disabled={isReadOnly}
+                        categories={allowedCategories}
                         onChange={(newCat) => {
                           handleUpdateRule(idx, {
                             industryCategory: newCat,
@@ -202,7 +215,7 @@ export function AdminScopingRulesEditor({
                         <InfoTooltip text="Optional. If country conditions are added, they only apply to selected countries. If left empty, it applies to all locations by default." size="sm" />
                       </div>
                       <AdminMultiSelectDropdown
-                        options={STANDARD_LOCATIONS}
+                        options={availableLocations}
                         selected={selectedLocations}
                         onChange={(newLocations) =>
                           handleUpdateRule(idx, {
@@ -211,7 +224,7 @@ export function AdminScopingRulesEditor({
                         }
                         placeholder="All countries included by default"
                         disabled={isReadOnly}
-                        allowCustomInput={!isReadOnly}
+                        allowCustomInput={!isReadOnly && !allowance}
                         customInputPlaceholder="Add other country..."
                       />
                     </div>

@@ -57,9 +57,19 @@ import CreateClaimDrawer from "../claims/CreateClaimDrawer";
 import { invoiceTitle } from "../../../lib/invoicePreview";
 import DocumentsTab from "../profile/DocumentsTab";
 import RecordPaymentModal from "./RecordPaymentModal";
+import { SegmentedStageBar } from "../common/SegmentedStageBar";
+import {
+  resolvePaymentStage,
+  getPaymentWorkflows,
+  setRecordedPaymentStage,
+} from "../../../lib/paymentWorkflow";
 import ShareFormDrawer from "../webform/ShareFormDrawer";
 import SendInvoiceDrawer from "./SendInvoiceDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
+import MetricCapsuleRow from "../ui/MetricCapsuleRow";
+import PageTopBar from "../layout/PageTopBar";
+import PaymentSettingsDrawer from "./PaymentSettingsDrawer";
+import WorkflowGearDropdown from "../workflow/WorkflowGearDropdown";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,7 +87,9 @@ import {
 import { useOrganization } from "../../context/OrganizationContext";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
-import UnlinkedBanner from "../payments/UnlinkedBanner";
+import BookingSelect, { type BookingSelectOption } from "../appointments/booking/BookingSelect";
+import { Row, inputCls } from "../appointments/AppointmentDrawer";
+import { getInvoiceCategoryBreakdown, SAMPLE_INVOICE_CLAIMS } from "../../../lib/invoiceBalance";
 import PaymentRowMenu from "../payments/PaymentRowMenu";
 import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
@@ -111,22 +123,28 @@ export interface InvoiceDetailDrawerProps {
 
 const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
   {
+    id: "sec-inv-workflow",
+    title: "Workflow",
+    description: "Select invoice workflow",
+    iconName: "sliders-horizontal" as any,
+    source: "system",
+    module: "invoice",
+    isCustom: true,
+    fieldKeys: [],
+  },
+  {
     id: "sec-inv-details",
-    title: "Invoice Details",
-    description: "Issue date and due date",
+    title: "Invoice Summary",
+    description: "Client, invoice number, dates, category, and claim link",
     iconName: "file-text",
     source: "system",
     module: "invoice",
-    fieldKeys: [
-      "client_name",
-      "invoice_number",
-      "issue_date",
-      "due_date",
-    ],
+    isCustom: true,
+    fieldKeys: [],
   },
   {
     id: "sec-inv-items",
-    title: "Product / Line Items",
+    title: "Services & Billing",
     description: "Itemized services, consultation rates, and totals",
     iconName: "table",
     source: "system",
@@ -137,6 +155,16 @@ const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
       "tax_amount",
       "payable_amount",
     ],
+  },
+  {
+    id: "sec-inv-share",
+    title: "Payment Breakdown",
+    description: "Self-pay and insurance coverage split",
+    iconName: "credit-card" as any,
+    source: "system",
+    module: "invoice",
+    isCustom: true,
+    fieldKeys: [],
   },
 ];
 
@@ -162,6 +190,9 @@ export default function InvoiceDetailDrawer({
   const [activeTab, setActiveTab] = useState<"overview" | "claims" | "documents" | "payments">("overview");
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [isDrawerPaymentSettingsOpen, setIsDrawerPaymentSettingsOpen] = useState(false);
+  const [paymentSearch, setPaymentSearch] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState<"all" | "settled" | "sample">("all");
   const [isShareLinkOpen, setIsShareLinkOpen] = useState(false);
   const [isSendInvoiceOpen, setIsSendInvoiceOpen] = useState(false);
   const [isCreateClaimOpen, setIsCreateClaimOpen] = useState(false);
@@ -222,9 +253,10 @@ export default function InvoiceDetailDrawer({
         ]
       : [];
     const totals = computeInvoiceTotals(initialItems, "amount", 0);
+    const autoInvNo = `INV-CL-${String(1055 + Math.floor((Date.now() % 8900))).slice(0, 4)}`;
     setDraftInvoice({
       id: "INV-NEW",
-      invoiceNumber: "INV-NEW",
+      invoiceNumber: autoInvNo,
       clientId: targetClient?.id || "",
       clientName: targetClient?.name || prefillClientName || "",
       clientEmail: targetClient?.email || "",
@@ -479,7 +511,7 @@ export default function InvoiceDetailDrawer({
   ]);
   const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-payment-link"]);
 
-  const storageSectionKey = `mantra_inv_sections_layout_v8`;
+  const storageSectionKey = `mantra_inv_sections_layout_v9`;
   const [invoiceSections, setInvoiceSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -1020,8 +1052,14 @@ export default function InvoiceDetailDrawer({
       toast.error("Please select a client");
       return;
     }
-    if (!liveInvoice.lineItems || liveInvoice.lineItems.length === 0) {
+    const isRefundCategory = (liveInvoice as any).invoiceCategory === "refund";
+    const refundTotalVal = -Math.abs(Number(liveInvoice.total) || Number(fieldValues.payable_amount) || 0);
+    if (!isRefundCategory && (!liveInvoice.lineItems || liveInvoice.lineItems.length === 0)) {
       toast.error("Please add at least one line item");
+      return;
+    }
+    if (isRefundCategory && Math.abs(refundTotalVal) <= 0) {
+      toast.error("Please enter a refund amount");
       return;
     }
 
@@ -1031,7 +1069,7 @@ export default function InvoiceDetailDrawer({
       (Array.isArray(fieldValues.line_items_summary) && fieldValues.line_items_summary[0]) ||
       liveInvoice.lineItems?.[0] ||
       {};
-    const missing = getMissingRequiredProcessFields({
+    const rawMissing = getMissingRequiredProcessFields({
       module: "invoice",
       currentStageName: finalStatus === "sent" ? "Sent" : "Draft",
       allFields: allInvFields,
@@ -1060,6 +1098,10 @@ export default function InvoiceDetailDrawer({
         notes: liveInvoice.notes,
       },
     });
+    const LINE_ITEM_FIELD_KEYS = new Set(["product_name", "quantity", "unit_price", "line_items_summary", "billing"]);
+    const missing = isRefundCategory
+      ? rawMissing.filter((m) => !LINE_ITEM_FIELD_KEYS.has(m.key))
+      : rawMissing;
     if (missing.length > 0) {
       toast.error(`Missing required fields: ${missing.map((m) => m.label).join(", ")}`);
       return;
@@ -1097,24 +1139,25 @@ export default function InvoiceDetailDrawer({
 
     updateInvoice(created.id, {
       invoiceNumber: customInvNo,
+      invoiceCategory: (liveInvoice as any).invoiceCategory || "deposit",
       issueDate: liveInvoice.issueDate,
       dueDate: liveInvoice.dueDate,
       doctorName: liveInvoice.doctorName,
       processId: liveInvoice.processId || created.processId,
       billingType: liveInvoice.billingType || "cash",
       insuranceId: liveInvoice.insuranceId,
-      insuranceExpected: liveInvoice.insuranceExpected,
-      patientExpected: liveInvoice.patientExpected,
+      insuranceExpected: isRefundCategory ? 0 : liveInvoice.insuranceExpected,
+      patientExpected: isRefundCategory ? refundTotalVal : liveInvoice.patientExpected,
       insuranceExpectedEdited: liveInvoice.insuranceExpectedEdited,
       copayType: liveInvoice.copayType,
       copayValue: liveInvoice.copayValue,
       deductibleRemaining: liveInvoice.deductibleRemaining,
-      subtotal: liveInvoice.subtotal,
+      subtotal: isRefundCategory ? refundTotalVal : liveInvoice.subtotal,
       discountType: liveInvoice.discountType,
       discountValue: liveInvoice.discountValue,
       discountAmount: liveInvoice.discountAmount,
-      taxAmount: liveInvoice.taxAmount,
-      total: liveInvoice.total,
+      taxAmount: isRefundCategory ? 0 : liveInvoice.taxAmount,
+      total: isRefundCategory ? refundTotalVal : liveInvoice.total,
     });
 
     if (finalStatus === "sent") {
@@ -1139,11 +1182,17 @@ export default function InvoiceDetailDrawer({
     if (!liveInvoice) return [];
     const directPayments = getPaymentsByInvoice(liveInvoice.id);
     if (directPayments && directPayments.length > 0) {
-      return directPayments.map((p: any) => ({
-        ...p,
-        date: p.date || (p.paidAt ? String(p.paidAt).slice(0, 10) : (p.createdAt ? String(p.createdAt).slice(0, 10) : new Date().toISOString().split("T")[0])),
-        status: p.status || "settled",
-      })) as InvoicePaymentRecord[];
+      return directPayments.map((p: any) => {
+        const allocEntry =
+          (Array.isArray(p.allocations) ? p.allocations.find((a: any) => a.invoiceId === liveInvoice.id) : undefined) ||
+          (Array.isArray(p.refundAllocations) ? p.refundAllocations.find((a: any) => a.invoiceId === liveInvoice.id) : undefined);
+        return {
+          ...p,
+          amount: allocEntry ? Number(allocEntry.amount) || 0 : p.amount,
+          date: p.date || (p.paidAt ? String(p.paidAt).slice(0, 10) : (p.createdAt ? String(p.createdAt).slice(0, 10) : new Date().toISOString().split("T")[0])),
+          status: p.status || "settled",
+        };
+      }) as InvoicePaymentRecord[];
     }
 
     // If marked paid, create a synthetic settled record so table is complete
@@ -1212,6 +1261,284 @@ export default function InvoiceDetailDrawer({
   const handleVoidInvoice = () => {
     voidInvoice(liveInvoice.id);
     toast.success(`Invoice ${liveInvoice.id} voided`);
+  };
+
+  const renderInvoiceCustomSection = (section: OverviewSection) => {
+    const gridCls = isActivityCollapsed
+      ? "grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-2 items-start"
+      : "grid grid-cols-1 gap-y-2 items-start";
+
+    if (section.id === "sec-inv-workflow") {
+      const invWfs = getStoredProcesses().filter((p) => p.entityType === "invoice");
+      const wfOpts: BookingSelectOption[] = invWfs.map((w) => ({
+        value: w.id,
+        label: w.name,
+        meta: `${w.stages.length} stages`,
+      }));
+      return (
+        <div className={gridCls}>
+          <Row label="Workflow" required htmlFor="inv-wf-select" fullWidth>
+            <BookingSelect
+              id="inv-wf-select"
+              label="Workflow"
+              value={invoiceProcess.id}
+              options={wfOpts}
+              onChange={(wfId) => {
+                const nextWf = invWfs.find((w) => w.id === wfId);
+                if (!nextWf) return;
+                const firstStage = nextWf.stages[0];
+                if (!isSaved) {
+                  setDraftInvoice((prev) => ({
+                    ...prev,
+                    processId: nextWf.id,
+                    currentStageId: firstStage?.id,
+                    statusLabel: firstStage?.name || prev.statusLabel,
+                  }));
+                } else {
+                  updateInvoice(liveInvoice.id, {
+                    processId: nextWf.id,
+                    currentStageId: firstStage?.id,
+                    statusLabel: firstStage?.name || liveInvoice.statusLabel,
+                  } as any);
+                }
+              }}
+            />
+          </Row>
+        </div>
+      );
+    }
+
+    if (section.id === "sec-inv-details") {
+      const clientOpts: BookingSelectOption[] = clients.map((c: any) => ({
+        value: String(c.id),
+        label: c.name,
+        meta: [c.email, c.phone].filter(Boolean).join(" · ") || undefined,
+      }));
+      const categoryOpts: BookingSelectOption[] = [
+        { value: "deposit", label: "Deposit" },
+        { value: "refund", label: "Refund" },
+      ];
+      const claimOpts: BookingSelectOption[] = [
+        { value: "none", label: "No (Standalone Invoice)" },
+        ...SAMPLE_INVOICE_CLAIMS.map((clm) => ({
+          value: clm.id,
+          label: `${clm.claimNumber} · ${clm.summary}`,
+          meta: `${clm.payerName} · Cover ${fmtMoney(clm.insuranceCover)}`,
+        })),
+      ];
+      const activeCategory = (liveInvoice as any).invoiceCategory === "refund" ? "refund" : "deposit";
+      const activeClaimId = (liveInvoice.claimIds && liveInvoice.claimIds[0]) || "none";
+
+      const patchInv = (patch: Partial<ClientInvoice> & Record<string, any>) => {
+        if (!isSaved) {
+          setDraftInvoice((prev) => ({ ...prev, ...patch }));
+        } else {
+          updateInvoice(liveInvoice.id, patch);
+        }
+      };
+
+      const handleClaimSelect = (claimId: string) => {
+        if (claimId === "none") {
+          patchInv({ claimIds: [], billingType: "cash", insuranceExpected: 0, patientExpected: liveInvoice.total });
+          return;
+        }
+        const claim = SAMPLE_INVOICE_CLAIMS.find((c) => c.id === claimId);
+        if (!claim) return;
+        const claimItems = claim.items.map((it, idx) => ({
+          ...it,
+          id: `li-clm-${claim.claimNumber}-${idx + 1}`,
+        }));
+        const totals = computeInvoiceTotals(claimItems, liveInvoice.discountType || "amount", liveInvoice.discountValue || 0);
+        const insCover = Math.min(totals.total, claim.insuranceCover);
+        const selfPay = Math.max(0, Math.round((totals.total - insCover) * 100) / 100);
+        patchInv({
+          claimIds: [claim.id],
+          billingType: "insurance",
+          lineItems: claimItems,
+          subtotal: totals.subtotal,
+          discountAmount: totals.discountAmount,
+          taxAmount: totals.taxAmount,
+          total: totals.total,
+          insuranceExpected: insCover,
+          patientExpected: selfPay,
+        });
+        const billingRows = claimItems.map((it, i) => ({
+          id: it.id || `row-${i + 1}`,
+          service_name: it.description,
+          quantity: it.quantity,
+          unit_price: it.unitPrice,
+          tax_percent: it.taxPercent || 0,
+          discount_amount: it.discountAmount || 0,
+          line_total: Math.round(it.quantity * it.unitPrice * 100) / 100,
+        }));
+        handleFieldValueChange("billing", {
+          line_items_summary: billingRows,
+          subtotal: totals.subtotal,
+          tax_amount: totals.taxAmount,
+          payable_amount: totals.total,
+        });
+      };
+
+      return (
+        <div className={gridCls}>
+          <Row label="Client" required htmlFor="inv-client-select">
+            <BookingSelect
+              id="inv-client-select"
+              label="Client"
+              value={String(liveInvoice.clientId || "")}
+              options={clientOpts}
+              searchable
+              onChange={(cid) => {
+                const c = clients.find((x: any) => String(x.id) === cid);
+                patchInv({
+                  clientId: cid,
+                  clientName: c?.name || "",
+                  clientEmail: c?.email || "",
+                  clientPhone: c?.phone || "",
+                });
+              }}
+            />
+          </Row>
+
+          <Row label="Invoice number" htmlFor="inv-num-input">
+            <input
+              id="inv-num-input"
+              className={`${inputCls} ${isSaved ? "bg-surface-muted" : ""}`}
+              readOnly={isSaved}
+              value={liveInvoice.invoiceNumber || liveInvoice.id || ""}
+              onChange={(e) => patchInv({ invoiceNumber: e.target.value })}
+            />
+          </Row>
+
+          <Row label="Issue date" htmlFor="inv-issue-date">
+            <input
+              id="inv-issue-date"
+              type="date"
+              readOnly
+              className={`${inputCls} bg-surface-muted`}
+              value={liveInvoice.issueDate || new Date().toISOString().split("T")[0]}
+            />
+          </Row>
+
+          <Row label="Due date" htmlFor="inv-due-date">
+            <input
+              id="inv-due-date"
+              type="date"
+              className={inputCls}
+              value={liveInvoice.dueDate || ""}
+              onChange={(e) => patchInv({ dueDate: e.target.value })}
+            />
+          </Row>
+
+          <Row label="Invoice category" htmlFor="inv-category-select">
+            <BookingSelect
+              id="inv-category-select"
+              label="Invoice category"
+              value={activeCategory}
+              options={categoryOpts}
+              onChange={(v) => {
+                const cat = v as "deposit" | "refund";
+                const curAmt = Math.abs(Number(liveInvoice.total) || Number(fieldValues.payable_amount) || 0);
+                const nextTot = cat === "refund" ? -curAmt : curAmt;
+                patchInv({ invoiceCategory: cat, total: nextTot, subtotal: nextTot, patientExpected: nextTot });
+              }}
+            />
+          </Row>
+
+          {activeCategory === "refund" && (
+            <Row label="Refund amount" required htmlFor="inv-refund-amount">
+              <input
+                id="inv-refund-amount"
+                type="number"
+                min="0"
+                step="0.01"
+                className={`${inputCls} tabular-nums`}
+                placeholder="0.00"
+                value={Math.abs(Number(liveInvoice.total) || 0) || ""}
+                onChange={(e) => {
+                  const val = Math.abs(parseFloat(e.target.value) || 0);
+                  const neg = val > 0 ? -Math.round(val * 100) / 100 : 0;
+                  patchInv({ total: neg, subtotal: neg, patientExpected: neg, insuranceExpected: 0 });
+                  setFieldValues((prev) => ({
+                    ...prev,
+                    subtotal: neg,
+                    payable_amount: neg,
+                  }));
+                }}
+              />
+            </Row>
+          )}
+
+          <Row label="Link with claim" htmlFor="inv-claim-select">
+            <BookingSelect
+              id="inv-claim-select"
+              label="Link with claim"
+              value={activeClaimId}
+              options={claimOpts}
+              onChange={handleClaimSelect}
+            />
+          </Row>
+        </div>
+      );
+    }
+
+    if (section.id === "sec-inv-share") {
+      const payable = Math.max(0, Math.round((Number(liveInvoice.total) || 0) * 100) / 100);
+      const insCover = Math.max(0, Math.min(payable, Math.round((Number(liveInvoice.insuranceExpected) || 0) * 100) / 100));
+      const selfPay = Math.max(0, Math.round((payable - insCover) * 100) / 100);
+      const patchShare = (nextIns: number) => {
+        const clampedIns = Math.max(0, Math.min(payable, Math.round(nextIns * 100) / 100));
+        const nextSelf = Math.max(0, Math.round((payable - clampedIns) * 100) / 100);
+        const update = {
+          insuranceExpected: clampedIns,
+          patientExpected: nextSelf,
+          insuranceExpectedEdited: true,
+          billingType: clampedIns > 0 ? ("insurance" as const) : ("cash" as const),
+        };
+        if (!isSaved) {
+          setDraftInvoice((prev) => ({ ...prev, ...update }));
+        } else {
+          updateInvoice(liveInvoice.id, update);
+        }
+      };
+      return (
+        <div className="rounded-xl border border-line bg-surface-subtle/40 p-3 space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Share</div>
+          <div className={gridCls}>
+            <Row label="Insurance cover" htmlFor="inv-share-ins">
+              <input
+                id="inv-share-ins"
+                type="number"
+                min="0"
+                max={payable}
+                step="0.01"
+                className={`${inputCls} tabular-nums`}
+                value={insCover}
+                onChange={(e) => patchShare(parseFloat(e.target.value) || 0)}
+              />
+            </Row>
+            <Row
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>Self pay</span>
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-soft text-primary-fg-600 border border-primary-subtle">fx</span>
+                </span>
+              }
+              htmlFor="inv-share-self"
+            >
+              <input
+                id="inv-share-self"
+                readOnly
+                className={`${inputCls} bg-surface-muted font-semibold tabular-nums`}
+                value={fmtMoney(selfPay)}
+              />
+            </Row>
+          </div>
+        </div>
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -1344,6 +1671,7 @@ export default function InvoiceDetailDrawer({
                     onSectionsChange={handleSectionsChange}
                     fieldValues={fieldValues}
                     onFieldValueChange={handleFieldValueChange}
+                    renderCustomSection={renderInvoiceCustomSection}
                     client={{
                       id: effectiveClientId,
                       name: liveInvoice.clientName,
@@ -1540,116 +1868,229 @@ export default function InvoiceDetailDrawer({
 
           {activeTab === "payments" && (
             <div className="p-6 space-y-6">
-              {isSaved && <UnlinkedBanner clientId={effectiveClientId} clientName={liveInvoice.clientName} />}
-              {/* Metric Summary Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
-                  <p className="text-xs text-fg-muted font-medium">TOTAL AMOUNT</p>
-                  <p className="text-xl font-bold text-fg mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(liveInvoice.total)}
-                  </p>
-                </div>
-                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
-                  <p className="text-xs text-success-fg-600 font-medium">AMOUNT PAID</p>
-                  <p className="text-xl font-bold text-success-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(effectiveAmountPaid)}
-                  </p>
-                </div>
-                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
-                  <p className="text-xs text-primary-fg-600 font-medium">BALANCE DUE</p>
-                  <p className="text-xl font-bold text-primary-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid))}
-                  </p>
-                </div>
-                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
-                  <p className="text-xs text-accent-purple-fg-600 font-medium">CLIENT CREDIT</p>
-                  <p className="text-xl font-bold text-accent-purple-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {fmtMoney(availableCredit)}
-                  </p>
-                </div>
-              </div>
+              {/* KPI Capsule Row */}
+              <MetricCapsuleRow
+                dataTestId="invoice-payments-kpi"
+                items={[
+                  {
+                    id: "total-amount",
+                    label: "TOTAL AMOUNT",
+                    value: fmtMoney(liveInvoice.total),
+                    valueColor: "var(--fg-max-alt)",
+                  },
+                  {
+                    id: "amount-paid",
+                    label: "AMOUNT PAID",
+                    value: fmtMoney(effectiveAmountPaid),
+                    valueColor: "var(--success-fg-600, #059669)",
+                  },
+                  {
+                    id: "balance-due",
+                    label: "BALANCE DUE",
+                    value: fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid)),
+                    valueColor: Math.max(0, liveInvoice.total - effectiveAmountPaid) > 0 ? "#D97706" : "var(--fg-muted)",
+                  },
+                  {
+                    id: "client-credit",
+                    label: "CLIENT CREDIT",
+                    value: fmtMoney(availableCredit),
+                    valueColor: "var(--accent-purple-fg-600, #7C3AED)",
+                  },
+                ]}
+              />
 
-              {/* Settled Payments Table Section */}
-              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-xs">
-                <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      Settled &amp; Applied Payments
-                    </h3>
-                    <p className="text-xs text-fg-muted mt-0.5">
-                      Itemized transaction records and attached receipts for {liveInvoice.id}
-                    </p>
-                  </div>
+              {/* Payments TopBar + Table wrapped in card container */}
+              <div className="bg-surface rounded-2xl border border-line p-4 space-y-4 shadow-xs">
+                <PageTopBar
+                  isBottomPanelAttached={false}
+                  searchQuery={paymentSearch}
+                  onSearchChange={setPaymentSearch}
+                  searchPlaceholder="Search payments..."
+                  filterPresets={[
+                    {
+                      id: "all",
+                      label: "All",
+                      count: displayPayments.length,
+                      isActive: paymentFilter === "all" && !paymentSearch,
+                      onClick: () => {
+                        setPaymentFilter("all");
+                        setPaymentSearch("");
+                      },
+                    },
+                    {
+                      id: "settled",
+                      label: "Settled",
+                      count: displayPayments.filter((p) => p.status !== "sample").length,
+                      isActive: paymentFilter === "settled",
+                      onClick: () => setPaymentFilter("settled"),
+                    },
+                    {
+                      id: "sample",
+                      label: "Sample",
+                      count: displayPayments.filter((p) => p.status === "sample").length,
+                      isActive: paymentFilter === "sample",
+                      onClick: () => setPaymentFilter("sample"),
+                    },
+                  ]}
+                  primaryAction={
+                    isSaved && liveInvoice.status !== "paid"
+                      ? {
+                          label: "Add Payment",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: () => setIsRecordPaymentOpen(true),
+                        }
+                      : undefined
+                  }
+                  afterPrimaryAction={
+                    <WorkflowGearDropdown
+                      entityType="payment"
+                      processId="process-payment-default"
+                      processName="Payments"
+                      extraItems={[
+                        {
+                          label: "Payment settings",
+                          icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted shrink-0" />,
+                          onClick: () => setIsDrawerPaymentSettingsOpen(true),
+                          testId: "drawer-payment-settings-menu-item",
+                        },
+                      ]}
+                      buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+                    />
+                  }
+                />
 
-                  {isSaved && liveInvoice.status !== "paid" && (
-                    <button
-                      type="button"
-                      onClick={() => setIsRecordPaymentOpen(true)}
-                      className="px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add payment
-                    </button>
-                  )}
-                </div>
-
-                <div className="p-3">
-                  <TableComponent<InvoicePaymentRecord>
-                    data={displayPayments}
+                {/* Payments Table (matches main Payments table) */}
+                <div className="overflow-hidden">
+                  <TableComponent<any>
+                    data={displayPayments
+                      .map((p: any, idx: number) => {
+                        const isRefundRow = Number(p.amount) < 0 || String(p.paymentType || "").toLowerCase() === "refund";
+                        const isDepositRow = !isRefundRow && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
+                        const entityTypeLabel = isRefundRow ? "Refund" : isDepositRow ? "Deposit" : "Invoice";
+                        const rawAllocs = Array.isArray(p.allocations) ? p.allocations : [];
+                        const origAmt = Number(p.originalAmount ?? (rawAllocs.length > 0 ? p.originalTotal ?? p.amount : p.amount)) || 0;
+                        const allocatedSum = rawAllocs.reduce((s: number, a: any) => s + (Number(a.amount) || 0), 0);
+                        const remainingBalance = isDepositRow && origAmt > 0 ? Math.max(0, Math.round((origAmt - allocatedSum) * 100) / 100) : 0;
+                        return {
+                          ...p,
+                          shortId: /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`,
+                          entityTypeLabel,
+                          clientName: liveInvoice.clientName || "Client",
+                          entityRefId: p.reference || liveInvoice.invoiceNumber || liveInvoice.id || "-",
+                          remainingBalance,
+                          isRefundRow,
+                        };
+                      })
+                      .filter((p: any) => {
+                        if (paymentFilter === "settled" && p.status === "sample") return false;
+                        if (paymentFilter === "sample" && p.status !== "sample") return false;
+                        const q = paymentSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          String(p.shortId || p.id || "").toLowerCase().includes(q) ||
+                          String(p.entityTypeLabel || "").toLowerCase().includes(q) ||
+                          String(p.method || "").toLowerCase().includes(q) ||
+                          String(p.reference || "").toLowerCase().includes(q) ||
+                          String(p.date || "").toLowerCase().includes(q) ||
+                          String(p.amount || "").toLowerCase().includes(q)
+                        );
+                      })}
                     columns={[
+                      {
+                        id: "paymentId",
+                        header: "Payment ID",
+                        render: (row) => (
+                          <span className="text-xs font-medium text-fg font-mono">
+                            {row.shortId || row.id || "-"}
+                          </span>
+                        ),
+                      },
                       {
                         id: "date",
                         header: "Date",
                         render: (row) => (
-                          <span className="text-xs font-medium text-fg-secondary">
-                            {row.date || "2026-10-10"}
+                          <span className="text-xs text-fg-secondary">
+                            {row.date || "-"}
                           </span>
                         ),
                       },
                       {
-                        id: "method",
-                        header: "Method & Type",
+                        id: "client",
+                        header: "Client",
                         render: (row) => (
-                          <div>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-fg-secondary">
-                              {row.method || "Cash"}
-                            </span>
-                            <p className="text-[10px] text-fg-subtle mt-0.5">{row.status === "sample" ? "sample_preview" : "settled_pay"}</p>
-                          </div>
-                        ),
-                      },
-                      {
-                        id: "receipt",
-                        header: "Receipt / Ref",
-                        render: (row) => (
-                          <span className="text-xs font-mono text-fg-tertiary">
-                            {row.reference || `REC-${row.id.slice(-5)}`}
+                          <span className="text-xs text-fg-secondary">
+                            {row.clientName}
                           </span>
                         ),
                       },
                       {
-                        id: "status",
-                        header: "Status",
-                        render: (row) =>
-                          row.status === "sample" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-tertiary border border-line">
-                              Sample
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200">
-                              <CheckCircle2 className="w-3 h-3 text-success-fg-600" /> Settled
-                            </span>
-                          ),
+                        id: "stage",
+                        header: "Stage",
+                        render: (row) => {
+                          if (row.status === "sample") return <span className="text-xs text-fg-subtle">-</span>;
+                          const resolved = resolvePaymentStage(row);
+                          const wfStages = resolved.workflow?.stages || getPaymentWorkflows()[0]?.stages || [];
+                          const matchedStage = resolved.stage || wfStages[0];
+                          return (
+                            <div onClick={(e) => e.stopPropagation()}>
+                              <SegmentedStageBar
+                                stages={wfStages}
+                                currentStageName={matchedStage?.name}
+                                currentStageId={matchedStage?.id}
+                                onStageSelect={(st) => {
+                                  setRecordedPaymentStage(String(row.id), st.id);
+                                  setProcessTick((t) => t + 1);
+                                }}
+                              />
+                            </div>
+                          );
+                        },
+                      },
+                      {
+                        id: "paymentType",
+                        header: "Payment Type",
+                        render: (row) => (
+                          <span className="text-xs text-fg-secondary">
+                            {row.paymentType || "Self-Pay"}
+                          </span>
+                        ),
+                      },
+                      {
+                        id: "reference",
+                        header: "Reference",
+                        render: (row) => (
+                          <span className="text-xs font-mono text-fg-secondary">
+                            {row.entityRefId}
+                          </span>
+                        ),
                       },
                       {
                         id: "amount",
                         header: "Amount",
                         align: "right",
-                        render: (row) => (
-                          <span className="text-xs font-bold text-success-fg-600 font-mono">
-                            +{fmtMoney(Number(row.amount || 0))}
-                          </span>
-                        ),
+                        render: (row) => {
+                          const amt = Number(row.amount) || 0;
+                          const isNeg = amt < 0 || row.isRefundRow;
+                          const absVal = Math.abs(amt);
+                          return (
+                            <span className={`text-xs font-semibold tabular-nums ${isNeg ? "text-rose-600" : "text-fg"}`}>
+                              {isNeg ? `-${fmtMoney(absVal)}` : fmtMoney(absVal)}
+                            </span>
+                          );
+                        },
+                      },
+                      {
+                        id: "balance",
+                        header: "Balance",
+                        align: "right",
+                        render: (row) =>
+                          row.remainingBalance > 0 ? (
+                            <span className="text-xs font-semibold tabular-nums text-primary-fg-600">
+                              {fmtMoney(row.remainingBalance)}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-fg-muted">-</span>
+                          ),
                       },
                       {
                         id: "menu",
@@ -1695,12 +2136,20 @@ export default function InvoiceDetailDrawer({
             </>
           ) : (
             <>
-              {liveInvoice.status !== "void" && (
+              {liveInvoice.status !== "void" && (() => {
+                const selfPayBal = getInvoiceCategoryBreakdown(liveInvoice, settledPayments).patientBalance;
+                return (
                 <>
                   <button
                     type="button"
+                    disabled={selfPayBal <= 0}
+                    title={selfPayBal <= 0 ? "Payment link can only be generated for remaining self-pay balance" : undefined}
                     onClick={() => setIsShareLinkOpen(true)}
-                    className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer"
+                    className={`h-9 rounded-lg border border-line px-4 text-xs font-semibold shadow-2xs ${
+                      selfPayBal <= 0
+                        ? "bg-surface-subtle text-fg-subtle opacity-60 cursor-not-allowed"
+                        : "text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+                    }`}
                   >
                     Generate Payment Link
                   </button>
@@ -1712,25 +2161,26 @@ export default function InvoiceDetailDrawer({
                   >
                     Send Invoice
                   </button>
+                  <button
+                    type="button"
+                    disabled={liveInvoice.billingType !== "insurance"}
+                    title={liveInvoice.billingType !== "insurance" ? "Create claim is only available for Insurance invoices" : undefined}
+                    onClick={() => setIsCreateClaimOpen(true)}
+                    data-testid="create-claim-from-invoice"
+                    className={`h-9 rounded-lg border border-line px-4 text-xs font-semibold shadow-2xs ${
+                      liveInvoice.billingType !== "insurance"
+                        ? "bg-surface-subtle text-fg-subtle opacity-60 cursor-not-allowed"
+                        : "text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+                    }`}
+                  >
+                    Create claim
+                  </button>
+                  {liveInvoice.status !== "paid" && (
+                    <button type="button" onClick={() => setIsRecordPaymentOpen(true)} className="h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-primary-700 cursor-pointer">Add payment</button>
+                  )}
                 </>
-              )}
-              <button
-                type="button"
-                disabled={liveInvoice.billingType !== "insurance"}
-                title={liveInvoice.billingType !== "insurance" ? "Create claim is only available for Insurance invoices" : undefined}
-                onClick={() => setIsCreateClaimOpen(true)}
-                data-testid="create-claim-from-invoice"
-                className={`h-9 rounded-lg border border-line px-4 text-xs font-semibold shadow-2xs ${
-                  liveInvoice.billingType !== "insurance"
-                    ? "bg-surface-subtle text-fg-subtle opacity-60 cursor-not-allowed"
-                    : "text-fg-secondary hover:bg-surface-subtle cursor-pointer"
-                }`}
-              >
-                Create claim
-              </button>
-              {liveInvoice.status !== "paid" && liveInvoice.status !== "void" && (
-                <button type="button" onClick={() => setIsRecordPaymentOpen(true)} className="h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-primary-700 cursor-pointer">Add payment</button>
-              )}
+              );
+              })()}
             </>
           )}
         </div>
@@ -1752,7 +2202,7 @@ export default function InvoiceDetailDrawer({
           isShareLinkOpen
             ? {
                 id: 0,
-                name: `${liveInvoice.invoiceNumber || liveInvoice.id} · ${fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid))} due`,
+                name: `${liveInvoice.invoiceNumber || liveInvoice.id} · ${fmtMoney(getInvoiceCategoryBreakdown(liveInvoice, settledPayments).patientBalance)} self-pay due`,
                 kind: "form",
                 status: "live",
               }
@@ -1760,6 +2210,7 @@ export default function InvoiceDetailDrawer({
         }
         headerLabel="GENERATE PAYMENT LINK"
         linkLabel="PAYMENT LINK"
+        paymentContext={{ invoiceId: liveInvoice.id, invoiceLabel: liveInvoice.invoiceNumber || liveInvoice.id }}
         customUrl={`https://pay.mantra-assist.mock/${liveInvoice.id}`}
         fixedClient={{
           id: effectiveClientId,
@@ -1768,7 +2219,7 @@ export default function InvoiceDetailDrawer({
           phone: liveInvoice.clientPhone || "",
         }}
         paymentAmountConfig={{
-          balanceDue: Math.max(0, Math.round((liveInvoice.total - effectiveAmountPaid) * 100) / 100),
+          balanceDue: getInvoiceCategoryBreakdown(liveInvoice, settledPayments).patientBalance,
           currencySymbol: fmtMoney(0).startsWith("₹") ? "₹" : "$",
         }}
         onClose={() => setIsShareLinkOpen(false)}
@@ -1932,6 +2383,10 @@ export default function InvoiceDetailDrawer({
             executeStageSelect(requiredFieldsModalState.targetStage);
           }
         }}
+      />
+      <PaymentSettingsDrawer
+        isOpen={isDrawerPaymentSettingsOpen}
+        onClose={() => setIsDrawerPaymentSettingsOpen(false)}
       />
     </div>
   );

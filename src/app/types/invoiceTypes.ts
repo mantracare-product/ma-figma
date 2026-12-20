@@ -37,6 +37,7 @@ export interface ClientInvoice {
   total: number;
   amountPaid: number;         // sum of all Payment records against this invoice
   paymentType?: "self_pay" | "insurance" | "write_off";
+  invoiceCategory?: "deposit" | "refund";
   createdAt: string;
   createdBy: "system" | string;   // "system" = call-flow/automated, else a user id/name
   dueDate: string;
@@ -84,6 +85,8 @@ export interface Payment {
   amount: number;
   method: "card_on_file" | "cash" | "check" | "external_terminal" | "payment_link" | "bank_transfer" | "credit_balance";
   paymentType: "self_pay" | "insurance" | "write_off";
+  /** Set when the money came through a generated payment link (the Payment entity that link belongs to). */
+  paymentEntityId?: string;
   paymentDate: string;   // ISO date
   note?: string;
   receiptNumber?: string;

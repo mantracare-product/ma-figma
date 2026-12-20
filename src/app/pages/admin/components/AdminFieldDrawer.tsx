@@ -75,6 +75,8 @@ import {
   resolveColumnsOrSubFields,
 } from "../../../context/FieldRegistryContext";
 import { AdminScopingRulesEditor } from "./AdminScopingRulesEditor";
+import { AdminControlAccordion } from "./AdminControlAccordion";
+import { summarizeOptionScope } from "../../../../lib/optionScope";
 import { getStoredProcesses, Process, PROCESS_STORE_EVENT, getWorkflowsForModule } from "../../../../lib/useProcessStore";
 import { getStoredTeamMembers, TeamMember, TEAM_STORE_EVENT } from "../../../../lib/teamStore";
 import { getStoredDepartments } from "../../../../lib/departmentStore";
@@ -111,6 +113,7 @@ export const MODULE_OPTIONS: { label: string; value: Exclude<FieldModule, "deal"
   { label: "Service",      value: "service" },
   { label: "Invoice",      value: "invoice" },
   { label: "Insurance & Claims", value: "claim" },
+  { label: "Payment",      value: "payment" },
   { label: "Organization", value: "organization" },
   { label: "Team Member",  value: "teamMember" },
 ];
@@ -133,6 +136,7 @@ export type PrimaryFieldTypeCategory =
   | "crm_bind"
   | "media"
   | "signature"
+  | "chart"
   | "user";
 
 const CONSOLIDATED_FIELD_TYPES: {
@@ -176,6 +180,7 @@ const CONSOLIDATED_FIELD_TYPES: {
       { id: "crm_bind", label: "Link to Mantra Entities", description: "Dynamically link to team members, clients, or services" },
       { id: "media", label: "Media Attach", description: "Image, document, or audio upload attachments" },
       { id: "signature", label: "Digital Signature", description: "Interactive touchscreen drawing signature pad" },
+      { id: "chart", label: "Charts", description: "Upload an image and mark it up on an open canvas (body charts, EHR diagrams)" },
     ],
   },
 ];
@@ -228,13 +233,21 @@ function OptionRowMenu({
   onToggleDefault,
   onDelete,
   disabled = false,
+  scopingRules,
+  onScopingRulesChange,
+  parentRules,
 }: {
   isDefault?: boolean;
   onToggleDefault: () => void;
   onDelete: () => void;
   disabled?: boolean;
+  /** Option-level admin scope (industries + countries), limited to the field's scope */
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
+  parentRules?: ScopingRule[];
 }) {
   const [open, setOpen] = useState(false);
+  const [scopeOpen, setScopeOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -279,6 +292,17 @@ function OptionRowMenu({
 
   return (
     <>
+      {scopingRules && scopingRules.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setScopeOpen(true)}
+          title={summarizeOptionScope(scopingRules)}
+          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-accent-indigo-50 text-accent-indigo-fg-600 border border-accent-indigo-200 shrink-0 cursor-pointer"
+        >
+          <Globe className="w-2.5 h-2.5" />
+          <span>{scopingRules.length} scope{scopingRules.length > 1 ? "s" : ""}</span>
+        </button>
+      )}
       <button
         ref={buttonRef}
         type="button"
@@ -325,6 +349,19 @@ function OptionRowMenu({
               />
               <span>{isDefault ? "Remove Default" : "Set as Default"}</span>
             </button>
+            {onScopingRulesChange && (
+              <button
+                type="button"
+                onClick={() => {
+                  setScopeOpen(true);
+                  setOpen(false);
+                }}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5 shrink-0 text-fg-subtle" />
+                <span>Option Scope{scopingRules && scopingRules.length > 0 ? ` (${scopingRules.length})` : ""}</span>
+              </button>
+            )}
             <div className="my-1 border-t border-line-subtle" />
             <button
               type="button"
@@ -340,6 +377,95 @@ function OptionRowMenu({
           </div>,
           document.body
         )}
+
+      {scopeOpen && onScopingRulesChange && (
+        <OptionScopeModal
+          scopingRules={scopingRules}
+          parentRules={parentRules}
+          onChange={onScopingRulesChange}
+          onClose={() => setScopeOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function OptionScopeModal({
+  scopingRules,
+  parentRules,
+  onChange,
+  onClose,
+}: {
+  scopingRules?: ScopingRule[];
+  parentRules?: ScopingRule[];
+  onChange: (rules: ScopingRule[]) => void;
+  onClose: () => void;
+}) {
+  return createPortal(
+          <div
+            className="fixed inset-0 z-[100060] flex items-center justify-center bg-black/40 p-4"
+            onClick={() => onClose()}
+          >
+            <div
+              className="w-full max-w-md max-h-[85vh] overflow-y-auto bg-surface border border-line rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-3 border-b border-line flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-fg">Option Scope</p>
+                  <p className="text-xs text-fg-muted">
+                    Show this option only for the industries and countries below. Limited to the field&apos;s admin scope; leave empty to inherit it.
+                  </p>
+                </div>
+                <button type="button" onClick={() => onClose()} className="p-1 text-fg-subtle hover:text-fg cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-4">
+                <AdminScopingRulesEditor
+                  rules={scopingRules || []}
+                  onChange={onChange}
+                  parentRules={parentRules}
+                />
+              </div>
+              <div className="px-4 py-3 border-t border-line flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onClose()}
+                  className="px-3 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-lg cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>,
+    document.body
+  );
+}
+
+/** Compact icon button + modal for table-style option rows. */
+function OptionScopeButton({
+  scopingRules,
+  parentRules,
+  onChange,
+}: {
+  scopingRules?: ScopingRule[];
+  parentRules?: ScopingRule[];
+  onChange: (rules: ScopingRule[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const count = scopingRules?.length || 0;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        title={count ? summarizeOptionScope(scopingRules) : "Set option scope (industries & countries)"}
+        className={`p-1 rounded cursor-pointer transition-colors ${count ? "text-accent-indigo-fg-600 bg-accent-indigo-50" : "text-fg-faint hover:text-fg-muted"}`}
+      >
+        <Globe className="w-3.5 h-3.5" />
+      </button>
+      {open && <OptionScopeModal scopingRules={scopingRules} parentRules={parentRules} onChange={onChange} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -1243,6 +1369,7 @@ function resolvePrimaryCategory(f: FieldDefinition): PrimaryFieldTypeCategory {
   if (t === "crm_bind") return "crm_bind";
   if (t === "file") return "media";
   if (t === "signature" || t === "drawing") return "signature";
+  if (t === "chart") return "chart";
   if (t === "user") return "user";
   if (t === "list_select" || t === "list_open" || t === "select" || t === "multiselect" || t === "list") return "list";
   return "text";
@@ -1535,6 +1662,8 @@ export interface AdminFieldDrawerProps {
   isScribeSeed?: boolean;
   isAdmin?: boolean;
   hideAdminControls?: boolean;
+  /** True only on the /admin fields page: shows Admin Control (scope + permissions). Client-side modals never show it. */
+  adminRoute?: boolean;
   lockModule?: boolean;
   lockCategory?: boolean;
   initialCategory?: PrimaryFieldTypeCategory;
@@ -1562,6 +1691,7 @@ export function AdminFieldDrawer({
   isScribeSeed = false,
   isAdmin = true,
   hideAdminControls = false,
+  adminRoute = false,
   lockModule = false,
   lockCategory = false,
   initialCategory,
@@ -2088,6 +2218,7 @@ export function AdminFieldDrawer({
                  form.listValueType === "email" ? "email" :
                  form.listValueType === "rating" ? "rating" :
                  form.listValueType === "signature" ? "signature" :
+                 form.listValueType === "chart" ? "chart" :
                  form.listValueType === "media" ? "file" :
                  form.listValueType === "user" ? "user" :
                  form.listValueType === "crm_bind" ? "crm_bind" :
@@ -2247,6 +2378,8 @@ export function AdminFieldDrawer({
         return "file";
       case "signature":
         return "signature";
+      case "chart":
+        return "chart";
       case "user":
         return "user";
       case "list":
@@ -2706,7 +2839,7 @@ export function AdminFieldDrawer({
 
           {/* 1B. Workflow Selector (shown for workflow modules: process, appointment, invoice, claim) */}
           {(() => {
-            const isWfModule = ["process", "appointment", "invoice", "claim"].some(
+            const isWfModule = ["process", "appointment", "invoice", "claim", "payment"].some(
               (m) => form.selectedModules.includes(m as any) || form.module === m
             );
             if (!isWfModule) return null;
@@ -2719,7 +2852,9 @@ export function AdminFieldDrawer({
               ? "invoice"
               : form.module === "claim"
               ? "claim"
-              : (form.selectedModules.find((m) => ["process", "appointment", "invoice", "claim"].includes(m)) || "process");
+              : form.module === "payment"
+              ? "payment"
+              : (form.selectedModules.find((m) => ["process", "appointment", "invoice", "claim", "payment"].includes(m)) || "process");
 
             const workflowNoun = targetWfModule === "process"
               ? "Process"
@@ -2727,6 +2862,8 @@ export function AdminFieldDrawer({
               ? "Appointment"
               : targetWfModule === "invoice"
               ? "Invoice"
+              : targetWfModule === "payment"
+              ? "Payment"
               : "Claim";
 
             const entityWorkflows = getWorkflowsForModule(targetWfModule, allProcesses);
@@ -2951,6 +3088,30 @@ export function AdminFieldDrawer({
               </div>
             );
           })()}
+
+          {/* Admin Control: only on the /admin fields route (scope = which organisations get this field) */}
+          {adminRoute && (
+            <div>
+              <AdminControlAccordion
+                scopingRules={form.scopingRules}
+                onScopingRulesChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
+                isReadOnly={isReadOnly}
+                scopeTooltip="Define which tenant organizations get this field, by industry category, industries and countries."
+                permissions={{
+                  canHide: form.permissions.canHide !== false,
+                  canEdit: form.permissions.canEdit !== false,
+                  canAdd: form.permissions.canAddOptions !== false,
+                  canDelete: form.permissions.canDelete !== false,
+                }}
+                onPermissionsChange={(pm) =>
+                  setForm((p) => ({
+                    ...p,
+                    permissions: { ...p.permissions, ...pm, canAddOptions: pm.canAdd !== false, canAdd: pm.canAdd !== false },
+                  }))
+                }
+              />
+            </div>
+          )}
 
           {/* 2. Field Name */}
           <div>
@@ -4362,6 +4523,7 @@ export function AdminFieldDrawer({
                     { value: "service", label: "Services (Treatments & Catalog)" },
                     { value: "invoice", label: "Invoices (Billing & Receipts)" },
                     { value: "claim", label: "Insurance & Claims (Claims & Billing)" },
+                    { value: "payment", label: "Payments (Payment links & Receipts)" },
                     { value: "organization", label: "Organizations (Accounts & Companies)" },
                     { value: "teamMember", label: "Team Members (Staff & Providers)" },
                   ]}
@@ -4640,6 +4802,9 @@ export function AdminFieldDrawer({
                                     <ChevronDown className="w-3.5 h-3.5" />
                                   </button>
                                   <OptionRowMenu
+                                    scopingRules={opt.scopingRules}
+                                    parentRules={form.scopingRules}
+                                    onScopingRulesChange={adminRoute ? (r) => updateOption(idx, { scopingRules: r }) : undefined}
                                     isDefault={opt.isDefault}
                                     onToggleDefault={() => {
                                       const isCurrentlyDefault = opt.isDefault;
@@ -4761,6 +4926,9 @@ export function AdminFieldDrawer({
                                   <ChevronDown className="w-3.5 h-3.5" />
                                 </button>
                                 <OptionRowMenu
+                                  scopingRules={opt.scopingRules}
+                                  parentRules={form.scopingRules}
+                                  onScopingRulesChange={adminRoute ? (r) => updateOption(idx, { scopingRules: r }) : undefined}
                                   isDefault={opt.isDefault}
                                   onToggleDefault={() => {
                                     const isCurrentlyDefault = opt.isDefault;
@@ -5057,6 +5225,9 @@ export function AdminFieldDrawer({
                                   <ChevronDown className="w-3.5 h-3.5" />
                                 </button>
                                 <OptionRowMenu
+                                  scopingRules={opt.scopingRules}
+                                  parentRules={form.scopingRules}
+                                  onScopingRulesChange={adminRoute ? (r) => updateOption(idx, { scopingRules: r }) : undefined}
                                   isDefault={opt.isDefault}
                                   onToggleDefault={() => {
                                     const isCurrentlyDefault = opt.isDefault;
@@ -5509,6 +5680,7 @@ export function AdminFieldDrawer({
                                       <td className="px-2 py-1.5 text-center">
                                         {!isReadOnly && (
                                           <div className="flex items-center justify-center gap-0.5">
+                                            {adminRoute && <OptionScopeButton scopingRules={opt.scopingRules} parentRules={form.scopingRules} onChange={(r) => updateOption(optIdx, { scopingRules: r })} />}
                                             <button
                                               type="button"
                                               disabled={optIdx === 0}
@@ -5910,6 +6082,7 @@ export function AdminFieldDrawer({
                                     {!isReadOnly && (
                                       <td className="px-2 py-1.5 text-center">
                                         <div className="flex items-center justify-center gap-0.5">
+                                          {adminRoute && <OptionScopeButton scopingRules={opt.scopingRules} parentRules={form.scopingRules} onChange={(r) => updateOption(optIdx, { scopingRules: r })} />}
                                           <button
                                             type="button"
                                             disabled={optIdx === 0}
@@ -6059,7 +6232,7 @@ export function AdminFieldDrawer({
           )}
 
           {/* Placeholder for standard non-composite fields */}
-          {form.primaryCategory !== "composite" && form.primaryCategory !== "signature" && (
+          {form.primaryCategory !== "composite" && form.primaryCategory !== "signature" && form.primaryCategory !== "chart" && (
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
                 <label className="block text-xs font-semibold text-fg-secondary">
@@ -6097,7 +6270,7 @@ export function AdminFieldDrawer({
           </div>
 
           {/* 5. Default Value Configurator (Not shown for lists as defaults are configured per-option) */}
-          {!isReadOnly && form.primaryCategory !== "signature" && form.primaryCategory !== "media" && form.primaryCategory !== "new_list" && form.primaryCategory !== "list" && (
+          {!isReadOnly && form.primaryCategory !== "signature" && form.primaryCategory !== "chart" && form.primaryCategory !== "media" && form.primaryCategory !== "new_list" && form.primaryCategory !== "list" && (
             <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
@@ -6598,132 +6771,6 @@ export function AdminFieldDrawer({
                     )}
                   </div>
 
-                  {/* Admin Control (Scope Rules + Permissions) */}
-                  {isAdmin && !hideAdminControls && initialModule !== "client" && (
-                    <div className="pt-3 border-t border-line-subtle space-y-2.5">
-                      <div className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider mb-1">
-                        Admin Controls
-                      </div>
-
-                      {/* Scope Rules Accordion */}
-                      <div className="border border-line rounded-lg overflow-hidden bg-surface-subtle/50">
-                        <button
-                          type="button"
-                          onClick={() => setScopeDropdownOpen((v) => !v)}
-                          className="w-full px-3 py-2 bg-surface-subtle hover:bg-surface-muted/80 flex items-center justify-between text-left transition-colors cursor-pointer"
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <Globe className="w-3.5 h-3.5 text-fg-tertiary shrink-0" />
-                            <span className="text-xs font-semibold text-fg-soft">Scope Rules</span>
-                            <span onClick={(e) => e.stopPropagation()}>
-                              <InfoTooltip text="Define which tenant organizations have visibility to this field." size="sm" />
-                            </span>
-                          </div>
-                          <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        {scopeDropdownOpen && (
-                          <div className="p-3 border-t border-line bg-surface">
-                            <AdminScopingRulesEditor
-                              rules={form.scopingRules}
-                              onChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
-                              isReadOnly={isReadOnly}
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Permissions Accordion */}
-                      <div className="border border-line rounded-lg overflow-hidden bg-surface-subtle/50">
-                        <button
-                          type="button"
-                          onClick={() => setPermissionsDropdownOpen((v) => !v)}
-                          className="w-full px-3 py-2 bg-surface-subtle hover:bg-surface-muted/80 flex items-center justify-between text-left transition-colors cursor-pointer"
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <Lock className="w-3.5 h-3.5 text-fg-tertiary shrink-0" />
-                            <span className="text-xs font-semibold text-fg-soft">Permissions</span>
-                            <span onClick={(e) => e.stopPropagation()}>
-                              <InfoTooltip text="Configure what tenant users are permitted to do with this field." size="sm" />
-                            </span>
-                          </div>
-                          <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        {permissionsDropdownOpen && (
-                          <div className="p-3 border-t border-line bg-surface">
-                            <div className="grid grid-cols-2 gap-3">
-                              <div className="flex items-center">
-                                <label className={`flex items-center gap-1.5 select-none ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
-                                  <input
-                                    type="checkbox"
-                                    checked={form.permissions.canHide !== false}
-                                    disabled={isReadOnly}
-                                    onChange={(e) => setForm((p) => ({
-                                      ...p,
-                                      permissions: { ...p.permissions, canHide: e.target.checked }
-                                    }))}
-                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                  />
-                                  <span className="text-xs font-medium text-fg-soft">Hide</span>
-                                </label>
-                                <InfoTooltip text="Tenant users can choose to show or hide this field in workspace views." size="sm" />
-                              </div>
-
-                              <div className="flex items-center">
-                                <label className={`flex items-center gap-1.5 select-none ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
-                                  <input
-                                    type="checkbox"
-                                    checked={form.permissions.canEdit !== false}
-                                    disabled={isReadOnly}
-                                    onChange={(e) => setForm((p) => ({
-                                      ...p,
-                                      permissions: { ...p.permissions, canEdit: e.target.checked }
-                                    }))}
-                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                  />
-                                  <span className="text-xs font-medium text-fg-soft">Edit</span>
-                                </label>
-                                <InfoTooltip text="Tenant users can customize the label, placeholder, and configuration of this field." size="sm" />
-                              </div>
-
-                              <div className="flex items-center">
-                                <label className={`flex items-center gap-1.5 select-none ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
-                                  <input
-                                    type="checkbox"
-                                    checked={form.permissions.canAddOptions !== false}
-                                    disabled={isReadOnly}
-                                    onChange={(e) => setForm((p) => ({
-                                      ...p,
-                                      permissions: { ...p.permissions, canAdd: e.target.checked, canAddOptions: e.target.checked }
-                                    }))}
-                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                  />
-                                  <span className="text-xs font-medium text-fg-soft">Add Options</span>
-                                </label>
-                                <InfoTooltip text="Tenant users can add custom options on top of admin-configured choices." size="sm" />
-                              </div>
-
-                              <div className="flex items-center">
-                                <label className={`flex items-center gap-1.5 select-none ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
-                                  <input
-                                    type="checkbox"
-                                    checked={form.permissions.canDelete !== false}
-                                    disabled={isReadOnly}
-                                    onChange={(e) => setForm((p) => ({
-                                      ...p,
-                                      permissions: { ...p.permissions, canDelete: e.target.checked }
-                                    }))}
-                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
-                                  />
-                                  <span className="text-xs font-medium text-fg-soft">Delete</span>
-                                </label>
-                                <InfoTooltip text="Field can be deleted by the user from workspace views (retained in Admin)." size="sm" />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
             </div>

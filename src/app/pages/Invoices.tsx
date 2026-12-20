@@ -27,6 +27,17 @@ import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import RecordPaymentModal from "../components/invoices/RecordPaymentModal";
 import PaymentSettingsDrawer from "../components/invoices/PaymentSettingsDrawer";
 import PaymentDetailDrawer from "../components/invoices/PaymentDetailDrawer";
+import TestPaymentPopup from "../components/payments/TestPaymentPopup";
+import { StagePill } from "../components/common/StagePill";
+import { getInvoiceCategoryBreakdown } from "../../lib/invoiceBalance";
+import {
+  PAYMENT_ENTITIES_EVENT,
+  getPaymentEntities,
+  getPaymentWorkflows,
+  setPaymentStage,
+  stageOfPayment,
+  workflowOfPayment,
+} from "../../lib/paymentWorkflow";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import SendInvoiceDrawer from "../components/invoices/SendInvoiceDrawer";
 import { openLinkPayment } from "../components/payments/LinkPaymentDrawer";
@@ -69,6 +80,7 @@ import { fmtMoney } from "../../lib/regionMoney";
 import { displayInvoicePaymentMode, whoPays } from "../../lib/invoiceWhoPays";
 import { getStoredClaims } from "../../lib/claimsStore";
 import { getActivePaymentMethods } from "../../lib/paymentSettingsStore";
+import MetricCapsuleRow from "../components/ui/MetricCapsuleRow";
 
 export default function Invoices() {
   const navigate = useNavigate();
@@ -92,9 +104,45 @@ export default function Invoices() {
 
   const [storedProcesses, setStoredProcesses] = useState<Process[]>(getStoredProcesses);
   const [storeTick, setStoreTick] = useState(0);
+  const [recordedStageOverrides, setRecordedStageOverrides] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("ma_recorded_payment_stages_v1") || "{}") || {};
+    } catch {
+      return {};
+    }
+  });
+  const updateRecordedPaymentStage = (paymentId: string, stageId: string) => {
+    setRecordedStageOverrides((prev) => {
+      const next = { ...prev, [paymentId]: stageId };
+      try {
+        localStorage.setItem("ma_recorded_payment_stages_v1", JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent("ma_recorded_payment_stages_updated"));
+      } catch {}
+      return next;
+    });
+  };
+  useEffect(() => {
+    const h = () => {
+      try {
+        setRecordedStageOverrides(JSON.parse(localStorage.getItem("ma_recorded_payment_stages_v1") || "{}") || {});
+      } catch {}
+    };
+    window.addEventListener("ma_recorded_payment_stages_updated", h);
+    return () => window.removeEventListener("ma_recorded_payment_stages_updated", h);
+  }, []);
   const [liveInvoices, setLiveInvoices] = useState<ClientInvoice[]>(() => invoiceService.getInvoices());
   const [isPaymentSettingsOpen, setIsPaymentSettingsOpen] = useState(false);
   const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<any | null>(null);
+  const [paymentStageFilter, setPaymentStageFilter] = useState<string>("all");
+  const [selectedPaymentWorkflowId, setSelectedPaymentWorkflowId] = useState<string>("");
+  // Payments made from a generated payment link (workflow entities)
+  const [paymentEntityTick, setPaymentEntityTick] = useState(0);
+  const [testPaymentId, setTestPaymentId] = useState<string | null>(null);
+  useEffect(() => {
+    const h = () => setPaymentEntityTick((t) => t + 1);
+    window.addEventListener(PAYMENT_ENTITIES_EVENT, h);
+    return () => window.removeEventListener(PAYMENT_ENTITIES_EVENT, h);
+  }, []);
   const [shareLinkInvoice, setShareLinkInvoice] = useState<ClientInvoice | null>(null);
   const [sendInvoiceTarget, setSendInvoiceTarget] = useState<ClientInvoice | null>(null);
 
@@ -135,44 +183,10 @@ export default function Invoices() {
   }, [liveInvoices, contextInvoices, storeTick]);
 
   const getInvoicePaidBreakdown = (inv: ClientInvoice) => {
-    let patientPaid = 0;
-    let insurancePaid = 0;
-    let matchedCount = 0;
-    allContextPayments.forEach((p: any) => {
-      let amt = 0;
-      if (Array.isArray(p.allocations) && p.allocations.length > 0) {
-        const alloc = p.allocations.find((a: any) => a.invoiceId === inv.id);
-        if (!alloc) return;
-        amt = Number(alloc.amount) || 0;
-      } else if (p.invoiceId === inv.id) {
-        amt = Number(p.amount) || 0;
-      } else {
-        return;
-      }
-      matchedCount += 1;
-      const isIns =
-        String(p.paymentType || "").toLowerCase() === "insurance" ||
-        Boolean(p.insurerName || p.insurancePayer);
-      if (isIns) {
-        insurancePaid += amt;
-      } else {
-        patientPaid += amt;
-      }
-    });
-    const itemizedSum = Math.round((patientPaid + insurancePaid) * 100) / 100;
-    const totalPaid = Math.max(Number(inv.amountPaid) || 0, itemizedSum);
-    if (matchedCount === 0 && totalPaid > 0) {
-      patientPaid = totalPaid;
-    }
-    const balance =
-      inv.status === "paid" || inv.status === "void"
-        ? 0
-        : Math.round(Math.max(0, (Number(inv.total) || 0) - totalPaid) * 100) / 100;
+    const bd = getInvoiceCategoryBreakdown(inv, allContextPayments);
     return {
-      patientPaid: Math.round(patientPaid * 100) / 100,
-      insurancePaid: Math.round(insurancePaid * 100) / 100,
-      totalPaid: Math.round(totalPaid * 100) / 100,
-      balance,
+      ...bd,
+      balance: bd.totalBalance,
     };
   };
 
@@ -502,33 +516,6 @@ export default function Invoices() {
           </div>
         </PageHeader>
 
-        {/* Stats Cards — thin capsule style matching WebForms */}
-        <div className="mtb-kpi-strip grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOTAL INVOICED</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), totalInvoiced)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.length} inv</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OUTSTANDING</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), outstandingAmount)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{outstandingInvoices.length} due</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OVERDUE COUNT</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: overdueCount > 0 ? "#E11D48" : "#020817" }}>{overdueCount}</span>
-            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{overdueCount > 0 ? "Needs action" : "All clear"}</span>
-          </div>
-          <button
-            type="button"
-            data-testid="unlinked-chip"
-            onClick={() => setViewMode("unlinked")}
-            className={`rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer shadow-xs transition-colors ${unlinkedRows.length ? "bg-warning-50 border-warning-300 hover:bg-warning-100" : "bg-surface border-border hover:bg-surface-subtle"}`}
-          >
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: unlinkedRows.length ? "var(--chip-warn-fg, #92400E)" : "var(--chip-idle-fg, #94A3B8)" }}>UNLINKED PAYMENTS ({unlinkedRows.length})</span>
-            <span className="text-base font-bold flex-1 text-right" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0))}</span>
-          </button>
-        </div>
         {!hasInvoiceAutomation() && (
           <div className="flex items-center justify-between px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 shadow-2xs">
             <span className="flex items-center gap-2">
@@ -567,7 +554,35 @@ export default function Invoices() {
                   ))}
                 </SelectContent>
               </Select>
-            ) : undefined
+            ) : viewMode === "payments" ? (() => {
+              const payWfs = getPaymentWorkflows();
+              if (payWfs.length === 0) return undefined;
+              const activePayWf = payWfs.find((w) => w.id === selectedPaymentWorkflowId) || payWfs[0];
+              return (
+                <Select
+                  value={activePayWf.id}
+                  onValueChange={(id) => {
+                    setSelectedPaymentWorkflowId(id);
+                    setPaymentStageFilter("all");
+                  }}
+                >
+                  <SelectTrigger
+                    aria-label="Payment workflow"
+                    className="h-[34px] px-3 rounded-lg border-border bg-surface text-xs font-semibold text-fg-secondary shadow-2xs w-auto min-w-[140px] max-md:min-w-0"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <SelectValue placeholder="Workflow" />
+                  </SelectTrigger>
+                  <SelectContent className="z-[999999] rounded-xl border-line bg-surface shadow-lg">
+                    {payWfs.map((wf) => (
+                      <SelectItem key={wf.id} value={wf.id} className="text-xs rounded-lg cursor-pointer">
+                        {wf.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              );
+            })() : undefined
           }
           activeMode={viewMode}
           onModeChange={(m) => setViewMode(m as typeof viewMode)}
@@ -656,6 +671,86 @@ export default function Invoices() {
             />
           }
         />
+
+        {/* KPI capsules (below the page top bar): Unified MetricCapsuleRow for both Payments and Invoices */}
+        {viewMode === "payments" ? (() => {
+          const payWorkflows = getPaymentWorkflows();
+          const activePayWf = payWorkflows.find((w) => w.id === selectedPaymentWorkflowId) || payWorkflows[0];
+          const payStages = activePayWf?.stages || [];
+          const payEntities = getPaymentEntities();
+          const stageCounts = new Map<string, { count: number; total: number }>();
+          payStages.forEach((st) => stageCounts.set(st.id, { count: 0, total: 0 }));
+
+          payEntities.forEach((ent) => {
+            const wf = workflowOfPayment(ent, payWorkflows);
+            const st = stageOfPayment(ent, payWorkflows) || wf.stages[0];
+            if (!st) return;
+            const cur = stageCounts.get(st.id) || { count: 0, total: 0 };
+            stageCounts.set(st.id, { count: cur.count + 1, total: cur.total + (Number(ent.amount) || 0) });
+          });
+
+          allContextPayments.forEach((p: any) => {
+            const overrideId = recordedStageOverrides[String(p.id)];
+            const st =
+              payStages.find((s) => s.id === (overrideId || p.stageId) || s.name.toLowerCase() === String(p.status || "").toLowerCase()) ||
+              payStages.find((s) => s.systemCategory === "completed") ||
+              payStages[0];
+            if (!st) return;
+            const cur = stageCounts.get(st.id) || { count: 0, total: 0 };
+            stageCounts.set(st.id, { count: cur.count + 1, total: cur.total + (Number(p.amount) || 0) });
+          });
+
+          return (
+            <MetricCapsuleRow
+              items={payStages.map((st) => {
+                const stat = stageCounts.get(st.id) || { count: 0, total: 0 };
+                return {
+                  id: st.id,
+                  dotColor: st.color || "#64748B",
+                  label: st.name,
+                  value: money(currentRegion(), stat.total),
+                  subLabel: `${stat.count}`,
+                  isActive: paymentStageFilter === st.id,
+                  onClick: () => setPaymentStageFilter((prev) => (prev === st.id ? "all" : st.id)),
+                };
+              })}
+            />
+          );
+        })() : (
+          <MetricCapsuleRow
+            items={[
+              {
+                id: "total-invoiced",
+                label: "TOTAL INVOICED",
+                value: money(currentRegion(), totalInvoiced),
+                subLabel: `${invoices.length} inv`,
+              },
+              {
+                id: "outstanding",
+                label: "OUTSTANDING",
+                value: money(currentRegion(), outstandingAmount),
+                subLabel: `${outstandingInvoices.length} due`,
+              },
+              {
+                id: "overdue-count",
+                label: "OVERDUE COUNT",
+                value: overdueCount,
+                valueColor: overdueCount > 0 ? "#E11D48" : "#020817",
+                subLabel: overdueCount > 0 ? "Needs action" : "All clear",
+              },
+              {
+                id: "unlinked-payments",
+                dataTestId: "unlinked-chip",
+                label: `UNLINKED PAYMENTS (${unlinkedRows.length})`,
+                value: money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0)),
+                onClick: () => setViewMode("unlinked"),
+                className: unlinkedRows.length
+                  ? "!bg-warning-50 !border-warning-300 hover:!bg-warning-100"
+                  : "",
+              },
+            ]}
+          />
+        )}
 
         {/* Unified DataExportModal */}
         <DataExportModal
@@ -776,32 +871,62 @@ export default function Invoices() {
                 ),
               },
               {
-                id: "patientPays",
-                header: "Patient Paid",
+                id: "patientAmount",
+                header: "Patient Amount",
                 align: "right",
                 render: (inv) => (
                   <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                    {money(currentRegion(), getInvoicePaidBreakdown(inv).patientPaid)}
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).patientAmount)}
                   </span>
                 ),
               },
               {
-                id: "insurancePays",
-                header: "Insurance Paid",
+                id: "patientBalance",
+                header: "Patient Balance",
                 align: "right",
                 render: (inv) => (
                   <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                    {money(currentRegion(), getInvoicePaidBreakdown(inv).insurancePaid)}
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).patientBalance)}
+                  </span>
+                ),
+              },
+              {
+                id: "insuranceAmount",
+                header: "Insurance Amount",
+                align: "right",
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).insuranceAmount)}
+                  </span>
+                ),
+              },
+              {
+                id: "insuranceBalance",
+                header: "Insurance Balance",
+                align: "right",
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).insuranceBalance)}
+                  </span>
+                ),
+              },
+              {
+                id: "writeOff",
+                header: "Write Off",
+                align: "right",
+                render: (inv) => (
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).writeOff)}
                   </span>
                 ),
               },
               {
                 id: "balance",
-                header: "Balance",
+                header: "Total Balance",
                 align: "right",
                 render: (inv) => (
-                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
-                    {money(currentRegion(), getInvoicePaidBreakdown(inv).balance)}
+                  <span className="font-semibold text-xs text-fg font-mono tabular-nums">
+                    {money(currentRegion(), getInvoicePaidBreakdown(inv).totalBalance)}
                   </span>
                 ),
               },
@@ -815,16 +940,6 @@ export default function Invoices() {
                     style={{ color: inv.status === "overdue" ? "var(--danger-fg-600)" : "var(--fg-tertiary)", fontFamily: "Outfit, sans-serif" }}
                   >
                     {inv.dueDate}
-                  </span>
-                ),
-              },
-              {
-                id: "paymentMode",
-                header: "Payment Mode",
-                align: "left",
-                render: (inv) => (
-                  <span className="text-xs font-medium text-fg-secondary" data-testid={`inv-payment-mode-${inv.id}`}>
-                    {displayInvoicePaymentMode(inv, getPaymentsByInvoice(inv.id), currentRegion())}
                   </span>
                 ),
               },
@@ -843,7 +958,6 @@ export default function Invoices() {
                 id: "activity",
                 header: "Activity",
                 align: "left",
-                defaultVisible: false,
                 render: (inv) => (
                   <TableActivityCell
                     clientId={inv.clientId}
@@ -952,7 +1066,8 @@ export default function Invoices() {
             }
           });
 
-          const paymentRows = allContextPayments
+          const recordedPaymentRows = allContextPayments
+            .filter((p: any) => !p.paymentEntityId)
             .map((p: any, idx: number) => {
               const matchedInv = invoices.find((inv) => inv.id === p.invoiceId);
               const clientName =
@@ -963,9 +1078,12 @@ export default function Invoices() {
               const shortId = /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`;
               const amt = Number(p.amount) || 0;
               const isRefundRow = amt < 0 || String(p.paymentType || "").toLowerCase() === "refund";
-              const hasAllocations = Array.isArray(p.allocations) && p.allocations.length > 0;
+              const rawAllocs = Array.isArray(p.allocations) ? p.allocations : [];
+              const rawRefAllocs = Array.isArray(p.refundAllocations) ? p.refundAllocations : [];
+              const combinedAllocs = [...rawAllocs, ...rawRefAllocs];
+              const hasAllocations = combinedAllocs.length > 0;
               const isUnlinkedRow =
-                !hasAllocations && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
+                !isRefundRow && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
               const entityTypeLabel = isRefundRow
                 ? "Refund"
                 : isUnlinkedRow
@@ -976,7 +1094,7 @@ export default function Invoices() {
                 (refundedAmountByPaymentId.get(String(p.id)) || 0) +
                 (shortId !== String(p.id) ? refundedAmountByPaymentId.get(shortId) || 0 : 0);
               const allocatedSum = hasAllocations
-                ? p.allocations.reduce((s: number, a: any) => s + (Number(a.amount) || 0), 0)
+                ? combinedAllocs.reduce((s: number, a: any) => s + Math.abs(Number(a.amount) || 0), 0)
                 : isUnlinkedRow
                 ? 0
                 : amt;
@@ -987,9 +1105,9 @@ export default function Invoices() {
               const isFullyRefunded = !isRefundRow && amt > 0 && refundedAmt > 0 && remainingBalance <= 0;
 
               let entityRefId = "-";
-              if (entityTypeLabel === "Invoice") {
+              if (entityTypeLabel === "Invoice" || (entityTypeLabel === "Deposit" && hasAllocations)) {
                 if (hasAllocations) {
-                  entityRefId = p.allocations
+                  entityRefId = combinedAllocs
                     .map((a: any) => {
                       const invMatch = invoices.find((inv) => inv.id === a.invoiceId);
                       return invMatch?.invoiceNumber || a.invoiceNumber || a.invoiceId;
@@ -1010,6 +1128,7 @@ export default function Invoices() {
               return {
                 ...p,
                 shortId,
+                sortTime: Date.parse(p.createdAt || p.paidAt || p.date || "") || 0,
                 date:
                   p.date ||
                   (p.paidAt ? String(p.paidAt).slice(0, 10) : "") ||
@@ -1040,28 +1159,95 @@ export default function Invoices() {
               );
             });
 
+          const payWorkflows = getPaymentWorkflows();
+          const activePayWf = payWorkflows.find((w) => w.id === selectedPaymentWorkflowId) || payWorkflows[0];
+          const defaultPayStages = activePayWf?.stages || [];
+          const entityRows = getPaymentEntities()
+            .map((e) => ({
+              id: e.id,
+              entityId: e.id,
+              shortId: e.id,
+              sortTime: Date.parse(e.createdAt || "") || 0,
+              date: e.createdAt.slice(0, 10),
+              clientId: e.clientId,
+              clientName: e.clientName,
+              amount: e.amount,
+              method: "Payment link",
+              paymentType: "Self-Pay",
+              invoiceId: e.invoiceId || "UNLINKED",
+              invoiceLabel: e.invoiceLabel || "Unlinked",
+              entityTypeLabel: "Payment link",
+              entityRefId: e.invoiceLabel || "-",
+              referenceLabel: e.linkUrl,
+              isUnlinkedRow: !e.invoiceId,
+              isRefundRow: false,
+              isFullyRefunded: false,
+              remainingBalance: 0,
+              refundedAmt: 0,
+              statusLabel: stageOfPayment(e, payWorkflows)?.name || "Created",
+            }))
+            .filter((r) => !q || [r.shortId, r.clientName, r.entityRefId, r.statusLabel].some((v) => String(v).toLowerCase().includes(q)));
+          const paymentRows = [...entityRows, ...recordedPaymentRows]
+            .sort((a: any, b: any) => (b.sortTime || 0) - (a.sortTime || 0))
+            .filter((row: any) => {
+            if (paymentStageFilter === "all") return true;
+            if (row.entityId) {
+              const ent = getPaymentEntities().find((x) => x.id === row.entityId);
+              const st = ent ? stageOfPayment(ent, payWorkflows) : undefined;
+              return st?.id === paymentStageFilter;
+            }
+            const overrideId = recordedStageOverrides[String(row.id)];
+            const st =
+              defaultPayStages.find((s) => s.id === (overrideId || row.stageId) || s.name.toLowerCase() === String(row.statusLabel || "").toLowerCase()) ||
+              defaultPayStages.find((s) => s.systemCategory === "completed") ||
+              defaultPayStages[0];
+            return st?.id === paymentStageFilter;
+          });
+          void paymentEntityTick;
+
           const paymentColumns: TableColumn<any>[] = [
             { id: "paymentId", header: "Payment ID", render: (row) => <span className="text-xs font-medium text-fg font-mono">{row.shortId || row.id || "-"}</span> },
             { id: "date", header: "Date", render: (row) => <span className="text-xs text-fg-secondary">{row.date || "-"}</span> },
-            {
-              id: "entity",
-              header: "Entity",
-              render: (row) => (
-                <span
-                  className={`text-xs font-semibold ${
-                    row.entityTypeLabel === "Refund"
-                      ? "text-rose-600"
-                      : row.entityTypeLabel === "Deposit"
-                      ? "text-amber-700"
-                      : "text-fg"
-                  }`}
-                >
-                  {row.entityTypeLabel}
-                </span>
-              ),
-            },
             { id: "client", header: "Client", render: (row) => <span className="text-xs text-fg-secondary">{row.clientName}</span> },
-            { id: "method", header: "Method", render: (row) => <span className="text-xs text-fg-secondary">{row.method || "-"}</span> },
+            {
+              id: "stage",
+              header: "Stage",
+              render: (row) => {
+                if (!row.entityId) {
+                  const wfStages = defaultPayStages;
+                  const overrideId = recordedStageOverrides[String(row.id)];
+                  const matchedStage =
+                    wfStages.find((st) => st.id === (overrideId || row.stageId) || st.name.toLowerCase() === String(row.statusLabel || "").toLowerCase()) ||
+                    wfStages.find((st) => st.systemCategory === "completed") ||
+                    wfStages[0];
+                  return (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <SegmentedStageBar
+                        stages={wfStages}
+                        currentStageName={matchedStage?.name}
+                        currentStageId={matchedStage?.id}
+                        onStageSelect={(st) => updateRecordedPaymentStage(String(row.id), st.id)}
+                      />
+                    </div>
+                  );
+                }
+                const ent = getPaymentEntities().find((x) => x.id === row.entityId);
+                if (!ent) return <span className="text-fg-faint">-</span>;
+                const wf = workflowOfPayment(ent, payWorkflows);
+                const st = stageOfPayment(ent, payWorkflows);
+                return (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <SegmentedStageBar
+                      stages={wf.stages}
+                      currentStageName={st?.name}
+                      currentStageId={st?.id}
+                      onStageSelect={(next) => setPaymentStage(ent.id, next.id)}
+                    />
+                  </div>
+                );
+              },
+            },
+            { id: "paymentType", header: "Payment Type", render: (row) => <span className="text-xs text-fg-secondary">{row.paymentType || "Self-Pay"}</span> },
             {
               id: "reference",
               header: "Reference",
@@ -1069,18 +1255,25 @@ export default function Invoices() {
                 row.entityTypeLabel === "Deposit" ? (
                   row.isFullyRefunded ? (
                     <span className="text-xs font-medium text-fg-muted">Refunded</span>
+                  ) : row.remainingBalance > 0 ? (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {row.entityRefId && row.entityRefId !== "-" && (
+                        <span className="text-xs font-mono text-fg-secondary">{row.entityRefId} ·</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setApplyPaymentTarget(row);
+                        }}
+                        className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
+                        title="Link to an invoice"
+                      >
+                        Link to Invoice
+                      </button>
+                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setApplyPaymentTarget(row);
-                      }}
-                      className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
-                      title="Link to an invoice"
-                    >
-                      Link to Invoice
-                    </button>
+                    <span className="text-xs font-mono text-fg-secondary">{row.entityRefId}</span>
                   )
                 ) : (
                   <span className="text-xs font-mono text-fg-secondary">{row.entityRefId}</span>
@@ -1138,6 +1331,11 @@ export default function Invoices() {
             {
               label: "View Details",
               onClick: (row) => setSelectedPaymentDetail(row),
+            },
+            {
+              label: "Test (Dev)",
+              disabled: (row) => !row.entityId,
+              onClick: (row) => setTestPaymentId(row.entityId),
             },
             {
               label: "Share Document",
@@ -1572,6 +1770,14 @@ export default function Invoices() {
         onClose={() => setIsPaymentSettingsOpen(false)}
       />
 
+      {testPaymentId && (
+        <TestPaymentPopup
+          paymentId={testPaymentId}
+          sym={fmtMoney(0).startsWith("₹") ? "₹" : "$"}
+          onClose={() => setTestPaymentId(null)}
+        />
+      )}
+
       <PaymentDetailDrawer
         isOpen={Boolean(selectedPaymentDetail)}
         onClose={() => setSelectedPaymentDetail(null)}
@@ -1617,6 +1823,7 @@ export default function Invoices() {
         }
         headerLabel="GENERATE PAYMENT LINK"
         linkLabel="PAYMENT LINK"
+        paymentContext={shareLinkInvoice ? { invoiceId: shareLinkInvoice.id, invoiceLabel: shareLinkInvoice.invoiceNumber || shareLinkInvoice.id } : undefined}
         customUrl={shareLinkInvoice ? `https://pay.mantra-assist.mock/${shareLinkInvoice.id}` : undefined}
         fixedClient={
           shareLinkInvoice

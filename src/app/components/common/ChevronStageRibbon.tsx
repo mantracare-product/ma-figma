@@ -331,8 +331,8 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
 
     const baseColor = stage.color || CHEVRON_PALETTE[groupIndex % CHEVRON_PALETTE.length];
     const stageState = isActive ? "active" : isCompleted ? "done" : "idle";
-    // Themes set the --stage-* tokens; without them (Classic light) the stage's own colour is used.
-    const displayColor = isActive ? `var(--stage-active-bg, ${baseColor})` : isCompleted ? `var(--stage-done-bg, ${baseColor})` : "var(--stage-bg, #E2E8F0)";
+    // Always use the stage's own configured color for active and completed stages.
+    const displayColor = isActive || isCompleted ? baseColor : "var(--stage-bg, #E2E8F0)";
 
     return (
       <div

@@ -979,7 +979,7 @@ export default function AdminProcessTemplates() {
     setProcesses((prev) => {
       let changed = false;
       const copy = [...prev];
-      const nonClientEntities: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "claim", "task"];
+      const nonClientEntities: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "claim", "task", "payment"];
       for (const et of nonClientEntities) {
         if (!copy.some((p) => p.entityType === et)) {
           copy.push(DEFAULT_ENTITY_PROCESSES[et]);
@@ -1000,6 +1000,7 @@ export default function AdminProcessTemplates() {
       insurance: 0,
       claim: 0,
       task: 0,
+      payment: 0,
     };
     processes.forEach((p) => {
       const ent = (p.entityType || "client").toLowerCase();
@@ -1008,6 +1009,7 @@ export default function AdminProcessTemplates() {
       else if (ent === "insurance") counts.insurance++;
       else if (ent === "claim") counts.claim++;
       else if (ent === "task") counts.task++;
+      else if (ent === "payment") counts.payment++;
       else counts.process++; // "client" and "process" map to Processes
     });
     return counts;
@@ -3223,6 +3225,7 @@ export default function AdminProcessTemplates() {
                 <option value="insurance">Insurance ({entityCounts.insurance})</option>
                 <option value="claim">Claims ({entityCounts.claim})</option>
                 <option value="task">Tasks ({entityCounts.task})</option>
+                <option value="payment">Payments ({entityCounts.payment})</option>
               </select>
 
               {/* 1. Industry Category */}
@@ -5426,6 +5429,7 @@ export default function AdminProcessTemplates() {
                 <option value="invoice">Invoices</option>
                 <option value="insurance">Insurance</option>
                 <option value="claim">Claims</option>
+                <option value="payment">Payments</option>
               </select>
               <p className="text-xs text-fg-subtle-alt mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Specify which entity this workflow process belongs to.

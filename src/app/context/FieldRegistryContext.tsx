@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 import { getStoredProcesses } from "../../lib/useProcessStore";
 
-export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim";
+export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment";
 
 export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "client",
@@ -13,6 +13,7 @@ export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "teamMember",
   "invoice",
   "claim",
+  "payment",
 ];
 
 export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: string; plural: string }> = {
@@ -26,6 +27,7 @@ export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: strin
   scribe: { singular: "AI Scribe field", plural: "AI Scribe fields" },
   invoice: { singular: "invoice", plural: "invoices" },
   claim: { singular: "claim", plural: "claims" },
+  payment: { singular: "payment", plural: "payments" },
 };
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -62,6 +64,7 @@ export type FieldInputType =
   // Media / Non-defaultable
   | "signature"
   | "drawing"
+  | "chart"
   | "drawer"
   | "file"
   // Legacy Aliases
@@ -92,7 +95,7 @@ export type SubFieldInputType =
   | "crm_bind"
   | "file";
 
-export type CrmBindModule = "client" | "call" | "process" | "appointment" | "service" | "invoice" | "claim" | "organization" | "teamMember" | "scribe";
+export type CrmBindModule = "client" | "call" | "process" | "appointment" | "service" | "invoice" | "claim" | "payment" | "organization" | "teamMember" | "scribe";
 
 export const CRM_MODULE_COLUMNS: Record<CrmBindModule, { key: string; label: string }[]> = {
   client: [
@@ -155,6 +158,12 @@ export const CRM_MODULE_COLUMNS: Record<CrmBindModule, { key: string; label: str
     { key: "payer", label: "Insurance Payer" },
     { key: "totalCharge", label: "Total Billed" },
     { key: "status", label: "Status" },
+  ],
+  payment: [
+    { key: "id", label: "Payment ID" },
+    { key: "clientName", label: "Client" },
+    { key: "amount", label: "Amount" },
+    { key: "stageName", label: "Stage" },
   ],
   organization: [
     { key: "name", label: "Organization Name" },
@@ -413,6 +422,7 @@ export function getSuggestedPlaceholderForType(type?: string, label?: string): s
   if (t === "yes_no") return "Select Yes / No";
   if (t === "rating") return "Select rating (1-5)";
   if (t === "signature") return "Sign here...";
+  if (t === "chart") return "Upload an image and annotate...";
   if (t === "file") return "Upload document...";
   return name ? `e.g. Enter ${name}...` : "e.g. Enter value...";
 }
@@ -433,6 +443,7 @@ export type ListValueType =
   | "crm_bind"
   | "media"
   | "signature"
+  | "chart"
   | "user";
 
 export interface FieldOption {
@@ -442,6 +453,8 @@ export interface FieldOption {
   valueType?: OptionValueType;
   index?: number;
   isDefault?: boolean; // Set/unset default value per option
+  /** Option-level admin scope (subset of the field's scope). Empty = inherits field scope. */
+  scopingRules?: ScopingRule[];
 }
 
 export interface ListFieldConfig {
@@ -676,6 +689,9 @@ const SYSTEM_SECTION_IDS = new Set([
   "sec-clm-details",
   "sec-clm-patient",
   "sec-clm-billing",
+  "sec-pay-details",
+  "sec-pay-parties",
+  "sec-pay-reference",
 ]);
 
 /**
@@ -2325,6 +2341,18 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "payment_date", label: "Payment date", module: "claim", sectionId: "sec-clm-stage", inputType: "date", required: true, requiredStages: ["Payment received"], showAlways: false },
     { key: "closure_reason", label: "Closure reason", module: "claim", sectionId: "sec-clm-stage", inputType: "list_select", required: true, requiredStages: ["Denied", "Cancelled"], showAlways: false, options: [{ id: 1, label: "Cancelled by patient", value: "Cancelled by patient" }, { id: 2, label: "Not covered by policy", value: "Not covered by policy" }, { id: 3, label: "Denied by insurer", value: "Denied by insurer" }, { id: 4, label: "Raised by mistake", value: "Raised by mistake" }, { id: 5, label: "Other", value: "Other" }] },
   ],
+  payment: [
+    { key: "payment_id", label: "Payment ID", module: "payment", sectionId: "sec-pay-details", inputType: "text", placeholder: "pay_1", showAlways: true },
+    { key: "payment_amount", label: "Amount", module: "payment", sectionId: "sec-pay-details", inputType: "money", currency: regionCurrency(), placeholder: "0.00", showAlways: true },
+    { key: "payment_date", label: "Payment Date", module: "payment", sectionId: "sec-pay-details", inputType: "text", showAlways: true },
+    { key: "payment_method", label: "Payment Method", module: "payment", sectionId: "sec-pay-details", inputType: "text", showAlways: true },
+    { key: "payment_type", label: "Payment Type", module: "payment", sectionId: "sec-pay-details", inputType: "text", showAlways: true },
+    { key: "client_name", label: "Client", module: "payment", sectionId: "sec-pay-parties", inputType: "text", showAlways: true },
+    { key: "invoice_ref", label: "Entity", module: "payment", sectionId: "sec-pay-parties", inputType: "text", showAlways: true },
+    { key: "insurance_provider", label: "Insurance Provider", module: "payment", sectionId: "sec-pay-parties", inputType: "text", showAlways: true },
+    { key: "payment_reference", label: "Reference / TXN ID", module: "payment", sectionId: "sec-pay-reference", inputType: "text", showAlways: true },
+    { key: "payment_note", label: "Notes", module: "payment", sectionId: "sec-pay-reference", inputType: "textarea", showAlways: true },
+  ],
 };
 
 export function getLiveTeamMembers() {
@@ -2741,6 +2769,35 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       createdAt: 0,
     },
   ],
+  payment: [
+    {
+      id: "sec-pay-details",
+      title: "Payment Details",
+      description: "Amount, date, method and type",
+      module: "payment",
+      source: "system",
+      fieldKeys: ["payment_id", "payment_amount", "payment_date", "payment_method", "payment_type"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-pay-parties",
+      title: "Client & Entity",
+      description: "Who paid and what it is for",
+      module: "payment",
+      source: "system",
+      fieldKeys: ["client_name", "invoice_ref", "insurance_provider"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-pay-reference",
+      title: "Reference & Notes",
+      description: "Transaction reference and notes",
+      module: "payment",
+      source: "system",
+      fieldKeys: ["payment_reference", "payment_note"],
+      createdAt: 0,
+    },
+  ],
 };
 
 interface FieldRegistryContextValue {
@@ -2783,6 +2840,7 @@ function normalizeModuleKey(raw: any): Exclude<FieldModule, "deal"> {
   if (lower === "scribe" || lower === "ai scribe" || lower === "ai_scribe") return "scribe";
   if (lower === "invoice" || lower === "invoices") return "invoice";
   if (lower === "claim" || lower === "claims" || lower === "insurance" || lower === "insurance & claims" || lower === "insurance_claims") return "claim";
+  if (lower === "payment" || lower === "payments") return "payment";
   return "client";
 }
 
@@ -2982,6 +3040,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     scribe: [...INITIAL_SCRIBE_CUSTOM_FIELDS],
     invoice: [],
     claim: [],
+    payment: [],
   };
 
   if (typeof window === "undefined") {
@@ -3004,6 +3063,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
         scribe: [...INITIAL_SCRIBE_CUSTOM_FIELDS],
         invoice: [],
         claim: [],
+        payment: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3060,6 +3120,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     scribe: [...INITIAL_SCRIBE_CUSTOM_FIELDS],
     invoice: [],
     claim: [],
+    payment: [],
   };
 
   // Check legacy sessionStorage keys
@@ -3196,6 +3257,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     scribe: [],
     invoice: [],
     claim: [],
+    payment: [],
   };
 
   if (typeof window === "undefined") {
@@ -3218,6 +3280,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
         scribe: [],
         invoice: [],
         claim: [],
+        payment: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3255,6 +3318,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     scribe: [],
     invoice: [],
     claim: [],
+    payment: [],
   };
 
   const legacyRaw = sessionStorage.getItem("sectionRegistry_v1");

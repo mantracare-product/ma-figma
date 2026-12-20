@@ -103,7 +103,7 @@ export interface OverviewSection {
 }
 
 export interface DraggableOverviewSectionsProps {
-  mode: "client" | "process" | "scribe" | "service" | "appointment" | "invoice" | "claim";
+  mode: "client" | "process" | "scribe" | "service" | "appointment" | "invoice" | "claim" | "payment";
   client?: any;
   log?: any;
   sections: OverviewSection[];
@@ -123,6 +123,8 @@ export interface DraggableOverviewSectionsProps {
   contactCategory?: string;
   pipelineStages?: Array<{ id?: string; name?: string } | string>;
   columns?: 1 | 2;
+  /** Fields shown but not editable here (e.g. facts of a recorded payment). */
+  readOnlyKeys?: string[];
 }
 
 
@@ -377,6 +379,7 @@ export default function DraggableOverviewSections({
   contactCategory,
   pipelineStages,
   columns = 1,
+  readOnlyKeys,
 }: DraggableOverviewSectionsProps) {
   const effectiveContactCategory =
     contactCategory ||
@@ -391,6 +394,7 @@ export default function DraggableOverviewSections({
     if (mode === "appointment") return "appointment";
     if (mode === "invoice") return "invoice";
     if (mode === "claim") return "claim";
+    if (mode === "payment") return "payment";
     if (mode === "service") return "service";
     return customFieldsModule || "client";
   }, [customFieldsModule, mode]);
@@ -400,7 +404,7 @@ export default function DraggableOverviewSections({
   const { user } = useAuth();
 
   const layoutEntity: LayoutEntity | null =
-    mode === "client" || mode === "appointment" || mode === "invoice" || mode === "process"
+    mode === "client" || mode === "appointment" || mode === "invoice" || mode === "process" || mode === "payment"
       ? mode
       : null;
   const layoutAppliedKeyRef = React.useRef<string>("");
@@ -1197,6 +1201,7 @@ export default function DraggableOverviewSections({
         regField?.inputType === "group_repeatable" ||
         regField?.inputType === "drawing" ||
         regField?.inputType === "signature" ||
+        (regField?.inputType as string) === "chart" ||
         regField?.inputType === "richtext" ||
         regField?.inputType === "textarea" ||
         (regField?.textConfig?.textMode === "paragraph") ||
@@ -1213,6 +1218,7 @@ export default function DraggableOverviewSections({
         ? "md:col-span-full"
         : "";
 
+    const isReadOnlyField = Boolean(readOnlyKeys?.includes(key));
     return (
       <div
         key={`${sectionId}-${key}-${index}`}
@@ -1221,7 +1227,7 @@ export default function DraggableOverviewSections({
           isRequiredMissing
             ? "bg-warning-50/40 border border-warning-300 shadow-2xs"
             : "hover:bg-surface-subtle/70"
-        } p-2 ${fieldColSpan}`}
+        } p-2 ${fieldColSpan} ${isReadOnlyField ? "[&>*:not(:first-child)]:pointer-events-none [&>*:not(:first-child)]:select-text" : ""}`}
       >
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -2150,6 +2156,8 @@ export default function DraggableOverviewSections({
             mode="runtime"
             recordData={fieldValues}
           />
+        ) : (regField?.inputType as string) === "chart" ? (
+          <FieldInputRenderer field={regField} value={effectiveVal} onChange={(val) => setVal(val)} mode="runtime" recordData={fieldValues} />
         ) : regField?.inputType === "signature" ||
           regField?.inputType === "drawing" ||
           key.includes("signature") ||

@@ -9,6 +9,7 @@ import ActivitySidebarShell from "../activity/ActivitySidebarShell";
 import ActivityTab from "../activity/ActivityTab";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import BookingSelect, { type BookingSelectOption } from "./booking/BookingSelect";
+import { InfoTooltip } from "../help/InfoTooltip";
 import DateField from "./booking/DateField";
 import VideoMeetingConfigDrawer from "../integrations/VideoMeetingConfigDrawer";
 import ServiceDrawer from "../services/ServiceDrawer";
@@ -74,12 +75,13 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
   );
 }
 
-function Row({ label, required, error, hint, htmlFor, fullWidth, children }: { label: string; required?: boolean; error?: string; hint?: string; htmlFor?: string; fullWidth?: boolean; children: React.ReactNode }) {
+export function Row({ label, required, error, hint, tooltip, htmlFor, fullWidth, children }: { label: React.ReactNode; required?: boolean; error?: string; hint?: string; tooltip?: string; htmlFor?: string; fullWidth?: boolean; children: React.ReactNode }) {
   return (
     <div className={`group rounded-lg p-2 hover:bg-surface-subtle/70 transition-all min-w-0 ${fullWidth ? "md:col-span-full" : ""}`}>
       <label htmlFor={htmlFor} className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 mb-1.5">
         <span>{label}</span>
         {required && <span className="text-danger-fg-500 font-bold">*</span>}
+        {tooltip && <InfoTooltip text={tooltip} />}
       </label>
       <div className="min-w-0 space-y-1.5">
         {children}
@@ -94,7 +96,7 @@ function Row({ label, required, error, hint, htmlFor, fullWidth, children }: { l
   );
 }
 
-const inputCls =
+export const inputCls =
   "w-full h-[38px] px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft-alt outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand placeholder:text-fg-muted-alt2";
 
 // ─────────────────────────────────────────────────────────────────────────────

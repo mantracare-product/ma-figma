@@ -13,6 +13,7 @@ export interface DrawerShellProps {
   headerRight?: React.ReactNode;
   customHeader?: React.ReactNode;
   outsideLeftActions?: React.ReactNode;
+  stageRibbon?: React.ReactNode;
   tabs?: React.ReactNode;
   bodyClassName?: string;
   footer?: React.ReactNode;
@@ -35,6 +36,7 @@ export default function DrawerShell({
   headerRight,
   customHeader,
   outsideLeftActions,
+  stageRibbon,
   tabs,
   bodyClassName,
   footer,
@@ -177,6 +179,13 @@ export default function DrawerShell({
           </div>
         </div>
 
+        {/* Optional Stage Ribbon (above tabs, matching InvoiceDetailDrawer) */}
+        {stageRibbon && (
+          <div className="flex-shrink-0 px-6 py-2 bg-surface-subtle-alt">
+            {stageRibbon}
+          </div>
+        )}
+
         {/* Optional Tabs Bar */}
         {tabs && (
           <div className="flex-shrink-0 bg-surface border-b border-line-alt px-6 py-2.5">
@@ -266,6 +275,13 @@ export default function DrawerShell({
             {headerRight && (
               <div className="flex items-center gap-2 shrink-0">{headerRight}</div>
             )}
+          </div>
+        )}
+
+        {/* Optional Stage Ribbon (above tabs, matching InvoiceDetailDrawer) */}
+        {stageRibbon && (
+          <div className="flex-shrink-0 px-6 py-2 bg-surface-subtle-alt">
+            {stageRibbon}
           </div>
         )}
 

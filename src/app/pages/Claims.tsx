@@ -447,7 +447,6 @@ export default function Claims() {
           title={isProcessFixed && insuranceProcess.name ? insuranceProcess.name : "Insurance & Claims"}
         />
 
-        <MetricCapsuleRow items={metrics} />
 
         {/* Filter and Search Bar powered by PageTopBar */}
         <PageTopBar
@@ -588,6 +587,8 @@ export default function Claims() {
             </div>
           }
         />
+
+        <MetricCapsuleRow items={metrics} />
 
         {showClinic && <ClinicSettingsDrawer onClose={() => setShowClinic(false)} />}
         {showDirectory && <InsurerDirectoryDrawer onClose={() => setShowDirectory(false)} />}

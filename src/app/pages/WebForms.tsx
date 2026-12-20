@@ -20,6 +20,7 @@ import { InfoTooltip } from "../components/help/InfoTooltip";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import MetricCapsuleRow from "../components/ui/MetricCapsuleRow";
 import FormBuilderDrawer from "../components/form-builder/FormBuilderDrawer";
 import FormFlowDrawer from "../components/forms/FormFlowDrawer";
 import FormFlowCreateDrawer from "../components/forms/FormFlowCreateDrawer";
@@ -274,7 +275,8 @@ function SubStatusBadge({ status }: { status?: string }) {
 }
 
 // Submissions Tab
-function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMainTab, onNewForm }: {
+function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMainTab, onNewForm, kpiStrip }: {
+  kpiStrip?: React.ReactNode;
   submissions: Submission[];
   forms: Form[];
   onViewSubmission: (sub: Submission) => void;
@@ -310,7 +312,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
     <>
       {/* Unified Action / Filter Toolbar powered by PageTopBar */}
       <PageTopBar
-        isBottomPanelAttached={true}
+        isBottomPanelAttached={false}
         modes={[
           { id: "submissions", label: "Submissions" },
           { id: "forms", label: "Forms" },
@@ -420,6 +422,8 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
           onClick: () => (onNewForm ? onNewForm() : setMainTab("forms")),
         }}
       />
+
+      {kpiStrip}
 
       {(() => {
         const subColumns: TableColumn<Submission>[] = [
@@ -1412,6 +1416,38 @@ export default function WebForms() {
 
   const isPreviewStepValid = () => true;
 
+  // KPI capsules sit below the page top bar of each tab
+  const kpiStrip = (
+    <MetricCapsuleRow
+      items={[
+        {
+          id: "submissions-7d",
+          label: "SUBMISSIONS 7D",
+          value: stats.submissions7d,
+          subLabel: `vs prior: ${stats.submissionsPrior7d}`,
+        },
+        {
+          id: "active-forms",
+          label: "ACTIVE FORMS",
+          value: stats.activeForms.total,
+          subLabel: `${stats.activeForms.live} live`,
+        },
+        {
+          id: "top-performer",
+          label: "TOP PERFORMER",
+          value: stats.topPerformer.name,
+          subLabel: `${stats.topPerformer.total} subs`,
+        },
+        {
+          id: "usage",
+          label: "USAGE",
+          value: `${stats.submissionUsage.current}/${stats.submissionUsage.limit}`,
+          subLabel: stats.submissionUsage.status,
+        },
+      ]}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
@@ -1425,30 +1461,6 @@ export default function WebForms() {
           </div>
         </PageHeader>
 
-        {/* Stats Cards — thin capsule style */}
-        <div className="mtb-kpi-strip grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>SUBMISSIONS 7D</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.submissions7d}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>vs prior: {stats.submissionsPrior7d}</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>ACTIVE FORMS</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.activeForms.total}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.activeForms.live} live</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOP PERFORMER</span>
-            <span className="text-xs font-bold flex-1 text-center truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.topPerformer.name}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.topPerformer.total} subs</span>
-          </div>
-          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>USAGE</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.submissionUsage.current}<span className="text-xs font-normal text-muted-foreground">/{stats.submissionUsage.limit}</span></span>
-            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.submissionUsage.status}</span>
-          </div>
-        </div>
-
         {/* Tab Content */}
         {mainTab === "submissions" && (
           <SubmissionsTab
@@ -1458,6 +1470,7 @@ export default function WebForms() {
             mainTab={mainTab}
             setMainTab={setMainTab}
             onNewForm={handleOpenNewFormBuilder}
+            kpiStrip={kpiStrip}
           />
         )}
 
@@ -1468,7 +1481,7 @@ export default function WebForms() {
               <div className="space-y-4">
                 {/* Unified Filter bar powered by PageTopBar */}
                 <PageTopBar
-                  isBottomPanelAttached={true}
+                  isBottomPanelAttached={false}
                   modes={[
                     { id: "submissions", label: "Submissions" },
                     { id: "forms", label: "Forms" },
@@ -1512,6 +1525,8 @@ export default function WebForms() {
                     onClick: handleOpenNewFormBuilder,
                   }}
                 />
+
+                {kpiStrip}
 
                 {/* Forms Table View Connected with TableComponent */}
                 {(() => {
@@ -2105,6 +2120,8 @@ export default function WebForms() {
                         </button>
                       </div>
                     </div>
+
+                    {kpiStrip}
 
                     {/* Flows table or empty state */}
                     {flows.filter(fl => fl.name.toLowerCase().includes(flowSearch.toLowerCase())).length === 0 ? (
