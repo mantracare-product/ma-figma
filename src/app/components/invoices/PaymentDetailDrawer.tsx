@@ -615,7 +615,7 @@ export default function PaymentDetailDrawer({
       setRefundRows([{ key: `ref-row-${Date.now()}`, invoiceId: "", amount: "" }]);
       if (isCreate && preSelectedRefundPaymentId) {
         const targetPm = allContextPayments.find((p: any) => String(p.id) === String(preSelectedRefundPaymentId));
-        const unalloc = targetPm ? Math.max(0, Math.round((Number(targetPm.remainingBalance ?? getPaymentUnallocatedBalance(targetPm)) || 0) * 100) / 100) : 0;
+        const unalloc = targetPm ? Math.max(0, Math.round((Number((targetPm as any).remainingBalance ?? getPaymentUnallocatedBalance(targetPm)) || 0) * 100) / 100) : 0;
         setRefundPaymentRows([
           {
             key: `ref-pay-${preSelectedRefundPaymentId}-${Date.now()}`,
@@ -745,10 +745,10 @@ export default function PaymentDetailDrawer({
   const sections = useMemo<OverviewSection[]>(() => {
     const activeBase = [
       ...BASE_SECTIONS,
-      ...(isCreate || canApplyToInvoice ? [{ id: "apply", title: "Deposit Details", lockedCollapsed: isRefundPaymentType }] : []),
-      ...(isCreate || showRefundSection ? [{ id: "refund_apply", title: "Refund Details", lockedCollapsed: !isRefundPaymentType }] : []),
+      ...(!isRefundPaymentType && (isCreate || canApplyToInvoice) ? [{ id: "apply", title: "Deposit Details" }] : []),
+      ...(isRefundPaymentType && (isCreate || showRefundSection) ? [{ id: "refund_apply", title: "Refund Details" }] : []),
     ];
-    const base: OverviewSection[] = activeBase.map((b: any) => ({ id: b.id, title: b.title, lockedCollapsed: Boolean(b.lockedCollapsed), iconName: "credit-card" as any, isCustom: true, fieldKeys: [], module: "payment" as const, source: "system" as const, permissions: { canEdit: false, canHide: false, canAddFields: false } as any }));
+    const base: OverviewSection[] = activeBase.map((b: any) => ({ id: b.id, title: b.title, iconName: "credit-card" as any, isCustom: true, fieldKeys: [], module: "payment" as const, source: "system" as const, permissions: { canEdit: false, canHide: false, canAddFields: false } as any }));
     const custom: OverviewSection[] = customSecs.map((s) => ({ id: s.id, title: s.title, description: s.description, iconName: (s.iconName as any) || "layers", isCustom: false, fieldKeys: s.fieldKeys || [], module: "payment" as const, source: s.source || "custom", permissions: s.permissions || { canEdit: true, canHide: true, canAddFields: true } }));
     const all = [...base, ...custom];
     const ids = all.map((x) => x.id);
