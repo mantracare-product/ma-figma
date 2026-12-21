@@ -790,9 +790,11 @@ export function createDefaultStagesForEntity(entityType: EntityType, processIdPr
 
   if (entityType === "payment") {
     return [
-      { id: `${processIdPrefix}-pay-created`, name: "Created", description: "Payment created when the link is generated", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: `${processIdPrefix}-pay-created`, name: "Created", description: "Payment added", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
       { id: `${processIdPrefix}-pay-sent`, name: "Sent", description: "Payment link sent to the client", status: "active", color: "#3B82F6", systemCategory: "sent", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
-      { id: `${processIdPrefix}-pay-completed`, name: "Completed", description: "Full payment received", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: `${processIdPrefix}-pay-partial`, name: "Partially Settled", description: "Balance remains and linked to deposit invoice(s)", status: "active", color: "#F59E0B", systemCategory: "partial", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
+      { id: `${processIdPrefix}-pay-settled-pos`, name: "Payment Settled Positively", description: "Balance is zero without any refund payment", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: `${processIdPrefix}-pay-settled-neg`, name: "Payment Settled Negatively", description: "Balance is zero with refund payment", status: "active", color: "#0D9488", systemCategory: "completed_negative", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: `${processIdPrefix}-pay-failed`, name: "Payment Failed", description: "Payment attempt failed or expired", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ];
   }
@@ -987,9 +989,11 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
       style: "Balanced",
     },
     stages: [
-      { id: "pay-created", name: "Created", description: "Payment created when the link is generated", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "pay-created", name: "Created", description: "Payment added", status: "active", color: "#64748B", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
       { id: "pay-sent", name: "Sent", description: "Payment link sent to the client", status: "active", color: "#3B82F6", systemCategory: "sent", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
-      { id: "pay-completed", name: "Completed", description: "Full payment received", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "pay-partial", name: "Partially Settled", description: "Balance remains and linked to deposit invoice(s)", status: "active", color: "#F59E0B", systemCategory: "partial", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
+      { id: "pay-settled-pos", name: "Payment Settled Positively", description: "Balance is zero without any refund payment", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "pay-settled-neg", name: "Payment Settled Negatively", description: "Balance is zero with refund payment", status: "active", color: "#0D9488", systemCategory: "completed_negative", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "pay-failed", name: "Payment Failed", description: "Payment attempt failed or expired", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
   },
@@ -1592,6 +1596,19 @@ export function getStoredProcesses(): Process[] {
           stages: (p.stages || []).map((s) =>
             s.name === "Payment recorded" ? { ...s, name: "Partial payment" } : s
           ),
+        };
+      }
+    }
+    if (p.entityType === "payment") {
+      const hasNewStages = (p.stages || []).some((s) => s.name === "Payment Settled Positively") &&
+        (p.stages || []).some((s) => s.name === "Partially Settled");
+      if (!hasNewStages) {
+        changed = true;
+        return {
+          ...p,
+          stages: p.id === "process-payment-default"
+            ? DEFAULT_ENTITY_PROCESSES.payment.stages
+            : createDefaultStagesForEntity("payment", p.id),
         };
       }
     }

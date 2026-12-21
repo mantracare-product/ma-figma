@@ -32,6 +32,7 @@ import {
   setRecordedPaymentStage,
   setRecordedPaymentWorkflow,
   resolvePaymentStage,
+  resolveAutoPaymentStage,
   defaultPaymentWorkflow,
   getPaymentEntity,
   getPaymentFieldValues,
@@ -319,15 +320,17 @@ export default function PaymentDetailDrawer({
     }
     const amount = Math.round((isRefundType ? totalRefundCombinedCheck : parsedAmount) * 100) / 100;
     const clientName = clients.find((c: any) => String(c.id) === form.clientId)?.name || "Client";
-    // Manually recorded payments are already received, so start at the workflow's Won/Completed stage.
-    const wonStage =
-      payStages.find((s) => s.systemCategory === "won" || s.systemCategory === "completed" || s.stageCategory === "won" || /completed|won/i.test(s.name.trim())) ||
-      payStages[payStages.length - 1] ||
-      payStages[0];
-    const stamp = { processId: workflow?.id, stageId: wonStage?.id, statusLabel: wonStage?.name } as any;
+    const stampFor = (rem: number, hasDeposit: boolean, hasRef: boolean) => {
+      const st = resolveAutoPaymentStage(payStages, {
+        remainingBalance: rem,
+        hasDepositAllocation: hasDeposit,
+        hasRefund: hasRef,
+      });
+      return { processId: workflow?.id, stageId: st?.id, statusLabel: st?.name } as any;
+    };
     const common = {
       clientId: form.clientId, method: form.method as any, date: form.date, paidAt: `${form.date}T12:00:00.000Z`,
-      paymentType: form.type, reference: form.reference.trim() || undefined, ...stamp,
+      paymentType: form.type, reference: form.reference.trim() || undefined,
       ...(form.type === "Insurance" && form.insurer ? { insurancePayer: form.insurer, insurerName: form.insurer } : {}),
       ...(preSelectedClaimId ? { claimId: preSelectedClaimId } : {}),
     };
@@ -384,9 +387,12 @@ export default function PaymentDetailDrawer({
         payAllocObjs.length > 0
           ? `REF-${payAllocObjs[0].paymentId}`
           : `REF-${Date.now().toString().slice(-6)}`;
+      const refRem = Math.max(0, Math.round((amount - totalRefundCombined) * 100) / 100);
+      const refStamp = stampFor(refRem, false, true);
       recordPayment([
         {
           ...common,
+          ...refStamp,
           invoiceId: allocObjs.length === 1 && !hasRemainder && payAllocObjs.length === 0 ? allocObjs[0].invoiceId : "UNLINKED",
           isUnlinked: (allocObjs.length === 0 && payAllocObjs.length === 0) || hasRemainder,
           invoiceNumber: allocObjs.length > 0 ? allocObjs.map((a) => a.invoiceNumber).join(", ") : undefined,
@@ -399,6 +405,20 @@ export default function PaymentDetailDrawer({
           status: "settled",
         } as any,
       ]);
+      // Update refunded existing payments' stage to Payment Settled Negatively when their balance reaches 0
+      const negStage = resolveAutoPaymentStage(payStages, {
+        remainingBalance: 0,
+        hasDepositAllocation: false,
+        hasRefund: true,
+      });
+      if (negStage) {
+        for (const e of refundPaymentEntries) {
+          const orig = openClientPayments.find((x: any) => x.id === e.id);
+          if (orig && Math.max(0, orig.unallocated - e.amt) <= 0.009) {
+            setRecordedPaymentStage(String(e.id), negStage.id);
+          }
+        }
+      }
       const procs = getStoredProcesses();
       for (const e of refundEntries) {
         const inv = invoices.find((i) => i.id === e.id);
@@ -423,7 +443,8 @@ export default function PaymentDetailDrawer({
     }
 
     if (entries.length === 0) {
-      recordPayment([{ ...common, invoiceId: "UNLINKED", isUnlinked: true, amount, note: form.notes.trim() || "Unlinked advance payment / Deposit", reference: form.reference.trim() || `UNL-${Date.now().toString().slice(-6)}`, status: "unlinked" } as any]);
+      const createdStamp = stampFor(amount, false, false);
+      recordPayment([{ ...common, ...createdStamp, invoiceId: "UNLINKED", isUnlinked: true, amount, note: form.notes.trim() || "Unlinked advance payment / Deposit", reference: form.reference.trim() || `UNL-${Date.now().toString().slice(-6)}`, status: "unlinked" } as any]);
       toast.success(`Payment of ${fmtMoney(amount)} saved (unlinked)`);
       onClose();
       return;
@@ -433,10 +454,13 @@ export default function PaymentDetailDrawer({
       const inv = invoices.find((i) => i.id === e.id);
       return { invoiceId: e.id, invoiceNumber: inv?.invoiceNumber || e.id, amount: e.amt };
     });
-    const hasRemainder = amount - totalAllocatedInput > 0.009;
+    const remAfterAlloc = Math.max(0, Math.round((amount - totalAllocatedInput) * 100) / 100);
+    const hasRemainder = remAfterAlloc > 0.009;
+    const allocStamp = stampFor(remAfterAlloc, true, false);
     recordPayment([
       {
         ...common,
+        ...allocStamp,
         invoiceId: hasRemainder || allocObjs.length > 1 ? "UNLINKED" : allocObjs[0].invoiceId,
         isUnlinked: hasRemainder,
         invoiceNumber: allocObjs.map((a) => a.invoiceNumber).join(", "),

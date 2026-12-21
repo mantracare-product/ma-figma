@@ -284,6 +284,43 @@ export function setRecordedPaymentWorkflow(paymentId: string, workflowId: string
 }
 
 /**
+ * Pick the automatic payment stage from its remaining balance, deposit allocations, and refund presence:
+ *   - remaining <= 0 & hasRefund -> Payment Settled Negatively
+ *   - remaining <= 0 & !hasRefund -> Payment Settled Positively
+ *   - remaining > 0 & hasDepositAllocation -> Partially Settled
+ *   - remaining > 0 & !hasDepositAllocation -> Created
+ */
+export function resolveAutoPaymentStage(
+  stages: Stage[],
+  opts: { remainingBalance: number; hasDepositAllocation: boolean; hasRefund: boolean }
+): Stage | undefined {
+  const { remainingBalance, hasDepositAllocation, hasRefund } = opts;
+  if (remainingBalance <= 0.009) {
+    if (hasRefund) {
+      return (
+        stages.find((s) => s.systemCategory === "completed_negative" || /settled\s*negatively/i.test(s.name)) ||
+        stages.find((s) => s.systemCategory === "completed") ||
+        stages[stages.length - 1]
+      );
+    }
+    return (
+      stages.find((s) => s.systemCategory === "completed" || /settled\s*positively/i.test(s.name)) ||
+      stages[stages.length - 1]
+    );
+  }
+  if (hasDepositAllocation) {
+    return (
+      stages.find((s) => s.systemCategory === "partial" || /partially\s*settled/i.test(s.name)) ||
+      stages[0]
+    );
+  }
+  return (
+    stages.find((s) => s.systemCategory === "created" || /^created$/i.test(s.name.trim())) ||
+    stages[0]
+  );
+}
+
+/**
  * Workflow and stage of any payment row: a link payment (entity), a payment recorded by hand, or an older
  * record with no stage, which counts as Completed because the money is already in.
  */

@@ -3,6 +3,7 @@ import { isFreshWorkspace } from "./onboardingWorkspace";
 import { migratePayments, isUnlinkedPayment } from "./claimInvoiceMigration";
 import { getStoredProcesses } from "./useProcessStore";
 import { invoiceService } from "./invoiceService";
+import { getPaymentWorkflows, resolveAutoPaymentStage, setRecordedPaymentStage } from "./paymentWorkflow";
 
 /**
  * Link, unlink and split payments. This is the only place that moves payment money between the pool of
@@ -123,6 +124,18 @@ export function linkPaymentToInvoices(
     deltaByInvoice.set(a.invoiceId, round((deltaByInvoice.get(a.invoiceId) || 0) + a.amount));
   }
 
+  const totalAllocatedAfter = nextAllocs.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+  const remAfter = Math.max(0, round((Number(p.amount) || 0) - totalAllocatedAfter));
+  const payWfs = getPaymentWorkflows();
+  const payWf = payWfs.find((w) => w.id === (p as any).processId) || payWfs[0];
+  const nextPayStage = payWf
+    ? resolveAutoPaymentStage(payWf.stages, {
+        remainingBalance: remAfter,
+        hasDepositAllocation: nextAllocs.length > 0,
+        hasRefund: false,
+      })
+    : undefined;
+
   const nextPayments: Payment[] = all.map((x) =>
     x.id === p.id
       ? ({
@@ -130,9 +143,13 @@ export function linkPaymentToInvoices(
           allocations: nextAllocs,
           invoiceNumber: nextAllocs.map((a) => a.invoiceNumber || a.invoiceId).join(", "),
           linkedAt: now,
+          ...(nextPayStage ? { stageId: nextPayStage.id, statusLabel: nextPayStage.name } : {}),
         } as any)
       : x
   );
+  if (nextPayStage) {
+    setRecordedPaymentStage(String(p.id), nextPayStage.id);
+  }
 
   const cr = credits();
   if (!p.claimId && p.clientId) {

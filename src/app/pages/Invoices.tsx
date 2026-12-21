@@ -701,23 +701,55 @@ export default function Invoices() {
             stageCounts.set(st.id, { count: cur.count + 1, total: cur.total + (Number(p.amount) || 0) });
           });
 
+          const allPayRecords = [
+            ...payEntities.map((e) => ({ amount: Number(e.amountReceived || e.amount) || 0 })),
+            ...allContextPayments
+              .filter((p: any) => !p.paymentEntityId)
+              .map((p: any) => ({ amount: Number(p.amount) || 0 })),
+          ];
+          const positivePays = allPayRecords.filter((r) => r.amount > 0);
+          const negativePays = allPayRecords.filter((r) => r.amount < 0);
+          const amountIn = positivePays.reduce((s, r) => s + r.amount, 0);
+          const amountOut = negativePays.reduce((s, r) => s + Math.abs(r.amount), 0);
+
           return (
             <MetricCapsuleRow
-              items={payStages.map((st) => {
-                const stat = stageCounts.get(st.id) || { count: 0, total: 0 };
-                return {
-                  id: st.id,
-                  dotColor: st.color || "#64748B",
-                  label: st.name,
-                  value: money(currentRegion(), stat.total),
-                  subLabel: `${stat.count}`,
-                  isActive: paymentStageFilter === st.id,
-                  onClick: () => setPaymentStageFilter((prev) => (prev === st.id ? "all" : st.id)),
-                };
-              })}
+              items={[
+                {
+                  id: "amount-in",
+                  dotColor: "#10B981",
+                  label: "AMOUNT IN",
+                  value: money(currentRegion(), amountIn),
+                  valueColor: "#059669",
+                },
+                {
+                  id: "amount-out",
+                  dotColor: "#EF4444",
+                  label: "AMOUNT OUT",
+                  value: money(currentRegion(), amountOut),
+                  valueColor: "#E11D48",
+                },
+                {
+                  id: "total-positive",
+                  label: "POSITIVE PAYMENTS",
+                  value: positivePays.length,
+                  subLabel: "txns",
+                },
+                {
+                  id: "total-negative",
+                  label: "NEGATIVE PAYMENTS",
+                  value: negativePays.length,
+                  subLabel: "refunds",
+                },
+              ]}
             />
           );
-        })() : (
+        })() : (() => {
+          const refundInvoices = invoices.filter(
+            (i) => i.invoiceCategory === "refund" || (Number(i.total) || 0) < 0
+          );
+          const totalRefundAmt = refundInvoices.reduce((n, i) => n + Math.abs(Number(i.total) || 0), 0);
+          return (
           <MetricCapsuleRow
             items={[
               {
@@ -740,18 +772,16 @@ export default function Invoices() {
                 subLabel: overdueCount > 0 ? "Needs action" : "All clear",
               },
               {
-                id: "unlinked-payments",
-                dataTestId: "unlinked-chip",
-                label: `UNLINKED PAYMENTS (${unlinkedRows.length})`,
-                value: money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0)),
-                onClick: () => setViewMode("unlinked"),
-                className: unlinkedRows.length
-                  ? "!bg-warning-50 !border-warning-300 hover:!bg-warning-100"
-                  : "",
+                id: "refunds-kpi",
+                dotColor: "#E11D48",
+                label: `REFUNDS (${refundInvoices.length})`,
+                value: totalRefundAmt > 0 ? `-${money(currentRegion(), totalRefundAmt)}` : money(currentRegion(), 0),
+                valueColor: refundInvoices.length > 0 ? "#E11D48" : "#020817",
               },
             ]}
           />
-        )}
+          );
+        })()}
 
         {/* Unified DataExportModal */}
         <DataExportModal
