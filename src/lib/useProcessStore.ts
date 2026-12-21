@@ -232,6 +232,8 @@ export function buildInstallmentStages(existingStages: Stage[], count: number): 
       existing || {
         id: `stage-inst-${idx}`,
         name: label,
+        description: `${label} stage`,
+        status: "active",
         color: "#3B82F6",
         order: idx,
         isSystem: false,
@@ -1552,7 +1554,7 @@ export function getStoredProcesses(): Process[] {
   if (list.length !== beforeLen) changed = true;
 
   // Rename insurance entity process to "Insurance and Claims" and populate in-progress stages if missing
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (p.entityType === "insurance") {
       const hasInProgress = p.stages.some(
         (s) => s.stageCategory === "in_progress" && !s.isFinalStage && !s.isFinal
@@ -1573,7 +1575,7 @@ export function getStoredProcesses(): Process[] {
   });
 
   // Normalize invoice workflows: remove legacy installment stages and use Draft -> Partial payment -> Paid -> Overdue
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (p.entityType === "invoice") {
       const hasInstallments =
         Boolean(p.allowInstallments) ||
@@ -1616,7 +1618,7 @@ export function getStoredProcesses(): Process[] {
   });
 
   // Ensure task entity processes use fixed stages: Task Created, Task Started, Task Completed, Task Overdue
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (p.entityType === "task") {
       const hasTaskCreated = p.stages.some((s) => (s.name || "").toLowerCase() === "task created");
       if (!hasTaskCreated || p.stages.some((s) => s.name === "Pending")) {
@@ -1656,7 +1658,7 @@ export function getStoredProcesses(): Process[] {
   });
 
   // Ensure existing client processes have entityType assigned
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (!p.entityType) {
       changed = true;
       return { ...p, entityType: "client" as EntityType };
@@ -1665,7 +1667,7 @@ export function getStoredProcesses(): Process[] {
   });
 
   // Ensure stageCategory is properly populated for outcome stages, supporting multiple Won and Lost stages
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     const updatedStages = p.stages.map((st) => {
       const lower = (st.name || "").toLowerCase().trim();
 
@@ -1775,18 +1777,18 @@ export function getStoredProcesses(): Process[] {
   }
 
   // Payment workflows no longer have a Partial Received stage (part payments stay in Sent)
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (p.entityType !== "payment" || !p.stages.some((st) => st.systemCategory === "partial_received")) return p;
     changed = true;
     return { ...p, stages: p.stages.filter((st) => st.systemCategory !== "partial_received") };
   });
 
   // Ensure systemCategory and isSystemCategoryRequired flags are set properly, and sync appointment default stages
-  list = list.map((p) => {
+  list = list.map((p): Process => {
     if (p.entityType && p.entityType !== "client") {
       const defaultProc = DEFAULT_ENTITY_PROCESSES[p.entityType];
       if (defaultProc) {
-        let updatedStages = p.stages.map((st) => {
+        let updatedStages: Stage[] = p.stages.map((st) => {
           const defaultStage = defaultProc.stages.find((ds) => ds.id === st.id || ds.systemCategory === st.systemCategory);
           const req = isRequiredSystemCategory(p.entityType, st.systemCategory || defaultStage?.systemCategory);
           return {

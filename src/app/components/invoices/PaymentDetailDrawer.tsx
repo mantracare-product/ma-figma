@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronsUpDown, CreditCard, Copy, Lock, Plus, Trash2, X } from "lucide-react";
+import { Check, ChevronsUpDown, CreditCard, Copy, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import DrawerShell from "../ui/DrawerShell";
@@ -567,6 +567,9 @@ export default function PaymentDetailDrawer({
   const [refundPaymentRows, setRefundPaymentRows] = useState<Array<{ key: string; paymentId: string; amount: string }>>([
     { key: "ref-pay-1", paymentId: "", amount: "" },
   ]);
+  const [manageApplyGroup, setManageApplyGroup] = useState(false);
+  const [manageRefundInvGroup, setManageRefundInvGroup] = useState(false);
+  const [manageRefundPayGroup, setManageRefundPayGroup] = useState(false);
 
   const selectedApplyIds = useMemo(
     () => applyRows.map((r) => r.invoiceId).filter(Boolean),
@@ -923,6 +926,31 @@ export default function PaymentDetailDrawer({
           onRemove={(id) => setApplyRows((prev) => prev.filter((r) => r.invoiceId !== id))}
         />
 
+        {existingAllocations.length === 0 && activeApplyRows.length === 1 && !manageApplyGroup && (() => {
+          const singleRow = activeApplyRows[0];
+          const singleInv = openClientInvoices.find((i) => i.id === singleRow.invoiceId);
+          return (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-subtle/50 px-3 py-2 text-xs">
+              <div className="min-w-0 truncate text-fg-secondary">
+                <span className="font-semibold text-fg">{singleInv?.invoiceNumber || singleRow.invoiceId}</span>
+                <span className="mx-1.5 text-fg-muted">·</span>
+                <span>Applied: <span className="font-semibold text-fg tabular-nums">{fmtMoney(parseFloat(singleRow.amount || "0") || 0)}</span></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManageApplyGroup(true)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-primary-fg-600 hover:bg-primary-soft/60 cursor-pointer shrink-0"
+                title="Manage payment applied"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })()}
+
+        {(existingAllocations.length + activeApplyRows.length > 1 ||
+          (existingAllocations.length === 1 && activeApplyRows.length === 0) ||
+          (activeApplyRows.length === 1 && manageApplyGroup)) && (
         <div className="rounded-xl border border-line bg-surface overflow-hidden">
           <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
             <div className="inline-flex items-center gap-1">
@@ -940,12 +968,7 @@ export default function PaymentDetailDrawer({
             <span />
           </div>
 
-          {existingAllocations.length === 0 && activeApplyRows.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-fg-muted text-center">
-              No invoices linked yet — select an invoice above.
-            </div>
-          ) : (
-            <div className="divide-y divide-line">
+          <div className="divide-y divide-line">
               {existingAllocations.map((alloc) => {
                 const inv = invoices.find((i) => i.id === alloc.invoiceId);
                 const due = inv ? getCategoryDueForInvoice(inv) : 0;
@@ -1004,8 +1027,8 @@ export default function PaymentDetailDrawer({
                   );
                 })}
             </div>
-          )}
         </div>
+        )}
 
         <div className={gridCls}>
           <Row
@@ -1126,7 +1149,31 @@ export default function PaymentDetailDrawer({
           </div>
         )}
 
-        {(existingRefundAllocs.length > 0 || activeRefundRows.length > 0) && (
+        {existingRefundAllocs.length === 0 && activeRefundRows.length === 1 && !manageRefundInvGroup && (() => {
+          const singleRow = activeRefundRows[0];
+          const singleInv = openRefundInvoices.find((i) => i.id === singleRow.invoiceId);
+          return (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-subtle/50 px-3 py-2 text-xs">
+              <div className="min-w-0 truncate text-fg-secondary">
+                <span className="font-semibold text-fg">{singleInv?.invoiceNumber || singleRow.invoiceId}</span>
+                <span className="mx-1.5 text-fg-muted">·</span>
+                <span>Applied Refund: <span className="font-semibold text-fg tabular-nums">{fmtMoney(parseFloat(singleRow.amount || "0") || 0)}</span></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManageRefundInvGroup(true)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-primary-fg-600 hover:bg-primary-soft/60 cursor-pointer shrink-0"
+                title="Manage refund applied"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })()}
+
+        {(existingRefundAllocs.length + activeRefundRows.length > 1 ||
+          (existingRefundAllocs.length === 1 && activeRefundRows.length === 0) ||
+          (activeRefundRows.length === 1 && manageRefundInvGroup)) && (
           <div className="rounded-xl border border-line bg-surface overflow-hidden">
             <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
               <div className="inline-flex items-center gap-1">
@@ -1207,7 +1254,29 @@ export default function PaymentDetailDrawer({
           </div>
         )}
 
-        {(isCreate || baseAmt > 0) && activeRefundPayRows.length > 0 && (
+        {(isCreate || baseAmt > 0) && activeRefundPayRows.length === 1 && !manageRefundPayGroup && (() => {
+          const singleRow = activeRefundPayRows[0];
+          const singlePm = openClientPayments.find((p: any) => p.id === singleRow.paymentId);
+          return (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-subtle/50 px-3 py-2 text-xs">
+              <div className="min-w-0 truncate text-fg-secondary">
+                <span className="font-semibold text-fg">{singlePm?.shortId || singleRow.paymentId}</span>
+                <span className="mx-1.5 text-fg-muted">·</span>
+                <span>Applied Refund: <span className="font-semibold text-fg tabular-nums">{fmtMoney(parseFloat(singleRow.amount || "0") || 0)}</span></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManageRefundPayGroup(true)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-primary-fg-600 hover:bg-primary-soft/60 cursor-pointer shrink-0"
+                title="Manage refund applied"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })()}
+
+        {(isCreate || baseAmt > 0) && (activeRefundPayRows.length > 1 || (activeRefundPayRows.length === 1 && manageRefundPayGroup)) && (
           <div className="rounded-xl border border-line bg-surface overflow-hidden">
             <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2.5 px-3 py-2 border-b border-line bg-surface-subtle/60 text-[10px] font-bold uppercase tracking-wider text-fg-muted items-center">
               <div className="inline-flex items-center gap-1">
