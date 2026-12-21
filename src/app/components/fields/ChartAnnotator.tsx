@@ -8,9 +8,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowUpRight, Circle, Download, Eraser, ImagePlus, Minus, MousePointer2, Pencil, Redo2, Square,
+  ArrowUpRight, ChevronDown, Circle, Download, Eraser, ImagePlus, Minus, Pencil, Plus, Redo2, RotateCcw, Square,
   Trash2, Type, Undo2, X, PenTool,
 } from "lucide-react";
+
+const PENCIL_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E") 2 18, crosshair`;
 
 export type ChartTool = "pen" | "line" | "arrow" | "rect" | "ellipse" | "text" | "eraser";
 
@@ -151,7 +153,14 @@ function ChartEditorModal({
   const [draft, setDraft] = useState<ChartShape | null>(null);
   const [textAt, setTextAt] = useState<{ x: number; y: number; cx: number; cy: number } | null>(null);
   const [textVal, setTextVal] = useState("");
+  const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
+  const colorMenuRef = useRef<HTMLDivElement>(null);
+  const sizeMenuRef = useRef<HTMLDivElement>(null);
   const drawing = useRef(false);
+  const draggingTextRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   // The shape being drawn lives in a ref too: pointer events can outrun React renders
   const draftRef = useRef<ChartShape | null>(null);
   const setDraftBoth = (d: ChartShape | null) => { draftRef.current = d; setDraft(d); };
@@ -183,17 +192,80 @@ function ChartEditorModal({
     return () => window.clearTimeout(t);
   }, [textAt]);
 
+  useEffect(() => {
+    if (!colorMenuOpen && !sizeMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (colorMenuOpen && colorMenuRef.current && !colorMenuRef.current.contains(e.target as Node)) {
+        setColorMenuOpen(false);
+      }
+      if (sizeMenuOpen && sizeMenuRef.current && !sizeMenuRef.current.contains(e.target as Node)) {
+        setSizeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [colorMenuOpen, sizeMenuOpen]);
+
+  const applyColor = (c: string) => {
+    setColor(c);
+    if (selectedTextId) {
+      setHist((h) => ({ ...h, shapes: h.shapes.map((s) => (s.id === selectedTextId ? { ...s, color: c } : s)) }));
+    }
+  };
+
+  const applySize = (nextW: number) => {
+    setWidth(nextW);
+    if (selectedTextId) {
+      setHist((h) => ({ ...h, shapes: h.shapes.map((s) => (s.id === selectedTextId ? { ...s, width: nextW } : s)) }));
+    }
+  };
+
+  const resetAll = () => {
+    setHist({ shapes: [], redo: [] });
+    setSelectedTextId(null);
+    setZoom(1);
+    setTextAt(null);
+  };
+
   const commitText = () => {
     if (!textAt) return;
     const at = textAt;
     const txt = textVal.trim();
     setTextAt(null); // closes first so a blur caused by unmounting cannot commit twice
-    if (txt) commit({ id: `sh_${Date.now()}`, tool: "text", color, width, points: [{ x: at.x, y: at.y }], text: txt });
+    if (txt) {
+      const id = `sh_${Date.now()}`;
+      commit({ id, tool: "text", color, width, points: [{ x: at.x, y: at.y }], text: txt });
+      setSelectedTextId(id);
+    }
   };
+
+  const selectedText = useMemo(
+    () => shapes.find((s) => s.id === selectedTextId && s.tool === "text") || null,
+    [shapes, selectedTextId]
+  );
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const p = pointer(e);
-    if (tool === "text") { setTextAt(p); setTextVal(""); return; }
+    if (tool === "text") {
+      const hitText = [...shapes].reverse().find((s) => s.tool === "text" && hitShape(s, p, 8));
+      if (hitText) {
+        (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+        setSelectedTextId(hitText.id);
+        setColor(hitText.color);
+        setWidth(hitText.width);
+        draggingTextRef.current = {
+          id: hitText.id,
+          offsetX: p.x - hitText.points[0].x,
+          offsetY: p.y - hitText.points[0].y,
+        };
+        return;
+      }
+      setSelectedTextId(null);
+      setTextAt(p);
+      setTextVal("");
+      return;
+    }
+    setSelectedTextId(null);
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
     drawing.current = true;
     if (tool === "eraser") {
@@ -204,6 +276,17 @@ function ChartEditorModal({
     setDraftBoth({ id: `sh_${Date.now()}`, tool, color, width, points: [{ x: p.x, y: p.y }, ...(tool === "pen" ? [] : [{ x: p.x, y: p.y }])] });
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (draggingTextRef.current) {
+      const p = pointer(e);
+      const { id, offsetX, offsetY } = draggingTextRef.current;
+      setHist((h) => ({
+        ...h,
+        shapes: h.shapes.map((s) =>
+          s.id === id ? { ...s, points: [{ x: p.x - offsetX, y: p.y - offsetY }] } : s
+        ),
+      }));
+      return;
+    }
     if (!drawing.current) return;
     const p = pointer(e);
     if (tool === "eraser") {
@@ -215,6 +298,10 @@ function ChartEditorModal({
     if (d) setDraftBoth({ ...d, points: d.tool === "pen" ? [...d.points, { x: p.x, y: p.y }] : [d.points[0], { x: p.x, y: p.y }] });
   };
   const onUp = () => {
+    if (draggingTextRef.current) {
+      draggingTextRef.current = null;
+      return;
+    }
     if (!drawing.current) return;
     drawing.current = false;
     const d = draftRef.current;
@@ -250,7 +337,7 @@ function ChartEditorModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[100070] flex items-center justify-center bg-black/50 p-3" onClick={onClose}>
-      <div className="w-full max-w-5xl max-h-[95vh] flex flex-col bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-5xl h-[85vh] flex flex-col bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="px-4 py-2.5 border-b border-line flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <PenTool className="w-4 h-4 text-primary-fg-600 shrink-0" />
@@ -259,16 +346,16 @@ function ChartEditorModal({
           <button type="button" onClick={onClose} className="p-1 text-fg-subtle hover:text-fg cursor-pointer" title="Close"><X className="w-4 h-4" /></button>
         </div>
 
-        <div className="px-3 py-2 border-b border-line-subtle bg-surface-subtle flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold border border-line rounded-lg bg-surface hover:bg-surface-muted cursor-pointer">
+        <div className="px-3 py-2 border-b border-line-subtle bg-surface-subtle flex items-center gap-1.5 flex-nowrap">
+          <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold border border-line rounded-lg bg-surface hover:bg-surface-muted cursor-pointer shrink-0">
             <ImagePlus className="w-3.5 h-3.5" /> {base ? "Replace image" : "Upload image"}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
           {base && (
-            <button type="button" onClick={() => { setBase(undefined); setSize({ w: DEFAULT_W, h: DEFAULT_H }); }} className="text-xs text-fg-muted hover:text-fg cursor-pointer">Use blank canvas</button>
+            <button type="button" onClick={() => { setBase(undefined); setSize({ w: DEFAULT_W, h: DEFAULT_H }); }} className="text-[11px] text-fg-muted hover:text-fg cursor-pointer shrink-0 whitespace-nowrap">Blank</button>
           )}
-          <span className="w-px h-5 bg-line mx-1" />
-          <div className="flex items-center gap-0.5">
+          <span className="w-px h-5 bg-line mx-0.5 shrink-0" />
+          <div className="flex items-center gap-0.5 shrink-0">
             {TOOLS.map((t) => (
               <button key={t.id} type="button" title={t.label} onClick={() => setTool(t.id)}
                 className={`p-1.5 rounded-lg cursor-pointer border ${tool === t.id ? "bg-primary-50 border-primary-500 text-primary-fg-700" : "border-transparent text-fg-muted hover:bg-surface-muted"}`}>
@@ -276,26 +363,146 @@ function ChartEditorModal({
               </button>
             ))}
           </div>
-          <span className="w-px h-5 bg-line mx-1" />
-          <div className="flex items-center gap-1">
-            {COLORS.map((c) => (
-              <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`}
-                className={`w-5 h-5 rounded-full border-2 cursor-pointer ${color === c ? "border-fg scale-110" : "border-white shadow"}`} style={{ background: c }} />
-            ))}
+          <span className="w-px h-5 bg-line mx-0.5 shrink-0" />
+
+          {/* Single Color Swatch + Popover */}
+          <div ref={colorMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              title="Color"
+              onClick={() => { setColorMenuOpen((v) => !v); setSizeMenuOpen(false); }}
+              className="h-7 px-1.5 rounded-lg border border-line bg-surface hover:bg-surface-muted flex items-center gap-1 cursor-pointer"
+            >
+              <span className="w-4 h-4 rounded-full border border-black/15 shrink-0" style={{ background: color }} />
+              <ChevronDown className="w-3 h-3 text-fg-muted" />
+            </button>
+            {colorMenuOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-line bg-surface shadow-xl p-2.5 space-y-2">
+                <div className="grid grid-cols-6 gap-1.5">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => { applyColor(c); setColorMenuOpen(false); }}
+                      aria-label={`Colour ${c}`}
+                      className={`w-5 h-5 rounded-full border-2 cursor-pointer ${color === c ? "border-fg scale-110" : "border-white shadow"}`}
+                      style={{ background: c }}
+                    />
+                  ))}
+                </div>
+                <label className="flex items-center justify-between gap-2 pt-1.5 border-t border-line-subtle text-[11px] font-medium text-fg-secondary cursor-pointer">
+                  <span>Custom color</span>
+                  <input
+                    type="color"
+                    value={color}
+                    onChange={(e) => applyColor(e.target.value)}
+                    className="w-7 h-6 p-0 border border-line rounded cursor-pointer bg-transparent"
+                  />
+                </label>
+              </div>
+            )}
           </div>
-          <label className="flex items-center gap-1.5 text-[11px] text-fg-muted">
-            Size
-            <input type="range" min={1} max={12} value={width} onChange={(e) => setWidth(Number(e.target.value))} className="w-20" />
-          </label>
+
+          {/* Single Size (Aa) + Slim Dropdown */}
+          <div ref={sizeMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              title="Size"
+              onClick={() => { setSizeMenuOpen((v) => !v); setColorMenuOpen(false); }}
+              className="h-7 px-2 rounded-lg border border-line bg-surface hover:bg-surface-muted flex items-center gap-1 text-xs font-semibold text-fg-secondary cursor-pointer"
+            >
+              <span className="tabular-nums">{width}px</span>
+              <ChevronDown className="w-3 h-3 text-fg-muted" />
+            </button>
+            {sizeMenuOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-50 w-28 rounded-xl border border-line bg-surface shadow-xl p-1">
+                {[1, 2, 3, 5, 8, 12].map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => { applySize(sz); setSizeMenuOpen(false); }}
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
+                      width === sz ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <span>{sz}px</span>
+                    <span className="rounded-full bg-current" style={{ width: Math.min(12, sz + 2), height: Math.min(12, sz + 2) }} />
+                  </button>
+                ))}
+                <div className="mt-1 pt-1 border-t border-line-subtle px-1 pb-0.5 flex items-center gap-1">
+                  <input
+                    type="number"
+                    min={1}
+                    max={72}
+                    value={width}
+                    onChange={(e) => {
+                      const val = Math.max(1, Math.min(72, Math.round(Number(e.target.value) || 1)));
+                      applySize(val);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") setSizeMenuOpen(false);
+                    }}
+                    aria-label="Custom pixel size"
+                    className="w-full h-7 px-2 text-xs rounded-md border border-line bg-surface-subtle text-fg outline-none focus:border-primary-500 tabular-nums"
+                  />
+                  <span className="text-[11px] text-fg-muted shrink-0">px</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <span className="w-px h-5 bg-line mx-0.5 shrink-0" />
+
+          {/* Compact Zoom Number Div [- 100% +] */}
+          <div className="h-7 inline-flex items-center rounded-lg border border-line bg-surface shrink-0 overflow-hidden">
+            <button
+              type="button"
+              title="Zoom out"
+              disabled={zoom <= 0.5}
+              onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
+              className="h-full px-1.5 text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer flex items-center"
+            >
+              <Minus className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              title="Reset zoom"
+              onClick={() => setZoom(1)}
+              className="h-full px-1.5 text-[11px] font-semibold text-fg-secondary hover:bg-surface-muted cursor-pointer tabular-nums min-w-[40px] text-center border-x border-line-subtle"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              title="Zoom in"
+              disabled={zoom >= 3}
+              onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.25) * 100) / 100))}
+              className="h-full px-1.5 text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer flex items-center"
+            >
+              <Plus className="w-3 h-3" />
+            </button>
+          </div>
+
           <span className="flex-1" />
-          <button type="button" onClick={undo} disabled={!shapes.length} title="Undo" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer"><Undo2 className="w-4 h-4" /></button>
-          <button type="button" onClick={redoFn} disabled={!redo.length} title="Redo" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer"><Redo2 className="w-4 h-4" /></button>
-          <button type="button" onClick={() => setHist({ shapes: [], redo: [] })} disabled={!shapes.length} title="Clear all marks" className="p-1.5 rounded-lg text-danger-fg-600 hover:bg-danger-50 disabled:opacity-30 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
-          <button type="button" onClick={download} title="Download PNG" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted cursor-pointer"><Download className="w-4 h-4" /></button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button type="button" onClick={undo} disabled={!shapes.length} title="Undo" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer"><Undo2 className="w-4 h-4" /></button>
+            <button type="button" onClick={redoFn} disabled={!redo.length} title="Redo" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer"><Redo2 className="w-4 h-4" /></button>
+            <button type="button" onClick={resetAll} disabled={!shapes.length && zoom === 1} title="Reset all" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted disabled:opacity-30 cursor-pointer"><RotateCcw className="w-4 h-4" /></button>
+            <button type="button" onClick={() => { setHist({ shapes: [], redo: [] }); setSelectedTextId(null); }} disabled={!shapes.length} title="Clear all marks" className="p-1.5 rounded-lg text-danger-fg-600 hover:bg-danger-50 disabled:opacity-30 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+            <button type="button" onClick={download} title="Download PNG" className="p-1.5 rounded-lg text-fg-muted hover:bg-surface-muted cursor-pointer"><Download className="w-4 h-4" /></button>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-3 bg-surface-muted/50 relative">
-          <div className="relative mx-auto" style={{ maxWidth: size.w }}>
+        <div
+          className="flex-1 overflow-auto p-4 bg-surface-muted/50 relative"
+          onWheel={(e) => {
+            if (!e.ctrlKey && !e.metaKey) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.15 : -0.15;
+            setZoom((z) => Math.max(0.5, Math.min(3, Math.round((z + delta) * 100) / 100)));
+          }}
+        >
+          <div className="relative mx-auto" style={{ width: Math.round(size.w * zoom), height: Math.round(size.h * zoom) }}>
             <canvas
               ref={canvasRef}
               width={size.w}
@@ -304,8 +511,72 @@ function ChartEditorModal({
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
-              className={`w-full h-auto bg-white border border-line rounded-lg touch-none ${tool === "text" ? "cursor-text" : tool === "eraser" ? "cursor-pointer" : "cursor-crosshair"}`}
+              style={{ cursor: tool === "text" || tool === "eraser" ? undefined : PENCIL_CURSOR }}
+              className={`w-full h-full block bg-white border border-line rounded-lg touch-none ${tool === "text" ? "cursor-text" : tool === "eraser" ? "cursor-pointer" : ""}`}
             />
+            {selectedText && selectedText.points[0] && (
+              <div
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+                  const c = canvasRef.current;
+                  if (!c) return;
+                  const r = c.getBoundingClientRect();
+                  const px = ((e.clientX - r.left) / r.width) * c.width;
+                  const py = ((e.clientY - r.top) / r.height) * c.height;
+                  draggingTextRef.current = {
+                    id: selectedText.id,
+                    offsetX: px - selectedText.points[0].x,
+                    offsetY: py - selectedText.points[0].y,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  if (!draggingTextRef.current || draggingTextRef.current.id !== selectedText.id) return;
+                  const c = canvasRef.current;
+                  if (!c) return;
+                  const r = c.getBoundingClientRect();
+                  const px = ((e.clientX - r.left) / r.width) * c.width;
+                  const py = ((e.clientY - r.top) / r.height) * c.height;
+                  const { offsetX, offsetY } = draggingTextRef.current;
+                  setHist((h) => ({
+                    ...h,
+                    shapes: h.shapes.map((s) =>
+                      s.id === selectedText.id ? { ...s, points: [{ x: px - offsetX, y: py - offsetY }] } : s
+                    ),
+                  }));
+                }}
+                onPointerUp={() => {
+                  draggingTextRef.current = null;
+                }}
+                style={{
+                  position: "absolute",
+                  left: `${(selectedText.points[0].x / size.w) * 100}%`,
+                  top: `${(selectedText.points[0].y / size.h) * 100}%`,
+                  minWidth: Math.max(40, ((selectedText.text?.length || 1) * (9 + selectedText.width * 1.8)) * zoom),
+                  minHeight: Math.max(24, (20 + selectedText.width * 3.5) * zoom),
+                }}
+                className="border-[1.5px] border-primary-500 bg-primary-500/5 cursor-move select-none"
+                title="Drag to move text"
+              >
+                <span className="absolute -top-1 -left-1 w-2 h-2 bg-white border border-primary-600 rounded-[1px]" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 bg-white border border-primary-600 rounded-[1px]" />
+                <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-primary-600 rounded-[1px]" />
+                <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-primary-600 rounded-[1px]" />
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeShape(selectedText.id);
+                    setSelectedTextId(null);
+                  }}
+                  title="Delete text"
+                  className="absolute -top-3 -right-3 w-5 h-5 rounded-full bg-danger-600 text-white flex items-center justify-center shadow cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
             {textAt && (
               <input
                 ref={textInputRef}
@@ -317,7 +588,7 @@ function ChartEditorModal({
                 }}
                 onBlur={commitText}
                 placeholder="Type, then Enter"
-                style={{ position: "absolute", left: textAt.cx, top: textAt.cy, color }}
+                style={{ position: "absolute", left: `${(textAt.x / size.w) * 100}%`, top: `${(textAt.y / size.h) * 100}%`, color }}
                 className="px-1 py-0.5 text-sm font-semibold bg-white/90 border border-primary-500 rounded outline-none"
               />
             )}
@@ -340,51 +611,90 @@ function ChartEditorModal({
 /* ------------------------------------------------------------- field input */
 
 export function ChartAnnotator({
-  value, onChange, label = "Chart", disabled = false,
+  value, onChange, label = "Chart", disabled = false, chartConfig,
 }: {
   value?: unknown;
   onChange: (v: ChartValue | "") => void;
   label?: string;
   disabled?: boolean;
+  chartConfig?: { chartType: "blank" | "image"; imageUrl?: string };
 }) {
   const [open, setOpen] = useState(false);
   const v = useMemo(() => (isChartValue(value) ? value : undefined), [value]);
 
+  const effectiveInitial = useMemo<ChartValue | undefined>(() => {
+    if (v) return v;
+    if (chartConfig?.chartType === "image" && chartConfig.imageUrl) {
+      return {
+        image: chartConfig.imageUrl,
+        base: chartConfig.imageUrl,
+        shapes: [],
+        width: DEFAULT_W,
+        height: DEFAULT_H,
+      };
+    }
+    return undefined;
+  }, [v, chartConfig]);
+
+  const displayImage = v?.image || (chartConfig?.chartType === "image" ? chartConfig.imageUrl : undefined);
+  const marksCount = v?.shapes.length ?? 0;
+
   return (
     <div className="border border-line rounded-xl bg-surface overflow-hidden">
-      {v ? (
-        <>
-          <div className="bg-white flex items-center justify-center max-h-72 overflow-hidden">
-            <img src={v.image} alt={label} className="max-h-72 w-auto object-contain" />
-          </div>
-          {!disabled && (
-            <div className="flex items-center justify-between px-3 py-2 border-t border-line-subtle bg-surface-subtle">
-              <span className="text-[11px] text-fg-subtle">{v.shapes.length} mark{v.shapes.length === 1 ? "" : "s"}</span>
-              <div className="flex items-center gap-3">
-                <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 inline-flex items-center gap-1 cursor-pointer">
-                  <MousePointer2 className="w-3 h-3" /> Edit chart
-                </button>
-                <button type="button" onClick={() => onChange("")} className="text-xs font-medium text-danger-fg-600 hover:underline cursor-pointer">Remove</button>
-              </div>
-            </div>
-          )}
-        </>
-      ) : (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setOpen(true)}
-          className="w-full py-6 flex flex-col items-center gap-1.5 text-fg-muted hover:bg-surface-subtle disabled:opacity-50 cursor-pointer"
+      {displayImage ? (
+        <div
+          onClick={() => !disabled && setOpen(true)}
+          className={`bg-white flex items-center justify-center max-h-72 overflow-hidden ${disabled ? "" : "cursor-pointer"}`}
         >
-          <ImagePlus className="w-5 h-5" />
-          <span className="text-xs font-semibold">Upload an image or open a blank canvas</span>
-          <span className="text-[11px] text-fg-subtle">Draw, annotate and label</span>
-        </button>
+          <img src={displayImage} alt={label} className="max-h-72 w-auto object-contain" />
+        </div>
+      ) : (
+        <div
+          onClick={() => !disabled && setOpen(true)}
+          className={`bg-white h-40 w-full flex flex-col items-center justify-center relative border-b border-line-subtle ${disabled ? "" : "cursor-pointer hover:bg-slate-50/60 transition-colors"}`}
+          style={{
+            backgroundImage: "radial-gradient(#e2e8f0 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
+        >
+          <span className="text-[11px] font-medium text-fg-muted bg-white/90 px-2.5 py-1 rounded-full border border-line-subtle">
+            Blank Chart Canvas
+          </span>
+        </div>
+      )}
+      {!disabled && (
+        <div className="flex items-center justify-between px-3 py-2 border-t border-line-subtle bg-surface-subtle">
+          <span className="text-[11px] text-fg-subtle">
+            {v
+              ? `${marksCount} mark${marksCount === 1 ? "" : "s"}`
+              : chartConfig?.chartType === "image"
+              ? "Chart image"
+              : "Blank chart"}
+          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Pencil className="w-3 h-3" /> Edit
+            </button>
+            {v && (
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="text-xs font-medium text-danger-fg-600 hover:underline cursor-pointer"
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
       )}
       {open && (
         <ChartEditorModal
           label={label}
-          initial={v}
+          initial={effectiveInitial}
           onClose={() => setOpen(false)}
           onSave={(nv) => { onChange(nv); setOpen(false); }}
         />

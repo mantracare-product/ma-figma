@@ -2995,7 +2995,7 @@ export function FieldInputRenderer({
   }
 
   if ((effectiveType as string) === "chart") {
-    return <ChartAnnotator value={value} onChange={(v) => onChange(v as any)} label={label} disabled={disabled} />;
+    return <ChartAnnotator value={value} onChange={(v) => onChange(v as any)} label={label} disabled={disabled} chartConfig={field?.chartConfig} />;
   }
 
   if (effectiveType === "file") {

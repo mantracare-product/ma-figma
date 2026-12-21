@@ -1283,6 +1283,10 @@ interface FieldFormState {
   allowMultipleFiles: boolean;
   maxFiles?: number;
 
+  // Chart configuration
+  chartType: "blank" | "image";
+  chartImageUrl?: string;
+
   // Number configuration
   numberMode?: "single" | "range";
   maxCap?: number;
@@ -1424,6 +1428,9 @@ function defaultForm(module: Exclude<FieldModule, "deal">, initialCategory: Prim
     maxFileSizeMB: 10,
     allowMultipleFiles: false,
     maxFiles: undefined,
+    // Chart
+    chartType: "blank",
+    chartImageUrl: undefined,
     // Number
     numberMode: "single",
     maxCap: undefined,
@@ -1573,6 +1580,9 @@ export function initFormFromField(f: FieldDefinition): FieldFormState {
     maxFileSizeMB: f.mediaConfig?.maxFileSizeMB || 10,
     allowMultipleFiles: Boolean(f.mediaConfig?.allowMultiple),
     maxFiles: f.mediaConfig?.maxFiles,
+    // Chart
+    chartType: f.chartConfig?.chartType || "blank",
+    chartImageUrl: f.chartConfig?.imageUrl,
     // Number
     numberMode: f.numberConfig?.numberMode === "range" ? "range" : "single",
     maxCap: f.numberConfig?.numberMode === "integer" ? f.numberConfig?.max : undefined,
@@ -2480,6 +2490,12 @@ export function AdminFieldDrawer({
         maxFiles: form.allowMultipleFiles ? form.maxFiles : undefined,
       } : undefined,
 
+      // Chart Config
+      chartConfig: form.primaryCategory === "chart" ? {
+        chartType: form.chartType,
+        imageUrl: form.chartType === "image" ? form.chartImageUrl : undefined,
+      } : undefined,
+
       // Number Config
       numberConfig: form.primaryCategory === "number" ? {
         numberMode: "single",
@@ -3202,6 +3218,107 @@ export function AdminFieldDrawer({
           {/* ═══════════════════════════════════════════════════════════ */}
 
           {/* 3A. Text Configuration (Short Text vs Paragraph) - No formula */}
+          {form.primaryCategory === "chart" && (
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
+              <div>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
+                    Chart Type
+                  </label>
+                  <InfoTooltip text="Choose a blank canvas or upload a base chart image for users to view and annotate." size="sm" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={isReadOnly}
+                    onClick={() => setForm((p) => ({ ...p, chartType: "blank" }))}
+                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                      form.chartType === "blank"
+                        ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                        : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
+                    }`}
+                  >
+                    Blank
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isReadOnly}
+                    onClick={() => setForm((p) => ({ ...p, chartType: "image" }))}
+                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                      form.chartType === "image"
+                        ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                        : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
+                    }`}
+                  >
+                    Upload image
+                  </button>
+                </div>
+              </div>
+
+              {form.chartType === "image" && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-fg-secondary">
+                    Chart Image
+                  </label>
+                  {form.chartImageUrl ? (
+                    <div className="border border-line rounded-xl bg-surface overflow-hidden">
+                      <div className="bg-white flex items-center justify-center max-h-44 overflow-hidden p-2">
+                        <img src={form.chartImageUrl} alt="Chart preview" className="max-h-40 w-auto object-contain" />
+                      </div>
+                      {!isReadOnly && (
+                        <div className="flex items-center justify-between px-3 py-2 border-t border-line-subtle bg-surface-subtle">
+                          <label className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer">
+                            Change image
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const r = new FileReader();
+                                r.onload = () => setForm((p) => ({ ...p, chartImageUrl: String(r.result || "") }));
+                                r.readAsDataURL(file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setForm((p) => ({ ...p, chartImageUrl: undefined }))}
+                            className="text-xs font-medium text-danger-fg-600 hover:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center gap-1.5 py-5 px-4 border-2 border-dashed border-line-strong rounded-xl bg-surface hover:bg-surface-subtle cursor-pointer transition-colors">
+                      <Upload className="w-5 h-5 text-fg-muted" />
+                      <span className="text-xs font-semibold text-fg-secondary">Click to upload chart image</span>
+                      <span className="text-[11px] text-fg-subtle">PNG, JPG, WebP or SVG</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isReadOnly}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const r = new FileReader();
+                          r.onload = () => setForm((p) => ({ ...p, chartImageUrl: String(r.result || "") }));
+                          r.readAsDataURL(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {form.primaryCategory === "text" && (
             <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
               <div>

@@ -581,6 +581,10 @@ export interface FieldDefinition {
   compositeDisplayMode?: "table" | "group";
   minEntries?: number; // for composite fields (minimum rows/entries required)
   maxEntries?: number; // for composite fields (maximum rows/entries allowed)
+  chartConfig?: {
+    chartType: "blank" | "image";
+    imageUrl?: string;
+  };
   mediaConfig?: {
     mediaType?: "image" | "document" | "audio" | "video" | "any";
     acceptedFormats?: string[];
