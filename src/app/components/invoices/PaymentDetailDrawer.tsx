@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronsUpDown, CreditCard, Copy, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, ChevronsUpDown, CreditCard, Copy, Download, Eye, FileText, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import DrawerShell from "../ui/DrawerShell";
@@ -22,7 +22,8 @@ import { consumeClientDeposit } from "../../../lib/depositsStore";
 import { invoiceService } from "../../../lib/invoiceService";
 import { linkPaymentToInvoices, getPaymentUnallocatedBalance } from "../../../lib/paymentLinking";
 import { getInvoiceCategoryBreakdown } from "../../../lib/invoiceBalance";
-import { autoGeneratePaymentReceiptDocument } from "../../../lib/receiptTemplatesStore";
+import { autoGeneratePaymentReceiptDocument, openHtmlPreviewWindow } from "../../../lib/receiptTemplatesStore";
+import { getStoredClientDocuments, CLIENT_DOCUMENTS_EVENT } from "../../../lib/clientDocumentsStore";
 import { getStoredProcesses, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import {
   PAYMENT_ENTITIES_EVENT,
@@ -187,6 +188,90 @@ export default function PaymentDetailDrawer({
   const { invoices, payments: allContextPayments, recordPayment, updateInvoice } = useInvoices();
   const { clients } = useClients();
   const [tab, setTab] = useState<"overview" | "documents">("overview");
+  const [paymentDocs, setPaymentDocs] = useState<ReturnType<typeof getStoredClientDocuments>>([]);
+
+  useEffect(() => {
+    if (isCreate || !payment) {
+      setPaymentDocs([]);
+      return;
+    }
+    const refreshPaymentDocs = () => {
+      const candidateIds = new Set<string>(
+        [
+          payment.id,
+          payment.shortId,
+          payment.invoiceId && payment.invoiceId !== "UNLINKED" ? payment.invoiceId : "",
+          ...(payment.allocations || []).map((a: any) => a.invoiceId),
+          ...(payment.refundAllocations || []).map((a: any) => a.invoiceId),
+        ]
+          .filter((v): v is string => Boolean(v))
+          .map((v) => String(v).replace(/^#/, "").trim().toLowerCase())
+      );
+      invoices
+        .filter(
+          (inv) =>
+            candidateIds.has(String(inv.id).replace(/^#/, "").trim().toLowerCase()) ||
+            (inv.invoiceNumber && candidateIds.has(String(inv.invoiceNumber).replace(/^#/, "").trim().toLowerCase()))
+        )
+        .forEach((inv) => {
+          if (inv.invoiceNumber) candidateIds.add(String(inv.invoiceNumber).replace(/^#/, "").trim().toLowerCase());
+          candidateIds.add(String(inv.id).replace(/^#/, "").trim().toLowerCase());
+        });
+
+      const allDocs = getStoredClientDocuments();
+      const matched = allDocs.filter((d) => {
+        const dInvId = (d.invoiceId || "").replace(/^#/, "").trim().toLowerCase();
+        const dEntId = (d.entityId || "").replace(/^#/, "").trim().toLowerCase();
+        const dNotes = (d.notes || "").toLowerCase();
+        const dName = (d.name || "").toLowerCase();
+        if (dInvId && candidateIds.has(dInvId)) return true;
+        if (dEntId && candidateIds.has(dEntId)) return true;
+        if (Array.from(candidateIds).some((cid) => cid && (dName.includes(cid) || dNotes.includes(cid)))) return true;
+        if (
+          payment.clientId &&
+          d.clientId === payment.clientId &&
+          (d.category === "Payment Receipts" || d.category === "Invoices")
+        ) {
+          return true;
+        }
+        return false;
+      });
+
+      if (matched.length === 0) {
+        try {
+          const payKey = String(payment.shortId || payment.id || `PAY-${Date.now()}`);
+          const clientObj = clients.find((c) => c.id === payment.clientId);
+          const autoDoc = autoGeneratePaymentReceiptDocument({
+            id: payKey,
+            clientId: payment.clientId || "c-1",
+            clientName: payment.clientName || clientObj?.name || "Client",
+            invoiceId:
+              (payment.invoiceId && payment.invoiceId !== "UNLINKED" ? payment.invoiceId : undefined) ||
+              payment.allocations?.[0]?.invoiceId,
+            date: payment.date,
+            method: payment.method,
+            paymentType: payment.paymentType,
+            reference: payment.referenceLabel || payment.reference,
+            amount: Number(payment.amount) || 0,
+          });
+          setPaymentDocs([autoDoc]);
+          return;
+        } catch (err) {
+          console.warn("[PaymentDetailDrawer] Auto-heal receipt error:", err);
+        }
+      }
+
+      setPaymentDocs(matched);
+    };
+
+    refreshPaymentDocs();
+    window.addEventListener(CLIENT_DOCUMENTS_EVENT, refreshPaymentDocs);
+    window.addEventListener("storage", refreshPaymentDocs);
+    return () => {
+      window.removeEventListener(CLIENT_DOCUMENTS_EVENT, refreshPaymentDocs);
+      window.removeEventListener("storage", refreshPaymentDocs);
+    };
+  }, [isCreate, payment?.id, payment?.shortId, payment?.invoiceId, payment?.clientId, invoices, clients]);
   const [tick, setTick] = useState(0);
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -857,6 +942,70 @@ export default function PaymentDetailDrawer({
         <Row label="Notes" htmlFor="pay-notes" fullWidth>
           <textarea id="pay-notes" rows={2} className={`${inputCls} h-auto py-2 resize-none ${ro ? "bg-surface-muted" : ""}`} readOnly={ro} value={ro ? payment?.note || "" : form.notes} onChange={(e) => patch({ notes: e.target.value })} placeholder="Optional" />
         </Row>
+        {!isCreate && payment && (() => {
+          const doc = paymentDocs[0];
+          const handleDownloadDoc = () => {
+            if (!doc?.generatedContent) return;
+            const isHtml = doc.generatedContent.trim().startsWith("<");
+            const blob = new Blob([doc.generatedContent], {
+              type: isHtml ? "text/html;charset=utf-8" : "text/plain;charset=utf-8",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = isHtml
+              ? `${doc.name.replace(/\.pdf$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "_")}.html`
+              : `${doc.name.replace(/\.pdf$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "_")}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+
+          return (
+            <Row label="Document" fullWidth>
+              {doc ? (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-semibold text-[#1E293B]">
+                        {doc.name}
+                      </p>
+                      <p className="text-[11px] text-[#64748B]">
+                        {doc.uploadedDate || "Generated receipt"}
+                      </p>
+                    </div>
+                  </div>
+                  {doc.generatedContent && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openHtmlPreviewWindow(doc.generatedContent!, doc.name)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDownloadDoc}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 text-[12px] text-[#64748B]">
+                  No receipt document generated yet.
+                </div>
+              )}
+            </Row>
+          );
+        })()}
       </div>
     );
   };

@@ -451,7 +451,7 @@ export default function Claims() {
         {/* Filter and Search Bar powered by PageTopBar */}
         <PageTopBar
           className="max-md:-order-1"
-          isBottomPanelAttached={true}
+          isBottomPanelAttached={false}
           searchQuery={searchQuery}
           onSearchChange={(v) => {
             setSearchQuery(v);

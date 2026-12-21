@@ -305,6 +305,13 @@ export function openHtmlPreviewWindow(html: string, title = "Document Preview") 
   const win = window.open("", "_blank", "width=840,height=720");
   if (!win) return;
   win.document.open();
-  win.document.write(html || `<html><head><title>${title}</title></head><body><p>No preview content.</p></body></html>`);
+  const trimmed = (html || "").trim();
+  const isHtml = trimmed.startsWith("<") || trimmed.toLowerCase().includes("<!doctype") || trimmed.toLowerCase().includes("<html");
+  const content = trimmed
+    ? isHtml
+      ? trimmed
+      : `<html><head><title>${title}</title></head><body style="margin:0;background:#f8fafc;"><pre style="font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;white-space:pre-wrap;padding:32px;line-height:1.6;color:#0f172a;margin:0;font-size:14px;">${trimmed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre></body></html>`
+    : `<html><head><title>${title}</title></head><body><p>No preview content.</p></body></html>`;
+  win.document.write(content);
   win.document.close();
 }

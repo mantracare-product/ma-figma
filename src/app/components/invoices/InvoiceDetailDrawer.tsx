@@ -23,6 +23,7 @@ import {
   ChevronDown,
   FileCheck,
   Download,
+  Eye,
   Wallet,
   Receipt,
   Sparkles,
@@ -152,6 +153,16 @@ const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
     title: "Payment Breakdown",
     description: "Self-pay and insurance coverage split",
     iconName: "credit-card" as any,
+    source: "system",
+    module: "invoice",
+    isCustom: true,
+    fieldKeys: [],
+  },
+  {
+    id: "sec-inv-receipt",
+    title: "Invoice Receipt",
+    description: "Generated invoice receipt document",
+    iconName: "file-text" as any,
     source: "system",
     module: "invoice",
     isCustom: true,
@@ -354,12 +365,14 @@ export default function InvoiceDetailDrawer({
     return getClientCredit(liveInvoice.clientId);
   }, [liveInvoice, getClientCredit]);
 
-  // Dynamic invoice documents count
+  // Dynamic invoice documents count & list
   const [invoiceDocsCount, setInvoiceDocsCount] = useState<number>(0);
+  const [invoiceDocs, setInvoiceDocs] = useState<ReturnType<typeof getStoredClientDocuments>>([]);
 
   useEffect(() => {
     if (!liveInvoice) {
       setInvoiceDocsCount(0);
+      setInvoiceDocs([]);
       return;
     }
     const updateCount = () => {
@@ -367,7 +380,7 @@ export default function InvoiceDetailDrawer({
       const cleanInvId = (liveInvoice.id || "").replace(/^#/, "").trim().toLowerCase();
       const invClientName = (liveInvoice.clientName || "").trim().toLowerCase();
 
-      const count = allDocs.filter((d) => {
+      const matched = allDocs.filter((d) => {
         const dInvId = (d.invoiceId || "").replace(/^#/, "").trim().toLowerCase();
         const dEntId = (d.entityId || "").replace(/^#/, "").trim().toLowerCase();
         const dNotes = (d.notes || "").toLowerCase();
@@ -398,13 +411,14 @@ export default function InvoiceDetailDrawer({
         }
 
         return false;
-      }).length;
+      });
 
-      if (count === 0 && liveInvoice) {
+      if (matched.length === 0 && liveInvoice) {
         try {
           const docRule = findInvoiceDocumentAutomation(liveInvoice.processId);
           const autoDoc = generateInvoiceDocument(liveInvoice, docRule?.params);
           if (autoDoc) {
+            setInvoiceDocs([autoDoc]);
             setInvoiceDocsCount(1);
             return;
           }
@@ -413,7 +427,8 @@ export default function InvoiceDetailDrawer({
         }
       }
 
-      setInvoiceDocsCount(count);
+      setInvoiceDocs(matched);
+      setInvoiceDocsCount(matched.length);
     };
 
     updateCount();
@@ -502,7 +517,7 @@ export default function InvoiceDetailDrawer({
   ]);
   const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-payment-link"]);
 
-  const storageSectionKey = `mantra_inv_sections_layout_v9`;
+  const storageSectionKey = `mantra_inv_sections_layout_v10`;
   const [invoiceSections, setInvoiceSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -1523,6 +1538,90 @@ export default function InvoiceDetailDrawer({
               />
             </Row>
           </div>
+        </div>
+      );
+    }
+
+    if (section.id === "sec-inv-receipt") {
+      const latestDoc = invoiceDocs[0];
+      const handleDownloadReceipt = (doc: (typeof invoiceDocs)[number]) => {
+        if (!doc.generatedContent) return;
+        const isHtml = doc.generatedContent.trim().startsWith("<");
+        const blob = new Blob([doc.generatedContent], {
+          type: isHtml ? "text/html;charset=utf-8" : "text/plain;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = isHtml
+          ? `${doc.name.replace(/\.pdf$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "_")}.html`
+          : `${doc.name.replace(/\.pdf$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "_")}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      return (
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+              Document
+            </span>
+            {liveInvoice && (
+              <button
+                type="button"
+                onClick={() => {
+                  const doc = autoGenerateInvoiceReceiptDocument(liveInvoice);
+                  setInvoiceDocs((prev) => [doc, ...prev.filter((d) => d.id !== doc.id)]);
+                }}
+                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+              >
+                {latestDoc ? "Regenerate Receipt" : "Generate Receipt"}
+              </button>
+            )}
+          </div>
+          {latestDoc ? (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-[#1E293B]">
+                    {latestDoc.name}
+                  </p>
+                  <p className="text-[11px] text-[#64748B]">
+                    {latestDoc.uploadedDate || "Generated receipt"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {latestDoc.generatedContent && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openHtmlPreviewWindow(latestDoc.generatedContent!, latestDoc.name)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadReceipt(latestDoc)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-3 text-[12px] text-[#64748B]">
+              No receipt document generated yet.
+            </div>
+          )}
         </div>
       );
     }
