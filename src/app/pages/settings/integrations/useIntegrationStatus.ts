@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { isVideoProviderId, isVideoProviderConnected, VIDEO_MEETINGS_EVENT } from "../../../../lib/videoMeetingsStore";
+import { AD_LEAD_SOURCES_EVENT, getAdLeadStateForOrg } from "../../../../lib/adLeadSourcesStore";
 import {
   INTEGRATIONS_REGISTRY,
   getStoredIntegrationConfig,
@@ -10,7 +11,7 @@ export interface IntegrationListItem {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing";
   connected: boolean;
   credentials?: Record<string, any>;
 }
@@ -23,7 +24,9 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
     window.addEventListener("mantra:integration_updated", onUpdated);
     window.addEventListener("storage", onUpdated);
     window.addEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
+    window.addEventListener(AD_LEAD_SOURCES_EVENT, onUpdated);
     return () => {
+      window.removeEventListener(AD_LEAD_SOURCES_EVENT, onUpdated);
       window.removeEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
       window.removeEventListener("mantra:integration_updated", onUpdated);
       window.removeEventListener("storage", onUpdated);
@@ -34,7 +37,21 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
     const map: Record<string, { connected: boolean; storedConfig: IntegrationSyncConfig | null }> = {};
     const registryIds = new Set(INTEGRATIONS_REGISTRY.map((d) => d.id));
 
+    const adState = getAdLeadStateForOrg();
+    const hasMetaConnected = adState.accounts.some((a) => a.status === "connected");
+    const hasGoogleConnected = (adState.googleAccounts || []).some((a) => a.status === "connected");
+
     for (const item of integrations) {
+      if (item.id === "facebook-leads" || item.id === "instagram-leads") {
+        const hasSource = adState.sources.some((s) => s.platform === "facebook" || s.platform === "instagram");
+        map[item.id] = { connected: hasMetaConnected || hasSource, storedConfig: null };
+        continue;
+      }
+      if (item.id === "google-ads-leads") {
+        const hasGoogle = adState.sources.some((s) => s.platform === "google");
+        map[item.id] = { connected: hasGoogleConnected || hasGoogle, storedConfig: null };
+        continue;
+      }
       if (isVideoProviderId(item.id)) {
         map[item.id] = { connected: isVideoProviderConnected(item.id), storedConfig: null };
         continue;

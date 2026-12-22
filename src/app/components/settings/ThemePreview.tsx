@@ -5,7 +5,7 @@ const VIEWS = [
   { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { id: "table", label: "Contacts", Icon: Table2 },
   { id: "drawer", label: "Detail drawer", Icon: PanelRight },
-  { id: "chat", label: "Chats", Icon: MessageSquare },
+  { id: "chat", label: "Messenger", Icon: Send },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
@@ -193,8 +193,8 @@ export default function ThemePreview() {
       <div aria-hidden="true" className="pointer-events-none mt-4 flex min-h-[460px] select-none overflow-hidden rounded-2xl border border-line bg-canvas">
         <div className="hidden w-44 shrink-0 flex-col gap-1 border-r border-line bg-sidebar-bg p-3 md:flex">
           <p className="mb-2 px-2 text-xs font-bold text-fg">MantraAssist</p>
-          {["Overview", "Contacts", "Call Logs", "Chats", "Appointments"].map((item) => {
-            const active = item === (view === "dashboard" ? "Overview" : view === "chat" ? "Chats" : "Contacts");
+          {["Overview", "Contacts", "Call Logs", "Messenger", "Appointments"].map((item) => {
+            const active = item === (view === "dashboard" ? "Overview" : view === "chat" ? "Messenger" : "Contacts");
             return <p key={item} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium ${active ? "bg-sidebar-item-active-bg text-sidebar-item-active-fg" : "text-sidebar-fg"}`}>{item}</p>;
           })}
         </div>

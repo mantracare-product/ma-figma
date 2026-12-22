@@ -6,9 +6,8 @@ export type MarketplaceCategoryId =
   | "video-meetings"
   | "ehr"
   | "crm"
-  | "mailbox"
-  | "sms"
-  | "marketing";
+  | "marketing"
+  | "ad-marketing";
 
 export const RECOMMENDED_INTEGRATION_IDS: readonly string[] = [
   "cliniko",
@@ -26,9 +25,8 @@ export const CATEGORY_DEFINITIONS: {
   { id: "video-meetings", label: "Teleconsultation", subtitle: "Zoom, Meet, Teams and meeting links" },
   { id: "ehr", label: "EHR", subtitle: "Patient records and scheduling" },
   { id: "crm", label: "CRM / Data Source", subtitle: "Leads, deals and contacts" },
-  { id: "mailbox", label: "Mailbox", subtitle: "Email sync into your CRM" },
-  { id: "sms", label: "SMS", subtitle: "Reminders and missed-call text-back" },
-  { id: "marketing", label: "Marketing", subtitle: "Ad leads and WhatsApp" },
+  { id: "marketing", label: "Messenger", subtitle: "WhatsApp, Facebook, Instagram, SMS & Email" },
+  { id: "ad-marketing", label: "Marketing", subtitle: "Facebook, Instagram and Google Ads lead forms" },
 ];
 
 export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
@@ -36,9 +34,8 @@ export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, s
   "video-meetings": "Teleconsultation",
   ehr: "EHR",
   crm: "CRM / Data Source",
-  mailbox: "Mailbox",
-  sms: "SMS",
-  marketing: "Marketing",
+  marketing: "Messenger",
+  "ad-marketing": "Marketing",
 };
 
 export type AuthKind = "key" | "oauth" | "login" | "smtp";
@@ -99,9 +96,16 @@ export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
   // SMS
   "twilio-sms": { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "T", color: "#E11D48" },
 
-  // Marketing
-  "meta-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "M", color: "#1456f0" },
+  // Messenger
   "whatsapp-business": { setup: "~10 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "W", color: "#047857" },
+  "facebook-messenger": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "FM", color: "#0084FF" },
+  "instagram-messenger": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "IG", color: "#E1306C" },
+
+  // Marketing (Ad Lead Sources)
+  "meta-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "M", color: "#1456f0" },
+  "facebook-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "f", color: "#1877F2" },
+  "instagram-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "IG", color: "#E1306C" },
+  "google-ads-leads": { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "webhook", letter: "G", color: "#4285F4" },
 };
 
 export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
@@ -113,12 +117,10 @@ export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all"
     "Let your AI receptionist work directly with patient records. It looks up clients, books and moves appointments, sends reminders, and writes call notes back, so your front desk stops re-typing what the agent already captured.",
   crm:
     "Turn every call into a lead or deal automatically. Contacts stay in sync both ways, call activity is logged on the right record, and changes in your CRM can trigger MantraAssist workflows.",
-  mailbox:
-    "Bring email into the same place as calls. Conversations sync to the right contact, new enquiries become leads, and follow-ups can be sent from your own inbox.",
-  sms:
-    "Reach patients where they already read. Send appointment reminders, receive replies, and text back automatically after a missed call.",
   marketing:
-    "Respond to new leads while they are still warm. Pull leads from your campaigns or WhatsApp, message them within minutes, and hand the conversation to an AI agent or your team.",
+    "Connect WhatsApp Business, Facebook Messenger, Instagram Messenger, SMS, and Email to message patients, send approved templates, and hand conversations to an AI agent or your team.",
+  "ad-marketing":
+    "Respond to new ad leads while they are still warm. Pull leads from Facebook, Instagram, and Google Ads lead forms and trigger instant AI calls, WhatsApp, SMS, or tasks.",
 };
 
 export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
@@ -145,20 +147,15 @@ export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
     { id: "crm.sync", label: "Sync contacts and deals", description: "Keep contacts, companies, and pipeline stages synchronized both ways.", direction: "two-way" },
     { id: "crm.activity", label: "Log call activity", description: "Write call summaries, recordings, and outcomes onto the matching record.", direction: "outbound" },
   ],
-  mailbox: [
-    { id: "mail.sync", label: "Sync emails with CRM", description: "Attach incoming and outgoing email threads to the right patient or lead.", direction: "two-way" },
-    { id: "mail.leads", label: "Auto-create leads from email", description: "Create new leads or contacts when new enquiries arrive in your inbox.", direction: "inbound" },
-    { id: "mail.send", label: "Send follow-ups from your inbox", description: "Send post-call summaries and appointment follow-ups from your connected address.", direction: "outbound" },
-  ],
-  sms: [
-    { id: "sms.reminders", label: "Appointment reminder SMS", description: "Send automated reminders ahead of scheduled consultations.", direction: "outbound" },
-    { id: "sms.replies", label: "Two-way patient replies", description: "Receive and respond to patient text messages inside MantraAssist.", direction: "two-way" },
-    { id: "sms.missed", label: "Missed-call text-back", description: "Automatically text callers back when a call goes unanswered.", direction: "outbound" },
-  ],
   marketing: [
-    { id: "mkt.leads", label: "Pull leads from campaigns", description: "Capture incoming leads immediately without manual CSV exports.", direction: "inbound" },
-    { id: "mkt.outreach", label: "Message new leads within minutes", description: "Trigger instant outbound outreach while leads are still warm.", direction: "outbound" },
-    { id: "mkt.automate", label: "Automate conversations and templates", description: "Send approved templates and hand off replies to an AI agent or team.", direction: "two-way" },
+    { id: "msg.whatsapp", label: "Multi-channel Messenger", description: "Receive and reply to WhatsApp, Facebook Messenger, Instagram DMs, SMS, and Email in Messenger.", direction: "two-way" },
+    { id: "msg.templates", label: "Approved templates", description: "Send appointment confirmations, intake links, and reminders.", direction: "outbound" },
+    { id: "msg.automate", label: "Automate conversations", description: "Hand off replies to an AI agent or your team.", direction: "two-way" },
+  ],
+  "ad-marketing": [
+    { id: "mkt.leads", label: "Pull leads from ad forms", description: "Capture Facebook, Instagram, and Google Ads lead form submissions in real time.", direction: "inbound" },
+    { id: "mkt.outreach", label: "Message new leads within minutes", description: "Trigger AI voice calls, WhatsApp, SMS, or follow-up tasks automatically.", direction: "outbound" },
+    { id: "mkt.attribution", label: "Full ad attribution", description: "Record campaign, ad set, ad, form, and consent on every contact.", direction: "inbound" },
   ],
 };
 

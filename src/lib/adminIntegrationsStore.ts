@@ -88,15 +88,18 @@ export const ADMIN_INTEGRATIONS_CATALOG: AdminCatalogIntegrationItem[] = [
   { id: "salesforce", name: "Salesforce", description: "Cloud-based CRM solution", category: "crm", categoryLabel: CATEGORY_LABEL_MAP.crm, authLabel: "OAuth", syncLabel: "Two-way sync" },
   { id: "custom-api", name: "Custom API", description: "Connect any REST API endpoint", category: "crm", categoryLabel: CATEGORY_LABEL_MAP.crm, authLabel: "Custom headers", syncLabel: "Scheduled sync" },
   { id: "custom-webhook", name: "Custom Webhook", description: "Send event payloads to any webhook endpoint", category: "crm", categoryLabel: CATEGORY_LABEL_MAP.crm, authLabel: "Signing secret", syncLabel: "Real-time" },
-  // Mailbox
-  { id: "gmail", name: "Gmail", description: "Google email service for business communication", category: "mailbox", categoryLabel: CATEGORY_LABEL_MAP.mailbox, authLabel: "OAuth (one click)", syncLabel: "Two-way sync" },
-  { id: "outlook", name: "Outlook", description: "Microsoft email and calendar integration", category: "mailbox", categoryLabel: CATEGORY_LABEL_MAP.mailbox, authLabel: "OAuth (one click)", syncLabel: "Two-way sync" },
-  { id: "imap", name: "Other (IMAP/SMTP)", description: "Custom IMAP and SMTP corporate mailbox", category: "mailbox", categoryLabel: CATEGORY_LABEL_MAP.mailbox, authLabel: "SMTP / IMAP", syncLabel: "Two-way sync" },
-  // SMS
-  { id: "twilio-sms", name: "Twilio SMS", description: "Cloud communications platform for SMS", category: "sms", categoryLabel: CATEGORY_LABEL_MAP.sms, authLabel: "API key", syncLabel: "Real-time" },
-  // Marketing
-  { id: "meta-leads", name: "Meta Lead Ads", description: "Sync Facebook & Instagram lead forms directly to contacts", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "OAuth", syncLabel: "Real-time" },
+  // Messenger (Email, SMS & Social Messaging)
+  { id: "gmail", name: "Gmail", description: "Google email service for business communication", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "OAuth (one click)", syncLabel: "Two-way sync" },
+  { id: "outlook", name: "Outlook", description: "Microsoft email and calendar integration", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "OAuth (one click)", syncLabel: "Two-way sync" },
+  { id: "imap", name: "Other (IMAP/SMTP)", description: "Custom IMAP and SMTP corporate mailbox", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "SMTP / IMAP", syncLabel: "Two-way sync" },
+  { id: "twilio-sms", name: "Twilio SMS", description: "Cloud communications platform for SMS", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "API key", syncLabel: "Real-time" },
   { id: "whatsapp-business", name: "WhatsApp Business", description: "Send and receive WhatsApp messages, templates, and automations", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "Meta Token", syncLabel: "Real-time" },
+  { id: "facebook-messenger", name: "Facebook Messenger", description: "Connect your Facebook Page to receive and reply to Messenger conversations", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "OAuth (one click)", syncLabel: "Real-time" },
+  { id: "instagram-messenger", name: "Instagram Messenger", description: "Connect your Instagram Business account to manage DMs and story replies", category: "marketing", categoryLabel: CATEGORY_LABEL_MAP.marketing, authLabel: "OAuth (one click)", syncLabel: "Real-time" },
+  // Marketing (Ad Lead Sources)
+  { id: "facebook-leads", name: "Facebook Lead Ads", description: "Sync Facebook Instant Form leads directly to Contacts", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "OAuth (one click)", syncLabel: "Real-time" },
+  { id: "instagram-leads", name: "Instagram Lead Ads", description: "Sync Instagram Instant Form leads directly to Contacts", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "OAuth (one click)", syncLabel: "Real-time" },
+  { id: "google-ads-leads", name: "Google Ads", description: "Receive Google Ads lead form submissions via webhook", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "Webhook key", syncLabel: "Real-time" },
 ];
 
 const STORAGE_KEY = "mantra_admin_integrations_status_v1";

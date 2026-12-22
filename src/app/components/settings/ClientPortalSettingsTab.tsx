@@ -831,17 +831,31 @@ export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettings
           --cpb-border: color-mix(in oklab, var(--primary) 18%, var(--border));
           --cpb-glow: color-mix(in oklab, var(--primary) 22%, transparent);
           --cpb-eyebrow: var(--primary);
+          --cpb-fg: var(--foreground);
           --cpb-muted: color-mix(in oklab, var(--foreground) 30%, var(--muted-foreground));
           --cpb-shadow: 0 24px 48px -16px color-mix(in oklab, var(--primary) 30%, transparent);
           --cpb-track: color-mix(in oklab, var(--foreground) 18%, transparent);
           --cpb-ghost-border: color-mix(in oklab, var(--foreground) 28%, transparent);
           --cpb-ghost-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
         }
+        :is(html[data-preset="classic"], html:not([data-preset])):not(.dark):not([data-theme="dark"]) .contact-portal-banner {
+          --cpb-bg: linear-gradient(135deg, var(--brand-navy, #0f172a) 0%, var(--brand-navy-2, #1e3a5f) 100%);
+          --cpb-border: color-mix(in oklab, var(--fg-on-emphasis, #ffffff) 14%, transparent);
+          --cpb-glow: color-mix(in oklab, var(--primary) 35%, transparent);
+          --cpb-eyebrow: var(--primary-fg-300-alt, #93c5fd);
+          --cpb-fg: var(--fg-on-emphasis, #ffffff);
+          --cpb-muted: var(--fg-faint, rgba(255, 255, 255, 0.78));
+          --cpb-shadow: 0 24px 48px -16px rgba(2, 6, 23, 0.65);
+          --cpb-track: rgba(255, 255, 255, 0.24);
+          --cpb-ghost-border: rgba(255, 255, 255, 0.35);
+          --cpb-ghost-hover: rgba(255, 255, 255, 0.12);
+        }
         :is(.dark, html[data-theme="dark"]) .contact-portal-banner {
           --cpb-bg: linear-gradient(135deg, color-mix(in oklab, var(--primary) 26%, var(--background)) 0%, color-mix(in oklab, var(--primary) 10%, var(--background)) 100%);
           --cpb-border: color-mix(in oklab, var(--primary) 30%, transparent);
           --cpb-glow: color-mix(in oklab, var(--primary) 35%, transparent);
           --cpb-eyebrow: color-mix(in oklab, var(--primary) 55%, var(--fg-max));
+          --cpb-fg: var(--foreground);
           --cpb-shadow: 0 24px 48px -16px color-mix(in oklab, var(--scrim) 85%, transparent);
         }
         .contact-portal-banner-ghost:hover {
@@ -870,7 +884,7 @@ export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettings
             </div>
 
             <h2
-              style={{ color: "var(--foreground)" }}
+              style={{ color: "var(--cpb-fg)" }}
               className="m-0 font-['Outfit',sans-serif] text-[22px] sm:text-[26px] xl:text-[28px] leading-[1.2] font-semibold min-[960px]:whitespace-nowrap"
             >
               One secure link where your contacts help themselves
@@ -890,7 +904,7 @@ export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettings
                 className="transition-opacity duration-200"
               >
                 <div
-                  style={{ color: "var(--foreground)" }}
+                  style={{ color: "var(--cpb-fg)" }}
                   className="text-[14px] font-semibold"
                 >
                   {captionTitle}
@@ -919,7 +933,7 @@ export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettings
                         className="relative w-6 h-[3px] rounded-[2px] overflow-hidden cursor-pointer border-0 p-0 focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
                       >
                         <span
-                          style={{ backgroundColor: "var(--foreground)" }}
+                          style={{ backgroundColor: "var(--cpb-fg)" }}
                           className={`block w-full h-full rounded-[2px] transition-opacity duration-200 ${
                             isFilled ? "opacity-100" : "opacity-0"
                           }`}
@@ -950,7 +964,7 @@ export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettings
                 onClick={handleCopyPortalLink}
                 style={{
                   borderColor: "var(--cpb-ghost-border)",
-                  color: "var(--foreground)",
+                  color: "var(--cpb-fg)",
                 }}
                 className="contact-portal-banner-ghost h-10 px-4 rounded-[10px] border bg-transparent text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
               >

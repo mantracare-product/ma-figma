@@ -22,6 +22,11 @@ import CategoryTiles from "./components/CategoryTiles";
 import IntegrationDetailsDrawer from "./components/IntegrationDetailsDrawer";
 import CategoryDetailDrawer from "./components/CategoryDetailDrawer";
 import VideoMeetingConfigDrawer from "../../../components/integrations/VideoMeetingConfigDrawer";
+import AdLeadSourcesPanel from "./components/AdLeadSourcesPanel";
+import AddLeadSourceDrawer from "./components/AddLeadSourceDrawer";
+import ConnectAdAccountDrawer from "./components/ConnectAdAccountDrawer";
+import LeadSourceDetailDrawer from "./components/LeadSourceDetailDrawer";
+import type { AdPlatform } from "../../../../lib/adLeadSourcesStore";
 import { getVideoAccounts, getVideoProvider, isVideoProviderId } from "../../../../lib/videoMeetingsStore";
 
 export interface ExistingPhoneRow {
@@ -54,9 +59,8 @@ const VALID_CATS = new Set<MarketplaceCategoryId>([
   "video-meetings",
   "ehr",
   "crm",
-  "mailbox",
-  "sms",
   "marketing",
+  "ad-marketing",
 ]);
 
 export default function IntegrationsPage({
@@ -74,7 +78,8 @@ export default function IntegrationsPage({
   const topAnchorRef = useRef<HTMLDivElement>(null);
 
   // `category` is the public deep-link param (/integrations?category=video-meetings); `cat` is the legacy one.
-  const rawCat = (searchParams.get("category") || searchParams.get("cat") || "telephony").toLowerCase() as MarketplaceCategoryId;
+  const rawCatParam = (searchParams.get("category") || searchParams.get("cat") || "telephony").toLowerCase();
+  const rawCat = (rawCatParam === "mailbox" || rawCatParam === "sms" ? "marketing" : rawCatParam) as MarketplaceCategoryId;
   const searchQuery = searchParams.get("q") || "";
   const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "telephony";
 
@@ -132,6 +137,10 @@ export default function IntegrationsPage({
   // Video Meetings drawers: details (tabs) and accounts config. Deep link:
   // ?category=video-meetings&provider=zoom&drawer=config
   const [videoConfigProviderId, setVideoConfigProviderId] = useState<string | null>(null);
+  const [addLeadSourceOpen, setAddLeadSourceOpen] = useState(false);
+  const [addLeadSourcePlatform, setAddLeadSourcePlatform] = useState<AdPlatform | undefined>(undefined);
+  const [connectAccountPlatform, setConnectAccountPlatform] = useState<AdPlatform | null>(null);
+  const [selectedLeadSourceId, setSelectedLeadSourceId] = useState<string | null>(null);
   const deepLinkHandled = useRef<string>("");
   useEffect(() => {
     const provider = searchParams.get("provider");
@@ -144,6 +153,13 @@ export default function IntegrationsPage({
   }, [searchParams]);
 
   const handleManage = (id: string) => {
+    if (id === "facebook-leads" || id === "instagram-leads" || id === "google-ads-leads") {
+      setDetailsDrawerIntegrationId(null);
+      setConnectAccountPlatform(
+        id === "facebook-leads" ? "facebook" : id === "instagram-leads" ? "instagram" : "google"
+      );
+      return;
+    }
     if (isVideoProviderId(id)) {
       setDetailsDrawerIntegrationId(null);
       setVideoConfigProviderId(id);
@@ -179,9 +195,8 @@ export default function IntegrationsPage({
       "video-meetings": 0,
       ehr: 0,
       crm: 0,
-      mailbox: 0,
-      sms: 0,
       marketing: 0,
+      "ad-marketing": 0,
     };
     for (const item of integrations) {
       if (item.category in counts) {
@@ -252,6 +267,7 @@ export default function IntegrationsPage({
   const hasQuery = qNorm.length > 0;
   const showAll = !hasQuery && activeCat === "all";
   const showTelephony = !hasQuery && activeCat === "telephony";
+  const showAdMarketing = !hasQuery && activeCat === "ad-marketing";
   const showNumbersStrip = showAll;
   const inSpecificCategory = !hasQuery && activeCat !== "all";
 
@@ -452,6 +468,17 @@ export default function IntegrationsPage({
         </section>
       )}
 
+      {/* Marketing (Ad Lead Sources) Panel */}
+      {showAdMarketing && (
+        <AdLeadSourcesPanel
+          onAddLeadSource={(plat) => {
+            setAddLeadSourcePlatform(plat);
+            setAddLeadSourceOpen(true);
+          }}
+          onSelectSource={(src) => setSelectedLeadSourceId(src.id)}
+        />
+      )}
+
       {/* 6. Recommended to Get Started (All + no search) */}
       {showAll && (
         <section
@@ -539,7 +566,7 @@ export default function IntegrationsPage({
       {inSpecificCategory && activeCategoryKey && (
         <>
           {/* Connected Integrations in this category (no redundant heading/subtext) */}
-          {!showTelephony && (
+          {!showTelephony && !showAdMarketing && (
             <section
               aria-label={`Your ${activeCategoryLabel} integrations`}
               className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-2xs"
@@ -627,7 +654,7 @@ export default function IntegrationsPage({
                 </div>
               )}
 
-              {(showTelephony
+              {(showTelephony || showAdMarketing
                 ? [
                     ...connectedInCategory,
                     ...categoryItems.filter((item) => !connectedInCategory.some((c) => c.id === item.id)),
@@ -709,12 +736,35 @@ export default function IntegrationsPage({
           // Close the details drawer first so the config drawer isn't hidden behind it
           setDetailsDrawerIntegrationId(null);
           setDetailsSourceCategory(null);
+          if (id === "facebook-leads" || id === "instagram-leads" || id === "google-ads-leads") {
+            setConnectAccountPlatform(
+              id === "facebook-leads" ? "facebook" : id === "instagram-leads" ? "instagram" : "google"
+            );
+            return;
+          }
           if (isVideoProviderId(id)) {
             setVideoConfigProviderId(id);
             return;
           }
           onOpenExistingConfig(id);
         }}
+      />
+
+      <ConnectAdAccountDrawer
+        isOpen={Boolean(connectAccountPlatform)}
+        platform={connectAccountPlatform}
+        onClose={() => setConnectAccountPlatform(null)}
+      />
+
+      <AddLeadSourceDrawer
+        isOpen={addLeadSourceOpen}
+        initialPlatform={addLeadSourcePlatform}
+        onClose={() => setAddLeadSourceOpen(false)}
+      />
+
+      <LeadSourceDetailDrawer
+        sourceId={selectedLeadSourceId}
+        onClose={() => setSelectedLeadSourceId(null)}
       />
 
       <IntegrationRequestDrawer isOpen={showRequestModal} onClose={() => setShowRequestModal(false)} />

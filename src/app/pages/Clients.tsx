@@ -1505,6 +1505,12 @@ export default function Clients() {
     setSelectedRows(new Set());
   };
 
+  const [sourceFilter, setSourceFilter] = useState<string>(() => searchParams.get("source") || "all");
+  useEffect(() => {
+    const srcParam = searchParams.get("source");
+    if (srcParam) setSourceFilter(srcParam);
+  }, [searchParams]);
+
   // Advanced Filtering Logic
   const filteredClients = clients.filter((client) => {
     // Mode switcher category filter
@@ -1512,6 +1518,11 @@ export default function Clients() {
     const clientType = rawType === "client" ? "patient" : rawType;
     const matchesCategoryMode = clientType === activeCategoryMode.toLowerCase();
     if (!matchesCategoryMode) return false;
+
+    const matchesSource =
+      sourceFilter === "all" ||
+      (client.source || "").toLowerCase() === sourceFilter.toLowerCase();
+    if (!matchesSource) return false;
 
     // Text search filter
     const matchesSearch = searchQuery === "" ||
@@ -1673,7 +1684,26 @@ export default function Clients() {
               setSelectedResponsible([]);
               setSelectedLastContact("Any date");
               setSelectedCreatedOn("Any date");
+              setSourceFilter("all");
             }}
+            secondaryActions={
+              <select
+                aria-label="Filter by source"
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
+                className="h-9 px-2.5 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-soft outline-none focus:border-primary cursor-pointer"
+              >
+                <option value="all">All Sources</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Google Ads">Google Ads</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Website">Website</option>
+                <option value="Self Gen">Self Gen</option>
+                <option value="Referral">Referral</option>
+                <option value="Bitirix">Bitirix</option>
+              </select>
+            }
             resultsCount={filteredClients.length}
             showSearchModal={showSearchModal}
             onSearchModalToggle={setShowSearchModal}

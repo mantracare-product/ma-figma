@@ -148,12 +148,12 @@ export default function AddToSidebarModal({
       {
         group: "Chats",
         options: [
-          { label: "Chats > All Inbox", path: "/chats", iconName: "MessageCircle" },
-          { label: "Chats > Website", path: "/chats?channel=website", iconName: "MessageCircle" },
-          { label: "Chats > WhatsApp", path: "/chats?channel=whatsapp", iconName: "MessageCircle" },
-          { label: "Chats > SMS", path: "/chats?channel=sms", iconName: "MessageCircle" },
-          { label: "Chats > Email", path: "/chats?channel=email", iconName: "MessageCircle" },
-          { label: "Chats > Companion", path: "/chats?channel=companion", iconName: "MessageCircle" },
+          { label: "Messenger > All Inbox", path: "/chats", iconName: "Send" },
+          { label: "Messenger > Website", path: "/chats?channel=website", iconName: "Send" },
+          { label: "Messenger > WhatsApp", path: "/chats?channel=whatsapp", iconName: "Send" },
+          { label: "Messenger > SMS", path: "/chats?channel=sms", iconName: "Send" },
+          { label: "Messenger > Email", path: "/chats?channel=email", iconName: "Send" },
+          { label: "Messenger > Companion", path: "/chats?channel=companion", iconName: "Send" },
         ],
       },
       {

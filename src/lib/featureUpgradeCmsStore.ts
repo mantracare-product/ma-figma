@@ -92,22 +92,24 @@ export const FEATURE_UPGRADE_INTEGRATIONS = [
   { id: "exotel", label: "Exotel", category: "Telephony" },
   { id: "zadarma", label: "Zadarma", category: "Telephony" },
   { id: "other-telephony", label: "Other Provider", category: "Telephony" },
-  // Mailbox
-  { id: "gmail", label: "Gmail", category: "Mailbox" },
-  { id: "outlook", label: "Outlook", category: "Mailbox" },
-  { id: "imap", label: "Other (IMAP/SMTP)", category: "Mailbox" },
-  // SMS
-  { id: "twilio-sms", label: "Twilio SMS", category: "SMS" },
-  // Marketing
-  { id: "meta-leads", label: "Meta Lead Ads", category: "Marketing" },
-  { id: "whatsapp-business", label: "WhatsApp Business", category: "Marketing" },
+  // Messenger
+  { id: "gmail", label: "Gmail", category: "Messenger" },
+  { id: "outlook", label: "Outlook", category: "Messenger" },
+  { id: "imap", label: "Other (IMAP/SMTP)", category: "Messenger" },
+  { id: "twilio-sms", label: "Twilio SMS", category: "Messenger" },
+  { id: "whatsapp-business", label: "WhatsApp Business", category: "Messenger" },
+  { id: "facebook-messenger", label: "Facebook Messenger", category: "Messenger" },
+  { id: "instagram-messenger", label: "Instagram Messenger", category: "Messenger" },
+  { id: "facebook-leads", label: "Facebook Lead Ads", category: "Marketing" },
+  { id: "instagram-leads", label: "Instagram Lead Ads", category: "Marketing" },
+  { id: "google-ads-leads", label: "Google Ads", category: "Marketing" },
 ] as const;
 
 export const FEATURE_UPGRADE_PAGES = [
   { id: "page-overview", label: "Overview", routeKey: "/overview" },
   { id: "page-contacts", label: "Contacts", routeKey: "/contacts" },
   { id: "page-call-logs", label: "Calls", routeKey: "/call-logs" },
-  { id: "page-chats", label: "Chats", routeKey: "/chats" },
+  { id: "page-chats", label: "Messenger", routeKey: "/chats" },
   { id: "page-process", label: "Process", routeKey: "/process" },
   { id: "page-tasks", label: "Tasks", routeKey: "/tasks" },
   { id: "page-appointments", label: "Appointments", routeKey: "/appointments" },
@@ -187,6 +189,11 @@ const DEFAULT_INCLUDED_IN_PLAN_IDS = new Set([
   "outlook",
   "twilio-sms",
   "whatsapp-business",
+  "facebook-messenger",
+  "instagram-messenger",
+  "facebook-leads",
+  "instagram-leads",
+  "google-ads-leads",
 ]);
 
 function createIntegrationCmsEntry(
@@ -572,17 +579,45 @@ const DEFAULT_INTEGRATION_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
   ),
   // Marketing
   createIntegrationCmsEntry(
-    "meta-leads",
-    "Meta Lead Ads",
-    "What Meta Lead Ads syncs with MantraAssist",
-    "Capture Facebook and Instagram Lead Ad submissions in real time and trigger instant AI follow-up calls or messages.",
+    "facebook-leads",
+    "Facebook Lead Ads",
+    "What Facebook Lead Ads syncs with MantraAssist",
+    "Capture Facebook Instant Form submissions in real time, map answers to Contacts, and trigger AI follow-up.",
     [
-      { title: "Instant lead ingestion", description: "Pull new Meta Lead Ad form submissions into MantraAssist within seconds." },
-      { title: "Automated speed-to-lead outreach", description: "Trigger AI voice calls, WhatsApp messages, or tasks automatically." },
+      { title: "Instant lead ingestion", description: "Pull new Facebook Lead Ad form submissions into MantraAssist automatically." },
+      { title: "Automated speed-to-lead outreach", description: "Trigger AI voice calls, WhatsApp templates, SMS, or tasks within calling hours." },
     ],
     [
-      { title: "Meta Business & Page access", description: "Connect your Facebook Page and grant Lead Retrieval permissions." },
-      { title: "Lead form mapping", description: "Map Meta form fields to MantraAssist Contact and Lead attributes." },
+      { title: "Meta Business & Page access", description: "Manage the Facebook Page with Leads Access and Ad Account permissions." },
+      { title: "Published Instant Form", description: "At least one published Instant Form on the selected Page." },
+    ]
+  ),
+  createIntegrationCmsEntry(
+    "instagram-leads",
+    "Instagram Lead Ads",
+    "What Instagram Lead Ads syncs with MantraAssist",
+    "Capture Instagram Instant Form leads through your linked Meta Business account and route them to Contacts.",
+    [
+      { title: "Shared Meta connection", description: "Uses your single Meta Business connection alongside Facebook Lead Ads." },
+      { title: "Platform & ad attribution", description: "Records Instagram as the platform alongside campaign, ad set, and ad details." },
+    ],
+    [
+      { title: "Instagram linked to Facebook Page", description: "Requires an Instagram business account linked to the Facebook Page." },
+      { title: "Leads Access & published form", description: "Page admin access, Leads Access, and a published Instant Form." },
+    ]
+  ),
+  createIntegrationCmsEntry(
+    "google-ads-leads",
+    "Google Ads",
+    "What Google Ads syncs with MantraAssist",
+    "Receive Google Ads lead form extension submissions via webhook and convert them into Contacts.",
+    [
+      { title: "Webhook lead capture", description: "Generate a dedicated webhook URL and secret key per lead form." },
+      { title: "Per-form mapping & follow-up", description: "Map Google column IDs to Contact fields and configure automated outreach." },
+    ],
+    [
+      { title: "Google Ads Lead Form Asset", description: "Paste the generated webhook URL and key into your Google Ads lead form." },
+      { title: "Test lead verification", description: "Verify the connection by sending or simulating a Google test lead." },
     ]
   ),
   createIntegrationCmsEntry(

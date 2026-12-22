@@ -1,5 +1,24 @@
-export type ClientSource = "Bitirix" | "WhatsApp" | "Facebook" | "Self Gen" | "Website" | "Referral" | string;
+export type ClientSource = "Bitirix" | "WhatsApp" | "Facebook" | "Instagram" | "Google Ads" | "Self Gen" | "Website" | "Referral" | string;
 export type ContactType = "Lead" | "Client" | "Supplier" | "Vendor" | string;
+
+export interface ClientLeadAttribution {
+  sourceId?: string;
+  platform: "facebook" | "instagram" | "google";
+  organicOrPaid: "paid" | "organic";
+  campaign?: string;
+  adSet?: string;
+  ad?: string;
+  formId?: string;
+  formName?: string;
+  externalLeadId?: string;
+  submittedAt?: string;
+  consent?: boolean;
+  consentLabel?: string;
+  isTestLead?: boolean;
+  isSimulated?: boolean;
+  isImported?: boolean;
+  formAnswers?: Array<{ question: string; answer: string }>;
+}
 
 export interface Client {
   id: string;
@@ -17,6 +36,7 @@ export interface Client {
   source?: ClientSource;
   contactType?: ContactType;
   contact_type?: ContactType;
+  leadAttribution?: ClientLeadAttribution;
   companyName?: string;
   jobPosition?: string;
   numberOfEmployees?: string;

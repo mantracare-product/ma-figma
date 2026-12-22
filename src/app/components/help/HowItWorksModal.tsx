@@ -20,7 +20,7 @@ const ROUTE_TO_FEATURE: Array<{ match: RegExp; moduleId: string; label: string }
   { match: /^\/clients/i, moduleId: "clients", label: "Contacts" },
   { match: /^\/appointments/i, moduleId: "appointments", label: "Appointment" },
   { match: /^\/calls/i, moduleId: "telephony", label: "Call" },
-  { match: /^\/chats/i, moduleId: "messaging", label: "Chats" },
+  { match: /^\/chats/i, moduleId: "messaging", label: "Messenger" },
   { match: /^\/process/i, moduleId: "process", label: "Process" },
   { match: /^\/tasks/i, moduleId: "tasks", label: "Task" },
   { match: /^\/scribe/i, moduleId: "scribe", label: "AI Scribe" },

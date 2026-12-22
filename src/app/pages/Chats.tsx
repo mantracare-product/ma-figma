@@ -2806,7 +2806,7 @@ export default function Chats() {
     <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7">
         <PageHeader
-          title="Chats"
+          title="Messenger"
           subtitle="Message clients over WhatsApp, SMS, and Website, and manage templates & settings"
           badge={
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
@@ -2828,7 +2828,7 @@ export default function Chats() {
           >
             (dev)
           </button>
-          <HowItWorksButton onClick={() => setShowHelp(true)} label="How Chats Works" />
+          <HowItWorksButton onClick={() => setShowHelp(true)} label="How Messenger Works" />
         </PageHeader>
 
         {/* ── Official PageTopBar matching DESIGN.md & other pages ── */}
@@ -5561,8 +5561,8 @@ export default function Chats() {
       <HowItWorksModal
         isOpen={showHelp}
         onClose={() => setShowHelp(false)}
-        title="How Chats Works"
-        summary="Chats is your messaging hub. Respond to inbound WhatsApp and SMS messages, build reusable templates, run broadcast campaigns, and automate replies with the chatbot."
+        title="How Messenger Works"
+        summary="Messenger is your messaging hub. Respond to inbound WhatsApp and SMS messages, build reusable templates, run broadcast campaigns, and automate replies with the chatbot."
         bullets={[
           "Reply to WhatsApp and SMS conversations from one inbox",
           "Build message templates with variables for personalisation",

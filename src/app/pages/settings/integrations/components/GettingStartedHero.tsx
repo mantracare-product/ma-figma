@@ -8,9 +8,8 @@ const HERO_CATEGORY_DESCRIPTIONS: Record<Exclude<MarketplaceCategoryId, "all">, 
   "video-meetings": "Zoom, Meet, Teams and meeting links",
   ehr: "Records and scheduling systems",
   crm: "Leads, contacts and deals",
-  mailbox: "Sync your business inbox",
-  sms: "Text reminders and replies",
-  marketing: "Ad leads and WhatsApp",
+  marketing: "WhatsApp, Facebook, Instagram, SMS & Email",
+  "ad-marketing": "Facebook, Instagram and Google Ads lead forms",
 };
 
 interface GettingStartedHeroProps {

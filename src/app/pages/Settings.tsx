@@ -438,7 +438,7 @@ interface Integration {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing";
   connected: boolean;
   credentials?: Record<string, string>;
   processes?: string[];
@@ -3278,6 +3278,16 @@ export default function Settings() {
       hubspot: [
         { name: "apiKey", label: "Private App Token / API Key", placeholder: "Enter API key" },
       ],
+      "facebook-messenger": [
+        { name: "pageId", label: "Facebook Page ID *", placeholder: "Enter Facebook Page ID" },
+        { name: "pageName", label: "Page Name", placeholder: "e.g. Mantra Care Clinic" },
+        { name: "accessToken", label: "Page Access Token *", type: "password", placeholder: "EAA..." },
+      ],
+      "instagram-messenger": [
+        { name: "igAccountId", label: "Instagram Business Account ID *", placeholder: "Enter Instagram Account ID" },
+        { name: "handle", label: "Instagram Handle", placeholder: "@yourclinic" },
+        { name: "accessToken", label: "Meta Access Token *", type: "password", placeholder: "EAA..." },
+      ],
       salesforce: [
         {
           name: "apiUrl",
@@ -3446,19 +3456,21 @@ export default function Settings() {
     // Video Meetings (status is derived from connected accounts in videoMeetingsStore)
     ...VIDEO_PROVIDERS.map((p) => ({ id: p.id, name: p.name, description: p.description, category: "video-meetings" as const, connected: isVideoProviderConnected(p.id) })),
 
-    // Mailbox
-    { id: "gmail", name: "Gmail", description: "Google email service for business communication", category: "mailbox", connected: true },
-    { id: "outlook", name: "Outlook", description: "Microsoft email and calendar integration", category: "mailbox", connected: false },
-    { id: "imap", name: "Other (IMAP/SMTP)", description: "Custom IMAP and SMTP corporate mailbox", category: "mailbox", connected: false },
-
-    // SMS
-    { id: "twilio-sms", name: "Twilio", description: "Cloud communications platform for SMS", category: "sms", connected: false },
+    // Messenger (Email, SMS & Social Messaging)
+    { id: "gmail", name: "Gmail", description: "Google email service for business communication", category: "marketing", connected: true },
+    { id: "outlook", name: "Outlook", description: "Microsoft email and calendar integration", category: "marketing", connected: false },
+    { id: "imap", name: "Other (IMAP/SMTP)", description: "Custom IMAP and SMTP corporate mailbox", category: "marketing", connected: false },
+    { id: "twilio-sms", name: "Twilio SMS", description: "Cloud communications platform for SMS", category: "marketing", connected: false },
+    { id: "whatsapp-business", name: "WhatsApp Business", description: "Send and receive WhatsApp messages, manage templates, and automate conversations", category: "marketing", connected: false },
+    { id: "facebook-messenger", name: "Facebook Messenger", description: "Connect your Facebook Page to receive and reply to Messenger conversations", category: "marketing", connected: false },
+    { id: "instagram-messenger", name: "Instagram Messenger", description: "Connect your Instagram Business account to manage DMs and story replies", category: "marketing", connected: false },
 
     // Marketing
-    { id: "meta-leads", name: "Meta Lead Ads", description: "Pull leads from your Meta Ad campaigns automatically", category: "marketing", connected: false },
-    { id: "whatsapp-business", name: "WhatsApp Business", description: "Send and receive WhatsApp messages, manage templates, and automate conversations", category: "marketing", connected: false },
+    { id: "facebook-leads", name: "Facebook Lead Ads", description: "Pull leads from your Facebook Instant Forms automatically", category: "ad-marketing", connected: false },
+    { id: "instagram-leads", name: "Instagram Lead Ads", description: "Pull leads from your Instagram Instant Forms via your linked Facebook Page", category: "ad-marketing", connected: false },
+    { id: "google-ads-leads", name: "Google Ads", description: "Receive Google Ads lead form submissions via webhook", category: "ad-marketing", connected: false },
   ]);
-  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing">("telephony");
+  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "video-meetings" | "marketing" | "ad-marketing">("telephony");
   const [integrationSearchQuery, setIntegrationSearchQuery] = useState("");
   const [selectedRegistryDef, setSelectedRegistryDef] = useState<IntegrationDefinition | null>(null);
   const [isRegistryDrawerOpen, setIsRegistryDrawerOpen] = useState(false);
@@ -7919,10 +7931,10 @@ export default function Settings() {
             onOpenExistingConfig={(integrationId) => {
               const integration = integrations.find((i) => i.id === integrationId);
               if (!integration) return;
-              if (integration.category === "mailbox") {
+              if (integration.id === "gmail" || integration.id === "outlook" || integration.id === "imap") {
                 setSelectedMailboxProvider(integration.id as any);
                 setShowMailboxModal(true);
-              } else if (integration.category === "sms") {
+              } else if (integration.id === "twilio-sms") {
                 setShowSMSModal(true);
               } else if (integration.category === "marketing") {
                 if (integration.connected) handleManageIntegration(integration);
@@ -8842,7 +8854,7 @@ export default function Settings() {
                     { key: "clients", label: "Clients" },
                     { key: "processes", label: "Processes" },
                     { key: "calls", label: "Calls" },
-                    { key: "chats", label: "Chats" },
+                    { key: "chats", label: "Messenger" },
                     { key: "knowledgeBase", label: "Knowledge Base" },
                     { key: "settings", label: "Settings" },
                     { key: "processSettings", label: "Process Settings" },
@@ -9594,6 +9606,14 @@ export default function Settings() {
                   label: rowTestCallModal.routing.label,
                   phoneNumber: rowTestCallModal.routing.phoneNumber,
                   country: rowTestCallModal.routing.country,
+                  countryCode: rowTestCallModal.routing.country.toLowerCase().includes("india")
+                    ? "IN"
+                    : rowTestCallModal.routing.country.toLowerCase().includes("uk")
+                    ? "UK"
+                    : rowTestCallModal.routing.country.toLowerCase().includes("uae")
+                    ? "AE"
+                    : "US",
+                  countriesServed: rowTestCallModal.routing.countriesServed || [],
                   provider: rowTestCallModal.routing.provider,
                   inboundOutbound: rowTestCallModal.direction === "outbound" ? "Outbound" : "Inbound",
                   priority: rowTestCallModal.routing.priority,

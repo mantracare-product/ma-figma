@@ -153,9 +153,10 @@ export default function IntegrationDetailsDrawer({
                       key={idx}
                       className={`w-3.5 h-3.5 ${
                         idx < filledStars
-                          ? "fill-warning-fg-400 text-warning-fg-500"
+                          ? ""
                           : "fill-fg-on-emphasis-muted text-fg-on-emphasis-muted"
                       }`}
+                      style={idx < filledStars ? { color: "#FACC15", fill: "#FACC15" } : undefined}
                     />
                   ))}
                 </div>

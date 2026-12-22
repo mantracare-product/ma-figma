@@ -53,7 +53,7 @@ export const DEFAULT_SIDEBAR_CONFIG: SidebarMenuConfig = {
         { id: "overview", label: "Overview", iconName: "LayoutDashboard", path: "/", visible: true, isFeatured: true },
         { id: "clients", label: "Contact", iconName: "Users", path: "/clients", visible: true, isFeatured: true },
         { id: "call-logs", label: "Calls", iconName: "Phone", path: "/call-logs", visible: true, isFeatured: true },
-        { id: "chats", label: "Chats", iconName: "MessageCircle", path: "/chats", visible: true, isFeatured: true },
+        { id: "chats", label: "Messenger", iconName: "Send", path: "/chats", visible: true, isFeatured: true },
         { id: "processes", label: "Process", iconName: "RefreshCw", path: "/deals", visible: true, isFeatured: true },
         { id: "tasks", label: "Tasks", iconName: "CheckSquare", path: "/tasks", visible: true, isFeatured: true },
         { id: "resources", label: "Resources", iconName: "BookOpen", path: "/resources", visible: true },
@@ -214,7 +214,8 @@ function loadAndMigrateConfig(storageKey: string, org?: Organization | null): Si
                 ...sec,
                 items: items.map((it: NavItemConfig) => ({
                   ...it,
-                  label: it.id === "clients" ? "Contact" : it.label,
+                  label: it.id === "clients" ? "Contact" : it.id === "chats" && it.label === "Chats" ? "Messenger" : it.label,
+                  iconName: it.id === "chats" && it.iconName === "MessageCircle" ? "Send" : it.iconName,
                   isFeatured: it.isFeatured !== undefined ? it.isFeatured : true,
                 })),
               };
@@ -244,7 +245,15 @@ function loadAndMigrateConfig(storageKey: string, org?: Organization | null): Si
           }
           parsed.sections = parsed.sections.map((sec: NavSectionConfig) => {
             if (sec.id === "workspace") {
-              let items = [...sec.items];
+              let items = sec.items.map((it) =>
+                it.id === "chats"
+                  ? {
+                      ...it,
+                      label: it.label === "Chats" ? "Messenger" : it.label,
+                      iconName: it.iconName === "MessageCircle" ? "Send" : it.iconName,
+                    }
+                  : it
+              );
               const apptIdx = items.findIndex((it) => it.id === "appointments");
               const scribeIdx = items.findIndex((it) => it.id === "scribe");
               if (apptIdx !== -1 && scribeIdx !== -1 && apptIdx > scribeIdx) {

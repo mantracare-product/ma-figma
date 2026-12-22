@@ -60,7 +60,7 @@ export const DEFAULT_INITIAL_SIDEBAR_TEMPLATES: AdminSidebarTemplate[] = [
           { id: "overview", label: "Overview", iconName: "LayoutDashboard", path: "/", visible: true, isFeatured: true },
           { id: "clients", label: "Contact", iconName: "Users", path: "/clients", visible: true, isFeatured: true },
           { id: "call-logs", label: "Calls", iconName: "Phone", path: "/call-logs", visible: true, isFeatured: true },
-          { id: "chats", label: "Chats", iconName: "MessageCircle", path: "/chats", visible: true, isFeatured: true },
+          { id: "chats", label: "Messenger", iconName: "Send", path: "/chats", visible: true, isFeatured: true },
           { id: "processes", label: "Process", iconName: "RefreshCw", path: "/deals", visible: true, isFeatured: true },
           { id: "tasks", label: "Tasks", iconName: "CheckSquare", path: "/tasks", visible: true, isFeatured: true },
           { id: "appointments", label: "Appointments", iconName: "Calendar", path: "/appointments", visible: true, isFeatured: true },
@@ -130,22 +130,34 @@ export function getStoredSidebarTemplates(): AdminSidebarTemplate[] {
         finalTemplates = finalTemplates.map((t: AdminSidebarTemplate) => {
           let tChanged = false;
           const updatedSections = (t.sections || []).map((sec: NavSectionConfig) => {
-            if (sec.id === "workspace" && !sec.items.some((it) => it.id === "tasks")) {
-              tChanged = true;
-              const procIdx = sec.items.findIndex((it) => it.id === "processes");
-              const taskItem: NavItemConfig = {
-                id: "tasks",
-                label: "Tasks",
-                iconName: "CheckSquare",
-                path: "/tasks",
-                visible: true,
-                isFeatured: true,
-              };
-              const items = [...sec.items];
-              if (procIdx !== -1) {
-                items.splice(procIdx + 1, 0, taskItem);
-              } else {
-                items.push(taskItem);
+            if (sec.id === "workspace") {
+              let items = sec.items.map((it) => {
+                if (it.id === "chats" && (it.label === "Chats" || it.iconName === "MessageCircle")) {
+                  tChanged = true;
+                  return {
+                    ...it,
+                    label: it.label === "Chats" ? "Messenger" : it.label,
+                    iconName: it.iconName === "MessageCircle" ? "Send" : it.iconName,
+                  };
+                }
+                return it;
+              });
+              if (!items.some((it) => it.id === "tasks")) {
+                tChanged = true;
+                const procIdx = items.findIndex((it) => it.id === "processes");
+                const taskItem: NavItemConfig = {
+                  id: "tasks",
+                  label: "Tasks",
+                  iconName: "CheckSquare",
+                  path: "/tasks",
+                  visible: true,
+                  isFeatured: true,
+                };
+                if (procIdx !== -1) {
+                  items.splice(procIdx + 1, 0, taskItem);
+                } else {
+                  items.push(taskItem);
+                }
               }
               return { ...sec, items };
             }

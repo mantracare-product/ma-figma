@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Search, X, ChevronDown, Plus, Asterisk, Check, ChevronRight } from "lucide-react";
 import {
   useFieldRegistry,
@@ -250,18 +251,18 @@ export function SelectFieldsModal({
     onClose();
   };
 
-  return (
+  const modalNode = (
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-scrim/40"
+        className="fixed inset-0 bg-scrim/40 backdrop-blur-[1px]"
         style={{ zIndex: 9999 }}
         onClick={onClose}
       />
 
       {/* Modal Container */}
       <div
-        className="fixed bg-surface rounded-xl shadow-2xl flex flex-col"
+        className="fixed bg-surface border border-line rounded-xl shadow-2xl flex flex-col"
         style={{
           zIndex: 10000,
           width: "520px",
@@ -270,24 +271,23 @@ export function SelectFieldsModal({
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
           fontFamily: "Outfit, sans-serif",
         }}
       >
         {/* Header */}
-        <div className="p-5 border-b border-line-subtle-alt flex items-center justify-between">
-          <h3 className="font-bold text-lg text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <div className="p-5 border-b border-line flex items-center justify-between">
+          <h3 className="font-bold text-lg text-fg">
             Select Fields
           </h3>
-          <button onClick={onClose} className="p-1 rounded hover:bg-surface-muted-alt transition-colors">
-            <X className="w-5 h-5 text-fg-subtle-alt" />
+          <button onClick={onClose} className="p-1 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer">
+            <X className="w-5 h-5 text-fg-muted" />
           </button>
         </div>
 
         {/* Search */}
-        <div className="p-3.5 border-b border-line-subtle-alt flex-shrink-0 bg-surface-subtle/40">
+        <div className="p-3.5 border-b border-line flex-shrink-0 bg-surface-subtle/40">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-muted" />
             <input
               type="text"
               value={fieldSearchQuery}
@@ -297,7 +297,7 @@ export function SelectFieldsModal({
                   ? `Search ${MODULE_NOUN[targetModules[0]]?.singular || targetModules[0]} fields...`
                   : "Search fields across categories..."
               }
-              className="w-full pl-9 pr-3 py-2 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 transition-colors shadow-2xs"
+              className="w-full pl-9 pr-3 py-2 bg-surface border border-line rounded-lg text-xs text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors shadow-2xs"
             />
           </div>
         </div>
@@ -561,8 +561,7 @@ export function SelectFieldsModal({
                                   setSelectedFieldsForModal(selectedFieldsForModal.filter(k => k !== f.key));
                                 }
                               }}
-                              className="w-4 h-4 rounded text-primary-fg-600 focus:ring-primary-500"
-                              style={{ accentColor: "#1E88E5" }}
+                              className="w-4 h-4 rounded text-primary focus:ring-primary accent-[var(--primary)]"
                             />
                             <div className="flex flex-col min-w-0">
                               <div className="flex items-center gap-1">
@@ -614,24 +613,23 @@ export function SelectFieldsModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-line-subtle-alt flex items-center justify-between bg-surface-subtle/50 rounded-b-xl flex-shrink-0">
-          <span className="text-xs text-fg-muted-alt font-semibold">
+        <div className="p-4 border-t border-line flex items-center justify-between bg-surface-subtle/50 rounded-b-xl flex-shrink-0">
+          <span className="text-xs text-fg-muted font-semibold">
             {selectedFieldsForModal.length} selected
           </span>
 
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-line-alt hover:bg-surface-muted-alt rounded-lg text-xs font-semibold text-fg-tertiary-alt transition-colors cursor-pointer"
+              className="px-4 py-2 border border-line bg-surface hover:bg-surface-muted rounded-xl text-xs font-semibold text-fg-secondary transition-colors cursor-pointer"
             >
-              CANCEL
+              Cancel
             </button>
             <button
               onClick={handleSelectApply}
-              className="px-4 py-2 rounded-lg text-xs font-bold text-fg-on-emphasis transition-colors cursor-pointer"
-              style={{ backgroundColor: "#1E88E5" }}
+              className="px-5 py-2 rounded-xl text-xs font-bold text-fg-on-emphasis bg-primary hover:bg-primary/90 shadow-xs transition-colors cursor-pointer"
             >
-              APPLY
+              Apply
             </button>
           </div>
         </div>
@@ -734,5 +732,7 @@ export function SelectFieldsModal({
       )}
     </>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalNode, document.body) : modalNode;
 }
 

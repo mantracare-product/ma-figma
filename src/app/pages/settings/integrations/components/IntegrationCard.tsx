@@ -33,9 +33,10 @@ function renderCardStars(ratingStr?: string) {
             key={idx}
             className={`w-3 h-3 ${
               idx < filledCount
-                ? "fill-warning-fg-400 text-warning-fg-500"
+                ? ""
                 : "text-fg-on-emphasis-muted fill-fg-on-emphasis-muted"
             }`}
+            style={idx < filledCount ? { color: "#FACC15", fill: "#FACC15" } : undefined}
           />
         ))}
       </div>

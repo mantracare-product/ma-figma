@@ -30,6 +30,7 @@ import {
 import { toast } from "sonner";
 import { useTeamMembers } from "../../../lib/teamStore";
 import { initialClients } from "../../../data/canonicalClients";
+import { getStoredClientsForOrg } from "../../../lib/clientsStore";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, Stage } from "../../../lib/useProcessStore";
 import { useResources } from "../../../lib/resourcesStore";
 import { useTaskTemplates } from "../../../lib/taskTemplatesStore";
@@ -86,6 +87,7 @@ interface TaskQuickCreateModalProps {
   defaultWorkflowName?: string;
   taskStages?: Stage[];
   isAdmin?: boolean;
+  defaultAssigneeContactId?: string;
 }
 
 function getDeadlineHoursRemaining(dateStr: string, timeStr: string): number | null {
@@ -130,6 +132,7 @@ export default function TaskQuickCreateModal({
   defaultWorkflowName,
   taskStages = [],
   isAdmin = false,
+  defaultAssigneeContactId,
 }: TaskQuickCreateModalProps) {
   const { user } = useAuth();
   const { teamMembers: allTeamMembers } = useTeamMembers();
@@ -276,11 +279,19 @@ export default function TaskQuickCreateModal({
         const nameMatch = user?.name && m.name?.toLowerCase() === user.name.toLowerCase();
         return !emailMatch && !nameMatch && !m.name.toLowerCase().includes("alistair");
       }) || teamMembers[1] || teamMembers[0];
-    setAssigneeType("team");
-    setAssigneeMode("user");
-    setSelectedDepartment("");
-    setAssigneeMemberIds(initialTemplate ? [] : defaultMember ? [String(defaultMember.id)] : []);
-    setAssigneeContactIds(initialTemplate ? [] : initialClients[0]?.id ? [initialClients[0].id] : []);
+    if (defaultAssigneeContactId && !initialTemplate) {
+      setAssigneeType("contact");
+      setAssigneeMode("contact");
+      setSelectedDepartment("");
+      setAssigneeMemberIds([]);
+      setAssigneeContactIds([defaultAssigneeContactId]);
+    } else {
+      setAssigneeType("team");
+      setAssigneeMode("user");
+      setSelectedDepartment("");
+      setAssigneeMemberIds(initialTemplate ? [] : defaultMember ? [String(defaultMember.id)] : []);
+      setAssigneeContactIds(initialTemplate ? [] : initialClients[0]?.id ? [initialClients[0].id] : []);
+    }
     setAssigneeSearch("");
     setDeadlineDate(getDefaultDeadlineDate());
     setDeadlineTime("18:30");
@@ -316,8 +327,18 @@ export default function TaskQuickCreateModal({
 
   if (!isOpen) return null;
 
+  const activeOrgId =
+    (typeof window !== "undefined" ? localStorage.getItem("mantra_active_org_id_v1") : null) || "demo";
+  const storedOrgClients = getStoredClientsForOrg(activeOrgId);
+  const seenContactIds = new Set<string>();
+  const allContacts = [...storedOrgClients, ...initialClients].filter((c) => {
+    const cid = String(c.id);
+    if (seenContactIds.has(cid)) return false;
+    seenContactIds.add(cid);
+    return true;
+  });
   const selectedMembers = teamMembers.filter((m) => assigneeMemberIds.includes(String(m.id)));
-  const selectedContacts = initialClients.filter((c) => assigneeContactIds.includes(c.id));
+  const selectedContacts = allContacts.filter((c) => assigneeContactIds.includes(String(c.id)));
   const departmentMembers = selectedDepartment
     ? getMembersForDepartment(teamMembers, selectedDepartment)
     : [];
@@ -388,7 +409,7 @@ export default function TaskQuickCreateModal({
   const filteredMembers = teamMembers.filter((m) =>
     !assigneeSearch.trim() || m.name.toLowerCase().includes(assigneeSearch.toLowerCase())
   );
-  const filteredContacts = initialClients.filter((c) =>
+  const filteredContacts = allContacts.filter((c) =>
     !assigneeSearch.trim() || c.name.toLowerCase().includes(assigneeSearch.toLowerCase())
   );
 
@@ -948,7 +969,7 @@ export default function TaskQuickCreateModal({
                     setShowAssigneeMenu(false);
                   }}
                   allowContact
-                  contacts={initialClients}
+                  contacts={allContacts}
                   selectedContactIds={assigneeContactIds}
                   onSelectContact={(c) => {
                     setAssigneeMode("contact");

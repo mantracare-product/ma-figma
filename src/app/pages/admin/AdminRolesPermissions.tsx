@@ -167,7 +167,7 @@ const ROLE_MODULES = [
   { id: "clients", label: "Clients", icon: Users },
   { id: "processes", label: "Processes", icon: Workflow },
   { id: "calls", label: "Calls", icon: PhoneCall },
-  { id: "chats", label: "Chats", icon: MessageSquare },
+  { id: "chats", label: "Messenger", icon: MessageSquare },
   { id: "knowledgeBase", label: "Knowledge Base", icon: BookOpen },
   { id: "appointments", label: "Appointments", icon: Calendar },
   { id: "services", label: "Product/Services", icon: Tag },

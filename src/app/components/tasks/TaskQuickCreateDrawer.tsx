@@ -3194,7 +3194,7 @@ export default function TaskQuickCreateDrawer({
                             <option value="/transactions">Transactions (/transactions)</option>
                             <option value="/services">Services (/services)</option>
                             <option value="/appointments">Appointments (/appointments)</option>
-                            <option value="/chats">Chats (/chats)</option>
+                            <option value="/chats">Messenger (/chats)</option>
                             <option value="/settings">Settings (/settings)</option>
                             <option value="/billing">Billing (/billing)</option>
                             <option value="/profile">Profile (/profile)</option>

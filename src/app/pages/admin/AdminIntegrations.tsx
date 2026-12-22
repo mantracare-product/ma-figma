@@ -64,6 +64,7 @@ export default function AdminIntegrations() {
       mailbox: 0,
       sms: 0,
       marketing: 0,
+      "ad-marketing": 0,
     };
     for (const item of ADMIN_INTEGRATIONS_CATALOG) {
       counts[item.category] += 1;

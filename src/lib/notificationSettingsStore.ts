@@ -14,7 +14,7 @@ export const ROLE_NOTIFICATION_MODULES: NotificationModuleConfig[] = [
   { id: "appointments", label: "Appointments", description: "Booking reminders, rescheduling alerts, and cancellations" },
   { id: "billings", label: "Billings", description: "Invoice settlements, payments, refunds, and dispute notices" },
   { id: "calls", label: "Calls", description: "Incoming clinical call alerts, voicemails, and transcript summaries" },
-  { id: "chats", label: "Chats", description: "Doctor-patient communications, staff group messages, and AI bot notes" },
+  { id: "chats", label: "Messenger", description: "Doctor-patient communications, staff group messages, and AI bot notes" },
   { id: "clients", label: "Clients", description: "New patient onboarding, profile updates, and chart activations" },
   { id: "dashboard", label: "Dashboard", description: "Executive KPI changes, practice revenue alerts, and daily metrics" },
   { id: "documentTemplates", label: "DocumentTemplates", description: "Clinical protocols, signed consent disclosures, and HIPAA forms" },

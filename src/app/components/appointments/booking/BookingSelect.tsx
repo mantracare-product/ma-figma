@@ -35,6 +35,7 @@ interface Props {
   footerActions?: BookingSelectFooterAction[];
   emptyText?: string;
   onBlur?: () => void;
+  roundedClassName?: string;
 }
 
 /**
@@ -58,6 +59,7 @@ export default function BookingSelect({
   footerActions,
   emptyText = "No options",
   onBlur,
+  roundedClassName = "rounded-xl",
 }: Props) {
   const uid = useId();
   const btnId = id ?? `bsel-${uid}`;
@@ -195,7 +197,7 @@ export default function BookingSelect({
             setOpen(true);
           } else if (open) onKey(e);
         }}
-        className={`w-full min-h-[38px] px-3 py-1.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+        className={`w-full min-h-[38px] px-3 py-1.5 ${roundedClassName} border text-left text-xs flex items-center justify-between gap-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
           disabled
             ? "bg-surface-muted border-line text-fg-muted-alt2 cursor-not-allowed"
             : invalid

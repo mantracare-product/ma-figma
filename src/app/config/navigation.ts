@@ -4,6 +4,7 @@ import {
   Calendar,
   Phone,
   MessageCircle,
+  Send,
   Stethoscope,
   RefreshCw,
   SlidersHorizontal,
@@ -83,8 +84,8 @@ export const navigationConfig: NavGroup[] = [
       },
       {
         id: "chats",
-        label: "Chats",
-        icon: MessageCircle,
+        label: "Messenger",
+        icon: Send,
         path: "/chats",
       },
       {
