@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Plus,
   Trash2,
@@ -2623,72 +2624,80 @@ export function FieldInputRenderer({
             </p>
           </div>
         ) : (
-          instances.map((instance, idx) => (
-            <div
-              key={instance.id || `inst_${idx}`}
-              className="p-3.5 bg-surface border border-line rounded-md shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
-                <span className="text-xs font-bold text-fg-soft">
-                  {label} #{idx + 1}
-                </span>
-                {!disabled && (
-                  <button
-                    type="button"
-                    disabled={isMinReached}
-                    onClick={() => {
-                      if (!isMinReached) {
-                        onChange(instances.filter((_, i) => i !== idx));
-                      }
-                    }}
-                    className={`p-1 rounded transition-colors ${
-                      isMinReached ? "text-fg-on-emphasis-muted cursor-not-allowed" : "text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 cursor-pointer"
-                    }`}
-                    title={isMinReached ? `Minimum ${minEntries} entries required` : `Remove ${label} #${idx + 1}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {childFields.length === 0 ? (
-                <p className="text-xs text-fg-subtle italic">No sub-fields configured for this open list.</p>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {childFields.map((child) => (
-                    <div key={child.id} className="space-y-1">
-                      <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider">
-                        {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
-                      </label>
-                      <FieldInputRenderer
-                        parentField={field}
-                        subField={child}
-                        value={instance[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
-                        onChange={(childVal) => {
-                          const updated = [...instances];
-                          let nextInst = { ...updated[idx], [child.id]: childVal };
-                          const binding = field?.groupBindingConfig;
-                          if (binding?.enabled && (child.id === binding.primarySubFieldId || child.name.toLowerCase().includes("process"))) {
-                            const secId = binding.secondarySubFieldId || childFields.find((c) => c.name.toLowerCase().includes("stage"))?.id;
-                            if (secId && nextInst[secId]) {
-                              nextInst[secId] = "";
-                            }
+          <AnimatePresence initial={false}>
+            {instances.map((instance, idx) => (
+              <motion.div
+                key={instance.id || `inst_${idx}`}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="p-3.5 bg-surface border border-line rounded-md shadow-2xs space-y-2.5 hover:border-line-strong transition-colors">
+                  <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
+                    <span className="text-xs font-bold text-fg-soft">
+                      {label} #{idx + 1}
+                    </span>
+                    {!disabled && (
+                      <button
+                        type="button"
+                        disabled={isMinReached}
+                        onClick={() => {
+                          if (!isMinReached) {
+                            onChange(instances.filter((_, i) => i !== idx));
                           }
-                          updated[idx] = nextInst;
-                          onChange(updated);
                         }}
-                        mode={mode}
-                        disabled={disabled}
-                        isSubField={true}
-                        recordData={{ ...recordData, ...instance }}
-                        rowValues={instance}
-                      />
+                        className={`p-1 rounded transition-colors ${
+                          isMinReached ? "text-fg-on-emphasis-muted cursor-not-allowed" : "text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 cursor-pointer"
+                        }`}
+                        title={isMinReached ? `Minimum ${minEntries} entries required` : `Remove ${label} #${idx + 1}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {childFields.length === 0 ? (
+                    <p className="text-xs text-fg-subtle italic">No sub-fields configured for this open list.</p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {childFields.map((child) => (
+                        <div key={child.id} className="space-y-1">
+                          <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider">
+                            {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
+                          </label>
+                          <FieldInputRenderer
+                            parentField={field}
+                            subField={child}
+                            value={instance[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
+                            onChange={(childVal) => {
+                              const updated = [...instances];
+                              let nextInst = { ...updated[idx], [child.id]: childVal };
+                              const binding = field?.groupBindingConfig;
+                              if (binding?.enabled && (child.id === binding.primarySubFieldId || child.name.toLowerCase().includes("process"))) {
+                                const secId = binding.secondarySubFieldId || childFields.find((c) => c.name.toLowerCase().includes("stage"))?.id;
+                                if (secId && nextInst[secId]) {
+                                  nextInst[secId] = "";
+                                }
+                              }
+                              updated[idx] = nextInst;
+                              onChange(updated);
+                            }}
+                            mode={mode}
+                            disabled={disabled}
+                            isSubField={true}
+                            recordData={{ ...recordData, ...instance }}
+                            rowValues={instance}
+                          />
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
-          ))
+              </motion.div>
+            ))}
+          </AnimatePresence>
         )}
 
         {!disabled && (

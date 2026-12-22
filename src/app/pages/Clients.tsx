@@ -44,6 +44,7 @@ import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import type { ShareChannel } from "../components/webform/shareTypes";
 import { useSidebarMenu } from "../context/SidebarMenuContext";
 import AddToSidebarModal from "../components/layout/AddToSidebarModal";
+import ClientProfile from "./ClientProfile";
 
 interface DraggableColumnHeaderProps {
   columnKey: string;
@@ -140,6 +141,7 @@ export default function Clients() {
   const { clients, setClients } = useClients();
   const { config: sidebarConfig, addToSidebar } = useSidebarMenu();
   const [showAddToSidebarModal, setShowAddToSidebarModal] = useState(false);
+  const [isNewContactDrawerOpen, setIsNewContactDrawerOpen] = useState(false);
 
   const [modalProcess, setModalProcess] = useState("");
   const [modalStage, setModalStage] = useState("");
@@ -1681,7 +1683,7 @@ export default function Clients() {
             primaryAction={{
               label: `Add ${categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Contact"}`,
               onClick: () => {
-                navigate(`/clients/new?type=${activeCategoryMode}`);
+                setIsNewContactDrawerOpen(true);
               },
             }}
             afterPrimaryAction={
@@ -5184,6 +5186,14 @@ export default function Clients() {
             phone: c.phone || "",
           }))}
       />
+      {isNewContactDrawerOpen && (
+        <ClientProfile
+          clientIdProp="new"
+          initialCategoryProp={categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || activeCategoryMode}
+          onCloseOverride={() => setIsNewContactDrawerOpen(false)}
+        />
+      )}
+
       <AddToSidebarModal
         isOpen={showAddToSidebarModal}
         onClose={() => setShowAddToSidebarModal(false)}

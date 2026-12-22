@@ -394,11 +394,12 @@ const getProcessFromDealStage = (stage: string): string => {
 
 interface ClientProfileProps {
   clientIdProp?: string;
+  initialCategoryProp?: string;
   onCloseOverride?: () => void;
   initialOpenState?: { openFormsTab: boolean; formId: number; submissionDate?: string };
 }
 
-export default function ClientProfile({ clientIdProp, onCloseOverride, initialOpenState }: ClientProfileProps = {}) {
+export default function ClientProfile({ clientIdProp, initialCategoryProp, onCloseOverride, initialOpenState }: ClientProfileProps = {}) {
   const { id: routeId } = useParams<{ id: string }>();
   const id = clientIdProp ?? routeId;
   const navigate = useNavigate();
@@ -541,13 +542,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       isPatientCat &&
       (!existingSections ||
         existingSections.length === 0 ||
-        existingSections.every((s) => GENERIC_DEFAULT_IDS.has(s.id)));
+        !existingSections.some((s) => PATIENT_SEC_IDS.has(s.id)));
 
     const shouldUseGenericDefaults =
       !isPatientCat &&
       existingSections &&
       existingSections.length > 0 &&
-      existingSections.every((s) => PATIENT_SEC_IDS.has(s.id));
+      existingSections.some((s) => PATIENT_SEC_IDS.has(s.id));
 
     const baseSections: OverviewSection[] = shouldUsePatientDefaults
       ? JSON.parse(JSON.stringify(DEFAULT_PATIENT_SECTIONS))
@@ -654,7 +655,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     return updatedSections;
   };
 
-  const queryParamType = new URLSearchParams(location.search).get("type");
+  const queryParamType = initialCategoryProp || new URLSearchParams(location.search).get("type");
   const defaultCategoryFromUrl = useMemo(() => {
     if (!queryParamType) return "Lead";
     const normalizedQuery =
@@ -831,10 +832,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
   useEffect(() => {
     if (client) {
+      const isPatientMode =
+        clientContactType?.trim().toLowerCase() === "patient" ||
+        clientContactType?.trim().toLowerCase() === "client";
+      const storageKey = isPatientMode ? "ma_patient_overview_sections" : "ma_client_overview_sections";
       let savedSections = (client as any).customSections;
       if (!savedSections) {
         try {
-          const globalSaved = localStorage.getItem("ma_client_overview_sections");
+          const globalSaved = localStorage.getItem(storageKey);
           if (globalSaved) savedSections = JSON.parse(globalSaved);
         } catch { }
       }
@@ -843,11 +848,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         getCustomSections("client"),
         getAllFields("client"),
         activeOrganization,
-        client.visibleFieldKeys
+        client.visibleFieldKeys,
+        clientContactType
       );
       setClientSections(merged);
     }
-  }, [client?.id, getCustomSections, getAllFields]);
+  }, [client?.id, clientContactType, getCustomSections, getAllFields]);
 
   // Keep patient portal synced to the client currently viewed on dashboard
   useEffect(() => {
@@ -1021,7 +1027,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const handleSectionsChange = (newSections: OverviewSection[]) => {
     setClientSections(newSections);
     try {
-      localStorage.setItem("ma_client_overview_sections", JSON.stringify(newSections));
+      const isPatientMode =
+        clientContactType?.trim().toLowerCase() === "patient" ||
+        clientContactType?.trim().toLowerCase() === "client";
+      localStorage.setItem(
+        isPatientMode ? "ma_patient_overview_sections" : "ma_client_overview_sections",
+        JSON.stringify(newSections)
+      );
     } catch { }
     if (client) {
       const allAssignedKeys = newSections.flatMap((s) => s.fieldKeys);
@@ -1198,7 +1210,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     } as any);
 
     try {
-      localStorage.setItem("ma_client_overview_sections", JSON.stringify(clientSections));
+      const isPatientMode =
+        clientContactType?.trim().toLowerCase() === "patient" ||
+        clientContactType?.trim().toLowerCase() === "client";
+      localStorage.setItem(
+        isPatientMode ? "ma_patient_overview_sections" : "ma_client_overview_sections",
+        JSON.stringify(clientSections)
+      );
     } catch { }
 
     const baseClients = linkedContact
@@ -2750,11 +2768,11 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-[17px] font-bold text-fg truncate leading-snug" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                {isNewClient ? (clientName || "Add New Contact") : client.name}
+                {isNewClient ? (clientName || `Add New ${clientContactType || "Contact"}`) : client.name}
               </h2>
               <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {isNewClient
-                  ? "New Contact"
+                  ? `New ${clientContactType || "Contact"}`
                   : [client.email, client.phone].filter(Boolean).join(" · ") || client.status}
               </p>
             </div>
@@ -2806,11 +2824,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           {activeProfileTab === "overview" && (
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
-              <motion.div
-                layout
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="flex-1 min-w-0 space-y-5 w-full"
-              >
+              <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
                 <DraggableOverviewSections
                   mode="client"
                   client={client}
@@ -2840,7 +2854,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   customFieldsModule="client"
                   columns={isActivityCollapsed ? 2 : 1}
                 />
-              </motion.div>
+              </div>
 
               {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
               <ActivitySidebarShell
