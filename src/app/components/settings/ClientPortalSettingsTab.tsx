@@ -1,728 +1,1374 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router";
 import QRCode from "qrcode";
 import {
-  QrCode,
-  Plus,
-  Trash2,
+  Activity,
+  Bot,
+  Calendar,
+  Check,
+  CheckCircle2,
+  CheckSquare,
+  ChevronDown,
+  ChevronRight,
   Copy,
   Download,
-  Calendar,
-  CheckSquare,
-  FileText,
-  ClipboardList,
-  MessageSquare,
-  Receipt,
-  Bot,
-  ShieldCheck,
   ExternalLink,
-  BookOpen,
+  FileText,
+  FolderOpen,
+  MessageSquare,
+  Plus,
+  Receipt,
+  Sparkles,
+  Star,
+  Trash2,
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router";
 import {
-  useClientPortalSettings,
   ClientPortalFeaturesConfig,
   ClientPortalQRCode,
+  DEFAULT_STARRED_FEATURES,
+  deriveQRStatus,
+  getQRMappings,
+  getQRTaskTemplateIds,
+  useClientPortalSettings,
 } from "../../../lib/clientPortalSettingsStore";
-import { getBookableChannels } from "../../../lib/appointmentBooking";
-import { useVideoMeetings } from "../../../lib/videoMeetingsStore";
-import BookingSelect from "../appointments/booking/BookingSelect";
 import { useProcessStore } from "../../../lib/useProcessStore";
 import { useTaskTemplates } from "../../../lib/taskTemplatesStore";
-import { getQRMappings, getQRTaskTemplateIds, withLegacyFields, type QRWorkflowMapping } from "../../../lib/clientPortalSettingsStore";
+import { useVideoMeetings } from "../../../lib/videoMeetingsStore";
+import { PageTopBar } from "../layout/PageTopBar";
+import { TableColumn, TableComponent, TableRowAction } from "../ui/TableComponent";
+import QRDetailDrawer from "./QRDetailDrawer";
+import {
+  StackPhase,
+  getVisiblePortalPreviewCards,
+  nextStackLoopState,
+  shouldAutoAdvancePreview,
+} from "./portalPreviewMeta";
 
-interface ClientPortalSettingsTabProps {
+const PortalPreviewCardStack = lazy(() => import("./PortalPreviewCardStack"));
+
+export type ContactPortalSection = "features" | "teleconsulting" | "qr-codes";
+
+export interface ClientPortalSettingsTabProps {
   orgId?: string;
   orgName?: string;
 }
 
-const FEATURE_ITEMS: Array<{
+export function parsePortalSectionFromSearch(search: string): ContactPortalSection {
+  try {
+    const params = new URLSearchParams(search);
+    const raw = (params.get("section") || "").toLowerCase().trim();
+    if (raw === "teleconsulting" || raw === "qr-codes" || raw === "features") {
+      return raw;
+    }
+  } catch {
+    // ignore malformed query string
+  }
+  return "features";
+}
+
+export function buildPortalSectionUrl(href: string, section: ContactPortalSection): string {
+  try {
+    const url = new URL(href, "http://localhost");
+    url.searchParams.set("section", section);
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return `?section=${section}`;
+  }
+}
+
+interface FeatureCatalogItem {
   key: keyof ClientPortalFeaturesConfig;
   label: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
-}> = [
+}
+
+const FEATURE_ITEMS: FeatureCatalogItem[] = [
   {
     key: "checkIn",
-    label: "Visit Status & Check-In",
-    description: "Show live visit progress, queue status, and self check-in steps.",
-    icon: ShieldCheck,
+    label: "Visit status & check-in",
+    description: "Let contacts check in for upcoming visits and view live status.",
+    icon: Activity,
   },
   {
     key: "appointments",
-    label: "Appointments & Booking",
-    description: "Allow patients to browse providers and book appointments online.",
+    label: "Appointments & booking",
+    description: "Allow contacts to book, reschedule, or cancel appointments.",
     icon: Calendar,
   },
   {
     key: "tasks",
-    label: "Tasks & Checklists",
-    description: "Display assigned care tasks, checklists, and onboarding guides.",
+    label: "Tasks & checklists",
+    description: "Share assigned tasks and pre-visit checklists with contacts.",
     icon: CheckSquare,
   },
   {
     key: "documents",
     label: "Documents",
-    description: "Allow patients to view and download visit summaries and records.",
-    icon: FileText,
+    description: "Give contacts access to shared reports, receipts, and files.",
+    icon: FolderOpen,
   },
   {
     key: "forms",
-    label: "Intake Forms",
-    description: "Enable digital intake and consent forms inside the portal.",
-    icon: ClipboardList,
+    label: "Intake forms",
+    description: "Let contacts complete and sign intake forms online.",
+    icon: FileText,
   },
   {
     key: "messages",
     label: "Messages",
-    description: "Enable direct messaging between patients and care coordinators.",
+    description: "Enable direct two-way messaging with your team.",
     icon: MessageSquare,
   },
   {
     key: "billing",
-    label: "Billing & Payments",
-    description: "Allow patients to view itemized statements and pay bills online.",
+    label: "Billing & payments",
+    description: "Allow contacts to view invoices and pay balances online.",
     icon: Receipt,
   },
   {
     key: "resources",
     label: "Resources",
-    description: "Show guides, videos and files that you mark as visible to clients.",
-    icon: BookOpen,
+    description: "Share educational guides and care resources with contacts.",
+    icon: Sparkles,
   },
   {
     key: "careBot",
-    label: "Care Bot (AI Assistant)",
-    description: "Enable the 24/7 AI Care Bot assistant inside the portal.",
+    label: "AI assistant",
+    description: "Let contacts ask questions and get guided help 24/7.",
     icon: Bot,
   },
 ];
 
-function QRCodePreview({
-  url,
-  name,
-  onReady,
+const CHANNEL_BADGE_STYLES: Record<string, { bg: string; text: string; letter: string }> = {
+  zoom: { bg: "bg-[#EFF6FF]", text: "text-[#2563EB]", letter: "Z" },
+  google_meet: { bg: "bg-[#ECFDF5]", text: "text-[#059669]", letter: "G" },
+  microsoft_teams: { bg: "bg-[#EEF2FF]", text: "text-[#4F46E5]", letter: "T" },
+};
+
+function formatShortDate(iso?: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+interface ReadOnlyListItem {
+  id: string;
+  label: string;
+  meta?: string;
+}
+
+function ReadOnlyListDropdown({
+  items,
+  ariaLabel,
 }: {
-  url: string;
-  name: string;
-  onReady?: (dataUrl: string) => void;
+  items: ReadOnlyListItem[];
+  ariaLabel: string;
 }) {
-  const [dataUrl, setDataUrl] = useState<string>("");
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number }>({
+    top: 0,
+    left: 0,
+    width: 220,
+  });
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let active = true;
-    QRCode.toDataURL(url, {
-      width: 240,
-      margin: 1,
-      color: { dark: "#0f172a", light: "#ffffff" },
-    })
-      .then((res) => {
-        if (active) {
-          setDataUrl(res);
-          onReady?.(res);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
+    if (!open) return;
+    const updatePos = () => {
+      if (!btnRef.current) return;
+      const rect = btnRef.current.getBoundingClientRect();
+      setCoords({
+        top: rect.bottom + 6,
+        left: rect.left,
+        width: Math.max(rect.width, 220),
+      });
     };
-  }, [url]);
+    updatePos();
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        btnRef.current?.contains(e.target as Node) ||
+        menuRef.current?.contains(e.target as Node)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    window.addEventListener("scroll", updatePos, true);
+    window.addEventListener("resize", updatePos);
+    document.addEventListener("mousedown", onDocClick);
+    return () => {
+      window.removeEventListener("scroll", updatePos, true);
+      window.removeEventListener("resize", updatePos);
+      document.removeEventListener("mousedown", onDocClick);
+    };
+  }, [open]);
+
+  const first = items[0];
+  const extraCount = items.length - 1;
 
   return (
-    <div className="w-24 h-24 rounded-xl border border-line bg-white p-1.5 flex items-center justify-center shrink-0">
-      {dataUrl ? (
-        <img src={dataUrl} alt={`QR for ${name}`} className="w-full h-full object-contain" />
-      ) : (
-        <QrCode className="w-8 h-8 text-fg-muted" />
-      )}
+    <div onClick={(e) => e.stopPropagation()} className="inline-block">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="h-9 px-3 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--foreground)] inline-flex items-center justify-between gap-2 min-w-[180px] max-w-[240px] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+      >
+        <span className="truncate flex items-center gap-1.5 min-w-0">
+          <span className="truncate">{first.label}</span>
+          {extraCount > 0 && (
+            <span className="shrink-0 px-1.5 py-0.5 rounded bg-[var(--muted)] text-[11px] font-semibold text-[var(--muted-foreground)]">
+              +{extraCount}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0 transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: coords.top, left: coords.left, minWidth: coords.width }}
+            className="fixed z-50 rounded-xl border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] shadow-xl p-1.5 max-h-60 overflow-y-auto"
+          >
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="px-3 py-2 rounded-lg text-xs text-[var(--foreground)]"
+              >
+                <div className="font-medium">{item.label}</div>
+                {item.meta && (
+                  <div className="text-[11px] text-[var(--muted-foreground)] mt-0.5">{item.meta}</div>
+                )}
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
 
-export default function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettingsTabProps) {
-  const effectiveOrgId = orgId || "default";
+export function ClientPortalSettingsTab({ orgId, orgName }: ClientPortalSettingsTabProps) {
   const navigate = useNavigate();
-  const { settings, updateFeatures, updateTeleconsultDefaults, addQRCode, updateQRCode, removeQRCode } = useClientPortalSettings(effectiveOrgId);
-  const { rev: videoRev } = useVideoMeetings();
-  const channels = React.useMemo(() => getBookableChannels(), [videoRev]);
-  const selectedChannelId = settings.defaultTeleconsultChannelId || channels[0]?.providerId || "";
-  const selectedChannelObj = channels.find((c) => c.providerId === selectedChannelId);
-  const selectedAccountId =
-    settings.defaultTeleconsultAccountId && selectedChannelObj?.accounts.some((a) => a.id === settings.defaultTeleconsultAccountId)
-      ? settings.defaultTeleconsultAccountId
-      : selectedChannelObj?.accounts.find((a) => a.isDefault)?.id || selectedChannelObj?.accounts[0]?.id || "";
+  const effectiveOrgId = orgId || "org_default";
+  const displayOrgName = orgName || "Eye Mantra New";
+  const orgInitial = displayOrgName.trim().charAt(0).toUpperCase() || "M";
+
+  const {
+    settings,
+    updateFeatures,
+    updateStarredFeatures,
+    updateTeleconsultDefaults,
+    addQRCode,
+    updateQRCode,
+    removeQRCode,
+  } = useClientPortalSettings(effectiveOrgId);
+
   const { processes } = useProcessStore();
-
   const { templates: taskTemplates } = useTaskTemplates();
-  const clientWorkflows = processes.filter((p) => !p.entityType || p.entityType === "client");
+  const { connectedProviders, accountsFor } = useVideoMeetings();
 
-  const [qrName, setQrName] = useState("");
-  const [mappings, setMappings] = useState<QRWorkflowMapping[]>([]);
-  const [qrTaskIds, setQrTaskIds] = useState<string[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
+  const channels = useMemo(
+    () =>
+      connectedProviders.map((p) => ({
+        providerId: p.id,
+        name: p.name,
+        color: p.color,
+        letter: p.letter,
+        accounts: accountsFor(p.id),
+      })),
+    [connectedProviders, accountsFor]
+  );
 
-  // Demo data: one QR mapped to two workflows with task templates (once per org, only if the org has no QR yet).
+  const clientWorkflows = useMemo(
+    () => (processes || []).filter((p: any) => !p.entityType || p.entityType === "client" || p.entityType === "process"),
+    [processes]
+  );
+
+  // URL-synced section tab state
+  const [activeSection, setActiveSection] = useState<ContactPortalSection>(() =>
+    typeof window !== "undefined" ? parsePortalSectionFromSearch(window.location.search) : "features"
+  );
+
   useEffect(() => {
-    const flag = `mantra_qr_seed_v2_${effectiveOrgId}`;
-    if (localStorage.getItem(flag) || settings.qrCodes.length > 0 || clientWorkflows.length < 2) return;
-    localStorage.setItem(flag, "1");
-    const [a, b] = clientWorkflows;
-    const init = (w: any) => w.stages?.find((x: any) => x.isInitial) || w.stages?.[0];
-    addQRCode(
-      withLegacyFields({
-        name: "Front Desk (2 workflows)",
-        workflows: [
-          { pipelineId: a.id, pipelineName: a.name, stageId: init(a)?.id, stageName: init(a)?.name, taskTemplateIds: ["tpl-task-qr-1"] },
-          { pipelineId: b.id, pipelineName: b.name, stageId: init(b)?.id, stageName: init(b)?.name, taskTemplateIds: ["tpl-task-qr-2"] },
-        ],
-      })
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveOrgId, clientWorkflows.length, settings.qrCodes.length]);
+    const onPopState = () => {
+      setActiveSection(parsePortalSectionFromSearch(window.location.search));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
-  const blankMapping = (used: string[]): QRWorkflowMapping | null => {
-    const wf = clientWorkflows.find((p) => !used.includes(p.id));
-    if (!wf) return null;
-    const st = wf.stages?.find((x: any) => x.isInitial) || wf.stages?.[0];
-    return { pipelineId: wf.id, pipelineName: wf.name, stageId: st?.id, stageName: st?.name, taskTemplateIds: [] };
+  // Copy portal link button state
+  const [linkCopied, setLinkCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const portalUrl = useMemo(() => {
+    const path = `/patient/login?org=${encodeURIComponent(effectiveOrgId)}`;
+    if (typeof window === "undefined") return path;
+    return `${window.location.origin}${path}`;
+  }, [effectiveOrgId]);
+
+  const handlePreviewPortal = () => {
+    window.open(`/patient/login?org=${encodeURIComponent(effectiveOrgId)}`, "_blank", "noopener,noreferrer");
   };
 
-  const startCreate = () => {
-    const first = blankMapping([]);
-    setEditingId(null);
-    setQrName("");
-    setMappings(first ? [first] : []);
-    setQrTaskIds([]);
-    setFormOpen(true);
-  };
-
-  const startEdit = (qr: ClientPortalQRCode) => {
-    setEditingId(qr.id);
-    setQrName(qr.name);
-    setMappings(getQRMappings(qr).map((m) => ({ ...m, taskTemplateIds: [] })));
-    setQrTaskIds(getQRTaskTemplateIds(qr));
-    setFormOpen(true);
-  };
-
-  const cancelForm = () => {
-    setFormOpen(false);
-    setEditingId(null);
-    setQrName("");
-    setMappings([]);
-    setQrTaskIds([]);
-  };
-
-  const patchMapping = (i: number, patch: Partial<QRWorkflowMapping>) =>
-    setMappings((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
-
-  const changeWorkflow = (i: number, id: string) => {
-    const wf = clientWorkflows.find((p) => p.id === id);
-    if (!wf) return;
-    const st = wf.stages?.find((x: any) => x.isInitial) || wf.stages?.[0];
-    patchMapping(i, { pipelineId: wf.id, pipelineName: wf.name, stageId: st?.id, stageName: st?.name });
-  };
-
-  const buildQRUrl = (qr: ClientPortalQRCode) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const params = new URLSearchParams({
-      qr: qr.id,
-      org: effectiveOrgId,
-      pipeline: qr.pipelineId,
-    });
-    return `${origin}/patient/register?${params.toString()}`;
-  };
-
-  const buildQRPath = (qr: ClientPortalQRCode) => {
-    const params = new URLSearchParams({
-      qr: qr.id,
-      org: effectiveOrgId,
-      pipeline: qr.pipelineId,
-    });
-    return `/patient/register?${params.toString()}`;
-  };
-
-  const handleSaveQR = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!qrName.trim()) {
-      toast.error("Please enter a QR code name");
-      return;
+  const handleCopyPortalLink = async () => {
+    try {
+      await navigator.clipboard.writeText(portalUrl);
+    } catch {
+      // Fallback ignored if clipboard blocked
     }
-    if (mappings.length === 0) {
-      toast.error("Map at least one workflow");
-      return;
+    setLinkCopied(true);
+    toast.success("Contact Portal link copied");
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setLinkCopied(false), 1600);
+  };
+
+  // Tab 1: Features catalog
+  const enabledFeatureCount = useMemo(
+    () => FEATURE_ITEMS.filter((f) => Boolean(settings.features[f.key])).length,
+    [settings.features]
+  );
+
+  const starredFeatures = settings.starredFeatures ?? DEFAULT_STARRED_FEATURES;
+
+  const handleToggleStar = (key: keyof ClientPortalFeaturesConfig) => {
+    const isStarred = starredFeatures.includes(key);
+    const next = isStarred
+      ? starredFeatures.filter((k) => k !== key)
+      : [...starredFeatures, key];
+    updateStarredFeatures(next);
+  };
+
+  const handleToggleFeature = (item: FeatureCatalogItem) => {
+    const prev = Boolean(settings.features[item.key]);
+    try {
+      updateFeatures({ [item.key]: !prev });
+    } catch {
+      updateFeatures({ [item.key]: prev });
+      toast.error(`Failed to update ${item.label}`);
     }
-    const payload = withLegacyFields({
-      name: qrName.trim(),
-      workflows: mappings.map((m) => ({ ...m, taskTemplateIds: [] })),
-      taskTemplateIds: Array.from(new Set(qrTaskIds.filter(Boolean))),
+  };
+
+  // Tab 2: Teleconsulting settings (draft + dirty tracking)
+  const savedChannelId = settings.defaultTeleconsultChannelId || channels[0]?.providerId || "";
+  const savedAccountId = useMemo(() => {
+    if (settings.defaultTeleconsultAccountId) return settings.defaultTeleconsultAccountId;
+    const ch = channels.find((c) => c.providerId === savedChannelId);
+    return ch?.accounts.find((a) => a.isDefault)?.id || ch?.accounts[0]?.id || "";
+  }, [channels, savedChannelId, settings.defaultTeleconsultAccountId]);
+
+  const [draftChannelId, setDraftChannelId] = useState<string>(savedChannelId);
+  const [draftAccountId, setDraftAccountId] = useState<string>(savedAccountId);
+
+  useEffect(() => {
+    setDraftChannelId(savedChannelId);
+    setDraftAccountId(savedAccountId);
+  }, [savedChannelId, savedAccountId]);
+
+  const isTeleconsultDirty =
+    draftChannelId !== savedChannelId ||
+    draftAccountId !== savedAccountId;
+
+  const selectedChannelObj = useMemo(
+    () => channels.find((c) => c.providerId === draftChannelId) || null,
+    [channels, draftChannelId]
+  );
+
+  const handleSelectChannel = (providerId: string) => {
+    setDraftChannelId(providerId);
+    const ch = channels.find((c) => c.providerId === providerId);
+    const defAcc = ch?.accounts.find((a) => a.isDefault)?.id || ch?.accounts[0]?.id || "";
+    setDraftAccountId(defAcc);
+  };
+
+  const handleSaveTeleconsult = () => {
+    updateTeleconsultDefaults(draftChannelId || undefined, draftAccountId || undefined);
+    toast.success("Teleconsulting settings saved");
+  };
+
+  // Tab switching with URL sync + unsaved changes guard
+  const tabRefs = useRef<Record<ContactPortalSection, HTMLButtonElement | null>>({
+    features: null,
+    teleconsulting: null,
+    "qr-codes": null,
+  });
+
+  const switchSection = useCallback(
+    (next: ContactPortalSection) => {
+      if (next === activeSection) return;
+      if (activeSection === "teleconsulting" && isTeleconsultDirty) {
+        const discard = window.confirm("You have unsaved teleconsulting changes. Discard them and switch tabs?");
+        if (!discard) return;
+        setDraftChannelId(savedChannelId);
+        setDraftAccountId(savedAccountId);
+      }
+      setActiveSection(next);
+      if (typeof window !== "undefined") {
+        const nextUrl = buildPortalSectionUrl(window.location.href, next);
+        window.history.replaceState(null, "", nextUrl);
+      }
+    },
+    [activeSection, isTeleconsultDirty, savedAccountId, savedChannelId]
+  );
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    const order: ContactPortalSection[] = ["features", "teleconsulting", "qr-codes"];
+    let targetIdx: number | null = null;
+    if (e.key === "ArrowRight") targetIdx = (idx + 1) % order.length;
+    else if (e.key === "ArrowLeft") targetIdx = (idx - 1 + order.length) % order.length;
+    else if (e.key === "Home") targetIdx = 0;
+    else if (e.key === "End") targetIdx = order.length - 1;
+    if (targetIdx !== null) {
+      e.preventDefault();
+      const target = order[targetIdx];
+      switchSection(target);
+      tabRefs.current[target]?.focus();
+    }
+  };
+
+  // Tab 3: QR codes + Drawer
+  const [qrSearchQuery, setQrSearchQuery] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerMode, setDrawerMode] = useState<"create" | "edit">("create");
+  const [editingQR, setEditingQR] = useState<ClientPortalQRCode | null>(null);
+  const lastOpenerRef = useRef<HTMLElement | null>(null);
+
+  const filteredQRCodes = useMemo(() => {
+    const q = qrSearchQuery.trim().toLowerCase();
+    if (!q) return settings.qrCodes;
+    return settings.qrCodes.filter((qr) => {
+      if ((qr.name || "").toLowerCase().includes(q)) return true;
+      const wfs = getQRMappings(qr);
+      return wfs.some((m) => (m.pipelineName || "").toLowerCase().includes(q));
     });
+  }, [settings.qrCodes, qrSearchQuery]);
+
+  const openCreateDrawer = (e?: React.MouseEvent<HTMLElement>) => {
+    lastOpenerRef.current = (e?.currentTarget as HTMLElement) || (document.activeElement as HTMLElement | null);
+    setDrawerMode("create");
+    setEditingQR(null);
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (qr: ClientPortalQRCode, opener?: HTMLElement | null) => {
+    lastOpenerRef.current = opener || (document.activeElement as HTMLElement | null);
+    setDrawerMode("edit");
+    setEditingQR(qr);
+    setDrawerOpen(true);
+  };
+
+  const handleCloseDrawer = () => {
+    setDrawerOpen(false);
+    const opener = lastOpenerRef.current;
+    if (opener && typeof opener.focus === "function") {
+      window.setTimeout(() => opener.focus(), 0);
+    }
+  };
+
+  const handleSaveQR = (
+    payload: Omit<ClientPortalQRCode, "id" | "createdAt">,
+    editingId: string | null
+  ) => {
     if (editingId) {
       updateQRCode(editingId, payload);
-      toast.success("QR code updated. New registrations use the updated mapping.");
+      toast.success("QR code updated");
     } else {
       addQRCode(payload);
-      toast.success("Registration QR code created");
+      toast.success("QR code created");
     }
-    cancelForm();
+    handleCloseDrawer();
   };
 
-  return (
-    <div className="space-y-6" style={{ fontFamily: "Outfit, sans-serif" }}>
-      {/* 1. Client Portal Features */}
-      <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
-        <div>
-          <h3 className="text-sm font-bold text-fg">Client Portal Features</h3>
-          <p className="text-xs text-fg-muted mt-0.5">
-            Activate or deactivate which Client Portal features are available for{" "}
-            <span className="font-semibold text-fg-secondary">{orgName || "this organization"}</span>.
-          </p>
-        </div>
+  const getQRRegisterUrl = useCallback(
+    (qr: ClientPortalQRCode) => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const pipeline = getQRMappings(qr)[0]?.pipelineId || "";
+      const params = new URLSearchParams({ qr: qr.id, org: effectiveOrgId, pipeline });
+      return `${origin}/patient/register?${params.toString()}`;
+    },
+    [effectiveOrgId]
+  );
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {FEATURE_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const enabled = settings.features[item.key];
-            return (
+  const handleDownloadQR = async (qr: ClientPortalQRCode) => {
+    const url = getQRRegisterUrl(qr);
+    try {
+      const dataUrl = await QRCode.toDataURL(url, { width: 512, margin: 2 });
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `${(qr.name || "qr-code").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      a.click();
+      toast.success("QR PNG downloaded");
+    } catch {
+      toast.error("Failed to generate QR image");
+    }
+  };
+
+  const handleCopyQRLink = async (qr: ClientPortalQRCode) => {
+    const url = getQRRegisterUrl(qr);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("QR link copied");
+    } catch {
+      toast.error("Failed to copy link");
+    }
+  };
+
+  const handleDeleteQR = (qr: ClientPortalQRCode) => {
+    if (!window.confirm(`Delete QR code "${qr.name}"? Printed copies will stop working.`)) return;
+    removeQRCode(qr.id);
+    toast.success("QR code deleted");
+  };
+
+  const qrColumns: TableColumn<ClientPortalQRCode>[] = useMemo(
+    () => [
+      {
+        id: "name",
+        header: "Name",
+        render: (row) => (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditDrawer(row, e.currentTarget);
+            }}
+            className="text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ring)] rounded"
+          >
+            <div className="text-[13px] font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors">
+              {row.name}
+            </div>
+          </button>
+        ),
+      },
+      {
+        id: "workflows",
+        header: "Workflows",
+        render: (row) => {
+          const mappings = getQRMappings(row);
+          if (mappings.length === 0) {
+            return <span className="text-xs text-[var(--muted-foreground)]">—</span>;
+          }
+          return (
+            <ReadOnlyListDropdown
+              ariaLabel={`View workflows for ${row.name}`}
+              items={mappings.map((m, idx) => ({
+                id: `${m.pipelineId}-${idx}`,
+                label: m.pipelineName,
+                meta: m.stageName ? `Stage: ${m.stageName}` : undefined,
+              }))}
+            />
+          );
+        },
+      },
+      {
+        id: "templates",
+        header: "Task templates",
+        render: (row) => {
+          const ids = getQRTaskTemplateIds(row);
+          if (ids.length === 0) {
+            return <span className="text-xs text-[var(--muted-foreground)]">None</span>;
+          }
+          return (
+            <ReadOnlyListDropdown
+              ariaLabel={`View task templates for ${row.name}`}
+              items={ids.map((id) => {
+                const tpl = taskTemplates.find((t: any) => t.id === id);
+                return {
+                  id,
+                  label: tpl?.title || id,
+                };
+              })}
+            />
+          );
+        },
+      },
+      {
+        id: "scans",
+        header: "Scans",
+        align: "right",
+        render: (row) => (
+          <span className="font-mono tabular-nums text-xs font-semibold text-[var(--foreground)]">
+            {row.scanCount ?? 0}
+          </span>
+        ),
+      },
+      {
+        id: "created",
+        header: "Created",
+        render: (row) => <span className="text-xs text-[var(--muted-foreground)]">{formatShortDate(row.createdAt)}</span>,
+      },
+      {
+        id: "status",
+        header: "Status",
+        render: (row) => {
+          const status = deriveQRStatus(row);
+          const badgeClass =
+            status === "Active"
+              ? "bg-[var(--success-bg)] text-[var(--success-fg)] border-[var(--success-border)]"
+              : status === "Paused"
+              ? "bg-[var(--warning-bg)] text-[var(--warning-fg)] border-[var(--warning-border)]"
+              : "bg-[var(--muted)] text-[var(--muted-foreground)] border-[var(--border)]";
+          return (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}`}>
+              {status}
+            </span>
+          );
+        },
+      },
+      {
+        id: "link",
+        header: "Link",
+        render: (row) => (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(getQRRegisterUrl(row), "_blank", "noopener,noreferrer");
+            }}
+            className="text-xs font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
+          >
+            <span>Open link</span>
+            <ExternalLink className="w-3 h-3" />
+          </button>
+        ),
+      },
+      {
+        id: "open",
+        header: "",
+        align: "right",
+        width: "44px",
+        render: (row) => (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditDrawer(row, e.currentTarget);
+            }}
+            aria-label={`Edit ${row.name}`}
+            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        ),
+      },
+    ],
+    [effectiveOrgId, taskTemplates]
+  );
+
+  const qrRowActions: TableRowAction<ClientPortalQRCode>[] = useMemo(
+    () => [
+      {
+        label: "Download",
+        icon: <Download className="w-3.5 h-3.5" />,
+        onClick: (row) => handleDownloadQR(row),
+      },
+      {
+        label: "Copy link",
+        icon: <Copy className="w-3.5 h-3.5" />,
+        onClick: (row) => handleCopyQRLink(row),
+      },
+      {
+        label: "Delete",
+        icon: <Trash2 className="w-3.5 h-3.5" />,
+        isDanger: true,
+        onClick: (row) => handleDeleteQR(row),
+      },
+    ],
+    [effectiveOrgId]
+  );
+
+  // Banner preview stack state
+  const bannerRef = useRef<HTMLElement | null>(null);
+  const [hasPainted, setHasPainted] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
+  const [isStackPaused, setIsStackPaused] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState<boolean>(() =>
+    typeof document !== "undefined" ? document.hidden : false
+  );
+  const [isBannerInView, setIsBannerInView] = useState(true);
+  const [stackCount, setStackCount] = useState(0);
+  const [phase, setPhase] = useState<StackPhase>("resting");
+  const [holdMsOverride, setHoldMsOverride] = useState<number | null>(null);
+  const [reducedHighlightedIdx, setReducedHighlightedIdx] = useState(0);
+
+  const { cards: previewCards, isStaticFallback } = useMemo(
+    () => getVisiblePortalPreviewCards(settings.features),
+    [settings.features]
+  );
+
+  useEffect(() => {
+    setHoldMsOverride(null);
+    if (isStaticFallback) {
+      setStackCount(1);
+      setPhase("holding");
+    } else if (reducedMotion) {
+      setStackCount(previewCards.length);
+      setPhase("holding");
+      setReducedHighlightedIdx(0);
+    } else {
+      setStackCount(0);
+      setPhase("resting");
+    }
+  }, [previewCards.length, isStaticFallback, reducedMotion]);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setHasPainted(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsBannerInView(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const canAutoAdvance = shouldAutoAdvancePreview({
+    cardCount: previewCards.length,
+    isStaticFallback,
+    reducedMotion,
+    isPaused: isStackPaused,
+    isTabHidden,
+    isInView: isBannerInView,
+  });
+
+  useEffect(() => {
+    if (!hasPainted || !canAutoAdvance) return;
+
+    const { next, delayMs } = nextStackLoopState(
+      { stackCount, phase },
+      previewCards.length
+    );
+    const waitMs = holdMsOverride ?? delayMs;
+
+    const timer = window.setTimeout(() => {
+      setHoldMsOverride(null);
+      setStackCount(next.stackCount);
+      setPhase(next.phase);
+    }, waitMs);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [hasPainted, canAutoAdvance, stackCount, phase, holdMsOverride, previewCards.length]);
+
+  const handleSelectPreviewCard = (targetIdx: number) => {
+    if (reducedMotion) {
+      setReducedHighlightedIdx(targetIdx);
+      return;
+    }
+    setPhase("stacking");
+    setStackCount(targetIdx + 1);
+    setHoldMsOverride(3000);
+  };
+
+  const isHoldState = !reducedMotion && !isStaticFallback && phase === "holding";
+  const activeFeatureCard = reducedMotion
+    ? previewCards[reducedHighlightedIdx] || previewCards[0]
+    : previewCards[Math.max(0, stackCount - 1)] || previewCards[0];
+
+  const captionKey = isHoldState ? "hold-summary" : activeFeatureCard.id;
+  const captionTitle = isHoldState
+    ? "Everything your contacts need, in one link"
+    : activeFeatureCard.title;
+  const captionText = isHoldState
+    ? "Appointments, forms, payments, messages and an AI assistant."
+    : activeFeatureCard.caption;
+
+  return (
+    <div className="space-y-6 font-['DM_Sans',sans-serif]">
+      <style>{`
+        .contact-portal-banner {
+          --cpb-bg: linear-gradient(135deg, color-mix(in oklab, var(--primary) 8%, var(--card)) 0%, color-mix(in oklab, var(--primary) 3%, var(--background)) 100%);
+          --cpb-border: color-mix(in oklab, var(--primary) 18%, var(--border));
+          --cpb-glow: color-mix(in oklab, var(--primary) 22%, transparent);
+          --cpb-eyebrow: var(--primary);
+          --cpb-muted: color-mix(in oklab, var(--foreground) 30%, var(--muted-foreground));
+          --cpb-shadow: 0 24px 48px -16px color-mix(in oklab, var(--primary) 30%, transparent);
+          --cpb-track: color-mix(in oklab, var(--foreground) 18%, transparent);
+          --cpb-ghost-border: color-mix(in oklab, var(--foreground) 28%, transparent);
+          --cpb-ghost-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
+        }
+        :is(.dark, html[data-theme="dark"]) .contact-portal-banner {
+          --cpb-bg: linear-gradient(135deg, color-mix(in oklab, var(--primary) 26%, var(--background)) 0%, color-mix(in oklab, var(--primary) 10%, var(--background)) 100%);
+          --cpb-border: color-mix(in oklab, var(--primary) 30%, transparent);
+          --cpb-glow: color-mix(in oklab, var(--primary) 35%, transparent);
+          --cpb-eyebrow: color-mix(in oklab, var(--primary) 55%, var(--fg-max));
+          --cpb-shadow: 0 24px 48px -16px color-mix(in oklab, var(--scrim) 85%, transparent);
+        }
+        .contact-portal-banner-ghost:hover {
+          background-color: var(--cpb-ghost-hover);
+        }
+      `}</style>
+
+      {/* A. Banner: What is the Contact Portal */}
+      <section
+        ref={bannerRef}
+        aria-label="Contact Portal overview"
+        style={{
+          background: "var(--cpb-bg)",
+          borderColor: "var(--cpb-border)",
+        }}
+        className="contact-portal-banner relative overflow-hidden rounded-[24px] px-6 py-8 sm:px-12 sm:py-10 min-h-[420px] border"
+      >
+        <div className="grid grid-cols-1 min-[960px]:grid-cols-[1fr_440px] gap-10 min-[960px]:gap-12 items-center">
+          {/* Left column */}
+          <div className="min-w-0 flex flex-col gap-4 sm:gap-5">
+            <div
+              style={{ color: "var(--cpb-eyebrow)" }}
+              className="text-[11px] font-semibold tracking-[0.14em] uppercase"
+            >
+              CONTACT PORTAL
+            </div>
+
+            <h2
+              style={{ color: "var(--foreground)" }}
+              className="m-0 font-['Outfit',sans-serif] text-[22px] sm:text-[26px] xl:text-[28px] leading-[1.2] font-semibold min-[960px]:whitespace-nowrap"
+            >
+              One secure link where your contacts help themselves
+            </h2>
+
+            <p
+              style={{ color: "var(--cpb-muted)" }}
+              className="m-0 text-[15px] leading-[1.6] max-w-[460px]"
+            >
+              Book, fill forms, pay and message your team without a phone call.
+            </p>
+
+            {/* Feature indicator row */}
+            <div className="pt-1 space-y-2.5">
               <div
-                key={item.key}
-                className={`p-3.5 rounded-xl border transition-colors flex items-start justify-between gap-3 ${
-                  enabled
-                    ? "bg-primary-500/10 border-primary-500/30"
-                    : "bg-surface-subtle/60 border-line"
+                key={captionKey}
+                className="transition-opacity duration-200"
+              >
+                <div
+                  style={{ color: "var(--foreground)" }}
+                  className="text-[14px] font-semibold"
+                >
+                  {captionTitle}
+                </div>
+                <div
+                  style={{ color: "var(--cpb-muted)" }}
+                  className="text-[12px] mt-0.5"
+                >
+                  {captionText}
+                </div>
+              </div>
+
+              {!isStaticFallback && (
+                <div className="flex items-center gap-2 pt-0.5">
+                  {previewCards.map((card, idx) => {
+                    const isFilled = reducedMotion
+                      ? idx === reducedHighlightedIdx
+                      : idx < stackCount;
+                    return (
+                      <button
+                        key={card.id}
+                        type="button"
+                        aria-label={`Show ${card.title} card`}
+                        onClick={() => handleSelectPreviewCard(idx)}
+                        style={{ backgroundColor: "var(--cpb-track)" }}
+                        className="relative w-6 h-[3px] rounded-[2px] overflow-hidden cursor-pointer border-0 p-0 focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
+                      >
+                        <span
+                          style={{ backgroundColor: "var(--foreground)" }}
+                          className={`block w-full h-full rounded-[2px] transition-opacity duration-200 ${
+                            isFilled ? "opacity-100" : "opacity-0"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handlePreviewPortal}
+                style={{
+                  backgroundColor: "var(--primary)",
+                  color: "var(--primary-foreground)",
+                }}
+                className="h-10 px-4 rounded-[10px] text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Preview portal</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyPortalLink}
+                style={{
+                  borderColor: "var(--cpb-ghost-border)",
+                  color: "var(--foreground)",
+                }}
+                className="contact-portal-banner-ghost h-10 px-4 rounded-[10px] border bg-transparent text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
+              >
+                {linkCopied ? (
+                  <Check style={{ color: "var(--success-fg)" }} className="w-4 h-4" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+                <span>{linkCopied ? "Link copied" : "Copy portal link"}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right column: animated 5-card stack */}
+          <div className="flex items-center justify-center">
+            {hasPainted ? (
+              <Suspense
+                fallback={
+                  <div
+                    style={{
+                      backgroundColor: "var(--card)",
+                      borderColor: "var(--border)",
+                    }}
+                    className="w-full max-w-[360px] h-[228px] rounded-[20px] border opacity-40"
+                  />
+                }
+              >
+                <PortalPreviewCardStack
+                  cards={previewCards}
+                  stackCount={stackCount}
+                  phase={phase}
+                  reducedMotion={reducedMotion}
+                  onPauseChange={setIsStackPaused}
+                />
+              </Suspense>
+            ) : (
+              <div
+                style={{
+                  backgroundColor: "var(--card)",
+                  borderColor: "var(--border)",
+                }}
+                className="w-full max-w-[360px] h-[228px] rounded-[20px] border opacity-40"
+              />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* B. Underline Tabs */}
+      <div className="border-b border-[var(--border)]">
+        <div
+          role="tablist"
+          aria-label="Contact Portal sections"
+          className="flex flex-wrap items-center gap-6"
+        >
+          {(
+            [
+              {
+                id: "features" as const,
+                label: "Features catalog",
+                chip: `${enabledFeatureCount}/${FEATURE_ITEMS.length}`,
+              },
+              {
+                id: "teleconsulting" as const,
+                label: "Teleconsulting settings",
+                chip: null,
+              },
+              {
+                id: "qr-codes" as const,
+                label: "QR codes",
+                chip: `${settings.qrCodes.length}`,
+              },
+            ]
+          ).map((tab, idx) => {
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[tab.id] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`contact-portal-tab-${tab.id}`}
+                aria-selected={isActive}
+                aria-controls={`contact-portal-panel-${tab.id}`}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => switchSection(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`pb-3 -mb-px inline-flex items-center gap-2 text-[13px] font-semibold border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2 ${
+                  isActive
+                    ? "border-[var(--primary)] text-[var(--foreground)]"
+                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
               >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      enabled
-                        ? "bg-primary-500/15 text-primary-fg-600"
-                        : "bg-surface-muted text-fg-muted"
+                <span>{tab.label}</span>
+                {tab.chip !== null && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-semibold ${
+                      isActive
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                        : "bg-[var(--muted)] text-[var(--muted-foreground)]"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-xs font-bold text-fg block">{item.label}</span>
-                    <span className="text-[11px] text-fg-muted leading-snug block mt-0.5">
-                      {item.description}
-                    </span>
-                  </div>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={enabled}
-                    onChange={(e) => updateFeatures({ [item.key]: e.target.checked })}
-                    className="sr-only peer"
-                  />
-                  <div className="w-8 h-4.5 bg-surface-muted rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-brand" />
-                </label>
-              </div>
+                    {tab.chip}
+                  </span>
+                )}
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* 2. Default Teleconsulting Account */}
-      <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-fg flex items-center gap-2">
-              <Video className="w-4 h-4 text-brand-fg" />
-              <span>Default Teleconsulting Account</span>
-            </h3>
-            <p className="text-xs text-fg-muted mt-0.5">
-              Choose which video channel and account will be used automatically for online appointments booked from the Client Portal.
-            </p>
-          </div>
-        </div>
+      {/* C. Tab Content */}
+      {activeSection === "features" && (
+        <div
+          role="tabpanel"
+          id="contact-portal-panel-features"
+          aria-labelledby="contact-portal-tab-features"
+          className="bg-[var(--card)] border border-[var(--border)] rounded-[20px] p-6 flex flex-col gap-6"
+        >
+          <h2 className="m-0 font-['Outfit',sans-serif] text-[15px] sm:text-[16px] font-medium text-[var(--foreground)] leading-snug">
+            Toggle features on or off for your contacts, and star the ones you want pinned to the portal bottom bar (Scan QR is shown by default).
+          </h2>
 
-        {channels.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-line-strong bg-surface-subtle p-4 flex items-center justify-between gap-3">
-            <p className="m-0 text-xs text-fg-muted">No video conferencing channel connected yet.</p>
-            <button
-              type="button"
-              onClick={() => navigate("/settings/integrations?category=video-meetings")}
-              className="h-8 px-3.5 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer shrink-0"
-            >
-              Connect Channel
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider block">
-                Channel
-              </label>
-              <BookingSelect
-                label="Default teleconsulting channel"
-                value={selectedChannelId}
-                options={channels.map((c) => ({
-                  value: c.providerId,
-                  label: c.name,
-                  meta: `${c.accounts.length} account${c.accounts.length === 1 ? "" : "s"}`,
-                }))}
-                onChange={(nextProviderId) => {
-                  const ch = channels.find((c) => c.providerId === nextProviderId);
-                  const defAcc = ch?.accounts.find((a) => a.isDefault)?.id || ch?.accounts[0]?.id || "";
-                  updateTeleconsultDefaults(nextProviderId, defAcc);
-                  toast.success("Default teleconsulting channel updated");
-                }}
-                footerActions={[
-                  {
-                    label: "Connect another channel",
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: () => navigate("/settings/integrations?category=video-meetings"),
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider block">
-                Account
-              </label>
-              <BookingSelect
-                label="Default teleconsulting account"
-                value={selectedAccountId}
-                disabled={!selectedChannelObj}
-                disabledHint="Select a channel first"
-                options={(selectedChannelObj?.accounts ?? []).map((a) => ({
-                  value: a.id,
-                  label: a.displayName,
-                  meta: a.isDefault ? `${a.email} · Default` : a.email,
-                }))}
-                onChange={(nextAccountId) => {
-                  updateTeleconsultDefaults(selectedChannelId, nextAccountId);
-                  toast.success("Default teleconsulting account updated");
-                }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 3. Registration QR Codes */}
-      <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-fg">Registration QR Codes</h3>
-            <p className="text-xs text-fg-muted mt-0.5">
-              Create QR codes for patient self-registration. A contact registering via a QR code is enrolled in every selected workflow and assigned any selected task templates.
-            </p>
-          </div>
-          {!formOpen && (
-            <button
-              type="button"
-              onClick={startCreate}
-              className="h-9 px-3.5 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Create QR</span>
-            </button>
-          )}
-        </div>
-
-        {/* Create / Edit QR */}
-        {formOpen && (
-          <form onSubmit={handleSaveQR} className="p-4 sm:p-5 rounded-2xl bg-surface-subtle/60 border border-line space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line-subtle">
-              <div>
-                <h4 className="m-0 text-xs font-bold text-fg">{editingId ? "Edit QR code" : "New QR code"}</h4>
-                {editingId && <p className="m-0 text-[11px] text-fg-muted mt-0.5">Changes apply to new registrations only.</p>}
-              </div>
-              <div className="w-full sm:w-80">
-                <label className="sr-only" htmlFor="qr-name">
-                  QR Name
-                </label>
-                <input
-                  id="qr-name"
-                  type="text"
-                  value={qrName}
-                  onChange={(e) => setQrName(e.target.value)}
-                  placeholder="QR Name * (e.g. Main Reception Desk)"
-                  className="w-full h-9 px-3.5 rounded-xl border border-line bg-surface text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              {/* Separate Section 1: Workflows (stacked vertically, 2 per row, + on right like Availability) */}
-              <div className="rounded-xl border border-line bg-surface p-4 space-y-2.5">
-                <div>
-                  <div className="text-xs font-bold text-fg">Workflows a new contact joins</div>
-                  <p className="m-0 text-[11px] text-fg-muted">Select one or more workflows and their starting stage.</p>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="flex-1 min-w-0 grid grid-cols-1 xl:grid-cols-2 gap-2.5">
-                    {mappings.map((m, i) => {
-                      const wf = clientWorkflows.find((p) => p.id === m.pipelineId);
-                      const used = mappings.map((x) => x.pipelineId);
-                      return (
-                        <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2.5 flex items-center gap-2">
-                          <div className="flex-1 min-w-0">
-                            <BookingSelect
-                              label=""
-                              value={m.pipelineId}
-                              onChange={(val) => changeWorkflow(i, val)}
-                              placeholder="Select workflow..."
-                              options={clientWorkflows.map((p) => ({
-                                value: p.id,
-                                label: p.name,
-                                disabled: used.includes(p.id) && p.id !== m.pipelineId,
-                              }))}
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <BookingSelect
-                              label=""
-                              value={m.stageId || ""}
-                              onChange={(val) => {
-                                const st = (wf?.stages || []).find((x: any) => x.id === val);
-                                patchMapping(i, { stageId: st?.id, stageName: st?.name });
-                              }}
-                              placeholder="Initial stage..."
-                              options={(wf?.stages || []).map((s: any) => ({
-                                value: s.id,
-                                label: s.name,
-                              }))}
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setMappings((prev) => prev.filter((_, idx) => idx !== i))}
-                            disabled={mappings.length === 1}
-                            aria-label={`Remove workflow ${i + 1}`}
-                            title={mappings.length === 1 ? "At least one workflow is required" : "Remove workflow"}
-                            className="h-9 w-9 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer inline-flex items-center justify-center shrink-0"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {mappings.length < clientWorkflows.length && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = blankMapping(mappings.map((m) => m.pipelineId));
-                        if (next) setMappings((prev) => [...prev, next]);
-                      }}
-                      title="Add workflow"
-                      aria-label="Add workflow"
-                      className="mt-2.5 h-9 w-9 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Separate Section 2: Task Templates (stacked vertically, 2 per row, + on right like Availability) */}
-              <div className="rounded-xl border border-line bg-surface p-4 space-y-2.5">
-                <div>
-                  <div className="text-xs font-bold text-fg">Task templates</div>
-                  <p className="m-0 text-[11px] text-fg-muted">Optional tasks created on registration.</p>
-                </div>
-
-                {taskTemplates.length === 0 ? (
-                  <p className="m-0 py-3 text-center rounded-lg border border-dashed border-line text-[11px] text-fg-muted">
-                    No task templates yet. Create one in Tasks.
-                  </p>
-                ) : (
-                  <div className="flex items-start gap-2.5">
-                    <div className="flex-1 min-w-0">
-                      {qrTaskIds.length === 0 ? (
-                        <p className="m-0 py-2.5 px-3 rounded-xl border border-dashed border-line text-[11px] text-fg-muted">
-                          No task templates added. Click + to attach one.
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
-                          {qrTaskIds.map((tid, i) => (
-                            <div key={i} className="rounded-xl border border-line-subtle bg-surface-subtle/50 p-2.5 flex items-center gap-2">
-                              <div className="flex-1 min-w-0">
-                                <BookingSelect
-                                  label=""
-                                  value={tid}
-                                  onChange={(val) =>
-                                    setQrTaskIds((prev) => prev.map((x, idx) => (idx === i ? val : x)))
-                                  }
-                                  placeholder="Select task template..."
-                                  searchable
-                                  options={taskTemplates.map((t) => ({
-                                    value: t.id,
-                                    label: t.title,
-                                    disabled: qrTaskIds.includes(t.id) && t.id !== tid,
-                                  }))}
-                                />
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setQrTaskIds((prev) => prev.filter((_, idx) => idx !== i))}
-                                aria-label={`Remove task ${i + 1}`}
-                                title="Remove task template"
-                                className="h-9 w-9 rounded-lg text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 cursor-pointer inline-flex items-center justify-center shrink-0"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {qrTaskIds.length < taskTemplates.length && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = taskTemplates.find((t) => !qrTaskIds.includes(t.id));
-                          if (next) setQrTaskIds((prev) => [...prev, next.id]);
-                        }}
-                        title="Add task"
-                        aria-label="Add task"
-                        className="mt-2 h-9 w-9 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted inline-flex items-center justify-center text-primary-fg-600 cursor-pointer shrink-0 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-              <button type="button" onClick={cancelForm} className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer">
-                Cancel
-              </button>
-              <button type="submit" className="h-8 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-bold cursor-pointer">
-                {editingId ? "Save changes" : "Create QR"}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* QR List */}
-        {settings.qrCodes.length === 0 ? (
-          <div className="py-8 text-center rounded-xl border border-dashed border-line bg-surface-subtle/40">
-            <QrCode className="w-8 h-8 text-fg-muted/50 mx-auto mb-2" />
-            <p className="text-xs font-semibold text-fg-secondary">No registration QR codes yet</p>
-            <p className="text-[11px] text-fg-muted mt-0.5">
-              Create your first QR code and map it to one or more workflows.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full">
-            {settings.qrCodes.map((qr) => {
-              const fullUrl = buildQRUrl(qr);
-              const regPath = buildQRPath(qr);
-              const handleDownloadQR = async () => {
-                try {
-                  const dataUrl = await QRCode.toDataURL(fullUrl, {
-                    width: 480,
-                    margin: 2,
-                    color: { dark: "#0f172a", light: "#ffffff" },
-                  });
-                  const link = document.createElement("a");
-                  link.href = dataUrl;
-                  link.download = `${qr.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-qr.png`;
-                  link.click();
-                } catch {}
-              };
+          <div className="grid grid-cols-1 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3 gap-[14px]">
+            {FEATURE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const enabled = Boolean(settings.features[item.key]);
+              const isStarred = starredFeatures.includes(item.key);
               return (
                 <div
-                  key={qr.id}
-                  className="w-full min-w-0 rounded-xl border border-line bg-surface p-3.5 flex items-center gap-3.5 shadow-2xs hover:shadow-sm transition-shadow"
+                  key={item.key}
+                  className={`rounded-[14px] border border-[var(--border)] p-[18px] transition-colors flex flex-col justify-between gap-3 ${
+                    enabled ? "bg-[var(--card)]" : "bg-[var(--surface-subtle)] opacity-80"
+                  }`}
                 >
-                  <QRCodePreview url={fullUrl} name={qr.name} />
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`w-[38px] h-[38px] rounded-[10px] flex items-center justify-center shrink-0 ${
+                        enabled
+                          ? "bg-[var(--primary-subtle-bg)] text-[var(--primary)]"
+                          : "bg-[var(--muted)] text-[var(--muted-foreground)]"
+                      }`}
+                    >
+                      <Icon className="w-[18px] h-[18px]" />
+                    </div>
 
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-fg truncate leading-snug">
-                          {qr.name}
-                        </h4>
-                        <span className="text-[10px] text-fg-muted block">
-                          Created {qr.createdAt}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          removeQRCode(qr.id);
-                          toast.success("QR code removed");
-                        }}
-                        className="p-1 rounded-md text-fg-muted hover:text-danger-fg-600 hover:bg-danger-bg-50 transition-colors cursor-pointer shrink-0"
-                        title="Delete QR"
+                        aria-pressed={isStarred}
+                        aria-label={isStarred ? `Unstar ${item.label} from bottom bar` : `Star ${item.label} to bottom bar`}
+                        title={isStarred ? "Pinned to bottom bar" : "Pin to bottom bar"}
+                        onClick={() => handleToggleStar(item.key)}
+                        className={`w-7 h-7 rounded-lg inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
+                          isStarred
+                            ? "bg-[var(--warning-bg)] text-[var(--warning-fg)]"
+                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)]"
+                        }`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Star className={`w-4 h-4 ${isStarred ? "fill-current" : ""}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={enabled}
+                        aria-label={item.label}
+                        onClick={() => handleToggleFeature(item)}
+                        className={`relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2 ${
+                          enabled ? "bg-[var(--primary)]" : "bg-[var(--line-strong)]"
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-[18px] w-[18px] transform rounded-full bg-[var(--card)] shadow transition-transform mt-[2px] ${
+                            enabled ? "translate-x-[20px]" : "translate-x-[2px]"
+                          }`}
+                        />
                       </button>
                     </div>
+                  </div>
 
-                    <div className="space-y-0.5">
-                      {getQRMappings(qr).map((m) => (
-                        <p key={m.pipelineId} className="m-0 text-[11px] font-medium text-fg-secondary truncate" title={`${m.pipelineName}${m.stageName ? " · " + m.stageName : ""}`}>
-                          {m.pipelineName}
-                          {m.stageName ? ` · ${m.stageName}` : ""}
-                        </p>
-                      ))}
-                      <p className="m-0 text-[10px] text-fg-muted">
-                        {getQRMappings(qr).length} workflow{getQRMappings(qr).length === 1 ? "" : "s"} · {getQRTaskTemplateIds(qr).length} task template{getQRTaskTemplateIds(qr).length === 1 ? "" : "s"}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-1.5 pt-1">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(qr)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer transition-colors"
-                        >
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDownloadQR}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer transition-colors"
-                        >
-                          <Download className="w-3 h-3 text-fg-muted" />
-                          <span>Download</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(fullUrl);
-                            toast.success("Registration link copied");
-                          }}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer transition-colors"
-                        >
-                          <Copy className="w-3 h-3 text-fg-muted" />
-                          <span>Copy</span>
-                        </button>
-                      </div>
-
-                      <a
-                        href={regPath}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-line bg-surface-subtle hover:bg-surface-muted text-[10px] font-mono text-fg-muted hover:text-fg transition-colors shrink-0"
-                        title="Developer test shortcut: open QR registration route"
-                      >
-                        <span>dev</span>
-                        <ExternalLink className="w-2.5 h-2.5" />
-                      </a>
+                  <div>
+                    <div className="text-[14px] font-semibold text-[var(--foreground)]">{item.label}</div>
+                    <div className="text-[12px] text-[var(--muted-foreground)] mt-1 leading-snug">
+                      {item.description}
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {activeSection === "teleconsulting" && (
+        <div
+          role="tabpanel"
+          id="contact-portal-panel-teleconsulting"
+          aria-labelledby="contact-portal-tab-teleconsulting"
+          className="bg-[var(--card)] border border-[var(--border)] rounded-[20px] p-6 flex flex-col gap-6"
+        >
+          <h2 className="m-0 font-['Outfit',sans-serif] text-[15px] sm:text-[16px] font-medium text-[var(--foreground)] leading-snug">
+            Choose the video channel and account used for online appointments booked from the portal.
+          </h2>
+
+          {/* CHANNEL */}
+          <div className="space-y-2.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Channel
+            </div>
+            {channels.length === 0 ? (
+              <div className="rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="m-0 text-xs text-[var(--muted-foreground)]">No video conferencing channel connected yet.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/settings/integrations?category=video-meetings")}
+                  className="h-10 px-4 rounded-[10px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                >
+                  Connect an account
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {channels.map((ch) => {
+                  const isSelected = ch.providerId === draftChannelId;
+                  const badge = CHANNEL_BADGE_STYLES[ch.providerId] || {
+                    bg: "bg-[var(--muted)]",
+                    text: "text-[var(--foreground)]",
+                    letter: ch.name.charAt(0).toUpperCase() || "V",
+                  };
+                  return (
+                    <button
+                      key={ch.providerId}
+                      type="button"
+                      onClick={() => handleSelectChannel(ch.providerId)}
+                      aria-pressed={isSelected}
+                      className={`text-left rounded-[14px] p-4 border transition-all cursor-pointer flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
+                        isSelected
+                          ? "border-[1.5px] border-[var(--primary)] bg-[var(--primary-subtle-bg)]"
+                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-['Outfit',sans-serif] font-bold text-base shrink-0 ${badge.bg} ${badge.text}`}
+                      >
+                        {badge.letter}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold text-[var(--foreground)] truncate">
+                          {ch.name}
+                        </div>
+                        <div className="text-[12px] text-[var(--muted-foreground)] mt-0.5">
+                          {ch.accounts.length} account{ch.accounts.length === 1 ? "" : "s"}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* ACCOUNT */}
+          <div className="space-y-2.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Account
+            </div>
+            {!selectedChannelObj || selectedChannelObj.accounts.length === 0 ? (
+              <div className="rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="m-0 text-xs text-[var(--muted-foreground)]">
+                  {selectedChannelObj
+                    ? `No ${selectedChannelObj.name} accounts connected yet.`
+                    : "Select a video channel to pick a default account."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/settings/integrations?category=video-meetings")}
+                  className="h-10 px-4 rounded-[10px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                >
+                  Connect an account
+                </button>
+              </div>
+            ) : (
+              <div
+                role="radiogroup"
+                aria-label="Teleconsulting account"
+                className="rounded-[14px] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden"
+              >
+                {selectedChannelObj.accounts.map((acc) => {
+                  const checked = acc.id === draftAccountId;
+                  return (
+                    <label
+                      key={acc.id}
+                      className={`flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer transition-colors ${
+                        checked ? "bg-[var(--primary-subtle-bg)]" : "bg-[var(--card)] hover:bg-[var(--hover)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <input
+                          type="radio"
+                          name="teleconsult-account"
+                          checked={checked}
+                          onChange={() => setDraftAccountId(acc.id)}
+                          className="h-4 w-4 accent-[var(--primary)] cursor-pointer"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-semibold text-[var(--foreground)] truncate">
+                            {acc.displayName}
+                          </div>
+                          <div className="text-[12px] text-[var(--muted-foreground)] truncate">{acc.email}</div>
+                        </div>
+                      </div>
+                      {acc.isDefault && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--success-bg)] text-[var(--success-fg)] border border-[var(--success-border)] shrink-0">
+                          Default
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Footer actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate("/settings/integrations?category=video-meetings")}
+              className="h-10 px-4 rounded-[10px] border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--hover)] text-[var(--foreground)] text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add teleconsultation integration</span>
+            </button>
+
+            <div className="flex items-center gap-3">
+              {isTeleconsultDirty && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--warning-fg)]">
+                  <span className="w-2 h-2 rounded-full bg-[var(--warning-solid)]" />
+                  Unsaved changes
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveTeleconsult}
+                className="h-10 px-5 rounded-[10px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-[13px] font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-2"
+              >
+                Save changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeSection === "qr-codes" && (
+        <div
+          role="tabpanel"
+          id="contact-portal-panel-qr-codes"
+          aria-labelledby="contact-portal-tab-qr-codes"
+          className="bg-[var(--card)] border border-[var(--border)] rounded-[20px] p-6 flex flex-col gap-6"
+        >
+          <h2 className="m-0 font-['Outfit',sans-serif] text-[15px] sm:text-[16px] font-medium text-[var(--foreground)] leading-snug">
+            Print a QR code for self-registration so contacts are enrolled in selected workflows and assigned tasks.
+          </h2>
+
+          <PageTopBar
+            showSearch
+            searchQuery={qrSearchQuery}
+            onSearchChange={setQrSearchQuery}
+            searchPlaceholder="Search QR codes..."
+            primaryAction={{
+              label: "Create QR",
+              icon: <Plus className="w-4 h-4" />,
+              onClick: () => openCreateDrawer(),
+            }}
+          />
+
+          {settings.qrCodes.length === 0 ? (
+            <div className="rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] py-12 px-6 text-center space-y-3">
+              <div className="text-[15px] font-semibold text-[var(--foreground)]">No QR codes yet</div>
+              <p className="m-0 text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+                Create a registration QR code so contacts can check in and join your workflows automatically.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <TableComponent<ClientPortalQRCode>
+                data={filteredQRCodes}
+                columns={qrColumns}
+                getRowId={(row) => row.id}
+                rowActions={qrRowActions}
+                enableSelection={false}
+                enableColumnCustomization={false}
+                pagination={false}
+                mobileLayout="scroll"
+                tableId="contact-portal-qr-codes"
+                emptyMessage="No QR codes match your search."
+                onRowClick={(row) => openEditDrawer(row)}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      <QRDetailDrawer
+        isOpen={drawerOpen}
+        mode={drawerMode}
+        qr={editingQR}
+        orgId={effectiveOrgId}
+        clientWorkflows={clientWorkflows}
+        taskTemplates={taskTemplates}
+        onClose={handleCloseDrawer}
+        onSave={handleSaveQR}
+      />
     </div>
   );
 }
+
+export default ClientPortalSettingsTab;

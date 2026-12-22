@@ -303,8 +303,27 @@ export default function OrganizationDetailDrawer({
     }
   }, [organization]);
 
-  // Active Tab: General | Availability | Security | Client Portal
-  const [activeTab, setActiveTab] = useState<"general" | "availability" | "security" | "client_portal">("general");
+  // Active Tab: General | Availability | Security | Contact Portal
+  const [activeTab, setActiveTab] = useState<"general" | "availability" | "security" | "client_portal">(() => {
+    if (typeof window !== "undefined") {
+      const t = new URLSearchParams(window.location.search).get("tab")?.toLowerCase();
+      if (t === "client-portal" || t === "client_portal" || t === "contact-portal" || t === "contact_portal") {
+        return "client_portal";
+      }
+      if (t === "availability" || t === "security" || t === "general") return t;
+    }
+    return "general";
+  });
+
+  const handleSelectOrgTab = (tab: "general" | "availability" | "security" | "client_portal") => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab === "client_portal" ? "contact-portal" : tab);
+      if (tab !== "client_portal") url.searchParams.delete("section");
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
   const [isAddOrgDrawerOpen, setIsAddOrgDrawerOpen] = useState(false);
 
   // Logo upload ref & handlers
@@ -963,12 +982,12 @@ export default function OrganizationDetailDrawer({
               <div className="inline-flex p-1 bg-surface-muted/90 rounded-full border border-line/70 flex-wrap gap-1 max-md:flex-nowrap max-md:min-w-0 max-md:flex-1 max-md:overflow-x-auto max-md:scrollbar-hide">
                 {(["general", "availability", "security", "client_portal"] as const).map((tab) => {
                   const isSelected = activeTab === tab;
-                  const label = tab === "client_portal" ? "Client Portal" : tab;
+                  const label = tab === "client_portal" ? "Contact Portal" : tab;
                   return (
                     <button
                       key={tab}
                       type="button"
-                      onClick={() => setActiveTab(tab)}
+                      onClick={() => handleSelectOrgTab(tab)}
                       className={`px-4 max-md:px-3 max-md:shrink-0 max-md:whitespace-nowrap py-1.5 rounded-full text-xs transition-all cursor-pointer capitalize ${isSelected
                         ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
                         : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
@@ -1032,12 +1051,12 @@ export default function OrganizationDetailDrawer({
             <div className="bg-surface-subtle-alt px-7 border-b border-line-subtle flex items-center gap-7 shrink-0">
               {(["general", "availability", "security", "client_portal"] as const).map((tab) => {
                 const isSelected = activeTab === tab;
-                const label = tab === "client_portal" ? "Client Portal" : tab;
+                const label = tab === "client_portal" ? "Contact Portal" : tab;
                 return (
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => handleSelectOrgTab(tab)}
                     className={`py-3 text-[13px] relative transition-colors cursor-pointer capitalize ${isSelected
                       ? "text-brand-fg font-semibold"
                       : "text-fg-subtle hover:text-fg-secondary font-medium"
@@ -2581,7 +2600,7 @@ export default function OrganizationDetailDrawer({
                 </div>
               )}
 
-              {/* ── TAB 4: CLIENT PORTAL SETTINGS & QR REGISTRATION ────────────────── */}
+              {/* ── TAB 4: CONTACT PORTAL SETTINGS & QR REGISTRATION ────────────────── */}
               {activeTab === "client_portal" && (
                 <ClientPortalSettingsTab orgId={formData.id} orgName={formData.name} />
               )}

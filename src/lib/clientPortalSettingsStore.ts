@@ -35,6 +35,54 @@ export interface ClientPortalQRCode {
   /** Standalone task templates created on registration (separate from workflows). */
   taskTemplateIds?: string[];
   createdAt: string;
+  // Extended Contact Portal QR settings (safe defaults when absent)
+  isActive?: boolean;
+  scanCount?: number;
+  landingTarget?: "home" | "intake" | "booking";
+  requireOtp?: boolean;
+  matchExistingContact?: boolean;
+  maxScans?: number | null;
+  expiresAt?: string | null;
+  showLogoInCenter?: boolean;
+  sourceTag?: string;
+  assigneeMode?: string;
+  welcomeMessage?: string;
+  consentText?: string;
+  defaultLoginMethod?: "phone" | "email";
+}
+
+export type QRStatus = "Active" | "Paused" | "Expired";
+
+export function deriveQRStatus(qr: ClientPortalQRCode, now: Date = new Date()): QRStatus {
+  if (qr.expiresAt) {
+    const exp = new Date(qr.expiresAt);
+    if (!Number.isNaN(exp.getTime())) {
+      // Treat YYYY-MM-DD as valid through end of that day
+      if (/^\d{4}-\d{2}-\d{2}$/.test(qr.expiresAt.trim())) {
+        exp.setHours(23, 59, 59, 999);
+      }
+      if (exp.getTime() < now.getTime()) return "Expired";
+    }
+  }
+  if (typeof qr.maxScans === "number" && qr.maxScans > 0 && (qr.scanCount ?? 0) >= qr.maxScans) {
+    return "Expired";
+  }
+  if (qr.isActive === false) return "Paused";
+  return "Active";
+}
+
+export function validateQRForm(input: { name: string; workflowCount: number }): {
+  name?: string;
+  workflows?: string;
+} {
+  const errors: { name?: string; workflows?: string } = {};
+  if (!input.name.trim()) {
+    errors.name = "QR code name is required.";
+  }
+  if (input.workflowCount < 1) {
+    errors.workflows = "Select at least one workflow.";
+  }
+  return errors;
 }
 
 /** Backward compatible: a legacy QR (no `workflows`) is read as a single mapping with no templates. */
@@ -60,12 +108,26 @@ export function withLegacyFields<T extends { workflows?: QRWorkflowMapping[] }>(
   return { ...qr, pipelineId: first?.pipelineId || "", pipelineName: first?.pipelineName || "", stageId: first?.stageId, stageName: first?.stageName };
 }
 
+export interface TeleconsultPreferences {
+  autoCreateMeetingLink: boolean;
+  useWaitingRoom: boolean;
+  sendJoinLink15MinBefore: boolean;
+}
+
+export const DEFAULT_TELECONSULT_PREFERENCES: TeleconsultPreferences = {
+  autoCreateMeetingLink: true,
+  useWaitingRoom: false,
+  sendJoinLink15MinBefore: false,
+};
+
 export interface ClientPortalSettings {
   orgId: string;
   features: ClientPortalFeaturesConfig;
+  starredFeatures?: Array<keyof ClientPortalFeaturesConfig>;
   qrCodes: ClientPortalQRCode[];
   defaultTeleconsultChannelId?: string;
   defaultTeleconsultAccountId?: string;
+  teleconsultPreferences?: TeleconsultPreferences;
 }
 
 export const CLIENT_PORTAL_SETTINGS_KEY = "mantra_client_portal_settings_v1";
@@ -106,6 +168,12 @@ function writeAllSettings(all: Record<string, ClientPortalSettings>): void {
   }
 }
 
+export const DEFAULT_STARRED_FEATURES: Array<keyof ClientPortalFeaturesConfig> = [
+  "checkIn",
+  "appointments",
+  "tasks",
+];
+
 export function getClientPortalSettings(orgId?: string): ClientPortalSettings {
   const key = orgId || "default";
   const all = readAllSettings();
@@ -114,15 +182,24 @@ export function getClientPortalSettings(orgId?: string): ClientPortalSettings {
     return {
       orgId: key,
       features: { ...DEFAULT_CLIENT_PORTAL_FEATURES, ...(existing.features || {}) },
+      starredFeatures: Array.isArray(existing.starredFeatures)
+        ? existing.starredFeatures
+        : [...DEFAULT_STARRED_FEATURES],
       qrCodes: Array.isArray(existing.qrCodes) ? existing.qrCodes : [],
       defaultTeleconsultChannelId: existing.defaultTeleconsultChannelId,
       defaultTeleconsultAccountId: existing.defaultTeleconsultAccountId,
+      teleconsultPreferences: {
+        ...DEFAULT_TELECONSULT_PREFERENCES,
+        ...(existing.teleconsultPreferences || {}),
+      },
     };
   }
   return {
     orgId: key,
     features: { ...DEFAULT_CLIENT_PORTAL_FEATURES },
+    starredFeatures: [...DEFAULT_STARRED_FEATURES],
     qrCodes: [],
+    teleconsultPreferences: { ...DEFAULT_TELECONSULT_PREFERENCES },
   };
 }
 
@@ -131,6 +208,23 @@ export function saveClientPortalSettings(orgId: string, settings: ClientPortalSe
   const all = readAllSettings();
   all[key] = { ...settings, orgId: key };
   writeAllSettings(all);
+}
+
+export function incrementQRScanCount(qrId: string, orgId?: string): void {
+  if (!qrId) return;
+  const all = readAllSettings();
+  const targetKeys = orgId && all[orgId] ? [orgId] : Object.keys(all);
+  for (const key of targetKeys) {
+    const entry = all[key];
+    if (!entry || !Array.isArray(entry.qrCodes)) continue;
+    const idx = entry.qrCodes.findIndex((q) => q.id === qrId);
+    if (idx >= 0) {
+      const qr = entry.qrCodes[idx];
+      entry.qrCodes[idx] = { ...qr, scanCount: (qr.scanCount ?? 0) + 1 };
+      writeAllSettings(all);
+      return;
+    }
+  }
 }
 
 export function findClientPortalQRCode(
@@ -175,6 +269,19 @@ export function useClientPortalSettings(orgId?: string) {
       const updated: ClientPortalSettings = {
         ...current,
         features: { ...current.features, ...patch },
+      };
+      saveClientPortalSettings(effectiveOrgId, updated);
+      setSettings(updated);
+    },
+    [effectiveOrgId]
+  );
+
+  const updateStarredFeatures = useCallback(
+    (starredFeatures: Array<keyof ClientPortalFeaturesConfig>) => {
+      const current = getClientPortalSettings(effectiveOrgId);
+      const updated: ClientPortalSettings = {
+        ...current,
+        starredFeatures,
       };
       saveClientPortalSettings(effectiveOrgId, updated);
       setSettings(updated);
@@ -228,12 +335,13 @@ export function useClientPortalSettings(orgId?: string) {
   );
 
   const updateTeleconsultDefaults = useCallback(
-    (channelId?: string, accountId?: string) => {
+    (channelId?: string, accountId?: string, preferences?: TeleconsultPreferences) => {
       const current = getClientPortalSettings(effectiveOrgId);
       const updated: ClientPortalSettings = {
         ...current,
         defaultTeleconsultChannelId: channelId || undefined,
         defaultTeleconsultAccountId: accountId || undefined,
+        ...(preferences ? { teleconsultPreferences: preferences } : {}),
       };
       saveClientPortalSettings(effectiveOrgId, updated);
       setSettings(updated);
@@ -244,6 +352,7 @@ export function useClientPortalSettings(orgId?: string) {
   return {
     settings,
     updateFeatures,
+    updateStarredFeatures,
     updateTeleconsultDefaults,
     addQRCode,
     updateQRCode,

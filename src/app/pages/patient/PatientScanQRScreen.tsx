@@ -408,7 +408,7 @@ export default function PatientScanQRScreen() {
             <div className="p-5 overflow-y-auto space-y-3">
               {settings.qrCodes.length === 0 ? (
                 <div className="py-10 text-center text-xs text-fg-muted">
-                  No QR codes configured yet. Create one in Organization &gt; Client Portal &gt; Registration QR Codes.
+                  No QR codes configured yet. Create one in Organization &gt; Contact Portal &gt; QR codes.
                 </div>
               ) : (
                 settings.qrCodes.map((qr) => {

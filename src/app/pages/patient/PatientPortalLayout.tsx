@@ -28,7 +28,11 @@ import { toast } from "sonner";
 import maLogo from "../../../imports/ma_logo-1.png";
 import symbolLogo from "../../../imports/Ma-symbol-mark.png";
 import { useClients, getStoredClients, saveStoredClients, Client, CLIENTS_STORE_EVENT, findClientsByPhone, findClientsAcrossAllOrgs } from "../../../lib/clientsStore";
-import { useClientPortalSettings } from "../../../lib/clientPortalSettingsStore";
+import {
+  useClientPortalSettings,
+  DEFAULT_STARRED_FEATURES,
+  ClientPortalFeaturesConfig,
+} from "../../../lib/clientPortalSettingsStore";
 import { updateProcessCallLogStage } from "../../../lib/processLogsStore";
 import {
   getProcessesForPatientPortal,
@@ -313,6 +317,69 @@ export default function PatientPortalLayout() {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+
+  const starredKeys = portalSettings.starredFeatures ?? DEFAULT_STARRED_FEATURES;
+  const featureNavMap: Partial<
+    Record<
+      keyof ClientPortalFeaturesConfig,
+      { to?: string; label: string; icon: React.ComponentType<{ className?: string }>; exact?: boolean }
+    >
+  > = {
+    checkIn: { to: overviewPath, label: "Today", icon: LayoutDashboard, exact: true },
+    appointments: { to: "/patient/book", label: "Visits", icon: Calendar },
+    tasks: { to: "/patient/tasks", label: "Tasks", icon: CheckSquare },
+    documents: { to: "/patient/documents", label: "Documents", icon: FileText },
+    forms: { to: "/patient/forms", label: "Forms", icon: ClipboardList },
+    billing: { to: "/patient/bill", label: "Billing", icon: Receipt },
+    resources: { to: "/patient/resources", label: "Resources", icon: BookOpen },
+    messages: { to: "/patient/messages", label: "Messages", icon: MessageSquare },
+    careBot: { label: "AI", icon: Bot },
+  };
+
+  const starredBottomItems = starredKeys
+    .filter((k) => Boolean(portalSettings.features[k]) && Boolean(featureNavMap[k]))
+    .map((k) => ({ key: k, ...featureNavMap[k]! }));
+
+  const leftBottomItems = starredBottomItems.slice(0, Math.ceil(starredBottomItems.length / 2));
+  const rightBottomItems = starredBottomItems.slice(Math.ceil(starredBottomItems.length / 2));
+
+  const renderBottomBarItem = (item: {
+    key: keyof ClientPortalFeaturesConfig;
+    to?: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    exact?: boolean;
+  }) => {
+    const Icon = item.icon;
+    if (!item.to) {
+      return (
+        <button
+          key={item.key}
+          type="button"
+          onClick={() => setShowWelcomeBubble(true)}
+          className="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-fg-muted hover:text-fg bg-transparent border-0 cursor-pointer"
+        >
+          <Icon className="w-4 h-4" />
+          <span>{item.label}</span>
+        </button>
+      );
+    }
+    return (
+      <NavLink
+        key={item.key}
+        to={item.to}
+        end={item.exact}
+        className={({ isActive }) =>
+          `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
+            isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
+          }`
+        }
+      >
+        <Icon className="w-4 h-4" />
+        <span>{item.label}</span>
+      </NavLink>
+    );
+  };
 
   return (
     <div className="min-h-screen h-screen flex flex-col overflow-hidden bg-surface-subtle text-fg font-sans antialiased selection:bg-accent-indigo-100 selection:text-primary-fg-700-alt">
@@ -803,35 +870,9 @@ export default function PatientPortalLayout() {
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-line px-2 py-1.5 flex items-center justify-around"
         style={{ paddingBottom: "calc(0.375rem + env(safe-area-inset-bottom, 0px))" }}
       >
-        {portalSettings.features.checkIn && (
-          <NavLink
-            to={overviewPath}
-            end
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
-                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
-              }`
-            }
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>Today</span>
-          </NavLink>
-        )}
-        {portalSettings.features.appointments && (
-          <NavLink
-            to="/patient/book"
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
-                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
-              }`
-            }
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Visits</span>
-          </NavLink>
-        )}
+        {leftBottomItems.map(renderBottomBarItem)}
 
-        {/* Centered Prominent Scan QR Action */}
+        {/* Centered Prominent Scan QR Action (always shown by default) */}
         <NavLink
           to="/patient/scan-qr"
           className="flex flex-col items-center -mt-4 no-underline"
@@ -843,19 +884,7 @@ export default function PatientPortalLayout() {
           <span className="text-[10px] font-bold text-fg mt-0.5">Scan QR</span>
         </NavLink>
 
-        {portalSettings.features.tasks && (
-          <NavLink
-            to="/patient/tasks"
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold no-underline transition-colors ${
-                isActive ? "text-brand-fg" : "text-fg-muted hover:text-fg"
-              }`
-            }
-          >
-            <CheckSquare className="w-4 h-4" />
-            <span>Tasks</span>
-          </NavLink>
-        )}
+        {rightBottomItems.map(renderBottomBarItem)}
 
         <button
           type="button"

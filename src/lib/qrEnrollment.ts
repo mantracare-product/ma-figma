@@ -1,5 +1,5 @@
 import type { Client } from "./clientsStore";
-import { getQRMappings, type ClientPortalQRCode } from "./clientPortalSettingsStore";
+import { getQRMappings, incrementQRScanCount, type ClientPortalQRCode } from "./clientPortalSettingsStore";
 import { getStoredTasks, saveStoredTasks } from "./tasksStore";
 import type { TaskEntity, TaskTemplate } from "../types/task";
 
@@ -80,6 +80,7 @@ export function enrollContactFromQR(client: Pick<Client, "id" | "name">, qr: Cli
     addTaskFromTemplate(tid, primaryWf?.pipelineId || "", primaryWf?.pipelineName || "");
   }
   if (created.length) saveStoredTasks([...created, ...existing]);
+  incrementQRScanCount(qr.id);
 
   const processStages = mappings.map((m) => ({ processId: m.pipelineId, processName: m.pipelineName, stageId: m.stageId || "", stageName: m.stageName || "" }));
   const first = mappings[0];
