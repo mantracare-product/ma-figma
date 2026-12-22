@@ -40,6 +40,189 @@ export const DEFAULT_TEMPLATE_CATEGORIES: string[] = [
 
 const INITIAL_DOCUMENT_TEMPLATES: DocumentTemplate[] = [
   {
+    id: "tpl-oph-eye-rx",
+    name: "Eye Prescription",
+    category: "Prescription",
+    fileName: "Eye_Prescription.html",
+    entities: ["process"],
+    scopingRules: [{ industryCategory: "Healthcare", industries: ["Ophthalmology"] }],
+    templateText: `EYE PRESCRIPTION
+
+Clinic: {{clinic_name}} ({{clinic_address}} · {{clinic_phone}})
+Provider: {{enc_provider}} (Reg. No: {{provider_reg_no}})
+Date & Visit: {{enc_datetime}} · {{enc_visit_type}}
+
+Patient: {{patient_name}} | Age / Sex: {{patient_age}} / {{patient_gender}} | MRN: {{patient_mrn}}
+Complaint: {{cc_text}}`,
+    htmlPreviewTemplate: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eye Prescription</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 186mm; font: 11pt/1.4 Arial, Helvetica, sans-serif; color: #1a2330; }
+  header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #0b6b6f; padding-bottom: 8px; }
+  h1 { margin: 0; font-size: 17pt; color: #0b6b6f; }
+  h2 { margin: 8px 0 3px; font-size: 11pt; color: #0b6b6f; text-transform: uppercase; }
+  p { margin: 2px 0; }
+  .right { text-align: right; }
+  .patient { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 6px 0; border-bottom: 1px solid #ccd3da; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  th, td { border: 1px solid #ccd3da; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f7; }
+  .two { display: flex; gap: 12px; }
+  .two > div { flex: 1; }
+  .charts { display: flex; flex-wrap: wrap; gap: 8px; }
+  figure { margin: 0; width: calc(50% - 4px); border: 1px solid #ccd3da; padding: 4px; break-inside: avoid; }
+  figure img { display: block; width: 100%; max-height: 48mm; object-fit: contain; }
+  figcaption { font-size: 9.5pt; text-align: center; }
+  .sign { display: flex; justify-content: flex-end; margin-top: 10px; break-inside: avoid; }
+  .sign div { min-width: 60mm; text-align: center; }
+  .sign img { max-height: 18mm; max-width: 55mm; }
+  tr, h2 { break-inside: avoid; break-after: auto; }
+  h2 { break-after: avoid; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>{{clinic_name}}</h1>
+    <p>{{clinic_address}} · {{clinic_phone}}</p>
+  </div>
+  <div class="right">
+    <p><b>{{enc_provider}}</b></p>
+    <p>Reg. No: {{provider_reg_no}}</p>
+    <p>{{enc_datetime}} · {{enc_visit_type}}</p>
+  </div>
+</header>
+
+<div class="patient">
+  <span><b>Patient:</b> {{patient_name}}</span>
+  <span><b>Age / Sex:</b> {{patient_age}} / {{patient_gender}}</span>
+  <span><b>MRN:</b> {{patient_mrn}}</span>
+</div>
+
+<p style="margin-top:6px"><b>Allergies:</b>
+  {{#hx_allergies}}{{substance}} ({{reaction}}); {{/hx_allergies}}
+  {{#hx_nkda}}No known drug allergies{{/hx_nkda}}
+</p>
+{{#cc_text}}<p><b>Complaint:</b> {{cc_text}}</p>{{/cc_text}}
+
+{{#has_ap_diagnoses}}
+<h2>Diagnosis</h2>
+<table>
+  <tr><th>Diagnosis (ICD-10)</th><th>Eye</th></tr>
+  {{#ap_diagnoses}}<tr><td>{{icd10}}</td><td>{{eye}}</td></tr>{{/ap_diagnoses}}
+</table>
+{{/has_ap_diagnoses}}
+
+<div class="two">
+  {{#has_va_table}}
+  <div>
+    <h2>Vision</h2>
+    <table>
+      <tr><th>Eye</th><th>Unaided</th><th>With glasses</th><th>Near</th></tr>
+      {{#va_table}}<tr><td>{{eye}}</td><td>{{dist_sc}}</td><td>{{dist_cc}}</td><td>{{near_cc}}</td></tr>{{/va_table}}
+    </table>
+  </div>
+  {{/has_va_table}}
+  {{#has_iop_table}}
+  <div style="flex:0 0 45mm">
+    <h2>Eye pressure</h2>
+    <table>
+      <tr><th>Eye</th><th>mmHg</th></tr>
+      {{#iop_table}}<tr><td>{{eye}}</td><td>{{iop_mmhg}}</td></tr>{{/iop_table}}
+    </table>
+  </div>
+  {{/has_iop_table}}
+</div>
+
+{{#has_ord_medications}}
+<h2>&#8478; Medicines</h2>
+<table>
+  <tr><th>Medicine</th><th>Eye</th><th>Dose</th><th>Frequency</th><th>Duration</th><th>Qty / Refills</th></tr>
+  {{#ord_medications}}<tr><td><b>{{drug}}</b> {{strength}}</td><td>{{eye}}</td><td>{{dose}}</td><td>{{frequency}}</td><td>{{duration}}</td><td>{{quantity}} / {{refills}}</td></tr>{{/ord_medications}}
+</table>
+{{/has_ord_medications}}
+
+{{#ord_issue_glasses_rx}}
+<h2>Glasses prescription</h2>
+<table>
+  <tr><th>Eye</th><th>Sphere</th><th>Cylinder</th><th>Axis</th><th>Add</th><th>Prism / Base</th><th>Vision</th></tr>
+  {{#final_rx}}<tr><td><b>{{eye}}</b></td><td>{{sphere}}</td><td>{{cylinder}}</td><td>{{axis}}</td><td>{{add}}</td><td>{{prism}} {{prism_base}}</td><td>{{bcva}}</td></tr>{{/final_rx}}
+</table>
+<p><b>PD:</b> {{rx_pd.pd_distance_mm}} mm (near {{rx_pd.pd_near_mm}} mm) · <b>Lens:</b> {{rx_lens_reco}} · <b>Valid until:</b> {{rx_expiry}}</p>
+{{/ord_issue_glasses_rx}}
+
+{{#has_ord_cl_rx}}
+<h2>Contact lens prescription</h2>
+<table>
+  <tr><th>Eye</th><th>Brand</th><th>BC</th><th>Dia</th><th>Power</th><th>Cyl</th><th>Axis</th><th>Add</th><th>Replace</th></tr>
+  {{#ord_cl_rx}}<tr><td><b>{{eye}}</b></td><td>{{brand}}</td><td>{{base_curve}}</td><td>{{diameter}}</td><td>{{power}}</td><td>{{cylinder}}</td><td>{{axis}}</td><td>{{add}}</td><td>{{replacement}}</td></tr>{{/ord_cl_rx}}
+</table>
+<p><b>Valid until:</b> {{ord_cl_expiry}}</p>
+{{/has_ord_cl_rx}}
+
+{{#has_charts}}
+<h2>Eye diagrams</h2>
+<div class="charts">
+  {{#draw_fundus_od}}<figure><img src="{{{draw_fundus_od}}}" alt="Right eye retina drawing"><figcaption>Retina, right eye</figcaption></figure>{{/draw_fundus_od}}
+  {{#draw_fundus_os}}<figure><img src="{{{draw_fundus_os}}}" alt="Left eye retina drawing"><figcaption>Retina, left eye</figcaption></figure>{{/draw_fundus_os}}
+  {{#draw_anterior}}<figure><img src="{{{draw_anterior}}}" alt="Front of eye drawing"><figcaption>Front of eye</figcaption></figure>{{/draw_anterior}}
+  {{#draw_external}}<figure><img src="{{{draw_external}}}" alt="Eyelid drawing"><figcaption>Eyelids</figcaption></figure>{{/draw_external}}
+  {{#eom_chart}}<figure><img src="{{{eom_chart}}}" alt="Eye movement chart"><figcaption>Eye movements</figcaption></figure>{{/eom_chart}}
+  {{#amsler_chart}}<figure><img src="{{{amsler_chart}}}" alt="Amsler grid"><figcaption>Amsler grid</figcaption></figure>{{/amsler_chart}}
+  {{#gonio_chart}}<figure><img src="{{{gonio_chart}}}" alt="Drainage angle chart"><figcaption>Drainage angle</figcaption></figure>{{/gonio_chart}}
+</div>
+{{/has_charts}}
+
+{{#has_next_steps}}
+<h2>Advice and next steps</h2>
+{{#ord_education}}<p><b>Advice:</b> {{ord_education}}</p>{{/ord_education}}
+{{#ord_tests}}<p><b>Tests:</b> {{ord_tests}}</p>{{/ord_tests}}
+{{#ord_procedures}}<p><b>Procedure:</b> {{procedure}} ({{eye}}), {{urgency}} {{target_date}}</p>{{/ord_procedures}}
+{{#ord_referrals}}<p><b>Referral:</b> {{specialty}}, {{provider_name}}: {{reason}}</p>{{/ord_referrals}}
+{{#ord_follow_up}}<p><b>Follow-up:</b> after {{interval}} {{unit}} ({{visit_type}})</p>{{/ord_follow_up}}
+{{/has_next_steps}}
+
+<div class="sign">
+  <div>
+    {{#sign_provider_signature}}<img src="{{{sign_provider_signature}}}" alt="Signature">{{/sign_provider_signature}}
+    <p style="border-top:1px solid #1a2330"><b>{{enc_provider}}</b></p>
+    <p>Signed: {{sign_signed_at}}</p>
+  </div>
+</div>
+
+</body>
+</html>`,
+    extractedFields: [
+      "clinic_name", "clinic_address", "clinic_phone", "enc_provider", "provider_reg_no",
+      "enc_datetime", "enc_visit_type", "patient_name", "patient_age", "patient_gender",
+      "patient_mrn", "cc_text", "rx_lens_reco", "rx_expiry", "ord_cl_expiry",
+      "ord_education", "ord_tests", "sign_signed_at",
+    ],
+    fieldMappings: [
+      { templateField: "enc_provider", mappedFieldKey: "enc_provider", label: "Provider" },
+      { templateField: "enc_datetime", mappedFieldKey: "enc_datetime", label: "Encounter date & time" },
+      { templateField: "enc_visit_type", mappedFieldKey: "enc_visit_type", label: "Visit type" },
+      { templateField: "patient_name", mappedFieldKey: "client_name", label: "Patient Name" },
+      { templateField: "patient_age", mappedFieldKey: "age", label: "Age" },
+      { templateField: "patient_gender", mappedFieldKey: "gender", label: "Gender" },
+      { templateField: "cc_text", mappedFieldKey: "cc_text", label: "Chief complaint" },
+      { templateField: "rx_lens_reco", mappedFieldKey: "rx_lens_reco", label: "Lens recommendation" },
+      { templateField: "rx_expiry", mappedFieldKey: "rx_expiry", label: "Rx expiry" },
+      { templateField: "ord_cl_expiry", mappedFieldKey: "ord_cl_expiry", label: "Contact lens Rx expiry" },
+      { templateField: "ord_education", mappedFieldKey: "ord_education", label: "Patient education given" },
+      { templateField: "ord_tests", mappedFieldKey: "ord_tests", label: "Test orders" },
+      { templateField: "sign_signed_at", mappedFieldKey: "sign_signed_at", label: "Signed at" },
+    ],
+    createdAt: "2026-12-22 12:20",
+    createdBy: "System Admin",
+  },
+  {
     id: "tpl-rx-1",
     name: "Prescription & Medication Order",
     category: "Prescription",
