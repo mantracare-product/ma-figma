@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 import { getStoredProcesses } from "../../lib/useProcessStore";
+import {
+  OPHTHO_PROCESS_FIELDS,
+  OPHTHO_CLIENT_HISTORY_FIELDS,
+  OPHTHO_SECTIONS,
+} from "../data/seeds/ophthalmologyEncounter";
 
 export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment";
 
@@ -918,18 +923,19 @@ export function isSectionMatchingOrg(
   processId?: string
 ): boolean {
   if (!section) return true;
-  if (section.source === "system" || (section as any).isCustom === false || SYSTEM_SECTION_IDS.has(section.id)) return true;
 
   // If section is assigned to specific process(es), enforce strict process matching when process context is present
   if (section.processIds && section.processIds.length > 0) {
     const isAll = section.processIds.includes("all") || section.processIds.includes("*");
-    if (!isAll && processId) {
-      if (!isProcessMatchingAssignment(section.processIds, processId)) {
+    if (!isAll) {
+      if (!processId || !isProcessMatchingAssignment(section.processIds, processId)) {
         return false;
       }
       return true;
     }
   }
+
+  if (section.source === "system" || (section as any).isCustom === false || SYSTEM_SECTION_IDS.has(section.id)) return true;
 
   // If multi-rule scoping is present, check against rules
   if (section.scopingRules && section.scopingRules.length > 0) {
@@ -1878,8 +1884,10 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       contactCategories: ["Vendor"],
     },
     { key: "vendor_sla_rating", label: "SLA Rating", module: "client", inputType: "rating", showAlways: true, contactCategories: ["Vendor"] },
+    ...OPHTHO_CLIENT_HISTORY_FIELDS,
   ],
   process: [
+    ...OPHTHO_PROCESS_FIELDS,
     { key: "process_name", label: "Process Name", module: "process", inputType: "text", placeholder: "Process name", showAlways: true },
     { key: "client_name", label: "Client Name", module: "process", inputType: "text", placeholder: "Client name", showAlways: true },
     {
@@ -1895,7 +1903,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       },
       options: [
         { id: 1, label: "Lead", value: "Lead" },
-        { id: 2, label: "Client", value: "Client" },
+        { id: 2, label: "Patient", value: "Patient" },
         { id: 3, label: "Supplier", value: "Supplier" },
         { id: 4, label: "Vendor", value: "Vendor" },
       ],
@@ -2774,6 +2782,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
     },
   ],
   process: [
+    ...OPHTHO_SECTIONS,
     {
       id: "sec-process-info",
       title: "Process Information",
@@ -3732,7 +3741,7 @@ export function FieldRegistryProvider({ children }: { children: ReactNode }) {
     const directFields = (customFields[norm] || []).filter(
       (f) => f.source !== "system" && !systemKeys.has(f.key)
     );
-    // Also include fields marked as reusable across modules
+    // Also include fields marked as reusable across modules (both customFields and SYSTEM_SEEDS)
     const reusableFields: FieldDefinition[] = [];
     (Object.keys(customFields) as (keyof typeof customFields)[]).forEach((mod) => {
       if (mod !== norm) {
@@ -3741,6 +3750,18 @@ export function FieldRegistryProvider({ children }: { children: ReactNode }) {
             const matchesModule = !f.reusableModules || f.reusableModules.length === 0 || f.reusableModules.includes(norm);
             if (matchesModule && !directFields.some((df) => df.key === f.key) && !reusableFields.some((rf) => rf.key === f.key) && !systemKeys.has(f.key)) {
               reusableFields.push({ ...f, module: norm });
+            }
+          }
+        });
+      }
+    });
+    (Object.keys(SYSTEM_SEEDS) as (keyof typeof SYSTEM_SEEDS)[]).forEach((mod) => {
+      if (mod !== norm) {
+        (SYSTEM_SEEDS[mod] || []).forEach((f, idx) => {
+          if (f.isReusable) {
+            const matchesModule = !f.reusableModules || f.reusableModules.length === 0 || f.reusableModules.includes(norm);
+            if (matchesModule && !directFields.some((df) => df.key === f.key) && !reusableFields.some((rf) => rf.key === f.key) && !systemKeys.has(f.key)) {
+              reusableFields.push({ ...f, id: -(10000 + idx + 1), source: "system", createdAt: 0, module: norm } as FieldDefinition);
             }
           }
         });

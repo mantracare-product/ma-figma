@@ -292,14 +292,9 @@ export default function ProcessDetailDrawer({
       title: "Contact Details",
       fieldKeys: ["client_name", "contact_type", "phone", "email", "source"],
     },
-    {
-      id: "sec-process-info",
-      title: "Process Information",
-      fieldKeys: ["responsible", "created_at"],
-    },
   ];
 
-  const { getSectionsForOrg, getFieldsForOrg, getCustomSections, getAllFields } = useFieldRegistry();
+  const { getSectionsForOrg, getFieldsForOrg, getCustomSections, getAllSections, getAllFields } = useFieldRegistry();
   const { activeOrganization } = useOrganization();
 
   const computeMergedProcessSections = (
@@ -333,16 +328,17 @@ export default function ProcessDetailDrawer({
 
     const customSecs = registryCustomSections || [];
     const customSecIds = new Set(customSecs.map((s) => s.id));
-    const SYSTEM_SEC_IDS = new Set(["sec-client-details", "sec-process-info"]);
+    const SYSTEM_SEC_IDS = new Set(["sec-client-details"]);
 
     let allKnownProcessSecs: SectionDefinition[] = [];
     try {
-      allKnownProcessSecs = getCustomSections("process");
+      allKnownProcessSecs = getAllSections("process").filter((s) => s.source !== "system" || s.id.startsWith("oph_"));
     } catch {}
     const allKnownSecIds = new Set(allKnownProcessSecs.map((s) => s.id));
 
     let updatedSections = baseSections.filter((s) => {
       if (SYSTEM_SEC_IDS.has(s.id)) return true;
+      if (s.id.startsWith("oph_")) return customSecIds.has(s.id);
       return customSecIds.has(s.id) || allKnownSecIds.has(s.id);
     });
 
@@ -438,7 +434,7 @@ export default function ProcessDetailDrawer({
   }, [currentProcessId]);
 
   const [processSections, setProcessSections] = useState<OverviewSection[]>(() => {
-    const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system");
+    const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system" || s.id.startsWith("oph_"));
     const fields = getFieldsForOrg("process", activeOrganization, currentProcessId);
     return computeMergedProcessSections(
       undefined,
@@ -450,7 +446,7 @@ export default function ProcessDetailDrawer({
 
   useEffect(() => {
     if (!isOpen) return;
-    const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system");
+    const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system" || s.id.startsWith("oph_"));
     const fields = getFieldsForOrg("process", activeOrganization, currentProcessId);
     setProcessSections((prev) =>
       computeMergedProcessSections(
@@ -464,7 +460,7 @@ export default function ProcessDetailDrawer({
 
   useEffect(() => {
     const handleSectionsUpdate = () => {
-      const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system");
+      const customSecs = getSectionsForOrg("process", activeOrganization, currentProcessId).filter((s) => s.source !== "system" || s.id.startsWith("oph_"));
       const fields = getFieldsForOrg("process", activeOrganization, currentProcessId);
       setProcessSections((prev) =>
         computeMergedProcessSections(
@@ -623,7 +619,10 @@ export default function ProcessDetailDrawer({
       client_name: clientName,
       process: procName,
       process_name: procName,
-      contact_type: (client as any)?.contact_type || (client as any)?.contactType || (log as any)?.contact_type || (log as any)?.contactType || "Lead",
+      contact_type: (() => {
+        const rawCt = (client as any)?.contact_type || (client as any)?.contactType || (log as any)?.contact_type || (log as any)?.contactType || "Patient";
+        return String(rawCt).trim().toLowerCase() === "client" ? "Patient" : rawCt;
+      })(),
       phone: client?.phone || (log as any)?.phone || "9667283405",
       email: client?.email || "anshul@mantracare.com",
       source: (client as any)?.source || "Inbound Web / WhatsApp",
@@ -1111,7 +1110,7 @@ export default function ProcessDetailDrawer({
           `}</style>
 
           {/* Pearl-White Top Header */}
-          <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
+          <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h1
                 className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
@@ -1123,6 +1122,38 @@ export default function ProcessDetailDrawer({
                 {isAdminPreview ? "Template Preview" : [log.process, `#${(log.id || clientId || "PROC-1").replace(/^#/, "")}`].filter(Boolean).join(" · ")}
               </p>
             </div>
+            {!isAdminPreview && storedProcesses.length > 0 && (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
+                  Process
+                </span>
+                <select
+                  value={matchedProc?.id || currentProcessId || ""}
+                  onChange={(e) => {
+                    const nextProc = storedProcesses.find((p) => p.id === e.target.value);
+                    if (!nextProc || !log) return;
+                    (log as any).process = nextProc.name;
+                    const customSecs = getSectionsForOrg("process", activeOrganization, nextProc.id).filter(
+                      (s) => s.source !== "system" || s.id.startsWith("oph_")
+                    );
+                    const nextFields = getFieldsForOrg("process", activeOrganization, nextProc.id);
+                    setProcessSections((prev) =>
+                      computeMergedProcessSections(prev, customSecs, nextFields, visibleFieldKeys)
+                    );
+                  }}
+                  className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-soft outline-none focus:border-primary-500 cursor-pointer max-w-[230px]"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {storedProcesses
+                    .filter((p) => !p.entityType || p.entityType === "client")
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {/* 3. Stage Pipeline - Chevron Stage Ribbon (identical to Process Tab) */}

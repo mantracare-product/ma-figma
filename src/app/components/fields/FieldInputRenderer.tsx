@@ -2506,6 +2506,7 @@ export function FieldInputRenderer({
         placeholder={effectivePlaceholder}
         isAdminDefault={isAdminDefault}
         drivingFilter={effectiveDrivingFilter}
+        recordData={recordData}
       />
     );
   }
@@ -3183,11 +3184,9 @@ export function FieldInputRenderer({
               : `focus:ring-primary-500 ${borderClass}`
           }`}
         />
-        {(min !== undefined || max !== undefined) && (
-          <p className={`text-[10px] ${isOutOfRange ? "text-danger-fg-500 font-semibold" : "text-fg-subtle"}`}>
-            {isOutOfRange
-              ? `⚠️ Value must be between ${min ?? "–"} and ${max ?? "–"} (Current: ${numVal})`
-              : `Allowed range: ${min ?? "–"} to ${max ?? "–"}`}
+        {isOutOfRange && (
+          <p className="text-[10px] text-danger-fg-500 font-semibold">
+            {`⚠️ Value must be between ${min ?? "–"} and ${max ?? "–"} (Current: ${numVal})`}
           </p>
         )}
       </div>
@@ -3240,11 +3239,6 @@ export function FieldInputRenderer({
             className={`w-full pl-8 pr-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 ${borderClass}`}
           />
         </div>
-        {(minDate || maxDate) && (
-          <p className="text-[10px] text-fg-subtle">
-            Allowed bounds: {minDate ?? "–"} to {maxDate ?? "–"}
-          </p>
-        )}
       </div>
     );
   }
@@ -3469,6 +3463,7 @@ function CrmBindInput({
   placeholder,
   isAdminDefault,
   drivingFilter,
+  recordData,
 }: {
   config?: CrmBindConfig;
   value: any;
@@ -3480,8 +3475,12 @@ function CrmBindInput({
     isDependent?: boolean;
     drivingValue?: any;
   };
+  recordData?: Record<string, any>;
 }) {
-  const { options, loading } = useCrmBindOptions(config, drivingFilter);
+  const { options, loading } = useCrmBindOptions(config, {
+    ...drivingFilter,
+    patientName: String(recordData?.client_name || recordData?.clientName || "").trim() || undefined,
+  });
   const isMultiple = config?.selectionMode === "multiple";
   const isDependentWaiting = Boolean(drivingFilter?.isDependent) && !drivingFilter?.drivingValue;
 

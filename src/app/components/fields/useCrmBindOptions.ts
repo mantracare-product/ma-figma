@@ -68,6 +68,14 @@ export function fetchCrmRecords(module: CrmBindModule): any[] {
         const raw = localStorage.getItem("mantra_organizations_v1");
         return raw ? JSON.parse(raw) : [];
       }
+      case "appointment": {
+        const raw = localStorage.getItem("appointments_v1") || sessionStorage.getItem("appointments_v1");
+        return raw ? JSON.parse(raw) : [];
+      }
+      case "invoice": {
+        const raw = localStorage.getItem("mantra_invoices_v1");
+        return raw ? JSON.parse(raw) : [];
+      }
       case "claim": {
         const raw = localStorage.getItem("mantra_claims_v1");
         return raw ? JSON.parse(raw) : [];
@@ -87,6 +95,7 @@ export function fetchCrmRecords(module: CrmBindModule): any[] {
 export interface CrmBindFilterContext {
   drivingValue?: any;
   isDependent?: boolean;
+  patientName?: string;
 }
 
 export function useCrmBindOptions(
@@ -107,7 +116,17 @@ export function useCrmBindOptions(
       return;
     }
 
-    const records = fetchCrmRecords(config.sourceModule);
+    let records = fetchCrmRecords(config.sourceModule);
+    if (config.sourceModule === "appointment" && filterContext?.patientName) {
+      const targetPatient = filterContext.patientName.trim().toLowerCase();
+      const patientMatches = records.filter((r: any) => {
+        const aptClient = String(r.clientName || r.client || r.patientName || "").trim().toLowerCase();
+        return aptClient === targetPatient || aptClient.includes(targetPatient);
+      });
+      if (patientMatches.length > 0) {
+        records = patientMatches;
+      }
+    }
     const displayField = config.displayField || "name";
     const secondaryField = config.secondaryDisplayField;
     const isStageDisplay = displayField === "stages" || displayField === "stage";

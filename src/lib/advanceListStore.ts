@@ -7,6 +7,8 @@
  * sample CSV generation, CSV parsing & validation, and reactive store updates.
  */
 
+import { OPHTHO_ADVANCE_LISTS } from "../app/data/seeds/ophthalmologyEncounter";
+
 export type AdvanceColumnType = "string" | "number";
 
 export interface AdvanceListColumn {
@@ -246,6 +248,7 @@ export const DEFAULT_ADVANCE_LISTS: AdvanceListDefinition[] = [
     createdAt: "2026-09-08T10:00:00.000Z",
     updatedAt: "2026-09-08T10:00:00.000Z",
   },
+  ...OPHTHO_ADVANCE_LISTS,
 ];
 
 /**

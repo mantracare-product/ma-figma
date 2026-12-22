@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { OPHTHO_PROCESS_TEMPLATES } from "../app/data/seeds/ophthalmologyEncounter";
 import type { WorkflowStep } from "../app/types/workflow";
 import { runEntityStageMigration } from "./entityMigration";
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
@@ -1367,6 +1368,7 @@ export function isStageEnabledForAiReceptionist(stage: Stage): boolean {
 
 export const DEFAULT_INITIAL_PROCESSES: Process[] = [
   DEMO_PATIENT_PORTAL_PROCESS,
+  ...OPHTHO_PROCESS_TEMPLATES,
   {
     id: "1",
     name: "Client Intake",
@@ -1771,6 +1773,13 @@ export function getStoredProcesses(): Process[] {
         changed = true;
       }
     }
+    // Ensure Ophthalmology Encounter & visit-type templates are seeded idempotently
+    OPHTHO_PROCESS_TEMPLATES.forEach((tpl) => {
+      if (!list.some((p) => p.id === tpl.id)) {
+        list.push(tpl);
+        changed = true;
+      }
+    });
     // Ensure all standard task workflows are available
     DEFAULT_TASK_PROCESSES.forEach((defWf) => {
       if (!list.some((p) => p.id === defWf.id || p.name === defWf.name)) {

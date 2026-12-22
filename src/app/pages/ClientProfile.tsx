@@ -481,6 +481,24 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       title: "Insurance Providers",
       fieldKeys: ["active_insurances_group", "archived_insurances_group"],
     },
+    {
+      id: "sec-patient-history",
+      title: "Medical & Social History",
+      fieldKeys: [
+        "hx_medical",
+        "hx_diabetes",
+        "hx_medications",
+        "hx_social",
+        "hx_ocular",
+        "hx_ocular_notes",
+        "hx_eye_surgeries",
+        "hx_contact_lens",
+        "hx_nkda",
+        "hx_allergies",
+        "hx_family_ocular",
+        "hx_ros",
+      ],
+    },
   ];
 
   const SYSTEM_FIELD_KEYS = new Set([
@@ -489,7 +507,8 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     "responsible", "lastContact", "companyName", "jobPosition",
     "date_of_birth", "age", "gender", "height", "weight",
     "primary_care_provider", "referral_source", "sexual_orientation",
-    "preferred_pharmacy_group", "emergency_contact_group", "financial_guarantor_group", "related_persons_group", "active_insurances_group", "archived_insurances_group"
+    "preferred_pharmacy_group", "emergency_contact_group", "financial_guarantor_group", "related_persons_group", "active_insurances_group", "archived_insurances_group",
+    "hx_medical", "hx_diabetes", "hx_medications", "hx_social", "hx_ocular", "hx_ocular_notes", "hx_eye_surgeries", "hx_contact_lens", "hx_nkda", "hx_allergies", "hx_family_ocular", "hx_ros"
   ]);
 
   const computeMergedClientSections = (
@@ -536,6 +555,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       "sec-patient-emergency",
       "sec-patient-responsible",
       "sec-patient-insurance",
+      "sec-patient-history",
     ]);
 
     const shouldUsePatientDefaults =
@@ -569,6 +589,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       "sec-patient-emergency",
       "sec-patient-responsible",
       "sec-patient-insurance",
+      "sec-patient-history",
     ]);
 
     // Filter out hardcoded sec-custom-fields and sec-process-pipeline, and any custom section that does NOT match current org scope
