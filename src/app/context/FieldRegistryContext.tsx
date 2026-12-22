@@ -1023,13 +1023,15 @@ export function isFieldMatchingContactCategory(
 ): boolean {
   if (!selectedCategory || selectedCategory === "all" || selectedCategory === "*") return true;
   if (!field.contactCategories || field.contactCategories.length === 0) return true;
+  const normalizedSelected =
+    selectedCategory.toLowerCase() === "client" ? "patient" : selectedCategory.toLowerCase();
   // If field contains all standard contact categories, it is a universal contact field that matches any contact category
-  const hasAllStandard = ["lead", "client", "supplier", "vendor"].every((cat) =>
-    field.contactCategories?.some((c) => c.toLowerCase() === cat)
+  const hasAllStandard = ["lead", "patient", "supplier", "vendor"].every((cat) =>
+    field.contactCategories?.some((c) => (c.toLowerCase() === "client" ? "patient" : c.toLowerCase()) === cat)
   );
   if (hasAllStandard) return true;
   return field.contactCategories.some(
-    (c) => c.toLowerCase() === selectedCategory.toLowerCase()
+    (c) => (c.toLowerCase() === "client" ? "patient" : c.toLowerCase()) === normalizedSelected
   );
 }
 
@@ -1044,12 +1046,14 @@ export function isSectionMatchingContactCategory(
 ): boolean {
   if (!selectedCategory || selectedCategory === "all" || selectedCategory === "*") return true;
   if (!section.contactCategories || section.contactCategories.length === 0) return true;
-  const hasAllStandardSec = ["lead", "client", "supplier", "vendor"].every((cat) =>
-    section.contactCategories?.some((c) => c.toLowerCase() === cat)
+  const normalizedSelected =
+    selectedCategory.toLowerCase() === "client" ? "patient" : selectedCategory.toLowerCase();
+  const hasAllStandardSec = ["lead", "patient", "supplier", "vendor"].every((cat) =>
+    section.contactCategories?.some((c) => (c.toLowerCase() === "client" ? "patient" : c.toLowerCase()) === cat)
   );
   if (hasAllStandardSec) return true;
   return section.contactCategories.some(
-    (c) => c.toLowerCase() === selectedCategory.toLowerCase()
+    (c) => (c.toLowerCase() === "client" ? "patient" : c.toLowerCase()) === normalizedSelected
   );
 }
 
@@ -1508,7 +1512,7 @@ const regionCurrency = () => {
 
 export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefinition, "id" | "source" | "createdAt">[]> = {
   client: [
-    { key: "name", label: "Name", module: "client", inputType: "text", placeholder: "Full name", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
+    { key: "name", label: "Name", module: "client", inputType: "text", placeholder: "Full name", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
     {
       key: "contact_type",
       label: "Contact Type",
@@ -1522,16 +1526,16 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       },
       options: [
         { id: 1, label: "Lead", value: "Lead" },
-        { id: 2, label: "Client", value: "Client" },
+        { id: 2, label: "Patient", value: "Patient" },
         { id: 3, label: "Supplier", value: "Supplier" },
         { id: 4, label: "Vendor", value: "Vendor" },
       ],
       showAlways: true,
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Patient", "Supplier", "Vendor"],
     },
     {
       key: "status", label: "Status", module: "client", inputType: "select", placeholder: "Select status", showAlways: true,
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Patient", "Supplier", "Vendor"],
       options: [
         { id: 1, label: "Active", value: "active" },
         { id: 2, label: "Inactive", value: "inactive" },
@@ -1540,7 +1544,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     },
     {
       key: "processes", label: "Processes", module: "client", inputType: "select", placeholder: "Assign process", showAlways: true,
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Patient", "Supplier", "Vendor"],
       options: [
         { id: 1, label: "Patient Intake", value: "Patient Intake" },
         { id: 2, label: "Follow-up Calls", value: "Follow-up Calls" },
@@ -1549,14 +1553,241 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
         { id: 5, label: "Insurance Verification", value: "Insurance Verification" },
       ]
     },
-    { key: "email", label: "Email", module: "client", inputType: "email", placeholder: "email@example.com", validation: "email", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "phone", label: "Phone", module: "client", inputType: "tel", placeholder: "+1 (555) 000-0000", validation: "phone", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "location", label: "Location", module: "client", inputType: "text", placeholder: "City, State or Address", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "company", label: "Company", module: "client", inputType: "text", placeholder: "Company name", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "role", label: "Role", module: "client", inputType: "text", placeholder: "Job title or role", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "language", label: "Language", module: "client", inputType: "text", placeholder: "e.g. English", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "country", label: "Country", module: "client", inputType: "text", placeholder: "e.g. United States", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
-    { key: "responsible", label: "Responsible Person", module: "client", inputType: "select", placeholder: "Unassigned", showAlways: true, contactCategories: ["Lead", "Client", "Supplier", "Vendor"] },
+    { key: "email", label: "Email", module: "client", inputType: "email", placeholder: "email@example.com", validation: "email", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    { key: "phone", label: "Phone", module: "client", inputType: "tel", placeholder: "+1 (555) 000-0000", validation: "phone", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    { key: "location", label: "Location", module: "client", inputType: "text", placeholder: "City, State or Address", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    { key: "company", label: "Company", module: "client", inputType: "text", placeholder: "Company name", showAlways: true, contactCategories: ["Lead", "Supplier", "Vendor"] },
+    { key: "role", label: "Role", module: "client", inputType: "text", placeholder: "Job title or role", showAlways: true, contactCategories: ["Lead", "Supplier", "Vendor"] },
+    { key: "language", label: "Language", module: "client", inputType: "text", placeholder: "e.g. English", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    { key: "country", label: "Country", module: "client", inputType: "text", placeholder: "e.g. United States", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    { key: "responsible", label: "Responsible Person", module: "client", inputType: "select", placeholder: "Unassigned", showAlways: true, contactCategories: ["Lead", "Patient", "Supplier", "Vendor"] },
+    // ── Patient General Information Fields ──
+    { key: "date_of_birth", label: "Date of Birth", module: "client", inputType: "date", showAlways: true, contactCategories: ["Patient"] },
+    { key: "age", label: "Age", module: "client", inputType: "number", placeholder: "e.g. 34", showAlways: true, contactCategories: ["Patient"] },
+    {
+      key: "gender",
+      label: "Gender",
+      module: "client",
+      inputType: "select",
+      placeholder: "Select gender...",
+      options: [
+        { id: 1, label: "Male", value: "Male" },
+        { id: 2, label: "Female", value: "Female" },
+        { id: 3, label: "Non-binary", value: "Non-binary" },
+        { id: 4, label: "Other", value: "Other" },
+        { id: 5, label: "Prefer not to say", value: "Prefer not to say" },
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    { key: "height", label: "Height", module: "client", inputType: "text", placeholder: "e.g. 5'8\" / 173 cm", showAlways: true, contactCategories: ["Patient"] },
+    { key: "weight", label: "Weight", module: "client", inputType: "text", placeholder: "e.g. 70 kg / 154 lbs", showAlways: true, contactCategories: ["Patient"] },
+    { key: "primary_care_provider", label: "Primary Care Provider", module: "client", inputType: "text", placeholder: "Enter provider name", showAlways: true, contactCategories: ["Patient"] },
+    {
+      key: "referral_source",
+      label: "Referral Source",
+      module: "client",
+      inputType: "new_list",
+      placeholder: "Select referral source...",
+      newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true },
+      options: [
+        { id: 1, label: "Self", value: "Self" },
+        { id: 2, label: "Physician Referral", value: "Physician Referral" },
+        { id: 3, label: "Website", value: "Website" },
+        { id: 4, label: "Insurance", value: "Insurance" },
+        { id: 5, label: "Friend / Family", value: "Friend / Family" },
+        { id: 6, label: "Other", value: "Other" },
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "sexual_orientation",
+      label: "Sexual Orientation",
+      module: "client",
+      inputType: "select",
+      placeholder: "Select sexual orientation...",
+      options: [
+        { id: 1, label: "Heterosexual", value: "Heterosexual" },
+        { id: 2, label: "Gay", value: "Gay" },
+        { id: 3, label: "Lesbian", value: "Lesbian" },
+        { id: 4, label: "Bisexual", value: "Bisexual" },
+        { id: 5, label: "Other", value: "Other" },
+        { id: 6, label: "Prefer not to say", value: "Prefer not to say" },
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    // ── Patient Group Fields ──
+    {
+      key: "preferred_pharmacy_group",
+      label: "Preferred Pharmacy",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "group",
+      subFields: [
+        { id: "preferred_pharmacy", name: "Preferred Pharmacy", inputType: "text", placeholder: "Enter pharmacy name", fullWidth: true } as any,
+        { id: "preferred_pharmacy_address", name: "Preferred Pharmacy Address", inputType: "text", placeholder: "Enter pharmacy address", fullWidth: true } as any,
+        { id: "preferred_pharmacy_phone", name: "Preferred Pharmacy Phone", inputType: "tel", placeholder: "(555) 000-0000" } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "emergency_contact_group",
+      label: "Emergency Contact",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "group",
+      subFields: [
+        { id: "first_name", name: "First Name", inputType: "text", placeholder: "First name" } as any,
+        { id: "last_name", name: "Last Name", inputType: "text", placeholder: "Last name" } as any,
+        { id: "phone_number", name: "Phone Number", inputType: "tel", placeholder: "(555) 000-0000" } as any,
+        { id: "email_address", name: "Email Address", inputType: "email", placeholder: "email@example.com" } as any,
+        {
+          id: "relationship",
+          name: "Relationship",
+          inputType: "text",
+          placeholder: "e.g. Spouse, Parent, Sibling",
+          fullWidth: true,
+        } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "financial_guarantor_group",
+      label: "Financial Guarantor",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "group",
+      subFields: [
+        { id: "guarantor_name", name: "Name", inputType: "text", placeholder: "Full name" } as any,
+        {
+          id: "guarantor_relationship",
+          name: "Relationship",
+          inputType: "text",
+          placeholder: "e.g. Self, Spouse, Parent, Guardian",
+        } as any,
+        {
+          id: "guarantor_gender",
+          name: "Gender",
+          inputType: "select",
+          options: [
+            { id: 1, label: "Male", value: "Male" },
+            { id: 2, label: "Female", value: "Female" },
+            { id: 3, label: "Non-binary", value: "Non-binary" },
+            { id: 4, label: "Other", value: "Other" },
+            { id: 5, label: "Prefer not to say", value: "Prefer not to say" },
+          ],
+        } as any,
+        { id: "guarantor_dob", name: "Date of Birth", inputType: "date" } as any,
+        { id: "guarantor_phone", name: "Phone Number", inputType: "tel", placeholder: "(555) 000-0000" } as any,
+        { id: "guarantor_email", name: "Email", inputType: "email", placeholder: "email@example.com" } as any,
+        { id: "guarantor_address", name: "Address", inputType: "text", placeholder: "Full street address", fullWidth: true } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "related_persons_group",
+      label: "Related Persons",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "group",
+      subFields: [
+        { id: "related_name", name: "Name", inputType: "text", placeholder: "Full name" } as any,
+        { id: "related_relationship", name: "Relationship", inputType: "text", placeholder: "e.g. Spouse, Parent, Child" } as any,
+        { id: "related_phone", name: "Phone Number", inputType: "tel", placeholder: "(555) 000-0000" } as any,
+        { id: "related_email", name: "Email", inputType: "email", placeholder: "email@example.com" } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "active_insurances_group",
+      label: "Active Insurances",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "table",
+      subFields: [
+        { id: "uid", name: "UID", inputType: "text", placeholder: "INS-001" } as any,
+        { id: "insurance_provider", name: "Insurance Provider", inputType: "text", placeholder: "e.g. Blue Cross, Aetna" } as any,
+        {
+          id: "status",
+          name: "Status",
+          inputType: "select",
+          options: [
+            { id: 1, label: "Active", value: "Active" },
+            { id: 2, label: "Pending", value: "Pending" },
+            { id: 3, label: "Inactive", value: "Inactive" },
+          ],
+        } as any,
+        { id: "effective_date", name: "Effective Date", inputType: "date" } as any,
+        { id: "expiry_date", name: "Expiry Date", inputType: "date" } as any,
+        { id: "policy_number", name: "Policy Number", inputType: "text", placeholder: "Policy #" } as any,
+        { id: "group_number", name: "Group Number", inputType: "text", placeholder: "Group #" } as any,
+        {
+          id: "plan_type",
+          name: "Plan Type",
+          inputType: "select",
+          options: [
+            { id: 1, label: "PPO", value: "PPO" },
+            { id: 2, label: "HMO", value: "HMO" },
+            { id: 3, label: "EPO", value: "EPO" },
+            { id: 4, label: "POS", value: "POS" },
+            { id: 5, label: "HDHP", value: "HDHP" },
+            { id: 6, label: "Medicare", value: "Medicare" },
+            { id: 7, label: "Medicaid", value: "Medicaid" },
+            { id: 8, label: "Other", value: "Other" },
+          ],
+        } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
+    {
+      key: "archived_insurances_group",
+      label: "Archived Insurances",
+      module: "client",
+      inputType: "group",
+      compositeDisplayMode: "table",
+      subFields: [
+        { id: "uid", name: "UID", inputType: "text", placeholder: "INS-001" } as any,
+        { id: "insurance_provider", name: "Insurance Provider", inputType: "text", placeholder: "e.g. Blue Cross, Aetna" } as any,
+        {
+          id: "status",
+          name: "Status",
+          inputType: "select",
+          options: [
+            { id: 1, label: "Archived", value: "Archived" },
+            { id: 2, label: "Expired", value: "Expired" },
+            { id: 3, label: "Inactive", value: "Inactive" },
+          ],
+        } as any,
+        { id: "effective_date", name: "Effective Date", inputType: "date" } as any,
+        { id: "expiry_date", name: "Expiry Date", inputType: "date" } as any,
+        { id: "policy_number", name: "Policy Number", inputType: "text", placeholder: "Policy #" } as any,
+        { id: "group_number", name: "Group Number", inputType: "text", placeholder: "Group #" } as any,
+        {
+          id: "plan_type",
+          name: "Plan Type",
+          inputType: "select",
+          options: [
+            { id: 1, label: "PPO", value: "PPO" },
+            { id: 2, label: "HMO", value: "HMO" },
+            { id: 3, label: "EPO", value: "EPO" },
+            { id: 4, label: "POS", value: "POS" },
+            { id: 5, label: "HDHP", value: "HDHP" },
+            { id: 6, label: "Medicare", value: "Medicare" },
+            { id: 7, label: "Medicaid", value: "Medicaid" },
+            { id: 8, label: "Other", value: "Other" },
+          ],
+        } as any,
+      ],
+      showAlways: true,
+      contactCategories: ["Patient"],
+    },
     // ── Lead Specific Fields ──
     {
       key: "lead_source",
@@ -2411,13 +2642,74 @@ export function getLiveTeamMembers() {
 export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
   client: [
     {
+      id: "sec-patient-general",
+      title: "General Information",
+      description: "Patient demographics, clinical profile, and referral information",
+      module: "client",
+      source: "system",
+      fieldKeys: [
+        "name",
+        "contact_type",
+        "date_of_birth",
+        "age",
+        "gender",
+        "height",
+        "weight",
+        "sexual_orientation",
+        "primary_care_provider",
+        "referral_source",
+      ],
+      contactCategories: ["Patient"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-patient-pharmacy",
+      title: "Preferred Pharmacy",
+      description: "Preferred pharmacy name, address, and contact details",
+      module: "client",
+      source: "system",
+      fieldKeys: ["preferred_pharmacy_group"],
+      contactCategories: ["Patient"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-patient-emergency",
+      title: "Emergency Contact",
+      description: "Primary emergency contact person and relationship",
+      module: "client",
+      source: "system",
+      fieldKeys: ["emergency_contact_group"],
+      contactCategories: ["Patient"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-patient-responsible",
+      title: "Responsible Parties",
+      description: "Financial guarantor and related persons",
+      module: "client",
+      source: "system",
+      fieldKeys: ["financial_guarantor_group", "related_persons_group"],
+      contactCategories: ["Patient"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-patient-insurance",
+      title: "Insurance Providers",
+      description: "Active and archived insurance policies",
+      module: "client",
+      source: "system",
+      fieldKeys: ["active_insurances_group", "archived_insurances_group"],
+      contactCategories: ["Patient"],
+      createdAt: 0,
+    },
+    {
       id: "sec-general-info",
       title: "General Information",
       description: "Basic contact identity and contact information",
       module: "client",
       source: "system",
       fieldKeys: ["name", "contact_type", "email", "phone", "location", "country"],
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Supplier", "Vendor"],
       createdAt: 0,
     },
     {
@@ -2427,7 +2719,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       module: "client",
       source: "system",
       fieldKeys: ["company", "role"],
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Supplier", "Vendor"],
       createdAt: 0,
     },
     {
@@ -2437,7 +2729,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       module: "client",
       source: "system",
       fieldKeys: ["status", "processes"],
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Patient", "Supplier", "Vendor"],
       createdAt: 0,
     },
     {
@@ -2448,16 +2740,6 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       source: "system",
       fieldKeys: ["lead_source", "lead_score", "estimated_budget"],
       contactCategories: ["Lead"],
-      createdAt: 0,
-    },
-    {
-      id: "sec-client-account",
-      title: "Client Account Details",
-      description: "Account tier, renewal date, and dedicated manager",
-      module: "client",
-      source: "system",
-      fieldKeys: ["account_tier", "renewal_date", "client_manager"],
-      contactCategories: ["Client"],
       createdAt: 0,
     },
     {
@@ -2487,7 +2769,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       module: "client",
       source: "system",
       fieldKeys: [],
-      contactCategories: ["Lead", "Client", "Supplier", "Vendor"],
+      contactCategories: ["Lead", "Patient", "Supplier", "Vendor"],
       createdAt: 0,
     },
   ],

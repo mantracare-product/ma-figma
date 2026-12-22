@@ -13,7 +13,7 @@ import { useState, useEffect } from "react";
 
 export const PREDEFINED_CONTACT_CATEGORIES = [
   "Lead",
-  "Client",
+  "Patient",
   "Supplier",
   "Vendor",
 ] as const;
@@ -47,8 +47,10 @@ export function getContactCategories(): string[] {
 
     userAdded.forEach((cat) => {
       const trimmed = cat.trim();
-      if (trimmed && !categoryMap.has(trimmed.toLowerCase())) {
-        categoryMap.set(trimmed.toLowerCase(), trimmed);
+      const lower = trimmed.toLowerCase();
+      if (lower === "client" || lower === "clients") return;
+      if (trimmed && !categoryMap.has(lower)) {
+        categoryMap.set(lower, trimmed);
       }
     });
 

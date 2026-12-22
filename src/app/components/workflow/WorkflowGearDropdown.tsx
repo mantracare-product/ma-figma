@@ -16,8 +16,8 @@ import {
   DropdownMenuItem,
 } from "../ui/dropdown-menu";
 import { useSidebarMenu } from "../../context/SidebarMenuContext";
-import { getSidebarIcon } from "../layout/ConfigureMenuModal";
 import { toast } from "sonner";
+import AddToSidebarModal from "../layout/AddToSidebarModal";
 
 export const AVAILABLE_SIDEBAR_ICONS = [
   { name: "CheckSquare", label: "Checklist / Tasks" },
@@ -398,123 +398,19 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
         </DropdownMenu>
       </div>
 
-      {/* Add to Sidebar Modal Dialog */}
-      {isAddModalOpen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-emphasis/50 backdrop-blur-xs animate-in fade-in duration-150"
-            onClick={() => setIsAddModalOpen(false)}
-          >
-            <div
-              className="w-full max-w-sm bg-surface rounded-2xl shadow-2xl border border-line p-5 space-y-4 animate-in zoom-in-95 duration-150 text-fg-soft"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center">
-                    <FolderPlus className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-fg">Add to Sidebar</h3>
-                    <p className="text-xs text-fg-muted">Choose a section and name</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="p-1 text-fg-subtle hover:text-fg-tertiary rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Form Inputs */}
-              <form onSubmit={handleConfirmAddToSidebar} className="space-y-3 pt-1">
-                <div>
-                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
-                    Item Name
-                  </label>
-                  <input
-                    type="text"
-                    value={customItemName}
-                    onChange={(e) => setCustomItemName(e.target.value)}
-                    placeholder="e.g. Patient Intake"
-                    autoFocus
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg bg-surface"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
-                    Section
-                  </label>
-                  <select
-                    value={selectedSectionId}
-                    onChange={(e) => setSelectedSectionId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg bg-surface cursor-pointer"
-                  >
-                    {config.sections.map((sec) => (
-                      <option key={sec.id} value={sec.id}>
-                        {sec.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-fg-secondary mb-1 flex items-center justify-between">
-                    <span>Icon</span>
-                    <span className="text-[11px] font-normal text-fg-subtle">
-                      {AVAILABLE_SIDEBAR_ICONS.find((i) => i.name === selectedIconName)?.label || selectedIconName}
-                    </span>
-                  </label>
-                  <div className="grid grid-cols-6 gap-1.5 p-2 bg-surface-subtle border border-line rounded-xl max-h-36 overflow-y-auto no-scrollbar">
-                    {AVAILABLE_SIDEBAR_ICONS.map((iconItem) => {
-                      const IconComp = getSidebarIcon(iconItem.name);
-                      const isSelected = selectedIconName === iconItem.name;
-                      return (
-                        <button
-                          key={iconItem.name}
-                          type="button"
-                          onClick={() => setSelectedIconName(iconItem.name)}
-                          className={`h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                            isSelected
-                              ? "bg-surface border-2 border-primary-600 text-primary-fg-600 shadow-xs scale-105"
-                              : "bg-surface/80 hover:bg-surface text-fg-tertiary border border-line hover:border-line-strong"
-                          }`}
-                          title={iconItem.label}
-                        >
-                          <IconComp className="w-4 h-4" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Footer Buttons */}
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-line-subtle">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-3.5 py-1.5 text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={!customItemName.trim()}
-                    className="px-4 py-1.5 text-xs font-semibold bg-brand hover:bg-primary-700 disabled:opacity-50 text-fg-on-emphasis rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Add to Sidebar</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
-        )}
+      {/* Common Add to Sidebar Modal Dialog */}
+      <AddToSidebarModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        sections={config.sections}
+        initialPath={target.path}
+        initialLabel={target.label}
+        initialIconName={target.iconName}
+        onAdd={(sectionId, item) => {
+          addToSidebar(sectionId, item);
+          toast.success(`Added "${item.label}" to sidebar`);
+        }}
+      />
     </>
   );
 };

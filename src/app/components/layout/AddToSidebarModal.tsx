@@ -36,6 +36,9 @@ export interface AddToSidebarModalProps {
   onClose: () => void;
   sections: NavSectionConfig[];
   defaultSectionId?: string;
+  initialPath?: string;
+  initialLabel?: string;
+  initialIconName?: string;
   onAdd: (
     sectionId: string,
     item: { id: string; label: string; iconName: string; path: string; linkType: SidebarLinkType; url?: string; openInNewTab?: boolean }
@@ -84,6 +87,9 @@ export default function AddToSidebarModal({
   onClose,
   sections,
   defaultSectionId,
+  initialPath,
+  initialLabel,
+  initialIconName,
   onAdd,
 }: AddToSidebarModalProps) {
   const contactCategories = useContactCategories();
@@ -218,10 +224,10 @@ export default function AddToSidebarModal({
 
   useEffect(() => {
     if (isOpen) {
-      setItemName("");
-      setSelectedPath("");
+      setItemName(initialLabel || "");
+      setSelectedPath(initialPath || "");
       setSelectedSectionId(defaultSectionId || sections[0]?.id || "workspace");
-      setSelectedIcon("Bookmark");
+      setSelectedIcon(initialIconName || "Bookmark");
       setLinkType("internal");
       setExternalUrl("");
       setIsPageDropdownOpen(false);
@@ -229,7 +235,7 @@ export default function AddToSidebarModal({
       setPageSearchQuery("");
       setExpandedGroup(null);
     }
-  }, [isOpen, defaultSectionId, sections]);
+  }, [isOpen, defaultSectionId, sections, initialPath, initialLabel, initialIconName]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -251,6 +257,13 @@ export default function AddToSidebarModal({
     for (const grp of pageGroups) {
       const found = grp.options.find((o) => o.path === selectedPath);
       if (found) return found;
+    }
+    if (selectedPath) {
+      return {
+        label: itemName || selectedPath,
+        path: selectedPath,
+        iconName: selectedIcon || "Bookmark",
+      };
     }
     return null;
   })();

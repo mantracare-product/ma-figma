@@ -4,6 +4,8 @@ import {
   Trash2,
   X,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Calendar,
   DollarSign,
   Link2,
@@ -182,13 +184,27 @@ export function PhoneInputRenderer({
   }, [value]);
 
   const [countryCode, setCountryCode] = useState<string>(initialCountryCode);
+  const [selectedIso, setSelectedIso] = useState<string>(() => {
+    const matched = COUNTRY_CODE_OPTIONS.find((c) => c.code === initialCountryCode);
+    return matched?.iso || "US";
+  });
+  const [flagOpen, setFlagOpen] = useState(false);
 
   useEffect(() => {
-    if (initialCountryCode) setCountryCode(initialCountryCode);
+    if (initialCountryCode) {
+      setCountryCode(initialCountryCode);
+      setSelectedIso((prevIso) => {
+        const currentMatch = COUNTRY_CODE_OPTIONS.find((c) => c.iso === prevIso);
+        if (currentMatch && currentMatch.code === initialCountryCode) return prevIso;
+        return COUNTRY_CODE_OPTIONS.find((c) => c.code === initialCountryCode)?.iso || "US";
+      });
+    }
   }, [initialCountryCode]);
 
-  const handleCountryChange = (newCode: string) => {
+  const handleCountryChange = (newCode: string, newIso: string) => {
     setCountryCode(newCode);
+    setSelectedIso(newIso);
+    setFlagOpen(false);
     if (initialNational) {
       const formatted = formatPhoneNumberByMask(initialNational, activeFormat);
       onChange(`${newCode} ${formatted}`);
@@ -209,23 +225,49 @@ export function PhoneInputRenderer({
 
   return (
     <div className={`flex items-center rounded-lg border overflow-hidden transition-all ${borderClass}`}>
-      {/* Country Code Selector formatted like US +1 */}
+      {/* Pure Flag Selector via flagcdn.com */}
       {showCountryCode && (
-        <div className="relative flex items-center bg-surface-subtle border-r border-line shrink-0 max-w-[130px]">
-          <select
-            value={countryCode}
-            disabled={disabled}
-            onChange={(e) => handleCountryChange(e.target.value)}
-            className="appearance-none pl-2.5 pr-6 py-1.5 bg-transparent text-xs font-semibold text-fg-secondary outline-none cursor-pointer truncate"
-          >
-            {COUNTRY_CODE_OPTIONS.map((c, idx) => (
-              <option key={`${c.code}_${c.iso}_${idx}`} value={c.code}>
-                {showFlags ? `${c.flag} ` : ""}{c.iso} {c.code}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="w-3 h-3 text-fg-subtle absolute right-1.5 pointer-events-none" />
-        </div>
+        <Popover open={flagOpen} onOpenChange={(o) => !disabled && setFlagOpen(o)}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              disabled={disabled}
+              title={`${selectedIso} (${countryCode})`}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface-subtle border-r border-line shrink-0 cursor-pointer hover:bg-surface-muted transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <img
+                src={`https://flagcdn.com/w40/${selectedIso.toLowerCase()}.png`}
+                alt={selectedIso}
+                className="w-5 h-3.5 object-cover rounded-[2px] border border-black/10 shrink-0"
+              />
+              <ChevronDown className="w-3 h-3 text-fg-subtle" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-2 bg-surface border border-line rounded-md shadow-xl z-[100005]">
+            <div className="grid grid-cols-5 gap-1">
+              {COUNTRY_CODE_OPTIONS.map((c, idx) => {
+                const isSelected = c.iso === selectedIso;
+                return (
+                  <button
+                    key={`${c.code}_${c.iso}_${idx}`}
+                    type="button"
+                    title={`${c.iso} (${c.code})`}
+                    onClick={() => handleCountryChange(c.code, c.iso)}
+                    className={`p-1.5 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                      isSelected ? "bg-primary-50 ring-1 ring-primary-400" : "hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <img
+                      src={`https://flagcdn.com/w40/${c.iso.toLowerCase()}.png`}
+                      alt={c.iso}
+                      className="w-6 h-4 object-cover rounded-[2px] border border-black/10"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </PopoverContent>
+        </Popover>
       )}
 
       {/* Phone Number Input with Auto-Formatting */}
@@ -635,10 +677,38 @@ function TableInputRenderer({
     onChange(rows.filter((_, i) => i !== rIdx));
   };
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollState = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 1);
+    setCanScrollRight(maxScroll > 1 && el.scrollLeft < maxScroll - 1);
+  };
+
+  useEffect(() => {
+    updateScrollState();
+    const timer = setTimeout(updateScrollState, 80);
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [rows.length, cols.length]);
+
+  const smoothStepScroll = (dir: -1 | 1) => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 220, behavior: "smooth" });
+  };
+
   return (
     <div className="space-y-1.5">
       {rows.length === 0 ? (
-        <div className="p-4 text-center border border-line rounded-xl bg-surface shadow-2xs">
+        <div className="p-4 text-center border border-line rounded-md bg-surface shadow-2xs">
           <p className="text-xs text-fg-subtle">
             {isAdminDefault ? "Table starts empty by default." : "No entries added yet."}
           </p>
@@ -649,7 +719,7 @@ function TableInputRenderer({
                 disabled={isMaxReached}
                 onClick={handleAddRow}
                 className={`text-xs font-semibold flex items-center gap-1 cursor-pointer bg-transparent p-0 ${
-                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-primary-fg-600 hover:text-primary-fg-700 hover:underline"
+                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-fg-muted hover:text-fg-soft"
                 }`}
               >
                 <Plus className="w-3 h-3" />
@@ -659,8 +729,38 @@ function TableInputRenderer({
           )}
         </div>
       ) : (
-        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
-          <div className="overflow-x-auto">
+        <div className="relative border border-line rounded-md overflow-hidden bg-surface shadow-2xs">
+          {[
+            {
+              dir: -1 as const,
+              visible: canScrollLeft,
+              label: "Scroll table left",
+              edgeClass: "left-0 rounded-r-full border-r border-l-0 shadow-[2px_0_8px_rgba(15,23,42,0.06)]",
+              iconClass: "-ml-0.5",
+              Icon: ChevronLeft,
+            },
+            {
+              dir: 1 as const,
+              visible: canScrollRight,
+              label: "Scroll table right",
+              edgeClass: "right-0 rounded-l-full border-l border-r-0 shadow-[-2px_0_8px_rgba(15,23,42,0.06)]",
+              iconClass: "-mr-0.5",
+              Icon: ChevronRight,
+            },
+          ].map(({ dir, visible, label, edgeClass, iconClass, Icon }) => (
+            <button
+              key={dir}
+              type="button"
+              aria-label={label}
+              onClick={() => smoothStepScroll(dir)}
+              className={`absolute top-1/2 -translate-y-1/2 z-20 w-[18px] h-9 border-y border-line-strong/60 bg-surface/65 backdrop-blur-[2px] text-fg-tertiary/80 flex items-center justify-center transition-all duration-150 cursor-pointer hover:bg-surface/90 hover:text-fg-soft ${edgeClass} ${
+                visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+              }`}
+            >
+              <Icon className={`w-3.5 h-3.5 ${iconClass}`} strokeWidth={2.25} />
+            </button>
+          ))}
+          <div ref={scrollContainerRef} onScroll={updateScrollState} className="overflow-x-auto scrollbar-hide">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-subtle/80 border-b border-line">
@@ -773,7 +873,7 @@ function TableInputRenderer({
                 disabled={isMaxReached}
                 onClick={handleAddRow}
                 className={`text-xs font-semibold flex items-center gap-1 bg-transparent p-0 ${
-                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer"
+                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-fg-muted hover:text-fg-soft cursor-pointer"
                 }`}
                 title={isMaxReached ? `Maximum ${maxEntries} entries reached` : "Add row"}
               >
@@ -959,7 +1059,7 @@ function NewListInputRenderer({
       }
 
       return (
-        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
+        <div className="border border-line rounded-md overflow-hidden bg-surface shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -2299,7 +2399,12 @@ export function FieldInputRenderer({
     }
   }
 
-  const effectiveOptions: FieldOption[] = subField?.options || field?.options || [];
+  const rawOptionsList: any[] = subField?.options || field?.options || [];
+  const effectiveOptions: FieldOption[] = rawOptionsList.map((opt: any, idx: number) =>
+    typeof opt === "string"
+      ? { id: idx + 1, label: opt, value: opt }
+      : { id: opt?.id ?? idx + 1, label: opt?.label ?? String(opt?.value ?? ""), value: String(opt?.value ?? opt?.label ?? "") }
+  );
   const effectiveListBindConfig = subField?.listBindConfig || field?.listBindConfig;
   const effectiveListConfig = field?.listConfig;
   const { options: dynamicOptions } = useDynamicListOptions(effectiveListBindConfig, effectiveOptions, recordData, effectiveListConfig);
@@ -2510,26 +2615,23 @@ export function FieldInputRenderer({
     return (
       <div className="space-y-3">
         {instances.length === 0 ? (
-          <div className="py-3 px-3.5 border border-dashed border-line rounded-xl bg-surface-subtle/50 text-center">
+          <div className="py-3 px-3.5 border border-dashed border-line rounded-md bg-surface-subtle/50 text-center">
             <p className="text-xs text-fg-subtle font-medium">
               {isAdminDefault
-                ? "No default instances pre-seeded. New records will start empty."
-                : `No ${label.toLowerCase()} added yet. Click "Add Entry" below to add one.`}
+                ? "No default entries pre-seeded."
+                : "No entries added yet."}
             </p>
           </div>
         ) : (
           instances.map((instance, idx) => (
             <div
               key={instance.id || `inst_${idx}`}
-              className="p-3.5 bg-surface border border-line rounded-xl shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
+              className="p-3.5 bg-surface border border-line rounded-md shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
             >
               <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-accent-purple-500" />
-                  <span className="text-xs font-bold text-fg-soft">
-                    {label} #{idx + 1}
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-fg-soft">
+                  {label} #{idx + 1}
+                </span>
                 {!disabled && (
                   <button
                     type="button"
@@ -2611,12 +2713,12 @@ export function FieldInputRenderer({
                 });
                 onChange([...instances, newInstance]);
               }}
-              className={`py-2 px-3 bg-surface-subtle hover:bg-surface-muted border border-dashed border-line-strong rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
-                isMaxReached ? "text-fg-subtle cursor-not-allowed opacity-50" : "text-fg-secondary cursor-pointer"
+              className={`text-xs font-semibold flex items-center gap-1 bg-transparent p-0 transition-colors ${
+                isMaxReached ? "text-fg-subtle cursor-not-allowed opacity-50" : "text-fg-muted hover:text-fg-soft cursor-pointer"
               }`}
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>{isAdminDefault && instances.length === 0 ? "Pre-seed a Default Entry" : isMaxReached ? `Max Reached (${maxEntries})` : "Add Entry"}</span>
+              <span>{isAdminDefault && instances.length === 0 ? "Pre-seed a Default Row" : isMaxReached ? `Max Reached (${maxEntries})` : "Add Row"}</span>
             </button>
           </div>
         )}
@@ -2648,8 +2750,213 @@ export function FieldInputRenderer({
     const childFields: SubFieldConfig[] = resolveColumnsOrSubFields(field);
     const groupData: Record<string, any> = (value && typeof value === "object" && !Array.isArray(value)) ? value : {};
 
+    if (field?.key === "responsible_parties_group") {
+      const activeTab: "guarantor" | "related" = groupData._tab === "related" ? "related" : "guarantor";
+      const isCustomGuarantor = Boolean(groupData.isCustomGuarantor || groupData.guarantor_name);
+      return (
+        <div className="p-3.5 rounded-md border border-line bg-surface shadow-2xs space-y-3">
+          <div className="flex items-center gap-1 border-b border-line-subtle pb-2">
+            <button
+              type="button"
+              onClick={() => onChange({ ...groupData, _tab: "guarantor" })}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                activeTab === "guarantor"
+                  ? "bg-primary-50 text-primary-fg-700 border border-primary-200"
+                  : "text-fg-muted hover:text-fg-soft hover:bg-surface-subtle"
+              }`}
+            >
+              Financial Guarantor
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange({ ...groupData, _tab: "related" })}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                activeTab === "related"
+                  ? "bg-primary-50 text-primary-fg-700 border border-primary-200"
+                  : "text-fg-muted hover:text-fg-soft hover:bg-surface-subtle"
+              }`}
+            >
+              Related Persons
+            </button>
+          </div>
+
+          {activeTab === "guarantor" ? (
+            !isCustomGuarantor ? (
+              <div className="flex items-center justify-between gap-3 p-3 rounded-md border border-line-subtle bg-surface-subtle/60">
+                <span className="text-xs font-medium text-fg-secondary">
+                  Patient is their own financial guarantor
+                </span>
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...groupData, isCustomGuarantor: true, _tab: "guarantor" })}
+                    className="px-3 py-1.5 rounded-md bg-surface border border-line-strong text-xs font-semibold text-fg-soft hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
+                  >
+                    Set Guarantor
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-fg-tertiary">Guarantor Details</span>
+                  {!disabled && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...groupData,
+                          isCustomGuarantor: false,
+                          guarantor_name: "",
+                          guarantor_relationship: "",
+                          guarantor_gender: "",
+                          guarantor_dob: "",
+                          guarantor_phone: "",
+                          guarantor_email: "",
+                          guarantor_address: "",
+                        })
+                      }
+                      className="text-[11px] font-semibold text-primary-fg-600 hover:underline cursor-pointer"
+                    >
+                      Patient is own guarantor
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {childFields.map((child) => {
+                    const spanFull = (child as any).fullWidth === true;
+                    return (
+                      <div key={child.id} className={`space-y-1 ${spanFull ? "col-span-2" : ""}`}>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
+                          {child.name}
+                        </label>
+                        <FieldInputRenderer
+                          parentField={field}
+                          subField={child}
+                          value={groupData[child.id] ?? ""}
+                          onChange={(childVal) => onChange({ ...groupData, [child.id]: childVal })}
+                          mode={mode}
+                          disabled={disabled}
+                          isSubField={true}
+                          recordData={{ ...recordData, ...groupData }}
+                          rowValues={groupData}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )
+          ) : (
+            <div className="py-4 px-3 rounded-md border border-dashed border-line bg-surface-subtle/40 text-center">
+              <p className="text-xs text-fg-subtle">No related persons added.</p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (field?.key === "insurance_providers_group") {
+      const activeTab: "active" | "archived" = groupData._tab === "archived" ? "archived" : "active";
+      const listKey = activeTab === "active" ? "activeInsurances" : "archivedInsurances";
+      const rawList: Record<string, any>[] = Array.isArray(groupData[listKey])
+        ? groupData[listKey]
+        : activeTab === "active"
+        ? [{ id: "ins_1", status: "Active" }]
+        : [];
+
+      const updateEntry = (idx: number, key: string, val: any) => {
+        const next = [...rawList];
+        next[idx] = { ...next[idx], [key]: val };
+        onChange({ ...groupData, [listKey]: next });
+      };
+
+      const addEntry = () => {
+        onChange({
+          ...groupData,
+          [listKey]: [...rawList, { id: `ins_${Date.now()}`, status: activeTab === "active" ? "Active" : "Archived" }],
+        });
+      };
+
+      return (
+        <div className="p-3.5 rounded-md border border-line bg-surface shadow-2xs space-y-3">
+          <div className="flex items-center justify-between gap-2 border-b border-line-subtle pb-2">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onChange({ ...groupData, _tab: "active" })}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  activeTab === "active"
+                    ? "bg-primary-50 text-primary-fg-700 border border-primary-200"
+                    : "text-fg-muted hover:text-fg-soft hover:bg-surface-subtle"
+                }`}
+              >
+                Active Insurances
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange({ ...groupData, _tab: "archived" })}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  activeTab === "archived"
+                    ? "bg-primary-50 text-primary-fg-700 border border-primary-200"
+                    : "text-fg-muted hover:text-fg-soft hover:bg-surface-subtle"
+                }`}
+              >
+                Archived Insurances
+              </button>
+            </div>
+            {!disabled && (
+              <button
+                type="button"
+                onClick={addEntry}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-line-strong bg-surface-subtle hover:bg-surface-muted text-[11px] font-semibold text-fg-secondary cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                Add Insurance
+              </button>
+            )}
+          </div>
+
+          {rawList.length === 0 ? (
+            <div className="py-4 px-3 rounded-md border border-dashed border-line bg-surface-subtle/40 text-center">
+              <p className="text-xs text-fg-subtle">
+                {activeTab === "active" ? "No active insurances." : "No archived insurances."}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {rawList.map((entry, idx) => (
+                <div key={entry.id || idx} className="p-3 rounded-md border border-line-subtle bg-surface-subtle/30 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-3">
+                    {childFields.map((child) => (
+                      <div key={child.id} className="space-y-1">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
+                          {child.name}
+                        </label>
+                        <FieldInputRenderer
+                          parentField={field}
+                          subField={child}
+                          value={entry[child.id] ?? ""}
+                          onChange={(childVal) => updateEntry(idx, child.id, childVal)}
+                          mode={mode}
+                          disabled={disabled}
+                          isSubField={true}
+                          recordData={{ ...recordData, ...entry }}
+                          rowValues={entry}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
-      <div className={`p-3.5 rounded-xl border space-y-3 ${isAdminDefault ? "bg-primary-50/20 border-primary-200" : "bg-surface border-line shadow-2xs"}`}>
+      <div className={`p-3.5 rounded-md border space-y-3 ${isAdminDefault ? "bg-primary-50/20 border-primary-200" : "bg-surface border-line shadow-2xs"}`}>
         {isAdminDefault && (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-700 pb-1 border-b border-primary-100">
             <Layers className="w-3.5 h-3.5" />
@@ -2660,11 +2967,11 @@ export function FieldInputRenderer({
         <div className="grid grid-cols-2 gap-3">
           {childFields.map((child) => {
             const isNestedTable =
-              child.inputType === "table" ||
+              (child.inputType as string) === "table" ||
               ((child as any).compositeDisplayMode === "table" && Array.isArray((child as any).subFields) && (child as any).subFields.length > 0);
             const isNestedGroup =
               !isNestedTable &&
-              child.inputType === "group" &&
+              (child.inputType as string) === "group" &&
               Array.isArray((child as any).subFields) &&
               (child as any).subFields.length > 0;
             const spanFull = isNestedTable || isNestedGroup || (child as any).fullWidth === true || child.id === "discount_applied";
@@ -2693,7 +3000,7 @@ export function FieldInputRenderer({
                     isAdminDefault={isAdminDefault}
                   />
                 ) : isNestedGroup ? (
-                  <div className="p-3 rounded-xl border border-line bg-surface-subtle/50 grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-md border border-line bg-surface-subtle/50 grid grid-cols-2 gap-3">
                     {((child as any).subFields as SubFieldConfig[]).map((sub) => {
                       const subObj =
                         groupData[child.id] && typeof groupData[child.id] === "object" && !Array.isArray(groupData[child.id])

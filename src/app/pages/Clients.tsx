@@ -42,6 +42,8 @@ import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "..
 import { TableActivityCell } from "../components/activity/TableActivityCell";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import type { ShareChannel } from "../components/webform/shareTypes";
+import { useSidebarMenu } from "../context/SidebarMenuContext";
+import AddToSidebarModal from "../components/layout/AddToSidebarModal";
 
 interface DraggableColumnHeaderProps {
   columnKey: string;
@@ -136,6 +138,8 @@ export default function Clients() {
   ];
 
   const { clients, setClients } = useClients();
+  const { config: sidebarConfig, addToSidebar } = useSidebarMenu();
+  const [showAddToSidebarModal, setShowAddToSidebarModal] = useState(false);
 
   const [modalProcess, setModalProcess] = useState("");
   const [modalStage, setModalStage] = useState("");
@@ -173,7 +177,8 @@ export default function Clients() {
       counts[cat] = 0;
     });
     clients.forEach((c) => {
-      const rawType = (c.contact_type || c.contactType || "Lead").trim();
+      const raw = (c.contact_type || c.contactType || "Lead").trim();
+      const rawType = raw.toLowerCase() === "client" ? "Patient" : raw;
       const matched = contactCategories.find((cat) => cat.toLowerCase() === rawType.toLowerCase()) || "Lead";
       counts[matched] = (counts[matched] || 0) + 1;
     });
@@ -1501,7 +1506,8 @@ export default function Clients() {
   // Advanced Filtering Logic
   const filteredClients = clients.filter((client) => {
     // Mode switcher category filter
-    const clientType = (client.contact_type || client.contactType || "Lead").toLowerCase();
+    const rawType = (client.contact_type || client.contactType || "Lead").toLowerCase();
+    const clientType = rawType === "client" ? "patient" : rawType;
     const matchesCategoryMode = clientType === activeCategoryMode.toLowerCase();
     if (!matchesCategoryMode) return false;
 
@@ -1678,6 +1684,17 @@ export default function Clients() {
                 navigate(`/clients/new?type=${activeCategoryMode}`);
               },
             }}
+            afterPrimaryAction={
+              <button
+                type="button"
+                onClick={() => setShowAddToSidebarModal(true)}
+                title="Add category to sidebar"
+                aria-label="Add category to sidebar"
+                className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+            }
             customFilterModalContent={
               <div className="flex" style={{ maxHeight: '580px' }}>
                 {/* Left Sidebar - Preset Filters */}
@@ -3154,7 +3171,7 @@ export default function Clients() {
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     >
                       <option value="Lead">Lead</option>
-                      <option value="Client">Client</option>
+                      <option value="Patient">Patient</option>
                       <option value="Supplier">Supplier</option>
                       <option value="Vendor">Vendor</option>
                     </select>
@@ -5166,6 +5183,18 @@ export default function Clients() {
             email: c.email || "",
             phone: c.phone || "",
           }))}
+      />
+      <AddToSidebarModal
+        isOpen={showAddToSidebarModal}
+        onClose={() => setShowAddToSidebarModal(false)}
+        sections={sidebarConfig.sections}
+        initialPath={`/clients?category=${encodeURIComponent(categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Lead")}`}
+        initialLabel={categoryOptions.find((c) => c.id === activeCategoryMode)?.label || "Contacts"}
+        initialIconName="Users"
+        onAdd={(sectionId, item) => {
+          addToSidebar(sectionId, item);
+          toast.success(`Added "${item.label}" to sidebar`);
+        }}
       />
     </>
   );

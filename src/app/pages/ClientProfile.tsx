@@ -443,10 +443,52 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     },
   ];
 
+  const DEFAULT_PATIENT_SECTIONS: OverviewSection[] = [
+    {
+      id: "sec-patient-general",
+      title: "General Information",
+      fieldKeys: [
+        "name",
+        "contact_type",
+        "date_of_birth",
+        "age",
+        "gender",
+        "height",
+        "weight",
+        "sexual_orientation",
+        "primary_care_provider",
+        "referral_source",
+      ],
+    },
+    {
+      id: "sec-patient-pharmacy",
+      title: "Preferred Pharmacy",
+      fieldKeys: ["preferred_pharmacy_group"],
+    },
+    {
+      id: "sec-patient-emergency",
+      title: "Emergency Contact",
+      fieldKeys: ["emergency_contact_group"],
+    },
+    {
+      id: "sec-patient-responsible",
+      title: "Responsible Parties",
+      fieldKeys: ["financial_guarantor_group", "related_persons_group"],
+    },
+    {
+      id: "sec-patient-insurance",
+      title: "Insurance Providers",
+      fieldKeys: ["active_insurances_group", "archived_insurances_group"],
+    },
+  ];
+
   const SYSTEM_FIELD_KEYS = new Set([
     "name", "contact_type", "contactType", "email", "phone", "location", "country",
     "company", "role", "status", "processes", "stage",
-    "responsible", "lastContact", "companyName", "jobPosition"
+    "responsible", "lastContact", "companyName", "jobPosition",
+    "date_of_birth", "age", "gender", "height", "weight",
+    "primary_care_provider", "referral_source", "sexual_orientation",
+    "preferred_pharmacy_group", "emergency_contact_group", "financial_guarantor_group", "related_persons_group", "active_insurances_group", "archived_insurances_group"
   ]);
 
   const computeMergedClientSections = (
@@ -454,8 +496,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     registryCustomSections: SectionDefinition[],
     registryAllFields: FieldDefinition[],
     org?: any,
-    clientVisibleKeys?: string[]
+    clientVisibleKeys?: string[],
+    contactType?: string
   ): OverviewSection[] => {
+    const isPatientCat =
+      contactType?.trim().toLowerCase() === "patient" ||
+      contactType?.trim().toLowerCase() === "client";
+
     // 1. Only include registry sections that match the organization's scope
     const matchingCustomSecs = (registryCustomSections || []).filter((s) => isSectionMatchingOrg(s, org));
     const matchingCustomSecIds = new Set(matchingCustomSecs.map((s) => s.id));
@@ -465,19 +512,50 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     const allowedFieldKeys = new Set(matchingFields.map((f) => f.key));
 
     // Start with default template or localStorage overrides if no existing sections
-    let fallbackSections = DEFAULT_CLIENT_SECTIONS;
-    try {
-      const globalSaved = localStorage.getItem("ma_client_overview_sections");
-      if (globalSaved) {
-        const parsed = JSON.parse(globalSaved);
-        if (Array.isArray(parsed) && parsed.length > 0) fallbackSections = parsed;
-      }
-    } catch { }
+    let fallbackSections = isPatientCat ? DEFAULT_PATIENT_SECTIONS : DEFAULT_CLIENT_SECTIONS;
+    if (!isPatientCat) {
+      try {
+        const globalSaved = localStorage.getItem("ma_client_overview_sections");
+        if (globalSaved) {
+          const parsed = JSON.parse(globalSaved);
+          if (Array.isArray(parsed) && parsed.length > 0) fallbackSections = parsed;
+        }
+      } catch { }
+    }
 
-    const baseSections: OverviewSection[] =
-      existingSections && existingSections.length > 0
-        ? existingSections.map((s) => ({ ...s, fieldKeys: [...s.fieldKeys] }))
-        : JSON.parse(JSON.stringify(fallbackSections));
+    const GENERIC_DEFAULT_IDS = new Set([
+      "sec-client-details",
+      "sec-company-details",
+      "sec-general-info",
+      "sec-company-role",
+    ]);
+    const PATIENT_SEC_IDS = new Set([
+      "sec-patient-general",
+      "sec-patient-pharmacy",
+      "sec-patient-emergency",
+      "sec-patient-responsible",
+      "sec-patient-insurance",
+    ]);
+
+    const shouldUsePatientDefaults =
+      isPatientCat &&
+      (!existingSections ||
+        existingSections.length === 0 ||
+        existingSections.every((s) => GENERIC_DEFAULT_IDS.has(s.id)));
+
+    const shouldUseGenericDefaults =
+      !isPatientCat &&
+      existingSections &&
+      existingSections.length > 0 &&
+      existingSections.every((s) => PATIENT_SEC_IDS.has(s.id));
+
+    const baseSections: OverviewSection[] = shouldUsePatientDefaults
+      ? JSON.parse(JSON.stringify(DEFAULT_PATIENT_SECTIONS))
+      : shouldUseGenericDefaults
+      ? JSON.parse(JSON.stringify(DEFAULT_CLIENT_SECTIONS))
+      : existingSections && existingSections.length > 0
+      ? existingSections.map((s) => ({ ...s, fieldKeys: [...s.fieldKeys] }))
+      : JSON.parse(JSON.stringify(fallbackSections));
 
     // System section IDs that should never be deleted
     const SYSTEM_SEC_IDS = new Set([
@@ -485,11 +563,18 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       "sec-general-info",
       "sec-company-details",
       "sec-company-role",
+      "sec-patient-general",
+      "sec-patient-pharmacy",
+      "sec-patient-emergency",
+      "sec-patient-responsible",
+      "sec-patient-insurance",
     ]);
 
     // Filter out hardcoded sec-custom-fields and sec-process-pipeline, and any custom section that does NOT match current org scope
     let updatedSections = baseSections.filter((s) => {
       if (s.id === "sec-custom-fields" || s.id === "sec-process-pipeline") return false;
+      if (isPatientCat && (s.id === "sec-company-details" || s.id === "sec-company-role")) return false;
+      if (!isPatientCat && PATIENT_SEC_IDS.has(s.id)) return false;
       if (SYSTEM_SEC_IDS.has(s.id) || !s.isCustom) return true;
       return matchingCustomSecIds.has(s.id);
     });
@@ -555,12 +640,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       }
     });
 
-    // Ensure sec-client-details has title Contact Details and includes contact_type
-    const contactDetailsSec = updatedSections.find((s) => s.id === "sec-client-details" || s.id === "sec-general-info");
-    if (contactDetailsSec) {
-      contactDetailsSec.title = "Contact Details";
-      if (!contactDetailsSec.fieldKeys.includes("contact_type")) {
-        contactDetailsSec.fieldKeys.splice(1, 0, "contact_type");
+    // Ensure sec-client-details has title Contact Details and includes contact_type (for non-Patient contacts)
+    if (!isPatientCat) {
+      const contactDetailsSec = updatedSections.find((s) => s.id === "sec-client-details" || s.id === "sec-general-info");
+      if (contactDetailsSec) {
+        contactDetailsSec.title = "Contact Details";
+        if (!contactDetailsSec.fieldKeys.includes("contact_type")) {
+          contactDetailsSec.fieldKeys.splice(1, 0, "contact_type");
+        }
       }
     }
 
@@ -570,17 +657,24 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const queryParamType = new URLSearchParams(location.search).get("type");
   const defaultCategoryFromUrl = useMemo(() => {
     if (!queryParamType) return "Lead";
+    const normalizedQuery =
+      queryParamType.trim().toLowerCase() === "client" ? "Patient" : queryParamType.trim();
     const available = getContactCategories();
     const found = available.find(
-      (c) => c.toLowerCase() === queryParamType.trim().toLowerCase()
+      (c) => c.toLowerCase() === normalizedQuery.toLowerCase()
     );
     if (found) return found;
-    return queryParamType.trim().charAt(0).toUpperCase() + queryParamType.trim().slice(1);
+    return normalizedQuery.charAt(0).toUpperCase() + normalizedQuery.slice(1);
   }, [queryParamType]);
+
+  const normalizeContactType = (raw?: string) => {
+    if (!raw) return defaultCategoryFromUrl;
+    return raw.trim().toLowerCase() === "client" ? "Patient" : raw;
+  };
 
   const [clientName, setClientName] = useState(initialTarget?.name || "");
   const [clientContactType, setClientContactType] = useState<string>(
-    initialTarget?.contact_type || initialTarget?.contactType || defaultCategoryFromUrl
+    normalizeContactType(initialTarget?.contact_type || initialTarget?.contactType)
   );
   const [clientEmail, setClientEmail] = useState(initialTarget?.email || "");
   const [clientPhone, setClientPhone] = useState(initialTarget?.phone || "");
@@ -686,9 +780,24 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       getCustomSections("client"),
       getAllFields("client"),
       activeOrganization,
-      initialTarget?.visibleFieldKeys
+      initialTarget?.visibleFieldKeys,
+      clientContactType
     );
   });
+
+  // Re-sync sections when clientContactType changes (e.g. switching between Lead and Patient)
+  useEffect(() => {
+    setClientSections((prev) =>
+      computeMergedClientSections(
+        prev,
+        getCustomSections("client"),
+        getAllFields("client"),
+        activeOrganization,
+        client?.visibleFieldKeys,
+        clientContactType
+      )
+    );
+  }, [clientContactType]);
 
   // Live-sync custom sections & fields from FieldRegistry (e.g. created/updated in Admin or Settings)
   useEffect(() => {
@@ -702,7 +811,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           getCustomSections("client"),
           getAllFields("client"),
           activeOrganization,
-          client?.visibleFieldKeys
+          client?.visibleFieldKeys,
+          clientContactType
         )
       );
     };
