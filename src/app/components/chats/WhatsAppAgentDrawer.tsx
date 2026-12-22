@@ -43,7 +43,7 @@
  *
  * 5. AFTER REPLYING (ADVANCED POST-REPLY AUTOMATIONS):
  *    - Contact Creation: Automatically upserts contacts into CRM and assigns a category (Patient, Lead, Client).
- *    - Workflow Routing: Initiates an operational/clinical workflow (e.g., Patient Care Journey, Intake Pipeline).
+ *    - Workflow Routing: Initiates an operational/clinical workflow (e.g., Patient Encounter, Intake Pipeline).
  *    - Conversation Resolution: Resolves conversation via AI confirmation prompt, inactivity timer (1-24h), or
  *      immediate team transfer.
  * ─────────────────────────────────────────────────────────────────────────────

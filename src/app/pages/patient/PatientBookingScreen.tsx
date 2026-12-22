@@ -801,7 +801,7 @@ export default function PatientBookingScreen() {
           ? {
               ...c,
               stage: isSelectedServicePrepaid ? "Payment Done" : "Client Checked In",
-              processes: Array.from(new Set(["Patient Care Journey", ...(c.processes || [])])),
+              processes: Array.from(new Set(["Patient Encounter", ...(c.processes || [])])),
             }
           : c
       );

@@ -712,13 +712,13 @@ export class MockMaClient implements IMaClient {
       earlyArrivalBufferMin: 30,
       queueAgingCapMin: 45,
       defaultLanguages: ['en', 'hi'],
-      defaultOnboardingProcessId: 'Patient Care Journey',
+      defaultOnboardingProcessId: 'Patient Encounter',
     });
 
     const defaultProcess =
       (typeof window !== 'undefined' ? localStorage.getItem('ma_appointment_default_process') : null) ||
       config.defaultOnboardingProcessId ||
-      'Patient Care Journey';
+      'Patient Encounter';
     const rawPhone = data.phone || '';
     const digits = rawPhone.replace(/\D/g, '');
 

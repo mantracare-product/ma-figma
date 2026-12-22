@@ -200,7 +200,7 @@ export default function PatientPortalLayout() {
       country: "US",
       countryCode: "+1",
       countryFlag: "🇺🇸",
-      processes: ["Patient Care Journey"],
+      processes: ["Patient Encounter"],
       stage: "Client Checked In",
       responsible: "Dr. John Smith",
       lastContact: new Date().toISOString().split("T")[0],
@@ -240,7 +240,7 @@ export default function PatientPortalLayout() {
     stages,
     onStageChange: (newStageName: string) => {
       if (!activeClient) return;
-      const procName = activeProcess?.name || "Patient Care Journey";
+      const procName = activeProcess?.name || "Patient Encounter";
       const cid = String(activeClient.id);
       const all = getStoredClients();
       const updated = all.map((c) =>

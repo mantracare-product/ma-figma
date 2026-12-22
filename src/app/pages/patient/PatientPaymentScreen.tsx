@@ -181,7 +181,7 @@ export default function PatientPaymentScreen() {
       const all = getStoredClients();
       const updated = all.map((c) =>
         c.id === activeClient.id
-          ? { ...c, stage: "Payment Done", processes: Array.from(new Set(["Patient Care Journey", ...(c.processes || [])])) }
+          ? { ...c, stage: "Payment Done", processes: Array.from(new Set(["Patient Encounter", ...(c.processes || [])])) }
           : c
       );
       saveStoredClients(updated);

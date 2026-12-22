@@ -172,7 +172,7 @@ export default function StagePortalReceptionSettingsModal({
       "invoice.balanceDue": "$78.75",
       "invoice.status": "Pending",
       "stage.name": stageName,
-      "process.name": processName || "Patient Care Journey",
+      "process.name": processName || "Patient Encounter",
       "clinic.name": "Mantra Clinic & Wellness Center",
     };
 

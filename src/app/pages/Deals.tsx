@@ -94,11 +94,11 @@ interface Deal {
 }
 
 const initialPatientCareDeals: Deal[] = [
-  { id: "DEAL-PCJ-001", dealName: "Patient Care Journey - Check-in", clientName: "Sarah Johnson", amount: 5000, currency: "₹", createdDate: "2026-10-12", status: "In Progress", responsible: "Dr. John Smith", stage: "Patient Care Journey: Client Checked In" },
-  { id: "DEAL-PCJ-002", dealName: "Patient Care Journey - Consultation", clientName: "Priya Sharma", amount: 15000, currency: "₹", createdDate: "2026-10-12", status: "In Progress", responsible: "Dr. Sarah Johnson", stage: "Patient Care Journey: Book Appointment" },
-  { id: "DEAL-PCJ-003", dealName: "Patient Care Journey - Pharmacy", clientName: "Rahul Patel", amount: 8000, currency: "₹", createdDate: "2026-10-11", status: "In Progress", responsible: "Dr. David Martinez", stage: "Patient Care Journey: Move to Pharmacy" },
-  { id: "DEAL-PCJ-004", dealName: "Patient Care Journey - Billing", clientName: "Michael Chen", amount: 12000, currency: "₹", createdDate: "2026-10-11", status: "In Progress", responsible: "Dr. Emily Davis", stage: "Patient Care Journey: Pay Bill" },
-  { id: "DEAL-PCJ-005", dealName: "Patient Care Journey - Settlement", clientName: "Emily Davis", amount: 25000, currency: "₹", createdDate: "2026-10-11", status: "Won", responsible: "Dr. John Smith", stage: "Patient Care Journey: Payment Done" },
+  { id: "DEAL-PCJ-001", dealName: "Patient Encounter - Check-in", clientName: "Sarah Johnson", amount: 5000, currency: "₹", createdDate: "2026-10-12", status: "In Progress", responsible: "Dr. John Smith", stage: "Patient Encounter: Client Checked In" },
+  { id: "DEAL-PCJ-002", dealName: "Patient Encounter - Consultation", clientName: "Priya Sharma", amount: 15000, currency: "₹", createdDate: "2026-10-12", status: "In Progress", responsible: "Dr. Sarah Johnson", stage: "Patient Encounter: Book Appointment" },
+  { id: "DEAL-PCJ-003", dealName: "Patient Encounter - Pharmacy", clientName: "Rahul Patel", amount: 8000, currency: "₹", createdDate: "2026-10-11", status: "In Progress", responsible: "Dr. David Martinez", stage: "Patient Encounter: Move to Pharmacy" },
+  { id: "DEAL-PCJ-004", dealName: "Patient Encounter - Billing", clientName: "Michael Chen", amount: 12000, currency: "₹", createdDate: "2026-10-11", status: "In Progress", responsible: "Dr. Emily Davis", stage: "Patient Encounter: Pay Bill" },
+  { id: "DEAL-PCJ-005", dealName: "Patient Encounter - Settlement", clientName: "Emily Davis", amount: 25000, currency: "₹", createdDate: "2026-10-11", status: "Won", responsible: "Dr. John Smith", stage: "Patient Encounter: Payment Done" },
 ];
 
 const initialDeals: Deal[] = [
@@ -174,11 +174,11 @@ const getProcessFromStage = (stage: string): string => {
     'Outreach': 'Client Reactivation',
     'Reactivated': 'Client Reactivation',
     'Lost': 'Client Reactivation',
-    'Client Checked In': 'Patient Care Journey',
-    'Book Appointment': 'Patient Care Journey',
-    'Move to Pharmacy': 'Patient Care Journey',
-    'Pay Bill': 'Patient Care Journey',
-    'Payment Done': 'Patient Care Journey',
+    'Client Checked In': 'Patient Encounter',
+    'Book Appointment': 'Patient Encounter',
+    'Move to Pharmacy': 'Patient Encounter',
+    'Pay Bill': 'Patient Encounter',
+    'Payment Done': 'Patient Encounter',
   };
   return stageToProcessMap[stage] || 'Client Intake'; // default to Client Intake
 };
@@ -579,8 +579,8 @@ export default function Deals() {
       let list: Deal[] = raw ? JSON.parse(raw) : initialDeals;
       if (!Array.isArray(list) || list.length === 0) list = initialDeals;
       let changed = false;
-      // Ensure Patient Care Journey deals exist
-      const hasPatientDeals = list.some((d) => d.stage?.startsWith("Patient Care Journey:"));
+      // Ensure Patient Encounter deals exist
+      const hasPatientDeals = list.some((d) => d.stage?.startsWith("Patient Encounter:"));
       if (!hasPatientDeals) {
         list = [...initialPatientCareDeals, ...list];
         changed = true;

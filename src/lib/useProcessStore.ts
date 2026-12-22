@@ -1205,7 +1205,7 @@ export const DEMO_PATIENT_PORTAL_PROCESS_ID = "demo-patient-care-journey";
 
 export const DEMO_PATIENT_PORTAL_PROCESS: Process = {
   id: DEMO_PATIENT_PORTAL_PROCESS_ID,
-  name: "Patient Care Journey",
+  name: "Patient Encounter",
   description: "End-to-end clinical journey across AI Receptionist and Patient Self-Service Portal",
   assignedToUserId: 1,
   entityType: "client",
@@ -1727,14 +1727,18 @@ export function getStoredProcesses(): Process[] {
     return { ...p, stages: updatedStages };
   });
 
-  // Ensure Demo Patient Care Journey exists and is connected to portal only in demo mode
+  // Ensure Demo Patient Encounter exists and is connected to portal only in demo mode
   if (!isFresh) {
-    const demoProcIdx = list.findIndex((p) => p.id === DEMO_PATIENT_PORTAL_PROCESS_ID || p.name === "Patient Care Journey");
+    const demoProcIdx = list.findIndex((p) => p.id === DEMO_PATIENT_PORTAL_PROCESS_ID || p.name === "Patient Encounter");
     if (demoProcIdx === -1) {
       list.unshift(DEMO_PATIENT_PORTAL_PROCESS);
       changed = true;
     } else {
       const existingDemo = list[demoProcIdx];
+      if (existingDemo.name === "Patient Care Journey") {
+        existingDemo.name = "Patient Encounter";
+        changed = true;
+      }
       if (!existingDemo.connectedToPatientPortal) {
         existingDemo.connectedToPatientPortal = true;
         existingDemo.connectedToAiReceptionist = true;

@@ -24,7 +24,7 @@ export default function StageContentDrawer({
   isOpen,
   onClose,
   stage,
-  processName = "Patient Care Journey",
+  processName = "Patient Encounter",
   clientName = "Patient",
   client,
   appointment,

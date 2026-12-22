@@ -545,7 +545,7 @@ export async function executeRulesForEvent(
           const isClientOrProcessTarget =
             rawTargetEntity === "client" ||
             (rawTargetEntity === "processes" && !targetInInvoice && !targetInAppt && event.recordType !== "invoice") ||
-            act.params?.processName === "Patient Care Journey" ||
+            act.params?.processName === "Patient Encounter" ||
             act.params?.processId === "demo-patient-care-journey" ||
             (!rawTargetEntity && event.recordType === "client");
 
@@ -591,7 +591,7 @@ export async function executeRulesForEvent(
                   toStageId: act.params?.stageId || updatedClient.stage,
                   toStageName: updatedClient.stage,
                   processId: targetProcId,
-                  processName: act.params?.processName || "Patient Care Journey",
+                  processName: act.params?.processName || "Patient Encounter",
                   cause: {
                     type: "rule",
                     ruleId: rule.id,

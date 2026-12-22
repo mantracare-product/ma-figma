@@ -232,7 +232,7 @@ const getAvailableProcessesList = () => {
     "Patient Intake",
     "Client Intake",
     "Client Reactivation",
-    "Patient Care Journey",
+    "Patient Encounter",
     "Follow-up Calls",
     "Billing Support",
     "Appointment Scheduling",

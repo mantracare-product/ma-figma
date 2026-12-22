@@ -279,7 +279,7 @@ export default function PatientLoginScreen() {
           country: "US",
           countryCode: "+1",
           countryFlag: "🇺🇸",
-          processes: ["Patient Care Journey", "Client Intake", "Appointment Scheduling"],
+          processes: ["Patient Encounter", "Client Intake", "Appointment Scheduling"],
           stage: "Client Checked In",
           status: "Active",
           source: "Self Gen",

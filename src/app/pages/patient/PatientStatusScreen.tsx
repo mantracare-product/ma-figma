@@ -302,7 +302,7 @@ export default function PatientStatusScreen() {
       const portalOnly = allProcs.filter(isProcessConnectedToPortal);
       finalProcs = portalOnly.length > 0 ? portalOnly : [
         allProcs.find(
-          (p) => p.name === "Patient Care Journey" || p.id === "demo-patient-care-journey"
+          (p) => p.name === "Patient Encounter" || p.id === "demo-patient-care-journey"
         ) || allProcs[0]
       ].filter(Boolean);
     }
@@ -777,7 +777,7 @@ export default function PatientStatusScreen() {
               <div className="pt-2">
                 {isTodayApptCompleted &&
                 !isPreviewingNonCurrent &&
-                primaryProcessState.process.name === "Patient Care Journey" ? (
+                primaryProcessState.process.name === "Patient Encounter" ? (
                   matchedInvoice?.status === "paid" ? (
                     <button
                       type="button"
@@ -1045,7 +1045,7 @@ export default function PatientStatusScreen() {
         isOpen={Boolean(drawerTarget)}
         onClose={() => setDrawerTarget(null)}
         stage={drawerTarget?.stage || null}
-        processName={drawerTarget?.processName || "Patient Care Journey"}
+        processName={drawerTarget?.processName || "Patient Encounter"}
         client={activeClient}
         clientName={activeClient.name}
         appointment={todayAppt}

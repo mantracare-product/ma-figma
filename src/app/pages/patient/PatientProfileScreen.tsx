@@ -257,7 +257,7 @@ export default function PatientProfileScreen() {
               <div className="flex items-center justify-between text-fg-muted">
                 <span>Primary Journey:</span>
                 <span className="font-bold text-primary-fg-600 truncate max-w-[150px]">
-                  {activeClient?.processes?.[0] || "Patient Care Journey"}
+                  {activeClient?.processes?.[0] || "Patient Encounter"}
                 </span>
               </div>
             </div>

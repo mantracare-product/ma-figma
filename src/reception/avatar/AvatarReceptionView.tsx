@@ -3896,7 +3896,7 @@ export const AvatarReceptionView: React.FC = () => {
       'invoice.total': '$78.75',
       'invoice.balanceDue': '$78.75',
       'stage.name': stage.name,
-      'process.name': nextStepProcess?.name || 'Patient Care Journey',
+      'process.name': nextStepProcess?.name || 'Patient Encounter',
       'clinic.name': DEFAULT_ORGANIZATION_NAME,
     };
 

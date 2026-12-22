@@ -209,7 +209,7 @@ export function deleteStoredClient(id: string): void {
 }
 
 /**
- * Move a client to a target stage in a process (e.g. "Patient Care Journey")
+ * Move a client to a target stage in a process (e.g. "Patient Encounter")
  * and notifies all listeners, patient portal views, and call logs.
  */
 export function moveClientToStage(
@@ -230,7 +230,7 @@ export function moveClientToStage(
   const client = currentClients[index];
 
   // Dynamically resolve target process and stage name
-  let targetProcessName = "Patient Care Journey";
+  let targetProcessName = "Patient Encounter";
   let targetStageName = targetStageIdOrName;
 
   try {
@@ -240,11 +240,11 @@ export function moveClientToStage(
         p.id === processIdOrName ||
         p.name === processIdOrName ||
         p.id === DEMO_PATIENT_PORTAL_PROCESS_ID ||
-        p.name === "Patient Care Journey"
+        p.name === "Patient Encounter"
     );
 
     if (targetProcess) {
-      targetProcessName = targetProcess.name || "Patient Care Journey";
+      targetProcessName = targetProcess.name || "Patient Encounter";
       if (Array.isArray(targetProcess.stages)) {
         const q = targetStageIdOrName.trim().toLowerCase();
         const matched = targetProcess.stages.find(

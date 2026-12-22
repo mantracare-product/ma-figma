@@ -53,14 +53,14 @@ export default function PatientCheckinScreen() {
       const targetProcName =
         checkinRule?.action?.processName ||
         checkinRule?.actions?.[0]?.params?.processName ||
-        "Patient Care Journey";
+        "Patient Encounter";
       const targetStageName =
         checkinRule?.action?.stageName ||
         checkinRule?.actions?.[0]?.params?.stageName ||
         "Client Checked In";
       return { targetProcName, targetStageName };
     } catch {
-      return { targetProcName: "Patient Care Journey", targetStageName: "Client Checked In" };
+      return { targetProcName: "Patient Encounter", targetStageName: "Client Checked In" };
     }
   };
 
@@ -108,7 +108,7 @@ export default function PatientCheckinScreen() {
       activeClient.stage !== "Confirmed" &&
       activeClient.stage !== "Not Assigned" &&
       activeClient.stage !== "Unregistered" &&
-      activeClient.processes?.includes("Patient Care Journey")
+      activeClient.processes?.includes("Patient Encounter")
     ) {
       setConfirmed(true);
     }

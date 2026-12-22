@@ -244,7 +244,7 @@ export const DEFAULT_CHECKIN_CARE_JOURNEY_RULE: AutomationRule = {
   id: "rule-patient-checkin-care-journey",
   orgId: "default",
   name: "Patient Check-In -> Care Journey",
-  description: "When patient checks in via AI Receptionist or Patient Portal, advance to configured stage in Patient Care Journey.",
+  description: "When patient checks in via AI Receptionist or Patient Portal, advance to configured stage in Patient Encounter.",
   entityType: "client",
   trigger: {
     event: "client.checked_in",
@@ -254,7 +254,7 @@ export const DEFAULT_CHECKIN_CARE_JOURNEY_RULE: AutomationRule = {
   action: {
     type: "moveToStage",
     processId: "demo-patient-care-journey",
-    processName: "Patient Care Journey",
+    processName: "Patient Encounter",
     stageId: "stage-client-checked-in",
     stageName: "Client Checked In",
   },
@@ -273,7 +273,7 @@ export const DEFAULT_CHECKIN_CARE_JOURNEY_RULE: AutomationRule = {
         stageEntity: "processes",
         entityType: "processes",
         processId: "demo-patient-care-journey",
-        processName: "Patient Care Journey",
+        processName: "Patient Encounter",
         stepDetailProcess: "demo-patient-care-journey",
         stageId: "stage-client-checked-in",
         stageName: "Client Checked In",
@@ -322,8 +322,8 @@ export function validateRuleEntityTarget(
 
     const targetEntityType = targetProcess.entityType || "client";
     const isCheckinCrossMove =
-      (effectiveEntity === "appointment" && (targetEntityType === "client" || targetProcess.name === "Patient Care Journey")) ||
-      (effectiveEntity === "client" && (targetEntityType === "appointment" || targetProcess.name === "Patient Care Journey"));
+      (effectiveEntity === "appointment" && (targetEntityType === "client" || targetProcess.name === "Patient Encounter")) ||
+      (effectiveEntity === "client" && (targetEntityType === "appointment" || targetProcess.name === "Patient Encounter"));
 
     if (effectiveEntity && targetEntityType !== effectiveEntity && !isCheckinCrossMove) {
       return {

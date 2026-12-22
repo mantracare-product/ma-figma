@@ -13,7 +13,7 @@ interface MiniStageStepperProps {
 /**
  * MiniStageStepper:
  * A sleek, contiguous-block pipeline stepper designed for the top-right
- * of the patient care journey card as specified in the clinical reference sketch.
+ * of the Patient Encounter card as specified in the clinical reference sketch.
  * - Single tap: Previews stage in main card
  * - Second tap on active/selected: Triggers stage details drawer
  */
