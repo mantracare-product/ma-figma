@@ -163,8 +163,6 @@ function InsuranceCard({ claim, patch, readOnly, canCheckEligibility, onCheckEli
           <SelectField label="Claim type" value={claim.claimType} disabled={readOnly} options={["Cashless", "Reimbursement"]}
             onCommit={(v) => patch({ claimType: v as Claim["claimType"] })} />
         )}
-        <SegToggle<"mantra" | "self"> label="Handled by" testId="handled-by-card" value={readOnly ? "mantra" : "self"}
-          options={[{ value: "mantra", label: "Mantra" }, { value: "self", label: "You" }]} />
       </Grid>
 
       <div className="mt-3 rounded-xl border border-line-subtle px-3.5 py-2" data-testid="secondary-insurance-row">

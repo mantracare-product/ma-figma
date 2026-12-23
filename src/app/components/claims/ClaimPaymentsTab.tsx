@@ -1,4 +1,3 @@
-import { fmtDate } from "../../../lib/dateFmt";
 import { linkPaymentToClaim } from "../../../lib/paymentLinking";
 import { isUnlinkedPayment, migratePayments } from "../../../lib/claimInvoiceMigration";
 const readAllPayments = (): Payment[] => { try { return migratePayments(JSON.parse(localStorage.getItem("mantra_payments_v1") || "[]")); } catch { return []; } };
@@ -6,13 +5,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Zap } from "lucide-react";
 import { claimMoney, type Claim } from "../../../lib/claimsStore";
+import { useInvoices } from "../../context/InvoiceContext";
+import InvoicePaymentsTab from "../invoices/InvoicePaymentsTab";
 import { claimAmounts, coversApproved } from "../../../lib/claimAmounts";
 import { addClaimPayment, paymentsReceived } from "../../../lib/claimPayments";
 import { saveClaim } from "../../../lib/claimsStore";
 import { runClaimAction } from "../../../lib/claimActions";
 import type { Payment } from "../../types/invoiceTypes";
 import UnlinkedBanner from "../payments/UnlinkedBanner";
-import PaymentRowMenu from "../payments/PaymentRowMenu";
 import RecordPaymentModal from "../invoices/RecordPaymentModal";
 import { Grid, SelectField, TextField } from "./ClaimUi";
 
@@ -75,89 +75,77 @@ export default function ClaimPaymentsTab({
   };
 
   const set = (p: Partial<Form>) => setForm((f) => (f ? { ...f, ...p } : f));
-  const summary: Array<[string, number]> = [
-    ["Final approved", claim.finalApprovedAmount ?? claim.initialApprovedAmount ?? 0], ["Received", a.received], ["TDS", a.tds], ["Deductions", a.deductions], ["Balance", a.balance],
-  ];
+
+  // The same list the invoice shows: what the insurer paid on this claim plus everything paid against the linked invoice
+  const { getPaymentsByInvoice, getClientCredit } = useInvoices();
+  const rows = (() => {
+    const out = new Map<string, any>();
+    payments.forEach((p) => out.set(String(p.id), {
+      ...p, id: p.id, date: p.paymentDate, invoiceId: claim.invoiceId || claim.id, reference: p.utr || p.receiptNumber,
+      paymentType: "Insurance", status: "settled",
+    }));
+    if (claim.invoiceId) {
+      getPaymentsByInvoice(claim.invoiceId).forEach((p: any) => {
+        if (out.has(String(p.id))) return;
+        const alloc = Array.isArray(p.allocations) ? p.allocations.find((x: any) => x.invoiceId === claim.invoiceId) : undefined;
+        out.set(String(p.id), {
+          ...p, amount: alloc ? Number(alloc.amount) || 0 : p.amount,
+          date: p.date || (p.paidAt ? String(p.paidAt).slice(0, 10) : (p.createdAt ? String(p.createdAt).slice(0, 10) : "")), status: p.status || "settled",
+        });
+      });
+    }
+    return Array.from(out.values());
+  })();
+  const paid = rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
 
   return (
-    <div className="space-y-5 p-6" data-testid="claim-payments">
-      <div className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-xs">
-        <div className="grid grid-cols-5 gap-4">
-          {summary.map(([l, v]) => (
-            <div key={l}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">{l}</p>
-              <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-fg">{money(v)}</p>
+    <div data-testid="claim-payments">
+      {(offer && !alreadyPaid) || canFetch || form ? (
+        <div className="space-y-4 px-6 pt-6">
+          {offer && !alreadyPaid && (
+            <div className="flex items-center justify-between rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-semibold text-success-fg-800">
+              <span>Payments cover the approved amount</span>
+              <button type="button" onClick={() => { onMoveToPaid(); setOffer(false); }} data-testid="move-to-paid" className="rounded-lg bg-success-600 px-3 py-1.5 text-fg-on-emphasis hover:bg-success-700 cursor-pointer">Move to Payment received</button>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {offer && !alreadyPaid && (
-        <div className="flex items-center justify-between rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-semibold text-success-fg-800">
-          <span>Payments cover the approved amount</span>
-          <button type="button" onClick={() => { onMoveToPaid(); setOffer(false); }} data-testid="move-to-paid" className="rounded-lg bg-success-600 px-3 py-1.5 text-fg-on-emphasis hover:bg-success-700 cursor-pointer">Move to Payment received</button>
-        </div>
-      )}
-
-      {!readOnly && <UnlinkedBanner clientId={claim.patientId} clientName={claim.patientName} />}
-
-      {!readOnly && (
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setModal(true)} data-testid="add-payment" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer">Add payment</button>
-          {canFetch && (
+          )}
+          {!readOnly && canFetch && (
             <button type="button" onClick={fetchAdvice} disabled={busy} data-testid="fetch-advice" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:opacity-50 cursor-pointer">
               <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> {busy ? "Fetching…" : "Fetch payment advice · 5"}
             </button>
           )}
+          {form && (
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs" data-testid="payment-form">
+              <Grid>
+                <TextField label="Date" type="date" value={form.date} onCommit={(v) => set({ date: v })} />
+                <TextField label="Received" money value={form.amount} onCommit={(v) => set({ amount: v })} />
+                {india && <TextField label="UTR" mono value={form.utr} onCommit={(v) => set({ utr: v })} />}
+                {!india && <TextField label="Check / wire no." mono value={form.utr} onCommit={(v) => set({ utr: v })} />}
+                <SelectField label="Method" value={form.method} options={METHODS} onCommit={(v) => set({ method: (v || "bank_transfer") as Payment["method"] })} />
+                {india && <TextField label="TDS" money value={form.tds} onCommit={(v) => set({ tds: v })} />}
+                <TextField label="Deductions" money value={form.deductions} onCommit={(v) => set({ deductions: v })} />
+                <TextField label="Bank" value={form.bank} onCommit={(v) => set({ bank: v })} />
+              </Grid>
+              <div className="mt-4 flex justify-end gap-3">
+                <button type="button" onClick={() => setForm(null)} className="text-xs font-semibold text-fg-muted hover:text-fg-secondary cursor-pointer">Cancel</button>
+                <button type="button" onClick={save} disabled={!(Number(form.amount) > 0)} data-testid="save-payment" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 disabled:opacity-40 cursor-pointer">Save payment</button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-
-      {form && (
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs" data-testid="payment-form">
-          <Grid>
-            <TextField label="Date" type="date" value={form.date} onCommit={(v) => set({ date: v })} />
-            <TextField label="Received" money value={form.amount} onCommit={(v) => set({ amount: v })} />
-            {india && <TextField label="UTR" mono value={form.utr} onCommit={(v) => set({ utr: v })} />}
-            {!india && <TextField label="Check / wire no." mono value={form.utr} onCommit={(v) => set({ utr: v })} />}
-            <SelectField label="Method" value={form.method} options={METHODS} onCommit={(v) => set({ method: (v || "bank_transfer") as Payment["method"] })} />
-            {india && <TextField label="TDS" money value={form.tds} onCommit={(v) => set({ tds: v })} />}
-            <TextField label="Deductions" money value={form.deductions} onCommit={(v) => set({ deductions: v })} />
-            <TextField label="Bank" value={form.bank} onCommit={(v) => set({ bank: v })} />
-          </Grid>
-          <div className="mt-4 flex justify-end gap-3">
-            <button type="button" onClick={() => setForm(null)} className="text-xs font-semibold text-fg-muted hover:text-fg-secondary cursor-pointer">Cancel</button>
-            <button type="button" onClick={save} disabled={!(Number(form.amount) > 0)} data-testid="save-payment" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 disabled:opacity-40 cursor-pointer">Save payment</button>
-          </div>
-        </div>
-      )}
-
-      <div className="overflow-hidden rounded-2xl border border-line-alt/90 bg-surface shadow-xs">
-        <table className="w-full border-collapse text-xs">
-          <thead className="bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis">
-            <tr className="text-left uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-              {["Date", "Reference", "Received", "TDS", "Deductions", "Method", "Bank", ""].map((h, i) => (
-                <th key={h} className={`px-3.5 py-2 font-semibold whitespace-nowrap ${i >= 2 && i <= 4 ? "text-right" : ""}`}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {payments.length === 0 ? (
-              <tr><td colSpan={8} className="px-3.5 py-6 text-center text-fg-subtle">No payments</td></tr>
-            ) : payments.map((p) => (
-              <tr key={p.id} className="h-[32px] border-b border-border/60 hover:bg-surface-muted" data-testid="payment-row">
-                <td className="px-3.5 py-1 whitespace-nowrap">{fmtDate(p.paymentDate)}</td>
-                <td className="px-3.5 py-1 font-mono">{p.utr || p.receiptNumber || "-"}</td>
-                <td className="px-3.5 py-1 text-right font-mono tabular-nums">{money(p.amount)}</td>
-                <td className="px-3.5 py-1 text-right font-mono tabular-nums">{p.tdsAmount ? money(p.tdsAmount) : "-"}</td>
-                <td className="px-3.5 py-1 text-right font-mono tabular-nums">{p.deductionAmount ? money(p.deductionAmount) : "-"}</td>
-                <td className="px-3.5 py-1 whitespace-nowrap">{String(p.method).replace("_", " ")}</td>
-                <td className="px-3.5 py-1 whitespace-nowrap">{p.bankName || "-"}</td>
-                <td className="px-2 py-1 text-right"><PaymentRowMenu paymentId={p.id} amount={p.amount} disabled={readOnly} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      ) : null}
+      {!readOnly && <div className="px-6 pt-6"><UnlinkedBanner clientId={claim.patientId} clientName={claim.patientName} /></div>}
+      <InvoicePaymentsTab
+        clientName={claim.patientName}
+        entityRef={claim.claimNumber}
+        totalAmount={claim.totalCharge}
+        amountPaid={paid}
+        credit={claim.patientId ? getClientCredit(String(claim.patientId)) : 0}
+        payments={rows}
+        canAdd={!readOnly}
+        onAdd={() => setModal(true)}
+        fmtMoney={money}
+        emptyMessage="No payments recorded yet for this claim."
+      />
       <RecordPaymentModal isOpen={modal} onClose={() => { setModal(false); onChanged(); }} preSelectedClaimId={claim.id} defaultFrom="insurer" />
     </div>
   );

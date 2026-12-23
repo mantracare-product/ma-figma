@@ -613,8 +613,8 @@ function TableInputRenderer({
     const updated = [...rows];
     let updatedRow = { ...updated[rIdx], [colId]: cellVal };
 
-    // Auto-fill price & tax if product_name changed from a service record
-    if (colId === "product_name" || colId === "col_item_name") {
+    // Auto-fill price & tax if product_name changed, or CPT/modifiers/units/charge if service changed
+    if (colId === "product_name" || colId === "col_item_name" || colId === "service" || colId === "product_service") {
       try {
         const services = [...getStoredServices(), ...MOCK_SERVICES];
         const valStr = String(cellVal || "").trim().toLowerCase();
@@ -624,15 +624,22 @@ function TableInputRenderer({
             String(s.id) === String(cellVal)
         );
         if (matched) {
-          updatedRow.product_name = matched.name;
-          updatedRow.col_item_name = matched.name;
-          if (matched.price !== undefined) {
-            updatedRow.unit_price = matched.price;
-            updatedRow.col_unit_price = matched.price;
-          }
-          if (matched.tax !== undefined) {
-            updatedRow.tax_rate = matched.tax;
-            updatedRow.col_tax_rate = matched.tax;
+          if (colId === "service" || colId === "product_service") {
+            if (matched.cptCode) updatedRow.cpt = matched.cptCode;
+            if ((matched as any).defaultModifiers) updatedRow.modifiers = (matched as any).defaultModifiers;
+            updatedRow.units = (matched as any).defaultUnits ?? 1;
+            if (matched.price !== undefined) updatedRow.charge = matched.price;
+          } else {
+            updatedRow.product_name = matched.name;
+            updatedRow.col_item_name = matched.name;
+            if (matched.price !== undefined) {
+              updatedRow.unit_price = matched.price;
+              updatedRow.col_unit_price = matched.price;
+            }
+            if (matched.tax !== undefined) {
+              updatedRow.tax_rate = matched.tax;
+              updatedRow.col_tax_rate = matched.tax;
+            }
           }
         }
       } catch {}

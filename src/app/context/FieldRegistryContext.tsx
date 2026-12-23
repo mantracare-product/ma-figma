@@ -8,7 +8,7 @@ import {
   OPHTHO_SECTIONS,
 } from "../data/seeds/ophthalmologyEncounter";
 
-export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter";
+export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter" | "orgPayer";
 
 export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "client",
@@ -23,6 +23,7 @@ export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "payment",
   "payer",
   "encounter",
+  "orgPayer",
 ];
 
 export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: string; plural: string }> = {
@@ -39,6 +40,7 @@ export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: strin
   payment: { singular: "payment", plural: "payments" },
   payer: { singular: "payer", plural: "payers" },
   encounter: { singular: "encounter", plural: "encounters" },
+  orgPayer: { singular: "payer", plural: "payers" },
 };
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -1816,12 +1818,22 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
         { id: 2, label: "Referral", value: "Referral" },
         { id: 3, label: "Inbound Call", value: "Inbound Call" },
         { id: 4, label: "Campaign", value: "Campaign" },
+        { id: 5, label: "Facebook Lead Ads", value: "Facebook Lead Ads" },
+        { id: 6, label: "Instagram Lead Ads", value: "Instagram Lead Ads" },
+        { id: 7, label: "Google Ads", value: "Google Ads" },
       ],
       showAlways: true,
       contactCategories: ["Lead"],
     },
     { key: "lead_score", label: "Lead Score", module: "client", inputType: "number", placeholder: "e.g. 85", showAlways: true, contactCategories: ["Lead"] },
     { key: "estimated_budget", label: "Estimated Budget", module: "client", inputType: "money", currency: "USD", placeholder: "5000", showAlways: true, contactCategories: ["Lead"] },
+    { key: "ad_platform", label: "Ad Platform", module: "client", inputType: "text", placeholder: "e.g. Facebook (Paid)", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_form_name", label: "Lead Form", module: "client", inputType: "text", placeholder: "Form name", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_campaign", label: "Campaign", module: "client", inputType: "text", placeholder: "Campaign name", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_set", label: "Ad Set", module: "client", inputType: "text", placeholder: "Ad set name", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_name", label: "Ad Name", module: "client", inputType: "text", placeholder: "Ad name", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_consent", label: "Lead Consent", module: "client", inputType: "text", placeholder: "Consent status", showAlways: false, contactCategories: ["Lead", "Patient"] },
+    { key: "ad_form_answers", label: "Form Answers", module: "client", inputType: "textarea", placeholder: "Submitted form answers", showAlways: false, contactCategories: ["Lead", "Patient"] },
     // ── Client Specific Fields ──
     {
       key: "account_tier",
@@ -2055,12 +2067,12 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       ],
       showAlways: true,
     },
-    { key: "codeSystem", label: "Code system", module: "service", sectionId: "sec-service-billing", inputType: "select", required: true, options: ["CPT", "HCPCS", "CDT", "None"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
-    { key: "cptCode", label: "Code", module: "service", sectionId: "sec-service-billing", inputType: "text", placeholder: "Search or enter code...", required: true, showAlways: true },
-    { key: "defaultModifiers", label: "Default modifiers", module: "service", sectionId: "sec-service-billing", inputType: "multiselect", options: ["RT", "LT", "25", "26", "TC", "50", "59", "GT"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
-    { key: "defaultUnits", label: "Default units", module: "service", sectionId: "sec-service-billing", inputType: "number", placeholder: "1", defaultValue: 1, showAlways: true },
-    { key: "billTo", label: "Usually billed to", module: "service", sectionId: "sec-service-billing", inputType: "select", options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }, { id: 4, label: "Patient", value: "patient" }], showAlways: true },
-    { key: "priorAuthRequired", label: "Prior authorization", module: "service", sectionId: "sec-service-billing", inputType: "yes_no", showAlways: true },
+    { key: "codeSystem", label: "Code System", module: "service", sectionId: "sec-service-billing", inputType: "select", required: true, tooltip: "Select the medical billing code system (CPT, HCPCS, CDT, or None).", options: ["CPT", "HCPCS", "CDT", "None"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
+    { key: "cptCode", label: "CPT / Service Code", module: "service", sectionId: "sec-service-billing", inputType: "text", placeholder: "Search or enter code...", required: true, tooltip: "Standard procedure or service code copied onto encounters and claims.", showAlways: true },
+    { key: "defaultModifiers", label: "Default Modifiers", module: "service", sectionId: "sec-service-billing", inputType: "multiselect", tooltip: "Default billing modifiers (e.g. RT, LT, 25, 59) pre-filled for this service.", options: ["RT", "LT", "25", "26", "TC", "50", "59", "GT"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
+    { key: "defaultUnits", label: "Default Units", module: "service", sectionId: "sec-service-billing", inputType: "number", placeholder: "1", defaultValue: 1, tooltip: "Default number of units billed per encounter.", showAlways: true },
+    { key: "billTo", label: "Bill To", module: "service", sectionId: "sec-service-billing", inputType: "select", tooltip: "Default payer type (Medical, Vision, Dental, or Patient).", options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }, { id: 4, label: "Patient", value: "patient" }], showAlways: true },
+    { key: "priorAuthRequired", label: "Pre-Auth Required", module: "service", sectionId: "sec-service-billing", inputType: "select", tooltip: "Whether insurance prior authorization is required before rendering this service.", options: [{ id: 1, label: "No (Not Required)", value: "No" }, { id: 2, label: "Yes (Required)", value: "Yes" }], showAlways: true },
     { key: "description", label: "Description", module: "service", sectionId: "sec-service-info", inputType: "textarea", placeholder: "Brief description of the service...", showAlways: true },
     { key: "duration", label: "Slot Duration (min)", module: "service", sectionId: "sec-service-pricing", inputType: "number", placeholder: "30", defaultValue: 30, showAlways: true },
     { key: "price", label: "Pricing & Currency", module: "service", sectionId: "sec-service-pricing", inputType: "money", placeholder: "0.00", currency: "USD", defaultValue: 0, showAlways: true },
@@ -2530,7 +2542,23 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "discount_applied", label: "Additional Discount", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: regionCurrency(), defaultValue: 0, showAlways: true },
     { key: "payment_url", label: "Payment Link URL", module: "invoice", sectionId: "sec-inv-payment-link", inputType: "link", placeholder: "https://pay.example.com/...", showAlways: true },
   ],
+  orgPayer: [
+    { key: "payer_name", label: "Payer name", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "Blue Cross Blue Shield", required: true, showAlways: true },
+    { key: "payer_edi_id", label: "Payer ID (EDI)", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "00060", showAlways: true },
+    { key: "payer_kind", label: "Type", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: ["Commercial", "Medicare", "Medicaid", "Private"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
+    { key: "payer_region", label: "Region", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: [{ id: 1, label: "United States", value: "US" }, { id: 2, label: "India", value: "IN" }], showAlways: true },
+    { key: "payer_address", label: "Address", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "Street, city, state, postal code", showAlways: true },
+    { key: "payer_phone", label: "Contact phone", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "tel", placeholder: "+1 (555) 000-0000", showAlways: true },
+    { key: "payer_email", label: "Contact email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "claims@payer.com", showAlways: true },
+    { key: "payer_preauth_email", label: "Preauth email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "preauth@payer.com", showAlways: true },
+    { key: "payer_hard_copy", label: "Hard copy required", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "yes_no", tooltip: "Claim documents must also be couriered to this payer.", showAlways: true },
+  ],
   claim: [
+    { key: "claim_client", label: "Patient", module: "claim", sectionId: "sec-clm-links", inputType: "select", placeholder: "Select patient", showAlways: true },
+    { key: "claim_appointment", label: "Link appointment", module: "claim", sectionId: "sec-clm-links", inputType: "select", placeholder: "Choose appointment", tooltip: "The client's appointments.", showAlways: true },
+    { key: "claim_encounters", label: "Link encounters", module: "claim", sectionId: "sec-clm-links", inputType: "multiselect", placeholder: "Choose encounters", tooltip: "Encounters of the linked appointment (Encounter Flow).", showAlways: true },
+    { key: "claim_invoice", label: "Invoice", module: "claim", sectionId: "sec-clm-links", inputType: "select", placeholder: "Choose invoice", showAlways: true },
+    { key: "claim_region", label: "Region", module: "claim", sectionId: "sec-clm-links", inputType: "select", options: [{ id: 1, label: "United States", value: "US" }, { id: 2, label: "India", value: "IN" }], showAlways: true },
     { key: "claim_number", label: "Claim ID", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "CLM-2026-0001", required: true, showAlways: true },
     { key: "service_date", label: "Date of Service", module: "claim", sectionId: "sec-clm-details", inputType: "date", required: true, showAlways: true },
     { key: "billed_amount", label: "Billed Charge Amount", module: "claim", sectionId: "sec-clm-details", inputType: "money", currency: regionCurrency(), placeholder: "0.00", required: true, requiredStages: ["Preauth raised"], showAlways: true },
@@ -2550,13 +2578,20 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
       showAlways: true,
     },
     { key: "place_of_service", label: "Place of Service", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "11 - Office", showAlways: true },
+    { key: "facility", label: "Facility", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
+    { key: "rendering_provider", label: "Rendering provider / treating doctor", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
+    { key: "supervising_provider", label: "Supervising provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
+    { key: "referring_provider", label: "Referring provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
+    { key: "rendering_npi", label: "Provider NPI", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "10 digits", showAlways: true },
+    { key: "admission_date", label: "Admission date", module: "claim", sectionId: "sec-clm-details", inputType: "date", showAlways: true },
     { key: "client_name", label: "Patient / Insured Name", module: "claim", sectionId: "sec-clm-patient", inputType: "text", placeholder: "Patient Name", required: true, showAlways: true },
     { key: "patient_dob", label: "Patient DOB", module: "claim", sectionId: "sec-clm-patient", inputType: "date", showAlways: true },
+    { key: "patient_address", label: "Address", module: "claim", sectionId: "sec-clm-patient", inputType: "text", showAlways: true },
     { key: "client_phone", label: "Contact Phone", module: "claim", sectionId: "sec-clm-patient", inputType: "tel", placeholder: "+1 (555) 000-0000", showAlways: true },
     { key: "client_email", label: "Contact Email", module: "claim", sectionId: "sec-clm-patient", inputType: "email", placeholder: "patient@example.com", showAlways: true },
-    { key: "payer_name", label: "Insurance Payer", module: "claim", sectionId: "sec-clm-patient", inputType: "text", placeholder: "Blue Cross Blue Shield", required: true, showAlways: true },
-    { key: "policy_number", label: "Member / Policy ID", module: "claim", sectionId: "sec-clm-patient", inputType: "text", placeholder: "BCBS-9821420", required: true, showAlways: true },
-    { key: "group_number", label: "Group Number", module: "claim", sectionId: "sec-clm-patient", inputType: "text", placeholder: "GRP-00491", showAlways: true },
+    { key: "payer_name", label: "Insurance Payer", module: "claim", sectionId: "sec-clm-insurance", inputType: "text", placeholder: "Blue Cross Blue Shield", required: true, showAlways: true },
+    { key: "policy_number", label: "Member / Policy ID", module: "claim", sectionId: "sec-clm-insurance", inputType: "text", placeholder: "BCBS-9821420", required: true, showAlways: true },
+    { key: "group_number", label: "Group Number", module: "claim", sectionId: "sec-clm-insurance", inputType: "text", placeholder: "GRP-00491", showAlways: true },
     { key: "diagnosis_codes", label: "Primary Diagnosis (ICD-10)", module: "claim", sectionId: "sec-clm-billing", inputType: "text", placeholder: "J20.9, I10", showAlways: true },
     { key: "procedure_codes", label: "CPT / HCPCS Codes", module: "claim", sectionId: "sec-clm-billing", inputType: "text", placeholder: "99214, 71046", showAlways: true },
     { key: "provider_npi", label: "Billing Provider NPI", module: "claim", sectionId: "sec-clm-billing", inputType: "text", placeholder: "1932840192", showAlways: true },
@@ -2769,6 +2804,16 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       source: "system",
       fieldKeys: ["lead_source", "lead_score", "estimated_budget"],
       contactCategories: ["Lead"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-ad-lead-attribution",
+      title: "Ad Lead Attribution",
+      description: "Facebook, Instagram, and Google Ads attribution and form answers",
+      module: "client",
+      source: "system",
+      fieldKeys: ["ad_platform", "ad_form_name", "ad_campaign", "ad_set", "ad_name", "ad_consent", "ad_form_answers"],
+      contactCategories: ["Lead", "Patient"],
       createdAt: 0,
     },
     {
@@ -3045,54 +3090,21 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
     },
   ],
   claim: [
-    {
-      id: "sec-clm-details",
-      title: "Claim Details",
-      description: "Claim ID, service date, billed amount, and submission type",
-      module: "claim",
-      source: "system",
-      fieldKeys: [
-        "claim_number",
-        "service_date",
-        "billed_amount",
-        "claim_type",
-        "place_of_service",
-      ],
-      createdAt: 0,
-    },
-    {
-      id: "sec-clm-patient",
-      title: "Patient & Policy Information",
-      description: "Patient coordinates, insurance payer, and coverage policy",
-      module: "claim",
-      source: "system",
-      fieldKeys: [
-        "client_name",
-        "client_email",
-        "client_phone",
-        "patient_dob",
-        "payer_name",
-        "policy_number",
-        "group_number",
-      ],
-      createdAt: 0,
-    },
-    {
-      id: "sec-clm-billing",
-      title: "Billing & Diagnosis (ICD-10 / CPT)",
-      description: "Diagnosis codes, procedure codes, prior auth, and billing provider",
-      module: "claim",
-      source: "system",
-      fieldKeys: [
-        "diagnosis_codes",
-        "procedure_codes",
-        "provider_npi",
-        "prior_auth_number",
-        "allowed_amount",
-        "paid_amount",
-      ],
-      createdAt: 0,
-    },
+    { id: "sec-clm-links", title: "Patient & links", description: "Patient, appointment and encounters this claim bills", module: "claim", source: "system", fieldKeys: ["claim_client", "claim_appointment", "claim_encounters", "claim_invoice", "claim_region"], createdAt: 0 },
+    { id: "sec-clm-patient", title: "Patient", description: "Who the claim is for", module: "claim", source: "system", fieldKeys: ["client_name", "patient_dob", "client_phone", "client_email", "patient_address"], createdAt: 0 },
+    // The insurance, coding, preauth, approvals, queries, courier and closure sections show their own tables and uploads.
+    { id: "sec-clm-insurance", title: "Insurance", description: "Policy, payer and eligibility", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-details", title: "Visit & claim details", description: "Claim ID, service date, billed amount and providers", module: "claim", source: "system", fieldKeys: ["claim_number", "service_date", "billed_amount", "claim_type", "place_of_service", "facility", "rendering_provider", "supervising_provider", "referring_provider", "rendering_npi", "admission_date", "discharge_date"], createdAt: 0 },
+    { id: "sec-clm-coding", title: "Diagnosis and charges", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-preauth", title: "Preauth details", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-approvals", title: "Approvals", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-queries", title: "Queries", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-courier", title: "Courier", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+    { id: "sec-clm-closure", title: "Closure", module: "claim", source: "system", fieldKeys: [], createdAt: 0 },
+  ],
+  orgPayer: [
+    { id: "sec-opayer-details", title: "Payer details", module: "orgPayer", source: "system", fieldKeys: ["payer_name", "payer_edi_id", "payer_kind", "payer_region", "payer_address"], createdAt: 0 },
+    { id: "sec-opayer-contact", title: "Contact & submission", module: "orgPayer", source: "system", fieldKeys: ["payer_phone", "payer_email", "payer_preauth_email", "payer_hard_copy"], createdAt: 0 },
   ],
   payer: [
     { id: "sec-payer-coverage", title: "Coverage details", module: "payer", source: "system", fieldKeys: ["payer", "payer_id", "covers", "plan_type", "member_id", "group_number", "effective_date", "expiry_date", "priority"], createdAt: 0 },
@@ -3183,6 +3195,7 @@ function normalizeModuleKey(raw: any): Exclude<FieldModule, "deal"> {
   if (lower === "payment" || lower === "payments") return "payment";
   if (lower === "payer" || lower === "payers") return "payer";
   if (lower === "encounter" || lower === "encounters") return "encounter";
+  if (lower === "orgpayer" || lower === "claimpayer" || lower === "claimpayers") return "orgPayer";
   return "client";
 }
 
@@ -3385,6 +3398,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payment: [],
     payer: [],
     encounter: [],
+    orgPayer: [],
   };
 
   if (typeof window === "undefined") {
@@ -3410,6 +3424,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
         payment: [],
         payer: [],
         encounter: [],
+        orgPayer: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3469,6 +3484,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payment: [],
     payer: [],
     encounter: [],
+    orgPayer: [],
   };
 
   // Check legacy sessionStorage keys
@@ -3608,6 +3624,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payment: [],
     payer: [],
     encounter: [],
+    orgPayer: [],
   };
 
   if (typeof window === "undefined") {
@@ -3633,6 +3650,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
         payment: [],
         payer: [],
         encounter: [],
+        orgPayer: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3673,6 +3691,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payment: [],
     payer: [],
     encounter: [],
+    orgPayer: [],
   };
 
   const legacyRaw = sessionStorage.getItem("sectionRegistry_v1");

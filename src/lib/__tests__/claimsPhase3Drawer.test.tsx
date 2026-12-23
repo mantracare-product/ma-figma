@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router";
 import { describe, it, expect, beforeEach } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -153,14 +154,15 @@ describe("cards", () => {
 
 describe("payments tab", () => {
   const render = (c: Claim, payments: Payment[], over: Record<string, unknown> = {}) =>
-    renderToStaticMarkup(<ClaimPaymentsTab claim={c} payments={payments} readOnly={false} canFetch onChanged={() => {}} onMoveToPaid={() => {}} alreadyPaid={false} {...over} />);
-  it("shows the summary, rows and buttons", () => {
+    renderToStaticMarkup(<MemoryRouter><ClaimPaymentsTab claim={c} payments={payments} readOnly={false} canFetch onChanged={() => {}} onMoveToPaid={() => {}} alreadyPaid={false} {...over} /></MemoryRouter>);
+  // The tab is the invoice's Payments tab (same counters, table and Add Payment), plus the claim's own advice fetch
+  it("shows the counters, rows and buttons", () => {
     const html = render(claim({ finalApprovedAmount: 25000 }), [pay({ utr: "UTR1", tdsAmount: 500 })]);
-    for (const t of ["Final approved", "Received", "TDS", "Deductions", "Balance", "Add payment", "Fetch payment advice · 5", "UTR1"]) expect(html).toContain(t);
+    for (const t of ["TOTAL AMOUNT", "AMOUNT PAID", "BALANCE DUE", "CLIENT CREDIT", "Add Payment", "Fetch payment advice · 5", "UTR1"]) expect(html).toContain(t);
   });
   it("no buttons for a Mantra-managed claim", () => {
     const html = render(claim(), [], { readOnly: true });
-    expect(html).not.toContain("Add payment");
+    expect(html).not.toContain("Add Payment");
     expect(html).not.toContain("Fetch payment advice");
   });
 });

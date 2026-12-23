@@ -895,6 +895,20 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
   const fieldValues = useMemo(() => {
     const primaryProc = (selectedProcesses && selectedProcesses.length > 0) ? selectedProcesses[0] : "";
+    const attr = client.leadAttribution;
+    const attrValues = attr
+      ? {
+          ad_platform: `${attr.platform} (${attr.organicOrPaid})`,
+          ad_form_name: attr.formName || "",
+          ad_campaign: attr.campaign || "",
+          ad_set: attr.adSet || "",
+          ad_name: attr.ad || "",
+          ad_consent: attr.consent ? "Opted in" : attr.consentLabel || "No consent mapped",
+          ad_form_answers: (attr.formAnswers || [])
+            .map((a) => `${a.question}: ${a.answer}`)
+            .join("\n"),
+        }
+      : {};
     return {
       name: clientName,
       client_name: clientName,
@@ -910,9 +924,11 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       location: clientLocation,
       country: clientCountry,
       processes: selectedProcesses,
+      ...attrValues,
       ...dynamicFieldValues,
     };
   }, [
+    client.leadAttribution,
     clientName,
     clientContactType,
     clientEmail,
@@ -2853,75 +2869,6 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
-                {client.leadAttribution && (
-                  <div className="bg-surface rounded-xl border border-line p-4 shadow-xs space-y-3">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
-                          Ad Lead Details &amp; Attribution
-                        </span>
-                        {client.leadAttribution.isTestLead && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-secondary border border-line">
-                            Test Lead
-                          </span>
-                        )}
-                        {client.leadAttribution.isSimulated && !client.leadAttribution.isTestLead && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
-                            Simulated
-                          </span>
-                        )}
-                        {client.leadAttribution.isImported && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-muted border border-line">
-                            Imported (90d)
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          client.leadAttribution.consent
-                            ? "bg-success-50 text-success-fg-700-alt"
-                            : "bg-amber-50 text-amber-800 border border-amber-200"
-                        }`}
-                      >
-                        {client.leadAttribution.consent ? "Consent: Opted in" : client.leadAttribution.consentLabel || "No consent mapped"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                      <div className="rounded-lg bg-surface-subtle p-2 border border-line-subtle">
-                        <div className="text-[10px] font-semibold uppercase text-fg-muted">Platform</div>
-                        <div className="font-semibold text-fg mt-0.5 capitalize">{client.leadAttribution.platform} ({client.leadAttribution.organicOrPaid})</div>
-                      </div>
-                      <div className="rounded-lg bg-surface-subtle p-2 border border-line-subtle">
-                        <div className="text-[10px] font-semibold uppercase text-fg-muted">Form</div>
-                        <div className="font-semibold text-fg mt-0.5 truncate">{client.leadAttribution.formName || "-"}</div>
-                      </div>
-                      <div className="rounded-lg bg-surface-subtle p-2 border border-line-subtle">
-                        <div className="text-[10px] font-semibold uppercase text-fg-muted">Campaign</div>
-                        <div className="font-semibold text-fg mt-0.5 truncate">{client.leadAttribution.campaign || "-"}</div>
-                      </div>
-                      <div className="rounded-lg bg-surface-subtle p-2 border border-line-subtle">
-                        <div className="text-[10px] font-semibold uppercase text-fg-muted">Ad</div>
-                        <div className="font-semibold text-fg mt-0.5 truncate">{client.leadAttribution.ad || "-"}</div>
-                      </div>
-                    </div>
-
-                    {client.leadAttribution.formAnswers && client.leadAttribution.formAnswers.length > 0 && (
-                      <div className="pt-2 border-t border-line-subtle space-y-1.5">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Form Answers</div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {client.leadAttribution.formAnswers.map((ans, idx) => (
-                            <div key={idx} className="text-xs bg-surface-subtle/70 rounded-lg px-2.5 py-1.5 border border-line-subtle">
-                              <span className="text-fg-muted block text-[10px]">{ans.question}</span>
-                              <span className="font-medium text-fg">{ans.answer}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 <DraggableOverviewSections
                   mode="client"
                   client={client}

@@ -29,9 +29,10 @@ const MODULE_LABELS: Record<Exclude<FieldModule, "deal">, string> = {
   scribe: "AI Scribe Fields",
   payer: "Payer Fields",
   encounter: "Encounter Fields",
+  orgPayer: "Payer Fields",
 };
 
-const ALL_MODULES: Exclude<FieldModule, "deal">[] = ["client", "process", "appointment", "invoice", "claim", "payment", "call", "service", "organization", "teamMember", "payer", "encounter"];
+const ALL_MODULES: Exclude<FieldModule, "deal">[] = ["client", "process", "appointment", "invoice", "claim", "payment", "call", "service", "organization", "teamMember", "payer", "encounter", "orgPayer"];
 
 // Module → singular noun for prose labels
 const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: string; plural: string }> = {
@@ -47,6 +48,7 @@ const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: string; plur
   teamMember: { singular: "team member", plural: "team members" },
   payer: { singular: "payer", plural: "payers" },
   encounter: { singular: "encounter", plural: "encounters" },
+  orgPayer: { singular: "payer", plural: "payers" },
   scribe: { singular: "AI Scribe field", plural: "AI Scribe fields" },
 };
 

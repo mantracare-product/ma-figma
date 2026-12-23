@@ -47,6 +47,12 @@ import {
   claimMoney,
 } from "../../../lib/claimsStore";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
+import { FieldInputRenderer } from "../fields/FieldInputRenderer";
+import PremiumSelect from "../ui/PremiumSelect";
+import { boundFieldValues, claimPatchFromField, REGION_HIDDEN_FIELDS } from "../../../lib/claimFieldBinding";
+import { getEncounter, getEncountersForAppointment, getEncounterProcess } from "../../../lib/encountersStore";
+import InvoicePaymentsTab from "../invoices/InvoicePaymentsTab";
+import { fmtMoney as fmtUsdOrInr } from "../../../lib/regionMoney";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
@@ -61,17 +67,9 @@ import {
 import { useOrganization } from "../../context/OrganizationContext";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage } from "../../../lib/useProcessStore";
 import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/activityEngine";
-import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
-import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "../ui/dropdown-menu";
 import { toast } from "sonner";
 import { claimFieldValues, commitFieldValues } from "../../../lib/claimStageRules";
+import { statusForStage } from "../../../lib/claimStatus";
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
 import { withRaisedStage } from "../../../lib/claimRaise";
@@ -114,60 +112,11 @@ export interface ClaimDetailDrawerProps {
   initialWorkflowId?: string;
 }
 
-const DEFAULT_CLAIM_SECTIONS: OverviewSection[] = [
-  {
-    id: "sec-clm-details",
-    title: "Claim Details",
-    description: "Claim ID, service date, billed amount, and submission type",
-    iconName: "file-text",
-    source: "system",
-    module: "claim",
-    fieldKeys: [
-      "claim_number",
-      "service_date",
-      "billed_amount",
-      "claim_type",
-      "place_of_service",
-    ],
-  },
-  {
-    id: "sec-clm-patient",
-    title: "Patient & Policy Information",
-    description: "Patient coordinates, insurance payer, and coverage policy",
-    iconName: "user",
-    source: "system",
-    module: "claim",
-    fieldKeys: [
-      "client_name",
-      "client_email",
-      "client_phone",
-      "patient_dob",
-      "payer_name",
-      "policy_number",
-      "group_number",
-    ],
-  },
-  {
-    id: "sec-clm-billing",
-    title: "Billing & Diagnosis",
-    description: "Diagnosis codes, procedure codes, prior auth, and billing provider",
-    iconName: "table",
-    source: "system",
-    module: "claim",
-    fieldKeys: [
-      "provider_npi",
-      "prior_auth_number",
-      "allowed_amount",
-      "paid_amount",
-    ],
-  },
-];
-
-/** Fields added from Configure Sections need a section to live in. */
-const withExtraSection = (list: OverviewSection[]): OverviewSection[] =>
-  list.length > 0
-    ? [...list]
-    : [{ id: "sec-clm-extra", title: "Custom fields", description: "", iconName: "layers" as any, source: "custom", module: "claim", fieldKeys: [], isCustom: true }];
+/** The sections whose body is a table or an upload, not plain fields, and the card that draws each. */
+const SECTION_CARD: Record<string, CardId> = {
+  "sec-clm-insurance": "insurance", "sec-clm-coding": "coding", "sec-clm-preauth": "preauth", "sec-clm-approvals": "approvals",
+  "sec-clm-queries": "queries", "sec-clm-courier": "courier", "sec-clm-closure": "closure",
+};
 
 const createEmptyClaim = (seedRegion?: "IN" | "US", seedWorkflowId?: string): Claim => {
   const r = seedRegion || currentRegion();
@@ -249,7 +198,7 @@ export default function ClaimDetailDrawer({
   const { activeOrganization } = useOrganization();
   const { clients } = useClients();
   const { invoices, updateInvoice } = useInvoices();
-  const { getSectionsForOrg, getFieldsForOrg, getAllFields, addCustomSection, updateCustomSection } = useFieldRegistry();
+  const { getAllFields, getAllSections } = useFieldRegistry();
 
   const [requiredFieldsModalState, setRequiredFieldsModalState] = useState<{
     isOpen: boolean;
@@ -268,10 +217,6 @@ export default function ClaimDetailDrawer({
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
 
   // Field Management Modals
-  const [fieldManagerOpen, setFieldManagerOpen] = useState(false);
-  const [fieldManagerMode, setFieldManagerMode] = useState<"select" | "create">("select");
-  const [sectionDrawerOpen, setSectionDrawerOpen] = useState(false);
-  const [editingSection, setEditingSection] = useState<SectionDefinition | null>(null);
 
   // Live Claim state
   const [savedClaimId, setSavedClaimId] = useState<string | null>(null);
@@ -420,11 +365,8 @@ export default function ClaimDetailDrawer({
   }, [liveClaim, claimStages]);
 
   // Preauth details start closed, and open by themselves while the claim is at Docs or Preauth
-  const [preauthOverride, setPreauthOverride] = useState<boolean | undefined>(undefined);
-  useEffect(() => { setPreauthOverride(undefined); }, [currentClaimStage?.id, liveClaim?.id]);
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => { bodyRef.current?.scrollTo?.(0, 0); }, [activeTab]);
-  const preauthOpen = preauthOverride ?? ["docs_pending", "preauth"].includes(currentClaimStage?.systemCategory || "");
 
   // Client ID fallback
   const effectiveClientId = useMemo(() => {
@@ -442,85 +384,31 @@ export default function ClaimDetailDrawer({
     return `${patientName}_Claim_${dateStr}`;
   }, [liveClaim, isCreateMode]);
 
-  // Local storage key for custom section configuration
-  const claimSectionsStorageKey = useMemo(() => {
-    // v3: the built-in cards replaced the old default sections in both create and view modes
-    return `mantra_claim_sections_v3_${activeOrganization?.id || "default"}`;
-  }, [activeOrganization?.id]);
-
-  // Load custom sections without sec-clm-custom
-  const [claimSections, setClaimSections] = useState<OverviewSection[]>(() => {
-    try {
-      const saved = localStorage.getItem(claimSectionsStorageKey);
-      if (saved) {
-        const parsed: OverviewSection[] = JSON.parse(saved);
-        const filtered = parsed.filter((s) => s.id !== "sec-clm-custom");
-        if (filtered.length > 0) return filtered;
-      }
-    } catch { }
-    return [];
+  // Sections come from the field registry (module "claim"); only their order is kept per organization
+  const sectionOrderKey = `mantra_claim_section_order_v4_${activeOrganization?.id || "default"}`;
+  const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(sectionOrderKey) || "[]"); } catch { return []; }
   });
-
-  // Re-sync registered sections
+  const [registryTick, setRegistryTick] = useState(0);
   useEffect(() => {
-    try {
-      const registeredSecs = getSectionsForOrg("claim", activeOrganization);
-      if (registeredSecs && registeredSecs.length > 0) {
-        setClaimSections((prev) => {
-          const merged = prev.filter((s) => s.id !== "sec-clm-custom");
-          registeredSecs.forEach((rs) => {
-            if (!isCreateMode && rs.source !== "custom") return;
-            if (rs.id !== "sec-clm-custom" && !merged.some((s) => s.id === rs.id)) {
-              merged.push({
-                id: rs.id,
-                title: rs.title,
-                description: rs.description,
-                iconName: rs.iconName as any || "layers",
-                source: rs.source || "custom",
-                module: "claim",
-                fieldKeys: rs.fieldKeys || [],
-                isCustom: rs.source === "custom",
-              });
-            }
-          });
-          return merged;
-        });
-      }
-    } catch { }
-  }, [getSectionsForOrg, activeOrganization]);
-
-  const handleSectionsChange = (newSections: OverviewSection[]) => {
-    const cleaned = newSections.filter((s) => s.id !== "sec-clm-custom");
-    setClaimSections(cleaned);
-    try {
-      localStorage.setItem(claimSectionsStorageKey, JSON.stringify(cleaned));
-    } catch { }
-  };
-
-  // ── Overview cards: edits save straight onto the claim (or draft in create mode) ──
-  const cardsKey = `mantra_claim_cards_v2_${activeOrganization?.id || "default"}`;
-  const [cardsState, setCardsState] = useState<{ order: CardId[]; collapsed: Partial<Record<CardId, boolean>> }>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(cardsKey) || "null");
-      if (saved && Array.isArray(saved.order)) {
-        // New cards added later still appear: append any that the saved order does not know
-        const known: CardId[] = saved.order.filter((id: CardId) => DEFAULT_ORDER.includes(id));
-        return { order: [...known, ...DEFAULT_ORDER.filter((id) => !known.includes(id))], collapsed: saved.collapsed || {} };
-      }
-    } catch { }
-    return { order: DEFAULT_ORDER, collapsed: {} };
-  });
-  const saveCards = (next: typeof cardsState) => {
-    setCardsState(next);
-    try { localStorage.setItem(cardsKey, JSON.stringify(next)); } catch { }
-  };
-  const [dragging, setDragging] = useState<CardId | null>(null);
-  const dropOn = (target: CardId) => {
-    if (!dragging || dragging === target) return;
-    const order = cardsState.order.filter((id) => id !== dragging);
-    order.splice(order.indexOf(target), 0, dragging);
-    saveCards({ ...cardsState, order });
-    setDragging(null);
+    const bump = () => setRegistryTick((t) => t + 1);
+    window.addEventListener(SECTION_REGISTRY_EVENT, bump);
+    window.addEventListener(FIELD_REGISTRY_EVENT, bump);
+    return () => { window.removeEventListener(SECTION_REGISTRY_EVENT, bump); window.removeEventListener(FIELD_REGISTRY_EVENT, bump); };
+  }, []);
+  const registrySections = useMemo<OverviewSection[]>(() => {
+    const list = getAllSections("claim").map((sec) => ({
+      id: sec.id, title: sec.title, description: sec.description, iconName: (sec.iconName as any) || "layers",
+      source: sec.source || "custom", module: "claim" as const, fieldKeys: sec.fieldKeys || [], isCustom: sec.source !== "system",
+    })) as OverviewSection[];
+    const rank = (id: string) => { const i = sectionOrder.indexOf(id); return i < 0 ? 999 : i; };
+    return sectionOrder.length ? [...list].sort((x, y) => rank(x.id) - rank(y.id)) : list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [getAllSections, registryTick, sectionOrder]);
+  const handleSectionsChange = (next: OverviewSection[]) => {
+    const ids = next.map((x) => x.id);
+    setSectionOrder(ids);
+    try { localStorage.setItem(sectionOrderKey, JSON.stringify(ids)); } catch { }
   };
 
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -677,6 +565,8 @@ export default function ClaimDetailDrawer({
   }, [liveClaim, isCreateMode]);
 
   const handleFieldValueChange = (key: string, value: any) => {
+    const boundPatch = claimPatchFromField(key, value);
+    if (boundPatch) { patchClaim(boundPatch); return; }
     setFieldValues((prev) => {
       const next = { ...prev, [key]: value };
       if (!isCreateMode && liveClaim?.id) {
@@ -1009,7 +899,115 @@ export default function ClaimDetailDrawer({
   };
   const docCount = liveClaim.claimDocuments?.length || 0;
   const visible = visibleCards(liveClaim, stageIsLost);
-  const wide: CardId[] = ["coding", "preauth", "queries"];
+  const lockAll = !effectiveCreateMode && mantraManaged;
+  const hiddenKeys = REGION_HIDDEN_FIELDS[liveClaim.region === "IN" ? "IN" : "US"];
+  const shownSections = registrySections
+    .filter((sec) => { const card = SECTION_CARD[sec.id]; return !card || visible.includes(card); })
+    .map((sec) => ({ ...sec, fieldKeys: sec.fieldKeys.filter((k) => !hiddenKeys.has(k) && !(k === "claim_region" && !effectiveCreateMode)) }));
+  const overviewValues = { ...fieldValues, ...boundFieldValues(liveClaim) };
+  const overviewReadOnly = lockAll
+    ? shownSections.flatMap((x) => x.fieldKeys)
+    : [...(effectiveCreateMode ? [] : ["claim_client", "claim_region"]), ...(liveClaim.encounterIds?.length ? ["billed_amount"] : [])];
+
+  const pickClient = (cid: string) => {
+    const c = clients.find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const pol = getPoliciesForClient(c.id)[0];
+    const payer = pol ? [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId) : undefined;
+    patchClaim({
+      patientId: c.id, patientName: c.name, patientPhone: c.phone || "", patientEmail: c.email || "",
+      appointmentId: undefined, appointmentTitle: undefined, invoiceId: undefined, invoiceNumber: undefined, encounterIds: undefined,
+      ...(pol ? {
+        insuranceId: pol.id,
+        payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" as const },
+        insuredId: pol.policyNo, tpaName: pol.tpaName,
+      } : {}),
+    });
+  };
+  const unlinkAppointment = () => patchClaim({ appointmentId: undefined, appointmentTitle: undefined, encounterIds: undefined });
+  const changeWorkflow = (wfId: string) => {
+    const wf = getClaimWorkflows().find((w) => w.id === wfId);
+    if (!wf || wf.id === liveClaim.workflowId) return;
+    const first = wf.stages[0];
+    if (effectiveCreateMode) { patchClaim({ workflowId: wf.id }); return; }
+    const base = getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim;
+    const next: Claim = { ...base, workflowId: wf.id, currentStageId: first?.id, statusLabel: first?.name || base.statusLabel, status: statusForStage(first, base.status, first?.name || base.statusLabel), updatedAt: new Date().toISOString() };
+    saveClaim(next);
+    setLiveClaim(next);
+    toast.success(`Workflow changed to ${wf.name}`);
+  };
+
+  // Client, appointment and encounters. The fields come from the registry; only the choices are filled in here.
+  const renderLinks = () => {
+    const fieldOf = (k: string) => getAllFields("claim").find((f) => f.key === k);
+    const encProc = getEncounterProcess();
+    const apptEncounters = liveClaim.appointmentId ? getEncountersForAppointment(String(liveClaim.appointmentId)) : [];
+    const encById = new Map<string, any>(apptEncounters.map((e) => [e.id, e]));
+    (liveClaim.encounterIds || []).forEach((id) => { if (!encById.has(id)) { const e = getEncounter(id); if (e) encById.set(id, e); } });
+    const stageName = (e: any) => encProc.stages.find((x) => x.id === e.stageId)?.name || "";
+    const opt = (value: string, label: string, i: number) => ({ id: i + 1, label, value });
+    const choices: Record<string, Array<{ id: number; label: string; value: string }>> = {
+      claim_client: clients.map((c, i) => opt(String(c.id), `${c.name}${c.phone ? ` · ${c.phone}` : ""}`, i)),
+      claim_appointment: clientAppointments.map((a, i) => opt(String(a.id), `${a.title || a.serviceName || "Visit"} · ${a.date}`, i)),
+      claim_encounters: Array.from(encById.values()).map((e, i) => opt(e.id, `${e.id} · ${e.type} · ${e.providerName}${stageName(e) ? ` · ${stageName(e)}` : ""}`, i)),
+      claim_invoice: clientInvoices.map((i, n) => opt(String(i.id), `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}`, n)),
+    };
+    // A linked record that is not in the list (a sample claim, an older client) still shows by name
+    const ensure = (k: string, value: string, label?: string) => {
+      if (value && !choices[k].some((o) => o.value === value)) choices[k] = [...choices[k], opt(value, label || value, choices[k].length)];
+    };
+    ensure("claim_client", liveClaim.patientId ? String(liveClaim.patientId) : "", liveClaim.patientName);
+    ensure("claim_appointment", liveClaim.appointmentId ? String(liveClaim.appointmentId) : "", liveClaim.appointmentTitle);
+    ensure("claim_invoice", liveClaim.invoiceId || "", liveClaim.invoiceNumber);
+    const values: Record<string, any> = {
+      claim_client: liveClaim.patientId ? String(liveClaim.patientId) : "",
+      claim_appointment: liveClaim.appointmentId ? String(liveClaim.appointmentId) : "",
+      claim_encounters: liveClaim.encounterIds || [],
+      claim_invoice: liveClaim.invoiceId || "",
+      claim_region: liveClaim.region,
+    };
+    const change = (k: string, v: any) => {
+      if (k === "claim_client") pickClient(v);
+      else if (k === "claim_appointment") (v ? linkAppointment(String(v)) : unlinkAppointment());
+      else if (k === "claim_encounters") patchClaim({ encounterIds: (v as string[]).length ? v : undefined });
+      else if (k === "claim_invoice") { if (v) linkInvoice(String(v)); }
+      else if (k === "claim_region") {
+        const r = v as "IN" | "US";
+        const nextPayer = (r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0];
+        patchClaim({ region: r, claimType: r === "IN" ? (liveClaim.claimType || "Cashless") : undefined, payer: { id: nextPayer.id, name: nextPayer.name, payerId: nextPayer.payerId, type: nextPayer.type } });
+        setPickedInsurance(false);
+      }
+    };
+    const keys = shownSections.find((x) => x.id === "sec-clm-links")?.fieldKeys || [];
+    return (
+      <div className="grid grid-cols-1 gap-y-4 px-2" data-testid="claim-links-section">
+        {keys.map((k) => {
+          const f = fieldOf(k);
+          if (!f) return null;
+          const dynamic = k in choices;
+          return (
+            <div key={k}>
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">
+                {f.label}{f.required ? <span className="text-danger-fg-500"> *</span> : null}
+              </label>
+              <FieldInputRenderer
+                field={(dynamic ? { ...f, options: choices[k] } : f) as any}
+                value={values[k]}
+                onChange={(v: any) => change(k, v)}
+                disabled={overviewReadOnly.includes(k) || (k === "claim_encounters" && !liveClaim.appointmentId)}
+              />
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+  const renderClaimSection = (section: OverviewSection): React.ReactNode => {
+    if (section.id === "sec-clm-links") return renderLinks();
+    const card = SECTION_CARD[section.id];
+    // px-2 lines these bodies up with the fields of the plain sections
+    return card ? <div className="px-2"><CardBody id={card} ctx={cardsCtx} /></div> : null;
+  };
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-200">
@@ -1047,21 +1045,15 @@ export default function ClaimDetailDrawer({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span
-              className="inline-flex h-7 items-center rounded-full border border-line bg-surface-subtle px-2.5 text-[11px] font-semibold text-fg-tertiary"
-              data-testid="claim-readiness-chip"
-            >
-              {readiness.done}/{readiness.total} details
-            </span>
-            <LinkChip
-              label="Invoice" value={liveClaim.invoiceNumber || liveClaim.invoiceId} addLabel="Link invoice" disabled={!effectiveCreateMode && mantraManaged}
-              options={clientInvoices.map((i) => ({ value: i.id, label: `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}` }))}
-              onPick={linkInvoice}
-            />
-            <LinkChip
-              label="Appointment" value={liveClaim.appointmentTitle || liveClaim.appointmentId} addLabel="Link appointment" disabled={!effectiveCreateMode && mantraManaged}
-              options={clientAppointments.map((a) => ({ value: String(a.id), label: `${a.title || a.serviceName || "Visit"} · ${a.date}` }))}
-              onPick={linkAppointment}
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Workflow</span>
+            <PremiumSelect
+              size="sm"
+              ariaLabel="Claim workflow"
+              value={insuranceProcess.id}
+              options={getClaimWorkflows().map((w) => ({ value: w.id, label: w.name }))}
+              disabled={!!liveClaim.raisedAt}
+              className="!w-auto min-w-[200px]"
+              onChange={changeWorkflow}
             />
           </div>
         </div>
@@ -1125,54 +1117,6 @@ export default function ClaimDetailDrawer({
             </button>
           </div>
 
-          {/* Manage Fields & Custom Sections Dropdown */}
-          {activeTab === "overview" && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="h-7 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Settings className="w-3 h-3 text-fg-muted" />
-                  <span>Configure Sections</span>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 bg-surface border border-line shadow-lg rounded-xl py-1">
-                <DropdownMenuItem
-                  onClick={() => {
-                    setFieldManagerMode("select");
-                    setFieldManagerOpen(true);
-                  }}
-                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
-                >
-                  <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
-                  <span>Add Registered Fields</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    setFieldManagerMode("create");
-                    setFieldManagerOpen(true);
-                  }}
-                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
-                >
-                  <Plus className="w-3.5 h-3.5 text-success-fg-600" />
-                  <span>Create Custom Field</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="my-1 border-line-subtle" />
-                <DropdownMenuItem
-                  onClick={() => {
-                    setEditingSection(null);
-                    setSectionDrawerOpen(true);
-                  }}
-                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
-                >
-                  <Layers className="w-3.5 h-3.5 text-accent-purple-fg-600" />
-                  <span>Add New Section</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
 
         {/* ── Scrollable Body Area ── */}
@@ -1189,116 +1133,26 @@ export default function ClaimDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
-                  {effectiveCreateMode && (
-                    <ClaimCard id="start-from" title="Start from">
-                      <Grid>
-                        <SelectField
-                          label="Client"
-                          value={liveClaim.patientId}
-                          placeholder="Choose client"
-                          options={clients.map((c) => ({
-                            value: c.id,
-                            label: `${c.name}${c.phone ? ` · ${c.phone}` : ""}`,
-                          }))}
-                          onCommit={(cid) => {
-                            const c = clients.find((x) => String(x.id) === String(cid));
-                            if (!c) return;
-                            const pols = getPoliciesForClient(c.id);
-                            const pol = pols[0];
-                            const payer = pol ? [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId) : undefined;
-                            patchClaim({
-                              patientId: c.id,
-                              patientName: c.name,
-                              patientPhone: c.phone || "",
-                              patientEmail: c.email || "",
-                              ...(pol
-                                ? {
-                                    insuranceId: pol.id,
-                                    payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" },
-                                    insuredId: pol.policyNo,
-                                    tpaName: pol.tpaName,
-                                  }
-                                : {}),
-                            });
-                          }}
-                        />
-                        <SelectField
-                          label="Appointment"
-                          value={liveClaim.appointmentId}
-                          placeholder="Optional"
-                          options={clientAppointments.map((a) => ({
-                            value: String(a.id),
-                            label: `${a.title || a.serviceName || "Visit"} · ${a.date}`,
-                          }))}
-                          onCommit={linkAppointment}
-                        />
-                        <SelectField
-                          label="Invoice"
-                          value={liveClaim.invoiceId}
-                          placeholder="Optional"
-                          options={clientInvoices.map((i) => ({
-                            value: i.id,
-                            label: `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}`,
-                          }))}
-                          onCommit={linkInvoice}
-                        />
-                        <SegToggle<"IN" | "US"> label="Region" value={liveClaim.region as "IN" | "US"} testId="region-toggle"
-                          options={[{ value: "IN", label: "India · ₹" }, { value: "US", label: "US · $" }]}
-                          onPick={(r) => {
-                            const nextPayer = (r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0];
-                            patchClaim({
-                              region: r,
-                              claimType: r === "IN" ? (liveClaim.claimType || "Cashless") : undefined,
-                              payer: { id: nextPayer.id, name: nextPayer.name, payerId: nextPayer.payerId, type: nextPayer.type },
-                            });
-                            setPickedInsurance(false);
-                          }} />
-                        <SegToggle<"mantra" | "self"> label="Handled by" testId="handled-by" value={mantraManaged ? "mantra" : "self"}
-                          options={[{ value: "mantra", label: "Mantra" }, { value: "self", label: "You" }]}
-                          onPick={(hb) => {
-                            const wf = defaultWorkflowFor(liveClaim.region === "IN" ? liveClaim.claimType : undefined, getClaimWorkflows(), hb);
-                            if (wf) patchClaim({ workflowId: wf.id });
-                          }} />
-                      </Grid>
-                    </ClaimCard>
-                  )}
                   {!effectiveCreateMode && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
                   {!effectiveCreateMode && <NextStepCard claim={liveClaim} payments={payments} stage={currentClaimStage} mantra={mantraManaged} />}
-                  <MoneyStrip claim={liveClaim} payments={payments} />
-                  <div className={`grid gap-5 ${isActivityCollapsed ? "grid-cols-2" : "grid-cols-1"}`}>
-                    {cardsState.order.filter((id) => visible.includes(id)).map((id) => (
-                      <div key={id} className={wide.includes(id) ? "col-span-full" : ""}>
-                        <ClaimCard
-                          id={id}
-                          title={CARD_TITLES[id]}
-                          collapsed={id === "preauth" ? !preauthOpen : cardsState.collapsed[id] === true}
-                          right={id === "preauth" ? <span className="text-xs font-semibold tabular-nums text-fg-muted" data-testid="preauth-count">{preauthCount(liveClaim).join("/")}</span> : undefined}
-                          onToggle={() => (id === "preauth" ? setPreauthOverride(!preauthOpen) : saveCards({ ...cardsState, collapsed: { ...cardsState.collapsed, [id]: !cardsState.collapsed[id] } }))}
-                          drag={{ onStart: () => setDragging(id), onOver: () => {}, onDrop: () => dropOn(id) }}
-                        >
-                          <CardBody id={id} ctx={cardsCtx} />
-                        </ClaimCard>
-                      </div>
-                    ))}
-                  </div>
-                  {claimSections.some((s) => s.fieldKeys.length > 0) && (
                   <DraggableOverviewSections
                     mode="claim"
                     customFieldsModule="claim"
-                    pipelineStages={claimStages.map((s) => s.name)}
-                    sections={claimSections}
+                    pipelineStages={claimStages.map((st) => st.name)}
+                    sections={shownSections}
                     onSectionsChange={handleSectionsChange}
-                    fieldValues={fieldValues}
+                    fieldValues={overviewValues}
                     onFieldValueChange={handleFieldValueChange}
+                    readOnlyKeys={overviewReadOnly}
+                    renderCustomSection={renderClaimSection}
                     client={{
                       id: effectiveClientId,
                       name: liveClaim.patientName || "",
                       phone: liveClaim.patientPhone || "",
-                      email: fieldValues.client_email || "",
+                      email: liveClaim.patientEmail || "",
                     }}
                     columns={isActivityCollapsed ? 2 : 1}
                   />
-                  )}
                 </motion.div>
 
                 {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
@@ -1408,88 +1262,6 @@ export default function ClaimDetailDrawer({
           </div>
         )}
 
-        {/* ── Field Management Modals (Shared Architecture) ── */}
-        {fieldManagerOpen && fieldManagerMode === "select" && (
-          <SelectFieldsModal
-            initiallySelected={claimSections.flatMap((s) => s.fieldKeys)}
-            onlyModules={["claim"]}
-            onClose={() => setFieldManagerOpen(false)}
-            onApply={(selectedKeys) => {
-              setClaimSections((prev) => {
-                const updated = withExtraSection(prev);
-                let targetSec = updated[0];
-                if (targetSec) {
-                  const existing = new Set(targetSec.fieldKeys);
-                  selectedKeys.forEach((k) => existing.add(k));
-                  targetSec.fieldKeys = Array.from(existing);
-                }
-                handleSectionsChange(updated);
-                return updated;
-              });
-              setFieldManagerOpen(false);
-              toast.success("Fields added to claim overview");
-            }}
-          />
-        )}
-
-        {fieldManagerOpen && fieldManagerMode === "create" && (
-          <CreateFieldModal
-            lockModule="claim"
-            isAdmin={false}
-            onClose={() => setFieldManagerOpen(false)}
-            onCreated={(newField) => {
-              setClaimSections((prev) => {
-                const updated = withExtraSection(prev);
-                let targetSec = updated[0];
-                if (targetSec) {
-                  targetSec.fieldKeys = Array.from(new Set([...(targetSec.fieldKeys || []), newField.key]));
-                }
-                handleSectionsChange(updated);
-                return updated;
-              });
-              setFieldManagerOpen(false);
-              toast.success(`Custom field "${newField.label}" added to claim overview`);
-            }}
-          />
-        )}
-
-        {sectionDrawerOpen && (
-          <AdminSectionDrawer
-            section={editingSection}
-            initialModule="claim"
-            onClose={() => {
-              setSectionDrawerOpen(false);
-              setEditingSection(null);
-            }}
-            onSaved={(savedSection) => {
-              if (editingSection) {
-                (updateCustomSection as any)("claim", savedSection.id, savedSection);
-                setClaimSections((prev) =>
-                  prev.map((s) => (s.id === savedSection.id ? { ...s, title: savedSection.title } : s))
-                );
-                toast.success("Section updated successfully");
-              } else {
-                (addCustomSection as any)("claim", savedSection);
-                setClaimSections((prev) => [
-                  ...prev,
-                  {
-                    id: savedSection.id,
-                    title: savedSection.title,
-                    description: savedSection.description,
-                    iconName: savedSection.iconName as any,
-                    source: "custom",
-                    module: "claim",
-                    fieldKeys: [],
-                  },
-                ]);
-                toast.success("New section added to claim overview");
-              }
-              setSectionDrawerOpen(false);
-              setEditingSection(null);
-            }}
-          />
-        )}
-
         {/* Required Fields Modal when stage changes */}
         <RequiredFieldsModal
           isOpen={requiredFieldsModalState.isOpen}
@@ -1518,40 +1290,6 @@ export default function ClaimDetailDrawer({
           }}
         />
       </div>
-    </div>
-  );
-}
-
-/** `Invoice: INV-1042` when linked, `+ Link invoice` when not. Picking from the list links it. */
-function LinkChip({ label, value, addLabel, options, onPick, disabled }: {
-  label: string; value?: string; addLabel: string; options: Array<{ value: string; label: string }>; onPick: (v: string) => void; disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const linked = !!value;
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => setOpen((o) => !o)}
-                data-testid={`link-${label.toLowerCase()}`}
-        className={`inline-flex h-7 items-center rounded-full border px-3 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
-          linked ? "border-line bg-surface text-fg-secondary hover:bg-surface-subtle" : "border-primary-200 bg-primary-50 text-primary-fg-700 hover:bg-primary-100 hover:border-primary-300"
-        }`}
-      >
-        {linked ? `${label}: ${value}` : `+ ${addLabel}`}
-      </button>
-      {open && (
-        <div className="absolute right-0 top-8 z-30 w-64 rounded-xl border border-line bg-surface py-1 shadow-lg">
-          {options.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-fg-subtle">None for this client</p>
-          ) : options.map((o) => (
-            <button key={o.value} type="button" onClick={() => { onPick(o.value); setOpen(false); }} className="block w-full truncate px-3 py-2 text-left text-xs text-fg-secondary hover:bg-surface-subtle cursor-pointer">
-              {o.label}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

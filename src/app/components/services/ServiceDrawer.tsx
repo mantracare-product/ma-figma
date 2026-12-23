@@ -6,6 +6,7 @@ import {
   Users, UserCheck, UserPlus, X, CreditCard, ShieldCheck, Video
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
+import { InfoTooltip } from "../help/InfoTooltip";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
 import CPTCodeInput from "../ui/CPTCodeInput";
 import { codeSystemOf } from "../../../lib/servicesStore";
@@ -315,7 +316,7 @@ export default function ServiceDrawer({
         defaultModifiers: service.defaultModifiers ?? [],
         defaultUnits: service.defaultUnits ?? 1,
         billTo: service.billTo ?? "medical",
-        priorAuthRequired: !!service.priorAuthRequired,
+        priorAuthRequired: service.priorAuthRequired ? "Yes" : "No",
         description: service.description || "",
         duration: sDuration,
         slotDuration: sDuration,
@@ -479,7 +480,7 @@ export default function ServiceDrawer({
       defaultModifiers: noCode ? [] : ((fieldValues["defaultModifiers"] as string[]) || []),
       defaultUnits: Number(fieldValues["defaultUnits"]) > 0 ? Number(fieldValues["defaultUnits"]) : 1,
       billTo: (fieldValues["billTo"] || undefined) as Service["billTo"],
-      priorAuthRequired: fieldValues["priorAuthRequired"] === "yes" || fieldValues["priorAuthRequired"] === true,
+      priorAuthRequired: String(fieldValues["priorAuthRequired"] || "").toLowerCase() === "yes" || fieldValues["priorAuthRequired"] === true,
     };
     const customFields: Record<string, any> = {};
     Object.entries(fieldValues).forEach(([k, v]) => {
@@ -648,33 +649,140 @@ export default function ServiceDrawer({
     );
   };
 
-  /** Billing codes: the fields come from the registry; Code uses the code picker, filtered by code system. */
+  /** Billing codes: stacked vertically with human-readable labels, tooltips, and dropdown for Pre-Auth Required. */
   const renderBillingSection = (section: OverviewSection) => {
     if (section.id !== "sec-service-billing") return null;
     const byKey = new Map(getAllFields("service").map((f) => [f.key, f]));
     const sys = (fieldValues["codeSystem"] || "CPT") as CodeSystemName;
     const set = (k: string, v: any) => setFieldValues((prev) => ({ ...prev, [k]: v }));
-    const labelOf = (k: string) => (
-      <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-fg-muted">
-        {byKey.get(k)?.label || k}{byKey.get(k)?.required && !(k === "cptCode" && sys === "None") ? <span className="text-danger-fg-500"> *</span> : null}
-      </label>
-    );
-    const field = (k: string) => (
-      <div key={k}>
-        {labelOf(k)}
-        <FieldInputRenderer field={byKey.get(k) as any} value={fieldValues[k] ?? ""} onChange={(v) => set(k, v)} />
-      </div>
-    );
+
+    const BILLING_LABELS: Record<string, { label: string; tooltip: string }> = {
+      codeSystem: {
+        label: "Code System",
+        tooltip: "Select the billing code system (CPT, HCPCS, CDT, or None).",
+      },
+      cptCode: {
+        label: "CPT / Service Code",
+        tooltip: "Standard procedure or service code copied onto encounters and claims.",
+      },
+      defaultModifiers: {
+        label: "Default Modifiers",
+        tooltip: "Default billing modifiers (e.g. RT, LT, 25, 59) pre-filled for this service.",
+      },
+      defaultUnits: {
+        label: "Default Units",
+        tooltip: "Default number of units billed per encounter.",
+      },
+      billTo: {
+        label: "Bill To",
+        tooltip: "Default payer type (Medical, Vision, Dental, or Patient).",
+      },
+      priorAuthRequired: {
+        label: "Pre-Auth Required",
+        tooltip: "Whether insurance prior authorization is required before rendering this service.",
+      },
+    };
+
+    const labelOf = (k: string) => {
+      const reg = byKey.get(k);
+      const fallback = BILLING_LABELS[k];
+      const text = reg?.label && reg.label !== k ? reg.label : fallback?.label || k;
+      const tip = reg?.tooltip || fallback?.tooltip;
+      return (
+        <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-fg-muted">
+          <span>
+            {text}
+            {reg?.required && !(k === "cptCode" && sys === "None") ? (
+              <span className="text-danger-fg-500"> *</span>
+            ) : null}
+          </span>
+          {tip && <InfoTooltip text={tip} />}
+        </label>
+      );
+    };
+
+    const BILLING_FALLBACK_FIELDS: Record<string, any> = {
+      codeSystem: {
+        key: "codeSystem",
+        label: "Code System",
+        module: "service",
+        inputType: "select",
+        required: true,
+        options: ["CPT", "HCPCS", "CDT", "None"].map((v, i) => ({ id: i + 1, label: v, value: v })),
+      },
+      defaultModifiers: {
+        key: "defaultModifiers",
+        label: "Default Modifiers",
+        module: "service",
+        inputType: "multiselect",
+        options: ["RT", "LT", "25", "26", "TC", "50", "59", "GT"].map((v, i) => ({ id: i + 1, label: v, value: v })),
+      },
+      defaultUnits: {
+        key: "defaultUnits",
+        label: "Default Units",
+        module: "service",
+        inputType: "number",
+        placeholder: "1",
+      },
+      billTo: {
+        key: "billTo",
+        label: "Bill To",
+        module: "service",
+        inputType: "select",
+        options: [
+          { id: 1, label: "Medical", value: "medical" },
+          { id: 2, label: "Vision", value: "vision" },
+          { id: 3, label: "Dental", value: "dental" },
+          { id: 4, label: "Patient", value: "patient" },
+        ],
+      },
+      priorAuthRequired: {
+        key: "priorAuthRequired",
+        label: "Pre-Auth Required",
+        module: "service",
+        inputType: "select",
+        options: [
+          { id: 1, label: "No (Not Required)", value: "No" },
+          { id: 2, label: "Yes (Required)", value: "Yes" },
+        ],
+      },
+    };
+
+    const field = (k: string) => {
+      const reg = byKey.get(k);
+      const fb = BILLING_FALLBACK_FIELDS[k];
+      const resolvedField =
+        k === "priorAuthRequired"
+          ? { ...(reg || fb), ...fb }
+          : reg && (reg.inputType === fb?.inputType || !fb)
+          ? reg
+          : { ...(reg || {}), ...fb };
+      const rawVal =
+        k === "priorAuthRequired"
+          ? typeof fieldValues[k] === "boolean"
+            ? fieldValues[k]
+              ? "Yes"
+              : "No"
+            : fieldValues[k] || "No"
+          : fieldValues[k] ?? "";
+      return (
+        <div key={k}>
+          {labelOf(k)}
+          <FieldInputRenderer field={resolvedField as any} value={rawVal} onChange={(v) => set(k, v)} />
+        </div>
+      );
+    };
+
     return (
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {field("codeSystem")}
-        {sys !== "None" ? (
+        {sys !== "None" && (
           <div>
             {labelOf("cptCode")}
             <CPTCodeInput value={String(fieldValues["cptCode"] || "")} system={sys} onChange={(code) => set("cptCode", code)} />
           </div>
-        ) : <div />}
-        {sys !== "None" ? field("defaultModifiers") : <div />}
+        )}
+        {sys !== "None" && field("defaultModifiers")}
         {field("defaultUnits")}
         {field("billTo")}
         {field("priorAuthRequired")}

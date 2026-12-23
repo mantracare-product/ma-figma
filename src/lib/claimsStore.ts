@@ -21,6 +21,10 @@ export interface ClaimPayer {
   type: "Commercial" | "Medicare" | "Medicaid" | "Private";
   address?: string;
   contactPhone?: string;
+  contactEmail?: string;
+  /** Where preauth requests go. */
+  preauthEmail?: string;
+  hardCopyRequired?: boolean;
 }
 
 export interface ClaimServiceLine {
@@ -262,26 +266,26 @@ export interface ClaimActivityItem {
 }
 
 export const POPULAR_PAYERS: ClaimPayer[] = [
-  { id: "payer-bcbs", name: "Blue Cross Blue Shield", payerId: "00060", type: "Commercial", address: "PO Box 2624, Chicago, IL 60690", contactPhone: "1-800-262-2583" },
-  { id: "payer-aetna", name: "Aetna Health Plans", payerId: "60054", type: "Commercial", address: "PO Box 14079, Lexington, KY 40512", contactPhone: "1-800-872-3862" },
-  { id: "payer-uhc", name: "UnitedHealthcare (Optum)", payerId: "87726", type: "Commercial", address: "PO Box 30555, Salt Lake City, UT 84130", contactPhone: "1-877-842-3210" },
-  { id: "payer-cigna", name: "Cigna Healthcare", payerId: "62308", type: "Commercial", address: "PO Box 182223, Chattanooga, TN 37422", contactPhone: "1-800-882-4462" },
-  { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" },
-  { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" },
-  { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" },
+  { id: "payer-bcbs", name: "Blue Cross Blue Shield", payerId: "00060", type: "Commercial", address: "PO Box 2624, Chicago, IL 60690", contactPhone: "1-800-262-2583" , contactEmail: "claims@bcbs.example.com" },
+  { id: "payer-aetna", name: "Aetna Health Plans", payerId: "60054", type: "Commercial", address: "PO Box 14079, Lexington, KY 40512", contactPhone: "1-800-872-3862" , contactEmail: "claims@aetna.example.com" },
+  { id: "payer-uhc", name: "UnitedHealthcare (Optum)", payerId: "87726", type: "Commercial", address: "PO Box 30555, Salt Lake City, UT 84130", contactPhone: "1-877-842-3210" , contactEmail: "claims@uhc.example.com" },
+  { id: "payer-cigna", name: "Cigna Healthcare", payerId: "62308", type: "Commercial", address: "PO Box 182223, Chattanooga, TN 37422", contactPhone: "1-800-882-4462" , contactEmail: "claims@cigna.example.com" },
+  { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" , contactEmail: "claims@medicare.example.gov" },
+  { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" , contactEmail: "claims@medicaid.example.gov" },
+  { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" , contactEmail: "claims@humana.example.com" },
   // Vision plan. The EDI payer id is left empty on purpose until a biller supplies the real one.
-  { id: "payer-vsp", name: "VSP Vision Care", payerId: "", type: "Commercial" },
+  { id: "payer-vsp", name: "VSP Vision Care", payerId: "", type: "Commercial", address: "PO Box 997105, Sacramento, CA 95899", contactPhone: "1-800-615-1883", contactEmail: "claims@vsp.example.com" },
 ];
 
 export const INDIA_PAYERS: ClaimPayer[] = [
-  { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" },
-  { id: "in-hdfc", name: "HDFC Ergo", payerId: "HDFC", type: "Private" },
-  { id: "in-medi", name: "Medi Assist (TPA)", payerId: "MEDI", type: "Private" },
-  { id: "in-icici", name: "ICICI Lombard", payerId: "ICICI", type: "Private" },
-  { id: "in-niva", name: "Niva Bupa", payerId: "NIVA", type: "Private" },
-  { id: "in-care", name: "Care Health", payerId: "CARE", type: "Private" },
-  { id: "in-paramount", name: "Paramount (TPA)", payerId: "PARA", type: "Private" },
-  { id: "in-pmjay", name: "Ayushman Bharat (PM-JAY)", payerId: "PMJAY", type: "Medicaid" },
+  { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" , address: "Star Health and Allied Insurance, Chennai, Tamil Nadu 600034", contactPhone: "1800-425-2255", contactEmail: "claims@star.example.in" },
+  { id: "in-hdfc", name: "HDFC Ergo", payerId: "HDFC", type: "Private" , address: "HDFC ERGO General Insurance, Mumbai, Maharashtra 400001", contactPhone: "1800-266-0700", contactEmail: "claims@hdfcergo.example.in" },
+  { id: "in-medi", name: "Medi Assist (TPA)", payerId: "MEDI", type: "Private" , address: "Medi Assist TPA, Bengaluru, Karnataka 560100", contactPhone: "1800-419-0000", contactEmail: "claims@mediassist.example.in" },
+  { id: "in-icici", name: "ICICI Lombard", payerId: "ICICI", type: "Private" , address: "ICICI Lombard General Insurance, Mumbai, Maharashtra 400025", contactPhone: "1800-266-9725", contactEmail: "claims@icici.example.in" },
+  { id: "in-niva", name: "Niva Bupa", payerId: "NIVA", type: "Private" , address: "Niva Bupa Health Insurance, New Delhi 110001", contactPhone: "1800-102-4488", contactEmail: "claims@niva.example.in" },
+  { id: "in-care", name: "Care Health", payerId: "CARE", type: "Private" , address: "Care Health Insurance, Gurugram, Haryana 122002", contactPhone: "1800-102-4477", contactEmail: "claims@care.example.in" },
+  { id: "in-paramount", name: "Paramount (TPA)", payerId: "PARA", type: "Private" , address: "Paramount Health Services TPA, Mumbai, Maharashtra 400070", contactPhone: "1800-22-8888", contactEmail: "claims@paramount.example.in" },
+  { id: "in-pmjay", name: "Ayushman Bharat (PM-JAY)", payerId: "PMJAY", type: "Medicaid" , address: "National Health Authority, New Delhi 110001", contactPhone: "14555", contactEmail: "claims@pmjay.example.in" },
 ];
 
 export const CLAIMS_STORAGE_KEY = "mantra_claims_v1";

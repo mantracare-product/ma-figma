@@ -97,7 +97,7 @@ export default function CPTCodeInput({
 
       {/* Suggestions Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-[999] bg-surface border border-line rounded-xl shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100">
+        <div className="absolute left-0 top-full mt-1.5 w-full min-w-[340px] z-[9999] bg-surface border border-line rounded-xl shadow-xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100">
           {/* Header */}
           <div className="px-3 py-2 bg-surface-subtle border-b border-line-subtle flex items-center justify-between text-xs">
             <span className="font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>

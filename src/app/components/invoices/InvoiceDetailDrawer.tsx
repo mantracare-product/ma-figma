@@ -70,7 +70,7 @@ import SendInvoiceDrawer from "./SendInvoiceDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import MetricCapsuleRow from "../ui/MetricCapsuleRow";
 import PageTopBar from "../layout/PageTopBar";
-import PaymentSettingsDrawer from "./PaymentSettingsDrawer";
+import InvoicePaymentsTab from "./InvoicePaymentsTab";
 import WorkflowGearDropdown from "../workflow/WorkflowGearDropdown";
 import {
   DropdownMenu,
@@ -192,9 +192,6 @@ export default function InvoiceDetailDrawer({
   const [activeTab, setActiveTab] = useState<"overview" | "claims" | "documents" | "payments">("overview");
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
-  const [isDrawerPaymentSettingsOpen, setIsDrawerPaymentSettingsOpen] = useState(false);
-  const [paymentSearch, setPaymentSearch] = useState("");
-  const [paymentFilter, setPaymentFilter] = useState<"all" | "settled" | "sample">("all");
   const [isShareLinkOpen, setIsShareLinkOpen] = useState(false);
   const [isSendInvoiceOpen, setIsSendInvoiceOpen] = useState(false);
   const [isCreateClaimOpen, setIsCreateClaimOpen] = useState(false);
@@ -1990,247 +1987,17 @@ export default function InvoiceDetailDrawer({
           )}
 
           {activeTab === "payments" && (
-            <div className="p-6 space-y-6">
-              {/* KPI Capsule Row */}
-              <MetricCapsuleRow
-                dataTestId="invoice-payments-kpi"
-                items={[
-                  {
-                    id: "total-amount",
-                    label: "TOTAL AMOUNT",
-                    value: fmtMoney(liveInvoice.total),
-                    valueColor: "var(--fg-max-alt)",
-                  },
-                  {
-                    id: "amount-paid",
-                    label: "AMOUNT PAID",
-                    value: fmtMoney(effectiveAmountPaid),
-                    valueColor: "var(--success-fg-600, #059669)",
-                  },
-                  {
-                    id: "balance-due",
-                    label: "BALANCE DUE",
-                    value: fmtMoney(Math.max(0, liveInvoice.total - effectiveAmountPaid)),
-                    valueColor: Math.max(0, liveInvoice.total - effectiveAmountPaid) > 0 ? "#D97706" : "var(--fg-muted)",
-                  },
-                  {
-                    id: "client-credit",
-                    label: "CLIENT CREDIT",
-                    value: fmtMoney(availableCredit),
-                    valueColor: "var(--accent-purple-fg-600, #7C3AED)",
-                  },
-                ]}
-              />
-
-              {/* Payments TopBar + Table wrapped in card container */}
-              <div className="bg-surface rounded-2xl border border-line p-4 space-y-4 shadow-xs">
-                <PageTopBar
-                  isBottomPanelAttached={false}
-                  searchQuery={paymentSearch}
-                  onSearchChange={setPaymentSearch}
-                  searchPlaceholder="Search payments..."
-                  filterPresets={[
-                    {
-                      id: "all",
-                      label: "All",
-                      count: displayPayments.length,
-                      isActive: paymentFilter === "all" && !paymentSearch,
-                      onClick: () => {
-                        setPaymentFilter("all");
-                        setPaymentSearch("");
-                      },
-                    },
-                    {
-                      id: "settled",
-                      label: "Settled",
-                      count: displayPayments.filter((p) => p.status !== "sample").length,
-                      isActive: paymentFilter === "settled",
-                      onClick: () => setPaymentFilter("settled"),
-                    },
-                    {
-                      id: "sample",
-                      label: "Sample",
-                      count: displayPayments.filter((p) => p.status === "sample").length,
-                      isActive: paymentFilter === "sample",
-                      onClick: () => setPaymentFilter("sample"),
-                    },
-                  ]}
-                  primaryAction={
-                    isSaved && liveInvoice.status !== "paid"
-                      ? {
-                          label: "Add Payment",
-                          icon: <Plus className="w-3.5 h-3.5" />,
-                          onClick: () => setIsRecordPaymentOpen(true),
-                        }
-                      : undefined
-                  }
-                  afterPrimaryAction={
-                    <WorkflowGearDropdown
-                      entityType="payment"
-                      processId="process-payment-default"
-                      processName="Payments"
-                      extraItems={[
-                        {
-                          label: "Payment settings",
-                          icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted shrink-0" />,
-                          onClick: () => setIsDrawerPaymentSettingsOpen(true),
-                          testId: "drawer-payment-settings-menu-item",
-                        },
-                      ]}
-                      buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-                    />
-                  }
-                />
-
-                {/* Payments Table (matches main Payments table) */}
-                <div className="overflow-hidden">
-                  <TableComponent<any>
-                    data={displayPayments
-                      .map((p: any, idx: number) => {
-                        const isRefundRow = Number(p.amount) < 0 || String(p.paymentType || "").toLowerCase() === "refund";
-                        const isDepositRow = !isRefundRow && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
-                        const entityTypeLabel = isRefundRow ? "Refund" : isDepositRow ? "Deposit" : "Invoice";
-                        const rawAllocs = Array.isArray(p.allocations) ? p.allocations : [];
-                        const origAmt = Number(p.originalAmount ?? (rawAllocs.length > 0 ? p.originalTotal ?? p.amount : p.amount)) || 0;
-                        const allocatedSum = rawAllocs.reduce((s: number, a: any) => s + (Number(a.amount) || 0), 0);
-                        const remainingBalance = isDepositRow && origAmt > 0 ? Math.max(0, Math.round((origAmt - allocatedSum) * 100) / 100) : 0;
-                        return {
-                          ...p,
-                          shortId: /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`,
-                          entityTypeLabel,
-                          clientName: liveInvoice.clientName || "Client",
-                          entityRefId: p.reference || liveInvoice.invoiceNumber || liveInvoice.id || "-",
-                          remainingBalance,
-                          isRefundRow,
-                        };
-                      })
-                      .filter((p: any) => {
-                        if (paymentFilter === "settled" && p.status === "sample") return false;
-                        if (paymentFilter === "sample" && p.status !== "sample") return false;
-                        const q = paymentSearch.trim().toLowerCase();
-                        if (!q) return true;
-                        return (
-                          String(p.shortId || p.id || "").toLowerCase().includes(q) ||
-                          String(p.entityTypeLabel || "").toLowerCase().includes(q) ||
-                          String(p.method || "").toLowerCase().includes(q) ||
-                          String(p.reference || "").toLowerCase().includes(q) ||
-                          String(p.date || "").toLowerCase().includes(q) ||
-                          String(p.amount || "").toLowerCase().includes(q)
-                        );
-                      })}
-                    columns={[
-                      {
-                        id: "paymentId",
-                        header: "Payment ID",
-                        render: (row) => (
-                          <span className="text-xs font-medium text-fg font-mono">
-                            {row.shortId || row.id || "-"}
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "date",
-                        header: "Date",
-                        render: (row) => (
-                          <span className="text-xs text-fg-secondary">
-                            {row.date || "-"}
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "client",
-                        header: "Client",
-                        render: (row) => (
-                          <span className="text-xs text-fg-secondary">
-                            {row.clientName}
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "stage",
-                        header: "Stage",
-                        render: (row) => {
-                          if (row.status === "sample") return <span className="text-xs text-fg-subtle">-</span>;
-                          const resolved = resolvePaymentStage(row);
-                          const wfStages = resolved.workflow?.stages || getPaymentWorkflows()[0]?.stages || [];
-                          const matchedStage = resolved.stage || wfStages[0];
-                          return (
-                            <div onClick={(e) => e.stopPropagation()}>
-                              <SegmentedStageBar
-                                stages={wfStages}
-                                currentStageName={matchedStage?.name}
-                                currentStageId={matchedStage?.id}
-                                onStageSelect={(st) => {
-                                  setRecordedPaymentStage(String(row.id), st.id);
-                                  setProcessTick((t) => t + 1);
-                                }}
-                              />
-                            </div>
-                          );
-                        },
-                      },
-                      {
-                        id: "paymentType",
-                        header: "Payment Type",
-                        render: (row) => (
-                          <span className="text-xs text-fg-secondary">
-                            {row.paymentType || "Self-Pay"}
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "reference",
-                        header: "Reference",
-                        render: (row) => (
-                          <span className="text-xs font-mono text-fg-secondary">
-                            {row.entityRefId}
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "amount",
-                        header: "Amount",
-                        align: "right",
-                        render: (row) => {
-                          const amt = Number(row.amount) || 0;
-                          const isNeg = amt < 0 || row.isRefundRow;
-                          const absVal = Math.abs(amt);
-                          return (
-                            <span className={`text-xs font-semibold tabular-nums ${isNeg ? "text-rose-600" : "text-fg"}`}>
-                              {isNeg ? `-${fmtMoney(absVal)}` : fmtMoney(absVal)}
-                            </span>
-                          );
-                        },
-                      },
-                      {
-                        id: "balance",
-                        header: "Balance",
-                        align: "right",
-                        render: (row) =>
-                          row.remainingBalance > 0 ? (
-                            <span className="text-xs font-semibold tabular-nums text-primary-fg-600">
-                              {fmtMoney(row.remainingBalance)}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-fg-muted">-</span>
-                          ),
-                      },
-                      {
-                        id: "menu",
-                        header: "",
-                        align: "right",
-                        render: (row) =>
-                          row.status === "sample" ? null : (
-                            <PaymentRowMenu paymentId={row.id} amount={Number(row.amount || 0)} />
-                          ),
-                      },
-                    ]}
-                    getRowId={(row) => row.id}
-                    emptyMessage="No payments recorded yet for this invoice."
-                  />
-                </div>
-              </div>
-            </div>
+            <InvoicePaymentsTab
+              clientName={liveInvoice.clientName}
+              entityRef={liveInvoice.invoiceNumber || liveInvoice.id}
+              totalAmount={liveInvoice.total}
+              amountPaid={effectiveAmountPaid}
+              credit={availableCredit}
+              payments={displayPayments}
+              canAdd={isSaved && liveInvoice.status !== "paid"}
+              onAdd={() => setIsRecordPaymentOpen(true)}
+              fmtMoney={fmtMoney}
+            />
           )}
 
         </div>
@@ -2506,10 +2273,6 @@ export default function InvoiceDetailDrawer({
             executeStageSelect(requiredFieldsModalState.targetStage);
           }
         }}
-      />
-      <PaymentSettingsDrawer
-        isOpen={isDrawerPaymentSettingsOpen}
-        onClose={() => setIsDrawerPaymentSettingsOpen(false)}
       />
     </div>
   );
