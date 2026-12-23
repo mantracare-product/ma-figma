@@ -3095,7 +3095,6 @@ export function FieldInputRenderer({
                       onChange(nextGroup);
                     }}
                     mode={mode}
-                    disabled={disabled}
                     isSubField={true}
                     recordData={{ ...recordData, ...groupData }}
                     rowValues={groupData}

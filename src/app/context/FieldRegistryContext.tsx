@@ -255,11 +255,6 @@ export interface SubFieldConfig {
   inputType: SubFieldInputType;
   /** Show only when these hold (lib/fieldVisibility). Tested against the group or row values and the "@" context. */
   visibleWhen?: VisibleWhen;
-  bindFrom?: string | string[];
-  alwaysReadOnly?: boolean;
-  requiredAt?: string;
-  /** Columns of a group (claim drawer). */
-  groupColumns?: number;
   /** Source this field reads, e.g. "contact.dob" (claim drawer). */
   bindFrom?: string | string[];
   alwaysReadOnly?: boolean;
@@ -588,6 +583,11 @@ export interface FieldDefinition {
   /** Record IDs this field is auto-shown on. If empty or undefined, it defaults to showing for all records. */
   visibleToRecordIds?: string[];
   /** Show this field only when these conditions hold (see lib/fieldVisibility). Admin-defined; ANDed. */
+  bindFrom?: string | string[];
+  alwaysReadOnly?: boolean;
+  requiredAt?: string;
+  /** Columns of a group (claim drawer). */
+  groupColumns?: number;
   visibleWhen?: VisibleWhen;
   sourceFormId?: number;      // if created via a WebForm field, provenance
   industryCategory?: string;  // Scoped to category e.g. "Healthcare", empty/All = global
