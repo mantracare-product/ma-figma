@@ -2421,7 +2421,8 @@ export function FieldInputRenderer({
     }
   }
 
-  const rawOptionsList: any[] = subField?.options || field?.options || [];
+  const optionOverride = subField ? bindCtx?.options?.[`${parentField?.key}.${subField.id}`] : bindCtx?.options?.[field?.key || ""];
+  const rawOptionsList: any[] = optionOverride || subField?.options || field?.options || [];
   const effectiveOptions: FieldOption[] = rawOptionsList.map((opt: any, idx: number) =>
     typeof opt === "string"
       ? { id: idx + 1, label: opt, value: opt }

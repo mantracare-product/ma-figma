@@ -15,6 +15,8 @@ export interface FieldBindContextValue {
   visibility: Record<string, any>;
   /** Per child key. A key without an entry is a normal field. */
   bind: Record<string, BindInfo | undefined>;
+  /** Choices filled in from data: "field_key" for a field, "table_key.column" for a column. */
+  options?: Record<string, Array<{ id: number; label: string; value: string }>>;
   /** Largest column count for groups (2 while the Activity panel is open). */
   maxColumns?: number;
 }

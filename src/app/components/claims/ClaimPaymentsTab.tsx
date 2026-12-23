@@ -1,7 +1,7 @@
 import { linkPaymentToClaim } from "../../../lib/paymentLinking";
 import { isUnlinkedPayment, migratePayments } from "../../../lib/claimInvoiceMigration";
 const readAllPayments = (): Payment[] => { try { return migratePayments(JSON.parse(localStorage.getItem("mantra_payments_v1") || "[]")); } catch { return []; } };
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Zap } from "lucide-react";
 import { claimMoney, type Claim } from "../../../lib/claimsStore";
@@ -29,15 +29,17 @@ const blank = (): Form => ({ date: new Date().toISOString().slice(0, 10), amount
  * marked Paid by the fetch.
  */
 export default function ClaimPaymentsTab({
-  claim, payments, readOnly, canFetch, onChanged, onMoveToPaid, alreadyPaid,
+  claim, payments, readOnly, canFetch, onChanged, onMoveToPaid, alreadyPaid, openRecordSignal = 0,
 }: {
-  claim: Claim; payments: Payment[]; readOnly: boolean; canFetch: boolean; onChanged: () => void;
+  claim: Claim; payments: Payment[]; readOnly: boolean; canFetch: boolean; onChanged: () => void; openRecordSignal?: number;
   onMoveToPaid: () => void; alreadyPaid: boolean;
 }) {
   const a = claimAmounts(claim, payments);
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState(false);
+  // Moving the claim to Paid with no insurance payment opens Record payment here
+  useEffect(() => { if (openRecordSignal > 0 && !readOnly) setModal(true); }, [openRecordSignal]);
   const [offer, setOffer] = useState(false);
   const india = claim.region === "IN";
   const money = (n: number) => claimMoney(claim, n);

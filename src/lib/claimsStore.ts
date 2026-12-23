@@ -44,6 +44,13 @@ export interface ClaimServiceLine {
   /** Letters A-L. `diagnosisPointer` is filled too. */
   diagnosisPointers?: string[];
   renderingProvider?: string;
+  rate?: number;
+  chargeHead?: string;
+  codeSystem?: string;
+  revenueCode?: string;
+  toothNumber?: string;
+  toothSurface?: string;
+  oralArea?: string;
 }
 
 export interface ClaimDiagnosisCode {
@@ -51,6 +58,7 @@ export interface ClaimDiagnosisCode {
   pointer: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L";
   code: string;
   description: string;
+  type?: "primary" | "additional" | "comorbidity";
 }
 
 export interface Claim {
@@ -129,6 +137,10 @@ export interface Claim {
   clientId?: string;
   /** Encounters this claim bills. Claims made from encounters are posted to by `postInsurancePayment`, not by ClaimsBridge. */
   encounterIds?: string[];
+  /** Values of the claim form fields that have no claim property of their own: extra[key] or extra[groupKey][childKey]. */
+  extra?: Record<string, any>;
+  /** Copy of every visible value when a packet was sent, keyed by the lock field ("submitted_at", "preauth_sent_at", "final_sent_at"). */
+  sentCopies?: Record<string, Record<string, any>>;
   /** The CMS form family. Not `claimType`, which means Cashless / Reimbursement (India). */
   formType?: "Professional" | "Institutional" | "Dental";
 

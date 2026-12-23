@@ -14,6 +14,7 @@ import {
   withCopayLine, type BillingPlan, type PaymentLine,
 } from "./rcmBilling";
 import { regionOf } from "./regionMoney";
+import { getOrgPayers } from "./orgPayersStore";
 import { isFreshWorkspace } from "./onboardingWorkspace";
 import { invoiceService } from "./invoiceService";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses } from "./useProcessStore";
@@ -198,7 +199,7 @@ export function createBilling(input: { encounterIds: string[]; handledBy?: strin
           })),
           totalCharge: g.total, amountPaid: 0,
           status: statusForStage(stage, "Draft"), currentStageId: stage.id, statusLabel: stage.name, workflowId: wf.id,
-          region: regionOf(), eligibility: verified ? { verified: true, at: pol.eligibility?.checkedAt ?? now } : undefined,
+          region: regionOfPayer(pol.insurerId, pol.insurerName), eligibility: verified ? { verified: true, at: pol.eligibility?.checkedAt ?? now } : undefined,
           createdAt: now, updatedAt: now,
         };
         saveClaim(claim);
@@ -291,3 +292,69 @@ export function postInsurancePayment(
 }
 
 export { copayLineId };
+
+/** The region of a payer: the organization's own payer record first, then the organization's region. */
+export function regionOfPayer(payerId?: string, name?: string): "IN" | "US" {
+  const rec: any = getOrgPayers().find((p) => p.id === payerId || (!!name && p.name.toLowerCase() === name.toLowerCase()));
+  return rec?.region === "IN" || rec?.region === "US" ? rec.region : regionOf();
+}
+
+/**
+ * India: make (or find) the visit's one invoice for this claim and link it both ways.
+ * The invoice lines come from the claim's signed encounters, else from the pre-auth estimate.
+ * Running it twice links the same invoice; it never makes a second one. Self-pay items stay off the claim.
+ */
+export function generateFinalBill(claimId: string): ActionResult<{ invoiceId: string; created: boolean }> {
+  const claim = getStoredClaims().find((c) => c.id === claimId);
+  if (!claim) return { ok: false, error: "Claim not found" };
+  if (claim.invoiceId) return { ok: true, value: { invoiceId: claim.invoiceId, created: false } };
+  const all = getEncounters();
+  const encs = (claim.encounterIds || []).map((id) => all.find((e) => e.id === id)).filter(Boolean) as Encounter[];
+  if (encs.some((e) => !e.signature)) return { ok: false, error: "Sign the encounters first" };
+
+  const insuranceLines = encs.flatMap((e) => e.lines.filter((l) => l.billTo.kind === "insurance").map((l) => ({
+    description: l.description, code: l.code, quantity: l.units, unitPrice: l.unitPrice, serviceId: l.serviceId, encounterId: e.id, encounterLineId: l.id,
+  })));
+  const pd: any = claim.preauthDetails || {};
+  const heads: Array<[string, any, number]> = [
+    ["Room, nursing and diet", pd.est_room, Number(pd.expected_days) || 1], ["Tests", pd.est_investigation, 1], ["ICU", pd.est_icu, 1], ["OT", pd.est_ot, 1],
+    ["Doctor fees", pd.est_fees, 1], ["Medicines, consumables, implants", pd.est_medicines, 1], ["Other", pd.est_other, 1], ["Package", pd.est_package, 1],
+  ];
+  const fromEstimate = heads.filter(([, v]) => Number(v) > 0).map(([description, v, quantity]) => ({ description, code: undefined as string | undefined, quantity, unitPrice: Number(v), serviceId: undefined as string | undefined, encounterId: undefined as string | undefined, encounterLineId: undefined as string | undefined }));
+  const src = insuranceLines.length ? insuranceLines : fromEstimate;
+  if (!src.length) return { ok: false, error: "Nothing to bill: add the encounters or the cost estimate" };
+
+  const invoices = invoiceService.getInvoices();
+  const existing = claim.appointmentId ? invoices.find((i) => i.appointmentId && String(i.appointmentId) === String(claim.appointmentId) && i.status !== "void") : undefined;
+  const now = new Date().toISOString();
+  const lines: InvoiceLineItem[] = src.map((l) => ({
+    id: uid("li"), source: l.serviceId ? "service" : "manual", serviceId: l.serviceId, code: l.code, description: l.description,
+    quantity: l.quantity, unitPrice: l.unitPrice, taxPercent: 0, encounterId: l.encounterId, encounterLineId: l.encounterLineId, claimId,
+  }));
+  let inv: ClientInvoice;
+  let created = false;
+  if (existing) {
+    const have = new Set(existing.lineItems.map((l) => l.encounterLineId).filter(Boolean));
+    const fresh = lines.filter((l) => !l.encounterLineId || !have.has(l.encounterLineId));
+    inv = applyInvoiceStage(withTotals({ ...existing, claimIds: Array.from(new Set([...(existing.claimIds || []), claimId])) }, [...existing.lineItems, ...fresh]));
+    invoiceService.saveInvoices(invoices.map((i) => (i.id === existing.id ? inv : i)));
+  } else {
+    const draft = invoiceService.findStageById("draft") ?? invoiceProcess().stages[0];
+    inv = withTotals({
+      id: nextInvoiceId(invoices), clientId: String(claim.clientId || claim.patientId), clientName: claim.patientName,
+      clientPhone: claim.patientPhone, appointmentId: claim.appointmentId, appointmentTitle: claim.appointmentTitle,
+      processId: invoiceProcess().id, currentStageId: draft?.id, statusLabel: draft?.name, status: "draft", currency: "\u20B9",
+      lineItems: [], subtotal: 0, discountAmount: 0, taxAmount: 0, total: 0, amountPaid: 0, createdAt: now, createdBy: "system",
+      dueDate: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), billingType: "insurance", claimIds: [claimId],
+    } as ClientInvoice, lines);
+    invoiceService.saveInvoices([inv, ...invoices]);
+    created = true;
+  }
+  const claimLines = inv.lineItems.filter((l) => !l.claimId || l.claimId === claimId).map((l, i) => ({
+    id: `${claimId}-b${i + 1}`, serviceDate: now.slice(0, 10), cptCode: l.code || "", description: l.description, diagnosisPointer: "A",
+    units: l.quantity, rate: l.unitPrice, chargeAmount: Math.round(l.quantity * l.unitPrice * 100) / 100,
+    encounterId: l.encounterId, encounterLineId: l.encounterLineId,
+  }));
+  saveClaim({ ...claim, invoiceId: inv.id, invoiceNumber: inv.invoiceNumber || inv.id, finalBillAmount: inv.total, lines: claimLines as any, totalCharge: claimLines.reduce((s, l) => s + l.chargeAmount, 0), updatedAt: now });
+  return { ok: true, value: { invoiceId: inv.id, created } };
+}

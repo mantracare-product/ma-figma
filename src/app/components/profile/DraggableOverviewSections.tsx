@@ -106,6 +106,8 @@ export interface OverviewSection {
 }
 
 export interface DraggableOverviewSectionsProps {
+  /** Extra content under the fields of a section (an action button, help text). Return null for none. */
+  renderSectionFooter?: (section: OverviewSection) => React.ReactNode;
   /** Values the "Field settings" visibility rule can test besides field values (keys start with "@", e.g. "@region"). */
   visibilityContext?: Record<string, any>;
   mode: "client" | "process" | "scribe" | "service" | "appointment" | "invoice" | "claim" | "payment";
@@ -351,6 +353,7 @@ function isFieldVisibleToCurrentUser(
 }
 
 export default function DraggableOverviewSections({
+  renderSectionFooter,
   visibilityContext,
   mode,
   client,
@@ -2684,6 +2687,7 @@ export default function DraggableOverviewSections({
                 const spanAllClass = isMultiCol ? "md:col-span-full" : "";
 
                 return (
+                  <>
                   <div
                     className={`p-3 bg-surface min-h-[50px] ${gridContainerClass}`}
                     style={
@@ -2772,6 +2776,8 @@ export default function DraggableOverviewSections({
                       </>
                     )}
                   </div>
+                  {renderSectionFooter && renderSectionFooter(section) && <div className="px-3 pb-3 bg-surface">{renderSectionFooter(section)}</div>}
+                  </>
                 );
               })()}
             </div>
