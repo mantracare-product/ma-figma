@@ -172,6 +172,13 @@ export interface Appointment {
   timezone?: string;
   /** Advance payment record. Single source of truth for admin drawer and client portal. */
   payment?: AppointmentPayment;
+  /** Payer chosen for each coverage (clientInsuranceStore ids). Insurance never blocks booking. */
+  medicalInsuranceId?: string;
+  visionInsuranceId?: string;
+  dentalInsuranceId?: string;
+  priorAuthRequired?: boolean;
+  priorAuthNumber?: string;
+  priorAuthDate?: string;
 }
 
 export type AppointmentPaymentStatus = "none" | "advance_due" | "advance_paid" | "balance_due" | "paid";

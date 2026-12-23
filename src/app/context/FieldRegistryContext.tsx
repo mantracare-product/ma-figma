@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 import { getStoredProcesses } from "../../lib/useProcessStore";
+import { regionOf } from "../../lib/regionMoney";
 import {
   OPHTHO_PROCESS_FIELDS,
   OPHTHO_CLIENT_HISTORY_FIELDS,
@@ -1512,9 +1513,7 @@ export const INITIAL_SCRIBE_CUSTOM_FIELDS: FieldDefinition[] = [
 ];
 
 /** India clinics bill in rupees, US clinics in dollars (the region chosen in Claims). Read when the seeds are built. */
-const regionCurrency = () => {
-  try { return typeof localStorage !== "undefined" && localStorage.getItem("mantra_claim_region") === "US" ? "USD" : "INR"; } catch { return "INR"; }
-};
+const regionCurrency = () => (regionOf() === "IN" ? "INR" : "USD");
 
 export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefinition, "id" | "source" | "createdAt">[]> = {
   client: [

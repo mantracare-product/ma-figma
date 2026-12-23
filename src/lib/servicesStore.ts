@@ -41,7 +41,32 @@ export interface Service {
   locationRooms?: Record<string, { roomNumber?: string; roomName?: string; direction?: string }>;
   color?: string;
   customFields?: Record<string, any>;
+  /** Which code list `cptCode` belongs to. Old services have none: see `codeSystemOf`. */
+  codeSystem?: ServiceCodeSystem;
+  defaultModifiers?: string[];
+  /** Units billed when the service is added to an encounter. 1 when empty. */
+  defaultUnits?: number;
+  /** Who normally pays. Empty reads as "medical". */
+  billTo?: ServiceBillTo;
+  priorAuthRequired?: boolean;
 }
+
+export type ServiceCodeSystem = "CPT" | "HCPCS" | "CDT" | "None";
+export type ServiceBillTo = "medical" | "vision" | "dental" | "patient";
+
+/** The code system of a service. Saved value wins. Otherwise by shape: D+4 digits CDT, other letter+4 digits HCPCS, 5 digits CPT, no code None. */
+export function codeSystemOf(s: Pick<Service, "cptCode" | "codeSystem">): ServiceCodeSystem {
+  if (s.codeSystem) return s.codeSystem;
+  const c = (s.cptCode || "").trim().toUpperCase();
+  if (!c) return "None";
+  if (/^D\d{4}$/.test(c)) return "CDT";
+  if (/^[A-Z]\d{4}$/.test(c)) return "HCPCS";
+  if (/^\d{5}$/.test(c)) return "CPT";
+  return "CPT";
+}
+
+export const billToOf = (s: Pick<Service, "billTo">): ServiceBillTo => s.billTo ?? "medical";
+export const unitsOf = (s: Pick<Service, "defaultUnits">): number => (s.defaultUnits && s.defaultUnits > 0 ? s.defaultUnits : 1);
 
 // Per-client product assignments: clientId → array of service ids
 const CLIENT_PRODUCTS_KEY = "ma_client_products";
@@ -134,8 +159,10 @@ function loadServices(): Service[] {
 function loadServicesRaw(): Service[] {
   try {
     if (isDemoMantraActive()) {
-      const demoRaw = localStorage.getItem("ma_services_demo");
-      if (demoRaw) {
+      // Reads and writes use the same key (STORE_KEY). The old demo key is only a seed for workspaces that have not saved yet.
+      for (const key of [STORE_KEY, "ma_services_demo"]) {
+        const demoRaw = localStorage.getItem(key);
+        if (!demoRaw) continue;
         try {
           const parsed = JSON.parse(demoRaw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -247,4 +274,51 @@ export function getClientProducts(clientId: string): Service[] {
   const ids = getClientProductIds(clientId);
   const all = loadServices();
   return all.filter((s) => ids.includes(s.id));
+}
+
+
+// ─── RCM sample services ─────────────────────────────────────────────────────
+
+/** Sample billing data for the RCM story. Codes stay sample data until a biller has checked them. */
+export const RCM_SAMPLE_SERVICES: Array<Pick<Service, "name" | "codeSystem" | "cptCode" | "defaultModifiers" | "billTo" | "price">> = [
+  { name: "Initial Consultation", codeSystem: "CPT", cptCode: "99204", billTo: "medical", price: 150 },
+  { name: "OCT Macula", codeSystem: "CPT", cptCode: "92134", billTo: "medical", price: 85 },
+  { name: "Refraction", codeSystem: "CPT", cptCode: "92015", billTo: "vision", price: 40 },
+  { name: "Eyeglass Frame", codeSystem: "HCPCS", cptCode: "V2020", billTo: "vision", price: 140 },
+  { name: "Bifocal Lens (per lens)", codeSystem: "HCPCS", cptCode: "V2203", defaultModifiers: ["RT", "LT"], billTo: "vision", price: 60 },
+  { name: "Anti-reflective Coating (per lens)", codeSystem: "HCPCS", cptCode: "V2750", defaultModifiers: ["RT", "LT"], billTo: "patient", price: 45 },
+  { name: "Lubricant Eye Drops", codeSystem: "None", cptCode: "", billTo: "patient", price: 18 },
+  { name: "AREDS2 Supplement", codeSystem: "None", cptCode: "", billTo: "patient", price: 32 },
+];
+
+/** Adds the sample services that are missing (matched by name). Services that exist are never changed. Returns how many were added. */
+export function ensureRcmSampleServices(): number {
+  try {
+    if (isFreshWorkspace()) return 0;
+    const list = loadServices();
+    const have = new Set(list.map((s) => s.name.trim().toLowerCase()));
+    const add = RCM_SAMPLE_SERVICES.filter((x) => !have.has(x.name.toLowerCase()));
+    if (add.length === 0) return 0;
+    let nextId = list.length > 0 ? Math.max(...list.map((s) => s.id)) + 1 : 1;
+    const created: Service[] = add.map((x) => ({
+      id: nextId++,
+      name: x.name,
+      description: "",
+      category: "Billing",
+      cptCode: x.cptCode,
+      codeSystem: x.codeSystem,
+      defaultModifiers: x.defaultModifiers,
+      billTo: x.billTo,
+      duration: 15,
+      slotDuration: 15,
+      price: x.price,
+      currency: "USD",
+      tax: 0,
+      isActive: true,
+      availableForAppointment: false,
+      createdAt: new Date().toISOString(),
+    }));
+    saveServices([...list, ...created]);
+    return created.length;
+  } catch { return 0; }
 }

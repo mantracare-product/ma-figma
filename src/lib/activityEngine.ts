@@ -26,6 +26,8 @@ export interface ActivityBase {
   processName?: string;
   clientId?: string;
   appointmentId?: string;
+  /** The encounter this entry belongs to (ENC-...). */
+  encounterId?: string;
   invoiceId?: string;
   claimId?: string;
   createdBy?: "system" | "ai" | "user";

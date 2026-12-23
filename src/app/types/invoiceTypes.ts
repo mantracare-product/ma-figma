@@ -11,6 +11,10 @@ export interface InvoiceLineItem {
   unitPrice: number;
   discountAmount?: number;
   taxPercent?: number;
+  /** Set on lines that came from billing. Such lines are read-only in the invoice drawer. */
+  encounterId?: string;
+  encounterLineId?: string;
+  claimId?: string;
 }
 
 export interface ClientInvoice {
@@ -111,6 +115,8 @@ export interface Payment {
   /** Set on each part when one payment is split across records. */
   parentPaymentId?: string;
   linkedAt?: string;
+  /** Per-line breakdown of an insurance payment (US claims). */
+  lines?: Array<{ claimLineId: string; billed: number; allowed: number; writeOff: number; patientShare: number; paid: number }>;
 }
 
 export type RequiredStage = "draft" | "sent" | "viewed" | "paid" | "never";

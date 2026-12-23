@@ -238,6 +238,8 @@ export const EVENT_CATALOG: Record<
     { event: "task.completed", label: "Task completed", description: "Task checklist and deliverables finished" },
     { event: "task.overdue", label: "Task overdue", description: "Task exceeds planned deadline" },
   ],
+  // Encounters have no automation triggers yet. The stage rules live in encountersStore.
+  encounter: [],
 };
 
 export const DEFAULT_CHECKIN_CARE_JOURNEY_RULE: AutomationRule = {

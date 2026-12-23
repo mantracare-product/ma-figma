@@ -1,5 +1,6 @@
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { statusForStage } from "./claimStatus";
+import { regionOf } from "./regionMoney";
 
 export type ClaimStatus =
   | "Draft"
@@ -31,10 +32,19 @@ export interface ClaimServiceLine {
   diagnosisPointer: string; // e.g. "A" or "A, B"
   units: number;
   chargeAmount: number; // rate per unit * units
+  /** Set on claims built from encounters. Old lines have none of these. */
+  encounterId?: string;
+  encounterLineId?: string;
+  /** Up to 4. `modifier` (comma string) is filled too so old readers and the CMS-1500 keep working. */
+  modifiers?: string[];
+  /** Letters A-L. `diagnosisPointer` is filled too. */
+  diagnosisPointers?: string[];
+  renderingProvider?: string;
 }
 
 export interface ClaimDiagnosisCode {
-  pointer: "A" | "B" | "C" | "D";
+  /** A to L (up to 12 per claim, up to 4 per line). */
+  pointer: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L";
   code: string;
   description: string;
 }
@@ -111,8 +121,12 @@ export interface Claim {
   secondaryInsuranceId?: string;
   /** Eligibility is a badge, not a stage. */
   eligibility?: { verified: boolean; at: string };
-  /** Who the claim is for when it started from the client page, before any appointment or invoice. */
+  /** Who the claim is for. Always set on new claims. Older claims match by `patientId`. */
   clientId?: string;
+  /** Encounters this claim bills. Claims made from encounters are posted to by `postInsurancePayment`, not by ClaimsBridge. */
+  encounterIds?: string[];
+  /** The CMS form family. Not `claimType`, which means Cashless / Reimbursement (India). */
+  formType?: "Professional" | "Institutional" | "Dental";
 
   // Visit
   facility?: string;
@@ -255,6 +269,8 @@ export const POPULAR_PAYERS: ClaimPayer[] = [
   { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" },
   { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" },
   { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" },
+  // Vision plan. The EDI payer id is left empty on purpose until a biller supplies the real one.
+  { id: "payer-vsp", name: "VSP Vision Care", payerId: "", type: "Commercial" },
 ];
 
 export const INDIA_PAYERS: ClaimPayer[] = [
@@ -497,10 +513,8 @@ function notifyStageChange(c: Claim) {
 }
 
 
-/** The clinic's region: India or US, as chosen in Claims (default India). */
-export const currentRegion = (): "IN" | "US" => {
-  try { return localStorage.getItem("mantra_claim_region") === "US" ? "US" : "IN"; } catch { return "IN"; }
-};
+/** The clinic's region. Same function as regionMoney.regionOf (one reader; default US, a stored value wins). */
+export const currentRegion = regionOf;
 
 /** Money for a region: India ₹1,25,000, US $1,250.00. */
 export const money = (region: "IN" | "US", n: number): string => claimMoney({ region }, n);

@@ -18,7 +18,8 @@ export default function ClaimsBridge() {
   useEffect(() => {
     const settle = () => {
       for (const c of getStoredClaims()) {
-        if (c.status !== "Paid" || c.settledAt) continue;
+        // Claims made from encounters are posted by postInsurancePayment (the insurer's money must not lower the patient's balance)
+        if (c.status !== "Paid" || c.settledAt || c.encounterIds?.length) continue;
         // With an invoice: wait until it has loaded. Without one: the payment still belongs on the claim.
         const inv = c.invoiceId ? invoices.find((i) => String(i.id) === String(c.invoiceId)) : undefined;
         if (c.invoiceId && !inv) continue;

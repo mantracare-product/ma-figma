@@ -25,6 +25,7 @@ export function addClaimPayment(
   input: {
     amount: number; date: string; utr?: string; method?: Payment["method"]; tdsAmount?: number;
     deductionAmount?: number; deductionHandling?: Payment["deductionHandling"]; bankName?: string; note?: string; id?: string;
+    lines?: Payment["lines"];
   },
 ): Payment {
   const now = new Date().toISOString();
@@ -49,8 +50,10 @@ export function addClaimPayment(
     note: input.note,
     paymentDate: input.date,
     createdAt: now,
+    ...(input.lines ? { lines: input.lines } : {}),
   };
-  localStorage.setItem(PAYMENTS_KEY, JSON.stringify([payment, ...readAll()]));
+  // Same id replaces the old record, so editing a posted payment never adds a second one.
+  localStorage.setItem(PAYMENTS_KEY, JSON.stringify([payment, ...readAll().filter((p) => p.id !== payment.id)]));
   window.dispatchEvent(new Event("mantra_payments_changed"));
   return payment;
 }

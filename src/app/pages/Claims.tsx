@@ -1,3 +1,4 @@
+import { regionOf } from "../../lib/regionMoney";
 import { fmtDate } from "../../lib/dateFmt";
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
@@ -159,7 +160,7 @@ export default function Claims() {
       // Remember last choice per user; otherwise India opens on Cashless (You manage), US on legacy default
       let savedChoice = "";
       try { savedChoice = localStorage.getItem(workflowPrefKey) || ""; } catch {}
-      const preferred = (localStorage.getItem("mantra_claim_region") || "IN") === "IN"
+      const preferred = regionOf() === "IN"
         ? insuranceProcesses.find((p) => p.id === WF_CASHLESS_SELF)
         : insuranceProcesses.find((p) => p.mode === "self" && p.source !== "system");
       setSelectedProcessFilter((cur) => {
