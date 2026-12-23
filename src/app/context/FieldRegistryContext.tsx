@@ -1,3 +1,4 @@
+import type { VisibleWhen } from "../../lib/fieldVisibility";
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 import { getStoredProcesses } from "../../lib/useProcessStore";
 import { regionOf } from "../../lib/regionMoney";
@@ -572,6 +573,8 @@ export interface FieldDefinition {
   showAlways?: boolean;       // legacy — kept for backward compat, do not write for new fields
   /** Record IDs this field is auto-shown on. If empty or undefined, it defaults to showing for all records. */
   visibleToRecordIds?: string[];
+  /** Show this field only when these conditions hold (see lib/fieldVisibility). Admin-defined; ANDed. */
+  visibleWhen?: VisibleWhen;
   sourceFormId?: number;      // if created via a WebForm field, provenance
   industryCategory?: string;  // Scoped to category e.g. "Healthcare", empty/All = global
   industry?: string;          // Scoped to industry e.g. "Cardiologist", empty/All = global
@@ -646,6 +649,8 @@ export interface SectionDefinition {
   showAlways?: boolean;       // Show always setting
   userVisibility?: boolean;   // Setting for user visibility
   visibleToUserIds?: string[]; // Specific team member IDs visible to this section
+  /** Show this section only when these conditions hold (see lib/fieldVisibility). */
+  visibleWhen?: VisibleWhen;
   industryCategory?: string;  // Scoped to category e.g. "Healthcare", empty/All = global
   industry?: string;          // Scoped to industry e.g. "Cardiologist", empty/All = global
   locations?: string[];       // Scoped to locations e.g. ["California"], empty/All = global
@@ -2575,15 +2580,15 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
         { id: 2, label: "Institutional (UB-04 / 837I)", value: "Institutional (837I)" },
         { id: 3, label: "Dental (ADA / 837D)", value: "Dental (837D)" },
       ],
-      showAlways: true,
+      visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true,
     },
-    { key: "place_of_service", label: "Place of Service", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "11 - Office", showAlways: true },
+    { key: "place_of_service", label: "Place of Service", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "11 - Office", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
     { key: "facility", label: "Facility", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
     { key: "rendering_provider", label: "Rendering provider / treating doctor", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
-    { key: "supervising_provider", label: "Supervising provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
-    { key: "referring_provider", label: "Referring provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", showAlways: true },
-    { key: "rendering_npi", label: "Provider NPI", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "10 digits", showAlways: true },
-    { key: "admission_date", label: "Admission date", module: "claim", sectionId: "sec-clm-details", inputType: "date", showAlways: true },
+    { key: "supervising_provider", label: "Supervising provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
+    { key: "referring_provider", label: "Referring provider", module: "claim", sectionId: "sec-clm-details", inputType: "text", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
+    { key: "rendering_npi", label: "Provider NPI", module: "claim", sectionId: "sec-clm-details", inputType: "text", placeholder: "10 digits", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
+    { key: "admission_date", label: "Admission date", module: "claim", sectionId: "sec-clm-details", inputType: "date", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
     { key: "client_name", label: "Patient / Insured Name", module: "claim", sectionId: "sec-clm-patient", inputType: "text", placeholder: "Patient Name", required: true, showAlways: true },
     { key: "patient_dob", label: "Patient DOB", module: "claim", sectionId: "sec-clm-patient", inputType: "date", showAlways: true },
     { key: "patient_address", label: "Address", module: "claim", sectionId: "sec-clm-patient", inputType: "text", showAlways: true },
@@ -2613,7 +2618,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "closure_reason", label: "Closure reason", module: "claim", sectionId: "sec-clm-stage", inputType: "list_select", required: true, requiredStages: ["Denied", "Cancelled"], showAlways: false, options: [{ id: 1, label: "Cancelled by patient", value: "Cancelled by patient" }, { id: 2, label: "Not covered by policy", value: "Not covered by policy" }, { id: 3, label: "Denied by insurer", value: "Denied by insurer" }, { id: 4, label: "Raised by mistake", value: "Raised by mistake" }, { id: 5, label: "Other", value: "Other" }] },
   ],
   payer: [
-    { key: "payer", label: "Payer", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select payer...", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: POPULAR_PAYERS.map((p, i) => ({ id: i + 1, label: p.name, value: p.id })), showAlways: true },
+    { key: "payer", label: "Payer", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select payer...", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: POPULAR_PAYERS.map((p, i) => ({ id: i + 1, label: p.name, value: p.id })), visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
     { key: "payer_id", label: "Payer ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Filled from the payer", showAlways: true },
     { key: "covers", label: "Covers", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", required: true, options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }], defaultValue: "medical" as any, showAlways: true },
     { key: "plan_type", label: "Plan Type", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: ["PPO", "HMO", "EPO", "POS", "HDHP", "Medicare", "Medicaid", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },

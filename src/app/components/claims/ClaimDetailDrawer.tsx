@@ -49,7 +49,8 @@ import {
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
 import PremiumSelect from "../ui/PremiumSelect";
-import { boundFieldValues, claimPatchFromField, REGION_HIDDEN_FIELDS } from "../../../lib/claimFieldBinding";
+import { isVisibleWhen } from "../../../lib/fieldVisibility";
+import { boundFieldValues, claimPatchFromField } from "../../../lib/claimFieldBinding";
 import { getEncounter, getEncountersForAppointment, getEncounterProcess } from "../../../lib/encountersStore";
 import InvoicePaymentsTab from "../invoices/InvoicePaymentsTab";
 import { fmtMoney as fmtUsdOrInr } from "../../../lib/regionMoney";
@@ -399,7 +400,7 @@ export default function ClaimDetailDrawer({
   const registrySections = useMemo<OverviewSection[]>(() => {
     const list = getAllSections("claim").map((sec) => ({
       id: sec.id, title: sec.title, description: sec.description, iconName: (sec.iconName as any) || "layers",
-      source: sec.source || "custom", module: "claim" as const, fieldKeys: sec.fieldKeys || [], isCustom: sec.source !== "system",
+      source: sec.source || "custom", module: "claim" as const, fieldKeys: sec.fieldKeys || [], isCustom: sec.source !== "system", visibleWhen: sec.visibleWhen,
     })) as OverviewSection[];
     const rank = (id: string) => { const i = sectionOrder.indexOf(id); return i < 0 ? 999 : i; };
     return sectionOrder.length ? [...list].sort((x, y) => rank(x.id) - rank(y.id)) : list;
@@ -900,10 +901,10 @@ export default function ClaimDetailDrawer({
   const docCount = liveClaim.claimDocuments?.length || 0;
   const visible = visibleCards(liveClaim, stageIsLost);
   const lockAll = !effectiveCreateMode && mantraManaged;
-  const hiddenKeys = REGION_HIDDEN_FIELDS[liveClaim.region === "IN" ? "IN" : "US"];
+  const visibilityCtx = { "@region": liveClaim.region === "IN" ? "IN" : "US", "@claimForm": liveClaim.formType, "@stage": liveClaim.status };
   const shownSections = registrySections
-    .filter((sec) => { const card = SECTION_CARD[sec.id]; return !card || visible.includes(card); })
-    .map((sec) => ({ ...sec, fieldKeys: sec.fieldKeys.filter((k) => !hiddenKeys.has(k) && !(k === "claim_region" && !effectiveCreateMode)) }));
+    .filter((sec) => { const card = SECTION_CARD[sec.id]; return (!card || visible.includes(card)) && isVisibleWhen(sec.visibleWhen, { ...fieldValues, ...visibilityCtx }); })
+    .map((sec) => ({ ...sec, fieldKeys: sec.fieldKeys.filter((k) => !(k === "claim_region" && !effectiveCreateMode)) }));
   const overviewValues = { ...fieldValues, ...boundFieldValues(liveClaim) };
   const overviewReadOnly = lockAll
     ? shownSections.flatMap((x) => x.fieldKeys)
@@ -1135,7 +1136,7 @@ export default function ClaimDetailDrawer({
                 >
                   {!effectiveCreateMode && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
                   {!effectiveCreateMode && <NextStepCard claim={liveClaim} payments={payments} stage={currentClaimStage} mantra={mantraManaged} />}
-                  <DraggableOverviewSections
+                  <DraggableOverviewSections visibilityContext={visibilityCtx}
                     mode="claim"
                     customFieldsModule="claim"
                     pipelineStages={claimStages.map((st) => st.name)}

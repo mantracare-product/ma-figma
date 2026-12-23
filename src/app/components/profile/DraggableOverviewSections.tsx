@@ -79,6 +79,8 @@ export interface OverviewSection {
   description?: string;
   iconName?: "user" | "briefcase" | "workflow" | "layers" | "file-text" | "settings" | "sparkles" | "shield" | "tag" | "table" | "list" | "calendar" | "phone";
   isCustom?: boolean;
+  /** "Field settings" visibility rule for the whole section (lib/fieldVisibility). */
+  visibleWhen?: import("../../../lib/fieldVisibility").VisibleWhen;
   fieldKeys: string[];
   hiddenFieldKeys?: string[];
   fieldWidths?: Record<string, "full" | "half">;
@@ -104,6 +106,8 @@ export interface OverviewSection {
 }
 
 export interface DraggableOverviewSectionsProps {
+  /** Values the "Field settings" visibility rule can test besides field values (keys start with "@", e.g. "@region"). */
+  visibilityContext?: Record<string, any>;
   mode: "client" | "process" | "scribe" | "service" | "appointment" | "invoice" | "claim" | "payment";
   client?: any;
   log?: any;
@@ -265,6 +269,8 @@ const SignatureDrawingPad: React.FC<{
   );
 };
 
+import { isVisibleWhen } from "../../../lib/fieldVisibility";
+
 function isFieldVisibleToCurrentUser(
   field: FieldDefinition,
   user: any,
@@ -345,6 +351,7 @@ function isFieldVisibleToCurrentUser(
 }
 
 export default function DraggableOverviewSections({
+  visibilityContext,
   mode,
   client,
   log,
@@ -1186,6 +1193,9 @@ export default function DraggableOverviewSections({
 
     // Respect field visibility for current user (organization administrators always see all fields)
     if (regField && !isFieldVisibleToCurrentUser(regField, user, isUserAdmin)) {
+      return null;
+    }
+    if (regField?.visibleWhen && !isVisibleWhen(regField.visibleWhen, { ...fieldValues, ...(visibilityContext || {}) })) {
       return null;
     }
 

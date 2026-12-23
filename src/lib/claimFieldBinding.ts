@@ -43,9 +43,3 @@ export function boundFieldValues(c: Claim): Record<string, any> {
 export function claimPatchFromField(key: string, value: any): Partial<Claim> | null {
   return CLAIM_FIELD_BINDINGS[key] ? CLAIM_FIELD_BINDINGS[key].set(value) : null;
 }
-
-/** Fields that only make sense for one region (India hides the US billing fields, the US hides admission). */
-export const REGION_HIDDEN_FIELDS: Record<"IN" | "US", Set<string>> = {
-  IN: new Set(["claim_type", "place_of_service", "supervising_provider", "referring_provider", "rendering_npi"]),
-  US: new Set(["admission_date", "discharge_date"]),
-};
