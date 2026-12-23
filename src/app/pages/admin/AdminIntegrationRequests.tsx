@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Plug } from "lucide-react";
+import { ChevronDown, Plug, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "../../components/layout/PageHeader";
 import PageTopBar from "../../components/layout/PageTopBar";
 import TableComponent, { TableColumn } from "../../components/ui/TableComponent";
 import DrawerShell from "../../components/ui/DrawerShell";
+import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
+import AdminOrgDetailDrawer from "../../components/admin/AdminOrgDetailDrawer";
 import { useAuth } from "../../context/AuthContext";
 import { getStoredAdminUsers } from "./AdminUserManagement";
 import { addNotification } from "../../../lib/notificationsStore";
@@ -34,7 +36,13 @@ const Chip = ({ status }: { status: RequestStatus }) => (
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-export default function AdminIntegrationRequests() {
+export default function AdminIntegrationRequests({
+  embedded = false,
+  supportSwitcher,
+}: {
+  embedded?: boolean;
+  supportSwitcher?: React.ReactNode;
+} = {}) {
   const { user } = useAuth();
   const adminName = user?.name || "Admin";
   const [revision, setRevision] = useState(0);
@@ -42,6 +50,7 @@ export default function AdminIntegrationRequests() {
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [orgDrawerTarget, setOrgDrawerTarget] = useState<{ orgId?: string; orgName?: string } | null>(null);
 
   // drawer form state
   const [status, setStatus] = useState<RequestStatus>("new");
@@ -118,7 +127,24 @@ export default function AdminIntegrationRequests() {
   const columns: TableColumn<IntegrationRequest>[] = [
     { id: "subject", header: "SUBJECT", width: "24%", render: (r) => <span className="text-xs font-semibold text-fg truncate block max-w-[280px]">{r.subject}</span> },
     { id: "integration", header: "INTEGRATION", width: "14%", render: (r) => <span className="text-xs font-medium text-fg-secondary">{r.integrationName}</span> },
-    { id: "org", header: "ORGANIZATION", width: "15%", render: (r) => <span className="text-xs text-fg-secondary">{r.orgName || r.orgId}</span> },
+    {
+      id: "org",
+      header: "ORGANIZATION",
+      width: "15%",
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOrgDrawerTarget({ orgId: r.orgId, orgName: r.orgName || r.orgId });
+          }}
+          className="text-xs font-semibold text-brand-fg hover:underline text-left cursor-pointer"
+          title={`View ${r.orgName || r.orgId} details`}
+        >
+          {r.orgName || r.orgId}
+        </button>
+      ),
+    },
     { id: "by", header: "REQUESTED BY", width: "15%", render: (r) => <span className="text-xs text-fg-secondary">{r.requestedBy.name}</span> },
     { id: "date", header: "DATE", width: "10%", render: (r) => <span className="text-xs tabular-nums text-fg-tertiary">{fmtDate(r.createdAt)}</span> },
     { id: "status", header: "STATUS", width: "10%", render: (r) => <Chip status={r.status} /> },
@@ -132,7 +158,9 @@ export default function AdminIntegrationRequests() {
   return (
     <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
-        <PageHeader title="Integration Requests" subtitle="Integrations requested by organizations. Review, reply, and track status." />
+        {!embedded && (
+          <PageHeader title="Integration Requests" subtitle="Integrations requested by organizations. Review, reply, and track status." />
+        )}
 
         <PageTopBar
           searchQuery={search}
@@ -140,6 +168,7 @@ export default function AdminIntegrationRequests() {
           searchPlaceholder="Search subject, integration, or organization..."
           leftElement={
             <div className="flex items-center gap-2 flex-wrap">
+              {supportSwitcher}
               <div className="relative">
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)} className={sel} style={{ fontFamily: "Outfit, sans-serif" }}>
                   <option value="all">Status: All</option>
@@ -163,6 +192,38 @@ export default function AdminIntegrationRequests() {
             setStatusFilter("all");
             setSort("newest");
           }}
+        />
+
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "TOTAL REQUESTS",
+              value: items.length,
+              subLabel: "filtered",
+              icon: <Plug className="w-3.5 h-3.5" />,
+            },
+            {
+              label: "NEW",
+              value: items.filter((r) => r.status === "new").length,
+              subLabel: "pending review",
+              icon: <Sparkles className="w-3.5 h-3.5" />,
+              valueColor: "#2563EB",
+            },
+            {
+              label: "IN REVIEW / PLANNED",
+              value: items.filter((r) => r.status === "in_review" || r.status === "planned").length,
+              subLabel: "active",
+              icon: <Clock className="w-3.5 h-3.5" />,
+              valueColor: "#B45309",
+            },
+            {
+              label: "LIVE",
+              value: items.filter((r) => r.status === "live").length,
+              subLabel: "shipped",
+              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+          ]}
         />
 
         <TableComponent<IntegrationRequest>
@@ -271,6 +332,13 @@ export default function AdminIntegrationRequests() {
           </div>
         )}
       </DrawerShell>
+
+      <AdminOrgDetailDrawer
+        isOpen={Boolean(orgDrawerTarget)}
+        onClose={() => setOrgDrawerTarget(null)}
+        orgId={orgDrawerTarget?.orgId}
+        orgName={orgDrawerTarget?.orgName}
+      />
     </div>
   );
 }

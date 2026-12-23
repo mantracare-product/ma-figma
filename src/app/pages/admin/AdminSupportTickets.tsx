@@ -5,6 +5,8 @@ import PageHeader from "../../components/layout/PageHeader";
 import PageTopBar from "../../components/layout/PageTopBar";
 import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
 import DrawerShell from "../../components/ui/DrawerShell";
+import AdminOrgDetailDrawer from "../../components/admin/AdminOrgDetailDrawer";
+import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
 import { useAuth } from "../../context/AuthContext";
 import {
   useSupportTickets,
@@ -19,7 +21,13 @@ const STATUS_BADGE_STYLES: Record<SupportTicketStatus, string> = {
   Resolved: "bg-success-50 text-success-fg-700 border-success-200/80",
 };
 
-export default function AdminSupportTickets() {
+export default function AdminSupportTickets({
+  embedded = false,
+  supportSwitcher,
+}: {
+  embedded?: boolean;
+  supportSwitcher?: React.ReactNode;
+} = {}) {
   const { user } = useAuth();
   const { tickets, setStatus, addReply } = useSupportTickets();
 
@@ -28,6 +36,7 @@ export default function AdminSupportTickets() {
   const [typeFilter, setTypeFilter] = useState<"All" | SupportTicketType>("All");
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [orgDrawerTarget, setOrgDrawerTarget] = useState<{ orgId?: string; orgName?: string } | null>(null);
 
   const selectedTicket = useMemo(
     () => tickets.find((t) => t.id === selectedTicketId) || null,
@@ -117,9 +126,17 @@ export default function AdminSupportTickets() {
       header: "Organization",
       width: "180px",
       render: (t) => (
-        <span className="text-xs font-medium text-fg-secondary truncate block">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOrgDrawerTarget({ orgId: t.organizationId, orgName: t.organizationName });
+          }}
+          className="text-xs font-semibold text-brand-fg hover:underline truncate block text-left cursor-pointer"
+          title={`View ${t.organizationName} details`}
+        >
           {t.organizationName}
-        </span>
+        </button>
       ),
     },
     {
@@ -163,51 +180,12 @@ export default function AdminSupportTickets() {
   return (
     <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
-        <PageHeader
-          title="Support Tickets"
-          subtitle="Manage support tickets raised from the AI Assistant across all organizations."
-        />
-
-        {/* Support Ticket Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              Total Tickets
-            </p>
-            <p className="text-2xl font-bold text-fg mt-1 tabular-nums">
-              {ticketMetrics.total}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              Open
-            </p>
-            <p className="text-2xl font-bold text-primary-fg-600 mt-1 tabular-nums">
-              {ticketMetrics.open}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              In Progress
-            </p>
-            <p className="text-2xl font-bold text-warning-fg-600 mt-1 tabular-nums">
-              {ticketMetrics.inProgress}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                Resolved
-              </p>
-              <span className="text-[11px] font-semibold text-success-fg-700 bg-success-50 border border-success-200/70 px-1.5 py-0.5 rounded tabular-nums">
-                {ticketMetrics.resolutionRate}%
-              </span>
-            </div>
-            <p className="text-2xl font-bold text-success-fg-600 mt-1 tabular-nums">
-              {ticketMetrics.resolved}
-            </p>
-          </div>
-        </div>
+        {!embedded && (
+          <PageHeader
+            title="Support Tickets"
+            subtitle="Manage support tickets raised from the AI Assistant across all organizations."
+          />
+        )}
 
         <PageTopBar
           searchQuery={searchQuery}
@@ -215,6 +193,7 @@ export default function AdminSupportTickets() {
           searchPlaceholder="Search by Ticket ID, subject, or organization..."
           leftElement={
             <div className="flex items-center gap-2 flex-wrap">
+              {supportSwitcher}
               <div className="relative">
                 <select
                   value={statusFilter}
@@ -251,6 +230,39 @@ export default function AdminSupportTickets() {
             setTypeFilter("All");
             setSearchQuery("");
           }}
+        />
+
+        {/* KPI Capsules (after PageTopBar) */}
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "TOTAL TICKETS",
+              value: ticketMetrics.total,
+              subLabel: "all time",
+              icon: <Ticket className="w-3.5 h-3.5" />,
+            },
+            {
+              label: "OPEN",
+              value: ticketMetrics.open,
+              subLabel: "awaiting action",
+              icon: <Inbox className="w-3.5 h-3.5" />,
+              valueColor: ticketMetrics.open > 0 ? "#2563EB" : undefined,
+            },
+            {
+              label: "IN PROGRESS",
+              value: ticketMetrics.inProgress,
+              subLabel: "being handled",
+              icon: <Clock className="w-3.5 h-3.5" />,
+              valueColor: ticketMetrics.inProgress > 0 ? "#B45309" : undefined,
+            },
+            {
+              label: "RESOLVED",
+              value: ticketMetrics.resolved,
+              subLabel: `${ticketMetrics.resolutionRate}% rate`,
+              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+          ]}
         />
 
         <TableComponent<SupportTicket>
@@ -458,6 +470,13 @@ export default function AdminSupportTickets() {
           </div>
         )}
       </DrawerShell>
+
+      <AdminOrgDetailDrawer
+        isOpen={Boolean(orgDrawerTarget)}
+        onClose={() => setOrgDrawerTarget(null)}
+        orgId={orgDrawerTarget?.orgId}
+        orgName={orgDrawerTarget?.orgName}
+      />
     </div>
   );
 }

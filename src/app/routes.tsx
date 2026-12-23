@@ -103,6 +103,7 @@ const AdminProductsServices = withLazy(() => import("./pages/admin/AdminProducts
 const AdminKnowledgeBase = withLazy(() => import("./pages/admin/AdminKnowledgeBase"));
 const AdminIntegrations = withLazy(() => import("./pages/admin/AdminIntegrations"));
 const AdminFeatureUpgrades = withLazy(() => import("./pages/admin/AdminFeatureUpgrades"));
+const AdminSupport = withLazy(() => import("./pages/admin/AdminSupport"));
 const AdminIntegrationRequests = withLazy(() => import("./pages/admin/AdminIntegrationRequests"));
 const AdminSupportTickets = withLazy(() => import("./pages/admin/AdminSupportTickets"));
 const AdminSupportChats = withLazy(() => import("./pages/admin/AdminSupportChats"));
@@ -325,7 +326,7 @@ export const router = createBrowserRouter([
         path: "/admin",
         Component: AdminLayout,
         children: [
-          { index: true, Component: AdminCustomFields },
+          { index: true, Component: Organizations },
           { path: "custom-fields", Component: AdminCustomFields },
           { path: "industries", Component: AdminIndustries },
           { path: "industry", Component: AdminIndustries },
@@ -358,9 +359,10 @@ export const router = createBrowserRouter([
           { path: "knowledge", Component: AdminKnowledgeBase },
           { path: "how-it-works", element: <Navigate to="/admin/feature-upgrades" replace /> },
           { path: "feature-upgrades", Component: AdminFeatureUpgrades },
-          { path: "support/tickets", Component: AdminSupportTickets },
-          { path: "support/chats", Component: AdminSupportChats },
-          { path: "support/integration-requests", Component: AdminIntegrationRequests },
+          { path: "support", Component: AdminSupport },
+          { path: "support/tickets", Component: AdminSupport },
+          { path: "support/chats", Component: AdminSupport },
+          { path: "support/integration-requests", Component: AdminSupport },
           { path: "roles", Component: AdminRolesPermissions },
           { path: "roles-permissions", Component: AdminRolesPermissions },
           { path: "roles-and-permissions", Component: AdminRolesPermissions },

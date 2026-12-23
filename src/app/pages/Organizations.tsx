@@ -55,11 +55,13 @@ import {
   UserCheck,
 } from "lucide-react";
 import DrawerShell from "../components/ui/DrawerShell";
+import AdminOrgDetailDrawer from "../components/admin/AdminOrgDetailDrawer";
 import { getAdminTeamMembers } from "../../lib/supportStore";
 import { toast } from "sonner";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { TableComponent, TableColumn } from "../components/ui/TableComponent";
+import MetricCapsuleRow from "../components/ui/MetricCapsuleRow";
 import { Modal } from "../components/ui/Modal";
 import { Tooltip } from "../components/ui/Tooltip";
 
@@ -132,6 +134,17 @@ export interface OrganizationItem {
   primaryRequirements?: string[];
   aiProvider?: "LiveKit" | "Dograh";
   responsibleMemberIds?: string[];
+  usersCount?: number;
+  lastActivity?: string;
+  source?: string;
+  devicesInstalled?: number;
+  devicesLoggedIn?: number;
+  appPlatforms?: string;
+  sourceDetails?: {
+    channel?: string;
+    referrer?: string;
+    landingPage?: string;
+  };
   uploadedDocuments?: Array<{ id: string; name: string; sizeLabel: string }>;
   status: OrganizationStatus;
   createdDate: string;
@@ -249,6 +262,28 @@ function sanitizeOrg(o: any, idx: number): OrganizationItem {
       : idx === 0
         ? ["usr-001", "usr-002"]
         : [],
+    usersCount: typeof o.usersCount === "number" ? o.usersCount : [12, 8, 24, 5, 16, 9][idx % 6],
+    lastActivity:
+      o.lastActivity ||
+      ["2 mins ago", "1 hour ago", "Today, 10:30 AM", "Yesterday", "3 days ago"][idx % 5],
+    source:
+      o.source ||
+      ["Website Signup", "Admin Invite", "Partner Referral", "Google Ads", "Direct Sales"][idx % 5],
+    devicesInstalled:
+      typeof o.devicesInstalled === "number" ? o.devicesInstalled : [4, 2, 7, 1, 5, 3][idx % 6],
+    devicesLoggedIn:
+      typeof o.devicesLoggedIn === "number" ? o.devicesLoggedIn : [3, 2, 5, 1, 4, 2][idx % 6],
+    appPlatforms:
+      o.appPlatforms ||
+      ["Web, iOS", "Web, Android", "Web, iOS, Desktop", "Web", "iOS, Android"][idx % 5],
+    sourceDetails: o.sourceDetails || {
+      channel:
+        ["Organic Web", "Admin Console", "Partner Network", "Paid Search", "Outbound Sales"][
+          idx % 5
+        ],
+      referrer: o.website ? `https://${o.website.replace(/^https?:\/\//, "")}` : "mantraassist.com",
+      landingPage: "/onboarding",
+    },
     uploadedDocuments: o.uploadedDocuments || [
       { id: "kb-1", name: "Eye_Mantra_Clinical_Overview_&_Hours.pdf", sizeLabel: "1.8 MB" },
       { id: "kb-2", name: "Eye_Care_Services_Pricing_&_Treatment_Guide.pdf", sizeLabel: "2.4 MB" },
@@ -434,6 +469,8 @@ export default function Organizations() {
   });
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterSource, setFilterSource] = useState("all");
   const [subscriptions, setSubscriptions] = useState<Record<string, WorkspaceSubscription>>(() =>
     getStoredSubscriptions()
   );
@@ -991,8 +1028,32 @@ export default function Organizations() {
     if (filterAiProvider !== "all") {
       list = list.filter((org) => (org.aiProvider || "LiveKit") === filterAiProvider);
     }
+    if (filterStatus !== "all") {
+      list = list.filter((org) => org.status === filterStatus);
+    }
+    if (filterSource !== "all") {
+      list = list.filter((org) => (org.source || "Direct") === filterSource);
+    }
     return list;
-  }, [organizations, searchQuery, filterAiProvider]);
+  }, [organizations, searchQuery, filterAiProvider, filterStatus, filterSource]);
+
+  const orgMetrics = useMemo(() => {
+    const total = organizations.length;
+    const active = organizations.filter((o) => o.status === "Active").length;
+    const totalUsers = organizations.reduce((acc, o) => acc + (o.usersCount ?? 0), 0);
+    const onboarding = organizations.filter(
+      (o) => o.status === "Onboarding" || o.status === "Invite sent"
+    ).length;
+    return { total, active, totalUsers, onboarding };
+  }, [organizations]);
+
+  const uniqueSources = useMemo(() => {
+    const set = new Set<string>();
+    organizations.forEach((o) => {
+      if (o.source) set.add(o.source);
+    });
+    return Array.from(set);
+  }, [organizations]);
 
   // ─────────────────────────────────────────────────────────────
   // TABLE COLUMNS CONFIGURATION (PART 1, ITEMS 1-8)
@@ -1061,17 +1122,22 @@ export default function Organizations() {
       ),
     },
 
-    // 3. Name: organization name only. Renamed to Name. Remove website line under it.
+    // 3. Name: blue clickable organization name opening AdminOrgDetailDrawer
     {
       id: "name",
       header: "Name",
       render: (org) => (
-        <span
-          className="font-semibold text-fg-alt text-xs sm:text-[13px] truncate block"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setDetailDrawerOrg(org);
+          }}
+          className="font-semibold text-brand-fg hover:underline text-xs sm:text-[13px] truncate block text-left cursor-pointer"
           title={org.name}
         >
           {org.name}
-        </span>
+        </button>
       ),
     },
 
@@ -1100,11 +1166,11 @@ export default function Organizations() {
       },
     },
 
-    // 6. AI Provider (Replaces Plan): LiveKit | Dograh neutral pill
+    // 6. AI Provider: LiveKit | Dograh neutral pill
     {
       id: "aiProvider",
       header: "AI Provider",
-      width: "120px",
+      width: "110px",
       render: (org) => {
         const prov = org.aiProvider || "LiveKit";
         return (
@@ -1113,6 +1179,59 @@ export default function Organizations() {
           </span>
         );
       },
+    },
+
+    // 6.1 Plan
+    {
+      id: "plan",
+      header: "Plan",
+      width: "170px",
+      render: (org) => {
+        const sub = subscriptions[org.id];
+        const planLabel = sub?.planName || org.assignedPlanName || org.createdPlanName || "No plan";
+        return (
+          <span className="text-xs font-medium text-fg-soft truncate block" title={planLabel}>
+            {planLabel}
+          </span>
+        );
+      },
+    },
+
+    // 6.2 No of Users
+    {
+      id: "usersCount",
+      header: "No of Users",
+      width: "95px",
+      align: "center",
+      render: (org) => (
+        <span className="text-xs font-semibold text-fg-secondary tabular-nums">
+          {org.usersCount ?? 0}
+        </span>
+      ),
+    },
+
+    // 6.3 Source
+    {
+      id: "source",
+      header: "Source",
+      width: "130px",
+      render: (org) => (
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-fg-secondary border border-line/80 whitespace-nowrap">
+          {org.source || "Direct"}
+        </span>
+      ),
+    },
+
+    // 6.4 Last Activity
+    {
+      id: "lastActivity",
+      header: "Last Activity",
+      width: "120px",
+      render: (org) => (
+        <span className="text-xs text-fg-tertiary-alt whitespace-nowrap block">
+          {org.lastActivity || "Recently"}
+        </span>
+      ),
     },
 
     // 6.5 Responsible (Between AI Provider and Created)
@@ -1178,16 +1297,36 @@ export default function Organizations() {
   ];
 
   const handleExportCSV = () => {
-    const headers = ["Org ID", "Name", "Email", "Industry", "AI Provider", "Created Date", "Status"];
-    const rows = filteredOrganizations.map((o) => [
-      o.orgCode,
-      `"${o.name.replace(/"/g, '""')}"`,
-      `"${o.email}"`,
-      `"${(o.specialty || o.serviceCategory || o.industry || "").replace(/"/g, '""')}"`,
-      `"${o.aiProvider || "LiveKit"}"`,
-      `"${o.createdDate || ""}"`,
-      `"${o.status}"`,
-    ]);
+    const headers = [
+      "Org ID",
+      "Name",
+      "Email",
+      "Industry",
+      "AI Provider",
+      "Plan",
+      "No of Users",
+      "Source",
+      "Last Activity",
+      "Created Date",
+      "Status",
+    ];
+    const rows = filteredOrganizations.map((o) => {
+      const sub = subscriptions[o.id];
+      const planLabel = sub?.planName || o.assignedPlanName || o.createdPlanName || "No plan";
+      return [
+        o.orgCode,
+        `"${o.name.replace(/"/g, '""')}"`,
+        `"${o.email}"`,
+        `"${(o.specialty || o.serviceCategory || o.industry || "").replace(/"/g, '""')}"`,
+        `"${o.aiProvider || "LiveKit"}"`,
+        `"${planLabel.replace(/"/g, '""')}"`,
+        String(o.usersCount ?? 0),
+        `"${(o.source || "Direct").replace(/"/g, '""')}"`,
+        `"${(o.lastActivity || "").replace(/"/g, '""')}"`,
+        `"${o.createdDate || ""}"`,
+        `"${o.status}"`,
+      ];
+    });
     const csvContent =
       "data:text/csv;charset=utf-8," +
       [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
@@ -1203,14 +1342,14 @@ export default function Organizations() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 max-md:px-3.5 max-md:pt-2.5 w-full space-y-7 animate-in fade-in duration-200">
+      <div className="p-6 space-y-5 animate-in fade-in duration-200">
         {/* Page Heading & Actions in Topbar (G1, G2) */}
         <PageHeader
           title="Organizations"
           subtitle="Manage your organization hierarchy and system settings with precision"
         />
 
-        {/* Toolbar matching standard: Search left (full width) + AI Provider filter + Export & Primary Action */}
+        {/* Toolbar matching standard: Search + Filters + Export & Primary Action */}
         <PageTopBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -1224,7 +1363,22 @@ export default function Organizations() {
             },
           }}
           leftElement={
-            <div className="flex items-center gap-1.5 mr-1">
+            <div className="flex items-center gap-2 flex-wrap mr-1">
+              <div className="relative">
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Onboarding">Onboarding</option>
+                  <option value="Invite sent">Invite sent</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
               <div className="relative">
                 <select
                   value={filterAiProvider}
@@ -1237,8 +1391,63 @@ export default function Organizations() {
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
+
+              <div className="relative">
+                <select
+                  value={filterSource}
+                  onChange={(e) => setFilterSource(e.target.value)}
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[145px] transition-colors"
+                >
+                  <option value="all">All Sources</option>
+                  {uniqueSources.map((src) => (
+                    <option key={src} value={src}>
+                      {src}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           }
+          onClearAllFilters={() => {
+            setFilterStatus("all");
+            setFilterAiProvider("all");
+            setFilterSource("all");
+            setSearchQuery("");
+          }}
+        />
+
+        {/* KPI Summary Capsules (after PageTopBar) */}
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "TOTAL ORGANIZATIONS",
+              value: orgMetrics.total,
+              subLabel: "all workspaces",
+              icon: <Building2 className="w-3.5 h-3.5" />,
+            },
+            {
+              label: "ACTIVE",
+              value: orgMetrics.active,
+              subLabel: "live",
+              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+            {
+              label: "TOTAL USERS",
+              value: orgMetrics.totalUsers,
+              subLabel: "across orgs",
+              icon: <Users className="w-3.5 h-3.5" />,
+              valueColor: "#2563EB",
+            },
+            {
+              label: "ONBOARDING",
+              value: orgMetrics.onboarding,
+              subLabel: "setup / invited",
+              icon: <Clock className="w-3.5 h-3.5" />,
+              valueColor: orgMetrics.onboarding > 0 ? "#B45309" : undefined,
+            },
+          ]}
         />
 
         {/* Organizations Table (Fits Page Width Without Horizontal Scroll) */}
@@ -2515,309 +2724,18 @@ export default function Organizations() {
       </Modal>
 
       {/* Discard Changes Prompt for Drawer */}
-      {/* Organization Detail Read-Only Drawer */}
-      <DrawerShell
+      {/* Organization Detail Drawer (AdminOrgDetailDrawer) */}
+      <AdminOrgDetailDrawer
         isOpen={Boolean(detailDrawerOrg)}
         onClose={() => setDetailDrawerOrg(null)}
-        title={detailDrawerOrg?.name || "Organization"}
-        subtitle={detailDrawerOrg?.orgCode}
-        icon={<Building2 className="w-4 h-4 text-brand-fg" />}
-        width="max-w-2xl"
-        headerRight={
-          detailDrawerOrg ? (
-            <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                detailDrawerOrg.status === "Invite sent"
-                  ? "bg-warning-50 text-warning-fg-700 border-warning-200/80"
-                  : detailDrawerOrg.status === "Onboarding"
-                    ? "bg-primary-50 text-primary-fg-700 border-primary-200/80"
-                    : detailDrawerOrg.status === "Suspended"
-                      ? "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200/80"
-                      : "bg-success-50 text-success-fg-700 border-success-200/80"
-              }`}
-            >
-              {detailDrawerOrg.status}
-            </span>
-          ) : null
-        }
-        footer={
-          <div className="flex items-center justify-end w-full">
-            <button
-              type="button"
-              onClick={() => setDetailDrawerOrg(null)}
-              className="px-4 py-2 border border-line-alt hover:bg-surface-subtle text-fg-secondary-alt text-xs font-semibold rounded-lg cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        }
-      >
-        {detailDrawerOrg && (() => {
-          const responsibleNames = adminTeamMembers
-            .filter((m) => (detailDrawerOrg.responsibleMemberIds || []).includes(m.id))
-            .map((m) => m.name);
-          const locationList =
-            detailDrawerOrg.locations && detailDrawerOrg.locations.length > 0
-              ? detailDrawerOrg.locations
-              : detailDrawerOrg.location
-                ? [detailDrawerOrg.location]
-                : [];
-          return (
-            <div className="space-y-4">
-              {/* Card 1: Core Identity */}
-              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                  Organization Details
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Name
-                    </p>
-                    <p className="font-semibold text-fg mt-0.5">{detailDrawerOrg.name}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      ORG ID
-                    </p>
-                    <p className="font-mono font-semibold text-fg-soft mt-0.5">
-                      {detailDrawerOrg.orgCode}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Email
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5 break-all">
-                      {detailDrawerOrg.email || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Website
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5 break-all">
-                      {detailDrawerOrg.website || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Country
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.country || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Currency
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.currency || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Created Date
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5 tabular-nums">
-                      {detailDrawerOrg.createdDate || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Status
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">{detailDrawerOrg.status}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: Industry, AI Provider, Plan & Responsible */}
-              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                  Classification & Ownership
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Industry Category
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.industryCategory || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Industry
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.industry || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Specialty
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.specialty || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Service Category
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.serviceCategory || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      AI Provider
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.aiProvider || "LiveKit"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Assigned Plan
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.assignedPlanName || detailDrawerOrg.createdPlanName || "No plan"}
-                      {detailDrawerOrg.assignedPlanCategory
-                        ? ` (${detailDrawerOrg.assignedPlanCategory})`
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Responsible
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {responsibleNames.length > 0 ? responsibleNames.join(", ") : "Unassigned"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Operations, Locations, Telephony & Knowledge Base */}
-              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                  Operations & Setup
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Team Size
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.teamSize || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Primary Location
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.primaryLocation || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Locations
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {locationList.length > 0 ? locationList.join(", ") : "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Operating Hours
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.operatingHours || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Call Volume
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.callVolume || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      International Calls
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.internationalCalls == null
-                        ? "—"
-                        : detailDrawerOrg.internationalCalls
-                          ? "Yes"
-                          : "No"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Operating Countries
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.operatingCountries &&
-                      detailDrawerOrg.operatingCountries.length > 0
-                        ? detailDrawerOrg.operatingCountries.join(", ")
-                        : "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Telephony Choice
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.telephonyChoice || "—"}
-                    </p>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Primary Requirements
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.primaryRequirements &&
-                      detailDrawerOrg.primaryRequirements.length > 0
-                        ? detailDrawerOrg.primaryRequirements.join(", ")
-                        : "—"}
-                    </p>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Services
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.services && detailDrawerOrg.services.length > 0
-                        ? detailDrawerOrg.services.map((s) => s.name).join(", ")
-                        : "—"}
-                    </p>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-                      Uploaded Documents
-                    </p>
-                    <p className="font-medium text-fg-soft mt-0.5">
-                      {detailDrawerOrg.uploadedDocuments &&
-                      detailDrawerOrg.uploadedDocuments.length > 0
-                        ? detailDrawerOrg.uploadedDocuments
-                            .map((d) => `${d.name} (${d.sizeLabel})`)
-                            .join(", ")
-                        : "—"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+        organization={detailDrawerOrg}
+        onOrganizationUpdated={(updated) => {
+          setOrganizations((prev) =>
+            prev.map((o) => (o.id === updated.id ? updated : o))
           );
-        })()}
-      </DrawerShell>
+          setDetailDrawerOrg(updated);
+        }}
+      />
 
       {/* Assign Responsible Drawer */}
       <DrawerShell

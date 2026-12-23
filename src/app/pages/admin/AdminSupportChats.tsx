@@ -20,6 +20,7 @@ import PageHeader from "../../components/layout/PageHeader";
 import PageTopBar from "../../components/layout/PageTopBar";
 import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
 import DrawerShell from "../../components/ui/DrawerShell";
+import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
 import SupportChatMessageBubble from "../../components/ai/SupportChatMessageBubble";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -30,7 +31,13 @@ import {
   type SupportChatTemplate,
 } from "../../../lib/supportStore";
 
-export default function AdminSupportChats() {
+export default function AdminSupportChats({
+  embedded = false,
+  supportSwitcher,
+}: {
+  embedded?: boolean;
+  supportSwitcher?: React.ReactNode;
+} = {}) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const { chats, joinChat, sendMessage, resolveChat, handoffToAssistant } = useSupportChats();
@@ -329,47 +336,12 @@ export default function AdminSupportChats() {
   return (
     <div className="min-h-screen bg-canvas pb-10">
       <div className="w-full px-6 pt-5 space-y-5">
-        <PageHeader
-          title="Support Chats"
-          subtitle="Respond to live support requests from organizations and track resolution metrics."
-        />
-
-        {/* Support Chat Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              Total Resolved
-            </p>
-            <p className="text-2xl font-bold text-fg mt-1 tabular-nums">
-              {metricsSummary.total}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              Resolved Today
-            </p>
-            <p className="text-2xl font-bold text-success-fg-600 mt-1 tabular-nums">
-              {metricsSummary.resolvedToday}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
-              Resolved Last 7 Days
-            </p>
-            <p className="text-2xl font-bold text-primary-fg-600 mt-1 tabular-nums">
-              {metricsSummary.resolved7d}
-            </p>
-          </div>
-          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Average Time to Resolve</span>
-            </p>
-            <p className="text-2xl font-bold text-fg mt-1 tabular-nums">
-              {metricsSummary.avgTimeLabel}
-            </p>
-          </div>
-        </div>
+        {!embedded && (
+          <PageHeader
+            title="Support Chats"
+            subtitle="Respond to live support requests from organizations and track resolution metrics."
+          />
+        )}
 
         <PageTopBar
           searchQuery={searchQuery}
@@ -379,6 +351,7 @@ export default function AdminSupportChats() {
           }
           leftElement={
             <div className="flex items-center gap-3 flex-wrap">
+              {supportSwitcher}
               <div className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-muted/90 border border-line/70">
                 <button
                   type="button"
@@ -439,6 +412,38 @@ export default function AdminSupportChats() {
             setStateFilter("All");
             setSearchQuery("");
           }}
+        />
+
+        {/* KPI Capsules (after PageTopBar) */}
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "TOTAL RESOLVED",
+              value: metricsSummary.total,
+              subLabel: "all time",
+              icon: <MessageSquare className="w-3.5 h-3.5" />,
+            },
+            {
+              label: "RESOLVED TODAY",
+              value: metricsSummary.resolvedToday,
+              subLabel: "today",
+              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+            {
+              label: "LAST 7 DAYS",
+              value: metricsSummary.resolved7d,
+              subLabel: "weekly",
+              icon: <UserCheck className="w-3.5 h-3.5" />,
+              valueColor: "#2563EB",
+            },
+            {
+              label: "AVG RESOLVE TIME",
+              value: metricsSummary.avgTimeLabel,
+              subLabel: "response",
+              icon: <Clock className="w-3.5 h-3.5" />,
+            },
+          ]}
         />
 
         {activeTab === "templates" ? (

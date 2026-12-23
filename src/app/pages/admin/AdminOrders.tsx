@@ -48,6 +48,7 @@ import {
 import { toast } from "sonner";
 import { exportToCsv } from "../../../lib/productAnalyticsStore";
 import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
+import AdminOrgDetailDrawer from "../../components/admin/AdminOrgDetailDrawer";
 
 export default function AdminOrders() {
   const { orders, refresh } = useAdminOrders();
@@ -61,6 +62,7 @@ export default function AdminOrders() {
 
   // Selected Order for Detail Drawer
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderItem | null>(null);
+  const [orgDrawerTarget, setOrgDrawerTarget] = useState<{ orgId?: string; orgCode?: string; orgName?: string } | null>(null);
 
   // Refund Modal State
   const [orderToRefund, setOrderToRefund] = useState<AdminOrderItem | null>(null);
@@ -210,9 +212,17 @@ export default function AdminOrders() {
       key: "orgName",
       header: "ORGANIZATION",
       render: (row) => (
-        <span className="text-xs font-medium text-fg-alt truncate max-w-[170px] block" title={row.orgName}>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOrgDrawerTarget({ orgId: row.orgId, orgCode: row.orgCode, orgName: row.orgName });
+          }}
+          className="text-xs font-semibold text-brand-fg hover:underline truncate max-w-[170px] block text-left cursor-pointer"
+          title={`View ${row.orgName} details`}
+        >
           {row.orgName}
-        </span>
+        </button>
       ),
     },
     {
@@ -330,38 +340,6 @@ export default function AdminOrders() {
       />
 
       <div className="p-6 space-y-5">
-        {/* KPI Summary Capsules (G4) */}
-        <MetricCapsuleRow
-          items={[
-            {
-              label: "TOTAL ORDERS",
-              value: metrics.totalCount,
-              subLabel: "all time",
-              icon: <ShoppingCart className="w-3.5 h-3.5" />,
-            },
-            {
-              label: "SETTLED AMOUNT",
-              value: `$${metrics.settledAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-              subLabel: "paid",
-              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-              valueColor: "#15803D",
-            },
-            {
-              label: "PENDING ORDERS",
-              value: metrics.pendingCount,
-              subLabel: "processing",
-              icon: <Clock className="w-3.5 h-3.5" />,
-              valueColor: metrics.pendingCount > 0 ? "#B45309" : undefined,
-            },
-            {
-              label: "REFUNDED",
-              value: `$${metrics.refundedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-              subLabel: "settled back",
-              icon: <RotateCcw className="w-3.5 h-3.5" />,
-            },
-          ]}
-        />
-
         {/* Filters Toolbar powered by PageTopBar */}
         <PageTopBar
           searchQuery={searchQuery}
@@ -419,6 +397,38 @@ export default function AdminOrders() {
               </div>
             </div>
           }
+        />
+
+        {/* KPI Summary Capsules (after PageTopBar) */}
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "TOTAL ORDERS",
+              value: metrics.totalCount,
+              subLabel: "all time",
+              icon: <ShoppingCart className="w-3.5 h-3.5" />,
+            },
+            {
+              label: "SETTLED AMOUNT",
+              value: `$${metrics.settledAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+              subLabel: "paid",
+              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+            {
+              label: "PENDING ORDERS",
+              value: metrics.pendingCount,
+              subLabel: "processing",
+              icon: <Clock className="w-3.5 h-3.5" />,
+              valueColor: metrics.pendingCount > 0 ? "#B45309" : undefined,
+            },
+            {
+              label: "REFUNDED",
+              value: `$${metrics.refundedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+              subLabel: "settled back",
+              icon: <RotateCcw className="w-3.5 h-3.5" />,
+            },
+          ]}
         />
 
         {/* Orders Table */}
@@ -659,6 +669,14 @@ export default function AdminOrders() {
           </div>
         </Modal>
       )}
+
+      <AdminOrgDetailDrawer
+        isOpen={Boolean(orgDrawerTarget)}
+        onClose={() => setOrgDrawerTarget(null)}
+        orgId={orgDrawerTarget?.orgId}
+        orgCode={orgDrawerTarget?.orgCode}
+        orgName={orgDrawerTarget?.orgName}
+      />
     </div>
   );
 }

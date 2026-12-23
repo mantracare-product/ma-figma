@@ -47,6 +47,7 @@ import {
 import { toast } from "sonner";
 import { exportToCsv } from "../../../lib/productAnalyticsStore";
 import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
+import AdminOrgDetailDrawer from "../../components/admin/AdminOrgDetailDrawer";
 
 const AVAILABLE_PLANS = [
   { id: "plan-starter", name: "AI Receptionist Starter", mrr: 149.0, credits: 1500 },
@@ -71,6 +72,7 @@ export default function AdminSubscriptions() {
 
   const [subForExtendTrial, setSubForExtendTrial] = useState<AdminSubscriptionItem | null>(null);
   const [trialDaysInput, setTrialDaysInput] = useState("14");
+  const [orgDrawerTarget, setOrgDrawerTarget] = useState<{ orgId?: string; orgCode?: string; orgName?: string } | null>(null);
 
   // Filtered dataset
   const filteredSubs = useMemo(() => {
@@ -221,9 +223,17 @@ export default function AdminSubscriptions() {
       key: "orgName",
       header: "ORGANIZATION",
       render: (row) => (
-        <span className="text-xs font-medium text-fg-alt truncate max-w-[170px] block" title={row.orgName}>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOrgDrawerTarget({ orgId: row.orgId, orgCode: row.orgCode, orgName: row.orgName });
+          }}
+          className="text-xs font-semibold text-brand-fg hover:underline truncate max-w-[170px] block text-left cursor-pointer"
+          title={`View ${row.orgName} details`}
+        >
           {row.orgName}
-        </span>
+        </button>
       ),
     },
     {
@@ -354,40 +364,6 @@ export default function AdminSubscriptions() {
       />
 
       <div className="p-6 space-y-5">
-        {/* KPI Capsules (G4) */}
-        <MetricCapsuleRow
-          items={[
-            {
-              label: "ACTIVE SUBSCRIPTIONS",
-              value: metrics.activeCount,
-              subLabel: "active now",
-              icon: <CreditCard className="w-3.5 h-3.5" />,
-              valueColor: "#15803D",
-            },
-            {
-              label: "RENEWAL RATE",
-              value: metrics.renewalRate,
-              subLabel: "retention",
-              icon: <RotateCcw className="w-3.5 h-3.5" />,
-              valueColor: "#15803D",
-            },
-            {
-              label: "TRIALS RUNNING",
-              value: metrics.trialsEnding,
-              subLabel: "onboarding",
-              icon: <Clock className="w-3.5 h-3.5" />,
-              valueColor: metrics.trialsEnding > 0 ? "#2563EB" : undefined,
-            },
-            {
-              label: "PAST DUE",
-              value: metrics.pastDueCount,
-              subLabel: metrics.pastDueCount === 0 ? "All healthy" : "action required",
-              icon: <AlertTriangle className="w-3.5 h-3.5" />,
-              valueColor: metrics.pastDueCount > 0 ? "#DC2626" : undefined,
-            },
-          ]}
-        />
-
         {/* Filters Toolbar powered by PageTopBar */}
         <PageTopBar
           searchQuery={searchQuery}
@@ -428,6 +404,40 @@ export default function AdminSubscriptions() {
               </div>
             </div>
           }
+        />
+
+        {/* KPI Capsules (after PageTopBar) */}
+        <MetricCapsuleRow
+          items={[
+            {
+              label: "ACTIVE SUBSCRIPTIONS",
+              value: metrics.activeCount,
+              subLabel: "active now",
+              icon: <CreditCard className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+            {
+              label: "RENEWAL RATE",
+              value: metrics.renewalRate,
+              subLabel: "retention",
+              icon: <RotateCcw className="w-3.5 h-3.5" />,
+              valueColor: "#15803D",
+            },
+            {
+              label: "TRIALS RUNNING",
+              value: metrics.trialsEnding,
+              subLabel: "onboarding",
+              icon: <Clock className="w-3.5 h-3.5" />,
+              valueColor: metrics.trialsEnding > 0 ? "#2563EB" : undefined,
+            },
+            {
+              label: "PAST DUE",
+              value: metrics.pastDueCount,
+              subLabel: metrics.pastDueCount === 0 ? "All healthy" : "action required",
+              icon: <AlertTriangle className="w-3.5 h-3.5" />,
+              valueColor: metrics.pastDueCount > 0 ? "#DC2626" : undefined,
+            },
+          ]}
         />
 
         {/* Subscriptions Table */}
@@ -599,6 +609,14 @@ export default function AdminSubscriptions() {
           </div>
         </Modal>
       )}
+
+      <AdminOrgDetailDrawer
+        isOpen={Boolean(orgDrawerTarget)}
+        onClose={() => setOrgDrawerTarget(null)}
+        orgId={orgDrawerTarget?.orgId}
+        orgCode={orgDrawerTarget?.orgCode}
+        orgName={orgDrawerTarget?.orgName}
+      />
     </div>
   );
 }

@@ -83,8 +83,6 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
     billingOrders: true,
     productAnalytics: true,
     templates: true,
-    cms: true,
-    support: true,
     integrations: false,
     settings: false,
   });
@@ -125,6 +123,8 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
         { id: "organizations", label: "Organizations", icon: Building2, path: "/admin/organizations", moduleId: "organizations" },
         { id: "tasks", label: "Tasks", icon: CheckSquare, path: "/admin/tasks", moduleId: "tasks" },
         { id: "industry-category", label: "Industries", icon: FolderTree, path: "/admin/industry-category", moduleId: "industries" },
+        { id: "support", label: "Support", icon: Ticket, path: "/admin/support", moduleId: "supportTickets" },
+        { id: "feature-upgrades", label: "Feature Details", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
       ],
     },
     {
@@ -158,22 +158,6 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
         { id: "knowledge-base", label: "Knowledge Base", icon: BookOpen, path: "/admin/knowledge-base", moduleId: "knowledgeBase" },
         { id: "custom-fields", label: "Sections/Fields", icon: SlidersHorizontal, path: "/admin/custom-fields", moduleId: "customFields" },
         { id: "roles", label: "Roles & Permissions", icon: Shield, path: "/admin/roles", moduleId: "roles" },
-      ],
-    },
-    {
-      id: "cms",
-      title: "CMS",
-      items: [
-        { id: "feature-upgrades", label: "Feature Details", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
-      ],
-    },
-    {
-      id: "support",
-      title: "SUPPORT",
-      items: [
-        { id: "support-tickets", label: "Tickets", icon: Ticket, path: "/admin/support/tickets", moduleId: "supportTickets" },
-        { id: "support-chats", label: "Chats", icon: MessageSquare, path: "/admin/support/chats", moduleId: "supportChats" },
-        { id: "support-int-requests", label: "Int. Requests", icon: Plug, path: "/admin/support/integration-requests", moduleId: "supportIntegrationRequests" },
       ],
     },
     {
@@ -225,9 +209,11 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
               canAdminRoleView(roleName, "howItWorks")
             );
           }
-          if (item.id === "support-tickets" || item.id === "support-chats" || item.id === "support-int-requests") {
+          if (item.id === "support") {
             return (
-              canAdminRoleView(roleName, item.moduleId) ||
+              canAdminRoleView(roleName, "supportTickets") ||
+              canAdminRoleView(roleName, "supportChats") ||
+              canAdminRoleView(roleName, "supportIntegrationRequests") ||
               canAdminRoleView(roleName, "organizations")
             );
           }
@@ -238,8 +224,17 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
   }, [sections, roleName]);
 
   const isPathActive = (itemPath: string) => {
+    if (itemPath === "/admin/organizations") {
+      return location.pathname === "/admin/organizations" || location.pathname === "/admin";
+    }
+    if (itemPath === "/admin/support") {
+      return (
+        location.pathname === "/admin/support" ||
+        location.pathname.startsWith("/admin/support/")
+      );
+    }
     if (itemPath === "/admin/custom-fields") {
-      return location.pathname === "/admin/custom-fields" || location.pathname === "/admin";
+      return location.pathname === "/admin/custom-fields";
     }
     if (itemPath === "/admin/industry-category") {
       return (
@@ -402,7 +397,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                             }`}
                           />
                           <span className="truncate flex-1">{item.label}</span>
-                          {item.id === "support-int-requests" && newRequestCount > 0 && (
+                          {(item.id === "support" || item.id === "support-int-requests") && newRequestCount > 0 && (
                             <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-accent-rose-500 text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center tabular-nums">
                               {newRequestCount}
                             </span>
