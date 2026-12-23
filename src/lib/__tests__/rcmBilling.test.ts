@@ -221,7 +221,7 @@ describe("client insurance", () => {
 describe("encounters store: ids and the lock", () => {
   const make = () => {
     const r = createEncounter({ clientId: "C1", appointmentId: "APT-0101", type: "Doctor consultation", providerName: "Dr. A" });
-    if (!r.ok) throw new Error(r.error);
+    if (!r.ok) throw new Error((r as any).error);
     return r.value.id;
   };
   it("numbers from the highest, not the count", () => {

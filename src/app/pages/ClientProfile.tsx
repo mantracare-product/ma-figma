@@ -62,6 +62,8 @@ import { PROCESS_STORE_EVENT, getStoredProcesses, Process } from "../../lib/useP
 import DocumentsTab from "../components/profile/DocumentsTab";
 import ContactTasksTab from "../components/profile/ContactTasksTab";
 import { ClientClaimsCard } from "../components/claims/ClaimsLinks";
+import ClientInsuranceTab from "../components/client/ClientInsuranceTab";
+import CreateClaimDrawer from "../components/claims/CreateClaimDrawer";
 import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import { CHEVRON_PALETTE } from "../components/common/ChevronStageRibbon";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
@@ -674,7 +676,8 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       }
     }
 
-    return updatedSections;
+    // Patient insurance now lives in the Insurance tab (clientInsuranceStore). The old rows stay on the contact, hidden here.
+    return updatedSections.filter((sec) => sec.id !== "sec-patient-insurance");
   };
 
   const queryParamType = initialCategoryProp || new URLSearchParams(location.search).get("type");
@@ -1102,7 +1105,8 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
 
   // All state variables verbatim from Clients.tsx drawer
-  const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "processes" | "activity" | "forms" | "appointments" | "session-notes" | "invoices" | "documents" | "products" | "calls" | "tasks">("overview");
+  const [insuranceClaimOpen, setInsuranceClaimOpen] = useState(false);
+  const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "processes" | "activity" | "forms" | "appointments" | "session-notes" | "insurance" | "invoices" | "documents" | "products" | "calls" | "tasks">("overview");
   const getInitialActivityCollapseCfg = () => {
     try {
       const raw = localStorage.getItem("ma_activity_collapsible_config");
@@ -2811,6 +2815,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                 { id: "forms" as const, label: "Forms" },
                 { id: "appointments" as const, label: "Appointments" },
                 { id: "session-notes" as const, label: "Notes" },
+                ...(["lead", "supplier", "vendor"].includes((clientContactType || "").trim().toLowerCase()) ? [] : [{ id: "insurance" as const, label: "Insurance" }]),
                 { id: "invoices" as const, label: "Invoices" },
                 { id: "tasks" as const, label: "Tasks" },
                 { id: "calls" as const, label: "Calls" },
@@ -4291,6 +4296,15 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
           })()}
 
           {/* ── Documents Tab ── */}
+          {activeProfileTab === "insurance" && !isNewClient && (
+            <>
+              <ClientInsuranceTab clientId={String(client.id)} client={client} onNewClaim={() => setInsuranceClaimOpen(true)} />
+              {insuranceClaimOpen && (
+                <CreateClaimDrawer isOpen onClose={() => setInsuranceClaimOpen(false)} initialClientId={String(client.id)} onClaimCreated={() => setInsuranceClaimOpen(false)} />
+              )}
+            </>
+          )}
+
           {activeProfileTab === "calls" && <ClientCallsTab clientId={String(client.id)} clientName={client.name} />}
 
           {activeProfileTab === "tasks" && <ContactTasksTab clientId={String(client.id)} clientName={client.name} />}

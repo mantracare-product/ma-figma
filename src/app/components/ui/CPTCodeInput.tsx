@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Tag, Search, X, Check, Sparkles } from "lucide-react";
-import { searchCPTCodes, CPTCodeOption, COMMON_CPT_CODES } from "../../../lib/cptCodes";
+import { searchCPTCodes, searchCodes, CPTCodeOption, COMMON_CPT_CODES, type CodeSystemName } from "../../../lib/cptCodes";
 
 interface CPTCodeInputProps {
   value: string;
@@ -8,6 +8,8 @@ interface CPTCodeInputProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /** Limit the suggestions to one code system. Typing a code that is not listed is still allowed. */
+  system?: CodeSystemName;
 }
 
 export default function CPTCodeInput({
@@ -16,6 +18,7 @@ export default function CPTCodeInput({
   placeholder = "e.g. 90834, 99213, or HCPCS code",
   className = "",
   disabled = false,
+  system,
 }: CPTCodeInputProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,7 +38,7 @@ export default function CPTCodeInput({
 
   // Filter options based on typed input or dropdown search
   const effectiveQuery = searchQuery || value || "";
-  const suggestions = searchCPTCodes(effectiveQuery);
+  const suggestions = system ? searchCodes(effectiveQuery, system) : searchCPTCodes(effectiveQuery);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const nextVal = e.target.value.toUpperCase();
