@@ -107,7 +107,9 @@ export type SubFieldInputType =
   | "tel"
   | "rating"
   | "crm_bind"
-  | "file";
+  | "file"
+  | "icd_code"
+  | "cpt_code";
 
 export type CrmBindModule = "client" | "call" | "process" | "appointment" | "service" | "invoice" | "claim" | "payment" | "organization" | "teamMember" | "scribe";
 
@@ -251,6 +253,18 @@ export interface SubFieldConfig {
   id: string;
   name: string;
   inputType: SubFieldInputType;
+  /** Show only when these hold (lib/fieldVisibility). Tested against the group or row values and the "@" context. */
+  visibleWhen?: VisibleWhen;
+  bindFrom?: string | string[];
+  alwaysReadOnly?: boolean;
+  requiredAt?: string;
+  /** Columns of a group (claim drawer). */
+  groupColumns?: number;
+  /** Source this field reads, e.g. "contact.dob" (claim drawer). */
+  bindFrom?: string | string[];
+  alwaysReadOnly?: boolean;
+  /** Moment the field must be filled by (claim workflows), e.g. "SUBMIT". */
+  requiredAt?: string;
   placeholder?: string;
   required?: boolean;
   options?: FieldOption[];
@@ -651,6 +665,11 @@ export interface SectionDefinition {
   visibleToUserIds?: string[]; // Specific team member IDs visible to this section
   /** Show this section only when these conditions hold (see lib/fieldVisibility). */
   visibleWhen?: VisibleWhen;
+  /** Form columns of the section when the drawer is wide. */
+  columns?: number;
+  collapsedByDefault?: boolean | "afterSend";
+  /** Field key whose value locks this section (the packet was sent). */
+  lockedBy?: string;
   industryCategory?: string;  // Scoped to category e.g. "Healthcare", empty/All = global
   industry?: string;          // Scoped to industry e.g. "Cardiologist", empty/All = global
   locations?: string[];       // Scoped to locations e.g. ["California"], empty/All = global

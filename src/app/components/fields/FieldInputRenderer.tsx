@@ -1,4 +1,8 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useContext } from "react";
+import { FieldBindContext, childVisible, GRID_COLS } from "./FieldBindContext";
+import ICDCodeInput from "../ui/ICDCodeInput";
+import { searchICDCodes } from "../../../lib/icdCodes";
+import CPTCodeInput from "../ui/CPTCodeInput";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Plus,
@@ -580,7 +584,9 @@ function TableInputRenderer({
   recordData,
   isAdminDefault,
 }: TableInputRendererProps) {
-  const cols = resolveColumnsOrSubFields(field);
+  const bindCtx = useContext(FieldBindContext);
+  // A column hidden by its rule is hidden for the whole table
+  const cols = resolveColumnsOrSubFields(field).filter((c) => childVisible(c, undefined, bindCtx));
   const defaultTemplateRows: Record<string, any>[] =
     Array.isArray(field?.defaultValue) && field.defaultValue.length > 0
       ? field.defaultValue
@@ -612,6 +618,12 @@ function TableInputRenderer({
   const handleCellChange = (rIdx: number, colId: string, cellVal: any) => {
     const updated = [...rows];
     let updatedRow = { ...updated[rIdx], [colId]: cellVal };
+    // Picking an ICD code fills the description of the same row
+    const pickedCol = cols.find((c) => c.id === colId);
+    if (pickedCol?.inputType === "icd_code" && cellVal && cols.some((c) => c.id === "description")) {
+      const hit = searchICDCodes(String(cellVal), 5, (bindCtx?.visibility?.["@region"] === "IN" ? "IN" : "US")).find((x) => x.code === cellVal);
+      if (hit) updatedRow = { ...updatedRow, description: hit.shortDescription };
+    }
 
     // Auto-fill price & tax if product_name changed, or CPT/modifiers/units/charge if service changed
     if (colId === "product_name" || colId === "col_item_name" || colId === "service" || colId === "product_service") {
@@ -835,7 +847,7 @@ function TableInputRenderer({
                             value={row[col.id]}
                             onChange={(val) => handleCellChange(rIdx, col.id, val)}
                             mode={mode}
-                            disabled={disabled}
+                            disabled={disabled || col.alwaysReadOnly === true}
                             isSubField={true}
                             recordData={{ ...recordData, ...row }}
                             rowValues={row}
@@ -2393,6 +2405,8 @@ export function FieldInputRenderer({
   drivingFilter,
 }: FieldInputRendererProps) {
   const { getAllFields, updateCustomField } = useFieldRegistry();
+  const bindCtx = useContext(FieldBindContext);
+  const childBind = (id: string) => bindCtx?.bind[id];
 
   // Resolve effective metadata
   const rawType = subField?.inputType || field?.inputType || "text";
@@ -2498,6 +2512,14 @@ export function FieldInputRenderer({
         drivingValue: row[procKey],
       };
     }
+  }
+
+  // Code search sub-fields: the existing ICD and CPT pickers
+  if (rawType === "icd_code" || rawType === "cpt_code") {
+    const region = (recordData?.["@region"] || bindCtx?.visibility?.["@region"]) === "IN" ? "IN" : "US";
+    return rawType === "icd_code"
+      ? <ICDCodeInput value={String(value ?? "")} region={region} disabled={disabled} placeholder={effectivePlaceholder} onChange={(c) => onChange(c)} />
+      : <CPTCodeInput value={String(value ?? "")} disabled={disabled} placeholder={effectivePlaceholder} onChange={(c) => onChange(c)} />;
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -2670,7 +2692,7 @@ export function FieldInputRenderer({
                     <p className="text-xs text-fg-subtle italic">No sub-fields configured for this open list.</p>
                   ) : (
                     <div className="grid grid-cols-2 gap-2.5">
-                      {childFields.map((child) => (
+                      {childFields.filter((c) => childVisible(c, instance, bindCtx)).map((child) => (
                         <div key={child.id} className="space-y-1">
                           <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider">
                             {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
@@ -2693,7 +2715,7 @@ export function FieldInputRenderer({
                               onChange(updated);
                             }}
                             mode={mode}
-                            disabled={disabled}
+                            disabled={disabled || child.alwaysReadOnly === true}
                             isSubField={true}
                             recordData={{ ...recordData, ...instance }}
                             rowValues={instance}
@@ -2981,8 +3003,9 @@ export function FieldInputRenderer({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
-          {childFields.map((child) => {
+        <div className={`grid ${GRID_COLS[Math.min(field?.groupColumns || 2, bindCtx?.maxColumns || 4)] || "grid-cols-2"} gap-3`}>
+          {childFields.filter((c) => childVisible(c, groupData, bindCtx)).map((child) => {
+            const bi = childBind(child.id);
             const isNestedTable =
               (child.inputType as string) === "table" ||
               ((child as any).compositeDisplayMode === "table" && Array.isArray((child as any).subFields) && (child as any).subFields.length > 0);
@@ -2991,11 +3014,17 @@ export function FieldInputRenderer({
               (child.inputType as string) === "group" &&
               Array.isArray((child as any).subFields) &&
               (child as any).subFields.length > 0;
-            const spanFull = isNestedTable || isNestedGroup || (child as any).fullWidth === true || child.id === "discount_applied";
+            const spanFull = isNestedTable || isNestedGroup || (child as any).fullWidth === true || child.id === "discount_applied" || child.inputType === "textarea" || /address/i.test(child.name);
             return (
-              <div key={child.id} className={`space-y-1 ${spanFull ? "col-span-2" : ""}`}>
-                <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
-                  {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
+              <div key={child.id} className={`space-y-1 ${spanFull ? "col-span-full" : ""}`}>
+                <label className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
+                  <span>{child.name} {(child.required || child.requiredAt) && <span className="text-danger-fg-500">*</span>}</span>
+                  {bi?.label && (
+                    <button type="button" onClick={bi.onOpen} disabled={!bi.onOpen} data-testid={`bind-label-${child.id}`}
+                      className="text-[10px] font-medium normal-case tracking-normal text-fg-subtle enabled:hover:text-primary-fg-600 enabled:hover:underline enabled:cursor-pointer">
+                      {bi.label}
+                    </button>
+                  )}
                 </label>
                 {isNestedTable ? (
                   <TableInputRenderer
@@ -3052,6 +3081,7 @@ export function FieldInputRenderer({
                   <FieldInputRenderer
                     parentField={field}
                     subField={child}
+                    disabled={disabled || child.alwaysReadOnly === true || bi?.readOnly === true}
                     value={groupData[child.id] ?? (isAdminDefault ? child.defaultValue : undefined)}
                     onChange={(childVal) => {
                       let nextGroup = { ...groupData, [child.id]: childVal };
