@@ -1234,29 +1234,6 @@ export default function TaskQuickCreateDrawer({
         });
         setStudioChecklists(derivedChecklists);
         setStudioItems(mappedItems);
-      } else if (taskToEdit.checklists && taskToEdit.checklists.length > 0) {
-        const derivedChecklists = taskToEdit.checklists.map((c, idx) => ({
-          id: c.id || `chk-edit-${idx}`,
-          title: c.title || `Checklist #${idx + 1}`,
-        }));
-        const mappedItems: StudioDraftItem[] = taskToEdit.checklists.flatMap((c, cIdx) =>
-          (c.items || []).map((it) => ({
-            id: it.id,
-            title: it.text,
-            description: it.description || "",
-            checklistId: c.id || `chk-edit-${cIdx}`,
-            checklistTitle: c.title || `Checklist #${cIdx + 1}`,
-            isImportant: Boolean(it.isImportant),
-            resourceType: it.resource?.type || "none",
-            resourceSource: it.resource?.source || "upload",
-            resourceValue: it.resource?.value || "",
-            resourceName: it.resource?.name || "",
-            resourceSize: it.resource?.size || "",
-            isExpanded: false,
-          }))
-        );
-        setStudioChecklists(derivedChecklists);
-        setStudioItems(mappedItems);
       } else {
         setStudioChecklists([]);
         setStudioItems([]);
@@ -1284,29 +1261,6 @@ export default function TaskQuickCreateDrawer({
             isImportant: Boolean(it.isImportant),
             resourceType: it.resource?.type || ("none" as const),
             resourceSource: it.resource?.source || ("upload" as const),
-            resourceValue: it.resource?.value || "",
-            resourceName: it.resource?.name || "",
-            resourceSize: it.resource?.size || "",
-            isExpanded: false,
-          }))
-        );
-        setStudioChecklists(derivedChecklists);
-        setStudioItems(mappedItems);
-      } else if (taskToEdit.checklists && taskToEdit.checklists.length > 0) {
-        const derivedChecklists = taskToEdit.checklists.map((c, idx) => ({
-          id: c.id || `chk-edit-${idx}`,
-          title: c.title || `Checklist #${idx + 1}`,
-        }));
-        const mappedItems: StudioDraftItem[] = taskToEdit.checklists.flatMap((c, cIdx) =>
-          (c.items || []).map((it) => ({
-            id: it.id,
-            title: it.text,
-            description: it.description || "",
-            checklistId: c.id || `chk-edit-${cIdx}`,
-            checklistTitle: c.title || `Checklist #${cIdx + 1}`,
-            isImportant: Boolean(it.isImportant),
-            resourceType: it.resource?.type || "none",
-            resourceSource: it.resource?.source || "upload",
             resourceValue: it.resource?.value || "",
             resourceName: it.resource?.name || "",
             resourceSize: it.resource?.size || "",

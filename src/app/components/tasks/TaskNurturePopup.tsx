@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
+  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   ExternalLink,
   FileText,
   ListTodo,
@@ -12,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { useTasks } from "../../../lib/tasksStore";
+import { isFormSubmittedForTask } from "../../../lib/taskFormsStore";
+import TaskFormFillModal from "./TaskFormFillModal";
 import type { NurtureSurface } from "../../../types/task";
 import {
   getEmbedVideoUrl,
@@ -43,6 +47,7 @@ export default function TaskNurturePopup({
 
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [pendingFormModal, setPendingFormModal] = useState<{ formId: number; itemId?: string } | null>(null);
   const recordedIdsRef = useRef<Set<string>>(new Set());
   // Only one popup per mount: recording "shown" re-renders the list and would otherwise swap in the next task
   const hasShownRef = useRef(false);
@@ -291,6 +296,18 @@ export default function TaskNurturePopup({
                           )}
                         </div>
 
+                        {/* Slide Title & Description */}
+                        <div>
+                          <h4 className="text-base font-bold text-fg leading-snug">
+                            {slideItem.title}
+                          </h4>
+                          {slideItem.description && (
+                            <p className="text-xs sm:text-sm text-fg-tertiary mt-1.5 leading-relaxed">
+                              {slideItem.description}
+                            </p>
+                          )}
+                        </div>
+
                         {/* Slide Resource Preview */}
                         {slideItem.resource?.type === "video" &&
                           (slideItem.resource.value ? (
@@ -358,17 +375,25 @@ export default function TaskNurturePopup({
                           </div>
                         )}
 
-                        {/* Slide Title & Description */}
-                        <div>
-                          <h4 className="text-base font-bold text-fg leading-snug">
-                            {slideItem.title}
-                          </h4>
-                          {slideItem.description && (
-                            <p className="text-xs sm:text-sm text-fg-tertiary mt-1.5 leading-relaxed">
-                              {slideItem.description}
-                            </p>
-                          )}
-                        </div>
+                        {slideItem.resource?.type === "form" && slideItem.resource.value && (
+                          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-surface border border-line text-sm text-fg-soft font-semibold">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <ClipboardList className="w-4 h-4 text-brand-fg shrink-0" />
+                              <span className="truncate">{slideItem.resource.name || "Attached Form"}</span>
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                                isFormSubmittedForTask(activeTask.id, slideItem.resource.value)
+                                  ? "bg-success-50 text-success-fg-700 border border-success-200"
+                                  : "bg-warning-50 text-warning-fg-700 border border-warning-200"
+                              }`}
+                            >
+                              {isFormSubmittedForTask(activeTask.id, slideItem.resource.value)
+                                ? "Submitted"
+                                : "Form Required"}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -425,21 +450,70 @@ export default function TaskNurturePopup({
             >
               Start
             </button>
-            <button
-              type="button"
-              onClick={handleMarkDone}
-              className={`inline-flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-bold shadow-xs transition-colors cursor-pointer ${
-                isCurrentSlideDone
-                  ? "bg-success-600 hover:bg-success-700 text-fg-on-emphasis"
-                  : "bg-brand hover:bg-primary-700 text-fg-on-emphasis"
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>{isCurrentSlideDone ? "Done ✓" : "Mark done"}</span>
-            </button>
+            {(() => {
+              const formIdNum =
+                currentSlide?.resource?.type === "form" && currentSlide.resource.value
+                  ? Number(currentSlide.resource.value)
+                  : null;
+              const isFormPending =
+                Boolean(formIdNum && !Number.isNaN(formIdNum)) &&
+                !isFormSubmittedForTask(activeTask.id, formIdNum!) &&
+                !isCurrentSlideDone;
+
+              if (isFormPending && formIdNum) {
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (surface === "portal") {
+                        setActiveTaskId(null);
+                        navigate(
+                          `/patient/forms/${formIdNum}?taskId=${encodeURIComponent(
+                            activeTask.id
+                          )}&itemId=${encodeURIComponent(currentSlide!.id)}`
+                        );
+                      } else {
+                        setPendingFormModal({ formId: formIdNum, itemId: currentSlide?.id });
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-bold shadow-xs transition-colors cursor-pointer bg-brand hover:bg-primary-700 text-fg-on-emphasis"
+                  >
+                    <span>Fill Form</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                );
+              }
+
+              return (
+                <button
+                  type="button"
+                  onClick={handleMarkDone}
+                  className={`inline-flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-bold shadow-xs transition-colors cursor-pointer ${
+                    isCurrentSlideDone
+                      ? "bg-success-600 hover:bg-success-700 text-fg-on-emphasis"
+                      : "bg-brand hover:bg-primary-700 text-fg-on-emphasis"
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{isCurrentSlideDone ? "Done ✓" : "Mark done"}</span>
+                </button>
+              );
+            })()}
           </div>
         </div>
       </div>
+
+      {pendingFormModal && (
+        <TaskFormFillModal
+          task={activeTask}
+          formId={pendingFormModal.formId}
+          itemId={pendingFormModal.itemId}
+          submittedBy={userName || "Team member"}
+          userId={userId}
+          userName={userName}
+          onClose={() => setPendingFormModal(null)}
+        />
+      )}
     </div>
   );
 }
