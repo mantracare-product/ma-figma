@@ -7,6 +7,7 @@ import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim } from "./claimWor
 /**
  * Self-managed claims: run one paid integration step. Prototype: no real call is made, the result is canned.
  * Spends credits, writes a line in the claim's activity, and moves the claim to the stage the step belongs to.
+ * Note: Eligibility verification is handled by `runEligibilityCheck` in `src/lib/eligibilityRunner.ts`.
  */
 
 const now = () => new Date().toISOString();
