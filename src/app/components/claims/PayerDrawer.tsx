@@ -11,6 +11,7 @@ const btn = "h-9 rounded-lg px-4 text-xs font-semibold cursor-pointer";
 
 const toValues = (p: OrgPayer): Record<string, any> => ({
   payer_name: p.name, payer_edi_id: p.payerId, payer_kind: p.type, payer_region: p.region, payer_address: p.address ?? "",
+  payer_policies: Array.isArray(p.policies) ? p.policies : [],
   payer_phone: p.contactPhone ?? "", payer_email: p.contactEmail ?? "", payer_preauth_email: p.preauthEmail ?? "", payer_hard_copy: !!p.hardCopyRequired,
 });
 
@@ -53,6 +54,12 @@ export default function PayerDrawer({
       ...(payer ?? { id: draftId }),
       id: payer?.id ?? draftId, name, payerId: String(values.payer_edi_id || ""), type: (values.payer_kind || "Commercial") as OrgPayer["type"],
       region: (values.payer_region || "US") as OrgPayer["region"], address: values.payer_address || undefined,
+      policies: Array.isArray(values.payer_policies)
+        ? values.payer_policies.map((s: any) => String(s).trim()).filter(Boolean)
+        : String(values.payer_policies || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
       contactPhone: values.payer_phone || undefined, contactEmail: values.payer_email || undefined,
       preauthEmail: values.payer_preauth_email || undefined, hardCopyRequired: values.payer_hard_copy === true,
     };

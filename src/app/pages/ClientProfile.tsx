@@ -465,19 +465,9 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       ],
     },
     {
-      id: "sec-patient-pharmacy",
-      title: "Preferred Pharmacy",
-      fieldKeys: ["preferred_pharmacy_group"],
-    },
-    {
-      id: "sec-patient-emergency",
-      title: "Emergency Contact",
-      fieldKeys: ["emergency_contact_group"],
-    },
-    {
       id: "sec-patient-responsible",
       title: "Responsible Parties",
-      fieldKeys: ["financial_guarantor_group", "related_persons_group"],
+      fieldKeys: ["financial_guarantor_group", "related_persons_group", "emergency_contact_group"],
     },
     {
       id: "sec-patient-insurance",
@@ -501,6 +491,11 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
         "hx_family_ocular",
         "hx_ros",
       ],
+    },
+    {
+      id: "sec-patient-pharmacy",
+      title: "Preferred Pharmacy",
+      fieldKeys: ["preferred_pharmacy_group"],
     },
   ];
 

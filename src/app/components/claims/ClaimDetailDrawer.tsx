@@ -876,20 +876,14 @@ export default function ClaimDetailDrawer({
   const renderSectionFooter = (section: OverviewSection): React.ReactNode => {
     if (section.id === "sec-clm-insurance") {
       const none = policyChoices(liveClaim).length === 0;
-      if (!none && (effectiveCreateMode || mantraManaged || liveClaim.raisedAt)) return null;
+      if (none || effectiveCreateMode || mantraManaged || liveClaim.raisedAt) return null;
       return (
-        <div className="flex items-center justify-between gap-3">
-          {none ? (
-            <button type="button" className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer" data-testid="add-payer-link"
-              onClick={() => window.open(`/clients/${liveClaim.clientId || liveClaim.patientId}?tab=insurance`, "_blank")}>No payer saved. Add payer</button>
-          ) : <span />}
-          {!none && !mantraManaged && !liveClaim.raisedAt && !effectiveCreateMode && (
-            <button type="button" onClick={() => runStep("eligibility")} disabled={!canCheckEligibility} data-testid="check-eligibility"
-              title={canCheckEligibility ? "Costs 5 credits" : "Not available"}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
-              <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> Check eligibility · 5
-            </button>
-          )}
+        <div className="flex items-center justify-end gap-3">
+          <button type="button" onClick={() => runStep("eligibility")} disabled={!canCheckEligibility} data-testid="check-eligibility"
+            title={canCheckEligibility ? "Costs 5 credits" : "Not available"}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+            <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> Check eligibility · 5
+          </button>
         </div>
       );
     }

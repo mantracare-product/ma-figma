@@ -13,6 +13,7 @@ import ClaimDetailDrawer from "../claims/ClaimDetailDrawer";
 import { useFieldRegistry } from "../../context/FieldRegistryContext";
 import { getPoliciesForClient, saveClientInsurance, conflictingPrimary, newPolicyId, coversOf, statusOf, CLIENT_INSURANCE_CHANGED_EVENT, type ClientInsurance } from "../../../lib/clientInsuranceStore";
 import { POPULAR_PAYERS, INDIA_PAYERS, CLAIMS_CHANGED_EVENT, getStoredClaims, claimMoney, type Claim } from "../../../lib/claimsStore";
+import { getOrgPayers, ORG_PAYERS_EVENT } from "../../../lib/orgPayersStore";
 import { runEligibilityForPolicy } from "../../../lib/claimActions";
 import { getAllClaimPayments } from "../../../lib/claimPayments";
 import { claimAmounts } from "../../../lib/claimAmounts";
@@ -36,22 +37,22 @@ function toFieldValues(p: ClientInsurance | null, client: any): Record<string, a
     return { covers: "medical", priority: "primary", relationship: "Self", subscriber_name: client?.name || "", subscriber_dob: client?.dob || client?.dateOfBirth || client?.date_of_birth || "" };
   }
   return {
-    payer: p.insurerId, payer_id: p.payerId ?? payerOf(p)?.payerId ?? "", covers: coversOf(p), plan_type: p.planType ?? "",
+    payer: p.insurerId, policy_name: (p as any).policyName ?? p.planType ?? "", covers: coversOf(p), plan_type: p.planType ?? "",
     member_id: p.memberId ?? p.policyNo, group_number: p.groupNo ?? "", effective_date: p.effectiveDate ?? "", expiry_date: p.validTill ?? "",
     priority: p.priority, relationship: p.relation ?? "Self", subscriber_dob: p.subscriberDob ?? "", subscriber_name: p.holderName ?? "",
     card_front: p.cardFront ?? "", card_back: p.cardBack ?? "",
-    copay: p.eligibility?.copay ?? "", coinsurance: p.eligibility?.coinsurancePercent ?? "", deductible_left: p.eligibility?.deductibleLeft ?? "",
   };
 }
 
 function toPolicy(v: Record<string, any>, clientId: string, base: ClientInsurance | null): ClientInsurance {
-  const payer = [...POPULAR_PAYERS, ...INDIA_PAYERS].find((x) => x.id === v.payer);
+  const orgPayers = getOrgPayers();
+  const payer = orgPayers.find((x) => x.id === v.payer || x.name === v.payer) || [...POPULAR_PAYERS, ...INDIA_PAYERS].find((x) => x.id === v.payer);
   return {
     ...(base ?? {}),
     id: base?.id ?? newPolicyId(), clientId,
     insurerId: String(v.payer || base?.insurerId || ""), insurerName: payer?.name ?? (base?.insurerId === v.payer ? base.insurerName : String(v.payer || "")),
     payerId: payer?.payerId || undefined, policyNo: String(v.member_id || ""), memberId: String(v.member_id || ""),
-    groupNo: v.group_number || undefined, planType: v.plan_type || undefined, effectiveDate: v.effective_date || undefined, validTill: v.expiry_date || undefined,
+    groupNo: v.group_number || undefined, planType: v.plan_type || v.policy_name || undefined, policyName: v.policy_name || undefined, effectiveDate: v.effective_date || undefined, validTill: v.expiry_date || undefined,
     covers: (v.covers || "medical") as ClientInsurance["covers"], priority: v.priority === "secondary" ? "secondary" : "primary",
     relation: v.relationship || undefined, subscriberDob: v.subscriber_dob || undefined, holderName: v.subscriber_name || undefined,
     cardFront: v.card_front || undefined, cardBack: v.card_back || undefined, status: base?.status ?? "active",
@@ -82,11 +83,27 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
     const h = () => setVersion((v) => v + 1);
     window.addEventListener(CLIENT_INSURANCE_CHANGED_EVENT, h);
     window.addEventListener(CLAIMS_CHANGED_EVENT, h);
+    window.addEventListener(ORG_PAYERS_EVENT, h);
     return () => {
       window.removeEventListener(CLIENT_INSURANCE_CHANGED_EVENT, h);
       window.removeEventListener(CLAIMS_CHANGED_EVENT, h);
+      window.removeEventListener(ORG_PAYERS_EVENT, h);
     };
   }, []);
+
+  const orgPayers = useMemo(() => getOrgPayers(), [version]);
+  const fieldOptionsOverride = useMemo(() => {
+    const payerOpts = orgPayers.map((p, i) => ({ id: p.id || i + 1, label: p.name, value: p.id }));
+    const selectedOrgPayer = orgPayers.find((p) => p.id === values.payer || p.name === values.payer);
+    const policyList =
+      selectedOrgPayer?.policies && selectedOrgPayer.policies.length > 0
+        ? selectedOrgPayer.policies
+        : ["Gold PPO", "Silver HMO", "HDHP Saver"];
+    return {
+      payer: payerOpts,
+      policy_name: policyList.map((name, i) => ({ id: i + 1, label: name, value: name })),
+    };
+  }, [orgPayers, values.payer]);
 
   const policies = useMemo(() => getPoliciesForClient(clientId), [clientId, version]);
   const claims = useMemo(
@@ -112,7 +129,15 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
   const setField = (k: string, v: any) =>
     setValues((prev) => {
       const next = { ...prev, [k]: v };
-      if (k === "payer") next.payer_id = [...POPULAR_PAYERS, ...INDIA_PAYERS].find((x) => x.id === v)?.payerId ?? "";
+      if (k === "payer") {
+        const selectedPayer = orgPayers.find((x) => x.id === v || x.name === v);
+        const payerPolicies = selectedPayer?.policies || [];
+        if (payerPolicies.length > 0) {
+          next.policy_name = payerPolicies.includes(next.policy_name) ? next.policy_name : payerPolicies[0];
+        } else {
+          next.policy_name = "";
+        }
+      }
       // Subscriber is the patient: name and date of birth come from the contact
       if (k === "relationship" && v === "Self") {
         next.subscriber_name = client?.name || next.subscriber_name;
@@ -279,9 +304,8 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
           onSectionsChange={setSections}
           fieldValues={values}
           onFieldValueChange={setField}
-          readOnlyKeys={["payer_id", "copay", "coinsurance", "deductible_left"]}
+          fieldOptionsOverride={fieldOptionsOverride}
           highlightRequiredKeys={missing}
-          renderCustomSection={eligibilitySection}
         />
       </DrawerShell>
 

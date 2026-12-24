@@ -132,6 +132,7 @@ export interface DraggableOverviewSectionsProps {
   columns?: 1 | 2;
   /** Fields shown but not editable here (e.g. facts of a recorded payment). */
   readOnlyKeys?: string[];
+  fieldOptionsOverride?: Record<string, Array<{ id: string | number; label: string; value: string }>>;
 }
 
 
@@ -391,6 +392,7 @@ export default function DraggableOverviewSections({
   pipelineStages,
   columns = 1,
   readOnlyKeys,
+  fieldOptionsOverride,
 }: DraggableOverviewSectionsProps) {
   const effectiveContactCategory =
     contactCategory ||
@@ -1754,7 +1756,7 @@ export default function DraggableOverviewSections({
         {/* Input Rendering by Key / Type */}
         {regField && (regField.inputType === "new_list" || regField.inputType === "money" || regField.inputType === "user" || regField.inputType === "yes_no" || regField.inputType === "table" || regField.inputType === "group" || regField.inputType === "multiselect" || regField.inputType === "crm_bind") ? (
           <FieldInputRenderer
-            field={regField}
+            field={fieldOptionsOverride?.[key] ? { ...regField, options: fieldOptionsOverride[key] } : regField}
             value={effectiveVal !== undefined ? effectiveVal : regField.defaultValue}
             onChange={(val) => setVal(val)}
             mode="runtime"
@@ -2164,7 +2166,7 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField ? (
           <FieldInputRenderer
-            field={regField}
+            field={fieldOptionsOverride?.[key] ? { ...regField, options: fieldOptionsOverride[key] } : regField}
             value={effectiveVal}
             onChange={(val) => setVal(val)}
             mode="runtime"

@@ -114,7 +114,7 @@ export function buildFormModel(c: Claim, onOpen?: (source: string) => void): For
         return live ? live.v : (empty(stored) ? "" : stored);
       }
       if (live && !locked) { bind[n.k] = { label: SOURCE_LABEL[sourceOf(live.path)], readOnly: true, onOpen: onOpen ? () => onOpen(sourceOf(live.path)) : undefined }; return live.v; }
-      if (!empty(stored)) { bind[n.k] = { label: "Entered on this claim", readOnly: !!ro }; return stored; }
+      if (!empty(stored)) { bind[n.k] = { readOnly: !!ro }; return stored; }
       bind[n.k] = { readOnly: !!ro };
       return n.def ?? "";
     }
@@ -126,9 +126,24 @@ export function buildFormModel(c: Claim, onOpen?: (source: string) => void): For
     const secLocked = lockedSection(s.lock);
     for (const n of s.nodes) {
       if (n.t === "group") {
-        const g: Record<string, any> = {};
-        for (const k of n.kids || []) g[k.k] = leaf(k, n, s.lock);
-        values[n.k] = g;
+        if (n.display === "table") {
+          if (Array.isArray(saved[n.k])) {
+            values[n.k] = saved[n.k];
+          } else {
+            const g: Record<string, any> = {};
+            let hasAny = false;
+            for (const k of n.kids || []) {
+              const val = leaf(k, n, s.lock);
+              g[k.k] = val;
+              if (!empty(val)) hasAny = true;
+            }
+            values[n.k] = hasAny ? [g] : [];
+          }
+        } else {
+          const g: Record<string, any> = {};
+          for (const k of n.kids || []) g[k.k] = leaf(k, n, s.lock);
+          values[n.k] = g;
+        }
       } else if (n.t === "table" || n.t === "group_repeatable") {
         const lock = n.lock || s.lock;
         const stored: any[] = saved[n.k] || [];

@@ -117,10 +117,6 @@ export function getClaimWorkflows(): Process[] {
   const stored = getStoredProcesses().filter((p) => p.entityType === "insurance" && p.mode !== "mantra" && !SYSTEM_CLAIM_WORKFLOWS.some((s) => s.id === p.id));
   const own = (stored.length > 0 ? stored : [DEFAULT_ENTITY_PROCESSES.insurance]).map((p) => ({
     ...withUsStages(p),
-    name:
-      p.id === DEFAULT_ENTITY_PROCESSES.insurance.id || p.name === "Insurance and Claims"
-        ? "US claims (legacy)"
-        : p.name,
     mode: "self" as const,
   }));
   return [...SYSTEM_CLAIM_WORKFLOWS, ...own];

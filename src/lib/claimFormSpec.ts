@@ -34,6 +34,8 @@ export interface SpecNode {
   kids?: SpecNode[];
   cols?: number;
   max?: number;
+  /** Optional composite display override (e.g. "table" for a group rendered as table view). */
+  display?: "group" | "table";
   /** A field key whose value locks this node (a table with its own lock). */
   lock?: string;
   /** Required only when the claim is for the institutional form, etc. is expressed with `rule`. */
@@ -79,6 +81,7 @@ export const CLAIM_LISTS: Record<string, Array<[string, string]>> = {
   dateType: [["431", "Start of illness or injury"], ["484", "Last menstrual period"]],
   otherDateType: [["444", "First visit"], ["304", "Latest visit"], ["454", "Initial treatment"], ["453", "Acute episode of a chronic illness"], ["439", "Accident"], ["455", "Last X-ray"], ["471", "Prescription"], ["090", "Care taken over"], ["091", "Care handed over"]],
   frequency: [["original", "Original"], ["replacement", "Replacement"], ["void", "Void"]],
+  visitRelatedTo: [["none", "None"], ["work", "Work / Employment"], ["auto", "Car accident"], ["other_accident", "Other accident"]],
   visitType: [["1", "Emergency"], ["2", "Urgent"], ["3", "Elective"], ["4", "Newborn"], ["5", "Trauma"]],
   ubKind: [["condition", "Condition"], ["occurrence", "Occurrence"], ["span", "Occurrence span"], ["value", "Value"]],
   admissionType: [["planned", "Planned"], ["emergency", "Emergency"], ["daycare", "Day care"], ["maternity", "Maternity"], ["icu", "ICU"]],
@@ -109,16 +112,14 @@ export const CLAIM_SPEC: SpecSection[] = [
     ],
   },
   {
-    id: "sec-clm-patient", title: "Patient", desc: "Who was treated.", cols: 1, collapsed: "afterSend", lock: "FIRST_SENT",
+    id: "sec-clm-patient", title: "Patient", desc: "Who was treated.", cols: 3, collapsed: "afterSend", lock: "FIRST_SENT",
     nodes: [
-      n("patient_group", "Patient", "group", { cols: 4, kids: [
-        n("client_name", "Name", "text", { req: "FIRST", bind: "contact.name" }),
-        n("patient_dob", "Date of birth", "date", { req: "FIRST", bind: "contact.dob" }),
-        n("patient_sex", "Sex", "select", { req: "FIRST", bind: "contact.gender", list: "sex" }),
-        n("client_phone", "Phone", "tel", { bind: "contact.phone" }),
-        n("patient_occupation", "Occupation", "text", { bind: "contact.occupation", rule: IN, saved: "pd" }),
-        n("patient_address", "Address", "text", { req: "FIRST", bind: "contact.fullAddress" }),
-      ] }),
+      n("client_name", "Name", "text", { req: "FIRST", bind: "contact.name" }),
+      n("patient_dob", "Date of birth", "date", { req: "FIRST", bind: "contact.dob" }),
+      n("patient_sex", "Sex", "select", { req: "FIRST", bind: "contact.gender", list: "sex" }),
+      n("client_phone", "Phone", "tel", { bind: "contact.phone" }),
+      n("patient_occupation", "Occupation", "text", { bind: "contact.occupation", rule: IN, saved: "pd" }),
+      n("patient_address", "Address", "text", { req: "FIRST", bind: "contact.fullAddress" }),
       n("attendant_group", "Attendant and family doctor", "group", { cols: 3, rule: IN, kids: [
         n("attendant_phone", "Attending relative phone", "tel", { saved: "pd" }),
         n("family_physician_name", "Family physician", "text", { saved: "pd" }),
@@ -131,7 +132,7 @@ export const CLAIM_SPEC: SpecSection[] = [
     nodes: [
       n("claim_policy", "Policy", "select", { req: "ALWAYS", empty: "No payer saved" }),
       n("secondary_policy", "Other policy", "select"),
-      n("policy_group", "Policy details", "group", { cols: 4, kids: [
+      n("policy_group", "Policy details", "group", { cols: 4, max: 1, kids: [
         n("payer_name", "Insurer", "text", { req: "FIRST", bind: "policy.payerName" }),
         n("payer_id", "Payer ID", "text", { req: "SUBMIT", bind: "policy.payerId", rule: US }),
         n("plan_type", "Plan type", "text", { bind: "policy.planType", rule: US }),
@@ -144,7 +145,7 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("policy_valid_till", "Valid till", "date", { bind: "policy.validTill" }),
         n("eligibility_status", "Eligibility", "text", { bind: "policy.eligibility", ro: true }),
       ] }),
-      n("subscriber_group", "Policyholder", "group", { cols: 4, rule: US, kids: [
+      n("subscriber_group", "Policyholder", "group", { cols: 4, max: 1, rule: US, kids: [
         n("subscriber_relationship", "Patient is the policyholder's", "select", { req: "SUBMIT", bind: "policy.relationship", list: "relationship" }),
         n("subscriber_name", "Name", "text", { req: "SUBMIT", bind: ["policy.holderName"] }),
         n("subscriber_dob", "Date of birth", "date", { bind: "policy.subscriberDob" }),
@@ -161,17 +162,15 @@ export const CLAIM_SPEC: SpecSection[] = [
   {
     id: "sec-clm-details", title: "Visit and providers", desc: "When, where and by whom.", cols: 1, collapsed: "afterSend", lock: "FIRST_SENT",
     nodes: [
-      n("visit_group", "Visit", "group", { cols: 4, rule: US, kids: [
-        n("service_date", "Service from", "date", { req: "SUBMIT", bind: ["encounters.firstDate", "appointment.date"] }),
-        n("service_date_to", "Service to", "date", { req: "SUBMIT", bind: "encounters.lastDate" }),
-        n("place_of_service", "Place of service", "select", { req: "SUBMIT", bind: "encounters.placeOfService", list: "pos", def: "11" }),
-        n("prior_auth_number", "Prior authorization no.", "text", { bind: "appointment.priorAuthNumber" }),
-      ] }),
-      n("provider_group", "Treating doctor", "group", { cols: 4, kids: [
-        n("rendering_provider", "Name", "text", { req: "FIRST", bind: ["encounters.providerName", "appointment.providerName"] }),
-        n("rendering_npi", "NPI", "text", { req: "SUBMIT", bind: "teamMember.npi", rule: US }),
-        n("doctor_phone", "Phone", "tel", { req: "PREAUTH", bind: "teamMember.phone", rule: IN, saved: "pd" }),
-        n("doctor_qualification", "Qualification", "text", { req: "PREAUTH", bind: "teamMember.qualification", rule: IN, saved: "pd" }),
+      n("visit_group", "Visit", "group", { cols: 4, display: "table", kids: [
+        n("service_date", "Service from", "date", { req: "SUBMIT", bind: ["encounters.firstDate", "appointment.date"], rule: US }),
+        n("service_date_to", "Service to", "date", { req: "SUBMIT", bind: "encounters.lastDate", rule: US }),
+        n("place_of_service", "Place of service", "select", { req: "SUBMIT", bind: "encounters.placeOfService", list: "pos", def: "11", rule: US }),
+        n("prior_auth_number", "Prior authorization no.", "text", { bind: "appointment.priorAuthNumber", rule: US }),
+        n("rendering_provider", "Treating doctor", "text", { req: "FIRST", bind: ["encounters.providerName", "appointment.providerName"] }),
+        n("rendering_npi", "Doctor NPI", "text", { req: "SUBMIT", bind: "teamMember.npi", rule: US }),
+        n("doctor_phone", "Doctor phone", "tel", { req: "PREAUTH", bind: "teamMember.phone", rule: IN, saved: "pd" }),
+        n("doctor_qualification", "Doctor qualification", "text", { req: "PREAUTH", bind: "teamMember.qualification", rule: IN, saved: "pd" }),
         n("doctor_registration_no", "Registration no. and state", "text", { req: "PREAUTH", bind: "teamMember.registrationNo", rule: IN, saved: "pd" }),
       ] }),
       n("other_providers", "Other providers", "group_repeatable", { cols: 3, rule: US, kids: [
@@ -179,7 +178,7 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("name", "Name", "text", { req: "ROW" }),
         n("npi", "NPI", "text", { req: "ROW" }),
       ] }),
-      n("billing_provider_group", "Billing provider", "group", { cols: 4, rule: US, kids: [
+      n("billing_provider_group", "Billing provider", "group", { cols: 4, max: 1, rule: US, kids: [
         n("billing_name", "Name", "text", { req: "SUBMIT", bind: "organization.name" }),
         n("provider_npi", "Billing NPI", "text", { req: "SUBMIT", bind: "organization.npi" }),
         n("billing_tax_id", "Tax ID", "text", { req: "SUBMIT", bind: "organization.taxId" }),
@@ -233,34 +232,13 @@ export const CLAIM_SPEC: SpecSection[] = [
     ],
   },
   {
-    id: "sec-clm-us-other", title: "More claim details", desc: "Other CMS-1500 boxes. Everything has a default, so most claims never open it.", rule: US, cols: 1, collapsed: true, lock: "submitted_at",
+    id: "sec-clm-us-other", title: "More claim details", desc: "Other CMS-1500 boxes. Everything has a default, so most claims never open it.", rule: US, cols: 3, collapsed: true, lock: "submitted_at",
     nodes: [
-      n("condition_group", "Is the visit related to", "group", { cols: 3, kids: [
-        n("related_employment", "Work", "yes_no", { req: "SUBMIT", def: false }),
-        n("related_auto", "Car accident", "yes_no", { req: "SUBMIT", def: false }),
-        n("auto_state", "Accident state", "text", { req: "SHOWN", rule: is("related_auto", true) }),
-        n("related_other", "Other accident", "yes_no", { req: "SUBMIT", def: false }),
-        n("accident_date", "Accident date", "date"),
-      ] }),
-      n("dates_group", "Related dates", "group", { cols: 3, kids: [
-        n("onset_date", "Illness, injury or last period date", "date"),
-        n("onset_type", "Date type", "select", { req: "SHOWN", list: "dateType", rule: has("onset_date") }),
-        n("other_date", "Other date", "date"),
-        n("other_date_type", "Other date type", "select", { req: "SHOWN", list: "otherDateType", rule: has("other_date") }),
-        n("unable_work_from", "Unable to work from", "date"),
-        n("unable_work_to", "Unable to work to", "date"),
-        n("hospital_from", "In hospital from", "date"),
-        n("hospital_to", "In hospital to", "date"),
-      ] }),
-      n("billing_options_group", "Billing options", "group", { cols: 3, kids: [
-        n("accept_assignment", "Accept assignment", "yes_no", { req: "SUBMIT", def: true }),
-        n("patient_signature", "Patient signature on file", "yes_no", { req: "SUBMIT" }),
-        n("benefits_assigned", "Pay the clinic directly", "yes_no", { req: "SUBMIT", def: true }),
-        n("patient_paid", "Patient paid for these services", "money", { def: 0 }),
-        n("outside_lab", "Outside lab", "yes_no", { def: false }),
-        n("outside_lab_charge", "Outside lab charge", "money", { req: "SHOWN", rule: is("outside_lab", true) }),
-        n("claim_note", "Note to insurer", "textarea", { help: "Up to 71 characters on the CMS-1500" }),
-      ] }),
+      n("visit_related_to", "Is the visit related to", "select", { req: "SUBMIT", list: "visitRelatedTo", def: "none" }),
+      n("accident_date", "Accident date", "date"),
+      n("claim_frequency", "Claim type", "select", { req: "SUBMIT", list: "frequency", def: "original" }),
+      n("auto_state", "Accident state", "text", { req: "SHOWN", rule: is("visit_related_to", "auto") }),
+      n("original_claim_ref", "Insurer's original claim no.", "text", { req: "SHOWN", rule: isNot("claim_frequency", "original") }),
       n("line_extras", "Extra line details", "group_repeatable", { cols: 3, kids: [
         n("line_no", "Charge line", "select", { req: "ROW" }),
         n("line_npi", "Provider NPI", "text"),
@@ -269,10 +247,31 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("emergency", "Emergency", "yes_no"),
         n("epsdt", "EPSDT / family planning", "text"),
       ] }),
-      n("resubmission_group", "Corrected claim", "group", { cols: 3, kids: [
-        n("claim_frequency", "This claim is", "select", { req: "SUBMIT", list: "frequency", def: "original" }),
-        n("original_claim_ref", "Insurer's original claim no.", "text", { req: "SHOWN", rule: isNot("claim_frequency", "original") }),
-      ] }),
+    ],
+  },
+  {
+    id: "sec-clm-related-dates", title: "Related dates", desc: "Onset, inability to work, and hospitalization dates.", rule: US, cols: 3, collapsed: true, lock: "submitted_at",
+    nodes: [
+      n("onset_date", "Illness, injury or last period date", "date"),
+      n("onset_type", "Date type", "select", { req: "SHOWN", list: "dateType", rule: has("onset_date") }),
+      n("other_date", "Other date", "date"),
+      n("other_date_type", "Other date type", "select", { req: "SHOWN", list: "otherDateType", rule: has("other_date") }),
+      n("unable_work_from", "Unable to work from", "date"),
+      n("unable_work_to", "Unable to work to", "date"),
+      n("hospital_from", "In hospital from", "date"),
+      n("hospital_to", "In hospital to", "date"),
+    ],
+  },
+  {
+    id: "sec-clm-billing-options", title: "Billing options", desc: "Assignment, patient signature, and insurer note.", rule: US, cols: 3, collapsed: true, lock: "submitted_at",
+    nodes: [
+      n("accept_assignment", "Accept assignment", "yes_no", { req: "SUBMIT", def: true }),
+      n("patient_signature", "Patient signature on file", "yes_no", { req: "SUBMIT" }),
+      n("benefits_assigned", "Pay the clinic directly", "yes_no", { req: "SUBMIT", def: true }),
+      n("patient_paid", "Patient paid for these services", "money", { def: 0 }),
+      n("outside_lab", "Outside lab", "yes_no", { def: false }),
+      n("outside_lab_charge", "Outside lab charge", "money", { req: "SHOWN", rule: is("outside_lab", true) }),
+      n("claim_note", "Note to insurer", "textarea", { help: "Up to 71 characters on the CMS-1500" }),
     ],
   },
   {
@@ -514,6 +513,7 @@ export function claimRegistrySeeds(): { sections: any[]; fields: any[] } {
         ...(nd.t === "multiselect" ? { selectionMode: "multiple" } : {}),
         ...(nd.t === "group_repeatable" ? { compositeDisplayMode: "group" } : {}),
         ...(nd.t === "table" ? { compositeDisplayMode: "table" } : {}),
+        ...(nd.display ? { compositeDisplayMode: nd.display } : {}),
         ...(composite ? { subFields: (nd.kids || []).map(subOf), ...(nd.cols ? { groupColumns: nd.cols } : {}), ...(nd.max ? { maxEntries: nd.max } : {}) } : {}),
         ...(nd.rule ? { visibleWhen: nd.rule } : {}), ...(nd.bind ? { bindFrom: nd.bind } : {}),
         ...(nd.ro ? { alwaysReadOnly: true } : {}), ...(nd.req ? { requiredAt: nd.req } : {}),

@@ -6,15 +6,18 @@ import { INDIA_PAYERS, POPULAR_PAYERS, type ClaimPayer } from "./claimsStore";
  */
 export interface OrgPayer extends ClaimPayer {
   region: "US" | "IN";
+  policies?: string[];
   createdAt?: string;
 }
 
 export const ORG_PAYERS_KEY = "mantra_org_payers_v1";
 export const ORG_PAYERS_EVENT = "mantra_org_payers_changed";
 
+const DEFAULT_PAYER_POLICIES = ["Gold PPO", "Silver HMO", "HDHP Saver"];
+
 const seed = (): OrgPayer[] => [
-  ...POPULAR_PAYERS.map((p) => ({ ...p, region: "US" as const })),
-  ...INDIA_PAYERS.map((p) => ({ ...p, region: "IN" as const })),
+  ...POPULAR_PAYERS.map((p) => ({ ...p, region: "US" as const, policies: DEFAULT_PAYER_POLICIES })),
+  ...INDIA_PAYERS.map((p) => ({ ...p, region: "IN" as const, policies: ["Individual Health", "Family Floater", "Corporate Group"] })),
 ];
 
 export function getOrgPayers(): OrgPayer[] {

@@ -162,16 +162,16 @@ export function claimPatchFromField(c: Claim, key: string, value: any): Partial<
   if (!node) return null;
   let work: Claim = { ...c };
   const apply = (p: Partial<Claim>) => { work = { ...work, ...p }; };
-  if (isGroup(node)) {
+  if (node.t === "table" || node.t === "group_repeatable" || node.display === "table") {
+    const rows = Array.isArray(value) ? value : [];
+    apply(TABLES[key] ? TABLES[key].write(rows, work) : { extra: { ...(work.extra || {}), [key]: rows } });
+  } else if (isGroup(node)) {
     for (const k of node.kids || []) {
       if (!value || !(k.k in value)) continue;
       if (k.ro) continue;
       if (value[k.k] === readLeaf(work, k.k, k, node)) continue;
       apply(writeLeaf(work, k.k, value[k.k], k, node));
     }
-  } else if (node.t === "table" || node.t === "group_repeatable") {
-    const rows = Array.isArray(value) ? value : [];
-    apply(TABLES[key] ? TABLES[key].write(rows, work) : { extra: { ...(work.extra || {}), [key]: rows } });
   } else apply(writeLeaf(work, key, value, node));
   const patch: Record<string, any> = {};
   for (const k of Object.keys(work) as (keyof Claim)[]) if (work[k] !== c[k]) patch[k as string] = work[k];
