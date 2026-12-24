@@ -3347,6 +3347,8 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     return defaultRegistry;
   }
 
+  migrateRegistryStorage();
+
   // 1. PRIMARY SOURCE OF TRUTH: If localStorage exists, it is authoritative.
   const localRaw = localStorage.getItem(FIELD_REGISTRY_STORAGE_KEY);
   if (localRaw) {
@@ -3549,6 +3551,55 @@ function sanitizeSectionDefinition(s: any, fallbackModule: Exclude<FieldModule, 
     contactCategories: Array.isArray(s.contactCategories) && s.contactCategories.length > 0 ? s.contactCategories : undefined,
     createdAt: typeof s.createdAt === "number" ? s.createdAt : Date.now(),
   };
+}
+
+/** Bump when system fields or sections change, so saved copies of the old ones are dropped. */
+const SYSTEM_SEED_VERSION = "2";
+const SYSTEM_SEED_VERSION_KEY = "mantra_system_seed_version";
+
+/** Removes stale saved copies of claim and patient system fields and sections. Runs once per version. */
+function migrateRegistryStorage() {
+  try {
+    if (localStorage.getItem(SYSTEM_SEED_VERSION_KEY) === SYSTEM_SEED_VERSION) return;
+    const rewrite = (key: string, fix: (parsed: any) => any) => {
+      const raw = localStorage.getItem(key);
+      if (raw) localStorage.setItem(key, JSON.stringify(fix(JSON.parse(raw))));
+    };
+
+    const patientGroups = new Set(["preferred_pharmacy_group", "emergency_contact_group", "financial_guarantor_group", "related_persons_group"]);
+    const claimKeys = new Set((SYSTEM_SEEDS.claim || []).map((f) => f.key));
+    rewrite(FIELD_REGISTRY_STORAGE_KEY, (r) => ({
+      ...r,
+      claim: (r.claim || []).filter((f: any) => !claimKeys.has(f.key)),
+      client: (r.client || []).filter((f: any) => !patientGroups.has(f.key)),
+    }));
+
+    const claimSections = new Set(SYSTEM_SECTIONS.claim.map((s) => s.id));
+    rewrite(SECTION_REGISTRY_STORAGE_KEY, (r) => ({
+      ...r,
+      claim: (r.claim || []).filter((s: any) => !claimSections.has(s.id)),
+      client: (r.client || []).filter((s: any) => !String(s.id).startsWith("sec-patient-")),
+    }));
+
+    // Saved profile layouts: no Emergency Contact section, Preferred Pharmacy after the history
+    const layoutKeys = Object.keys(localStorage).filter(
+      (k) => k.startsWith("mantra_client_overview_sections") || k === "ma_patient_overview_sections" || k === "ma_client_overview_sections",
+    );
+    layoutKeys.forEach((key) =>
+      rewrite(key, (list) => {
+        if (!Array.isArray(list)) return list;
+        const next = list.filter((s: any) => s.id !== "sec-patient-emergency");
+        const from = next.findIndex((s: any) => s.id === "sec-patient-pharmacy");
+        const history = next.findIndex((s: any) => s.id === "sec-patient-history");
+        if (from >= 0 && history > from) next.splice(history, 0, ...next.splice(from, 1));
+        return next;
+      }),
+    );
+
+    localStorage.setItem(SYSTEM_SEED_VERSION_KEY, SYSTEM_SEED_VERSION);
+  } catch (e) {
+    console.warn("Failed to migrate saved field registry", e);
+  }
 }
 
 function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, SectionDefinition[]> {

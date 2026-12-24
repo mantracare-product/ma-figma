@@ -18,6 +18,9 @@ import { Toaster } from "sonner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import LinkPaymentHost from "./components/payments/LinkPaymentDrawer";
 import ClaimsBridge from "./components/claims/ClaimsBridge";
+import { ensureNavodyaDemoData } from "../lib/navodyaDemoSeed";
+
+ensureNavodyaDemoData();
 
 export default function App() {
   return (

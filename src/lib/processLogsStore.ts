@@ -1,6 +1,7 @@
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { getStoredClients } from "./clientsStore";
 import { getStoredProcesses } from "./useProcessStore";
+import { NAVODYA_PROCESS_LOGS, NAVODYA_PROCESS_VALUES } from "./navodyaData";
 
 export const PROCESS_LOGS_STORE_EVENT = "processLogs_updated";
 const STORAGE_KEY = "callLogs";
@@ -37,6 +38,7 @@ export const initialPatientCareJourneyLogs: CallLog[] = [
 
 const initialCallLogs: CallLog[] = [
   ...initialPatientCareJourneyLogs,
+  ...NAVODYA_PROCESS_LOGS,
   // Latest calls first (Apr 13-14)
   { id: "CALL-001", client: "Sarah Johnson", clientId: "CL-001", type: "Outbound", status: "Completed", process: "Client Intake", currentStage: "Contacted", duration: "4:32", date: "2024-04-13 14:30", hasRecording: true, hasTranscript: true, hasScheduledCall: true },
   { id: "CALL-002", client: "Priya Sharma", clientId: "CL-013", type: "Outbound", status: "Completed", process: "Client Reactivation", currentStage: "Outreach", duration: "3:45", date: "2024-04-13 13:15", hasRecording: true, hasTranscript: true, hasScheduledCall: false },
@@ -284,6 +286,17 @@ export function getStoredCallLogs(): CallLog[] {
         l.id = `${base}-${n}`;
         seenIds.add(l.id);
         clientLogsChanged = true;
+      });
+
+      // Pass 4: fill the demo patient's missing values (edited values are kept)
+      logs.forEach((l) => {
+        if (l.clientId !== "CL-NAVODYA") return;
+        Object.entries(NAVODYA_PROCESS_VALUES).forEach(([key, value]) => {
+          if (l[key] === undefined || l[key] === null) {
+            l[key] = value;
+            clientLogsChanged = true;
+          }
+        });
       });
 
       if (clientLogsChanged && typeof window !== "undefined") {

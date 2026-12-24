@@ -1,6 +1,7 @@
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { statusForStage } from "./claimStatus";
 import { regionOf } from "./regionMoney";
+import { NAVODYA_CLAIMS } from "./navodyaData";
 
 export type ClaimStatus =
   | "Draft"
@@ -364,6 +365,7 @@ const SEED_CLAIMS: Claim[] = [
     packageName: "Coronary angioplasty", initialApprovedAmount: 160000, finalBillAmount: 180000, finalApprovedAmount: 160000, dischargeDate: "2026-11-08",
     insurerClaimNo: "SH-CLM-66004", amountPaid: 160000, settledAt: "2026-12-04T10:00:00.000Z",
   }, "Coronary angioplasty", "2026-11-02T09:30:00.000Z"),
+  ...NAVODYA_CLAIMS,
 ];
 
 /** The one payment that goes with the seeded paid claim, so Received agrees with the Payments tab. */

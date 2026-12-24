@@ -2639,6 +2639,9 @@ export function FieldInputRenderer({
       } catch {
         instances = [];
       }
+    } else if (value && typeof value === "object" && Object.keys(value).length > 0) {
+      // A single saved entry (older records stored the object itself)
+      instances = [value];
     }
 
     const isMaxReached = maxEntries !== undefined && instances.length >= maxEntries;

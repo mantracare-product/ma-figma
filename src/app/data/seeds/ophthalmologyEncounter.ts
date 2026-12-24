@@ -1160,7 +1160,7 @@ export const OPHTHO_CLIENT_HISTORY_FIELDS: OphthoFieldSeed[] = [
   makeClientHistoryField("hx_medical", "Medical history", "list_select", {
     selectionMode: "multiple",
     allowCustomOptions: true,
-    options: opts(["Diabetes", "Hypertension", "Thyroid disease", "Autoimmune disease", "Migraine", "Stroke", "Sleep apnea", "Pregnancy"]),
+    options: opts(["Diabetes", "Hypertension", "Thyroid disease", "Autoimmune disease", "Migraine", "Stroke", "Sleep apnea", "Pregnancy", "Seasonal allergic conjunctivitis"]),
   }),
   makeClientHistoryField("hx_diabetes", "Diabetes details", "group", {
     compositeDisplayMode: "group",

@@ -584,7 +584,6 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       "sec-company-role",
       "sec-patient-general",
       "sec-patient-pharmacy",
-      "sec-patient-emergency",
       "sec-patient-responsible",
       "sec-patient-insurance",
       "sec-patient-history",
@@ -671,8 +670,14 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       }
     }
 
+    // Emergency Contact is part of Responsible Parties, not a section of its own
+    const responsible = updatedSections.find((s) => s.id === "sec-patient-responsible");
+    if (responsible && !responsible.fieldKeys.includes("emergency_contact_group")) {
+      responsible.fieldKeys.push("emergency_contact_group");
+    }
+
     // Patient insurance now lives in the Insurance tab (clientInsuranceStore). The old rows stay on the contact, hidden here.
-    return updatedSections.filter((sec) => sec.id !== "sec-patient-insurance");
+    return updatedSections.filter((sec) => sec.id !== "sec-patient-insurance" && sec.id !== "sec-patient-emergency");
   };
 
   const queryParamType = initialCategoryProp || new URLSearchParams(location.search).get("type");
