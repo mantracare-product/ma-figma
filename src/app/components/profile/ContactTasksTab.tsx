@@ -8,6 +8,8 @@ import { Tooltip } from "../ui/Tooltip";
 import { SegmentedStageBar } from "../common/SegmentedStageBar";
 import TaskQuickCreateDrawer from "../tasks/TaskQuickCreateDrawer";
 import TaskQuickCreateModal, { type QuickTaskDraft } from "../tasks/TaskQuickCreateModal";
+import TaskFormFillModal from "../tasks/TaskFormFillModal";
+import { getPendingRequiredForms } from "../../../lib/taskFormsStore";
 import {
   getTaskOverallProgress,
   useTasks,
@@ -26,6 +28,7 @@ interface ContactTasksTabProps {
 export default function ContactTasksTab({ clientId, clientName }: ContactTasksTabProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [pendingFormModal, setPendingFormModal] = useState<{ task: TaskEntity; formId: number } | null>(null);
   const {
     tasks,
     createTask,
@@ -335,6 +338,12 @@ export default function ContactTasksTab({ clientId, clientName }: ContactTasksTa
     {
       label: "Mark Done",
       onClick: (t) => {
+        const pendingForms = getPendingRequiredForms(t);
+        if (pendingForms.length > 0) {
+          toast.info(`Please fill and submit "${pendingForms[0].formName}" first`);
+          setPendingFormModal({ task: t, formId: pendingForms[0].formId });
+          return;
+        }
         updateTaskStage(t.id, "Task Completed", "task-stg-completed");
         toast.success(`Task ${t.code} marked as done`);
       },
@@ -477,6 +486,17 @@ export default function ContactTasksTab({ clientId, clientName }: ContactTasksTa
         defaultWorkflowName={selectedWorkflowId === "all" ? taskWorkflows[0]?.name : activeTaskWorkflow?.name}
         defaultWorkflowId={selectedWorkflowId === "all" ? taskWorkflows[0]?.id : activeTaskWorkflow?.id}
       />
+
+      {pendingFormModal && (
+        <TaskFormFillModal
+          task={pendingFormModal.task}
+          formId={pendingFormModal.formId}
+          submittedBy={user?.name || "Team member"}
+          userId={user?.id}
+          userName={user?.name}
+          onClose={() => setPendingFormModal(null)}
+        />
+      )}
     </div>
   );
 }

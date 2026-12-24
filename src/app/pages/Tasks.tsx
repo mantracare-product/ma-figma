@@ -21,6 +21,8 @@ import { useProcessStore, DEFAULT_ENTITY_PROCESSES, DEFAULT_TASK_PROCESSES } fro
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
 import TaskQuickCreateDrawer from "../components/tasks/TaskQuickCreateDrawer";
 import TaskQuickCreateModal, { QuickTaskDraft } from "../components/tasks/TaskQuickCreateModal";
+import TaskFormFillModal from "../components/tasks/TaskFormFillModal";
+import { getPendingRequiredForms } from "../../lib/taskFormsStore";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
 
@@ -30,6 +32,7 @@ export default function Tasks() {
   const isAdmin = location.pathname.startsWith("/admin");
   const isAdminTemplatesPage = isAdmin && location.pathname.includes("/admin/task-templates");
   const { user } = useAuth();
+  const [pendingFormModal, setPendingFormModal] = useState<{ task: TaskEntity; formId: number } | null>(null);
   const [searchParams] = useSearchParams();
   const {
     tasks,
@@ -814,6 +817,12 @@ export default function Tasks() {
       {
         label: "Mark Completed",
         onClick: (task) => {
+          const pendingForms = getPendingRequiredForms(task);
+          if (pendingForms.length > 0) {
+            toast.info(`Please fill and submit "${pendingForms[0].formName}" first`);
+            setPendingFormModal({ task, formId: pendingForms[0].formId });
+            return;
+          }
           updateTaskStage(task.id, "Task Completed", "task-stg-completed");
           toast.success(`Task ${task.code} marked completed`);
         },
@@ -1207,6 +1216,17 @@ export default function Tasks() {
         ]}
         guideUrl="/guide/tasks"
       />
+
+      {pendingFormModal && (
+        <TaskFormFillModal
+          task={pendingFormModal.task}
+          formId={pendingFormModal.formId}
+          submittedBy={user?.name || "Team member"}
+          userId={user?.id}
+          userName={user?.name}
+          onClose={() => setPendingFormModal(null)}
+        />
+      )}
     </div>
   );
 }

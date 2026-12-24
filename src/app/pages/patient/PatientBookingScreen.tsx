@@ -1140,10 +1140,15 @@ export default function PatientBookingScreen() {
                       </div>
                     ) : (
                       <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2.5 text-xs text-fg-muted">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 shrink-0" />
-                          <span>Join button activates 10 minutes before the session</span>
-                        </span>
+                        <span>Join button activates when the session starts</span>
+                        <button
+                          type="button"
+                          disabled
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-muted text-fg-muted border border-line text-xs font-bold cursor-not-allowed shrink-0"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>Join</span>
+                        </button>
                       </div>
                     )
                   ) : null

@@ -93,7 +93,9 @@ export default function PatientResourcesScreen() {
     [visible, filter, q]
   );
 
-  const opened = visible.find((r) => r.id === openId) || null;
+  const opened =
+    visible.find((r) => r.id === openId) ||
+    (openId ? resources.find((r) => r.id === openId) || null : null);
 
   useEffect(() => {
     if (params.get("open") && !opened) setParams({}, { replace: true });

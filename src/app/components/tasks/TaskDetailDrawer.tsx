@@ -24,6 +24,8 @@ import {
 import DrawerShell from "../ui/DrawerShell";
 import { Tooltip } from "../ui/Tooltip";
 import TaskFormsSection from "./TaskFormsSection";
+import TaskFormFillModal from "./TaskFormFillModal";
+import { getPendingRequiredForms } from "../../../lib/taskFormsStore";
 import { getCompletionBlockReason } from "../../../lib/tasksStore";
 import { InfoTooltip } from "../help/InfoTooltip";
 import {
@@ -101,6 +103,7 @@ export default function TaskDetailDrawer({
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editingItemText, setEditingItemText] = useState("");
   const [activeItemMenuId, setActiveItemMenuId] = useState<string | null>(null);
+  const [pendingFormModal, setPendingFormModal] = useState<{ formId: number } | null>(null);
 
   const [showObserverPicker, setShowObserverPicker] = useState(false);
   const [showRecurrenceDrawer, setShowRecurrenceDrawer] = useState(false);
@@ -254,6 +257,15 @@ export default function TaskDetailDrawer({
                     onChange={(e) => {
                       const newStageName = e.target.value;
                       const found = taskStages?.find((s) => s.name === newStageName);
+                      if (newStageName.toLowerCase().includes("completed")) {
+                        const pendingForms = getPendingRequiredForms(task);
+                        if (pendingForms.length > 0) {
+                          toast.info(`Please fill and submit "${pendingForms[0].formName}" first`);
+                          setPendingFormModal({ formId: pendingForms[0].formId });
+                          return;
+                        }
+                        if (getCompletionBlockReason(task)) return;
+                      }
                       if (onUpdateStage) {
                         onUpdateStage(task.id, newStageName, found?.id);
                       } else {
@@ -266,7 +278,6 @@ export default function TaskDetailDrawer({
                             : "in_progress";
                         onUpdateTask(task.id, { stageName: newStageName, stageId: found?.id, status: newStatus });
                       }
-                      if (getCompletionBlockReason(task) && newStageName.toLowerCase().includes("completed")) return;
                       toast.success(`Stage updated to ${newStageName}`);
                     }}
                     className="w-full text-xs font-bold text-fg bg-surface-subtle border border-line-alt rounded-xl p-2 cursor-pointer focus:outline-none"
@@ -861,6 +872,14 @@ export default function TaskDetailDrawer({
           toast.success("Time planning applied");
         }}
       />
+
+      {pendingFormModal && (
+        <TaskFormFillModal
+          task={task}
+          formId={pendingFormModal.formId}
+          onClose={() => setPendingFormModal(null)}
+        />
+      )}
     </>
   );
 }

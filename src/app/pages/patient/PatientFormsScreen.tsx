@@ -23,6 +23,7 @@ import {
   saveClientSubmissions,
   ClientFormSubmission,
 } from "../../../data/submissionsStore";
+import { getStoredTasks } from "../../../lib/tasksStore";
 
 interface OutletContextType {
   activeClient?: Client;
@@ -89,13 +90,54 @@ export default function PatientFormsScreen() {
       })
       .filter(Boolean) as { form: Form; subId?: string; sentAt?: string }[];
 
-    // B. Default clinical intake / consent forms if not yet filled by patient
+    // B. Forms attached to tasks assigned to this contact
+    const cleanId = String(activeClient.id).trim().toLowerCase();
+    const cleanName = String(activeClient.name || "").trim().toLowerCase();
+    const assignedTasks = getStoredTasks().filter((t) => {
+      const aId = String(t.assignee?.clientId || "").trim().toLowerCase();
+      const aName = String(t.assignee?.clientName || "").trim().toLowerCase();
+      return (aId && aId === cleanId) || (cleanName && aName === cleanName);
+    });
+    const pendingFromTasks: { form: Form; subId?: string; sentAt?: string }[] = [];
+    for (const t of assignedTasks) {
+      for (const af of t.attachedForms || []) {
+        if (completedFormIds.has(af.formId)) continue;
+        if (pendingFromSubs.some((p) => p.form.id === af.formId)) continue;
+        if (pendingFromTasks.some((p) => p.form.id === af.formId)) continue;
+        const f = allForms.find((form) => form.id === af.formId);
+        if (f) {
+          pendingFromTasks.push({
+            form: f,
+            subId: undefined,
+            sentAt: t.createdAt || new Date().toISOString().split("T")[0],
+          });
+        }
+      }
+      for (const it of t.studioItems || []) {
+        if (it.resource?.type !== "form" || !it.resource.value) continue;
+        const fId = Number(it.resource.value);
+        if (completedFormIds.has(fId)) continue;
+        if (pendingFromSubs.some((p) => p.form.id === fId)) continue;
+        if (pendingFromTasks.some((p) => p.form.id === fId)) continue;
+        const f = allForms.find((form) => form.id === fId);
+        if (f) {
+          pendingFromTasks.push({
+            form: f,
+            subId: undefined,
+            sentAt: t.createdAt || new Date().toISOString().split("T")[0],
+          });
+        }
+      }
+    }
+
+    // C. Default clinical intake / consent forms if not yet filled by patient
     // e.g. Form 5: "Patient Intake Form"
     const intakeForms = allForms.filter(
       (f) =>
         (f.formType === "intake" || f.id === 5) &&
         !completedFormIds.has(f.id) &&
-        !pendingFromSubs.some((p) => p.form.id === f.id)
+        !pendingFromSubs.some((p) => p.form.id === f.id) &&
+        !pendingFromTasks.some((p) => p.form.id === f.formId)
     );
 
     const defaultPending = intakeForms.map((f) => ({
@@ -104,7 +146,7 @@ export default function PatientFormsScreen() {
       sentAt: new Date().toISOString().split("T")[0],
     }));
 
-    return [...pendingFromSubs, ...defaultPending];
+    return [...pendingFromSubs, ...pendingFromTasks, ...defaultPending];
   }, [activeClient, allForms, clientSubmissions, completedSubmissions]);
 
   return (

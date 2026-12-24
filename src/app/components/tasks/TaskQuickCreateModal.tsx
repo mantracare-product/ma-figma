@@ -1,4 +1,5 @@
 import TaskFormsPicker from "./TaskFormsPicker";
+import { getStoredForms } from "../../../data/forms";
 import type { TaskAttachedForm } from "../../../types/task";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
@@ -577,7 +578,31 @@ export default function TaskQuickCreateModal({
           }));
 
     const firstStage = selectedProject?.stages?.[0] || taskStages[0];
-    const studioItems: TaskStudioItem[] = checklists.flatMap((chk) =>
+    const effectiveChecklists = checklists.map((chk) => {
+      const pendingText = (itemInputs[chk.id] || "").trim();
+      if (!pendingText) return chk;
+      const draftCfg = draftItemOptions[chk.id];
+      const enabled = draftCfg?.enabledSections || [];
+      const resourceVal =
+        enabled.includes("html") && draftCfg?.html
+          ? { type: "html" as const, source: "url" as const, value: draftCfg.html, name: "HTML Block" }
+          : draftCfg?.resource;
+      return {
+        ...chk,
+        items: [
+          ...chk.items,
+          {
+            id: `qchk-${Date.now()}-${Math.random()}`,
+            text: pendingText,
+            description: enabled.includes("description") ? draftCfg?.description || "" : undefined,
+            html: enabled.includes("html") ? draftCfg?.html || "" : undefined,
+            resource: resourceVal,
+          },
+        ],
+      };
+    });
+
+    const studioItems: TaskStudioItem[] = effectiveChecklists.flatMap((chk) =>
       chk.items.map((c) => ({
         id: c.id,
         title: c.text,
@@ -627,7 +652,7 @@ export default function TaskQuickCreateModal({
             useSubtaskDates: false,
           }
         : undefined,
-      checklists: checklists
+      checklists: effectiveChecklists
         .filter((chk) => chk.items.length > 0)
         .map((chk) => ({
           id: chk.id,
@@ -794,7 +819,7 @@ export default function TaskQuickCreateModal({
       categoryName: selectedCategoryLabel,
       isImportant,
       scopeLevel: isAdmin ? "admin" : "client",
-      checklists: checklists
+      checklists: effectiveChecklists
         .filter((chk) => chk.items.length > 0)
         .map((chk) => ({
           id: chk.id,
@@ -1287,8 +1312,6 @@ export default function TaskQuickCreateModal({
               </span>
             </button>
 
-            <TaskFormsPicker variant="chip" value={attachedForms} onChange={setAttachedForms} />
-
             <div className="relative" ref={projectRef}>
               <button
                 type="button"
@@ -1505,6 +1528,7 @@ export default function TaskQuickCreateModal({
                                       { id: "image", label: "Image" },
                                       { id: "video", label: "Video" },
                                       { id: "url", label: "URL" },
+                                      { id: "form", label: "Form" },
                                       { id: "library", label: "Resources Library" },
                                     ].map((opt) => {
                                       const checked = enabled.includes(opt.id);
@@ -1555,6 +1579,48 @@ export default function TaskQuickCreateModal({
                                         placeholder="Add instructions for this checklist item..."
                                         className="w-full p-2 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand resize-none"
                                       />
+                                    </div>
+                                  )}
+
+                                  {enabled.includes("form") && (
+                                    <div>
+                                      <label className="text-[11px] font-medium text-fg-tertiary block mb-1">
+                                        Attach Form
+                                      </label>
+                                      <select
+                                        value={item.resource?.type === "form" ? item.resource.value : ""}
+                                        onChange={(e) => {
+                                          const fid = e.target.value;
+                                          const found = getStoredForms().find((f) => String(f.id) === fid);
+                                          setChecklists((prev) =>
+                                            prev.map((c) =>
+                                              c.id === chk.id
+                                                ? {
+                                                    ...c,
+                                                    items: c.items.map((it) =>
+                                                      it.id === item.id
+                                                        ? {
+                                                            ...it,
+                                                            resource: found
+                                                              ? { type: "form", value: String(found.id), name: found.name }
+                                                              : undefined,
+                                                          }
+                                                        : it
+                                                    ),
+                                                  }
+                                                : c
+                                            )
+                                          );
+                                        }}
+                                        className="w-full h-8 px-2.5 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand"
+                                      >
+                                        <option value="">Select a form...</option>
+                                        {getStoredForms().map((f) => (
+                                          <option key={f.id} value={String(f.id)}>
+                                            {f.name}
+                                          </option>
+                                        ))}
+                                      </select>
                                     </div>
                                   )}
 
@@ -1772,6 +1838,7 @@ export default function TaskQuickCreateModal({
                               { id: "image", label: "Image" },
                               { id: "video", label: "Video" },
                               { id: "url", label: "URL" },
+                              { id: "form", label: "Form" },
                               { id: "library", label: "Resources Library" },
                             ].map((opt) => {
                               const checked = cfg.enabledSections.includes(opt.id);
@@ -1810,6 +1877,33 @@ export default function TaskQuickCreateModal({
                               placeholder="Add description..."
                               className="w-full p-2 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand resize-none"
                             />
+                          )}
+
+                          {cfg.enabledSections.includes("form") && (
+                            <select
+                              value={cfg.resource?.type === "form" ? cfg.resource.value : ""}
+                              onChange={(e) => {
+                                const fid = e.target.value;
+                                const found = getStoredForms().find((f) => String(f.id) === fid);
+                                setDraftItemOptions((prev) => ({
+                                  ...prev,
+                                  [chk.id]: {
+                                    ...cfg,
+                                    resource: found
+                                      ? { type: "form", value: String(found.id), name: found.name }
+                                      : undefined,
+                                  },
+                                }));
+                              }}
+                              className="w-full h-8 px-2.5 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand"
+                            >
+                              <option value="">Select a form...</option>
+                              {getStoredForms().map((f) => (
+                                <option key={f.id} value={String(f.id)}>
+                                  {f.name}
+                                </option>
+                              ))}
+                            </select>
                           )}
 
                           {cfg.enabledSections.includes("html") && (

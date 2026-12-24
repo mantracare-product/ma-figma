@@ -49,12 +49,43 @@ export function sortAttachedForms(forms: TaskAttachedForm[] = []): TaskAttachedF
   return [...forms].sort((a, b) => a.order - b.order);
 }
 
-/** Required forms that still have no submission. Used to block Mark complete. */
-export function getPendingRequiredForms(task: Pick<TaskEntity, "id" | "attachedForms">): TaskAttachedForm[] {
-  const forms = task.attachedForms || [];
-  if (forms.length === 0) return [];
+/** Whether a given form has already been submitted for this task. */
+export function isFormSubmittedForTask(taskId: string, formId: number | string): boolean {
+  const numId = Number(formId);
+  return getTaskFormSubmissions(taskId).some((s) => s.formId === numId || String(s.formId) === String(formId));
+}
+
+/** Required / attached forms (both legacy attachedForms and checklist item form resources) that still have no submission. */
+export function getPendingRequiredForms(
+  task: Pick<TaskEntity, "id" | "attachedForms" | "studioItems">
+): TaskAttachedForm[] {
   const done = new Set(getTaskFormSubmissions(task.id).map((s) => s.formId));
-  return sortAttachedForms(forms).filter((f) => f.required && !done.has(f.formId));
+  const pending: TaskAttachedForm[] = [];
+  const seen = new Set<number>();
+
+  sortAttachedForms(task.attachedForms || []).forEach((f) => {
+    if (f.required && !done.has(f.formId) && !seen.has(f.formId)) {
+      seen.add(f.formId);
+      pending.push(f);
+    }
+  });
+
+  (task.studioItems || []).forEach((item, idx) => {
+    if (item.resource?.type === "form" && item.resource.value) {
+      const fid = Number(item.resource.value);
+      if (!Number.isNaN(fid) && !done.has(fid) && !seen.has(fid)) {
+        seen.add(fid);
+        pending.push({
+          formId: fid,
+          formName: item.resource.name || "Attached Form",
+          required: true,
+          order: 1000 + idx,
+        });
+      }
+    }
+  });
+
+  return pending;
 }
 
 export function useTaskFormSubmissions(taskId: string) {

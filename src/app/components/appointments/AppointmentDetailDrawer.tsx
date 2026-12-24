@@ -106,7 +106,36 @@ export interface AppointmentDetailDrawerProps {
   services: Array<{ id: number | string; name: string; duration?: number; price?: number }>;
 }
 
-const DEFAULT_APPOINTMENT_SECTIONS: OverviewSection[] = [];
+const DEFAULT_APPOINTMENT_SECTIONS: OverviewSection[] = [
+  {
+    id: "sec-appt-details",
+    title: "Appointment Details",
+    description: "Title, client, team member, and service",
+    iconName: "calendar",
+    fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"],
+  },
+  {
+    id: "sec-appt-schedule",
+    title: "Date & Slots",
+    description: "Appointment date, time, duration, and time zone",
+    iconName: "calendar",
+    fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"],
+  },
+  {
+    id: "sec-appt-location",
+    title: "Location & Channel",
+    description: "Clinic room or teleconsultation channel",
+    iconName: "layers",
+    fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"],
+  },
+  {
+    id: "sec-appt-payment",
+    title: "Payment",
+    description: "Service price, advance, and balance",
+    iconName: "layers",
+    fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"],
+  },
+];
 
 export default function AppointmentDetailDrawer({
   isOpen,
@@ -285,14 +314,26 @@ export default function AppointmentDetailDrawer({
       if (raw) storedCustom = JSON.parse(raw);
     } catch {}
 
+    const pay = effectiveAppt.payment;
     setFieldValues({
+      title: effectiveAppt.title || `${effectiveAppt.clientName || "Appointment"}`,
+      description: effectiveAppt.description || "",
       appointment_date: effectiveAppt.date || "",
       appointment_time: effectiveAppt.time || "",
       duration: effectiveAppt.duration ? `${effectiveAppt.duration} mins` : "60 mins",
-      service: serviceObj?.name || (effectiveAppt.serviceId ? `Service #${effectiveAppt.serviceId}` : "General Consultation"),
-      provider: providerObj?.name || (effectiveAppt.employeeId ? `Staff #${effectiveAppt.employeeId}` : "Unassigned"),
+      timezone: effectiveAppt.timezone || "",
+      service: effectiveAppt.serviceName || serviceObj?.name || (effectiveAppt.serviceId ? `Service #${effectiveAppt.serviceId}` : "General Consultation"),
+      provider: effectiveAppt.employeeName || providerObj?.name || (effectiveAppt.employeeId ? `Staff #${effectiveAppt.employeeId}` : "Unassigned"),
+      appointment_type: effectiveAppt.sessionType === "inPerson" ? "in-person" : "video",
       session_type: effectiveAppt.sessionType === "inPerson" ? "In-Person" : "Video Consultation",
       location: effectiveAppt.location || "Main Clinic",
+      room_number: effectiveAppt.roomNumber || "",
+      meeting_channel: isOnlineAppointment(effectiveAppt) ? getAppointmentChannelLabel(effectiveAppt) : "",
+      meeting_url: effectiveAppt.meetingUrl || "",
+      payment_status: pay ? (pay.status === "paid" ? "Paid" : pay.advanceEnabled ? "Advance Due" : "Pending") : "No payment required",
+      service_price: pay?.total ?? serviceObj?.price ?? 0,
+      advance_amount: pay?.advanceAmount ?? 0,
+      balance_amount: pay ? (pay.status === "paid" ? 0 : pay.balanceDue ?? 0) : 0,
       rating: effectiveAppt.rating ? `${effectiveAppt.rating} / 5 ⭐` : "Not Rated",
       notes: effectiveAppt.notes || "",
       client_name: effectiveAppt.clientName || "",
@@ -305,7 +346,7 @@ export default function AppointmentDetailDrawer({
   }, [effectiveAppt, employees, services, currentStage?.name]);
 
   // Sections State
-  const storageSectionKey = `mantra_appt_sections_layout`;
+  const storageSectionKey = `mantra_appt_sections_layout_v2`;
   const [appointmentSections, setAppointmentSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -992,55 +1033,52 @@ export default function AppointmentDetailDrawer({
                           </button>
                         </div>
 
-                        {isOnline && (
-                          <div className="space-y-2 pt-2.5 border-t border-line-subtle">
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => setJoinPopupAppt({ ...effectiveAppt, meetingUrl: ensureUrl })}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold transition-colors cursor-pointer"
-                              >
-                                <Video className="w-3.5 h-3.5" />
-                                <span>Join Call</span>
-                                <ExternalLink className="w-3 h-3 opacity-80" />
-                              </button>
+                        {isOnline && (() => {
+                          const isSessionStarted =
+                            currentStage?.systemCategory === "session_started" ||
+                            /session started|in progress|live/i.test(currentStage?.name || "") ||
+                            effectiveAppt.status === "in_progress";
+                          return (
+                            <div className="space-y-2 pt-2.5 border-t border-line-subtle">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <button
+                                  type="button"
+                                  disabled={!isSessionStarted}
+                                  onClick={() => setJoinPopupAppt({ ...effectiveAppt, meetingUrl: ensureUrl })}
+                                  title={isSessionStarted ? "Join teleconsultation" : "Join button activates when session starts"}
+                                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                    isSessionStarted
+                                      ? "bg-brand hover:bg-primary-700 text-fg-on-emphasis cursor-pointer shadow-2xs"
+                                      : "bg-surface-muted text-fg-muted border border-line cursor-not-allowed"
+                                  }`}
+                                >
+                                  <Video className="w-3.5 h-3.5" />
+                                  <span>Join</span>
+                                  {isSessionStarted && <ExternalLink className="w-3 h-3 opacity-80" />}
+                                </button>
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  navigator.clipboard?.writeText(ensureUrl);
-                                  toast.success(`${getAppointmentChannelLabel(effectiveAppt)} link copied`);
-                                }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-medium cursor-pointer"
-                                title={ensureUrl}
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy Link</span>
-                              </button>
-                            </div>
-
-                            {payLock.isLocked && (
-                              <p className="text-[11px] text-warning-fg-700 flex items-center gap-1.5">
-                                <Lock className="w-3 h-3 shrink-0" />
-                                <span>
-                                  Payment pending ({payLock.currency}{payLock.amountDue.toFixed(2)}) — client portal join locked.
-                                </span>
-                                {payLock.invoice && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedInvoiceForPayment(payLock.invoice);
-                                      setIsRecordPaymentOpen(true);
-                                    }}
-                                    className="font-semibold underline cursor-pointer shrink-0"
-                                  >
-                                    Mark Paid
-                                  </button>
+                                {!isSessionStarted && (
+                                  <span className="text-[11px] text-fg-muted">
+                                    Activates when session starts
+                                  </span>
                                 )}
-                              </p>
-                            )}
-                          </div>
-                        )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard?.writeText(ensureUrl);
+                                    toast.success(`${getAppointmentChannelLabel(effectiveAppt)} link copied`);
+                                  }}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-medium cursor-pointer ml-auto"
+                                  title={ensureUrl}
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>Copy Link</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })()}

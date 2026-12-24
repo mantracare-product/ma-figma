@@ -27,9 +27,10 @@ import type { Client } from "../../../lib/clientsStore";
 import { TaskEntity, TaskStudioItem } from "../../../types/task";
 import { CircularProgressRing } from "../../components/ui/CircularProgressRing";
 import { CompleteTaskConfirmModal } from "../../components/tasks/CompleteTaskConfirmModal";
-import TaskFormsSection from "../../components/tasks/TaskFormsSection";
-import { useTaskFormSubmissions } from "../../../lib/taskFormsStore";
+import { ArrowRight, ClipboardList } from "lucide-react";
+import { getPendingRequiredForms, isFormSubmittedForTask, useTaskFormSubmissions } from "../../../lib/taskFormsStore";
 import { getCompletionBlockReason } from "../../../lib/tasksStore";
+import PendingFormPromptModal from "../../components/tasks/PendingFormPromptModal";
 
 interface OutletContextType {
   activeClient?: Client;
@@ -43,6 +44,11 @@ export default function PatientTaskDetailPage() {
 
   const { tasks, toggleStudioItemCompletion, updateTask } = useTasks();
   const [showCompleteConfirm, setShowCompleteConfirm] = useState(false);
+  const [pendingFormPrompt, setPendingFormPrompt] = useState<{
+    formId: number;
+    formName: string;
+    itemId?: string;
+  } | null>(null);
 
   const task = useMemo(() => {
     if (!taskId) return null;
@@ -142,7 +148,21 @@ export default function PatientTaskDetailPage() {
 
   // Person-specific progress
   const progress = getPersonTaskProgress(task, patientId) || getPersonTaskProgress(task, patientName);
-  const items = task.studioItems || [];
+  const items: TaskStudioItem[] =
+    task.studioItems && task.studioItems.length > 0
+      ? task.studioItems
+      : (task.checklists || []).flatMap((chk, cIdx) =>
+          (chk.items || []).map((c, iIdx) => ({
+            id: c.id,
+            title: c.text,
+            description: c.description,
+            checklistId: chk.id,
+            checklistTitle: chk.title || "Checklist",
+            resource: c.resource,
+            isImportant: c.isImportant,
+            order: cIdx * 100 + iIdx,
+          }))
+        );
   const checklistGroups = (() => {
     const groups: Array<{ id: string; title: string; items: TaskStudioItem[] }> = [];
     const map = new Map<string, { id: string; title: string; items: TaskStudioItem[] }>();
@@ -220,6 +240,19 @@ export default function PatientTaskDetailPage() {
   const blockReason = getCompletionBlockReason(task);
 
   const handleMarkTaskDoneClick = () => {
+    const pendingForms = getPendingRequiredForms(task);
+    if (pendingForms.length > 0) {
+      const firstForm = pendingForms[0];
+      const matchingItem = items.find(
+        (it) => it.resource?.type === "form" && Number(it.resource.value) === firstForm.formId
+      );
+      setPendingFormPrompt({
+        formId: firstForm.formId,
+        formName: firstForm.formName,
+        itemId: matchingItem?.id,
+      });
+      return;
+    }
     if (blockReason) {
       toast.error(blockReason);
       return;
@@ -233,6 +266,16 @@ export default function PatientTaskDetailPage() {
 
   const handleToggleItemDone = (item: TaskStudioItem) => {
     const wasDone = !!(item.completion?.[patientId]?.done || item.completion?.[patientName]?.done);
+    if (!wasDone && item.resource?.type === "form" && item.resource.value) {
+      if (!isFormSubmittedForTask(task.id, item.resource.value)) {
+        setPendingFormPrompt({
+          formId: Number(item.resource.value),
+          formName: item.resource.name || "Attached Form",
+          itemId: item.id,
+        });
+        return;
+      }
+    }
     toggleStudioItemCompletion(task.id, item.id, patientId, patientName);
     if (task.taskType === "feature_nurture") {
       if (!wasDone) {
@@ -365,8 +408,6 @@ export default function PatientTaskDetailPage() {
           </div>
         </div>
       </div>
-
-      <TaskFormsSection task={task} submittedBy={patientName || "Client"} />
 
       {/* ── 2. BELOW IT: CHECKLISTS ── */}
       {items.length > 0 && (
@@ -565,6 +606,42 @@ export default function PatientTaskDetailPage() {
                       </a>
                     )}
 
+                    {/* Form (Checklist item add-on) */}
+                    {item.resource.type === "form" && (
+                      <div className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-surface-subtle border border-line">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <ClipboardList className="w-4 h-4 text-brand-fg shrink-0" />
+                          <span className="text-xs font-semibold text-fg truncate">
+                            {item.resource.name || "Form"}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/patient/forms/${item.resource!.value}?taskId=${encodeURIComponent(
+                                task.id
+                              )}&itemId=${encodeURIComponent(item.id)}`
+                            )
+                          }
+                          className={
+                            isDone
+                              ? "h-8 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer shrink-0"
+                              : "inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer shrink-0"
+                          }
+                        >
+                          {isDone ? (
+                            "View / resubmit"
+                          ) : (
+                            <>
+                              <span>Fill Form</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+
                     {/* HTML Block */}
                     {item.resource.type === "html" && (
                       <div className="w-full rounded-xl border border-line overflow-hidden bg-surface p-3">
@@ -607,27 +684,52 @@ export default function PatientTaskDetailPage() {
           </h2>
           <div className="bg-surface rounded-3xl border border-line/90 shadow-xs p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {task.attachments.map((att) => (
-                <a
-                  key={att.id}
-                  href={att.url}
-                  download={att.name}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
-                      <FileText className="w-4 h-4" />
+              {task.attachments.map((att) => {
+                const isLibraryResource = att.id.startsWith("lib-");
+                const resourceId = isLibraryResource ? att.id.slice(4) : null;
+                if (isLibraryResource && resourceId) {
+                  return (
+                    <button
+                      key={att.id}
+                      type="button"
+                      onClick={() => navigate(`/patient/resources?open=${encodeURIComponent(resourceId)}`)}
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors text-left cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                          {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
+                        </div>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                    </button>
+                  );
+                }
+                return (
+                  <a
+                    key={att.id}
+                    href={att.url}
+                    download={att.name}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                        {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-fg truncate">{att.name}</p>
-                      {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
-                    </div>
-                  </div>
-                  <Download className="w-4 h-4 text-fg-subtle shrink-0" />
-                </a>
-              ))}
+                    <Download className="w-4 h-4 text-fg-subtle shrink-0" />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -640,6 +742,22 @@ export default function PatientTaskDetailPage() {
         completedCount={completedItemsCount}
         incompleteItems={incompleteItems.map((i) => ({ id: i.id, title: i.title }))}
         onConfirm={() => completeTaskNow(true)}
+      />
+
+      <PendingFormPromptModal
+        isOpen={Boolean(pendingFormPrompt)}
+        formName={pendingFormPrompt?.formName || "Attached Form"}
+        onClose={() => setPendingFormPrompt(null)}
+        onFillForm={() => {
+          if (!pendingFormPrompt) return;
+          const { formId, itemId } = pendingFormPrompt;
+          setPendingFormPrompt(null);
+          navigate(
+            `/patient/forms/${formId}?taskId=${encodeURIComponent(task.id)}${
+              itemId ? `&itemId=${encodeURIComponent(itemId)}` : ""
+            }`
+          );
+        }}
       />
     </div>
   );

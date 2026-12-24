@@ -1036,7 +1036,6 @@ export default function AppointmentDrawer(props: AppointmentDrawerProps) {
         onClose={onClose}
         appointment={appointment}
         onEdit={() => onModeChange?.("edit")}
-        summarySlot={(apt: Appointment) => <AppointmentSummary appointment={apt} onEdit={() => onModeChange?.("edit")} onPayAdvance={(u) => detailProps?.onUpdateAppointment?.(u)} />}
       />
     );
   }

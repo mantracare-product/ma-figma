@@ -39,7 +39,9 @@ import { useAuth } from "../context/AuthContext";
 import ShareTaskDrawer from "../components/tasks/ShareTaskDrawer";
 import { CompleteTaskConfirmModal } from "../components/tasks/CompleteTaskConfirmModal";
 import TaskFormsSection from "../components/tasks/TaskFormsSection";
-import { useTaskFormSubmissions } from "../../lib/taskFormsStore";
+import TaskFormFillModal from "../components/tasks/TaskFormFillModal";
+import PendingFormPromptModal from "../components/tasks/PendingFormPromptModal";
+import { getPendingRequiredForms, isFormSubmittedForTask, useTaskFormSubmissions } from "../../lib/taskFormsStore";
 import { getCompletionBlockReason } from "../../lib/tasksStore";
 import { CircularProgressRing } from "../components/ui/CircularProgressRing";
 import { toast } from "sonner";
@@ -60,6 +62,12 @@ export default function TaskDetailPage() {
     updateTaskStage,
     toggleStudioItemCompletion,
   } = useTasks();
+  const [pendingFormModal, setPendingFormModal] = useState<{ formId: number; itemId?: string } | null>(null);
+  const [pendingFormPrompt, setPendingFormPrompt] = useState<{
+    formId: number;
+    formName: string;
+    itemId?: string;
+  } | null>(null);
 
   const { processes } = useProcessStore();
   const taskWorkflows = useMemo(() => {
@@ -198,6 +206,16 @@ export default function TaskDetailPage() {
   // Mark item done handler (per-person)
   const handleToggleItemDone = (item: TaskStudioItem) => {
     const wasDone = !!(item.completion?.[currentUserId]?.done || item.completion?.[currentUserName]?.done);
+    if (!wasDone && item.resource?.type === "form" && item.resource.value) {
+      if (!isFormSubmittedForTask(task.id, item.resource.value)) {
+        setPendingFormPrompt({
+          formId: Number(item.resource.value),
+          formName: item.resource.name || "Attached Form",
+          itemId: item.id,
+        });
+        return;
+      }
+    }
     toggleStudioItemCompletion(task.id, item.id, currentUserId, currentUserName);
     if (task.taskType === "feature_nurture") {
       if (!wasDone) {
@@ -223,7 +241,21 @@ export default function TaskDetailPage() {
     }
   };
 
-  const items = task.studioItems || [];
+  const items: TaskStudioItem[] =
+    task.studioItems && task.studioItems.length > 0
+      ? task.studioItems
+      : (task.checklists || []).flatMap((chk, cIdx) =>
+          (chk.items || []).map((c, iIdx) => ({
+            id: c.id,
+            title: c.text,
+            description: c.description,
+            checklistId: chk.id,
+            checklistTitle: chk.title || "Checklist",
+            resource: c.resource,
+            isImportant: c.isImportant,
+            order: cIdx * 100 + iIdx,
+          }))
+        );
   const checklistGroups = (() => {
     const groups: Array<{ id: string; title: string; items: TaskStudioItem[] }> = [];
     const map = new Map<string, { id: string; title: string; items: TaskStudioItem[] }>();
@@ -324,6 +356,21 @@ export default function TaskDetailPage() {
   const blockReason = task ? getCompletionBlockReason(task) : null;
 
   const handleMarkTaskDoneClick = () => {
+    if (task) {
+      const pendingForms = getPendingRequiredForms(task);
+      if (pendingForms.length > 0) {
+        const firstForm = pendingForms[0];
+        const matchingItem = items.find(
+          (it) => it.resource?.type === "form" && Number(it.resource.value) === firstForm.formId
+        );
+        setPendingFormPrompt({
+          formId: firstForm.formId,
+          formName: firstForm.formName,
+          itemId: matchingItem?.id,
+        });
+        return;
+      }
+    }
     if (blockReason) {
       toast.error(blockReason);
       return;
@@ -339,7 +386,7 @@ export default function TaskDetailPage() {
     <div className="min-h-screen bg-canvas pb-16">
       <PageHeader
         title={task.code ? `${task.code}: ${task.title}` : task.title}
-        showDefaultHowItWorks={false}
+        hideHowItWorks
         subtitle={
           isMyTask
             ? `Assigned to you • Created ${task.createdAt}`
@@ -525,9 +572,8 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={handleMarkTaskDoneClick}
-                  aria-disabled={!!blockReason}
                   title={blockReason || undefined}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors ${blockReason ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Mark as done</span>
@@ -818,27 +864,56 @@ export default function TaskDetailPage() {
             </h2>
             <div className="bg-surface rounded-2xl border border-line/90 shadow-xs p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {task.attachments.map((att) => (
-                  <a
-                    key={att.id}
-                    href={att.url}
-                    download={att.name}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4" />
+                {task.attachments.map((att) => {
+                  const isLibraryResource = att.id.startsWith("lib-");
+                  const resourceId = isLibraryResource ? att.id.slice(4) : null;
+                  if (isLibraryResource && resourceId) {
+                    return (
+                      <button
+                        key={att.id}
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `${isAdmin ? "/admin/resources" : "/resources"}?open=${encodeURIComponent(resourceId)}`
+                          )
+                        }
+                        className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                            {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
+                          </div>
+                        </div>
+                        <ExternalLink className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                      </button>
+                    );
+                  }
+                  return (
+                    <a
+                      key={att.id}
+                      href={att.url}
+                      download={att.name}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                          {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-fg truncate">{att.name}</p>
-                        {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
-                      </div>
-                    </div>
-                    <Download className="w-4 h-4 text-fg-subtle shrink-0" />
-                  </a>
-                ))}
+                      <Download className="w-4 h-4 text-fg-subtle shrink-0" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -860,6 +935,30 @@ export default function TaskDetailPage() {
         incompleteItems={incompleteItems.map((i) => ({ id: i.id, title: i.title }))}
         onConfirm={() => completeTaskNow(true)}
       />
+
+      <PendingFormPromptModal
+        isOpen={Boolean(pendingFormPrompt)}
+        formName={pendingFormPrompt?.formName || "Attached Form"}
+        onClose={() => setPendingFormPrompt(null)}
+        onFillForm={() => {
+          if (!pendingFormPrompt) return;
+          const { formId, itemId } = pendingFormPrompt;
+          setPendingFormPrompt(null);
+          setPendingFormModal({ formId, itemId });
+        }}
+      />
+
+      {pendingFormModal && task && (
+        <TaskFormFillModal
+          task={task}
+          formId={pendingFormModal.formId}
+          itemId={pendingFormModal.itemId}
+          submittedBy={currentUserName}
+          userId={currentUserId}
+          userName={currentUserName}
+          onClose={() => setPendingFormModal(null)}
+        />
+      )}
     </div>
   );
 }

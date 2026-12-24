@@ -133,6 +133,16 @@ export default function Resources() {
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const openParam = searchParams.get("open");
+    if (openParam) {
+      const found = resources.find((r) => r.id === openParam);
+      if (found) {
+        setInAppPageItem(found);
+      }
+    }
+  }, [searchParams, resources]);
+
+  useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target as Node)) {
         setShowCategoryDropdown(false);

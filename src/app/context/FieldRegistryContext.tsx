@@ -2047,7 +2047,17 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
         { id: 5, label: "Pending Accept", value: "pending-accept" },
       ]
     },
-    { key: "provider", label: "Provider", module: "appointment", inputType: "select", placeholder: "Unassigned", showAlways: true },
+    { key: "provider", label: "Team Member", module: "appointment", inputType: "text", placeholder: "Unassigned", showAlways: true },
+    { key: "description", label: "Description", module: "appointment", inputType: "textarea", placeholder: "Appointment notes...", showAlways: true },
+    { key: "service", label: "Service", module: "appointment", inputType: "text", placeholder: "Service name", showAlways: true },
+    { key: "duration", label: "Duration", module: "appointment", inputType: "text", placeholder: "30 mins", showAlways: true },
+    { key: "timezone", label: "Time Zone", module: "appointment", inputType: "text", placeholder: "Time zone", showAlways: true },
+    { key: "location", label: "Location", module: "appointment", inputType: "text", placeholder: "Clinic location", showAlways: true },
+    { key: "room_number", label: "Room", module: "appointment", inputType: "text", placeholder: "Room number", showAlways: true },
+    { key: "meeting_channel", label: "Channel", module: "appointment", inputType: "text", placeholder: "Google Meet / Zoom", showAlways: true },
+    { key: "meeting_url", label: "Meeting Link", module: "appointment", inputType: "link", placeholder: "https://meet.google.com/...", showAlways: true },
+    { key: "payment_status", label: "Payment Status", module: "appointment", inputType: "text", placeholder: "Paid / Pending", showAlways: true },
+    { key: "service_price", label: "Service Price", module: "appointment", inputType: "money", placeholder: "0.00", showAlways: true },
     {
       key: "source",
       label: "Source",
@@ -2832,7 +2842,12 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       createdAt: 0,
     },
   ],
-  appointment: [],
+  appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
   call: [
     {
       id: "sec-call-meta",
@@ -3329,7 +3344,12 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
   const defaultRegistry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
     client: [],
     process: [],
-    appointment: [],
+    appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
     call: [],
     service: [],
     organization: [],
@@ -3357,7 +3377,12 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
       const registry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
         client: [],
         process: [],
-        appointment: [],
+        appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
         call: [],
         service: [],
         organization: [],
@@ -3417,7 +3442,12 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
   const registry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
     client: [],
     process: [],
-    appointment: [],
+    appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
     call: [],
     service: [],
     organization: [],
@@ -3606,7 +3636,12 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
   const defaultSections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
     client: [],
     process: [],
-    appointment: [],
+    appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
     call: [],
     service: [],
     organization: [],
@@ -3632,7 +3667,12 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
       const sections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
         client: [],
         process: [],
-        appointment: [],
+        appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
         call: [],
         service: [],
         organization: [],
@@ -3673,7 +3713,12 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
   const sections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
     client: [],
     process: [],
-    appointment: [],
+    appointment: [
+    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
+    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
+    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
+    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
+  ],
     call: [],
     service: [],
     organization: [],

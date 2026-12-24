@@ -43,7 +43,7 @@ export interface TaskAssigneeScope {
   assigneeAvatar?: string;
 }
 
-export type TaskStudioResourceType = "file" | "image" | "video" | "url" | "html";
+export type TaskStudioResourceType = "file" | "image" | "video" | "url" | "html" | "form";
 export type TaskStudioResourceSource = "upload" | "url";
 
 export interface TaskStudioItemResource {

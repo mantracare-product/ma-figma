@@ -1,4 +1,5 @@
 import TaskFormsPicker from "./TaskFormsPicker";
+import { getStoredForms } from "../../../data/forms";
 import type { TaskAttachedForm } from "../../../types/task";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import {
@@ -1146,6 +1147,29 @@ export default function TaskQuickCreateDrawer({
         });
         setStudioChecklists(derivedChecklists);
         setStudioItems(mappedItems);
+      } else if (taskToEdit.checklists && taskToEdit.checklists.length > 0) {
+        const derivedChecklists = taskToEdit.checklists.map((c, idx) => ({
+          id: c.id || `chk-edit-${idx}`,
+          title: c.title || `Checklist #${idx + 1}`,
+        }));
+        const mappedItems: StudioDraftItem[] = taskToEdit.checklists.flatMap((c, cIdx) =>
+          (c.items || []).map((it) => ({
+            id: it.id,
+            title: it.text,
+            description: it.description || "",
+            checklistId: c.id || `chk-edit-${cIdx}`,
+            checklistTitle: c.title || `Checklist #${cIdx + 1}`,
+            isImportant: Boolean(it.isImportant),
+            resourceType: it.resource?.type || "none",
+            resourceSource: it.resource?.source || "upload",
+            resourceValue: it.resource?.value || "",
+            resourceName: it.resource?.name || "",
+            resourceSize: it.resource?.size || "",
+            isExpanded: false,
+          }))
+        );
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
       } else {
         setStudioChecklists([]);
         setStudioItems([]);
@@ -1210,6 +1234,29 @@ export default function TaskQuickCreateDrawer({
         });
         setStudioChecklists(derivedChecklists);
         setStudioItems(mappedItems);
+      } else if (taskToEdit.checklists && taskToEdit.checklists.length > 0) {
+        const derivedChecklists = taskToEdit.checklists.map((c, idx) => ({
+          id: c.id || `chk-edit-${idx}`,
+          title: c.title || `Checklist #${idx + 1}`,
+        }));
+        const mappedItems: StudioDraftItem[] = taskToEdit.checklists.flatMap((c, cIdx) =>
+          (c.items || []).map((it) => ({
+            id: it.id,
+            title: it.text,
+            description: it.description || "",
+            checklistId: c.id || `chk-edit-${cIdx}`,
+            checklistTitle: c.title || `Checklist #${cIdx + 1}`,
+            isImportant: Boolean(it.isImportant),
+            resourceType: it.resource?.type || "none",
+            resourceSource: it.resource?.source || "upload",
+            resourceValue: it.resource?.value || "",
+            resourceName: it.resource?.name || "",
+            resourceSize: it.resource?.size || "",
+            isExpanded: false,
+          }))
+        );
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
       } else {
         setStudioChecklists([]);
         setStudioItems([]);
@@ -1237,6 +1284,29 @@ export default function TaskQuickCreateDrawer({
             isImportant: Boolean(it.isImportant),
             resourceType: it.resource?.type || ("none" as const),
             resourceSource: it.resource?.source || ("upload" as const),
+            resourceValue: it.resource?.value || "",
+            resourceName: it.resource?.name || "",
+            resourceSize: it.resource?.size || "",
+            isExpanded: false,
+          }))
+        );
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
+      } else if (taskToEdit.checklists && taskToEdit.checklists.length > 0) {
+        const derivedChecklists = taskToEdit.checklists.map((c, idx) => ({
+          id: c.id || `chk-edit-${idx}`,
+          title: c.title || `Checklist #${idx + 1}`,
+        }));
+        const mappedItems: StudioDraftItem[] = taskToEdit.checklists.flatMap((c, cIdx) =>
+          (c.items || []).map((it) => ({
+            id: it.id,
+            title: it.text,
+            description: it.description || "",
+            checklistId: c.id || `chk-edit-${cIdx}`,
+            checklistTitle: c.title || `Checklist #${cIdx + 1}`,
+            isImportant: Boolean(it.isImportant),
+            resourceType: it.resource?.type || "none",
+            resourceSource: it.resource?.source || "upload",
             resourceValue: it.resource?.value || "",
             resourceName: it.resource?.name || "",
             resourceSize: it.resource?.size || "",
@@ -1746,8 +1816,29 @@ export default function TaskQuickCreateDrawer({
     // Construct Responsible People
     const responsiblePeople = currentResponsiblePeople;
 
-    // Convert Studio Items
-    const finalStudioItems: TaskStudioItem[] = studioItems.map((draft, idx) => {
+    // Convert Studio Items (also include any pending typed checklist items not yet clicked "+ Add")
+    const pendingTypedDrafts: StudioDraftItem[] = studioChecklists
+      .map((chk) => {
+        const val = (newChecklistItemInputs[chk.id] || "").trim();
+        if (!val) return null;
+        return {
+          id: `draft-item-${Date.now()}-${Math.random()}`,
+          checklistId: chk.id,
+          checklistTitle: chk.title,
+          title: val,
+          description: "",
+          isImportant: false,
+          resourceType: "none" as const,
+          resourceSource: "upload" as const,
+          resourceValue: "",
+          resourceName: "",
+          resourceSize: "",
+          isExpanded: false,
+        };
+      })
+      .filter((x): x is StudioDraftItem => x !== null);
+
+    const finalStudioItems: TaskStudioItem[] = [...studioItems, ...pendingTypedDrafts].map((draft, idx) => {
       let resource: TaskStudioItemResource | undefined = undefined;
       if (draft.resourceType !== "none" && draft.resourceValue) {
         resource = {
@@ -3322,7 +3413,7 @@ export default function TaskQuickCreateDrawer({
         </div>
 
         {/* Forms Accordion Section */}
-        <TaskFormsPicker value={attachedForms} onChange={setAttachedForms} />
+      {/* Checklist Section */}
 
         {/* Checklists Accordion Section (with 3-dots menu per item for Description & Resources) */}
         <div className="border border-line rounded-lg bg-surface">
@@ -3451,7 +3542,7 @@ export default function TaskQuickCreateDrawer({
                                       Resource
                                     </label>
                                     <div className="flex flex-wrap gap-1">
-                                      {(["none", "file", "image", "video", "url"] as const).map((rType) => (
+                                      {(["none", "file", "image", "video", "url", "form"] as const).map((rType) => (
                                         <button
                                           key={rType}
                                           type="button"
@@ -3468,7 +3559,30 @@ export default function TaskQuickCreateDrawer({
                                       ))}
                                     </div>
 
-                                    {libraryResources.length > 0 && (
+                                    {item.resourceType === "form" && (
+                                      <select
+                                        value={item.resourceValue || ""}
+                                        onChange={(e) => {
+                                          const fid = e.target.value;
+                                          const found = getStoredForms().find((f) => String(f.id) === fid);
+                                          handleUpdateStudioItem(item.id, {
+                                            resourceType: "form",
+                                            resourceValue: found ? String(found.id) : "",
+                                            resourceName: found ? found.name : "",
+                                          });
+                                        }}
+                                        className="w-full h-8 px-2.5 text-xs rounded-lg border border-line bg-surface text-fg-soft outline-none focus:border-brand"
+                                      >
+                                        <option value="">Select a form...</option>
+                                        {getStoredForms().map((f) => (
+                                          <option key={f.id} value={String(f.id)}>
+                                            {f.name}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    )}
+
+                                    {item.resourceType !== "none" && item.resourceType !== "form" && libraryResources.length > 0 && (
                                       <select
                                         value=""
                                         onChange={(e) => {
@@ -3500,7 +3614,7 @@ export default function TaskQuickCreateDrawer({
                                       </select>
                                     )}
 
-                                    {item.resourceType !== "none" && item.resourceType !== "url" && (
+                                    {item.resourceType !== "none" && item.resourceType !== "url" && item.resourceType !== "form" && (
                                       <input
                                         type="file"
                                         onChange={(e) => {

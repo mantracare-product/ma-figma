@@ -22,7 +22,7 @@ import { getPendingRequiredForms } from "./taskFormsStore";
 import { toast } from "sonner";
 
 /** Returns the reason a task cannot be completed yet, or null. Shared by every completion path. */
-export function getCompletionBlockReason(task: Pick<TaskEntity, "id" | "attachedForms">): string | null {
+export function getCompletionBlockReason(task: Pick<TaskEntity, "id" | "attachedForms" | "studioItems">): string | null {
   const pending = getPendingRequiredForms(task);
   if (pending.length === 0) return null;
   return `Submit the required form${pending.length === 1 ? "" : "s"} first: ${pending.map((f) => f.formName).join(", ")}`;
@@ -1622,6 +1622,14 @@ export function useTasks() {
 
   const toggleTaskStatus = useCallback((id: string, newStatus: TaskStatus) => {
     const current = getStoredTasks();
+    if (newStatus === "completed") {
+      const target = current.find((t) => t.id === id);
+      const reason = target && target.status !== "completed" ? getCompletionBlockReason(target) : null;
+      if (reason) {
+        toast.error(reason);
+        return;
+      }
+    }
     let affectedTask: TaskEntity | undefined;
     const updated = current.map((t) => {
       if (t.id === id) {

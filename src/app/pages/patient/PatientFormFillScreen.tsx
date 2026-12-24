@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useParams, useNavigate, useOutletContext, Link } from "react-router";
+import { useParams, useNavigate, useOutletContext, useSearchParams, Link } from "react-router";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -26,6 +26,8 @@ import {
   appendClientSubmission,
   ClientFormSubmission,
 } from "../../../data/submissionsStore";
+import { getPendingRequiredForms, submitTaskForm } from "../../../lib/taskFormsStore";
+import { useTasks, getStoredTasks } from "../../../lib/tasksStore";
 import DigitalSignaturePad from "./components/DigitalSignaturePad";
 
 interface OutletContextType {
@@ -34,7 +36,11 @@ interface OutletContextType {
 
 export default function PatientFormFillScreen() {
   const { formId } = useParams<{ formId: string }>();
+  const [searchParams] = useSearchParams();
+  const taskId = searchParams.get("taskId");
+  const itemId = searchParams.get("itemId");
   const navigate = useNavigate();
+  const { updateTask } = useTasks();
   const context = useOutletContext<OutletContextType>();
   const activeClient = context?.activeClient;
 
@@ -178,12 +184,55 @@ export default function PatientFormFillScreen() {
         }
       } catch {}
 
+      // Also record submission against the task and mark the checklist item & task completed
+      if (taskId) {
+        submitTaskForm({
+          taskId,
+          formId: targetForm.id,
+          formName: targetForm.name,
+          clientId: cid,
+          clientName: activeClient?.name,
+          values: submissionFields,
+          submittedBy: activeClient?.name || "Client",
+        });
+        const targetTask = getStoredTasks().find((t) => t.id === taskId);
+        const nowStr = new Date().toLocaleString();
+        const updatedStudioItems =
+          targetTask?.studioItems && itemId
+            ? targetTask.studioItems.map((it) =>
+                it.id === itemId
+                  ? {
+                      ...it,
+                      completion: {
+                        ...(it.completion || {}),
+                        [cid]: { done: true, doneAt: nowStr },
+                        ...(activeClient?.name ? { [activeClient.name]: { done: true, doneAt: nowStr } } : {}),
+                      },
+                    }
+                  : it
+              )
+            : targetTask?.studioItems;
+        const remainingPending = targetTask
+          ? getPendingRequiredForms({ ...targetTask, studioItems: updatedStudioItems })
+          : [];
+        updateTask(taskId, {
+          ...(updatedStudioItems ? { studioItems: updatedStudioItems } : {}),
+          ...(remainingPending.length === 0
+            ? {
+                status: "completed",
+                stageId: "task-stg-completed",
+                stageName: "Task Completed",
+              }
+            : {}),
+        });
+      }
+
       // Dispatch sync events
       window.dispatchEvent(new Event("clientFormSubmissions_updated"));
       window.dispatchEvent(new Event("storage"));
 
       toast.success(`${targetForm.name} completed successfully!`);
-      navigate("/patient/forms");
+      navigate(taskId ? `/patient/tasks/${taskId}` : "/patient/forms");
     } catch (err) {
       console.error("Failed to submit form:", err);
       toast.error("An error occurred while saving your responses. Please try again.");
@@ -219,11 +268,11 @@ export default function PatientFormFillScreen() {
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => navigate("/patient/forms")}
+          onClick={() => navigate(taskId ? `/patient/tasks/${taskId}` : "/patient/forms")}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-fg-muted hover:text-fg-soft transition-colors cursor-pointer group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back to Forms</span>
+          <span>{taskId ? "Back to Task" : "Back to Forms"}</span>
         </button>
 
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-50 border border-success-200 text-success-fg-800 text-xs font-bold shadow-2xs">
