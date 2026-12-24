@@ -1,5 +1,6 @@
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { statusForStage } from "./claimStatus";
+import { regionOf } from "./regionMoney";
 
 export type ClaimStatus =
   | "Draft"
@@ -20,6 +21,10 @@ export interface ClaimPayer {
   type: "Commercial" | "Medicare" | "Medicaid" | "Private";
   address?: string;
   contactPhone?: string;
+  contactEmail?: string;
+  /** Where preauth requests go. */
+  preauthEmail?: string;
+  hardCopyRequired?: boolean;
 }
 
 export interface ClaimServiceLine {
@@ -31,12 +36,29 @@ export interface ClaimServiceLine {
   diagnosisPointer: string; // e.g. "A" or "A, B"
   units: number;
   chargeAmount: number; // rate per unit * units
+  /** Set on claims built from encounters. Old lines have none of these. */
+  encounterId?: string;
+  encounterLineId?: string;
+  /** Up to 4. `modifier` (comma string) is filled too so old readers and the CMS-1500 keep working. */
+  modifiers?: string[];
+  /** Letters A-L. `diagnosisPointer` is filled too. */
+  diagnosisPointers?: string[];
+  renderingProvider?: string;
+  rate?: number;
+  chargeHead?: string;
+  codeSystem?: string;
+  revenueCode?: string;
+  toothNumber?: string;
+  toothSurface?: string;
+  oralArea?: string;
 }
 
 export interface ClaimDiagnosisCode {
-  pointer: "A" | "B" | "C" | "D";
+  /** A to L (up to 12 per claim, up to 4 per line). */
+  pointer: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L";
   code: string;
   description: string;
+  type?: "primary" | "additional" | "comorbidity";
 }
 
 export interface Claim {
@@ -111,8 +133,16 @@ export interface Claim {
   secondaryInsuranceId?: string;
   /** Eligibility is a badge, not a stage. */
   eligibility?: { verified: boolean; at: string };
-  /** Who the claim is for when it started from the client page, before any appointment or invoice. */
+  /** Who the claim is for. Always set on new claims. Older claims match by `patientId`. */
   clientId?: string;
+  /** Encounters this claim bills. Claims made from encounters are posted to by `postInsurancePayment`, not by ClaimsBridge. */
+  encounterIds?: string[];
+  /** Values of the claim form fields that have no claim property of their own: extra[key] or extra[groupKey][childKey]. */
+  extra?: Record<string, any>;
+  /** Copy of every visible value when a packet was sent, keyed by the lock field ("submitted_at", "preauth_sent_at", "final_sent_at"). */
+  sentCopies?: Record<string, Record<string, any>>;
+  /** The CMS form family. Not `claimType`, which means Cashless / Reimbursement (India). */
+  formType?: "Professional" | "Institutional" | "Dental";
 
   // Visit
   facility?: string;
@@ -248,24 +278,26 @@ export interface ClaimActivityItem {
 }
 
 export const POPULAR_PAYERS: ClaimPayer[] = [
-  { id: "payer-bcbs", name: "Blue Cross Blue Shield", payerId: "00060", type: "Commercial", address: "PO Box 2624, Chicago, IL 60690", contactPhone: "1-800-262-2583" },
-  { id: "payer-aetna", name: "Aetna Health Plans", payerId: "60054", type: "Commercial", address: "PO Box 14079, Lexington, KY 40512", contactPhone: "1-800-872-3862" },
-  { id: "payer-uhc", name: "UnitedHealthcare (Optum)", payerId: "87726", type: "Commercial", address: "PO Box 30555, Salt Lake City, UT 84130", contactPhone: "1-877-842-3210" },
-  { id: "payer-cigna", name: "Cigna Healthcare", payerId: "62308", type: "Commercial", address: "PO Box 182223, Chattanooga, TN 37422", contactPhone: "1-800-882-4462" },
-  { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" },
-  { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" },
-  { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" },
+  { id: "payer-bcbs", name: "Blue Cross Blue Shield", payerId: "00060", type: "Commercial", address: "PO Box 2624, Chicago, IL 60690", contactPhone: "1-800-262-2583" , contactEmail: "claims@bcbs.example.com" },
+  { id: "payer-aetna", name: "Aetna Health Plans", payerId: "60054", type: "Commercial", address: "PO Box 14079, Lexington, KY 40512", contactPhone: "1-800-872-3862" , contactEmail: "claims@aetna.example.com" },
+  { id: "payer-uhc", name: "UnitedHealthcare (Optum)", payerId: "87726", type: "Commercial", address: "PO Box 30555, Salt Lake City, UT 84130", contactPhone: "1-877-842-3210" , contactEmail: "claims@uhc.example.com" },
+  { id: "payer-cigna", name: "Cigna Healthcare", payerId: "62308", type: "Commercial", address: "PO Box 182223, Chattanooga, TN 37422", contactPhone: "1-800-882-4462" , contactEmail: "claims@cigna.example.com" },
+  { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" , contactEmail: "claims@medicare.example.gov" },
+  { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" , contactEmail: "claims@medicaid.example.gov" },
+  { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" , contactEmail: "claims@humana.example.com" },
+  // Vision plan. The EDI payer id is left empty on purpose until a biller supplies the real one.
+  { id: "payer-vsp", name: "VSP Vision Care", payerId: "", type: "Commercial", address: "PO Box 997105, Sacramento, CA 95899", contactPhone: "1-800-615-1883", contactEmail: "claims@vsp.example.com" },
 ];
 
 export const INDIA_PAYERS: ClaimPayer[] = [
-  { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" },
-  { id: "in-hdfc", name: "HDFC Ergo", payerId: "HDFC", type: "Private" },
-  { id: "in-medi", name: "Medi Assist (TPA)", payerId: "MEDI", type: "Private" },
-  { id: "in-icici", name: "ICICI Lombard", payerId: "ICICI", type: "Private" },
-  { id: "in-niva", name: "Niva Bupa", payerId: "NIVA", type: "Private" },
-  { id: "in-care", name: "Care Health", payerId: "CARE", type: "Private" },
-  { id: "in-paramount", name: "Paramount (TPA)", payerId: "PARA", type: "Private" },
-  { id: "in-pmjay", name: "Ayushman Bharat (PM-JAY)", payerId: "PMJAY", type: "Medicaid" },
+  { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" , address: "Star Health and Allied Insurance, Chennai, Tamil Nadu 600034", contactPhone: "1800-425-2255", contactEmail: "claims@star.example.in" },
+  { id: "in-hdfc", name: "HDFC Ergo", payerId: "HDFC", type: "Private" , address: "HDFC ERGO General Insurance, Mumbai, Maharashtra 400001", contactPhone: "1800-266-0700", contactEmail: "claims@hdfcergo.example.in" },
+  { id: "in-medi", name: "Medi Assist (TPA)", payerId: "MEDI", type: "Private" , address: "Medi Assist TPA, Bengaluru, Karnataka 560100", contactPhone: "1800-419-0000", contactEmail: "claims@mediassist.example.in" },
+  { id: "in-icici", name: "ICICI Lombard", payerId: "ICICI", type: "Private" , address: "ICICI Lombard General Insurance, Mumbai, Maharashtra 400025", contactPhone: "1800-266-9725", contactEmail: "claims@icici.example.in" },
+  { id: "in-niva", name: "Niva Bupa", payerId: "NIVA", type: "Private" , address: "Niva Bupa Health Insurance, New Delhi 110001", contactPhone: "1800-102-4488", contactEmail: "claims@niva.example.in" },
+  { id: "in-care", name: "Care Health", payerId: "CARE", type: "Private" , address: "Care Health Insurance, Gurugram, Haryana 122002", contactPhone: "1800-102-4477", contactEmail: "claims@care.example.in" },
+  { id: "in-paramount", name: "Paramount (TPA)", payerId: "PARA", type: "Private" , address: "Paramount Health Services TPA, Mumbai, Maharashtra 400070", contactPhone: "1800-22-8888", contactEmail: "claims@paramount.example.in" },
+  { id: "in-pmjay", name: "Ayushman Bharat (PM-JAY)", payerId: "PMJAY", type: "Medicaid" , address: "National Health Authority, New Delhi 110001", contactPhone: "14555", contactEmail: "claims@pmjay.example.in" },
 ];
 
 export const CLAIMS_STORAGE_KEY = "mantra_claims_v1";
@@ -497,10 +529,8 @@ function notifyStageChange(c: Claim) {
 }
 
 
-/** The clinic's region: India or US, as chosen in Claims (default India). */
-export const currentRegion = (): "IN" | "US" => {
-  try { return localStorage.getItem("mantra_claim_region") === "US" ? "US" : "IN"; } catch { return "IN"; }
-};
+/** The clinic's region. Same function as regionMoney.regionOf (one reader; default US, a stored value wins). */
+export const currentRegion = regionOf;
 
 /** Money for a region: India ₹1,25,000, US $1,250.00. */
 export const money = (region: "IN" | "US", n: number): string => claimMoney({ region }, n);

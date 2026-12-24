@@ -1,6 +1,6 @@
 export interface CPTCodeOption {
   code: string;
-  category: "Therapy & Mental Health" | "Evaluation & Management" | "Telehealth" | "Physical & Rehab" | "Dental" | "Diagnostics & Labs";
+  category: "Therapy & Mental Health" | "Vision (HCPCS)" | "Evaluation & Management" | "Telehealth" | "Physical & Rehab" | "Dental" | "Diagnostics & Labs";
   description: string;
   typicalDuration?: number;
 }
@@ -68,6 +68,30 @@ export function searchCPTCodes(query: string): CPTCodeOption[] {
 
 export function getCPTCodeOption(code: string): CPTCodeOption | undefined {
   const norm = code.trim().toUpperCase();
-  return COMMON_CPT_CODES.find((i) => i.code.toUpperCase() === norm);
+  return COMMON_CPT_CODES.find((i) => i.code.toUpperCase() === norm) || HCPCS_CODES.find((i) => i.code === norm);
 }
 
+
+
+/** HCPCS Level II. Only the vision (V) codes used by the sample optical services. A typed code that is not listed is still allowed. */
+export const HCPCS_CODES: CPTCodeOption[] = [
+  { code: "V2020", category: "Vision (HCPCS)", description: "Frames, purchases" },
+  { code: "V2203", category: "Vision (HCPCS)", description: "Sphere, bifocal, plano to plus or minus 4.00d, per lens" },
+  { code: "V2750", category: "Vision (HCPCS)", description: "Anti-reflective coating, per lens" },
+];
+
+export type CodeSystemName = "CPT" | "HCPCS" | "CDT" | "None";
+
+const isCdt = (c: string) => /^D\d{4}$/i.test(c);
+
+/** Code suggestions for one code system. CPT excludes CDT (D-codes) and HCPCS letters; no system searches everything. */
+export function searchCodes(query: string, system?: CodeSystemName): CPTCodeOption[] {
+  const q = query.trim().toLowerCase();
+  const pool =
+    system === "HCPCS" ? HCPCS_CODES
+    : system === "CDT" ? COMMON_CPT_CODES.filter((i) => isCdt(i.code))
+    : system === "CPT" ? COMMON_CPT_CODES.filter((i) => !isCdt(i.code))
+    : [...COMMON_CPT_CODES, ...HCPCS_CODES];
+  if (!q) return pool.slice(0, 10);
+  return pool.filter((i) => i.code.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+}

@@ -53,7 +53,7 @@ export function applyAppointment(c: Claim, a: Pick<Appointment, "id" | "clientNa
 /** `Priya Sharma · Cataract`: patient and the main procedure (package, first charge line, or the visit). */
 export function claimTitle(c: Pick<Claim, "patientName" | "packageName" | "lines" | "appointmentTitle">): string {
   const what = c.packageName || c.lines?.find((l) => l.description)?.description || c.appointmentTitle;
-  const who = c.patientName && !/^(patient|unnamed client)$/i.test(c.patientName.trim()) ? c.patientName : "Choose client";
+  const who = c.patientName && !/^(patient|unnamed client)$/i.test(c.patientName.trim()) ? c.patientName : "Select patient";
   return [who, what].filter(Boolean).join(" · ");
 }
 

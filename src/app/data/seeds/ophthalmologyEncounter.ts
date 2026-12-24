@@ -18,6 +18,7 @@ import type {
   SectionPermissions,
 } from "../../context/FieldRegistryContext";
 import type { Process, Stage } from "../../../lib/useProcessStore";
+import { COMMON_CPT_CODES } from "../../../lib/cptCodes";
 import type { AdvanceListDefinition } from "../../../lib/advanceListStore";
 import amslerGridImg from "../../../imports/ophtalmoogy charts/amsler_grid.png";
 import anteriorSegmentImg from "../../../imports/ophtalmoogy charts/anterior_segment_ou.png";
@@ -1053,16 +1054,21 @@ export const OPHTHO_PROCESS_FIELDS: OphthoFieldSeed[] = [
     visibleToDepartmentIds: ["Ophthalmologist", "Optometrist", "Billing"],
     subFields: [
       {
+        id: "service",
+        name: "Product / Service",
+        inputType: "crm_bind",
+        crmBindConfig: { sourceModule: "service", displayField: "name", selectionMode: "single" },
+      },
+      {
         id: "cpt",
         name: "CPT",
         inputType: "list_select",
         allowSearch: true,
-        newListConfig: {
-          sourceMode: "advance_2",
-          advanceListId: "adv_list_ophtho_cpt",
-          allowSearch: true,
-          selectionMode: "single",
-        },
+        options: COMMON_CPT_CODES.map((c, idx) => ({
+          id: idx + 1,
+          label: `${c.code} · ${c.description}`,
+          value: c.code,
+        })),
       },
       { id: "modifiers", name: "Modifiers", inputType: "multiselect", selectionMode: "multiple", options: opts(["RT", "LT", "50", "25", "59", "24", "79", "GA"]) },
       {
@@ -1075,18 +1081,6 @@ export const OPHTHO_PROCESS_FIELDS: OphthoFieldSeed[] = [
       { id: "units", name: "Units", inputType: "number", numberConfig: { numberMode: "integer", min: 1 } },
       { id: "charge", name: "Charge", inputType: "money" },
     ],
-  }),
-  makeProcField("bill_claim", "Claim", "crm_bind", {
-    crmBindConfig: { sourceModule: "claim", displayField: "claimNumber", selectionMode: "single" },
-    visibilityType: "department",
-    visibleToDepartmentIds: ["Ophthalmologist", "Optometrist", "Billing"],
-  }),
-  makeProcField("bill_invoice", "Invoice", "crm_bind", {
-    crmBindConfig: { sourceModule: "invoice", displayField: "invoiceNumber", selectionMode: "single" },
-    required: true,
-    requiredStages: stagesFrom("checkout"),
-    visibilityType: "department",
-    visibleToDepartmentIds: ["Ophthalmologist", "Optometrist", "Billing"],
   }),
 
   // Section 15: Sign-off
@@ -1332,7 +1326,7 @@ export const OPHTHO_SECTIONS: SectionDefinition[] = [
   ], ALL_OPHTHO_TEMPLATES),
 
   makeSection("oph_coding", "Coding & Billing", "tag", [
-    "bill_cpt", "bill_claim", "bill_invoice",
+    "bill_cpt",
   ], ALL_OPHTHO_TEMPLATES),
 
   makeSection("oph_signoff", "Sign-off", "shield", [

@@ -1,3 +1,4 @@
+import { regionOf } from "../../lib/regionMoney";
 import { fmtDate } from "../../lib/dateFmt";
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
@@ -19,6 +20,9 @@ import { toast } from "sonner";
 import Button from "../components/ui/Button";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
+import ClaimsPayersTab, { usePayerRows, type PayerRow } from "../components/claims/ClaimsPayersTab";
+import PayerDrawer from "../components/claims/PayerDrawer";
+import { ORG_PAYERS_EVENT } from "../../lib/orgPayersStore";
 import { Tooltip } from "../components/ui/Tooltip";
 import { DataExportModal } from "../components/common/DataExportModal";
 import WorkflowGearDropdown from "../components/workflow/WorkflowGearDropdown";
@@ -31,7 +35,7 @@ import {
   saveClaim,
   claimMoney,
 } from "../../lib/claimsStore";
-import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
+import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, PROCESS_STORE_EVENT, Stage, type Process } from "../../lib/useProcessStore";
 import { needsYou } from "../../lib/claimRaise";
 import { statusForStage } from "../../lib/claimStatus";
 import { claimFieldValues, commitFieldValues } from "../../lib/claimStageRules";
@@ -52,6 +56,8 @@ import { InfoTooltip } from "../components/help/InfoTooltip";
 import RequiredFieldsModal from "../components/deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib/processFieldValidation";
 import { useFieldRegistry } from "../context/FieldRegistryContext";
+
+const ALL_WORKFLOWS = "__all_workflows__";
 
 export default function Claims() {
   const navigate = useNavigate();
@@ -159,30 +165,34 @@ export default function Claims() {
       // Remember last choice per user; otherwise India opens on Cashless (You manage), US on legacy default
       let savedChoice = "";
       try { savedChoice = localStorage.getItem(workflowPrefKey) || ""; } catch {}
-      const preferred = (localStorage.getItem("mantra_claim_region") || "IN") === "IN"
+      const preferred = regionOf() === "IN"
         ? insuranceProcesses.find((p) => p.id === WF_CASHLESS_SELF)
         : insuranceProcesses.find((p) => p.mode === "self" && p.source !== "system");
       setSelectedProcessFilter((cur) => {
-        if (cur && insuranceProcesses.some((p) => p.id === cur)) return cur;
-        if (savedChoice && insuranceProcesses.some((p) => p.id === savedChoice)) return savedChoice;
+        if (cur === ALL_WORKFLOWS || (cur && insuranceProcesses.some((p) => p.id === cur))) return cur;
+        if (savedChoice === ALL_WORKFLOWS || (savedChoice && insuranceProcesses.some((p) => p.id === savedChoice))) return savedChoice;
         return (preferred || insuranceProcesses[0]).id;
       });
     }
   }, [location.search, insuranceProcesses, workflowPrefKey]);
 
+  /** "All workflows" in the workflow filter: every claim, each shown with its own workflow's stages. */
+  const isAllWorkflows = selectedProcessFilter === ALL_WORKFLOWS;
   const insuranceProcess = useMemo(() => {
-    if (selectedProcessFilter) {
+    if (selectedProcessFilter && !isAllWorkflows) {
       const found = insuranceProcesses.find((p) => p.id === selectedProcessFilter);
       if (found) return found;
     }
     return insuranceProcesses[0] || DEFAULT_ENTITY_PROCESSES.insurance;
   }, [insuranceProcesses, selectedProcessFilter]);
 
-  const mantraManaged = isMantraWorkflow(insuranceProcess);
+  const mantraManaged = !isAllWorkflows && isMantraWorkflow(insuranceProcess);
+  /** The workflow a claim follows (the selected one, unless the filter is All workflows). */
+  const wfOf = (c: Claim): Process => (isAllWorkflows ? workflowOfClaim(c, insuranceProcesses) : insuranceProcess);
   // Each workflow shows only the claims that follow it
   const claims = useMemo(
-    () => allClaims.filter((c) => workflowOfClaim(c, insuranceProcesses).id === insuranceProcess.id),
-    [allClaims, insuranceProcesses, insuranceProcess.id],
+    () => (isAllWorkflows ? allClaims : allClaims.filter((c) => workflowOfClaim(c, insuranceProcesses).id === insuranceProcess.id)),
+    [allClaims, insuranceProcesses, insuranceProcess.id, isAllWorkflows],
   );
 
   // Modals state
@@ -195,6 +205,16 @@ export default function Claims() {
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<"overview" | "payments" | "documents">("overview");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [pageTab, setPageTab] = useState<"claims" | "payers">("claims");
+  const [payerSearch, setPayerSearch] = useState("");
+  const [payerDrawer, setPayerDrawer] = useState<{ open: boolean; payer: PayerRow | null }>({ open: false, payer: null });
+  const [payerTick, setPayerTick] = useState(0);
+  useEffect(() => {
+    const on = () => setPayerTick((t) => t + 1);
+    window.addEventListener(ORG_PAYERS_EVENT, on);
+    return () => window.removeEventListener(ORG_PAYERS_EVENT, on);
+  }, []);
+  const payerRows = usePayerRows(storeTick + payerTick);
   const [createSeed, setCreateSeed] = useState<{ appointmentId?: string; clientId?: string; invoiceId?: string }>({});
 
   // Load claims
@@ -243,7 +263,7 @@ export default function Claims() {
     }
     const base = getStoredClaims().find((c) => c.id === target.id) ?? target;
 
-    const stageObj = insuranceProcess.stages.find((s) => s.id === stageId);
+    const stageObj = wfOf(base).stages.find((s) => s.id === stageId);
     const name = stageName || stageObj?.name || stageId;
     const newStatus = statusForStage(stageObj, base.status, name);
 
@@ -262,11 +282,11 @@ export default function Claims() {
   const handleStageChange = (claimId: string, stageId: string, stageName?: string) => {
     const target = claims.find((c) => c.id === claimId);
     if (!target) return;
-    if (mantraManaged) {
+    if (isMantraWorkflow(wfOf(target))) {
       toast.info("Mantra moves this claim.");
       return;
     }
-    const stageObj = insuranceProcess.stages.find((s) => s.id === stageId);
+    const stageObj = wfOf(target).stages.find((s) => s.id === stageId);
     const name = stageName || stageObj?.name || stageId;
 
     let storedFields: Record<string, any> = {};
@@ -300,7 +320,7 @@ export default function Claims() {
 
   // The stage of this workflow a claim is in
   const stageOf = (claim: Claim): Stage | undefined => {
-    const stages = insuranceProcess.stages;
+    const stages = wfOf(claim).stages;
     const key = (claim.currentStageId || "").trim().toLowerCase();
     if (key) {
       const hit = stages.find(
@@ -364,10 +384,11 @@ export default function Claims() {
   const statusOptions = [
     { label: `All claims (${claims.length})`, value: "all" },
     { label: `Needs you (${claims.filter(needsYou).length})`, value: "needs_you" },
-    ...insuranceProcess.stages.map((st) => ({
+    // Stages belong to one workflow, so the stage filter is only offered when one workflow is selected
+    ...(isAllWorkflows ? [] : insuranceProcess.stages.map((st) => ({
       label: `${st.name} (${claims.filter((c) => stageOf(c)?.id === st.id).length})`,
       value: `stage:${st.id}`,
-    })),
+    }))),
   ];
 
   // Metric capsules, for the claims in the selected workflow
@@ -452,13 +473,20 @@ export default function Claims() {
         <PageTopBar
           className="max-md:-order-1"
           isBottomPanelAttached={false}
-          searchQuery={searchQuery}
+          modes={[
+            { id: "claims", label: "All claims", badge: getStoredClaims().length },
+            { id: "payers", label: "All payers", badge: payerRows.length },
+          ]}
+          activeMode={pageTab}
+          onModeChange={(m) => setPageTab(m as "claims" | "payers")}
+          searchQuery={pageTab === "payers" ? payerSearch : searchQuery}
           onSearchChange={(v) => {
+            if (pageTab === "payers") { setPayerSearch(v); return; }
             setSearchQuery(v);
             setCurrentPage(1);
           }}
-          searchPlaceholder="Search"
-          secondaryActions={
+          searchPlaceholder={pageTab === "payers" ? "Search payers" : "Search"}
+          secondaryActions={pageTab === "payers" ? undefined :
             <div className="flex items-center gap-2">
               <select
                 value={selectedStatusTab}
@@ -492,7 +520,7 @@ export default function Claims() {
               </select>
             </div>
           }
-          leftElement={
+          leftElement={pageTab === "payers" ? undefined :
             <div className="relative shrink-0">
               {isProcessFixed ? (
                 <div
@@ -512,15 +540,32 @@ export default function Claims() {
                     title="Select claim workflow"
                     data-testid="claim-workflow-select"
                   >
-                    <span className="truncate max-w-[220px] font-semibold text-fg-soft-alt2">{insuranceProcess.name}</span>
+                    <span className="truncate max-w-[220px] font-semibold text-fg-soft-alt2">{isAllWorkflows ? "All workflows" : insuranceProcess.name}</span>
                     <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                   </button>
                   {showWorkflowMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowWorkflowMenu(false)} />
                       <div className="absolute top-full left-0 mt-1.5 w-96 bg-surface border border-line-alt rounded-xl shadow-xl z-50 py-1.5 overflow-hidden" data-testid="workflow-dropdown-menu">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedProcessFilter(ALL_WORKFLOWS);
+                            try { localStorage.setItem(workflowPrefKey, ALL_WORKFLOWS); } catch {}
+                            setSelectedStatusTab("all");
+                            setCurrentPage(1);
+                            setShowWorkflowMenu(false);
+                          }}
+                          data-testid="workflow-all"
+                          className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${isAllWorkflows ? "bg-primary-50/80 text-primary-fg-600 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"}`}
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <span className="leading-snug">All workflows</span>
+                          <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-fg-tertiary">{allClaims.length}</span>
+                          {isAllWorkflows && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
+                        </button>
                         {insuranceProcesses.map((proc) => {
-                          const active = proc.id === insuranceProcess.id;
+                          const active = !isAllWorkflows && proc.id === insuranceProcess.id;
                           const mantra = isMantraWorkflow(proc);
                           return (
                             <button
@@ -551,7 +596,11 @@ export default function Claims() {
               )}
             </div>
           }
-          primaryAction={{
+          primaryAction={pageTab === "payers" ? {
+            label: "Add Payer",
+            icon: <Plus className="w-4 h-4" />,
+            onClick: () => setPayerDrawer({ open: true, payer: null }),
+          } : {
             label: "New claim",
             icon: <Plus className="w-4 h-4" />,
             onClick: () => {
@@ -559,7 +608,7 @@ export default function Claims() {
               setIsCreateOpen(true);
             },
           }}
-          afterPrimaryAction={
+          afterPrimaryAction={pageTab === "payers" ? undefined :
             <div className="flex items-center gap-2">
               {!mantraManaged && null}
               <Tooltip text="Export Claims">
@@ -573,7 +622,7 @@ export default function Claims() {
                   <Download className="w-4 h-4 text-fg-tertiary" />
                 </button>
               </Tooltip>
-              <WorkflowGearDropdown
+              {!isAllWorkflows && <WorkflowGearDropdown
                 entityType="insurance"
                 processId={insuranceProcess.id}
                 processName={insuranceProcess.name}
@@ -583,12 +632,25 @@ export default function Claims() {
                   { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
                 ]}
                 buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-              />
+              />}
             </div>
           }
         />
 
-        <MetricCapsuleRow items={metrics} />
+        {pageTab === "payers" && (
+          <>
+            <ClaimsPayersTab rows={payerRows} search={payerSearch} onOpen={(p) => setPayerDrawer({ open: true, payer: p })} />
+            <PayerDrawer
+              isOpen={payerDrawer.open}
+              payer={payerDrawer.payer}
+              patients={payerDrawer.payer?.patients}
+              claims={payerDrawer.payer?.claims}
+              onClose={() => setPayerDrawer({ open: false, payer: null })}
+            />
+          </>
+        )}
+
+        {pageTab === "claims" && <MetricCapsuleRow items={metrics} />}
 
         {showClinic && <ClinicSettingsDrawer onClose={() => setShowClinic(false)} />}
         {showDirectory && <InsurerDirectoryDrawer onClose={() => setShowDirectory(false)} />}
@@ -625,7 +687,7 @@ export default function Claims() {
         />
 
         {/* Claims Table View Connected with TableComponent */}
-        {(() => {
+        {pageTab === "claims" && (() => {
           const payByClaim = new Map<string, ReturnType<typeof getAllClaimPayments>>();
           for (const p of getAllClaimPayments()) payByClaim.set(p.claimId!, [...(payByClaim.get(p.claimId!) || []), p]);
           const amounts = (c: Claim) => claimAmounts(c, payByClaim.get(c.id) || []);
@@ -665,10 +727,10 @@ export default function Claims() {
                 return (
                   <div onClick={(e) => e.stopPropagation()}>
                     <SegmentedStageBar
-                      stages={insuranceProcess.stages}
+                      stages={wfOf(claim).stages}
                       currentStageName={st?.name}
                       currentStageId={st?.id}
-                      interactive={!mantraManaged}
+                      interactive={!isMantraWorkflow(wfOf(claim))}
                       onStageSelect={(s) => handleStageChange(claim.id, s.id, s.name)}
                     />
                   </div>
@@ -711,12 +773,12 @@ export default function Claims() {
               onClick: (claim) => handleEditClaim(claim),
             },
             // Already-sent claims keep their transmission status; unsent ones go straight to the form below
-            ...(mantraManaged ? [] : [{
+            {
               label: "View Status",
               icon: <Send className="w-3.5 h-3.5" />,
               onClick: (claim: Claim) => setActiveStatusClaim(claim),
-              hidden: (claim: Claim) => ["Ready to Submit", "Draft"].includes(claim.status),
-            }]),
+              hidden: (claim: Claim) => isMantraWorkflow(wfOf(claim)) || ["Ready to Submit", "Draft"].includes(claim.status),
+            },
             {
               label: "View CMS-1500 Form",
               icon: <Eye className="w-3.5 h-3.5" />,
@@ -738,6 +800,7 @@ export default function Claims() {
             />
           );
         })()}
+
 
         {/* Claim Submission Modal (Electronic 837P or Manual CMS-1500) */}
         <ClaimSubmissionModal
@@ -770,12 +833,12 @@ export default function Claims() {
           initialAppointmentId={createSeed.appointmentId}
           initialClientId={createSeed.clientId}
           initialInvoiceId={createSeed.invoiceId}
-          initialWorkflowId={insuranceProcess.id}
+          initialWorkflowId={isAllWorkflows ? undefined : insuranceProcess.id}
           onClaimCreated={(c, autoOpenSubmit) => {
             refreshClaims();
             // Follow the claim into its workflow so it is visible
             const wf = workflowOfClaim(c, insuranceProcesses);
-            if (wf.id !== insuranceProcess.id) setSelectedProcessFilter(wf.id);
+            if (!isAllWorkflows && wf.id !== insuranceProcess.id) setSelectedProcessFilter(wf.id);
             if (autoOpenSubmit) {
               // "Submit it yourself" goes straight to the CMS-1500 form (preview only, nothing is marked submitted)
               setActiveCMS1500Claim(c);

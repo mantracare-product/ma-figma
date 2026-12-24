@@ -23,7 +23,7 @@ import { AdminSectionDrawer } from "./admin/components/AdminSectionDrawer";
 import {
   Service, CURRENCIES, INIT_FORM, getCurrencySymbol,
   getStoredServices, addService, updateService, deleteService,
-  toggleServiceActive, onServicesChanged, EMPLOYEES,
+  toggleServiceActive, onServicesChanged, EMPLOYEES, codeSystemOf, billToOf,
 } from "../../lib/servicesStore";
 import { useTeamMembers } from "../../lib/teamStore";
 import { useOrganization } from "../context/OrganizationContext";
@@ -532,8 +532,16 @@ export default function Services() {
                 ),
               },
             {
+              id: "codeSystem",
+              header: "System",
+              align: "left",
+              render: (service) => (
+                <span className="text-xs text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>{codeSystemOf(service)}</span>
+              ),
+            },
+            {
               id: "cptCode",
-              header: "CPT / Code",
+              header: "Code",
               align: "left",
               render: (service) => (
                 service.cptCode ? (
@@ -553,6 +561,14 @@ export default function Services() {
                 <span className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {service.category || "General"}
                 </span>
+              ),
+            },
+            {
+              id: "billTo",
+              header: "Bill to",
+              align: "left",
+              render: (service) => (
+                <span className="inline-flex rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-bold text-fg-secondary capitalize">{billToOf(service)}</span>
               ),
             },
             {

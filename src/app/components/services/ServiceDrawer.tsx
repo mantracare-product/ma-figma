@@ -6,6 +6,11 @@ import {
   Users, UserCheck, UserPlus, X, CreditCard, ShieldCheck, Video
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
+import { InfoTooltip } from "../help/InfoTooltip";
+import { FieldInputRenderer } from "../fields/FieldInputRenderer";
+import CPTCodeInput from "../ui/CPTCodeInput";
+import { codeSystemOf } from "../../../lib/servicesStore";
+import type { CodeSystemName } from "../../../lib/cptCodes";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import { useFieldRegistry, ALL_MODULES, FieldDefinition } from "../../context/FieldRegistryContext";
 import { SelectFieldsModal } from "../help/FieldManager";
@@ -135,7 +140,13 @@ export default function ServiceDrawer({
     {
       id: "sec-service-info",
       title: "Service Details",
-      fieldKeys: ["name", "category", "cptCode", "description"],
+      fieldKeys: ["name", "category", "description"],
+    },
+    {
+      id: "sec-service-billing",
+      title: "Billing codes",
+      description: "Copied to the encounter, where staff can change them. Diagnosis (ICD-10) is added in the encounter.",
+      fieldKeys: ["codeSystem", "cptCode", "defaultModifiers", "defaultUnits", "billTo", "priorAuthRequired"],
     },
     {
       id: "sec-service-pricing",
@@ -301,6 +312,11 @@ export default function ServiceDrawer({
         name: service.name || "",
         category: service.category || "General",
         cptCode: service.cptCode || "",
+        codeSystem: codeSystemOf(service),
+        defaultModifiers: service.defaultModifiers ?? [],
+        defaultUnits: service.defaultUnits ?? 1,
+        billTo: service.billTo ?? "medical",
+        priorAuthRequired: service.priorAuthRequired ? "Yes" : "No",
         description: service.description || "",
         duration: sDuration,
         slotDuration: sDuration,
@@ -454,8 +470,18 @@ export default function ServiceDrawer({
     const nowStr = new Date().toISOString().replace("T", " ").substring(0, 16);
 
     const SYSTEM_KEYS = new Set([
-      "name", "category", "cptCode", "description", "duration", "slotDuration", "price", "tax", "isActive", "assignedEmployees"
+      "name", "category", "cptCode", "description", "duration", "slotDuration", "price", "tax", "isActive", "assignedEmployees",
+      "codeSystem", "defaultModifiers", "defaultUnits", "billTo", "priorAuthRequired",
     ]);
+    // Billing codes. With code system None there is no code or modifiers. Never a diagnosis.
+    const noCode = fieldValues["codeSystem"] === "None";
+    const billing = {
+      codeSystem: (fieldValues["codeSystem"] || undefined) as Service["codeSystem"],
+      defaultModifiers: noCode ? [] : ((fieldValues["defaultModifiers"] as string[]) || []),
+      defaultUnits: Number(fieldValues["defaultUnits"]) > 0 ? Number(fieldValues["defaultUnits"]) : 1,
+      billTo: (fieldValues["billTo"] || undefined) as Service["billTo"],
+      priorAuthRequired: String(fieldValues["priorAuthRequired"] || "").toLowerCase() === "yes" || fieldValues["priorAuthRequired"] === true,
+    };
     const customFields: Record<string, any> = {};
     Object.entries(fieldValues).forEach(([k, v]) => {
       if (!SYSTEM_KEYS.has(k)) {
@@ -475,7 +501,8 @@ export default function ServiceDrawer({
         name,
         description: String(fieldValues["description"] || ""),
         category: String(fieldValues["category"] || "General"),
-        cptCode: String(fieldValues["cptCode"] || "").trim() || undefined,
+        cptCode: noCode ? undefined : String(fieldValues["cptCode"] || "").trim() || undefined,
+        ...billing,
         duration: effectiveDuration,
         slotDuration: effectiveDuration,
         price: Number(fieldValues["price"]) || 0,
@@ -505,7 +532,8 @@ export default function ServiceDrawer({
         name,
         description: String(fieldValues["description"] || ""),
         category: String(fieldValues["category"] || "General"),
-        cptCode: String(fieldValues["cptCode"] || "").trim() || undefined,
+        cptCode: noCode ? undefined : String(fieldValues["cptCode"] || "").trim() || undefined,
+        ...billing,
         duration: effectiveDuration,
         slotDuration: effectiveDuration,
         price: Number(fieldValues["price"]) || 0,
@@ -534,7 +562,8 @@ export default function ServiceDrawer({
         name,
         description: String(fieldValues["description"] || ""),
         category: String(fieldValues["category"] || "General"),
-        cptCode: String(fieldValues["cptCode"] || "").trim() || undefined,
+        cptCode: noCode ? undefined : String(fieldValues["cptCode"] || "").trim() || undefined,
+        ...billing,
         duration: effectiveDuration,
         slotDuration: effectiveDuration,
         price: Number(fieldValues["price"]) || 0,
@@ -616,6 +645,147 @@ export default function ServiceDrawer({
             </span>
           )}
         </button>
+      </div>
+    );
+  };
+
+  /** Billing codes: stacked vertically with human-readable labels, tooltips, and dropdown for Pre-Auth Required. */
+  const renderBillingSection = (section: OverviewSection) => {
+    if (section.id !== "sec-service-billing") return null;
+    const byKey = new Map(getAllFields("service").map((f) => [f.key, f]));
+    const sys = (fieldValues["codeSystem"] || "CPT") as CodeSystemName;
+    const set = (k: string, v: any) => setFieldValues((prev) => ({ ...prev, [k]: v }));
+
+    const BILLING_LABELS: Record<string, { label: string; tooltip: string }> = {
+      codeSystem: {
+        label: "Code System",
+        tooltip: "Select the billing code system (CPT, HCPCS, CDT, or None).",
+      },
+      cptCode: {
+        label: "CPT / Service Code",
+        tooltip: "Standard procedure or service code copied onto encounters and claims.",
+      },
+      defaultModifiers: {
+        label: "Default Modifiers",
+        tooltip: "Default billing modifiers (e.g. RT, LT, 25, 59) pre-filled for this service.",
+      },
+      defaultUnits: {
+        label: "Default Units",
+        tooltip: "Default number of units billed per encounter.",
+      },
+      billTo: {
+        label: "Bill To",
+        tooltip: "Default payer type (Medical, Vision, Dental, or Patient).",
+      },
+      priorAuthRequired: {
+        label: "Pre-Auth Required",
+        tooltip: "Whether insurance prior authorization is required before rendering this service.",
+      },
+    };
+
+    const labelOf = (k: string) => {
+      const reg = byKey.get(k);
+      const fallback = BILLING_LABELS[k];
+      const text = reg?.label && reg.label !== k ? reg.label : fallback?.label || k;
+      const tip = reg?.tooltip || fallback?.tooltip;
+      return (
+        <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-fg-muted">
+          <span>
+            {text}
+            {reg?.required && !(k === "cptCode" && sys === "None") ? (
+              <span className="text-danger-fg-500"> *</span>
+            ) : null}
+          </span>
+          {tip && <InfoTooltip text={tip} />}
+        </label>
+      );
+    };
+
+    const BILLING_FALLBACK_FIELDS: Record<string, any> = {
+      codeSystem: {
+        key: "codeSystem",
+        label: "Code System",
+        module: "service",
+        inputType: "select",
+        required: true,
+        options: ["CPT", "HCPCS", "CDT", "None"].map((v, i) => ({ id: i + 1, label: v, value: v })),
+      },
+      defaultModifiers: {
+        key: "defaultModifiers",
+        label: "Default Modifiers",
+        module: "service",
+        inputType: "multiselect",
+        options: ["RT", "LT", "25", "26", "TC", "50", "59", "GT"].map((v, i) => ({ id: i + 1, label: v, value: v })),
+      },
+      defaultUnits: {
+        key: "defaultUnits",
+        label: "Default Units",
+        module: "service",
+        inputType: "number",
+        placeholder: "1",
+      },
+      billTo: {
+        key: "billTo",
+        label: "Bill To",
+        module: "service",
+        inputType: "select",
+        options: [
+          { id: 1, label: "Medical", value: "medical" },
+          { id: 2, label: "Vision", value: "vision" },
+          { id: 3, label: "Dental", value: "dental" },
+          { id: 4, label: "Patient", value: "patient" },
+        ],
+      },
+      priorAuthRequired: {
+        key: "priorAuthRequired",
+        label: "Pre-Auth Required",
+        module: "service",
+        inputType: "select",
+        options: [
+          { id: 1, label: "No (Not Required)", value: "No" },
+          { id: 2, label: "Yes (Required)", value: "Yes" },
+        ],
+      },
+    };
+
+    const field = (k: string) => {
+      const reg = byKey.get(k);
+      const fb = BILLING_FALLBACK_FIELDS[k];
+      const resolvedField =
+        k === "priorAuthRequired"
+          ? { ...(reg || fb), ...fb }
+          : reg && (reg.inputType === fb?.inputType || !fb)
+          ? reg
+          : { ...(reg || {}), ...fb };
+      const rawVal =
+        k === "priorAuthRequired"
+          ? typeof fieldValues[k] === "boolean"
+            ? fieldValues[k]
+              ? "Yes"
+              : "No"
+            : fieldValues[k] || "No"
+          : fieldValues[k] ?? "";
+      return (
+        <div key={k}>
+          {labelOf(k)}
+          <FieldInputRenderer field={resolvedField as any} value={rawVal} onChange={(v) => set(k, v)} />
+        </div>
+      );
+    };
+
+    return (
+      <div className="grid grid-cols-1 gap-4">
+        {field("codeSystem")}
+        {sys !== "None" && (
+          <div>
+            {labelOf("cptCode")}
+            <CPTCodeInput value={String(fieldValues["cptCode"] || "")} system={sys} onChange={(code) => set("cptCode", code)} />
+          </div>
+        )}
+        {sys !== "None" && field("defaultModifiers")}
+        {field("defaultUnits")}
+        {field("billTo")}
+        {field("priorAuthRequired")}
       </div>
     );
   };
@@ -1309,6 +1479,7 @@ export default function ServiceDrawer({
             onSectionsChange={setServiceSections}
             fieldValues={fieldValues}
             onFieldValueChange={(k, v) => setFieldValues((prev) => ({ ...prev, [k]: v }))}
+            renderCustomSection={renderBillingSection}
           />
         ) : (
           renderAvailabilityTab()

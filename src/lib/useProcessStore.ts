@@ -90,7 +90,7 @@ export interface ProcessTransitionTarget {
   endCurrentProcess?: boolean;
 }
 
-export type EntityType = "client" | "appointment" | "invoice" | "insurance" | "claim" | "task" | "payment";
+export type EntityType = "client" | "appointment" | "invoice" | "insurance" | "claim" | "task" | "payment" | "encounter";
 
 export interface StagePortalReceptionSettings {
   enabled?: boolean;
@@ -530,6 +530,7 @@ export const REQUIRED_SYSTEM_CATEGORIES: Record<EntityType, string[]> = {
   claim: ["draft", "submitted", "paid", "denied"],
   task: ["created", "completed", "overdue"],
   payment: ["created", "sent", "completed", "failed"],
+  encounter: ["checked_in", "signed", "ready_to_bill", "cancelled"],
 };
 
 export function createDefaultStagesForEntity(entityType: EntityType, processIdPrefix: string): Stage[] {
@@ -1000,6 +1001,29 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
       { id: "pay-failed", name: "Payment Failed", description: "Payment attempt failed or expired", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
   },
+  encounter: {
+    id: "process-encounter-default",
+    // Not "Patient Encounter": a contact process already has that name and some code looks processes up by name.
+    name: "Encounter Flow",
+    description: "One visit step (doctor, optical, pharmacy): exam, sign-off, code review, ready to bill",
+    assignedToUserId: 1,
+    entityType: "encounter",
+    aiSettings: {
+      platform: "OpenAI - GPT-4o",
+      voiceSpeed: 1.0,
+      voice: "Ava",
+      tone: "Professional",
+      style: "Balanced",
+    },
+    stages: [
+      { id: "enc-checked-in", name: "Checked In", description: "Patient is here, encounter opened", status: "active", color: "#64748B", systemCategory: "checked_in", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "enc-in-progress", name: "In Progress", description: "Exam, diagnoses and services being entered", status: "active", color: "#3B82F6", systemCategory: "in_progress", stageCategory: "in_progress", isPredefined: true, stagePosition: "intermediate" },
+      { id: "enc-signed", name: "Signed", description: "Provider signed. Exam and diagnoses are locked", status: "active", color: "#8B5CF6", systemCategory: "signed", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, stagePosition: "intermediate" },
+      { id: "enc-code-review", name: "Code Review", description: "Codes, units and payer are checked", status: "active", color: "#F59E0B", systemCategory: "code_review", stageCategory: "in_progress", isPredefined: true, stagePosition: "intermediate" },
+      { id: "enc-ready", name: "Ready to bill", description: "Codes reviewed. Ready for claims and invoice", status: "active", color: "#10B981", systemCategory: "ready_to_bill", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "enc-cancelled", name: "Cancelled", description: "Encounter cancelled", status: "active", color: "#9CA3AF", systemCategory: "cancelled", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+    ],
+  },
   task: {
     id: "process-task-default",
     name: "General Tasks",
@@ -1186,6 +1210,10 @@ export function getWorkflowsForModule(module: string, allProcesses: Process[]): 
   if (module === "invoice") {
     const list = allProcesses.filter((p) => p.entityType === "invoice");
     return list.length > 0 ? list : (DEFAULT_ENTITY_PROCESSES.invoice ? [DEFAULT_ENTITY_PROCESSES.invoice] : []);
+  }
+  if (module === "encounter") {
+    const list = allProcesses.filter((p) => p.entityType === "encounter");
+    return list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.encounter];
   }
   if (module === "payment") {
     const list = allProcesses.filter((p) => p.entityType === "payment");
@@ -1765,7 +1793,7 @@ export function getStoredProcesses(): Process[] {
 
   // Ensure singleton processes for non-client entities exist only if non-empty or not fresh
   if (!isFresh || list.length > 0) {
-    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment"];
+    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment", "encounter"];
     for (const et of nonClientTypes) {
       const exists = list.some((p) => p.entityType === et);
       if (!exists) {
@@ -1884,7 +1912,7 @@ export function getActiveOrganizationSync(): {
 
 export function saveStoredProcesses(processes: Process[]) {
   try {
-    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment"];
+    const nonClientTypes: Array<Exclude<EntityType, "client">> = ["appointment", "invoice", "insurance", "task", "payment", "encounter"];
     const sanitized: Process[] = [];
 
     // 1. Client processes (free to add, edit, delete, reorder)

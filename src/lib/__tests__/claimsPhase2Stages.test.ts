@@ -16,19 +16,14 @@ if (typeof (globalThis as any).CustomEvent === "undefined") (globalThis as any).
 import { SYSTEM_CLAIM_WORKFLOWS, WF_CASHLESS_SELF, WF_REIMB_SELF, WF_CASHLESS_MANTRA, migrateVerifiedStage, withUsStages } from "../claimWorkflows";
 import { STATUS_BY_CATEGORY, statusForStage } from "../claimStatus";
 import { getStoredClaims, saveClaim, type Claim } from "../claimsStore";
-import { getMissingRequiredProcessFields } from "../processFieldValidation";
-import { SYSTEM_SEEDS } from "../../app/context/FieldRegistryContext";
-import { claimFieldValues, commitFieldValues } from "../claimStageRules";
+import { claimMoment, momentsFor, missingForMoments, applyFilledValues, markSent } from "../claimMoments";
+import { buildFormModel } from "../claimFormModel";
 import { getClaimPayments } from "../claimPayments";
 import { runClaimAction } from "../claimActions";
 import { addCredits } from "../claimCredits";
 import { DEFAULT_ENTITY_PROCESSES } from "../useProcessStore";
 
 const wf = (id: string) => SYSTEM_CLAIM_WORKFLOWS.find((w) => w.id === id)!;
-const claimFields = () => SYSTEM_SEEDS.claim.map((f, i) => ({ ...f, id: -(i + 1), source: "system", createdAt: 0 })) as any[];
-const missing = (c: Claim, stage: string, stored = {}) =>
-  getMissingRequiredProcessFields({ module: "claim", currentStageName: stage, allFields: claimFields(), fieldValues: claimFieldValues(c, stored) }).map((m) => m.key);
-
 const base = (over: Partial<Claim> = {}): Claim => ({
   id: "c1", claimNumber: "CLM-1", patientId: "CL-1", patientName: "Priya Test", patientDob: "1990-01-01", patientGender: "Female",
   patientAddress: "", patientPhone: "9000000000", insuredId: "POL-1", payer: { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" },
@@ -87,44 +82,58 @@ describe("status mapping", () => {
   });
 });
 
-describe("required fields on stage move", () => {
-  it("Preauth raised needs a signed preauth document and claimed amount", () => {
-    expect(missing(base(), "Preauth raised")).toEqual(["signed_preauth"]);
-    expect(missing(base({ totalCharge: 0 }), "Preauth raised")).toContain("billed_amount");
+describe("required fields on stage move (moments)", () => {
+  const W = () => wf(WF_CASHLESS_SELF);
+  const need = (c: Claim, to: string, from = "draft") => missingForMoments(c, momentsFor(W(), from, to, "IN")).map((m) => m.key);
+  it("stages map to moments by stage id, and India and US differ", () => {
+    expect(claimMoment(W(), "preauth", "IN")).toBe("PREAUTH");
+    expect(claimMoment(W(), "initial_approval", "IN")).toBe("PREAUTH_OK");
+    expect(claimMoment(W(), "ready", "IN")).toBe("FINAL");
+    expect(claimMoment(W(), "final_approval", "IN")).toBe("FINAL_OK");
+    expect(claimMoment(W(), "rejected", "IN")).toBe("CLOSED");
+    expect(claimMoment(wf(WF_CASHLESS_MANTRA), "preauth", "US")).toBeNull();
+    expect(claimMoment(wf(WF_CASHLESS_MANTRA), "with_payer", "US")).toBe("SUBMIT");
   });
-  it("Initial approval needs amount, claim no. and a file", () => {
-    expect(missing(base(), "Initial approval").sort()).toEqual(["initial_approval_letter", "initial_approved_amount", "insurer_claim_no"]);
-    const ok = base({ initialApprovedAmount: 25000, insurerClaimNo: "IC1", initialApprovalLetter: { id: "d", name: "a.pdf", at: 1 } });
-    expect(missing(ok, "Initial approval")).toEqual([]);
+  it("a move that skips stages checks every moment on the way; Denied checks only CLOSED", () => {
+    expect(momentsFor(W(), "draft", "ready", "IN")).toEqual(["PREAUTH", "PREAUTH_OK", "FINAL"]);
+    expect(momentsFor(W(), "draft", "rejected", "IN")).toEqual(["CLOSED"]);
   });
-  it("Final raised, Final approval, Dispatched", () => {
-    expect(missing(base(), "Final raised").sort()).toEqual(["discharge_date", "final_bill_amount"]);
-    expect(missing(base(), "Final approval").sort()).toEqual(["final_approval_letter", "final_approved_amount"]);
-    expect(missing(base(), "Dispatched")).toEqual(["courier_date"]);
+  it("Preauth needs the signed form and the clinical facts", () => {
+    const m = need(base(), "preauth");
+    expect(m).toContain("signed_preauth");
+    expect(m).toContain("complaint");
   });
-  it("Payment received needs a payment with UTR, amount and date", () => {
-    expect(missing(base(), "Payment received").sort()).toEqual(["payment_amount", "payment_date", "payment_utr"]);
-    commitFieldValues("c1", {}); // no claim stored yet: no-op
-    saveClaim(base());
-    commitFieldValues("c1", { payment_utr: "U123", payment_amount: "25000", payment_date: "2026-12-10" });
-    expect(getClaimPayments("c1")).toHaveLength(1);
-    expect(getStoredClaims()[0].amountPaid).toBe(25000);
-    expect(missing(getStoredClaims()[0], "Payment received")).toEqual([]);
-    // saving the same UTR again does not add a second payment
-    commitFieldValues("c1", { payment_utr: "U123", payment_amount: "25000", payment_date: "2026-12-10" });
-    expect(getClaimPayments("c1")).toHaveLength(1);
+  it("Initial approval needs amount, claim no., pre-auth no. and a letter", () => {
+    const m = need(base(), "initial_approval", "preauth");
+    for (const k of ["initial_approved_amount", "insurer_claim_no", "initial_approval_letter", "preauth_number"]) expect(m).toContain(k);
+    const ok = base({ initialApprovedAmount: 25000, insurerClaimNo: "IC1", preauthRef: "PA1", initialApprovalLetter: { id: "d", name: "a.pdf", at: 1 } });
+    expect(need(ok, "initial_approval", "preauth")).toEqual([]);
   });
-  it("Denied and Cancelled need a closure reason", () => {
-    expect(missing(base(), "Denied")).toEqual(["closure_reason"]);
-    expect(missing(base(), "Cancelled")).toEqual(["closure_reason"]);
-    expect(missing(base({ closure: { reason: "Other" } }), "Cancelled")).toEqual([]);
+  it("Final claim needs discharge and the final bill; the bill fields say so", () => {
+    const m = missingForMoments(base({ initialApprovedAmount: 20000 }), ["FINAL"]);
+    expect(m.map((x) => x.key)).toContain("discharge_date");
+    expect(m.filter((x) => x.bill).length).toBeGreaterThan(0);
   });
-  it("committing values writes them onto the claim, files included", () => {
-    saveClaim(base());
-    const doc = { id: "d1", name: "letter.pdf", at: 1 };
-    commitFieldValues("c1", { initial_approved_amount: "25000", insurer_claim_no: "IC9", initial_approval_letter: doc, closure_reason: "Other" });
-    const c = getStoredClaims().find((x) => x.id === "c1")!;
-    expect(c).toMatchObject({ initialApprovedAmount: 25000, insurerClaimNo: "IC9", initialApprovalLetter: doc, closure: { reason: "Other" } });
+  it("Final approval needs approved amount and letter", () => {
+    expect(need(base({ initialApprovedAmount: 20000 }), "final_approval", "ready")).toEqual(expect.arrayContaining(["final_approved_amount", "final_approval_letter"]));
+  });
+  it("Denied and Cancelled need a closure reason, and a hidden field is never required", () => {
+    expect(need(base(), "rejected")).toEqual(["closure_reason"]);
+    expect(need(base({ closure: { reason: "Other" } }), "cancelled")).toEqual([]);
+    expect(missingForMoments(base({ region: "US", claimType: undefined }), ["FINAL"]).map((m) => m.key)).not.toContain("discharge_date");
+  });
+  it("what is typed in the prompt is saved where the drawer saves it", () => {
+    const c = base();
+    const items = missingForMoments(c, ["PREAUTH_OK"]);
+    const next = applyFilledValues(c, { insurer_claim_no: "IC9", initial_approved_amount: "25000", preauth_number: "PA9" }, items);
+    expect(next).toMatchObject({ insurerClaimNo: "IC9", initialApprovedAmount: 25000, preauthRef: "PA9" });
+  });
+  it("sending stamps the packet and keeps a copy that later changes do not touch", () => {
+    const sent = markSent(base({ patientPhone: "111" }), "PREAUTH", "2026-12-02T10:00:00Z", true);
+    expect(sent.sentCopies?.preauth_sent_at?.client_phone).toBe("111");
+    const later = { ...sent, patientPhone: "222" };
+    expect(buildFormModel(later).values.patient_group.client_phone).toBe("111");
+    expect(markSent(sent, "PREAUTH").sentCopies).toBe(sent.sentCopies);
   });
 });
 

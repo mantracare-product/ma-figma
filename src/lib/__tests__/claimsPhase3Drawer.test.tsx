@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router";
 import { describe, it, expect, beforeEach } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,7 +16,7 @@ if (typeof (globalThis as any).Event === "undefined") (globalThis as any).Event 
 import { claimAmounts, coversApproved } from "../claimAmounts";
 import { applyInvoice, applyAppointment, claimTitle, claimSubtitle } from "../claimLinking";
 import { footerActionFor } from "../../app/components/claims/ClaimFooter";
-import { CardBody, MoneyStrip, visibleCards, CARD_TITLES, type CardsCtx } from "../../app/components/claims/ClaimOverviewCards";
+import { MoneyStrip } from "../../app/components/claims/ClaimSummaryCards";
 import ClaimPaymentsTab from "../../app/components/claims/ClaimPaymentsTab";
 import { INDIA_PAYERS, POPULAR_PAYERS, type Claim } from "../claimsStore";
 import type { ClientInvoice, Payment } from "../../app/types/invoiceTypes";
@@ -32,13 +33,6 @@ const pay = (o: Partial<Payment> = {}): Payment => ({
   id: "p1", invoiceId: "UNLINKED", clientId: "CL-13", claimId: "c1", amount: 20000, method: "bank_transfer", paymentType: "insurance",
   paymentDate: "2026-12-10", createdAt: "x", ...o,
 });
-const ctx = (c: Claim, over: Partial<CardsCtx> = {}): CardsCtx => ({
-  claim: c, payments: [], readOnly: false, patch: () => {}, canCheckEligibility: true, onCheckEligibility: () => {},
-  moveToCategory: () => true, stageCategory: "draft", stageIsLost: false, ...over,
-});
-const allCards = (c: Claim, o: Partial<CardsCtx> = {}) =>
-  visibleCards(c, o.stageIsLost === true).map((id) => renderToStaticMarkup(<div><h3>{CARD_TITLES[id]}</h3><CardBody id={id} ctx={ctx(c, o)} /></div>)).join("\n");
-
 beforeEach(() => mem.clear());
 
 describe("claim amounts", () => {
@@ -102,48 +96,7 @@ describe("footer action", () => {
   });
 });
 
-describe("cards", () => {
-  it("India claim: shows India cards and no NPI, CPT or CMS-1500", () => {
-    const html = allCards(claim());
-    for (const t of ["Patient", "Insurance", "Visit", "Diagnosis and charges", "Preauth details", "Approvals", "Queries", "Courier"]) expect(html).toContain(t);
-    expect(html).toContain("TPA");
-    expect(html).toContain("Check eligibility · 5");
-    expect(html).not.toMatch(/NPI|CPT|CMS-1500/);
-  });
-  it("US claim: no TPA, UTR, Part C, preauth details or courier", () => {
-    const html = allCards(claim({ region: "US", payer: POPULAR_PAYERS[0], claimType: undefined }));
-    expect(html).toContain("Provider NPI");
-    expect(html).not.toMatch(/TPA|UTR|Part C|Courier|Complaint and findings|Chronic|Room per day/);
-    expect(html).toContain("Procedure code (CPT)");
-  });
-  it("closure shows only on a lost stage", () => {
-    expect(visibleCards(claim(), false)).not.toContain("closure");
-    expect(visibleCards(claim(), true)).toContain("closure");
-  });
-  it("no card has a grey description line under its title", () => {
-    expect(allCards(claim())).not.toMatch(/text-slate-400[^>]*>[A-Z][a-z]+ [a-z]+ [a-z]+ [a-z]+/);
-  });
-  it("Mantra-managed: every input is disabled and there is no Add or eligibility button", () => {
-    const html = allCards(claim(), { readOnly: true });
-    expect(html).not.toContain("Check eligibility");
-    expect(html).not.toContain("Add query");
-    expect(html).not.toContain("Add policy");
-    const inputs = html.match(/<input[^>]*>/g) || [];
-    expect(inputs.length).toBeGreaterThan(10);
-    for (const i of inputs) expect(i).toContain("disabled");
-  });
-  it("preauth estimate shows an auto total", () => {
-    const html = renderToStaticMarkup(<CardBody id="preauth" ctx={ctx(claim({ preauthDetails: { expectedDays: 2, estimate: { roomPerDay: 3000, ot: 10000, package: 5000 } } }))} />);
-    expect(html).toContain("₹21,000");
-  });
-  it("accident and maternity blocks show only when ticked", () => {
-    const off = renderToStaticMarkup(<CardBody id="preauth" ctx={ctx(claim())} />);
-    expect(off).not.toContain("FIR no.");
-    expect(off).not.toContain("Expected delivery");
-    const on = renderToStaticMarkup(<CardBody id="preauth" ctx={ctx(claim({ preauthDetails: { accident: {}, maternity: {} } }))} />);
-    expect(on).toContain("FIR no.");
-    expect(on).toContain("Expected delivery");
-  });
+describe("money strip", () => {
   it("money strip shows the four numbers and the collect line after approval", () => {
     const html = renderToStaticMarkup(<MoneyStrip claim={claim({ initialApprovedAmount: 25000 })} payments={[]} />);
     for (const t of ["Claimed", "Approved", "Received", "Patient pays", "₹40,000", "₹25,000", "Collect from patient ₹15,000"]) expect(html).toContain(t);
@@ -153,14 +106,15 @@ describe("cards", () => {
 
 describe("payments tab", () => {
   const render = (c: Claim, payments: Payment[], over: Record<string, unknown> = {}) =>
-    renderToStaticMarkup(<ClaimPaymentsTab claim={c} payments={payments} readOnly={false} canFetch onChanged={() => {}} onMoveToPaid={() => {}} alreadyPaid={false} {...over} />);
-  it("shows the summary, rows and buttons", () => {
+    renderToStaticMarkup(<MemoryRouter><ClaimPaymentsTab claim={c} payments={payments} readOnly={false} canFetch onChanged={() => {}} onMoveToPaid={() => {}} alreadyPaid={false} {...over} /></MemoryRouter>);
+  // The tab is the invoice's Payments tab (same counters, table and Add Payment), plus the claim's own advice fetch
+  it("shows the counters, rows and buttons", () => {
     const html = render(claim({ finalApprovedAmount: 25000 }), [pay({ utr: "UTR1", tdsAmount: 500 })]);
-    for (const t of ["Final approved", "Received", "TDS", "Deductions", "Balance", "Add payment", "Fetch payment advice · 5", "UTR1"]) expect(html).toContain(t);
+    for (const t of ["TOTAL AMOUNT", "AMOUNT PAID", "BALANCE DUE", "CLIENT CREDIT", "Add Payment", "Fetch payment advice · 5", "UTR1"]) expect(html).toContain(t);
   });
   it("no buttons for a Mantra-managed claim", () => {
     const html = render(claim(), [], { readOnly: true });
-    expect(html).not.toContain("Add payment");
+    expect(html).not.toContain("Add Payment");
     expect(html).not.toContain("Fetch payment advice");
   });
 });

@@ -1,6 +1,7 @@
 import { getStoredClaims, saveClaim, type Claim, type ClaimActivityItem } from "./claimsStore";
 import { statusForStage } from "./claimStatus";
 import { CREDIT_ACTIONS, spendCredits, type CreditAction } from "./claimCredits";
+import { getPolicy, saveClientInsurance } from "./clientInsuranceStore";
 import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim } from "./claimWorkflows";
 
 /**
@@ -24,6 +25,35 @@ export interface PaymentAdvice {
   amount: number;
   utr: string;
   date: string;
+}
+
+/**
+ * What the (mock) payer answers to an eligibility check, by coverage. Canned: the prototype makes no real call.
+ * Shared by the claim drawer, the Payer drawer and the booking drawer.
+ */
+const MOCK_BENEFITS = {
+  medical: { copay: 30, coinsurancePercent: 0, deductibleLeft: 0 },
+  vision: { copay: 25, coinsurancePercent: 0, deductibleLeft: 0 },
+  dental: { copay: 20, coinsurancePercent: 20, deductibleLeft: 50 },
+} as const;
+
+/** Mark a patient payer verified and fill its benefits. No credits are spent here. */
+export function applyMockEligibility(policyId: string) {
+  const pol = getPolicy(policyId);
+  if (!pol) return undefined;
+  const b = MOCK_BENEFITS[pol.covers ?? "medical"];
+  const next = { ...pol, eligibility: { status: "verified" as const, checkedAt: now(), ...b } };
+  saveClientInsurance(next);
+  return next;
+}
+
+/** The Check eligibility button on a patient payer: spends 5 mock credits, then fills copay, coinsurance and deductible. */
+export function runEligibilityForPolicy(policyId: string): { ok: true; balance: number; cost: number } | { ok: false; error: string } {
+  const def = CREDIT_ACTIONS.find((a) => a.id === "eligibility")!;
+  const spent = spendCredits("eligibility", policyId);
+  if (spent.ok === false) return { ok: false, error: `Not enough credits: ${def.label} needs ${def.cost}, you have ${spent.balance}` };
+  if (!applyMockEligibility(policyId)) return { ok: false, error: "Payer not found" };
+  return { ok: true, balance: spent.balance, cost: def.cost };
 }
 
 export type RunResult =
@@ -56,6 +86,8 @@ export function runClaimAction(claimId: string, action: CreditAction): RunResult
     claimActivity: [entry, ...(claim.claimActivity || [])],
   };
   saveClaim(next);
+  // One action for every screen: a claim's eligibility check also verifies the patient's payer it points at.
+  if (action === "eligibility" && claim.insuranceId) applyMockEligibility(claim.insuranceId);
   const advice: PaymentAdvice | undefined =
     action === "remittance"
       ? {
