@@ -27,14 +27,21 @@ export interface ClientInsurance {
   subscriberDob?: string;
   cardFront?: string;
   cardBack?: string;
+  corporateName?: string;
+  employeeId?: string;
   /** Records without it read as "active". */
   status?: "active" | "archived";
   eligibility?: {
     status: "verified" | "not_checked" | "inactive";
     checkedAt?: string;
+    serviceDate?: string;
+    logId?: string;
     copay?: number;
     coinsurancePercent?: number;
     deductibleLeft?: number;
+    coverLeft?: number;
+    copayPercent?: number;
+    roomRentLimit?: string;
   };
 }
 

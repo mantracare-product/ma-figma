@@ -1,5 +1,6 @@
 import type { VisibleWhen } from "../../lib/fieldVisibility";
 import { claimRegistrySeeds } from "../../lib/claimFormSpec";
+import { eligibilityRegistrySeeds } from "../../lib/eligibilityFormSpec";
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 import { getStoredProcesses } from "../../lib/useProcessStore";
 import { regionOf } from "../../lib/regionMoney";
@@ -10,7 +11,7 @@ import {
   OPHTHO_SECTIONS,
 } from "../data/seeds/ophthalmologyEncounter";
 
-export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter" | "orgPayer";
+export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter" | "orgPayer" | "eligibility";
 
 export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "client",
@@ -26,6 +27,7 @@ export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "payer",
   "encounter",
   "orgPayer",
+  "eligibility",
 ];
 
 export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: string; plural: string }> = {
@@ -43,6 +45,7 @@ export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: strin
   payer: { singular: "payer", plural: "payers" },
   encounter: { singular: "encounter", plural: "encounters" },
   orgPayer: { singular: "payer", plural: "payers" },
+  eligibility: { singular: "eligibility", plural: "eligibility" },
 };
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -2163,6 +2166,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     },
     { key: "registrationIdType", label: "Registration ID Type", module: "organization", inputType: "text", placeholder: "e.g. EIN / GST / NPI", showAlways: true },
     { key: "registrationNumber", label: "Registration Number", module: "organization", inputType: "text", placeholder: "Tax / business ID", showAlways: true },
+    { key: "npi", label: "Billing NPI", module: "organization", inputType: "text", placeholder: "10-digit NPI", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
     { key: "website", label: "Website", module: "organization", inputType: "link", placeholder: "https://example.com", showAlways: true },
     { key: "language", label: "Language", module: "organization", inputType: "text", placeholder: "English", showAlways: true },
     {
@@ -2247,6 +2251,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "process", label: "Process", module: "teamMember", inputType: "text", placeholder: "Process", showAlways: true },
     { key: "assigned_service", label: "Assigned Service", module: "teamMember", inputType: "text", placeholder: "Assigned service", showAlways: true },
     { key: "next_available_slot", label: "Next Available Slot", module: "teamMember", inputType: "text", placeholder: "Next slot", showAlways: true },
+    { key: "npi", label: "NPI", module: "teamMember", sectionId: "sec-team-billing", inputType: "text", placeholder: "10-digit NPI", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
   ],
   scribe: [
     { key: "session_notes", label: "Session Clinical Notes", module: "scribe", inputType: "textarea", placeholder: "Clinical dialogue notes", showAlways: true },
@@ -2592,20 +2597,35 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
   claim: claimRegistrySeeds().fields,
   payer: [
     { key: "payer", label: "Select Payer", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select payer...", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: POPULAR_PAYERS.map((p, i) => ({ id: i + 1, label: p.name, value: p.id })), showAlways: true },
+    { key: "payer_id", label: "Payer ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
     { key: "policy_name", label: "Policy", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select policy...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: ["Gold PPO", "Silver HMO", "HDHP Saver"].map((v, i) => ({ id: i + 1, label: v, value: v })), visibleWhen: [{ key: "payer", op: "truthy" }], showAlways: true },
     { key: "covers", label: "Covers", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", required: true, options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }], defaultValue: "medical" as any, showAlways: true },
     { key: "plan_type", label: "Plan Type", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: ["PPO", "HMO", "EPO", "POS", "HDHP", "Medicare", "Medicaid", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
     { key: "member_id", label: "Member ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Member ID", required: true, showAlways: true },
     { key: "group_number", label: "Group Number", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Group #", showAlways: true },
+    { key: "tpa_name", label: "TPA", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "TPA name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
+    { key: "policy_no", label: "Policy no.", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Policy number", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
+    { key: "corporate_name", label: "Corporate name", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Corporate name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
+    { key: "employee_id", label: "Employee ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Employee ID", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
     { key: "effective_date", label: "Effective Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", showAlways: true },
     { key: "expiry_date", label: "Expiry Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", showAlways: true },
-    { key: "priority", label: "Priority", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: [{ id: 1, label: "Primary", value: "primary" }, { id: 2, label: "Secondary", value: "secondary" }], defaultValue: "primary" as any, showAlways: true },
-    { key: "relationship", label: "Relationship to patient", module: "payer", sectionId: "sec-payer-subscriber", inputType: "select", required: true, options: ["Self", "Spouse", "Child", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), defaultValue: "Self" as any, showAlways: true },
+    { key: "priority", label: "Priority", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: [{ id: 1, label: "Primary", value: "primary" }, { id: 2, label: "Secondary", value: "secondary" }, { id: 3, label: "Tertiary", value: "tertiary" }], defaultValue: "primary" as any, showAlways: true },
+    { key: "relationship", label: "Relationship to patient", module: "payer", sectionId: "sec-payer-subscriber", inputType: "select", required: true, options: ["Self", "Spouse", "Child", "Parent", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), defaultValue: "Self" as any, showAlways: true },
     { key: "subscriber_dob", label: "Date of birth", module: "payer", sectionId: "sec-payer-subscriber", inputType: "date", showAlways: true },
     { key: "subscriber_name", label: "Subscriber name", module: "payer", sectionId: "sec-payer-subscriber", inputType: "text", placeholder: "Subscriber name", showAlways: true },
     { key: "card_front", label: "Front", module: "payer", sectionId: "sec-payer-card", inputType: "file", showAlways: true },
     { key: "card_back", label: "Back", module: "payer", sectionId: "sec-payer-card", inputType: "file", showAlways: true },
+    { key: "eligibility_status", label: "Status", module: "payer", sectionId: "sec-pay-eligibility", inputType: "text", readOnly: true, showAlways: true },
+    { key: "eligibility_checked_at", label: "Checked on", module: "payer", sectionId: "sec-pay-eligibility", inputType: "date_time", readOnly: true, visibleWhen: [{ key: "eligibility_checked_at", op: "truthy" }], showAlways: true },
+    { key: "eligibility_service_date", label: "Cover checked for", module: "payer", sectionId: "sec-pay-eligibility", inputType: "date", readOnly: true, visibleWhen: [{ key: "eligibility_service_date", op: "truthy" }], showAlways: true },
+    { key: "copay", label: "Copay", module: "payer", sectionId: "sec-pay-eligibility", inputType: "money", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }, { key: "copay", op: "truthy" }], showAlways: true },
+    { key: "coinsurance", label: "Coinsurance %", module: "payer", sectionId: "sec-pay-eligibility", inputType: "number", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }, { key: "coinsurance", op: "truthy" }], showAlways: true },
+    { key: "deductible_left", label: "Deductible left", module: "payer", sectionId: "sec-pay-eligibility", inputType: "money", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }, { key: "deductible_left", op: "truthy" }], showAlways: true },
+    { key: "cover_left", label: "Cover left", module: "payer", sectionId: "sec-pay-eligibility", inputType: "money", readOnly: true, visibleWhen: [{ key: "@region", op: "eq", value: "IN" }, { key: "cover_left", op: "truthy" }], showAlways: true },
+    { key: "copay_percent", label: "Co-pay %", module: "payer", sectionId: "sec-pay-eligibility", inputType: "number", readOnly: true, visibleWhen: [{ key: "@region", op: "eq", value: "IN" }, { key: "copay_percent", op: "truthy" }], showAlways: true },
+    { key: "room_rent_limit", label: "Room rent limit", module: "payer", sectionId: "sec-pay-eligibility", inputType: "text", readOnly: true, visibleWhen: [{ key: "@region", op: "eq", value: "IN" }, { key: "room_rent_limit", op: "truthy" }], showAlways: true },
   ],
+  eligibility: eligibilityRegistrySeeds().fields,
   encounter: [
     { key: "enc_type", label: "Encounter type", module: "encounter", sectionId: "sec-enc-details", inputType: "new_list", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: ["Doctor consultation", "Optical", "Pharmacy", "Procedure", "Imaging"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
     { key: "enc_provider_name", label: "Provider", module: "encounter", sectionId: "sec-enc-details", inputType: "text", showAlways: true },
@@ -2940,7 +2960,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       description: "Official contact numbers, emails, addresses, and registration details",
       module: "organization",
       source: "system",
-      fieldKeys: ["email", "phone", "timezone", "address", "billing_address", "billingContactName", "billingContactEmail", "registrationNumber", "website"],
+      fieldKeys: ["email", "phone", "timezone", "address", "billing_address", "billingContactName", "billingContactEmail", "registrationNumber", "npi", "website"],
       createdAt: 0,
     },
     {
@@ -2961,6 +2981,15 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
       module: "teamMember",
       source: "system",
       fieldKeys: ["name", "email", "phone", "gender", "date_of_birth", "role", "department", "language", "country", "timezone", "status"],
+      createdAt: 0,
+    },
+    {
+      id: "sec-team-billing",
+      title: "Billing details",
+      description: "Provider billing identifiers",
+      module: "teamMember",
+      source: "system",
+      fieldKeys: ["npi"],
       createdAt: 0,
     },
     {
@@ -3065,10 +3094,12 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
     { id: "sec-opayer-contact", title: "Contact & submission", module: "orgPayer", source: "system", fieldKeys: ["payer_phone", "payer_email", "payer_preauth_email", "payer_hard_copy"], createdAt: 0 },
   ],
   payer: [
-    { id: "sec-payer-coverage", title: "Coverage details", module: "payer", source: "system", fieldKeys: ["payer", "policy_name", "covers", "plan_type", "member_id", "group_number", "effective_date", "expiry_date", "priority"], createdAt: 0 },
+    { id: "sec-payer-coverage", title: "Coverage details", module: "payer", source: "system", fieldKeys: ["payer", "payer_id", "policy_name", "covers", "plan_type", "member_id", "group_number", "tpa_name", "policy_no", "corporate_name", "employee_id", "effective_date", "expiry_date", "priority"], createdAt: 0 },
     { id: "sec-payer-subscriber", title: "Subscriber", module: "payer", source: "system", fieldKeys: ["relationship", "subscriber_dob", "subscriber_name"], createdAt: 0 },
     { id: "sec-payer-card", title: "Insurance card", module: "payer", source: "system", fieldKeys: ["card_front", "card_back"], createdAt: 0 },
+    { id: "sec-pay-eligibility", title: "Latest eligibility", module: "payer", source: "system", fieldKeys: ["eligibility_status", "eligibility_checked_at", "eligibility_service_date", "copay", "coinsurance", "deductible_left", "cover_left", "copay_percent", "room_rent_limit"], createdAt: 0 },
   ],
+  eligibility: eligibilityRegistrySeeds().sections,
   encounter: [
     { id: "sec-enc-details", title: "Encounter details", module: "encounter", source: "system", fieldKeys: ["enc_type", "enc_provider_name", "enc_started_at", "enc_place_of_service", "enc_ordered_in"], createdAt: 0 },
     // Exam sections: the ophthalmology ones, same scoping (industry) as today.
@@ -3153,6 +3184,7 @@ function normalizeModuleKey(raw: any): Exclude<FieldModule, "deal"> {
   if (lower === "payer" || lower === "payers") return "payer";
   if (lower === "encounter" || lower === "encounters") return "encounter";
   if (lower === "orgpayer" || lower === "claimpayer" || lower === "claimpayers") return "orgPayer";
+  if (lower === "eligibility" || lower === "eligibilities") return "eligibility";
   return "client";
 }
 
@@ -3361,6 +3393,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payer: [],
     encounter: [],
     orgPayer: [],
+    eligibility: [],
   };
 
   if (typeof window === "undefined") {
@@ -3394,6 +3427,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
         payer: [],
         encounter: [],
         orgPayer: [],
+        eligibility: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3459,6 +3493,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payer: [],
     encounter: [],
     orgPayer: [],
+    eligibility: [],
   };
 
   // Check legacy sessionStorage keys
@@ -3584,10 +3619,10 @@ function sanitizeSectionDefinition(s: any, fallbackModule: Exclude<FieldModule, 
 }
 
 /** Bump when system fields or sections change, so saved copies of the old ones are dropped. */
-const SYSTEM_SEED_VERSION = "2";
+const SYSTEM_SEED_VERSION = "3";
 const SYSTEM_SEED_VERSION_KEY = "mantra_system_seed_version";
 
-/** Removes stale saved copies of claim and patient system fields and sections. Runs once per version. */
+/** Removes stale saved copies of claim, patient, payer, and eligibility system fields and sections. Runs once per version. */
 function migrateRegistryStorage() {
   try {
     if (localStorage.getItem(SYSTEM_SEED_VERSION_KEY) === SYSTEM_SEED_VERSION) return;
@@ -3598,18 +3633,38 @@ function migrateRegistryStorage() {
 
     const patientGroups = new Set(["preferred_pharmacy_group", "emergency_contact_group", "financial_guarantor_group", "related_persons_group"]);
     const claimKeys = new Set((SYSTEM_SEEDS.claim || []).map((f) => f.key));
-    rewrite(FIELD_REGISTRY_STORAGE_KEY, (r) => ({
-      ...r,
-      claim: (r.claim || []).filter((f: any) => !claimKeys.has(f.key)),
-      client: (r.client || []).filter((f: any) => !patientGroups.has(f.key)),
-    }));
+    const payerKeys = new Set((SYSTEM_SEEDS.payer || []).map((f) => f.key));
+    const eligibilityKeys = new Set((SYSTEM_SEEDS.eligibility || []).map((f) => f.key));
+    const fieldRegistryKeys = Object.keys(localStorage).filter(
+      (k) => k === FIELD_REGISTRY_STORAGE_KEY || k.startsWith("mantra_field_registry_")
+    );
+    fieldRegistryKeys.forEach((k) =>
+      rewrite(k, (r) => ({
+        ...r,
+        claim: (r.claim || []).filter((f: any) => !claimKeys.has(f.key)),
+        client: (r.client || []).filter((f: any) => !patientGroups.has(f.key)),
+        payer: (r.payer || []).filter((f: any) => !payerKeys.has(f.key)),
+        eligibility: (r.eligibility || []).filter((f: any) => !eligibilityKeys.has(f.key)),
+        teamMember: (r.teamMember || []).filter((f: any) => f.key !== "npi"),
+        organization: (r.organization || []).filter((f: any) => f.key !== "npi"),
+      }))
+    );
 
     const claimSections = new Set(SYSTEM_SECTIONS.claim.map((s) => s.id));
-    rewrite(SECTION_REGISTRY_STORAGE_KEY, (r) => ({
-      ...r,
-      claim: (r.claim || []).filter((s: any) => !claimSections.has(s.id)),
-      client: (r.client || []).filter((s: any) => !String(s.id).startsWith("sec-patient-")),
-    }));
+    const payerSections = new Set(SYSTEM_SECTIONS.payer.map((s) => s.id));
+    const eligibilitySections = new Set(SYSTEM_SECTIONS.eligibility.map((s) => s.id));
+    const sectionRegistryKeys = Object.keys(localStorage).filter(
+      (k) => k === SECTION_REGISTRY_STORAGE_KEY || k.startsWith("mantra_section_registry_")
+    );
+    sectionRegistryKeys.forEach((k) =>
+      rewrite(k, (r) => ({
+        ...r,
+        claim: (r.claim || []).filter((s: any) => !claimSections.has(s.id)),
+        client: (r.client || []).filter((s: any) => !String(s.id).startsWith("sec-patient-")),
+        payer: (r.payer || []).filter((s: any) => !payerSections.has(s.id) && s.id !== "sec-payer-eligibility"),
+        eligibility: (r.eligibility || []).filter((s: any) => !eligibilitySections.has(s.id)),
+      }))
+    );
 
     // Saved profile layouts: no Emergency Contact section, Preferred Pharmacy after the history
     const layoutKeys = Object.keys(localStorage).filter(
@@ -3653,6 +3708,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payer: [],
     encounter: [],
     orgPayer: [],
+    eligibility: [],
   };
 
   if (typeof window === "undefined") {
@@ -3684,6 +3740,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
         payer: [],
         encounter: [],
         orgPayer: [],
+        eligibility: [],
       };
 
       if (Array.isArray(parsed)) {
@@ -3730,6 +3787,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payer: [],
     encounter: [],
     orgPayer: [],
+    eligibility: [],
   };
 
   const legacyRaw = sessionStorage.getItem("sectionRegistry_v1");
