@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Check,
   Coins,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import Button from "../components/ui/Button";
@@ -22,6 +23,7 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import ClaimsPayersTab, { usePayerRows, type PayerRow } from "../components/claims/ClaimsPayersTab";
 import PayerDrawer from "../components/claims/PayerDrawer";
+import EligibilityDrawer from "../components/eligibility/EligibilityDrawer";
 import { ORG_PAYERS_EVENT } from "../../lib/orgPayersStore";
 import { Tooltip } from "../components/ui/Tooltip";
 import { DataExportModal } from "../components/common/DataExportModal";
@@ -208,6 +210,13 @@ export default function Claims() {
   const [pageTab, setPageTab] = useState<"claims" | "payers">("claims");
   const [payerSearch, setPayerSearch] = useState("");
   const [payerDrawer, setPayerDrawer] = useState<{ open: boolean; payer: PayerRow | null }>({ open: false, payer: null });
+  const [elgDrawer, setElgDrawer] = useState<{
+    clientId?: string;
+    clientInsuranceId?: string;
+    claimId?: string;
+    serviceDate?: string;
+    providerId?: string;
+  } | null>(null);
   const [payerTick, setPayerTick] = useState(0);
   useEffect(() => {
     const on = () => setPayerTick((t) => t + 1);
@@ -608,31 +617,43 @@ export default function Claims() {
               setIsCreateOpen(true);
             },
           }}
-          afterPrimaryAction={pageTab === "payers" ? undefined :
+          afterPrimaryAction={
             <div className="flex items-center gap-2">
-              {!mantraManaged && null}
-              <Tooltip text="Export Claims">
-                <button
-                  type="button"
-                  onClick={() => setShowExportModal(true)}
-                  className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-                  aria-label="Export Claims"
-                  title="Export Claims"
-                >
-                  <Download className="w-4 h-4 text-fg-tertiary" />
-                </button>
-              </Tooltip>
-              {!isAllWorkflows && <WorkflowGearDropdown
-                entityType="insurance"
-                processId={insuranceProcess.id}
-                processName={insuranceProcess.name}
-                readOnly={insuranceProcess.source === "system"}
-                extraItems={[
-                  { label: "Insurers", onClick: () => setShowDirectory(true), testId: "open-directory" },
-                  { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
-                ]}
-                buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-              />}
+              <button
+                type="button"
+                onClick={() => setElgDrawer({})}
+                data-testid="verify-eligibility-claims-page"
+                className="inline-flex h-[36px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer shadow-2xs"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Verify eligibility</span>
+              </button>
+              {pageTab !== "payers" && (
+                <>
+                  <Tooltip text="Export Claims">
+                    <button
+                      type="button"
+                      onClick={() => setShowExportModal(true)}
+                      className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+                      aria-label="Export Claims"
+                      title="Export Claims"
+                    >
+                      <Download className="w-4 h-4 text-fg-tertiary" />
+                    </button>
+                  </Tooltip>
+                  {!isAllWorkflows && <WorkflowGearDropdown
+                    entityType="insurance"
+                    processId={insuranceProcess.id}
+                    processName={insuranceProcess.name}
+                    readOnly={insuranceProcess.source === "system"}
+                    extraItems={[
+                      { label: "Insurers", onClick: () => setShowDirectory(true), testId: "open-directory" },
+                      { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
+                    ]}
+                    buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+                  />}
+                </>
+              )}
             </div>
           }
         />
@@ -772,6 +793,18 @@ export default function Claims() {
               icon: <Pencil className="w-3.5 h-3.5" />,
               onClick: (claim) => handleEditClaim(claim),
             },
+            {
+              label: "Verify eligibility",
+              icon: <ShieldCheck className="w-3.5 h-3.5" />,
+              onClick: (claim) =>
+                setElgDrawer({
+                  clientId: claim.clientId || claim.patientId,
+                  clientInsuranceId: claim.insuranceId,
+                  claimId: claim.id,
+                  serviceDate: claim.serviceDate,
+                  providerId: (claim as any).providerId,
+                }),
+            },
             // Already-sent claims keep their transmission status; unsent ones go straight to the form below
             {
               label: "View Status",
@@ -890,6 +923,16 @@ export default function Claims() {
             }
             setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
           }}
+        />
+        <EligibilityDrawer
+          isOpen={!!elgDrawer}
+          clientId={elgDrawer?.clientId}
+          clientInsuranceId={elgDrawer?.clientInsuranceId}
+          claimId={elgDrawer?.claimId}
+          serviceDate={elgDrawer?.serviceDate}
+          providerId={elgDrawer?.providerId}
+          onClose={() => setElgDrawer(null)}
+          onSaved={() => refreshClaims()}
         />
       </div>
     </div>

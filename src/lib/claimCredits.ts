@@ -22,7 +22,7 @@ export interface CreditActionDef {
 }
 
 export const CREDIT_ACTIONS: CreditActionDef[] = [
-  { id: "eligibility", label: "Check eligibility", blurb: "Verify cover and benefits through the clearinghouse", cost: 5, stageCategory: "verified_coverage" },
+  { id: "eligibility", label: "Verify eligibility", blurb: "Verify cover and benefits through the clearinghouse", cost: 5, stageCategory: "verified_coverage" },
   { id: "preauth", label: "Submit pre-auth", blurb: "Send the pre-authorisation request to the insurer", cost: 10, stageCategory: "preauth" },
   { id: "submit", label: "Submit claim", blurb: "Send the claim to the payer through the clearinghouse", cost: 10, stageCategory: "submitted" },
   { id: "remittance", label: "Fetch remittance", blurb: "Pull the payment advice (ERA) from the payer", cost: 5, stageCategory: "paid" },

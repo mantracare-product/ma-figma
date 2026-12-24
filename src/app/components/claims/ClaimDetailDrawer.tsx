@@ -30,6 +30,7 @@ import {
   ChevronLeft,
   FileDown,
   Zap,
+  ShieldCheck,
 } from "lucide-react";
 import { exportCms1500Pdf } from "../../../lib/cms1500Pdf";
 import { exportIndiaClaimPdf } from "../../../lib/indiaClaimPdf";
@@ -99,6 +100,7 @@ import { currentRegion, INDIA_PAYERS, POPULAR_PAYERS } from "../../../lib/claims
 import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
 import { useClients } from "../../../lib/clientsStore";
 import { getPoliciesForClient } from "../../../lib/clientInsuranceStore";
+import EligibilityDrawer from "../eligibility/EligibilityDrawer";
 
 
 export interface ClaimDetailDrawerProps {
@@ -871,18 +873,20 @@ export default function ClaimDetailDrawer({
     };
     return out;
   })();
-  // The two actions that are not fields: Check eligibility, and Generate final bill
-  const canCheckEligibility = !effectiveCreateMode && !mantraManaged && !liveClaim.raisedAt && claimAccess.canSpendCredits && isActionEnabled("eligibility") && credits >= 5 && !stepBusy;
+  const [elgDrawerOpen, setElgDrawerOpen] = useState<{ logId?: string } | null>(null);
+  // The two actions that are not fields: Verify eligibility, and Generate final bill
   const renderSectionFooter = (section: OverviewSection): React.ReactNode => {
     if (section.id === "sec-clm-insurance") {
-      const none = policyChoices(liveClaim).length === 0;
-      if (none || effectiveCreateMode || mantraManaged || liveClaim.raisedAt) return null;
+      if (effectiveCreateMode || mantraManaged || liveClaim.raisedAt) return null;
       return (
         <div className="flex items-center justify-end gap-3">
-          <button type="button" onClick={() => runStep("eligibility")} disabled={!canCheckEligibility} data-testid="check-eligibility"
-            title={canCheckEligibility ? "Costs 5 credits" : "Not available"}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
-            <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> Check eligibility · 5
+          <button
+            type="button"
+            onClick={() => setElgDrawerOpen({})}
+            data-testid="verify-eligibility-claim"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" /> Verify eligibility
           </button>
         </div>
       );
@@ -1224,6 +1228,21 @@ export default function ClaimDetailDrawer({
               executeStageSelect(requiredFieldsModalState.targetStage);
             }
             setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
+          }}
+        />
+        <EligibilityDrawer
+          isOpen={!!elgDrawerOpen}
+          clientId={liveClaim?.clientId || liveClaim?.patientId}
+          clientInsuranceId={liveClaim?.insuranceId}
+          claimId={liveClaim?.id}
+          serviceDate={liveClaim?.serviceDate}
+          providerId={(liveClaim as any)?.providerId}
+          logId={elgDrawerOpen?.logId}
+          onClose={() => setElgDrawerOpen(null)}
+          onSaved={() => {
+            if (liveClaim) {
+              setLiveClaim(getStoredClaims().find((c) => c.id === liveClaim.id) || liveClaim);
+            }
           }}
         />
       </div>
