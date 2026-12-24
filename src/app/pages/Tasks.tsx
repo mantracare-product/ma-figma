@@ -317,7 +317,9 @@ export default function Tasks() {
       if (isAdmin) {
         return t.scopeLevel === "admin" || Boolean(t.nurture?.enabled) || t.taskType === "feature_nurture";
       }
-      if (t.taskType === "feature_nurture") return isNurtureVisibleTo(t, "client");
+      if (t.taskType === "feature_nurture" && t.scopeLevel === "admin") {
+        return isNurtureVisibleTo(t, "client");
+      }
       if (t.scopeLevel === "admin") return false;
       if (isOwnTaskScopeOnly && !isAssignedToMe(t) && !isCreatedByMe(t)) return false;
       return true;
@@ -352,7 +354,7 @@ export default function Tasks() {
         }
       }
       if (!isAdmin) {
-        if (t.taskType === "feature_nurture") {
+        if (t.taskType === "feature_nurture" && t.scopeLevel === "admin") {
           if (!isNurtureVisibleTo(t, "client")) return false;
         } else if (t.scopeLevel === "admin") {
           return false;

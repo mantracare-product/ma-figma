@@ -712,7 +712,7 @@ export default function TaskQuickCreateDrawer({
 
   // ── Step 1: Configure Fields ──
   const [showAsPopup, setShowAsPopup] = useState<boolean>(false);
-  const effectiveShowAsPopup = isAdmin && showAsPopup;
+  const effectiveShowAsPopup = showAsPopup;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [nurtureMaxShows, setNurtureMaxShows] = useState<number>(3);
@@ -1818,7 +1818,7 @@ export default function TaskQuickCreateDrawer({
 
     // Convert Studio Items (also include any pending typed checklist items not yet clicked "+ Add")
     const pendingTypedDrafts: StudioDraftItem[] = studioChecklists
-      .map((chk) => {
+      .map((chk): StudioDraftItem | null => {
         const val = (newChecklistItemInputs[chk.id] || "").trim();
         if (!val) return null;
         return {
@@ -3192,8 +3192,8 @@ export default function TaskQuickCreateDrawer({
           )}
         </div>
 
-        {/* Show as Popup Setting Card (Admin Tasks only, hidden in Template Mode) */}
-        {isAdmin && !isTemplateMode && (
+        {/* Show as Popup Setting Card (hidden in Template Mode) */}
+        {!isTemplateMode && (
           <div className="border border-line rounded-lg bg-surface overflow-hidden">
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -3241,14 +3241,14 @@ export default function TaskQuickCreateDrawer({
                   {nurtureTriggerEvent === "on_page_visit" && (
                     <div>
                       <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
-                        Page path ({adminUserType === "portal" ? "Client Portal" : "App"})
+                        Page path ({(isAdmin ? adminUserType === "portal" : responsibleType === "contact") ? "Client Portal" : "App"})
                       </label>
                       <select
                         value={nurtureTriggerPage}
                         onChange={(e) => setNurtureTriggerPage(e.target.value)}
                         className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                       >
-                        {adminUserType === "portal" ? (
+                        {(isAdmin ? adminUserType === "portal" : responsibleType === "contact") ? (
                           <>
                             <option value="/patient">Portal Home (/patient)</option>
                             <option value="/patient/status">Visit Status (/patient/status)</option>
