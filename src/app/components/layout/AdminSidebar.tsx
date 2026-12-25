@@ -125,12 +125,6 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
         { id: "industry-category", label: "Industries", icon: FolderTree, path: "/admin/industry-category", moduleId: "industries" },
         { id: "support", label: "Support", icon: Ticket, path: "/admin/support", moduleId: "supportTickets" },
         { id: "feature-upgrades", label: "Feature Details", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
-      ],
-    },
-    {
-      id: "billingOrders",
-      title: "BILLING & ORDERS",
-      items: [
         { id: "orders", label: "Orders", icon: ShoppingCart, path: "/admin/billing/orders", moduleId: "orders" },
         { id: "subscriptions", label: "Subscriptions", icon: CreditCard, path: "/admin/billing/subscriptions", moduleId: "subscriptions" },
         { id: "plans", label: "Plans & Credits", icon: Coins, path: "/admin/plans", moduleId: "plans" },
@@ -166,7 +160,6 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       items: [
         { id: "admin-integrations", label: "Integrations", icon: Plug, path: "/admin/integrations", moduleId: "integrationsMonitor" },
         { id: "ai-voices-models", label: "AI Voices & Models", icon: Sparkles, path: "/admin/ai-voices-models", moduleId: "aiVoicesModels" },
-        { id: "telephony", label: "Telephony", icon: Radio, path: "/admin/integrations/telephony", moduleId: "telephonyProviders" },
       ],
     },
     {

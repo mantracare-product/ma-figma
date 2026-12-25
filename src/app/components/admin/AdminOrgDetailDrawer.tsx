@@ -45,6 +45,8 @@ import {
 import { getStoredAdminUsers } from "../../pages/admin/AdminUserManagement";
 import { getStoredSubscriptions } from "../../../lib/plansBillingStore";
 import type { OrganizationItem, OrganizationStatus } from "../../pages/Organizations";
+import AdminOrgCallsTab from "./AdminOrgCallsTab";
+import AdminOrgIntegrationsTab from "./AdminOrgIntegrationsTab";
 
 export interface AdminOrgDetailDrawerProps {
   isOpen: boolean;
@@ -56,12 +58,12 @@ export interface AdminOrgDetailDrawerProps {
   orgCode?: string;
   orgName?: string;
   /** Optional initial tab when opening from a specific context */
-  initialTab?: "summary" | "orders" | "support";
+  initialTab?: "summary" | "orders" | "support" | "calls" | "integrations";
   /** Optional callback when org is updated (disable/enable, voice provider change) */
   onOrganizationUpdated?: (updated: OrganizationItem) => void;
 }
 
-type DrawerTab = "summary" | "orders" | "support";
+type DrawerTab = "summary" | "orders" | "support" | "calls" | "integrations";
 type SummarySectionId = "overview" | "source" | "industry" | "operations";
 
 const TICKET_STATUS_STYLES: Record<SupportTicketStatus, string> = {
@@ -1214,6 +1216,8 @@ export function AdminOrgDetailDrawer({
                 { id: "summary" as const, label: "Summary" },
                 { id: "orders" as const, label: "Orders & Subscription" },
                 { id: "support" as const, label: "Support" },
+                { id: "calls" as const, label: "Calls" },
+                { id: "integrations" as const, label: "Integrations" },
               ] as const
             ).map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -1553,6 +1557,23 @@ export function AdminOrgDetailDrawer({
                 />
               )}
             </div>
+          )}
+
+          {/* ── Calls Tab ── */}
+          {activeTab === "calls" && (
+            <AdminOrgCallsTab
+              orgId={resolvedOrg.id}
+              orgName={resolvedOrg.name}
+            />
+          )}
+
+          {/* ── Integrations Tab ── */}
+          {activeTab === "integrations" && (
+            <AdminOrgIntegrationsTab
+              orgId={resolvedOrg.id}
+              orgName={resolvedOrg.name}
+              onSwitchToCalls={() => setActiveTab("calls")}
+            />
           )}
         </div>
       </div>

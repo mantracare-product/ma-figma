@@ -156,6 +156,7 @@ export interface Process {
   draft?: boolean;
   isDefaultWorkflow?: boolean;
   showNonBookedAppointments?: boolean;
+  allowAppointmentBooking?: boolean;
 }
 
 
@@ -603,6 +604,8 @@ function ProcessSettingsDropdown({
   onDefaultChange,
   showNonBooked,
   onShowNonBookedChange,
+  allowAppointmentBooking = false,
+  onAllowAppointmentBookingChange,
   temporarilyDisabled,
   onTemporarilyDisabledChange,
   isInvoiceWorkflow = false,
@@ -617,6 +620,8 @@ function ProcessSettingsDropdown({
   onDefaultChange: (v: boolean) => void;
   showNonBooked?: boolean;
   onShowNonBookedChange: (v: boolean) => void;
+  allowAppointmentBooking?: boolean;
+  onAllowAppointmentBookingChange?: (v: boolean) => void;
   temporarilyDisabled: boolean;
   onTemporarilyDisabledChange: (v: boolean) => void;
   isInvoiceWorkflow?: boolean;
@@ -650,6 +655,7 @@ function ProcessSettingsDropdown({
   const summary: { label: string; value: string; active: boolean }[] = [
     { label: "Default", value: isDefault ? "Yes" : "No", active: isDefault },
     ...(hasNonBooked ? [{ label: "Non-booked", value: showNonBooked ? "On" : "Off", active: Boolean(showNonBooked) }] : []),
+    { label: "Booking", value: allowAppointmentBooking ? "On" : "Off", active: allowAppointmentBooking },
     { label: "Disabled", value: temporarilyDisabled ? "On" : "Off", active: temporarilyDisabled },
   ];
 
@@ -722,6 +728,11 @@ function ProcessSettingsDropdown({
           {hasNonBooked && (
             <Row title="Show Non-Booked Appointments" hint="Include appointments that haven't been booked.">
               <Toggle checked={Boolean(showNonBooked)} onChange={onShowNonBookedChange} label="Show Non-Booked Appointments" />
+            </Row>
+          )}
+          {onAllowAppointmentBookingChange && (
+            <Row title="Allow Appointment Booking" hint="Allow clients to book appointments through this workflow.">
+              <Toggle checked={allowAppointmentBooking} onChange={onAllowAppointmentBookingChange} label="Allow Appointment Booking" />
             </Row>
           )}
           <Row title="Temporary Disable" hint="Pause this workflow without deleting it.">
@@ -4045,6 +4056,11 @@ export default function Process() {
                         }}
                         showNonBooked={selectedProcessData.entityType === "appointment" ? Boolean(selectedProcessData.showNonBookedAppointments) : undefined}
                         onShowNonBookedChange={(v) => handleUpdateProcess({ showNonBookedAppointments: v })}
+                        allowAppointmentBooking={Boolean(selectedProcessData.allowAppointmentBooking)}
+                        onAllowAppointmentBookingChange={(v) => {
+                          handleUpdateProcess({ allowAppointmentBooking: v });
+                          toast.success(v ? "Appointment booking enabled" : "Appointment booking disabled");
+                        }}
                         temporarilyDisabled={temporaryDisableEnabled}
                         onTemporarilyDisabledChange={(v) => {
                           setTemporaryDisableEnabled(v);

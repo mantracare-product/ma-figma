@@ -6,6 +6,8 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
 import { Drawer } from "../components/ui/drawer";
+import DrawerShell from "../components/ui/DrawerShell";
+import { setClientLimits, usePlatformSnapshot } from "../../lib/platform/store";
 import { Tooltip } from "../components/ui/Tooltip";
 import { toast } from "sonner";
 import { useNavigate, useLocation, useParams, useSearchParams } from "react-router";
@@ -922,6 +924,28 @@ function ProcessCheckboxDropdown({
 
 export default function Settings() {
   const { activeOrganization, updateOrganization, setActiveOrganization, organizations, addOrganization } = useOrganization();
+  const platformSnapshot = usePlatformSnapshot();
+  const clientOrgId =
+    activeOrganization?.id && platformSnapshot.limits[activeOrganization.id]
+      ? activeOrganization.id
+      : "demo";
+  const [clientSettingsTarget, setClientSettingsTarget] = useState<CountryRouting | null>(null);
+  const [clientLimitConcurrent, setClientLimitConcurrent] = useState("10");
+  const [clientLimitPer10, setClientLimitPer10] = useState("60");
+  const [clientLimitPer30, setClientLimitPer30] = useState("150");
+  const [clientLimitPerDay, setClientLimitPerDay] = useState("500");
+  const [clientLimitAvgMin, setClientLimitAvgMin] = useState("6");
+
+  useEffect(() => {
+    if (!clientSettingsTarget) return;
+    const eff = platformSnapshot.limits[clientOrgId];
+    if (!eff) return;
+    setClientLimitConcurrent(String(eff.concurrent));
+    setClientLimitPer10(String(eff.per10Min));
+    setClientLimitPer30(String(eff.per30Min));
+    setClientLimitPerDay(String(eff.perDay));
+    setClientLimitAvgMin(String(Math.max(1, Math.round(eff.avgCallAlertSec / 60))));
+  }, [clientSettingsTarget, clientOrgId, platformSnapshot.limits]);
   const navigate = useNavigate();
   const location = useLocation();
   const { tab: urlTab, subtab: urlSubtab } = useParams<{ tab?: string; subtab?: string }>();
@@ -4465,6 +4489,16 @@ export default function Settings() {
           </span>
         ),
       },
+      {
+        id: "numberType",
+        header: "Type",
+        minWidth: "90px",
+        render: (routing) => (
+          <span className="text-xs font-medium text-fg-secondary whitespace-nowrap">
+            {routing.isTest || routing.provider === "MantraAssist" ? "Default" : "Custom"}
+          </span>
+        ),
+      },
       ...(numbersDirectionTab === "outbound"
         ? [
           {
@@ -4660,6 +4694,11 @@ export default function Settings() {
       }
       return [
         {
+          label: "Settings",
+          icon: <Sliders className="w-3.5 h-3.5" />,
+          onClick: (row) => setClientSettingsTarget(row),
+        },
+        {
           label: "Test call",
           icon: <Phone className="w-3.5 h-3.5" />,
           onClick: (row) => {
@@ -4776,6 +4815,139 @@ export default function Settings() {
           defaultRowsPerPage={20}
           emptyMessage={`No ${numbersDirectionTab} phone numbers found.`}
         />
+
+        {/* Client-side Number Call Limits Settings Drawer (capped at Admin upper limits) */}
+        <DrawerShell
+          isOpen={!!clientSettingsTarget}
+          onClose={() => setClientSettingsTarget(null)}
+          title="Number Settings"
+          subtitle={
+            clientSettingsTarget
+              ? `${clientSettingsTarget.phoneNumber} · ${clientSettingsTarget.provider}`
+              : undefined
+          }
+          width="max-w-md"
+          zIndex={700}
+          bodyClassName="p-5 space-y-4 bg-surface-subtle/40"
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setClientSettingsTarget(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const isWhole = (v: string) => /^\d+$/.test(v.trim()) && Number(v.trim()) >= 1;
+                  if (
+                    !isWhole(clientLimitConcurrent) ||
+                    !isWhole(clientLimitPer10) ||
+                    !isWhole(clientLimitPer30) ||
+                    !isWhole(clientLimitPerDay) ||
+                    !isWhole(clientLimitAvgMin)
+                  ) {
+                    toast.error("Enter whole numbers of 1 or more.");
+                    return;
+                  }
+                  const res = setClientLimits(clientOrgId, {
+                    concurrent: Number(clientLimitConcurrent),
+                    per10Min: Number(clientLimitPer10),
+                    per30Min: Number(clientLimitPer30),
+                    perDay: Number(clientLimitPerDay),
+                    avgCallAlertSec: Number(clientLimitAvgMin) * 60,
+                  });
+                  if (!res.ok) {
+                    toast.error(res.error || "Cannot exceed organization upper limit.");
+                    return;
+                  }
+                  toast.success("Call limits updated. Excess calls will move to queue.");
+                  setClientSettingsTarget(null);
+                }}
+              >
+                Save Settings
+              </Button>
+            </div>
+          }
+        >
+          {clientSettingsTarget && (() => {
+            const upper = platformSnapshot.adminLimits[clientOrgId] ?? platformSnapshot.limits[clientOrgId];
+            return (
+              <div className="space-y-4 text-xs">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-fg-secondary">Concurrent calls</label>
+                    <span className="text-[11px] font-mono text-fg-muted">Max {upper.concurrent}</span>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={upper.concurrent}
+                    value={clientLimitConcurrent}
+                    onChange={(e) => setClientLimitConcurrent(e.target.value)}
+                    className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-fg-secondary">Calls per 10 min</label>
+                    <span className="text-[11px] font-mono text-fg-muted">Max {upper.per10Min}</span>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={upper.per10Min}
+                    value={clientLimitPer10}
+                    onChange={(e) => setClientLimitPer10(e.target.value)}
+                    className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-fg-secondary">Calls per 30 min</label>
+                    <span className="text-[11px] font-mono text-fg-muted">Max {upper.per30Min}</span>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={upper.per30Min}
+                    value={clientLimitPer30}
+                    onChange={(e) => setClientLimitPer30(e.target.value)}
+                    className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-fg-secondary">Max calls per day</label>
+                    <span className="text-[11px] font-mono text-fg-muted">Max {upper.perDay}</span>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={upper.perDay}
+                    value={clientLimitPerDay}
+                    onChange={(e) => setClientLimitPerDay(e.target.value)}
+                    className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-fg-secondary">Average call time alert (min)</label>
+                    <span className="text-[11px] font-mono text-fg-muted">
+                      Max {Math.round(upper.avgCallAlertSec / 60)}m
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.round(upper.avgCallAlertSec / 60)}
+                    value={clientLimitAvgMin}
+                    onChange={(e) => setClientLimitAvgMin(e.target.value)}
+                    className="w-full text-xs p-2.5 bg-surface border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+                  />
+                </div>
+              </div>
+            );
+          })()}
+        </DrawerShell>
       </div>
     );
   };

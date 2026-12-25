@@ -30,6 +30,11 @@ import {
   BASELINE_ORG_TELEMETRY,
 } from "../../../lib/callsAnalyticsService";
 import { useOrganization } from "../../context/OrganizationContext";
+import MetricCapsuleRow from "../../components/ui/MetricCapsuleRow";
+import { SCENARIO_ORGANIZATIONS } from "../../../lib/platform/organizations";
+import { callMetrics, orgUsage } from "../../../lib/platform/metrics";
+import { buildCallChartBuckets } from "../../../lib/platform/callsView";
+import { usePlatformSnapshot } from "../../../lib/platform/store";
 import {
   PhoneCall,
   Clock,
@@ -54,6 +59,9 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  Legend,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -69,6 +77,25 @@ type SortMode = "total" | "inbound" | "outbound" | "alpha";
 
 export default function AdminAnalyticsCalls() {
   const { organizations } = useOrganization();
+  const platformSnapshot = usePlatformSnapshot();
+
+  const productMetrics7d = useMemo(
+    () => callMetrics(platformSnapshot, "7d"),
+    [platformSnapshot]
+  );
+  const productBuckets7d = useMemo(
+    () => buildCallChartBuckets(platformSnapshot.calls, "7d", platformSnapshot.now),
+    [platformSnapshot]
+  );
+  const productOrgLimitsSummary = useMemo(
+    () =>
+      SCENARIO_ORGANIZATIONS.map((org) => ({
+        org,
+        usage: orgUsage(platformSnapshot, org.id),
+        calls7d: callMetrics(platformSnapshot, "7d", org.id),
+      })),
+    [platformSnapshot]
+  );
 
   // ── Filters State ──
   const [dateRange, setDateRange] = useState<"7d" | "30d" | "90d" | "custom">("30d");
@@ -980,6 +1007,131 @@ export default function AdminAnalyticsCalls() {
             emptyMessage="No organizational telemetry records match the current filter selection."
             isLoading={isLoading}
           />
+        </div>
+
+        {/* ── 6. Product-Level Call Usage & Concurrency (from Platform Call Data) ── */}
+        <div className="space-y-4 pt-2 border-t border-line">
+          <div>
+            <h3
+              className="text-sm font-bold text-fg-alt"
+              style={{ fontFamily: "Outfit, sans-serif" }}
+            >
+              Platform Call Concurrency &amp; Queue Usage (Last 7 Days)
+            </h3>
+            <p className="text-xs text-fg-muted-alt">
+              Live product-level call volume, peak concurrency, queued calls, and per-organization limit utilization
+            </p>
+          </div>
+
+          <MetricCapsuleRow
+            items={[
+              {
+                id: "prod-total-7d",
+                label: "Total Calls (7d)",
+                value: productMetrics7d.total.toLocaleString(),
+                subLabel: `${productMetrics7d.outbound} out · ${productMetrics7d.inbound} in`,
+                icon: <PhoneCall className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "prod-live-now",
+                label: "Live Now",
+                value: productMetrics7d.live,
+                subLabel: "In progress across orgs",
+                icon: <TrendingUp className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "prod-peak-concurrency",
+                label: "Peak Concurrency (7d)",
+                value: productMetrics7d.peakConcurrency,
+                subLabel: `${productMetrics7d.overLimit} over-limit`,
+                icon: <BarChart2 className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "prod-queued",
+                label: "Queued Now",
+                value: productMetrics7d.queued,
+                subLabel: "Waiting for capacity",
+                icon: <Clock className="w-3.5 h-3.5" />,
+              },
+            ]}
+            gridClassName="grid-cols-2 lg:grid-cols-4"
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Platform Calls by Day (Inbound vs Outbound)
+              </h4>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={productBuckets7d} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--fg-muted)" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} axisLine={false} tickLine={false} />
+                    <ChartTooltip />
+                    <Legend wrapperStyle={{ fontSize: "11px" }} />
+                    <Bar dataKey="outbound" name="Outbound" fill="var(--primary-600-alt)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="inbound" name="Inbound" fill="var(--accent-violet-500-alt)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Platform Peak Concurrency by Day
+              </h4>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={productBuckets7d} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--fg-muted)" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} axisLine={false} tickLine={false} />
+                    <ChartTooltip />
+                    <Line type="linear" dataKey="peakConcurrency" name="Peak concurrency" stroke="var(--primary-600-alt)" strokeWidth={2} dot={{ r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
+              Organization Concurrency &amp; Queue Utilization
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {productOrgLimitsSummary.map(({ org, usage, calls7d }) => {
+                const maxConc = usage.limits?.concurrent ?? 10;
+                const pct = Math.min(100, Math.round((usage.usage.concurrent / maxConc) * 100));
+                return (
+                  <div key={org.id} className="p-3 bg-surface-subtle border border-line-alt rounded-xl space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-fg truncate">{org.name}</span>
+                      <span className="font-mono text-[11px] font-bold text-fg-secondary tabular-nums">
+                        {usage.usage.concurrent} / {maxConc}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          usage.health === "at_limit"
+                            ? "bg-danger-500"
+                            : usage.health === "warning"
+                              ? "bg-warning-fg-500"
+                              : "bg-brand"
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-fg-muted font-mono tabular-nums">
+                      <span>7d calls: {calls7d.total}</span>
+                      <span>Queued: {usage.queued}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

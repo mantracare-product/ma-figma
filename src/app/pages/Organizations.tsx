@@ -77,6 +77,7 @@ import {
   PLAN_CATEGORIES,
   INITIAL_INDUSTRY_PLANS,
 } from "../../lib/plansBillingStore";
+import { withScenarioOrganizations } from "../../lib/platform/organizations";
 import {
   COUNTRIES,
   INDUSTRY_OPTIONS,
@@ -367,7 +368,7 @@ export default function Organizations() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const sanitized = sanitizeOrgList(parsed);
+          const sanitized = sanitizeOrgList(withScenarioOrganizations(parsed));
           localStorage.setItem("mantra_organizations_v1", JSON.stringify(sanitized));
           return sanitized;
         }
@@ -461,8 +462,9 @@ export default function Organizations() {
           2
         ),
       ];
-      localStorage.setItem("mantra_organizations_v1", JSON.stringify(initial));
-      return initial;
+      const seeded = sanitizeOrgList(withScenarioOrganizations(initial));
+      localStorage.setItem("mantra_organizations_v1", JSON.stringify(seeded));
+      return seeded;
     } catch {
       return [];
     }

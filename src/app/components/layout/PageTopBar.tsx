@@ -73,6 +73,8 @@ export interface PrimaryActionConfig {
 export interface PageTopBarProps {
   // Left Dynamics: Modes, Sections, Fields or custom left elements
   leftElement?: ReactNode;
+  /** Show leftElement before the modes. On mobile, also set data-mtb-first on it. */
+  leftElementFirst?: boolean;
   modes?: TopBarMode[];
   activeMode?: string;
   onModeChange?: (modeId: string) => void;
@@ -121,6 +123,7 @@ export interface PageTopBarProps {
 
 export function PageTopBar({
   leftElement,
+  leftElementFirst,
   modes,
   activeMode,
   onModeChange,
@@ -255,6 +258,7 @@ export function PageTopBar({
         {/* ── Left Dynamics (Modes / Sections / Fields Segment) ── */}
         {(leftElement || (modes && modes.length > 0)) && (
           <div className="flex items-center gap-1.5 shrink-0">
+            {leftElementFirst && leftElement}
             {modes && modes.length > 0 && (
               <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5">
                 {modes.map((mode) => {
@@ -290,7 +294,7 @@ export function PageTopBar({
               </div>
             )}
 
-            {leftElement}
+            {!leftElementFirst && leftElement}
           </div>
         )}
 

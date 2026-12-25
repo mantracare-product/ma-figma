@@ -194,6 +194,8 @@ export interface Process {
   isDefaultWorkflow?: boolean;
   /** Appointment workflows only: "Show Non-Booked Appointments" toggle. Stored only. */
   showNonBookedAppointments?: boolean;
+  /** Allow clients to book appointments through this workflow. */
+  allowAppointmentBooking?: boolean;
   /** Invoice workflows only: allow collecting payments in installments. */
   allowInstallments?: boolean;
   /** Invoice workflows only: total number of installments (e.g., 2, 3, 4...). */

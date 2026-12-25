@@ -43,6 +43,17 @@ import {
   recordRevealSecretAudit,
 } from "../../../lib/telephonyAdminStore";
 import { useOrganization } from "../../context/OrganizationContext";
+import { Switch } from "../../components/ui/switch";
+import { SCENARIO_ORGANIZATIONS } from "../../../lib/platform/organizations";
+import { orgUsage } from "../../../lib/platform/metrics";
+import {
+  assignNumber as assignPlatformNumber,
+  releaseNumber as releasePlatformNumber,
+  setDefaultSettings,
+  updateNumberConfig,
+  usePlatformSnapshot,
+} from "../../../lib/platform/store";
+import type { DefaultNumberSettings, PlatformNumber } from "../../../lib/platform/types";
 import { exportToCsv } from "../../../lib/productAnalyticsStore";
 import {
   Radio,
@@ -90,6 +101,12 @@ export default function AdminTelephony() {
   const { providers, refresh: refreshProviders } = useAdminTelephonyProviders();
   const { phoneNumbers, refresh: refreshNumbers } = useAdminPhoneNumbers();
   const { organizations } = useOrganization();
+  const platformSnapshot = usePlatformSnapshot();
+  const [showDefaultSettingsDrawer, setShowDefaultSettingsDrawer] = useState(false);
+  const [defaultDraft, setDefaultDraft] = useState<DefaultNumberSettings>(() => platformSnapshot.defaultSettings);
+  React.useEffect(() => {
+    setDefaultDraft(platformSnapshot.defaultSettings);
+  }, [platformSnapshot.defaultSettings]);
 
   // ─────────────────────────────────────────────────────────────
   // PROVIDERS TAB STATE & HANDLERS
@@ -209,7 +226,7 @@ export default function AdminTelephony() {
   }, [providers, providerSearch]);
 
   // ─────────────────────────────────────────────────────────────
-  // NUMBERS TAB STATE & HANDLERS
+  // NUMBERS TAB STATE & HANDLERS (synced with platformSnapshot.numbers)
   // ─────────────────────────────────────────────────────────────
   const [numbersSearchQuery, setNumbersSearchQuery] = useState("");
   const [providerFilter, setProviderFilter] = useState("all");
@@ -217,11 +234,11 @@ export default function AdminTelephony() {
   const [countryFilter, setCountryFilter] = useState("all");
 
   // Assign Modal State
-  const [numberToAssign, setNumberToAssign] = useState<PhoneNumberItem | null>(null);
+  const [platformNumberToAssign, setPlatformNumberToAssign] = useState<PlatformNumber | null>(null);
   const [targetOrgId, setTargetOrgId] = useState("");
 
   // Edit Target Countries Modal
-  const [numberForTargetCountries, setNumberForTargetCountries] = useState<PhoneNumberItem | null>(null);
+  const [platformNumberForCountries, setPlatformNumberForCountries] = useState<PlatformNumber | null>(null);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
 
   // Add Number Drawer
@@ -232,71 +249,91 @@ export default function AdminTelephony() {
   const [newNumType, setNewNumType] = useState<PhoneNumberType>("Local");
   const [newNumTargets, setNewNumTargets] = useState<string[]>(["US", "CA"]);
 
-  // Unique country list from phone numbers
+  const allOrgsForLookup = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; orgCode: string }>();
+    for (const o of SCENARIO_ORGANIZATIONS) {
+      map.set(o.id, { id: o.id, name: o.name, orgCode: o.orgCode });
+    }
+    for (const o of organizations) {
+      if (!map.has(o.id)) {
+        map.set(o.id, { id: o.id, name: o.name, orgCode: o.orgCode || "ORG-0001" });
+      }
+    }
+    return Array.from(map.values());
+  }, [organizations]);
+
+  const orgLookup = useMemo(
+    () => new Map(allOrgsForLookup.map((o) => [o.id, o])),
+    [allOrgsForLookup]
+  );
+
+  const activePlatformNumbers = useMemo(
+    () => platformSnapshot.numbers.filter((n) => !n.releasedAt),
+    [platformSnapshot.numbers]
+  );
+
   const uniqueCountries = useMemo(() => {
     const set = new Set<string>();
-    phoneNumbers.forEach((p) => {
+    activePlatformNumbers.forEach((p) => {
       if (p.country) set.add(p.country);
     });
     return Array.from(set);
-  }, [phoneNumbers]);
+  }, [activePlatformNumbers]);
 
-  const filteredPhoneNumbers = useMemo(() => {
-    return phoneNumbers.filter((item) => {
-      if (item.status === "Released") return false;
-
+  const filteredPlatformNumbers = useMemo(() => {
+    return activePlatformNumbers.filter((item) => {
       if (providerFilter !== "all" && item.provider !== providerFilter) return false;
       if (countryFilter !== "all" && item.country !== countryFilter) return false;
       if (orgFilter !== "all") {
-        if (orgFilter === "unassigned" && item.status !== "Unassigned") return false;
-        if (orgFilter !== "unassigned" && item.assignedOrgId !== orgFilter) return false;
+        if (orgFilter === "unassigned" && item.orgId !== null) return false;
+        if (orgFilter !== "unassigned" && item.orgId !== orgFilter) return false;
       }
 
       if (numbersSearchQuery.trim()) {
         const q = numbersSearchQuery.toLowerCase();
-        const matchNum = item.number.toLowerCase().includes(q) || item.rawNumber.includes(q);
-        const matchOrg = item.assignedOrgName?.toLowerCase().includes(q) || false;
-        const matchCode = item.assignedOrgCode?.toLowerCase().includes(q) || false;
-        if (!matchNum && !matchOrg && !matchCode) return false;
+        const org = item.orgId ? orgLookup.get(item.orgId) : undefined;
+        const label = item.label || item.links.map((l) => l.name).join(" ");
+        const match = [item.number, item.provider, item.country, label, org?.name, org?.orgCode]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+        if (!match) return false;
       }
 
       return true;
     });
-  }, [phoneNumbers, providerFilter, countryFilter, orgFilter, numbersSearchQuery]);
+  }, [activePlatformNumbers, providerFilter, countryFilter, orgFilter, numbersSearchQuery, orgLookup]);
 
-  const handleConfirmAssignment = () => {
-    if (!numberToAssign || !targetOrgId) {
+  const handleConfirmPlatformAssignment = () => {
+    if (!platformNumberToAssign || !targetOrgId) {
       toast.error("Please select an organization");
       return;
     }
-
-    const org = organizations.find((o) => o.id === targetOrgId);
-    if (!org) return;
-
-    assignPhoneNumber(
-      numberToAssign.id,
-      org.id,
-      org.name,
-      org.orgCode || "ORG-0001",
-      "General AI Voice Line"
-    );
-    refreshNumbers();
-    setNumberToAssign(null);
-    toast.success(`Assigned ${numberToAssign.number} to ${org.name}`);
+    const res = assignPlatformNumber(platformNumberToAssign.id, targetOrgId);
+    if (!res.ok) {
+      toast.error(res.error || "Could not assign number");
+      return;
+    }
+    const org = orgLookup.get(targetOrgId);
+    toast.success(`Assigned ${platformNumberToAssign.number} to ${org?.name ?? targetOrgId}`);
+    setPlatformNumberToAssign(null);
   };
 
-  const handleConfirmTargetCountries = () => {
-    if (!numberForTargetCountries) return;
-    updateNumberTargetCountries(numberForTargetCountries.id, selectedCountries);
-    refreshNumbers();
-    setNumberForTargetCountries(null);
-    toast.success(`Updated target countries for ${numberForTargetCountries.number}`);
+  const handleConfirmPlatformCountries = () => {
+    if (!platformNumberForCountries) return;
+    updateNumberConfig(platformNumberForCountries.id, { targetCountries: selectedCountries });
+    toast.success(`Updated target countries for ${platformNumberForCountries.number}`);
+    setPlatformNumberForCountries(null);
   };
 
-  const handleReleaseNumber = (item: PhoneNumberItem) => {
-    if (confirm(`Release ${item.number} back to carrier (${item.provider})? This will detach it from all workflows.`)) {
-      releasePhoneNumber(item.id, "Administrative release from numbers inventory");
-      refreshNumbers();
+  const handleReleasePlatformNumber = (item: PlatformNumber) => {
+    if (confirm(`Release ${item.number} back to carrier (${item.provider})?`)) {
+      const res = releasePlatformNumber(item.id);
+      if (!res.ok) {
+        toast.error(res.blockers[0]?.message || "Cannot release number right now.");
+        return;
+      }
       toast.success(`Released ${item.number}`);
     }
   };
@@ -335,24 +372,27 @@ export default function AdminTelephony() {
       "Target Countries",
       "Status",
     ];
-    const rows = filteredPhoneNumbers.map((p) => [
-      `"${p.number}"`,
-      p.country,
-      p.provider,
-      p.assignedOrgCode || "—",
-      `"${(p.assignedOrgName || "—").replace(/"/g, '""')}"`,
-      `"${(p.targetCountries || [p.country]).join(", ")}"`,
-      p.status,
-    ]);
+    const rows = filteredPlatformNumbers.map((p) => {
+      const org = p.orgId ? orgLookup.get(p.orgId) : undefined;
+      return [
+        `"${p.number}"`,
+        p.country,
+        p.provider,
+        org?.orgCode || "—",
+        `"${(org?.name || "—").replace(/"/g, '""')}"`,
+        `"${(p.targetCountries || [p.country]).join(", ")}"`,
+        p.active === false ? "Inactive" : "Active",
+      ];
+    });
     exportToCsv("mantra-telephony-numbers", headers, rows);
-    toast.success(`Exported ${filteredPhoneNumbers.length} numbers to CSV`);
+    toast.success(`Exported ${filteredPlatformNumbers.length} numbers to CSV`);
   };
 
-  // Numbers Table Columns
-  const numberColumns: TableColumn<PhoneNumberItem>[] = [
+  // Numbers Table Columns (in sync with organization numbers table)
+  const platformNumberColumns: TableColumn<PlatformNumber>[] = [
     {
       key: "number",
-      header: "NUMBER",
+      header: "PHONE NUMBER",
       render: (row) => (
         <span className="font-mono font-bold text-fg-alt text-xs tabular-nums whitespace-nowrap">
           {row.number}
@@ -360,12 +400,11 @@ export default function AdminTelephony() {
       ),
     },
     {
-      key: "country",
-      header: "COUNTRY",
-      width: "80px",
+      key: "label",
+      header: "LABEL",
       render: (row) => (
-        <span className="text-xs font-semibold text-fg-secondary uppercase">
-          {row.country}
+        <span className="text-xs font-medium text-fg-soft whitespace-nowrap">
+          {row.label || row.links.map((l) => l.name).join(", ") || "—"}
         </span>
       ),
     },
@@ -379,30 +418,54 @@ export default function AdminTelephony() {
       ),
     },
     {
-      key: "orgCode",
-      header: "ORG ID",
-      width: "110px",
+      key: "numberSource",
+      header: "TYPE",
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
-          {row.assignedOrgCode || "—"}
+        <span className="text-xs font-medium text-fg-secondary whitespace-nowrap">
+          {row.numberSource === "custom" ? "Custom" : "Default"}
         </span>
       ),
     },
     {
+      key: "orgCode",
+      header: "ORG ID",
+      width: "110px",
+      render: (row) => {
+        const org = row.orgId ? orgLookup.get(row.orgId) : undefined;
+        return (
+          <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
+            {org?.orgCode || "—"}
+          </span>
+        );
+      },
+    },
+    {
       key: "orgName",
       header: "ORGANIZATION",
+      render: (row) => {
+        const org = row.orgId ? orgLookup.get(row.orgId) : undefined;
+        return (
+          <span
+            className="text-xs font-medium text-fg-alt truncate max-w-[170px] block"
+            title={org?.name || "Unassigned"}
+          >
+            {org?.name || "Unassigned"}
+          </span>
+        );
+      },
+    },
+    {
+      key: "priority",
+      header: "PRIORITY",
       render: (row) => (
-        <span
-          className="text-xs font-medium text-fg-alt truncate max-w-[170px] block"
-          title={row.assignedOrgName || "Unassigned"}
-        >
-          {row.assignedOrgName || "—"}
+        <span className="font-mono text-xs font-semibold text-fg-secondary tabular-nums">
+          {row.priority ?? 1}
         </span>
       ),
     },
     {
       key: "targetCountries",
-      header: "TARGET COUNTRIES",
+      header: "TARGETED COUNTRIES",
       render: (row) => {
         const countries = row.targetCountries || [row.country];
         const visible = countries.slice(0, 2);
@@ -413,7 +476,7 @@ export default function AdminTelephony() {
             {visible.map((c) => (
               <span
                 key={c}
-                className="px-1.5 py-0.5 rounded bg-primary-50 text-primary-fg-700 border border-primary-200/60 font-mono text-[10px] font-bold"
+                className="px-1.5 py-0.5 rounded bg-primary-50 text-primary-fg-700 border border-primary-200/60 text-[10px] font-bold"
               >
                 {c}
               </span>
@@ -429,29 +492,62 @@ export default function AdminTelephony() {
         );
       },
     },
+    {
+      key: "warning",
+      header: "WARNING",
+      render: (row) => {
+        if (!row.orgId) return <span className="text-[11px] text-fg-muted">—</span>;
+        const usage = orgUsage(platformSnapshot, row.orgId);
+        const queuedForNumber = platformSnapshot.calls.filter(
+          (c) => c.numberId === row.id && c.status === "Queued"
+        ).length;
+        const isAtLimit = usage.health === "at_limit" || queuedForNumber > 0;
+        return isAtLimit ? (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border bg-danger-50 border-danger-200/80 text-danger-fg-700 text-[11px] font-semibold whitespace-nowrap">
+            <AlertTriangle className="w-3 h-3 shrink-0" />
+            High volume · {queuedForNumber || usage.queued} queued
+          </span>
+        ) : (
+          <span className="text-[11px] font-medium text-fg-muted">Normal</span>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: "STATUS",
+      render: (row) => (
+        <Switch
+          checked={row.active !== false}
+          onCheckedChange={(checked) => {
+            updateNumberConfig(row.id, { active: checked });
+            toast.success(checked ? "Number activated" : "Number deactivated");
+          }}
+        />
+      ),
+    },
   ];
 
-  const numberRowActions: TableRowAction<PhoneNumberItem>[] = [
+  const platformNumberRowActions: TableRowAction<PlatformNumber>[] = [
     {
       label: "Assign Organization",
       icon: <Building2 className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => {
-        setNumberToAssign(item);
-        setTargetOrgId(item.assignedOrgId || organizations[0]?.id || "");
+        setPlatformNumberToAssign(item);
+        setTargetOrgId(item.orgId || allOrgsForLookup[0]?.id || "");
       },
     },
     {
       label: "Edit Target Countries",
       icon: <Globe className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       onClick: (item) => {
-        setNumberForTargetCountries(item);
+        setPlatformNumberForCountries(item);
         setSelectedCountries(item.targetCountries || [item.country]);
       },
     },
     {
       label: "Release Number",
       icon: <X className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
-      onClick: (item) => handleReleaseNumber(item),
+      onClick: (item) => handleReleasePlatformNumber(item),
     },
   ];
 
@@ -474,6 +570,18 @@ export default function AdminTelephony() {
               : "Search phone number, organization, or ORG ID..."
           }
           onExport={activeTab === "numbers" ? handleExportNumbersCsv : undefined}
+          secondaryActions={
+            activeTab === "numbers" ? (
+              <button
+                type="button"
+                onClick={() => setShowDefaultSettingsDrawer(true)}
+                className="h-[34px] px-3 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-semibold text-fg-secondary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                Default Settings
+              </button>
+            ) : undefined
+          }
           primaryAction={
             activeTab === "providers"
               ? {
@@ -529,7 +637,7 @@ export default function AdminTelephony() {
                     >
                       <option value="all">All Organizations</option>
                       <option value="unassigned">Unassigned Only</option>
-                      {organizations.map((org) => (
+                      {allOrgsForLookup.map((org) => (
                         <option key={org.id} value={org.id}>
                           {org.name}
                         </option>
@@ -764,10 +872,10 @@ export default function AdminTelephony() {
           <div className="space-y-4">
             {/* Standard Data Table */}
             <div className="w-full">
-              <TableComponent<PhoneNumberItem>
-                data={filteredPhoneNumbers}
-                columns={numberColumns}
-                rowActions={numberRowActions}
+              <TableComponent<PlatformNumber>
+                data={filteredPlatformNumbers}
+                columns={platformNumberColumns}
+                rowActions={platformNumberRowActions}
                 getRowId={(item) => item.id}
                 defaultRowsPerPage={20}
                 pageSizeOptions={[20, 50, 100]}
@@ -1026,14 +1134,14 @@ export default function AdminTelephony() {
           ASSIGN ORGANIZATION MODAL
       ───────────────────────────────────────────────────────────── */}
       <Modal
-        isOpen={!!numberToAssign}
-        onClose={() => setNumberToAssign(null)}
+        isOpen={!!platformNumberToAssign}
+        onClose={() => setPlatformNumberToAssign(null)}
         title="Assign Organization"
         maxWidth="md"
       >
         <div className="space-y-4">
           <p className="text-xs text-fg-tertiary">
-            Assign <span className="font-mono font-bold text-fg">{numberToAssign?.number}</span> ({numberToAssign?.provider}) to a tenant workspace.
+            Assign <span className="font-mono font-bold text-fg">{platformNumberToAssign?.number}</span> ({platformNumberToAssign?.provider}) to a tenant workspace.
           </p>
 
           <div>
@@ -1045,7 +1153,7 @@ export default function AdminTelephony() {
               onChange={(e) => setTargetOrgId(e.target.value)}
               className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
             >
-              {organizations.map((org) => (
+              {allOrgsForLookup.map((org) => (
                 <option key={org.id} value={org.id}>
                   {org.name} ({org.orgCode || "ORG"})
                 </option>
@@ -1056,14 +1164,14 @@ export default function AdminTelephony() {
           <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setNumberToAssign(null)}
+              onClick={() => setPlatformNumberToAssign(null)}
               className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
-              onClick={handleConfirmAssignment}
+              onClick={handleConfirmPlatformAssignment}
               className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Confirm Assignment
@@ -1076,19 +1184,19 @@ export default function AdminTelephony() {
           EDIT TARGET COUNTRIES MODAL
       ───────────────────────────────────────────────────────────── */}
       <Modal
-        isOpen={!!numberForTargetCountries}
-        onClose={() => setNumberForTargetCountries(null)}
+        isOpen={!!platformNumberForCountries}
+        onClose={() => setPlatformNumberForCountries(null)}
         title="Edit Target Countries"
         maxWidth="md"
       >
         <div className="space-y-4">
           <p className="text-xs text-fg-tertiary">
             Select the destination countries allowed for outbound and inbound routing on{" "}
-            <span className="font-mono font-bold text-fg">{numberForTargetCountries?.number}</span>.
+            <span className="font-mono font-bold text-fg">{platformNumberForCountries?.number}</span>.
           </p>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
-            {ALL_TARGET_COUNTRIES.map((c) => {
+            {["United States", "India", "United Kingdom", "Canada", "Australia", "Germany", "France", "Singapore"].map((c) => {
               const isSelected = selectedCountries.includes(c);
               return (
                 <button
@@ -1105,7 +1213,7 @@ export default function AdminTelephony() {
                       : "bg-surface border-line text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
-                  <span className="font-mono">{c}</span>
+                  <span>{c}</span>
                   {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                 </button>
               );
@@ -1115,14 +1223,14 @@ export default function AdminTelephony() {
           <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setNumberForTargetCountries(null)}
+              onClick={() => setPlatformNumberForCountries(null)}
               className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
-              onClick={handleConfirmTargetCountries}
+              onClick={handleConfirmPlatformCountries}
               className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Save Countries
@@ -1251,6 +1359,151 @@ export default function AdminTelephony() {
             </button>
           </div>
         </form>
+      </DrawerShell>
+
+      {/* Default Settings for New Numbers Drawer */}
+      <DrawerShell
+        isOpen={showDefaultSettingsDrawer}
+        onClose={() => setShowDefaultSettingsDrawer(false)}
+        title="Default Settings for New Numbers"
+        subtitle="Applied automatically whenever an organization buys or receives a new number"
+        width="max-w-md"
+        bodyClassName="p-5 space-y-4 bg-surface-subtle/40"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDefaultSettingsDrawer(false)}
+              className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const res = setDefaultSettings(defaultDraft);
+                if (!res.ok) {
+                  toast.error(res.error || "Could not save default settings.");
+                  return;
+                }
+                toast.success("Default settings for new numbers saved");
+                setShowDefaultSettingsDrawer(false);
+              }}
+              className="px-4 py-2 bg-emphasis hover:bg-scrim rounded-xl text-xs font-semibold text-fg-on-emphasis cursor-pointer shadow-xs"
+            >
+              Save Defaults
+            </button>
+          </div>
+        }
+      >
+        <div className="bg-surface border border-line-alt/90 rounded-xl p-4 shadow-xs space-y-3">
+          <div className="border-b border-line-subtle pb-2.5">
+            <h4 className="text-xs font-bold text-fg uppercase tracking-wider">Default Limits &amp; Priority</h4>
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-fg-muted block">Default priority</label>
+              <input
+                type="number"
+                min={1}
+                value={defaultDraft.priority}
+                onChange={(e) => setDefaultDraft((d) => ({ ...d, priority: Math.max(1, Number(e.target.value) || 1) }))}
+                className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-fg-muted block">Concurrent limit</label>
+              <input
+                type="number"
+                min={1}
+                value={defaultDraft.limits.concurrent}
+                onChange={(e) =>
+                  setDefaultDraft((d) => ({
+                    ...d,
+                    limits: { ...d.limits, concurrent: Math.max(1, Number(e.target.value) || 1) },
+                  }))
+                }
+                className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-fg-muted block">Calls per 10 min</label>
+              <input
+                type="number"
+                min={1}
+                value={defaultDraft.limits.per10Min}
+                onChange={(e) =>
+                  setDefaultDraft((d) => ({
+                    ...d,
+                    limits: { ...d.limits, per10Min: Math.max(1, Number(e.target.value) || 1) },
+                  }))
+                }
+                className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-fg-muted block">Calls per 30 min</label>
+              <input
+                type="number"
+                min={1}
+                value={defaultDraft.limits.per30Min}
+                onChange={(e) =>
+                  setDefaultDraft((d) => ({
+                    ...d,
+                    limits: { ...d.limits, per30Min: Math.max(1, Number(e.target.value) || 1) },
+                  }))
+                }
+                className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+              />
+            </div>
+            <div className="col-span-2 space-y-1">
+              <label className="text-[11px] font-semibold text-fg-muted block">Max calls per day</label>
+              <input
+                type="number"
+                min={1}
+                value={defaultDraft.limits.perDay}
+                onChange={(e) =>
+                  setDefaultDraft((d) => ({
+                    ...d,
+                    limits: { ...d.limits, perDay: Math.max(1, Number(e.target.value) || 1) },
+                  }))
+                }
+                className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl font-mono tabular-nums font-semibold"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-surface border border-line-alt/90 rounded-xl p-4 shadow-xs space-y-2.5">
+          <div className="border-b border-line-subtle pb-2.5">
+            <h4 className="text-xs font-bold text-fg uppercase tracking-wider">Default Rotation</h4>
+          </div>
+          <label className="flex items-center justify-between p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-xs">
+            <span className="text-fg-secondary font-medium">Add new numbers to rotation by default</span>
+            <Switch
+              checked={defaultDraft.inRotation}
+              onCheckedChange={(checked) => setDefaultDraft((d) => ({ ...d, inRotation: checked }))}
+            />
+          </label>
+          <label className="flex items-center justify-between p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-xs">
+            <span className="text-fg-secondary font-medium">Enable rotation on new organizations</span>
+            <Switch
+              checked={defaultDraft.rotation.enabled}
+              onCheckedChange={(checked) =>
+                setDefaultDraft((d) => ({ ...d, rotation: { ...d.rotation, enabled: checked } }))
+              }
+            />
+          </label>
+          <label className="flex items-center justify-between p-2.5 bg-surface-subtle border border-line-alt rounded-xl text-xs">
+            <span className="text-fg-secondary font-medium">Auto-replace flagged numbers</span>
+            <Switch
+              checked={defaultDraft.rotation.autoReplace}
+              onCheckedChange={(checked) =>
+                setDefaultDraft((d) => ({ ...d, rotation: { ...d.rotation, autoReplace: checked } }))
+              }
+            />
+          </label>
+        </div>
       </DrawerShell>
     </div>
   );
