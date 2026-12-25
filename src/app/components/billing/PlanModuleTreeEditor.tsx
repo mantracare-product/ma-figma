@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import React, { useMemo, useState, useRef, useEffect } from "react";
+import { ChevronDown, Globe, Check } from "lucide-react";
 import PremiumSelect from "../ui/PremiumSelect";
 import {
   computeEffective,
@@ -9,13 +9,15 @@ import {
   type ModuleTreeNode,
   type TriState,
 } from "../../../lib/planModuleTree";
-import { isModuleOfferedForIndustry } from "../../../lib/plansBillingStore";
+import { isModuleOfferedForIndustry, SUPPORTED_COUNTRIES } from "../../../lib/plansBillingStore";
 
 interface Props {
   tree: ModuleTreeNode[];
   access: ModuleAccessMap;
   industryCategory?: string;
   onChange: (next: ModuleAccessMap) => void;
+  countryScope?: Record<string, string[]>;
+  onCountryScopeChange?: (next: Record<string, string[]>) => void;
 }
 
 const LABEL: Record<TriState, string> = { yes: "Yes", no: "No", inherit: "Inherit" };
@@ -26,11 +28,117 @@ export default function PlanModuleTreeEditor({
   access,
   industryCategory = "All",
   onChange,
+  countryScope = {},
+  onCountryScopeChange,
 }: Props) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [availabilityOverrides, setAvailabilityOverrides] = useState<Record<string, boolean>>({});
+  const [openCountryKey, setOpenCountryKey] = useState<string | null>(null);
+  const countryDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openCountryKey) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (countryDropdownRef.current && !countryDropdownRef.current.contains(e.target as Node)) {
+        setOpenCountryKey(null);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [openCountryKey]);
+
   const effective = useMemo(() => computeEffective(tree, access), [tree, access]);
   const gated = useMemo(() => computeEffectiveGated(tree, access), [tree, access]);
+
+  const availableCountries = useMemo(
+    () => Array.from(new Set(SUPPORTED_COUNTRIES.map((c) => c.country))),
+    []
+  );
+
+  const toggleCountryForNode = (nodeKey: string, countryName: string) => {
+    if (!onCountryScopeChange) return;
+    const current = countryScope[nodeKey] || [];
+    const exists = current.includes(countryName);
+    const nextList = exists ? current.filter((c) => c !== countryName) : [...current, countryName];
+    const next = { ...countryScope };
+    if (nextList.length === 0) {
+      delete next[nodeKey];
+    } else {
+      next[nodeKey] = nextList;
+    }
+    onCountryScopeChange(next);
+  };
+
+  const setAllCountriesForNode = (nodeKey: string) => {
+    if (!onCountryScopeChange) return;
+    const next = { ...countryScope };
+    delete next[nodeKey];
+    onCountryScopeChange(next);
+  };
+
+  const renderCountryScopeSelect = (node: ModuleTreeNode) => {
+    const selected = countryScope[node.key] || [];
+    const isAll = selected.length === 0;
+    const label = isAll
+      ? "All Countries"
+      : selected.length === 1
+      ? selected[0]
+      : `${selected.length} countries`;
+    const isDropdownOpen = openCountryKey === node.key;
+
+    return (
+      <div className="relative" ref={isDropdownOpen ? countryDropdownRef : undefined}>
+        <button
+          type="button"
+          onClick={() => setOpenCountryKey(isDropdownOpen ? null : node.key)}
+          className="w-full h-7 px-2 rounded-lg border border-line bg-surface hover:border-line-strong flex items-center justify-between gap-1 text-[11px] font-medium text-fg-secondary cursor-pointer transition-colors"
+          title={isAll ? "Available in all countries" : selected.join(", ")}
+        >
+          <span className="flex items-center gap-1 truncate">
+            <Globe className="w-3 h-3 text-fg-muted shrink-0" />
+            <span className="truncate">{label}</span>
+          </span>
+          <ChevronDown className="w-3 h-3 text-fg-muted shrink-0" />
+        </button>
+
+        {isDropdownOpen && (
+          <div className="absolute right-0 mt-1 w-48 max-h-56 overflow-y-auto rounded-xl border border-line bg-surface shadow-lg z-40 p-1 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => setAllCountriesForNode(node.key)}
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer transition-colors ${
+                isAll
+                  ? "bg-primary-50/70 text-brand-fg font-semibold"
+                  : "text-fg-secondary hover:bg-surface-subtle"
+              }`}
+            >
+              <span>All Countries</span>
+              {isAll && <Check className="w-3 h-3 text-brand-fg" />}
+            </button>
+            <div className="border-t border-line-subtle my-0.5" />
+            {availableCountries.map((country) => {
+              const checked = selected.includes(country);
+              return (
+                <button
+                  key={country}
+                  type="button"
+                  onClick={() => toggleCountryForNode(node.key, country)}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer transition-colors ${
+                    checked
+                      ? "bg-primary-50/60 text-brand-fg font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
+                  }`}
+                >
+                  <span className="truncate">{country}</span>
+                  {checked && <Check className="w-3 h-3 text-brand-fg shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const toggle = (key: string) => setExpanded((p) => ({ ...p, [key]: !p[key] }));
 
@@ -201,6 +309,9 @@ export default function PlanModuleTreeEditor({
           <td className="py-1.5 px-2 w-[115px]">
             {renderAvailableSelect(node, offeredInIndustry)}
           </td>
+          <td className="py-1.5 px-2 w-[155px]">
+            {renderCountryScopeSelect(node)}
+          </td>
         </tr>
         {hasChildren &&
           isOpen &&
@@ -232,6 +343,12 @@ export default function PlanModuleTreeEditor({
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Available
+              </th>
+              <th
+                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-fg-on-emphasis"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                Country Scope
               </th>
             </tr>
           </thead>

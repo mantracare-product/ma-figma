@@ -39,6 +39,9 @@ export interface FeatureUpgradeCmsEntry {
   routeKey?: string;
   featureKey?: string;
   featureName: string;
+  marketingName?: string;
+  featureCategoryId?: string;
+  featureCategoryName?: string;
   headerTitle?: string;
   headerDescription?: string;
   headerImageUrl?: string;
@@ -1582,4 +1585,345 @@ export function parseFeatureUpgradesFromCsv(
       bullets: allPoints.map((p) => p.title),
     };
   });
+}
+
+// ── Feature Categories Store ────────────────────────────────────────────────
+
+export interface FeatureCategoryItem {
+  id: string;
+  name: string;
+  description?: string;
+  isActive: boolean;
+  linkedFeatureKeys?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+const FEATURE_CATEGORIES_STORAGE_KEY = "mantra_feature_categories_v1";
+const FEATURE_CATEGORIES_SEED_V2_KEY = "mantra_feature_categories_seeded_v2";
+const FEATURE_CATEGORIES_EVENT = "mantra-feature-categories-changed";
+
+export const INITIAL_FEATURE_CATEGORIES: FeatureCategoryItem[] = [
+  {
+    id: "fcat-ai-automation",
+    name: "AI & Automation",
+    description: "AI voice agents, AI scribe, workflows, and automated triggers.",
+    isActive: true,
+    linkedFeatureKeys: ["scribe", "workflows", "automations", "reports"],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fcat-communication",
+    name: "Communication & Telephony",
+    description: "Calls, WhatsApp, SMS, Email, and multi-channel messaging.",
+    isActive: true,
+    linkedFeatureKeys: [
+      "telephony",
+      "telephony.Import via CSV",
+      "telephony.Add number",
+      "telephony.Buy number",
+      "messaging",
+      "messaging.whatsapp",
+      "messaging.whatsapp.Agent",
+      "messaging.whatsapp.Templates",
+      "messaging.sms",
+      "messaging.sms.Agent",
+      "messaging.sms.Templates",
+      "messaging.email",
+      "messaging.email.Agent",
+      "messaging.email.Templates",
+      "messaging.website",
+      "messaging.companion",
+      "messaging.team-chat",
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fcat-crm-intake",
+    name: "CRM & Patient Intake",
+    description: "Contacts, custom fields, forms, and onboarding pipelines.",
+    isActive: true,
+    linkedFeatureKeys: [
+      "overview",
+      "clients",
+      "clients.Import via CSV",
+      "clients.Import via webhook",
+      "clients.Documents",
+      "process",
+      "tasks",
+      "documents",
+      "knowledge",
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fcat-billing-rcm",
+    name: "Billing & RCM",
+    description: "Invoicing, payments, insurance claims, and eligibility verification.",
+    isActive: true,
+    linkedFeatureKeys: ["billing", "invoices", "payments", "claims", "settings.billing"],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fcat-scheduling",
+    name: "Scheduling & Services",
+    description: "Appointments, calendars, reminders, and service catalogs.",
+    isActive: true,
+    linkedFeatureKeys: ["appointments", "services"],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "fcat-integrations",
+    name: "Integrations & Platform",
+    description: "EHR, CRM, telephony providers, roles, and audit logs.",
+    isActive: true,
+    linkedFeatureKeys: [
+      "settings",
+      "settings.organization",
+      "settings.team",
+      "settings.sections-fields",
+      "settings.integrations",
+      "settings.integrations.telephony",
+      "settings.integrations.ehr",
+      "settings.integrations.crm",
+      "settings.integrations.mailbox",
+      "settings.integrations.sms",
+      "settings.integrations.marketing",
+      "settings.ai-voices-models",
+      "settings.ai-receptionist",
+      "settings.audit-logs",
+      "settings.notifications",
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  },
+];
+
+export function getStoredFeatureCategories(): FeatureCategoryItem[] {
+  try {
+    const raw = localStorage.getItem(FEATURE_CATEGORIES_STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(FEATURE_CATEGORIES_STORAGE_KEY, JSON.stringify(INITIAL_FEATURE_CATEGORIES));
+      localStorage.setItem(FEATURE_CATEGORIES_SEED_V2_KEY, "1");
+      return INITIAL_FEATURE_CATEGORIES;
+    }
+    const parsed: FeatureCategoryItem[] = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      localStorage.setItem(FEATURE_CATEGORIES_STORAGE_KEY, JSON.stringify(INITIAL_FEATURE_CATEGORIES));
+      localStorage.setItem(FEATURE_CATEGORIES_SEED_V2_KEY, "1");
+      return INITIAL_FEATURE_CATEGORIES;
+    }
+    if (!localStorage.getItem(FEATURE_CATEGORIES_SEED_V2_KEY)) {
+      const byId = new Map(parsed.map((c) => [c.id, c]));
+      INITIAL_FEATURE_CATEGORIES.forEach((seed) => {
+        const existing = byId.get(seed.id);
+        if (!existing) {
+          byId.set(seed.id, seed);
+        } else {
+          const mergedKeys = Array.from(
+            new Set([...(existing.linkedFeatureKeys || []), ...(seed.linkedFeatureKeys || [])])
+          );
+          byId.set(seed.id, { ...existing, linkedFeatureKeys: mergedKeys });
+        }
+      });
+      const merged = Array.from(byId.values());
+      localStorage.setItem(FEATURE_CATEGORIES_STORAGE_KEY, JSON.stringify(merged));
+      localStorage.setItem(FEATURE_CATEGORIES_SEED_V2_KEY, "1");
+      return merged;
+    }
+    return parsed;
+  } catch {
+    return INITIAL_FEATURE_CATEGORIES;
+  }
+}
+
+export function saveFeatureCategory(item: FeatureCategoryItem): FeatureCategoryItem[] {
+  const current = getStoredFeatureCategories();
+  const idx = current.findIndex((c) => c.id === item.id);
+  const next =
+    idx >= 0
+      ? current.map((c, i) => (i === idx ? { ...item, updatedAt: new Date().toISOString() } : c))
+      : [{ ...item, updatedAt: new Date().toISOString() }, ...current];
+  try {
+    localStorage.setItem(FEATURE_CATEGORIES_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(FEATURE_CATEGORIES_EVENT));
+  } catch {
+    // ignore storage quota errors
+  }
+  return next;
+}
+
+export function deleteFeatureCategory(id: string): FeatureCategoryItem[] {
+  const current = getStoredFeatureCategories();
+  const next = current.filter((c) => c.id !== id);
+  try {
+    localStorage.setItem(FEATURE_CATEGORIES_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(FEATURE_CATEGORIES_EVENT));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+export function useFeatureCategories() {
+  const [categories, setCategories] = useState<FeatureCategoryItem[]>(() => getStoredFeatureCategories());
+
+  useEffect(() => {
+    const refresh = () => setCategories(getStoredFeatureCategories());
+    window.addEventListener(FEATURE_CATEGORIES_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(FEATURE_CATEGORIES_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  const upsertCategory = useCallback((item: FeatureCategoryItem) => {
+    setCategories(saveFeatureCategory(item));
+  }, []);
+
+  const removeCategory = useCallback((id: string) => {
+    setCategories(deleteFeatureCategory(id));
+  }, []);
+
+  return { categories, upsertCategory, removeCategory };
+}
+
+// ── Feature Catalog Nodes Store ─────────────────────────────────────────────
+
+export type CatalogNodeKind = "module" | "submodule" | "feature" | "integration";
+
+export interface FeatureCatalogNode {
+  key: string;
+  name: string;
+  marketingName?: string;
+  featureCategoryId?: string;
+  featureCategoryName?: string;
+  kind: CatalogNodeKind;
+  parentKey?: string;
+  linkedModule?: string;
+  featureSwitch?: string;
+  isDefault: boolean;
+  isGated: boolean;
+  isActive: boolean;
+  isCustom?: boolean;
+  updatedAt: string;
+}
+
+const FEATURE_CATALOG_STORAGE_KEY = "mantra_feature_catalog_nodes_v1";
+const FEATURE_CATALOG_EVENT = "mantra-feature-catalog-nodes-changed";
+
+const DEFAULT_CATALOG_DISPLAY_SEEDS: Record<string, { marketingName: string; featureCategoryId: string; featureCategoryName: string }> = {
+  overview: { marketingName: "Practice Command Dashboard", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  clients: { marketingName: "Smart Contacts & Patient CRM", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  "clients.Import via CSV": { marketingName: "Bulk CSV Contact Import", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  "clients.Import via webhook": { marketingName: "Real-Time Webhook Lead Sync", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  "clients.Documents": { marketingName: "Patient Document Vault", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  telephony: { marketingName: "24/7 AI Voice Receptionist", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  "telephony.Add number": { marketingName: "Bring Your Own Phone Number", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  "telephony.Buy number": { marketingName: "Instant Virtual Numbers", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  messaging: { marketingName: "Unified Omnichannel Inbox", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  "messaging.whatsapp": { marketingName: "WhatsApp Business AI Agent", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  "messaging.sms": { marketingName: "Two-Way SMS Messaging", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  "messaging.email": { marketingName: "Automated Email Agent", featureCategoryId: "fcat-communication", featureCategoryName: "Communication & Telephony" },
+  appointments: { marketingName: "Online Booking & Calendar Sync", featureCategoryId: "fcat-scheduling", featureCategoryName: "Scheduling & Services" },
+  services: { marketingName: "Service & Treatment Catalog", featureCategoryId: "fcat-scheduling", featureCategoryName: "Scheduling & Services" },
+  process: { marketingName: "Visual Patient Journey Pipelines", featureCategoryId: "fcat-crm-intake", featureCategoryName: "CRM & Patient Intake" },
+  workflows: { marketingName: "No-Code Workflow Builder", featureCategoryId: "fcat-ai-automation", featureCategoryName: "AI & Automation" },
+  automations: { marketingName: "Smart Trigger Automations", featureCategoryId: "fcat-ai-automation", featureCategoryName: "AI & Automation" },
+  scribe: { marketingName: "AI Clinical Scribe & SOAP Notes", featureCategoryId: "fcat-ai-automation", featureCategoryName: "AI & Automation" },
+  billing: { marketingName: "Invoicing, Payments & Claims", featureCategoryId: "fcat-billing-rcm", featureCategoryName: "Billing & RCM" },
+  "settings.integrations": { marketingName: "EHR, CRM & Telephony Integrations", featureCategoryId: "fcat-integrations", featureCategoryName: "Integrations & Platform" },
+  "settings.integrations.ehr": { marketingName: "Two-Way EHR Sync", featureCategoryId: "fcat-integrations", featureCategoryName: "Integrations & Platform" },
+  "settings.audit-logs": { marketingName: "HIPAA Audit & Compliance Logs", featureCategoryId: "fcat-integrations", featureCategoryName: "Integrations & Platform" },
+};
+
+export function getStoredCatalogNodes(): Record<string, FeatureCatalogNode> {
+  try {
+    const raw = localStorage.getItem(FEATURE_CATALOG_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const base: Record<string, FeatureCatalogNode> = parsed && typeof parsed === "object" ? { ...parsed } : {};
+    for (const [key, seed] of Object.entries(DEFAULT_CATALOG_DISPLAY_SEEDS)) {
+      if (!base[key]) {
+        base[key] = {
+          key,
+          name: key.split(".").pop() || key,
+          marketingName: seed.marketingName,
+          featureCategoryId: seed.featureCategoryId,
+          featureCategoryName: seed.featureCategoryName,
+          kind: key.includes(".") ? "feature" : "module",
+          isDefault: false,
+          isGated: true,
+          isActive: true,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        };
+      }
+    }
+    return base;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCatalogNode(node: FeatureCatalogNode): Record<string, FeatureCatalogNode> {
+  const current = getStoredCatalogNodes();
+  const next = {
+    ...current,
+    [node.key]: { ...node, updatedAt: new Date().toISOString() },
+  };
+  try {
+    localStorage.setItem(FEATURE_CATALOG_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(FEATURE_CATALOG_EVENT));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+export function deleteCatalogNode(key: string): Record<string, FeatureCatalogNode> {
+  const current = getStoredCatalogNodes();
+  const next = { ...current };
+  delete next[key];
+  // Also remove any custom children under this key
+  Object.keys(next).forEach((k) => {
+    if (k.startsWith(`${key}.`)) delete next[k];
+  });
+  try {
+    localStorage.setItem(FEATURE_CATALOG_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(FEATURE_CATALOG_EVENT));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+export function useFeatureCatalogNodes() {
+  const [nodeOverrides, setNodeOverrides] = useState<Record<string, FeatureCatalogNode>>(() =>
+    getStoredCatalogNodes()
+  );
+
+  useEffect(() => {
+    const refresh = () => setNodeOverrides(getStoredCatalogNodes());
+    window.addEventListener(FEATURE_CATALOG_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(FEATURE_CATALOG_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  const upsertCatalogNode = useCallback((node: FeatureCatalogNode) => {
+    setNodeOverrides(saveCatalogNode(node));
+  }, []);
+
+  const removeCatalogNode = useCallback((key: string) => {
+    setNodeOverrides(deleteCatalogNode(key));
+  }, []);
+
+  return { nodeOverrides, upsertCatalogNode, removeCatalogNode };
 }

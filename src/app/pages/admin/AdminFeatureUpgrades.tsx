@@ -1,16 +1,25 @@
 import React, { useMemo, useState } from "react";
 import {
+  Box,
   Check,
   ChevronDown,
+  Copy,
   Download,
   Edit2,
   Eye,
   FileCode,
   FileText,
+  FolderTree,
+  Layers,
   Link2,
+  Lock,
   Menu,
+  MoreHorizontal,
+  Plug,
   Plus,
+  Puzzle,
   Sparkles,
+  Tag,
   Trash2,
   Upload,
   X,
@@ -21,16 +30,23 @@ import PageTopBar from "../../components/layout/PageTopBar";
 import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
 import DrawerShell from "../../components/ui/DrawerShell";
 import { Modal } from "../../components/ui/Modal";
+import { Switch } from "../../components/ui/switch";
+import PremiumSelect from "../../components/ui/PremiumSelect";
 import UpgradeFeatureDrawer from "../../components/billing/UpgradeFeatureDrawer";
 import { AVAILABLE_PLAN_MODULES, getStoredPlans, type IndustryPlan } from "../../../lib/plansBillingStore";
-import { buildModuleTree, type ModuleTreeNode } from "../../../lib/planModuleTree";
+import { buildModuleTree, DEFAULT_PLAN_NODE_KEYS, type ModuleTreeNode } from "../../../lib/planModuleTree";
 import {
   useFeatureUpgradeCms,
+  useFeatureCategories,
+  useFeatureCatalogNodes,
   FeatureUpgradeCmsEntry,
   FeatureUpgradeBenefitItem,
   FeatureUpgradeSection,
   FeatureUpgradeResourceType,
   FeatureDetailCategory,
+  FeatureCategoryItem,
+  FeatureCatalogNode,
+  CatalogNodeKind,
   FEATURE_UPGRADE_PAGES,
   FEATURE_KEY_TARGETS,
   FEATURE_UPGRADE_MODULES,
@@ -134,10 +150,25 @@ function createEmptySection(): SectionDraft {
 
 export default function AdminFeatureUpgrades() {
   const { entries, addEntry, updateEntry, deleteEntry, importEntries } = useFeatureUpgradeCms();
+  const { categories: featureCategories, upsertCategory, removeCategory } = useFeatureCategories();
+  const { nodeOverrides, upsertCatalogNode, removeCatalogNode } = useFeatureCatalogNodes();
 
+  const [activeMode, setActiveMode] = useState<"catalog" | "details" | "categories">("details");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "empty">("all");
   const [typeFilter, setTypeFilter] = useState<"all" | FeatureDetailCategory>("all");
+  const [catalogAccessFilter, setCatalogAccessFilter] = useState<"all" | "default" | "gated">("all");
+  const [catalogExpanded, setCatalogExpanded] = useState<Record<string, boolean>>({
+    clients: true,
+    telephony: true,
+    messaging: true,
+  });
+  const [detailsExpanded, setDetailsExpanded] = useState<Record<string, boolean>>({
+    clients: true,
+    telephony: true,
+    messaging: true,
+  });
+  const [openCatalogMenuKey, setOpenCatalogMenuKey] = useState<string | null>(null);
   const [linkedPlansModalItem, setLinkedPlansModalItem] = useState<{
     item: FeatureUpgradeCmsEntry;
     plans: IndustryPlan[];
@@ -169,8 +200,33 @@ export default function AdminFeatureUpgrades() {
   const [moduleId, setModuleId] = useState<string>("scribe");
   const [featureKey, setFeatureKey] = useState<string>("scribe");
   const [featureName, setFeatureName] = useState<string>("");
+  const [marketingName, setMarketingName] = useState<string>("");
+  const [featureCategoryId, setFeatureCategoryId] = useState<string>("");
   const [cmsTargetExpanded, setCmsTargetExpanded] = useState<Record<string, boolean>>({});
   const [isTargetDropdownOpen, setIsTargetDropdownOpen] = useState<boolean>(false);
+
+  // Add/Edit Catalog Node Drawer state
+  const [isNodeDrawerOpen, setIsNodeDrawerOpen] = useState(false);
+  const [editingNodeKey, setEditingNodeKey] = useState<string | null>(null);
+  const [nodeParentKey, setNodeParentKey] = useState<string | null>(null);
+  const [nodeName, setNodeName] = useState("");
+  const [nodeKeyDraft, setNodeKeyDraft] = useState("");
+  const [nodeKind, setNodeKind] = useState<"module" | "feature" | "integration">("module");
+  const [nodeMarketingName, setNodeMarketingName] = useState("");
+  const [nodeFeatureCategoryId, setNodeFeatureCategoryId] = useState("");
+  const [nodeLinkedModule, setNodeLinkedModule] = useState("");
+  const [nodeFeatureSwitch, setNodeFeatureSwitch] = useState("");
+  const [nodeIsGated, setNodeIsGated] = useState(true);
+  const [nodeIsActive, setNodeIsActive] = useState(true);
+
+  // Feature Category Drawer state
+  const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false);
+  const [editingCategoryItem, setEditingCategoryItem] = useState<FeatureCategoryItem | null>(null);
+  const [catName, setCatName] = useState("");
+  const [catDescription, setCatDescription] = useState("");
+  const [catIsActive, setCatIsActive] = useState(true);
+  const [catLinkedKeys, setCatLinkedKeys] = useState<string[]>([]);
+  const [catFeatureSearch, setCatFeatureSearch] = useState("");
   const [headerTitle, setHeaderTitle] = useState<string>("");
   const [headerDescription, setHeaderDescription] = useState<string>("");
   const [headerImageUrl, setHeaderImageUrl] = useState<string>("");
@@ -217,6 +273,107 @@ export default function AdminFeatureUpgrades() {
   }, [entries, typeFilter, statusFilter, searchQuery]);
 
   const cmsTargetTree = useMemo(() => buildModuleTree(AVAILABLE_PLAN_MODULES), []);
+
+  // Enrich base module tree with custom catalog nodes & overrides
+  const catalogTree = useMemo(() => {
+    const baseTree = buildModuleTree(AVAILABLE_PLAN_MODULES);
+    const customNodes = Object.values(nodeOverrides).filter((n) => n.isCustom);
+
+    const attachCustomChildren = (node: ModuleTreeNode): ModuleTreeNode => {
+      const children = (node.children || []).map(attachCustomChildren);
+      const extra = customNodes
+        .filter((c) => c.parentKey === node.key)
+        .map(
+          (c): ModuleTreeNode => ({
+            key: c.key,
+            label: c.name,
+            level: Math.min(4, node.level + 1) as 1 | 2 | 3 | 4,
+            kind: c.kind === "integration" ? "feature" : c.kind === "submodule" ? "submodule" : c.kind === "module" ? "module" : "feature",
+            isDefault: c.isDefault,
+            children: [],
+          })
+        );
+      return {
+        ...node,
+        children: [...children, ...extra].map(attachCustomChildren),
+      };
+    };
+
+    const topCustom = customNodes
+      .filter((c) => !c.parentKey)
+      .map(
+        (c): ModuleTreeNode =>
+          attachCustomChildren({
+            key: c.key,
+            label: c.name,
+            level: 1,
+            kind: c.kind === "integration" ? "feature" : c.kind === "submodule" ? "submodule" : c.kind === "module" ? "module" : "feature",
+            isDefault: c.isDefault,
+            children: [],
+          })
+      );
+
+    return [...baseTree.map(attachCustomChildren), ...topCustom];
+  }, [nodeOverrides]);
+
+  const flatCatalogNodes = useMemo(() => {
+    const list: Array<{ node: ModuleTreeNode; meta: FeatureCatalogNode }> = [];
+    const walk = (nodes: ModuleTreeNode[], parentKey?: string) => {
+      for (const n of nodes) {
+        const override = nodeOverrides[n.key];
+        const isIntegration =
+          n.key.startsWith("settings.integrations.") ||
+          override?.kind === "integration";
+        const defaultKind: CatalogNodeKind = isIntegration
+          ? "integration"
+          : n.kind === "submodule"
+          ? "submodule"
+          : n.kind === "module"
+          ? "module"
+          : "feature";
+        const meta: FeatureCatalogNode = {
+          key: n.key,
+          name: override?.name || n.label,
+          marketingName: override?.marketingName,
+          featureCategoryId: override?.featureCategoryId,
+          featureCategoryName:
+            override?.featureCategoryName ||
+            featureCategories.find((c) => c.id === override?.featureCategoryId)?.name,
+          kind: override?.kind || defaultKind,
+          parentKey: override?.parentKey ?? parentKey,
+          linkedModule: override?.linkedModule,
+          featureSwitch: override?.featureSwitch,
+          isDefault: override?.isDefault ?? Boolean(n.isDefault || DEFAULT_PLAN_NODE_KEYS.has(n.key)),
+          isGated: override?.isGated ?? !(n.isDefault || DEFAULT_PLAN_NODE_KEYS.has(n.key)),
+          isActive: override?.isActive ?? true,
+          isCustom: override?.isCustom,
+          updatedAt: override?.updatedAt || "",
+        };
+        list.push({ node: n, meta });
+        if (n.children?.length) walk(n.children, n.key);
+      }
+    };
+    walk(catalogTree);
+    return list;
+  }, [catalogTree, nodeOverrides, featureCategories]);
+
+  const catalogMetaByKey = useMemo(() => {
+    const map = new Map<string, FeatureCatalogNode>();
+    for (const item of flatCatalogNodes) map.set(item.node.key, item.meta);
+    return map;
+  }, [flatCatalogNodes]);
+
+  const entryByFeatureKey = useMemo(() => {
+    const map = new Map<string, FeatureUpgradeCmsEntry>();
+    for (const e of entries) {
+      if (e.featureKey && e.featureKey !== "__unassigned__") {
+        map.set(e.featureKey, e);
+      } else if (e.moduleId) {
+        map.set(e.moduleId, e);
+      }
+    }
+    return map;
+  }, [entries]);
 
   const assignedFeatureOwners = useMemo(() => {
     const map = new Map<string, FeatureUpgradeCmsEntry>();
@@ -284,6 +441,8 @@ export default function AdminFeatureUpgrades() {
     setCmsTargetExpanded({});
     setIsTargetDropdownOpen(false);
     setFeatureName("");
+    setMarketingName("");
+    setFeatureCategoryId("");
     setHeaderTitle("");
     setHeaderDescription("");
     setHeaderImageUrl("");
@@ -303,10 +462,14 @@ export default function AdminFeatureUpgrades() {
       (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId) ? "integration" : "module");
     setTargetType(resolvedType);
     setModuleId(item.moduleId);
-    setFeatureKey(item.featureKey && item.featureKey !== "__unassigned__" ? item.featureKey : item.moduleId || "");
+    const resolvedKey = item.featureKey && item.featureKey !== "__unassigned__" ? item.featureKey : item.moduleId || "";
+    setFeatureKey(resolvedKey);
+    const catMeta = catalogMetaByKey.get(resolvedKey);
     setCmsTargetExpanded({});
     setIsTargetDropdownOpen(false);
     setFeatureName(item.featureName);
+    setMarketingName(item.marketingName || catMeta?.marketingName || "");
+    setFeatureCategoryId(item.featureCategoryId || catMeta?.featureCategoryId || "");
     setHeaderTitle(item.headerTitle || item.featureName);
     setHeaderDescription(item.headerDescription || item.summary || "");
     setHeaderImageUrl(item.headerImageUrl || "");
@@ -451,11 +614,15 @@ export default function AdminFeatureUpgrades() {
 
     const allPoints = cleanSections.flatMap((s) => s.keyPoints);
 
+    const selectedCatObj = featureCategories.find((c) => c.id === featureCategoryId);
     const payload = {
       targetType,
       moduleId,
       featureKey: featureKey || "__unassigned__",
       featureName: resolvedFeatureName,
+      marketingName: marketingName.trim() || undefined,
+      featureCategoryId: featureCategoryId || undefined,
+      featureCategoryName: selectedCatObj?.name || undefined,
       headerTitle: headerTitle.trim() || resolvedFeatureName,
       headerDescription: headerDescription.trim() || cleanSections[0]?.description || "",
       headerImageUrl: headerImageUrl.trim() || undefined,
@@ -470,6 +637,18 @@ export default function AdminFeatureUpgrades() {
       isActive,
     };
 
+    if (featureKey && featureKey !== "__unassigned__") {
+      const existingMeta = catalogMetaByKey.get(featureKey);
+      if (existingMeta) {
+        upsertCatalogNode({
+          ...existingMeta,
+          marketingName: marketingName.trim() || existingMeta.marketingName,
+          featureCategoryId: featureCategoryId || existingMeta.featureCategoryId,
+          featureCategoryName: selectedCatObj?.name || existingMeta.featureCategoryName,
+        });
+      }
+    }
+
     if (editingItem) {
       updateEntry(editingItem.id, payload);
       toast.success(`Updated upgrade content for "${payload.featureName}"`);
@@ -478,6 +657,165 @@ export default function AdminFeatureUpgrades() {
       toast.success(`Created upgrade content for "${payload.featureName}"`);
     }
     setIsDrawerOpen(false);
+  };
+
+  // Open Detail Drawer directly for any Catalog / Details tree node
+  const handleOpenDetailForNode = (node: ModuleTreeNode) => {
+    const existing = entryByFeatureKey.get(node.key);
+    if (existing) {
+      handleOpenEdit(existing);
+      return;
+    }
+    const meta = catalogMetaByKey.get(node.key);
+    const rootMod = node.key.split(".")[0];
+    const isInt = meta?.kind === "integration" || node.key.startsWith("settings.integrations.");
+    setEditingItem(null);
+    setOpenKeyPointId(null);
+    setTargetType(isInt ? "integration" : node.kind === "module" ? "module" : node.kind === "submodule" ? "subfeature" : "feature");
+    setModuleId(isInt ? node.key.split(".").pop() || rootMod : rootMod);
+    setFeatureKey(node.key);
+    setCmsTargetExpanded({});
+    setIsTargetDropdownOpen(false);
+    setFeatureName(meta?.name || node.label);
+    setMarketingName(meta?.marketingName || "");
+    setFeatureCategoryId(meta?.featureCategoryId || "");
+    setHeaderTitle(meta?.marketingName || meta?.name || node.label);
+    setHeaderDescription("");
+    setHeaderImageUrl("");
+    setRating("4.8");
+    setIsRecommended(false);
+    setIncludedInPlan(false);
+    setSections([createEmptySection()]);
+    setIsActive(meta?.isActive ?? true);
+    setIsDrawerOpen(true);
+  };
+
+  // Catalog Node Drawer Handlers
+  const slugifyNodeKey = (name: string, parentKey: string | null) => {
+    const slug = name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    if (!slug) return "";
+    return parentKey ? `${parentKey}.${slug}` : slug;
+  };
+
+  const handleOpenAddNode = (parentKey: string | null = null) => {
+    setEditingNodeKey(null);
+    setNodeParentKey(parentKey);
+    setNodeName("");
+    setNodeKeyDraft("");
+    setNodeKind(parentKey ? "feature" : "module");
+    setNodeMarketingName("");
+    setNodeFeatureCategoryId("");
+    setNodeLinkedModule("");
+    setNodeFeatureSwitch("");
+    setNodeIsGated(true);
+    setNodeIsActive(true);
+    setIsNodeDrawerOpen(true);
+  };
+
+  const handleOpenEditNode = (meta: FeatureCatalogNode) => {
+    setEditingNodeKey(meta.key);
+    setNodeParentKey(meta.parentKey || null);
+    setNodeName(meta.name);
+    setNodeKeyDraft(meta.key);
+    setNodeKind(meta.kind === "integration" ? "integration" : meta.kind === "module" || meta.kind === "submodule" ? "module" : "feature");
+    setNodeMarketingName(meta.marketingName || "");
+    setNodeFeatureCategoryId(meta.featureCategoryId || "");
+    setNodeLinkedModule(meta.linkedModule || "");
+    setNodeFeatureSwitch(meta.featureSwitch || "");
+    setNodeIsGated(meta.isGated);
+    setNodeIsActive(meta.isActive);
+    setIsNodeDrawerOpen(true);
+  };
+
+  const handleSaveCatalogNode = () => {
+    if (!nodeName.trim()) {
+      toast.error("Please enter a node name");
+      return;
+    }
+    const finalKey = editingNodeKey || slugifyNodeKey(nodeName, nodeParentKey);
+    if (!finalKey) {
+      toast.error("Please enter a valid name to generate key");
+      return;
+    }
+    const selectedCat = featureCategories.find((c) => c.id === nodeFeatureCategoryId);
+    const existing = editingNodeKey ? catalogMetaByKey.get(editingNodeKey) : undefined;
+    upsertCatalogNode({
+      key: finalKey,
+      name: nodeName.trim(),
+      marketingName: nodeMarketingName.trim() || undefined,
+      featureCategoryId: nodeFeatureCategoryId || undefined,
+      featureCategoryName: selectedCat?.name || undefined,
+      kind: existing?.kind === "submodule" && nodeKind === "module" ? "submodule" : nodeKind,
+      parentKey: editingNodeKey ? existing?.parentKey : nodeParentKey || undefined,
+      linkedModule: nodeLinkedModule || undefined,
+      featureSwitch: nodeFeatureSwitch || undefined,
+      isDefault: !nodeIsGated,
+      isGated: nodeIsGated,
+      isActive: nodeIsActive,
+      isCustom: existing ? existing.isCustom : true,
+      updatedAt: new Date().toISOString(),
+    });
+    toast.success(editingNodeKey ? `Updated "${nodeName.trim()}"` : `Added "${nodeName.trim()}" to catalog`);
+    setIsNodeDrawerOpen(false);
+  };
+
+  // Feature Category Drawer Handlers
+  const handleOpenAddCategory = () => {
+    setEditingCategoryItem(null);
+    setCatName("");
+    setCatDescription("");
+    setCatIsActive(true);
+    setCatLinkedKeys([]);
+    setCatFeatureSearch("");
+    setIsCategoryDrawerOpen(true);
+  };
+
+  const handleOpenEditCategory = (cat: FeatureCategoryItem) => {
+    setEditingCategoryItem(cat);
+    setCatName(cat.name);
+    setCatDescription(cat.description || "");
+    setCatIsActive(cat.isActive);
+    const linkedFromNodes = flatCatalogNodes
+      .filter((x) => x.meta.featureCategoryId === cat.id)
+      .map((x) => x.meta.key);
+    setCatLinkedKeys(Array.from(new Set([...(cat.linkedFeatureKeys || []), ...linkedFromNodes])));
+    setCatFeatureSearch("");
+    setIsCategoryDrawerOpen(true);
+  };
+
+  const handleSaveCategory = () => {
+    if (!catName.trim()) {
+      toast.error("Please enter a category name");
+      return;
+    }
+    const id = editingCategoryItem?.id || `fcat-${Date.now()}`;
+    const item: FeatureCategoryItem = {
+      id,
+      name: catName.trim(),
+      description: catDescription.trim() || undefined,
+      isActive: catIsActive,
+      linkedFeatureKeys: catLinkedKeys,
+      createdAt: editingCategoryItem?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    upsertCategory(item);
+    // Sync linked features onto catalog nodes
+    for (const key of catLinkedKeys) {
+      const meta = catalogMetaByKey.get(key);
+      if (meta && meta.featureCategoryId !== id) {
+        upsertCatalogNode({
+          ...meta,
+          featureCategoryId: id,
+          featureCategoryName: item.name,
+        });
+      }
+    }
+    toast.success(editingCategoryItem ? `Updated category "${item.name}"` : `Created category "${item.name}"`);
+    setIsCategoryDrawerOpen(false);
   };
 
   const handleImportFile = (file: File) => {
@@ -600,27 +938,6 @@ export default function AdminFeatureUpgrades() {
       ),
     },
     {
-      id: "linkedPlans",
-      header: "LINKED PLANS",
-      align: "left",
-      width: "14%",
-      render: (item) => {
-        const linked = getLinkedPlansForItem(item);
-        return (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLinkedPlansModalItem({ item, plans: linked });
-            }}
-            className="text-xs font-semibold text-brand-fg hover:underline tabular-nums bg-transparent border-0 p-0 cursor-pointer"
-          >
-            {linked.length} {linked.length === 1 ? "plan" : "plans"}
-          </button>
-        );
-      },
-    },
-    {
       id: "status",
       header: "STATUS",
       align: "left",
@@ -674,70 +991,521 @@ export default function AdminFeatureUpgrades() {
     },
   ];
 
+  const filteredCategories = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return featureCategories;
+    return featureCategories.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.description || "").toLowerCase().includes(q)
+    );
+  }, [featureCategories, searchQuery]);
+
+  const categoryColumns: TableColumn<FeatureCategoryItem>[] = [
+    {
+      id: "name",
+      header: "CATEGORY",
+      align: "left",
+      width: "24%",
+      render: (cat) => (
+        <div className="flex flex-col gap-0.5">
+          <span className="font-semibold text-fg">{cat.name}</span>
+          {cat.description && (
+            <span className="text-[11px] text-fg-muted line-clamp-1">{cat.description}</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: "linkedFeatures",
+      header: "LINKED FEATURES",
+      align: "left",
+      width: "44%",
+      render: (cat) => {
+        const linkedFromNodes = flatCatalogNodes
+          .filter((x) => x.meta.featureCategoryId === cat.id)
+          .map((x) => x.meta.name);
+        const linkedFromList = (cat.linkedFeatureKeys || []).map(
+          (k) => catalogMetaByKey.get(k)?.name || k
+        );
+        const allLinked = Array.from(new Set([...linkedFromNodes, ...linkedFromList]));
+        if (allLinked.length === 0) {
+          return <span className="text-xs text-fg-muted">No features linked</span>;
+        }
+        return (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {allLinked.slice(0, 4).map((lbl) => (
+              <span
+                key={lbl}
+                className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-muted border border-line text-[11px] font-medium text-fg-secondary"
+              >
+                {lbl}
+              </span>
+            ))}
+            {allLinked.length > 4 && (
+              <span className="text-[11px] font-semibold text-fg-muted">
+                +{allLinked.length - 4} more
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      id: "status",
+      header: "STATUS",
+      align: "left",
+      width: "14%",
+      render: (cat) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+            cat.isActive
+              ? "bg-success-50 text-success-fg-700"
+              : "bg-surface-strong text-fg-tertiary"
+          }`}
+        >
+          {cat.isActive ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
+      id: "updatedAt",
+      header: "UPDATED",
+      align: "left",
+      width: "18%",
+      render: (cat) => (
+        <span className="text-xs text-fg-muted font-mono tabular-nums">
+          {cat.updatedAt ? cat.updatedAt.slice(0, 10) : "—"}
+        </span>
+      ),
+    },
+  ];
+
+  const categoryRowActions: TableRowAction<FeatureCategoryItem>[] = [
+    {
+      label: "Edit & Link Features",
+      icon: <Edit2 className="w-3.5 h-3.5" />,
+      onClick: (cat) => handleOpenEditCategory(cat),
+    },
+    {
+      label: "Toggle Active",
+      icon: <Check className="w-3.5 h-3.5" />,
+      onClick: (cat) => {
+        upsertCategory({ ...cat, isActive: !cat.isActive });
+        toast.success(`"${cat.name}" is now ${!cat.isActive ? "Active" : "Inactive"}`);
+      },
+    },
+    {
+      label: "Delete",
+      icon: <Trash2 className="w-3.5 h-3.5" />,
+      isDanger: true,
+      onClick: (cat) => {
+        removeCategory(cat.id);
+        toast.success(`Deleted category "${cat.name}"`);
+      },
+    },
+  ];
+
+  const nodeMatchesFilter = (node: ModuleTreeNode, mode: "catalog" | "details"): boolean => {
+    const meta = catalogMetaByKey.get(node.key);
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSelf = (() => {
+      if (typeFilter !== "all") {
+        const k = meta?.kind || node.kind;
+        const mapped: FeatureDetailCategory =
+          k === "integration" ? "integration" : k === "submodule" ? "subfeature" : k === "module" ? "module" : "feature";
+        if (mapped !== typeFilter) return false;
+      }
+      if (mode === "catalog" && catalogAccessFilter !== "all") {
+        const isDef = Boolean(meta?.isDefault);
+        if (catalogAccessFilter === "default" && !isDef) return false;
+        if (catalogAccessFilter === "gated" && isDef) return false;
+      }
+      if (mode === "details" && statusFilter !== "all") {
+        const entry = entryByFeatureKey.get(node.key);
+        const st = entry ? getFeatureDetailStatus(entry) : "empty";
+        if (st !== statusFilter) return false;
+      }
+      if (!q) return true;
+      return (
+        (meta?.name || node.label).toLowerCase().includes(q) ||
+        node.key.toLowerCase().includes(q) ||
+        (meta?.marketingName || "").toLowerCase().includes(q) ||
+        (meta?.featureCategoryName || "").toLowerCase().includes(q)
+      );
+    })();
+    if (matchesSelf) return true;
+    return Boolean(node.children?.some((c) => nodeMatchesFilter(c, mode)));
+  };
+
+  const renderTreeRows = (nodes: ModuleTreeNode[], mode: "catalog" | "details", depth = 0): React.ReactNode => {
+    return nodes
+      .filter((n) => nodeMatchesFilter(n, mode))
+      .map((node) => {
+        const meta = catalogMetaByKey.get(node.key)!;
+        const hasChildren = Boolean(node.children && node.children.length > 0);
+        const expandedMap = mode === "catalog" ? catalogExpanded : detailsExpanded;
+        const setExpandedMap = mode === "catalog" ? setCatalogExpanded : setDetailsExpanded;
+        const isOpen = Boolean(expandedMap[node.key]) || Boolean(searchQuery.trim());
+        const entry = entryByFeatureKey.get(node.key);
+        const detailStatus = entry ? getFeatureDetailStatus(entry) : "empty";
+        const linkedPlans = entry
+          ? getLinkedPlansForItem(entry)
+          : allPlans.filter((p) => {
+              const root = node.key.split(".")[0];
+              return Boolean(p.modules?.includes(root) || p.moduleAccess?.[node.key] === "yes");
+            });
+        const paddingLeft = 16 + depth * 28;
+        const kindLabel =
+          meta.kind === "integration"
+            ? "Integration"
+            : meta.kind === "submodule"
+            ? "Sub-module"
+            : meta.kind === "module"
+            ? "Module"
+            : "Feature";
+        const NodeIcon =
+          meta.kind === "integration"
+            ? Plug
+            : meta.kind === "module" || meta.kind === "submodule"
+            ? Box
+            : Puzzle;
+
+        return (
+          <React.Fragment key={`${mode}-${node.key}`}>
+            <div
+              onClick={() => {
+                if (mode === "details") handleOpenDetailForNode(node);
+              }}
+              className={`flex items-center justify-between gap-4 py-2.5 pr-4 border-t border-line-subtle transition-colors ${
+                mode === "details"
+                  ? "hover:bg-surface-subtle/80 cursor-pointer"
+                  : "hover:bg-surface-subtle/50"
+              } ${!meta.isActive ? "opacity-60" : ""}`}
+              style={{ paddingLeft: `${paddingLeft}px` }}
+            >
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                {hasChildren ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpandedMap((prev) => ({ ...prev, [node.key]: !prev[node.key] }));
+                    }}
+                    className="mt-1 w-5 h-5 rounded-md flex items-center justify-center text-fg-subtle hover:text-fg hover:bg-surface-muted shrink-0 cursor-pointer"
+                    aria-label={isOpen ? "Collapse" : "Expand"}
+                  >
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                    />
+                  </button>
+                ) : (
+                  <span className="w-5 shrink-0" />
+                )}
+
+                <NodeIcon className="w-4 h-4 text-fg-muted mt-0.5 shrink-0" />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs sm:text-[13px] font-semibold text-fg truncate">
+                      {meta.name}
+                    </span>
+                    <span className="text-[11px] text-fg-muted">
+                      {kindLabel}
+                      {hasChildren ? ` · ${node.children!.length} ${node.children!.length === 1 ? "child" : "children"}` : ""}
+                    </span>
+                    {meta.isDefault && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700 text-[10px] font-semibold">
+                        <Check className="w-2.5 h-2.5" />
+                        Default
+                      </span>
+                    )}
+                    {meta.featureCategoryName && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-50/70 text-brand-fg text-[10px] font-semibold">
+                        <Tag className="w-2.5 h-2.5" />
+                        {meta.featureCategoryName}
+                      </span>
+                    )}
+                    {meta.marketingName && (
+                      <span className="text-[11px] text-fg-secondary italic truncate">
+                        “{meta.marketingName}”
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span className="text-[11px] font-mono text-fg-muted">{node.key}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigator.clipboard?.writeText(node.key);
+                        toast.success(`Copied "${node.key}"`);
+                      }}
+                      className="text-fg-subtle hover:text-fg-secondary cursor-pointer"
+                      title="Copy key"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </button>
+                    {meta.linkedModule && (
+                      <span className="text-[11px] text-fg-muted">
+                        Linked to module {meta.linkedModule}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {mode === "catalog" ? (
+                <div className="flex items-center gap-2.5 shrink-0 relative">
+                  <Switch
+                    checked={meta.isActive}
+                    onCheckedChange={(checked) => {
+                      upsertCatalogNode({ ...meta, isActive: checked });
+                      toast.success(`${meta.name} ${checked ? "enabled" : "disabled"}`);
+                    }}
+                  />
+                  {(meta.kind === "module" || meta.kind === "submodule") && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenAddNode(node.key);
+                      }}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-surface-muted cursor-pointer"
+                      title={`Add child under ${meta.name}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenCatalogMenuKey(openCatalogMenuKey === node.key ? null : node.key);
+                    }}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-surface-muted cursor-pointer"
+                    title="Actions"
+                  >
+                    <MoreHorizontal className="w-3.5 h-3.5" />
+                  </button>
+                  {openCatalogMenuKey === node.key && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute right-0 top-8 w-44 rounded-xl border border-line bg-surface shadow-lg z-30 py-1 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenCatalogMenuKey(null);
+                          handleOpenEditNode(meta);
+                        }}
+                        className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        Edit Node
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenCatalogMenuKey(null);
+                          handleOpenDetailForNode(node);
+                        }}
+                        className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle flex items-center gap-2 text-fg-secondary cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Feature Details
+                      </button>
+                      {meta.isCustom && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenCatalogMenuKey(null);
+                            removeCatalogNode(node.key);
+                            toast.success(`Removed "${meta.name}"`);
+                          }}
+                          className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle flex items-center gap-2 text-danger-fg-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (entry) {
+                        setLinkedPlansModalItem({ item: entry, plans: linkedPlans });
+                      }
+                    }}
+                    className="text-[11px] font-semibold text-brand-fg hover:underline tabular-nums cursor-pointer"
+                  >
+                    {linkedPlans.length} {linkedPlans.length === 1 ? "plan" : "plans"}
+                  </button>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      detailStatus === "published"
+                        ? "bg-success-50 text-success-fg-700"
+                        : detailStatus === "draft"
+                        ? "bg-warning-bg-alt text-warning-fg-700"
+                        : "bg-surface-muted text-fg-muted"
+                    }`}
+                  >
+                    {detailStatus === "published" ? "Published" : detailStatus === "draft" ? "Draft" : "Empty"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenDetailForNode(node);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer"
+                  >
+                    <Edit2 className="w-3 h-3" />
+                    {entry ? "Edit" : "Add Details"}
+                  </button>
+                </div>
+              )}
+            </div>
+            {hasChildren && isOpen && renderTreeRows(node.children!, mode, depth + 1)}
+          </React.Fragment>
+        );
+      });
+  };
+
   return (
-    <div className="min-h-screen bg-canvas pb-16">
+    <div className="min-h-screen bg-canvas pb-16" onClick={() => openCatalogMenuKey && setOpenCatalogMenuKey(null)}>
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
-          title="Feature Details"
-          subtitle="Configure sections, key points, and per-point photo, video, URL, or HTML resources for modules and integrations."
+          title="Feature Details & Catalog"
+          subtitle="Manage the module/feature catalog hierarchy, rich feature details, and feature categories."
         />
 
         <PageTopBar
+          modes={[
+            { id: "catalog", label: "Catalog", icon: <FolderTree className="w-3.5 h-3.5" /> },
+            { id: "details", label: "Details", icon: <Sparkles className="w-3.5 h-3.5" /> },
+            { id: "categories", label: "Feature Categories", icon: <Tag className="w-3.5 h-3.5" />, badge: featureCategories.length },
+          ]}
+          activeMode={activeMode}
+          onModeChange={(m) => setActiveMode(m as "catalog" | "details" | "categories")}
           leftElement={
-            <div className="flex items-center gap-2">
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as "all" | FeatureDetailCategory)}
-                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <option value="all">All Types</option>
-                <option value="page">Page</option>
-                <option value="feature">Feature</option>
-                <option value="module">Module</option>
-                <option value="subfeature">Sub-feature</option>
-                <option value="integration">Integration</option>
-              </select>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft" | "empty")}
-                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <option value="all">All Status</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="empty">Empty</option>
-              </select>
-            </div>
+            activeMode === "categories" ? undefined : (
+              <div className="flex items-center gap-2">
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as "all" | FeatureDetailCategory)}
+                  className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <option value="all">All types</option>
+                  <option value="module">Module</option>
+                  <option value="subfeature">Sub-module</option>
+                  <option value="feature">Feature</option>
+                  <option value="integration">Integration</option>
+                </select>
+                {activeMode === "catalog" ? (
+                  <select
+                    value={catalogAccessFilter}
+                    onChange={(e) => setCatalogAccessFilter(e.target.value as "all" | "default" | "gated")}
+                    className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="all">All access</option>
+                    <option value="default">Default</option>
+                    <option value="gated">Gated</option>
+                  </select>
+                ) : (
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft" | "empty")}
+                    className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="all">All Status</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="empty">Empty</option>
+                  </select>
+                )}
+              </div>
+            )
           }
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search feature details..."
+          searchPlaceholder={
+            activeMode === "catalog"
+              ? "Search by name or key..."
+              : activeMode === "categories"
+              ? "Search feature categories..."
+              : "Search feature details..."
+          }
           onClearAllFilters={() => {
             setTypeFilter("all");
             setStatusFilter("all");
+            setCatalogAccessFilter("all");
             setSearchQuery("");
           }}
-          onImport={() => setIsImportOpen(true)}
-          primaryAction={{
-            label: "Add Feature Detail",
-            icon: <Plus className="w-3.5 h-3.5" />,
-            onClick: handleOpenAdd,
-          }}
+          onImport={activeMode === "details" ? () => setIsImportOpen(true) : undefined}
+          primaryAction={
+            activeMode === "catalog"
+              ? {
+                  label: "Add module",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: () => handleOpenAddNode(null),
+                }
+              : activeMode === "categories"
+              ? {
+                  label: "Add Category",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: handleOpenAddCategory,
+                }
+              : {
+                  label: "Add Feature Detail",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: handleOpenAdd,
+                }
+          }
         />
 
-        <TableComponent<FeatureUpgradeCmsEntry>
-          data={filteredItems}
-          columns={columns}
-          rowActions={rowActions}
-          onRowClick={(item) => handleOpenEdit(item)}
-          getRowId={(item) => item.id}
-          enableSelection={false}
-          defaultRowsPerPage={20}
-          emptyMessage="No feature detail entries found."
-          tableId="admin-feature-upgrades-cms-table"
-        />
+        {activeMode === "catalog" && (
+          <div className="border border-line rounded-xl bg-surface overflow-hidden shadow-2xs">
+            {renderTreeRows(catalogTree, "catalog")}
+          </div>
+        )}
+
+        {activeMode === "details" && (
+          <TableComponent<FeatureUpgradeCmsEntry>
+            data={filteredItems}
+            columns={columns}
+            rowActions={rowActions}
+            onRowClick={(item) => handleOpenEdit(item)}
+            getRowId={(item) => item.id}
+            enableSelection={false}
+            defaultRowsPerPage={20}
+            emptyMessage="No feature detail entries found."
+            tableId="admin-feature-upgrades-cms-table"
+          />
+        )}
+
+        {activeMode === "categories" && (
+          <TableComponent<FeatureCategoryItem>
+            data={filteredCategories}
+            columns={categoryColumns}
+            rowActions={categoryRowActions}
+            onRowClick={(cat) => handleOpenEditCategory(cat)}
+            getRowId={(cat) => cat.id}
+            enableSelection={false}
+            defaultRowsPerPage={20}
+            emptyMessage="No feature categories found."
+            tableId="admin-feature-categories-table"
+          />
+        )}
       </div>
 
       {/* ── Clean Task-Drawer Style Editor ── */}
@@ -924,6 +1692,36 @@ export default function AdminFeatureUpgrades() {
               <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Drawer Header & Marketplace Tags
               </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-fg-soft">
+                  Marketing Name
+                </label>
+                <input
+                  type="text"
+                  value={marketingName}
+                  onChange={(e) => setMarketingName(e.target.value)}
+                  placeholder="e.g., Smart AI Receptionist"
+                  className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-fg-soft">
+                  Feature Category
+                </label>
+                <PremiumSelect
+                  ariaLabel="Feature Category"
+                  value={featureCategoryId}
+                  options={[
+                    { value: "", label: "Select category..." },
+                    ...featureCategories.map((c) => ({ value: c.id, label: c.name })),
+                  ]}
+                  onChange={(val) => setFeatureCategoryId(val)}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1633,6 +2431,284 @@ export default function AdminFeatureUpgrades() {
           setPreviewItem(null);
         }}
       />
+
+      {/* ── Add / Edit Catalog Node Drawer (Task-Drawer Style) ── */}
+      <DrawerShell
+        isOpen={isNodeDrawerOpen}
+        onClose={() => setIsNodeDrawerOpen(false)}
+        title={editingNodeKey ? `Edit ${nodeName || "node"}` : "Add node"}
+        subtitle={nodeParentKey ? `Under ${nodeParentKey}` : "Top level"}
+        icon={<FolderTree className="w-4 h-4 text-brand-fg" />}
+        width="max-w-lg"
+        footer={
+          <div className="flex items-center justify-end gap-2.5 w-full">
+            <button
+              type="button"
+              onClick={() => setIsNodeDrawerOpen(false)}
+              className="px-4 py-2 rounded-full border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveCatalogNode}
+              className="px-5 py-2 rounded-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
+            >
+              {editingNodeKey ? "Save changes" : "Add node"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3.5">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">
+                Name <span className="text-danger-fg-600">*</span>
+              </label>
+              <input
+                type="text"
+                value={nodeName}
+                onChange={(e) => setNodeName(e.target.value)}
+                placeholder="Contacts"
+                className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Key</label>
+              <div className="w-full h-10 px-3 rounded-xl border border-line bg-surface-subtle flex items-center gap-2 text-xs font-mono text-fg-muted">
+                <Lock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                <span className="truncate">
+                  {editingNodeKey || slugifyNodeKey(nodeName, nodeParentKey) || "Type a name to see the key"}
+                </span>
+              </div>
+              <p className="text-[11px] text-fg-muted">
+                Made from the name. It can&apos;t change after you add the node, because the app uses it.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Marketing Name</label>
+              <input
+                type="text"
+                value={nodeMarketingName}
+                onChange={(e) => setNodeMarketingName(e.target.value)}
+                placeholder="e.g., Smart Contacts & Patient CRM"
+                className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Feature Category</label>
+              <PremiumSelect
+                ariaLabel="Feature Category"
+                value={nodeFeatureCategoryId}
+                options={[
+                  { value: "", label: "Select category..." },
+                  ...featureCategories.map((c) => ({ value: c.id, label: c.name })),
+                ]}
+                onChange={(val) => setNodeFeatureCategoryId(val)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Type</label>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  { id: "module", label: "Module", icon: Box },
+                  { id: "feature", label: "Feature", icon: Puzzle },
+                  { id: "integration", label: "Integration", icon: Plug },
+                ] as const).map((t) => {
+                  const Icon = t.icon;
+                  const active = nodeKind === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setNodeKind(t.id)}
+                      className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                        active
+                          ? "border-brand bg-primary-50/70 text-brand-fg"
+                          : "border-line bg-surface text-fg-secondary hover:bg-surface-subtle"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Linked module</label>
+              <PremiumSelect
+                ariaLabel="Linked module"
+                value={nodeLinkedModule}
+                options={[
+                  { value: "", label: "No link" },
+                  { value: "Dashboard", label: "Dashboard" },
+                  { value: "Contacts", label: "Contacts" },
+                  { value: "Calls", label: "Calls" },
+                  { value: "Chats", label: "Chats" },
+                  { value: "DocumentTemplates", label: "DocumentTemplates" },
+                  { value: "Appointments", label: "Appointments" },
+                  { value: "Billing", label: "Billing" },
+                ]}
+                onChange={(val) => setNodeLinkedModule(val)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Feature switch</label>
+              <PremiumSelect
+                ariaLabel="Feature switch"
+                value={nodeFeatureSwitch}
+                options={[
+                  { value: "", label: "No switch" },
+                  { value: "enable_ai_scribe", label: "enable_ai_scribe" },
+                  { value: "enable_telephony", label: "enable_telephony" },
+                  { value: "enable_whatsapp", label: "enable_whatsapp" },
+                  { value: "enable_rcm_claims", label: "enable_rcm_claims" },
+                ]}
+                onChange={(val) => setNodeFeatureSwitch(val)}
+              />
+            </div>
+          </div>
+
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-fg">Gated</p>
+                <p className="text-[11px] text-fg-muted">
+                  Gated features are set in each plan: shown or hidden, included or locked.
+                </p>
+              </div>
+              <Switch checked={nodeIsGated} onCheckedChange={setNodeIsGated} />
+            </div>
+            <div className="border-t border-line-subtle pt-3 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-fg">Active</p>
+                <p className="text-[11px] text-fg-muted">
+                  Inactive nodes, and everything under them, are hidden from users.
+                </p>
+              </div>
+              <Switch checked={nodeIsActive} onCheckedChange={setNodeIsActive} />
+            </div>
+          </div>
+        </div>
+      </DrawerShell>
+
+      {/* ── Create / Edit Feature Category Drawer (Task-Drawer Style) ── */}
+      <DrawerShell
+        isOpen={isCategoryDrawerOpen}
+        onClose={() => setIsCategoryDrawerOpen(false)}
+        title={editingCategoryItem ? `Edit ${editingCategoryItem.name}` : "Add Feature Category"}
+        subtitle="Group modules and features into categories and link them together"
+        icon={<Tag className="w-4 h-4 text-brand-fg" />}
+        width="max-w-lg"
+        footer={
+          <div className="flex items-center justify-end gap-2.5 w-full">
+            <button
+              type="button"
+              onClick={() => setIsCategoryDrawerOpen(false)}
+              className="px-4 py-2 rounded-full border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveCategory}
+              className="px-5 py-2 rounded-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
+            >
+              {editingCategoryItem ? "Save Category" : "Create Category"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">
+                Category Name <span className="text-danger-fg-600">*</span>
+              </label>
+              <input
+                type="text"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                placeholder="e.g., AI & Automation"
+                className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-fg-soft">Description</label>
+              <textarea
+                rows={2}
+                value={catDescription}
+                onChange={(e) => setCatDescription(e.target.value)}
+                placeholder="What features belong in this category..."
+                className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand resize-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <div>
+                <p className="text-xs font-semibold text-fg">Active</p>
+                <p className="text-[11px] text-fg-muted">Allow features to be assigned to this category</p>
+              </div>
+              <Switch checked={catIsActive} onCheckedChange={setCatIsActive} />
+            </div>
+          </div>
+
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Link Features ({catLinkedKeys.length})
+              </span>
+            </div>
+            <input
+              type="text"
+              value={catFeatureSearch}
+              onChange={(e) => setCatFeatureSearch(e.target.value)}
+              placeholder="Search modules or features..."
+              className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs outline-none focus:border-brand"
+            />
+            <div className="max-h-64 overflow-y-auto divide-y divide-line-subtle border border-line rounded-xl">
+              {flatCatalogNodes
+                .filter(({ meta }) => {
+                  const q = catFeatureSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return meta.name.toLowerCase().includes(q) || meta.key.toLowerCase().includes(q);
+                })
+                .map(({ meta }) => {
+                  const checked = catLinkedKeys.includes(meta.key);
+                  return (
+                    <label
+                      key={meta.key}
+                      className="flex items-center justify-between px-3 py-2 text-xs hover:bg-surface-subtle cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setCatLinkedKeys((prev) =>
+                              checked ? prev.filter((k) => k !== meta.key) : [...prev, meta.key]
+                            )
+                          }
+                          className="rounded border-line-strong"
+                        />
+                        <span className="font-medium text-fg truncate">{meta.name}</span>
+                        <span className="text-[10px] font-mono text-fg-muted truncate">{meta.key}</span>
+                      </div>
+                    </label>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      </DrawerShell>
     </div>
   );
 }

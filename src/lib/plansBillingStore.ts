@@ -19,7 +19,8 @@ import {
   type PlanTrial,
   type PricingMode,
 } from "./planRules";
-import { buildModuleTree, fromLegacy, toLegacyOutput, type ModuleAccessMap } from "./planModuleTree";
+import { buildModuleTree, computeEffective, fromLegacy, toLegacyOutput, type ModuleAccessMap } from "./planModuleTree";
+import { getStoredFeatureCategories, getStoredCatalogNodes } from "./featureUpgradeCmsStore";
 import {
   cancelLifecycle,
   decideLifecycleDue,
@@ -148,6 +149,7 @@ export interface PlanLinkedTemplate {
   name: string;
   industry: string;
   category?: string;
+  service?: string;
 }
 
 export const PLAN_CATEGORIES = [
@@ -329,11 +331,15 @@ export interface IndustryPlan {
   category?: PlanCategory | string;
   tier: PlanTier;
   industryCategory?: string; // Selected Admin Industry Category (e.g. "Healthcare", "Automobile", "All")
+  industry?: string; // Primary/legacy industry (e.g. "Ophthalmologist", "All")
+  industries?: string[]; // Multiple assigned industries (e.g. ["Ophthalmologist", "Cardiologist"])
   targetCategory: string; // Kept for compatibility with existing callers
+  service?: string; // Optional service filter/association within the industry
   trialDurationDays?: number; // Legacy: duration in days for the old Free Trial tier
   pricingMode?: PricingMode; // Derived from tier: fixed | free | custom
   trial?: PlanTrial; // Free-trial configuration (Starter/Growth only)
   moduleAccess?: ModuleAccessMap; // Raw tri-state (yes/no/inherit) per module-tree node
+  featureCountryScope?: Record<string, string[]>; // Per-module/feature country scope (empty or ["All"] = All countries)
   organizationId?: string; // Assigned organization ID for Enterprise plans
   organizationName?: string; // Assigned organization name for Enterprise plans
   isHiddenFromPublicPricing?: boolean; // True for Free Trial (one-time allocation, hidden from public plans)
@@ -994,63 +1000,63 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
 
 export const PLAN_AVAILABLE_TEMPLATES: PlanLinkedTemplate[] = [
   // Process Templates
-  { id: "proc-1", type: "process", name: "New Leads & Intake Pipeline", industry: "All", category: "Global" },
-  { id: "proc-2", type: "process", name: "Standard Client Onboarding", industry: "All", category: "Global" },
-  { id: "proc-hc-claims", type: "process", name: "Treatment & Insurance Claim Journey", industry: "Ophthalmologist", category: "Healthcare" },
-  { id: "proc-re-1", type: "process", name: "Property Tour & Offer Pipeline", industry: "Real Estate", category: "Real Estate" },
-  { id: "proc-it-1", type: "process", name: "Incident Triage & Engineer Dispatch", industry: "IT/Tech", category: "IT/Tech" },
-  { id: "proc-wellness-1", type: "process", name: "Class Booking & Nutrition Check-in", industry: "Wellness & Lifestyle", category: "Wellness & Lifestyle" },
+  { id: "proc-1", type: "process", name: "New Leads & Intake Pipeline", industry: "All", category: "Global", service: "Lead & Intake" },
+  { id: "proc-2", type: "process", name: "Standard Client Onboarding", industry: "All", category: "Global", service: "Onboarding" },
+  { id: "proc-hc-claims", type: "process", name: "Treatment & Insurance Claim Journey", industry: "Ophthalmologist", category: "Healthcare", service: "Insurance & Claims" },
+  { id: "proc-re-1", type: "process", name: "Property Tour & Offer Pipeline", industry: "Real Estate", category: "Real Estate", service: "Property Showing" },
+  { id: "proc-it-1", type: "process", name: "Incident Triage & Engineer Dispatch", industry: "IT/Tech", category: "IT/Tech", service: "Technical Service" },
+  { id: "proc-wellness-1", type: "process", name: "Class Booking & Nutrition Check-in", industry: "Wellness & Lifestyle", category: "Wellness & Lifestyle", service: "Consultation" },
 
   // Workflow Templates
-  { id: "wf-callback", type: "workflow", name: "Instant Missed Call Auto-Callback", industry: "All", category: "Global" },
-  { id: "wf-reminder", type: "workflow", name: "24-Hour Appointment SMS Reminder", industry: "All", category: "Global" },
-  { id: "wf-hc-triage", type: "workflow", name: "Emergency Patient Triage & Doctor Escalation", industry: "Cardiologist", category: "Healthcare" },
-  { id: "wf-re-lead", type: "workflow", name: "MLS Buyer Pre-Qualification Alert", industry: "Real Estate", category: "Real Estate" },
-  { id: "wf-dunning", type: "workflow", name: "Overdue Invoice Dunning Escalation", industry: "All", category: "Global" },
+  { id: "wf-callback", type: "workflow", name: "Instant Missed Call Auto-Callback", industry: "All", category: "Global", service: "All" },
+  { id: "wf-reminder", type: "workflow", name: "24-Hour Appointment SMS Reminder", industry: "All", category: "Global", service: "Consultation" },
+  { id: "wf-hc-triage", type: "workflow", name: "Emergency Patient Triage & Doctor Escalation", industry: "Cardiologist", category: "Healthcare", service: "Diagnostics" },
+  { id: "wf-re-lead", type: "workflow", name: "MLS Buyer Pre-Qualification Alert", industry: "Real Estate", category: "Real Estate", service: "Property Showing" },
+  { id: "wf-dunning", type: "workflow", name: "Overdue Invoice Dunning Escalation", industry: "All", category: "Global", service: "Billing & Follow-up" },
 
   // Document Templates
-  { id: "doc-rx", type: "document", name: "Prescription & Medication Order", industry: "Ophthalmologist", category: "Healthcare" },
-  { id: "doc-hipaa", type: "document", name: "HIPAA Patient Intake & Consent Form", industry: "Dental", category: "Healthcare" },
-  { id: "doc-broker", type: "document", name: "Residential Buyer Broker Agreement", industry: "Real Estate", category: "Real Estate" },
-  { id: "doc-nda", type: "document", name: "General Services Agreement & Mutual NDA", industry: "All", category: "Global" },
+  { id: "doc-rx", type: "document", name: "Prescription & Medication Order", industry: "Ophthalmologist", category: "Healthcare", service: "Consultation" },
+  { id: "doc-hipaa", type: "document", name: "HIPAA Patient Intake & Consent Form", industry: "Dental", category: "Healthcare", service: "Dental" },
+  { id: "doc-broker", type: "document", name: "Residential Buyer Broker Agreement", industry: "Real Estate", category: "Real Estate", service: "Property Showing" },
+  { id: "doc-nda", type: "document", name: "General Services Agreement & Mutual NDA", industry: "All", category: "Global", service: "All" },
 
   // Web Form Templates
-  { id: "form-patient-reg", type: "webform", name: "New Patient Online Registration Form", industry: "Mental Health & Therapy", category: "Healthcare" },
-  { id: "form-showing", type: "webform", name: "Property Showing Schedule Request", industry: "Real Estate", category: "Real Estate" },
-  { id: "form-intake", type: "webform", name: "General Client Intake Questionnaire", industry: "All", category: "Global" },
-  { id: "form-it-ticket", type: "webform", name: "IT Support Incident Ticket Form", industry: "IT/Tech", category: "IT/Tech" },
+  { id: "form-patient-reg", type: "webform", name: "New Patient Online Registration Form", industry: "Mental Health & Therapy", category: "Healthcare", service: "Therapy & Counseling" },
+  { id: "form-showing", type: "webform", name: "Property Showing Schedule Request", industry: "Real Estate", category: "Real Estate", service: "Property Showing" },
+  { id: "form-intake", type: "webform", name: "General Client Intake Questionnaire", industry: "All", category: "Global", service: "Lead & Intake" },
+  { id: "form-it-ticket", type: "webform", name: "IT Support Incident Ticket Form", industry: "IT/Tech", category: "IT/Tech", service: "Technical Service" },
 
   // Automation Templates
-  { id: "auto-followup", type: "automation", name: "No-Show Appointment Follow-up Sequence", industry: "Dental", category: "Healthcare" },
-  { id: "auto-welcome", type: "automation", name: "New Client Welcome & Onboarding Drip", industry: "All", category: "Global" },
+  { id: "auto-followup", type: "automation", name: "No-Show Appointment Follow-up Sequence", industry: "Dental", category: "Healthcare", service: "Dental" },
+  { id: "auto-welcome", type: "automation", name: "New Client Welcome & Onboarding Drip", industry: "All", category: "Global", service: "Onboarding" },
 
   // Chat Agent Templates
-  { id: "chat-receptionist", type: "chat_agent", name: "24/7 AI Front Desk & Booking Concierge", industry: "All", category: "Global" },
-  { id: "chat-triage", type: "chat_agent", name: "Patient Symptom Intake & Triage Assistant", industry: "Mental Health & Therapy", category: "Healthcare" },
+  { id: "chat-receptionist", type: "chat_agent", name: "24/7 AI Front Desk & Booking Concierge", industry: "All", category: "Global", service: "All" },
+  { id: "chat-triage", type: "chat_agent", name: "Patient Symptom Intake & Triage Assistant", industry: "Mental Health & Therapy", category: "Healthcare", service: "Therapy & Counseling" },
 
   // Product / Services Templates
-  { id: "prod-consult", type: "product_service", name: "Initial Consultation & Follow-up Catalog", industry: "Ophthalmologist", category: "Healthcare" },
-  { id: "prod-packages", type: "product_service", name: "Standard Service Packages & Retainers", industry: "All", category: "Global" },
+  { id: "prod-consult", type: "product_service", name: "Initial Consultation & Follow-up Catalog", industry: "Ophthalmologist", category: "Healthcare", service: "Consultation" },
+  { id: "prod-packages", type: "product_service", name: "Standard Service Packages & Retainers", industry: "All", category: "Global", service: "All" },
 
   // Task Templates
-  { id: "task-intake", type: "task", name: "New Client Verification Checklist", industry: "All", category: "Global" },
-  { id: "task-discharge", type: "task", name: "Post-Visit Discharge & Billing Review", industry: "Cardiologist", category: "Healthcare" },
+  { id: "task-intake", type: "task", name: "New Client Verification Checklist", industry: "All", category: "Global", service: "Onboarding" },
+  { id: "task-discharge", type: "task", name: "Post-Visit Discharge & Billing Review", industry: "Cardiologist", category: "Healthcare", service: "Diagnostics" },
 
   // Resource Templates
-  { id: "res-rooms", type: "resource", name: "Consultation Rooms & Practitioner Schedules", industry: "Dental", category: "Healthcare" },
-  { id: "res-equipment", type: "resource", name: "Shared Equipment & Facility Calendar", industry: "All", category: "Global" },
+  { id: "res-rooms", type: "resource", name: "Consultation Rooms & Practitioner Schedules", industry: "Dental", category: "Healthcare", service: "Dental" },
+  { id: "res-equipment", type: "resource", name: "Shared Equipment & Facility Calendar", industry: "All", category: "Global", service: "All" },
 
   // Knowledge Base Templates
-  { id: "kb-faq", type: "knowledge_base", name: "Clinic Hours, Insurance & Policy FAQs", industry: "Ophthalmologist", category: "Healthcare" },
-  { id: "kb-sop", type: "knowledge_base", name: "Standard Operating Procedures Handbook", industry: "All", category: "Global" },
+  { id: "kb-faq", type: "knowledge_base", name: "Clinic Hours, Insurance & Policy FAQs", industry: "Ophthalmologist", category: "Healthcare", service: "Insurance & Claims" },
+  { id: "kb-sop", type: "knowledge_base", name: "Standard Operating Procedures Handbook", industry: "All", category: "Global", service: "All" },
 
   // Sections/Fields Templates
-  { id: "sf-clinical", type: "sections_fields", name: "Patient Demographics & Insurance Fields", industry: "Mental Health & Therapy", category: "Healthcare" },
-  { id: "sf-crm", type: "sections_fields", name: "Lead Source & Deal Qualification Fields", industry: "All", category: "Global" },
+  { id: "sf-clinical", type: "sections_fields", name: "Patient Demographics & Insurance Fields", industry: "Mental Health & Therapy", category: "Healthcare", service: "Insurance & Claims" },
+  { id: "sf-crm", type: "sections_fields", name: "Lead Source & Deal Qualification Fields", industry: "All", category: "Global", service: "Lead & Intake" },
 
   // Roles & Permissions Templates
-  { id: "rp-clinic", type: "roles_permissions", name: "Clinic Admin, Practitioner & Front Desk Roles", industry: "Dental", category: "Healthcare" },
-  { id: "rp-standard", type: "roles_permissions", name: "Owner, Manager & Staff Permission Matrix", industry: "All", category: "Global" },
+  { id: "rp-clinic", type: "roles_permissions", name: "Clinic Admin, Practitioner & Front Desk Roles", industry: "Dental", category: "Healthcare", service: "Dental" },
+  { id: "rp-standard", type: "roles_permissions", name: "Owner, Manager & Staff Permission Matrix", industry: "All", category: "Global", service: "All" },
 ];
 
 export const INITIAL_TEAM_MEMBER_PACKS: TeamMemberPack[] = [
@@ -1425,40 +1431,141 @@ function readStoredPlans(): IndustryPlan[] {
 
 const SAMPLE_TRIAL_PLAN_ID = "plan-healthcare-sample-trial";
 const SAMPLE_TRIAL_SEEDED_KEY = "mantra_sample_trial_plan_seeded_v1";
+const SAMPLE_INDUSTRY_SEEDED_KEY = "mantra_sample_industry_plans_seeded_v1";
 
-/** One-time seed of a Healthcare sample plan (14-day trial, card required, auto-charge) to test the journey. */
+/** One-time seed of a Healthcare sample plan (14-day trial, card required, auto-charge) + industry-level sample plans. */
 function seedSampleTrialPlan(plans: IndustryPlan[]): IndustryPlan[] {
   try {
-    if (typeof window === "undefined" || localStorage.getItem(SAMPLE_TRIAL_SEEDED_KEY)) return plans;
-    localStorage.setItem(SAMPLE_TRIAL_SEEDED_KEY, "1");
-    if (plans.some((p) => p.id === SAMPLE_TRIAL_PLAN_ID)) return plans;
-    const now = new Date().toISOString();
-    const sample: IndustryPlan = {
-      id: SAMPLE_TRIAL_PLAN_ID,
-      name: "Healthcare AI Receptionist Starter (Free Trial Sample)",
-      category: "AI Receptionist",
-      tier: "Starter",
-      industryCategory: "Healthcare",
-      targetCategory: "Healthcare",
-      description: "Sample plan: 14-day free trial, payment method required, auto-charged when the trial ends.",
-      includedSeats: 3,
-      monthlyCredits: 1200,
-      yearlyCredits: 14400,
-      isActive: true,
-      isPopular: false,
-      isInternalStaffOnly: false,
-      features: ["Up to 3 team members", "1,200 credits / mo", "24/7 AI Voice Answering Agent", "Appointment Booking & Triage"],
-      modules: ["clients", "appointments", "telephony"],
-      moduleFeatures: {},
-      linkedTemplates: [],
-      linkedProcessTemplates: [],
-      countryPricing: makeCountryPricing(49, 3999),
-      trial: { enabled: true, durationDays: 14, requirePaymentMethod: true, autoChargeOnEnd: true },
-      createdAt: now,
-      updatedAt: now,
-    };
-    const next = [sample, ...plans];
-    localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(next));
+    if (typeof window === "undefined") return plans;
+    let next = [...plans];
+    let changed = false;
+
+    if (!localStorage.getItem(SAMPLE_TRIAL_SEEDED_KEY)) {
+      localStorage.setItem(SAMPLE_TRIAL_SEEDED_KEY, "1");
+      if (!next.some((p) => p.id === SAMPLE_TRIAL_PLAN_ID)) {
+        const now = new Date().toISOString();
+        next = [
+          {
+            id: SAMPLE_TRIAL_PLAN_ID,
+            name: "Healthcare AI Receptionist Starter (Free Trial Sample)",
+            category: "AI Receptionist",
+            tier: "Starter",
+            industryCategory: "Healthcare",
+            industry: "All",
+            targetCategory: "Healthcare",
+            description: "Sample plan: 14-day free trial, payment method required, auto-charged when the trial ends.",
+            includedSeats: 3,
+            monthlyCredits: 1200,
+            yearlyCredits: 14400,
+            isActive: true,
+            isPopular: false,
+            isInternalStaffOnly: false,
+            features: ["Up to 3 team members", "1,200 credits / mo", "24/7 AI Voice Answering Agent", "Appointment Booking & Triage"],
+            modules: ["clients", "appointments", "telephony", "messaging", "billing"],
+            moduleFeatures: {},
+            featureCountryScope: {
+              "messaging.whatsapp": ["India", "United Kingdom", "UAE"],
+              billing: ["United States"],
+            },
+            linkedTemplates: [],
+            linkedProcessTemplates: [],
+            countryPricing: makeCountryPricing(49, 3999),
+            trial: { enabled: true, durationDays: 14, requirePaymentMethod: true, autoChargeOnEnd: true },
+            createdAt: now,
+            updatedAt: now,
+          },
+          ...next,
+        ];
+        changed = true;
+      }
+    }
+
+    if (!localStorage.getItem(SAMPLE_INDUSTRY_SEEDED_KEY)) {
+      localStorage.setItem(SAMPLE_INDUSTRY_SEEDED_KEY, "1");
+      const now = new Date().toISOString();
+      const industrySamples: IndustryPlan[] = [
+        {
+          id: "plan-ophtho-growth-sample",
+          name: "Ophthalmology Growth Suite",
+          category: "AI Receptionist",
+          tier: "Growth",
+          industryCategory: "Healthcare",
+          industry: "Ophthalmologist",
+          service: "Consultation",
+          targetCategory: "Healthcare",
+          description: "Tailored for ophthalmology clinics with pre-op intake, vision recall, and optical scheduling.",
+          includedSeats: 8,
+          monthlyCredits: 4500,
+          yearlyCredits: 54000,
+          isActive: true,
+          isPopular: true,
+          isInternalStaffOnly: false,
+          features: [
+            "Up to 8 team members",
+            "4,500 credits / mo",
+            "Cataract & LASIK Pre-Op Triage",
+            "Automated Post-Op Follow-up Calls",
+            "WhatsApp & SMS Appointment Reminders",
+          ],
+          modules: ["clients", "appointments", "telephony", "messaging", "workflows", "scribe"],
+          moduleFeatures: {},
+          featureCountryScope: {
+            "messaging.whatsapp": ["India", "United Kingdom", "UAE"],
+            scribe: ["United States", "Canada"],
+          },
+          linkedTemplates: [],
+          linkedProcessTemplates: [],
+          countryPricing: makeCountryPricing(119, 8999),
+          trial: { enabled: true, durationDays: 14, requirePaymentMethod: true, autoChargeOnEnd: true },
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "plan-cardio-starter-sample",
+          name: "Cardiology Clinic Starter",
+          category: "AI Receptionist",
+          tier: "Starter",
+          industryCategory: "Healthcare",
+          industry: "Cardiologist",
+          service: "Diagnostics",
+          targetCategory: "Healthcare",
+          description: "Built for cardiology practices handling ECG scheduling, urgent triage, and follow-up calls.",
+          includedSeats: 4,
+          monthlyCredits: 1800,
+          yearlyCredits: 21600,
+          isActive: true,
+          isPopular: false,
+          isInternalStaffOnly: false,
+          features: [
+            "Up to 4 team members",
+            "1,800 credits / mo",
+            "Urgent Symptom Escalation",
+            "Diagnostic Lab & ECG Scheduling",
+          ],
+          modules: ["clients", "appointments", "telephony", "messaging"],
+          moduleFeatures: {},
+          featureCountryScope: {
+            "messaging.sms": ["United States", "Canada", "United Kingdom"],
+          },
+          linkedTemplates: [],
+          linkedProcessTemplates: [],
+          countryPricing: makeCountryPricing(69, 4999),
+          trial: { enabled: true, durationDays: 14, requirePaymentMethod: true, autoChargeOnEnd: true },
+          createdAt: now,
+          updatedAt: now,
+        },
+      ];
+      for (const s of industrySamples) {
+        if (!next.some((p) => p.id === s.id)) {
+          next.push(s);
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(next));
+    }
     return next;
   } catch {
     return plans;
@@ -2493,6 +2600,35 @@ export function getSubscriptionDisplayPlanName(sub: WorkspaceSubscription | null
   return sub.planName || "No Plan Assigned";
 }
 
+/**
+ * Resolve which templates from a multi-industry plan are provisioned when an organization launches.
+ * Filters the plan's linked templates down to those matching the organization's specific industry
+ * (or global "All") and the active service (orgService or plan.service).
+ */
+export function getProvisionedTemplatesForOrg(
+  plan: Pick<IndustryPlan, "linkedTemplates" | "service">,
+  orgIndustry?: string,
+  orgService?: string
+): PlanLinkedTemplate[] {
+  const templates = plan.linkedTemplates || [];
+  const normInd = (orgIndustry || "").trim().toLowerCase();
+  const effectiveService = (orgService || plan.service || "All").trim().toLowerCase();
+
+  return templates.filter((tpl) => {
+    const tplInd = (tpl.industry || "All").trim().toLowerCase();
+    const matchesInd = !normInd || tplInd === "all" || tplInd === normInd;
+    if (!matchesInd) return false;
+
+    if (effectiveService && effectiveService !== "all") {
+      const tplSrv = (tpl.service || "All").trim().toLowerCase();
+      if (tplSrv !== "all" && tplSrv !== effectiveService && !tpl.name.toLowerCase().includes(effectiveService)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 export function assignPlanToWorkspace(
   workspaceId: string,
   planId: string,
@@ -2567,6 +2703,11 @@ export function assignPlanToWorkspace(
                 assignedPlanName: targetPlan.name,
                 assignedPlanCategory: targetPlan.category,
                 assignedBillingCycle: billingCycle,
+                provisionedTemplates: getProvisionedTemplatesForOrg(
+                  targetPlan,
+                  o.industry,
+                  o.service || targetPlan.service
+                ),
               }
             : o
         );
@@ -3108,6 +3249,8 @@ export interface PublicPricingPlan {
   monthlyPrice: number;
   yearlyPrice: number;
   discountedMonthlyPrice: number;
+  currency?: string;
+  currencySymbol?: string;
   monthlyCredits: number;
   includedSeats: number;
   teamMembers: string;
@@ -3117,6 +3260,9 @@ export interface PublicPricingPlan {
   pricingMode?: PricingMode;
   trial?: PlanTrial;
   customPricing?: EnterpriseCustomPricing;
+  moduleAccess?: ModuleAccessMap;
+  modules?: string[];
+  featureCountryScope?: Record<string, string[]>;
 }
 
 export interface PublicPricingProduct {
@@ -3181,8 +3327,14 @@ const TIER_ORDER: Record<string, number> = {
   enterprise: 4,
 };
 
-export function getPublicPricingData(industryCategory: string = "Healthcare"): PublicPricingData {
+export function getPublicPricingData(
+  industryCategory: string = "Healthcare",
+  country: string = "India",
+  industry: string = "All"
+): PublicPricingData {
   const normInd = (industryCategory || "Healthcare").trim().toLowerCase();
+  const normCountry = (country || "India").trim().toLowerCase();
+  const normSubIndustry = (industry || "All").trim().toLowerCase();
   const allPlans = getStoredPlans().filter(
     (p) =>
       p.isActive !== false &&
@@ -3191,7 +3343,22 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
       !(isEnterpriseTier(p.tier) && p.organizationId) &&
       (() => {
         const ind = (p.industryCategory || p.targetCategory || "").trim().toLowerCase();
-        return ind === normInd || (isFreeTrialTier(p.tier) && (ind === "all" || ind === "global"));
+        const matchesInd = ind === normInd || (isFreeTrialTier(p.tier) && (ind === "all" || ind === "global"));
+        if (!matchesInd) return false;
+        if (normSubIndustry && normSubIndustry !== "all") {
+          const planIndustries =
+            p.industries && p.industries.length > 0
+              ? p.industries.map((i) => i.trim().toLowerCase())
+              : [(p.industry || "All").trim().toLowerCase()];
+          if (!planIndustries.includes("all") && !planIndustries.includes(normSubIndustry)) {
+            return false;
+          }
+        }
+        if (!normCountry || normCountry === "all") return true;
+        const mode = getPricingMode(p.tier);
+        if (mode === "free" || mode === "custom") return true;
+        if (!p.countryPricing || p.countryPricing.length === 0) return true;
+        return p.countryPricing.some((cp) => cp.country.trim().toLowerCase() === normCountry);
       })()
   );
 
@@ -3221,10 +3388,15 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
     const growthFeatures = growthObj?.features || [];
 
     const plans: PublicPricingPlan[] = rawPlans.map((p) => {
-      const inrPricing = resolveCountryPricing(p.countryPricing, undefined, "INR");
-      const monthlyPrice = inrPricing?.monthlyPrice ?? 0;
-      const yearlyPrice = inrPricing?.yearlyPrice ?? Math.round(monthlyPrice * 12 * 0.8);
+      const localizedPricing = resolveCountryPricing(
+        p.countryPricing,
+        normCountry === "all" ? "India" : country
+      );
+      const monthlyPrice = localizedPricing?.monthlyPrice ?? 0;
+      const yearlyPrice = localizedPricing?.yearlyPrice ?? Math.round(monthlyPrice * 12 * 0.8);
       const discountedMonthlyPrice = Math.round(monthlyPrice * 0.8);
+      const currency = localizedPricing?.currency || "INR";
+      const currencySymbol = localizedPricing?.currencySymbol || "₹";
 
       let addedFeatures: string[] = [];
       const tierLower = (p.tier || "").toLowerCase();
@@ -3247,6 +3419,8 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         monthlyPrice,
         yearlyPrice,
         discountedMonthlyPrice,
+        currency,
+        currencySymbol,
         monthlyCredits: p.monthlyCredits,
         includedSeats: p.includedSeats || (tierLower === "starter" ? 3 : tierLower === "growth" ? 8 : 25),
         teamMembers: `Up to ${p.includedSeats || (tierLower === "starter" ? 3 : tierLower === "growth" ? 8 : 25)}`,
@@ -3256,6 +3430,9 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         pricingMode: getPricingMode(p.tier),
         trial: p.trial,
         customPricing: p.customPricing,
+        moduleAccess: p.moduleAccess,
+        modules: p.modules,
+        featureCountryScope: p.featureCountryScope,
       };
     });
 
@@ -3270,6 +3447,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         "Enterprise Security, SSO & Audit Controls",
         "Custom Workflows & Priority API Access",
       ];
+      const entCurrency = resolveCountryPricing(DEFAULT_COUNTRY_PRICING, normCountry === "all" ? "India" : country);
       plans.push({
         id: `public-ent-${normInd.replace(/[^a-z0-9]+/g, "-")}-${prodId}`,
         name: `${industryCategory} ${cat.name} Enterprise`,
@@ -3279,6 +3457,8 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         monthlyPrice: 0,
         yearlyPrice: 0,
         discountedMonthlyPrice: 0,
+        currency: entCurrency.currency,
+        currencySymbol: entCurrency.currencySymbol,
         monthlyCredits: entCredits,
         includedSeats: entSeats,
         teamMembers: `Up to ${entSeats}+`,
@@ -3286,6 +3466,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         features: [...growthFeatures, ...entFeatures],
         addedFeatures: entFeatures,
         pricingMode: "custom",
+        modules: AVAILABLE_PLAN_MODULES.map((m) => m.id),
       });
     }
 
@@ -3300,7 +3481,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
   // Build comparison groups per product
   const comparisonGroups: Record<string, PublicComparisonGroup[]> = {};
   products.forEach((prod) => {
-    comparisonGroups[prod.id] = buildProductComparisonGroups(prod);
+    comparisonGroups[prod.id] = buildProductComparisonGroups(prod, country);
   });
 
   // Credit actions (Item 6)
@@ -3314,11 +3495,15 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
 
   // Top-up credit packs (Item 6)
   const allPacks = getStoredCreditPackages().filter((p) => p.isActive !== false && !p.isInternalStaffOnly);
-  const inrPacks = allPacks.filter((p) => p.currency === "INR" || p.country === "India");
-  const activePacks = inrPacks.length > 0 ? inrPacks : allPacks;
+  const localizedCountry = normCountry === "all" ? "India" : country;
+  const localizedPacks = allPacks.filter(
+    (p) => p.country.toLowerCase() === localizedCountry.toLowerCase()
+  );
+  const activePacks = localizedPacks.length > 0 ? localizedPacks : allPacks;
+  const refCountryPricing = resolveCountryPricing(DEFAULT_COUNTRY_PRICING, localizedCountry);
 
   const topUpPacks: PublicTopUpPackItem[] = activePacks.map((pkg) => {
-    const localized = getPackageLocalizedPrice(pkg, "India", "INR");
+    const localized = getPackageLocalizedPrice(pkg, localizedCountry, refCountryPricing.currency);
     const costPerCredit = pkg.credits > 0 ? parseFloat((localized.price / pkg.credits).toFixed(2)) : 0;
     return {
       id: pkg.id,
@@ -3338,9 +3523,11 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
   };
 }
 
-function buildProductComparisonGroups(prod: PublicPricingProduct): PublicComparisonGroup[] {
+function buildProductComparisonGroups(
+  prod: PublicPricingProduct,
+  selectedCountry: string = "India"
+): PublicComparisonGroup[] {
   const plans = prod.plans;
-  const tiers = plans.map((p) => p.tier);
 
   // Group 1: Platform
   const platformFeatures: PublicComparisonFeatureRow[] = [
@@ -3358,105 +3545,113 @@ function buildProductComparisonGroups(prod: PublicPricingProduct): PublicCompari
     },
   ];
 
-  // Check if Client Import is in any plan
-  const hasClientImport = plans.some((p) =>
-    p.features.some((f) => f.toLowerCase().includes("client import"))
-  );
-  if (hasClientImport) {
-    platformFeatures.push({
-      name: "Client Import (CSV / Excel)",
-      tierValues: Object.fromEntries(
-        plans.map((p) => [
-          p.tier,
-          p.features.some((f) => f.toLowerCase().includes("client import")),
-        ])
-      ),
-    });
-  }
+  // Build Feature Category groups from Feature Catalog & Feature Categories
+  const tree = buildModuleTree(AVAILABLE_PLAN_MODULES);
+  const catalogNodes = getStoredCatalogNodes();
+  const featureCategories = getStoredFeatureCategories().filter((c) => c.isActive !== false);
 
-  // Groups:
-  const productFeatures: PublicComparisonFeatureRow[] = [];
-  const templatesFeatures: PublicComparisonFeatureRow[] = [];
-  const automationFeatures: PublicComparisonFeatureRow[] = [];
-  const enterpriseFeatures: PublicComparisonFeatureRow[] = [];
+  // Flatten tree nodes for lookup
+  const nodeMap = new Map<string, { key: string; label: string; isDefault?: boolean }>();
+  const walk = (nodes: ReturnType<typeof buildModuleTree>) => {
+    for (const n of nodes) {
+      nodeMap.set(n.key, { key: n.key, label: n.label, isDefault: n.isDefault });
+      if (n.children?.length) walk(n.children);
+    }
+  };
+  walk(tree);
 
-  // Special multi-value handling for Specialty-Specific Workflows
-  const hasWorkflowsMulti = plans.some((p) =>
-    p.features.some((f) => f.toLowerCase().includes("specialty-specific workflow"))
-  );
-  if (hasWorkflowsMulti) {
-    productFeatures.push({
-      name: "Specialty-Specific Workflows",
-      tierValues: Object.fromEntries(
-        plans.map((p) => {
-          const feat = p.features.find((f) => f.toLowerCase().includes("specialty-specific workflow"));
-          if (!feat) return [p.tier, false];
-          if (feat.includes("(1)")) return [p.tier, "1"];
-          if (feat.includes("3")) return [p.tier, "Up to 3"];
-          if (feat.toLowerCase().includes("unlimited")) return [p.tier, "Unlimited"];
-          return [p.tier, true];
-        })
-      ),
-    });
-  }
-
-  // Collect all other distinct features preserving the order from plans data
-  const seenFeatureNames = new Set<string>();
-  if (hasClientImport) seenFeatureNames.add("client import (csv / excel)");
-  if (hasWorkflowsMulti) seenFeatureNames.add("specialty-specific workflows");
-
-  plans.forEach((plan) => {
-    plan.features.forEach((rawFeature) => {
-      const lower = rawFeature.toLowerCase().trim();
-      if (lower.includes("client import") || lower.includes("specialty-specific workflow")) {
-        return;
-      }
-      if (seenFeatureNames.has(lower)) {
-        return;
-      }
-      seenFeatureNames.add(lower);
-
-      const row: PublicComparisonFeatureRow = {
-        name: rawFeature,
-        tierValues: Object.fromEntries(
-          plans.map((p) => [
-            p.tier,
-            p.features.some((f) => f.toLowerCase().trim() === lower),
-          ])
-        ),
-      };
-
-      if (lower.includes("template")) {
-        templatesFeatures.push(row);
-      } else if (
-        lower.includes("automation") ||
-        lower.includes("workflow") ||
-        lower.includes("api") ||
-        lower.includes("webhook")
-      ) {
-        automationFeatures.push(row);
-      } else if (
-        lower.includes("security") ||
-        lower.includes("sso") ||
-        lower.includes("support") ||
-        lower.includes("dedicated") ||
-        lower.includes("sla") ||
-        lower.includes("integration") ||
-        lower.includes("training")
-      ) {
-        enterpriseFeatures.push(row);
-      } else {
-        productFeatures.push(row);
-      }
-    });
+  // Precompute effective module access per plan
+  const effectiveByPlanId = new Map<string, Record<string, boolean>>();
+  plans.forEach((p) => {
+    const accessMap: ModuleAccessMap =
+      p.moduleAccess && Object.keys(p.moduleAccess).length > 0
+        ? p.moduleAccess
+        : fromLegacy(tree, p.modules || [], {});
+    effectiveByPlanId.set(p.id, computeEffective(tree, accessMap));
   });
 
-  return [
-    { groupName: "Platform", features: platformFeatures },
-    { groupName: prod.name, features: productFeatures },
-    { groupName: "Templates", features: templatesFeatures },
-    { groupName: "Automation", features: automationFeatures },
-    { groupName: "Enterprise & Support", features: enterpriseFeatures },
-  ];
+  const isFeatureAvailableInPlanForCountry = (plan: PublicPricingPlan, featureKey: string): boolean => {
+    const rootMod = featureKey.split(".")[0];
+    const eff = effectiveByPlanId.get(plan.id) || {};
+    const nodeInfo = nodeMap.get(featureKey);
+    const enabledInPlan =
+      Boolean(eff[featureKey]) ||
+      Boolean(nodeInfo?.isDefault) ||
+      Boolean(plan.modules?.includes(rootMod)) ||
+      isEnterpriseTier(plan.tier);
+
+    if (!enabledInPlan) return false;
+
+    if (!selectedCountry || selectedCountry.toLowerCase() === "all") return true;
+    const normCountry = selectedCountry.trim().toLowerCase();
+    const scopeForKey = plan.featureCountryScope?.[featureKey];
+    if (scopeForKey && scopeForKey.length > 0) {
+      return scopeForKey.some((c) => c.trim().toLowerCase() === normCountry);
+    }
+    const scopeForRoot = plan.featureCountryScope?.[rootMod];
+    if (scopeForRoot && scopeForRoot.length > 0) {
+      return scopeForRoot.some((c) => c.trim().toLowerCase() === normCountry);
+    }
+    return true;
+  };
+
+  // Map each feature key to its category
+  const keysByCategoryId = new Map<string, string[]>();
+  featureCategories.forEach((cat) => {
+    keysByCategoryId.set(cat.id, [...(cat.linkedFeatureKeys || [])]);
+  });
+  Object.values(catalogNodes).forEach((cn) => {
+    if (cn.featureCategoryId && keysByCategoryId.has(cn.featureCategoryId)) {
+      const list = keysByCategoryId.get(cn.featureCategoryId)!;
+      if (!list.includes(cn.key)) list.push(cn.key);
+    }
+  });
+
+  const categoryGroups: PublicComparisonGroup[] = [];
+  featureCategories.forEach((cat) => {
+    const keys = keysByCategoryId.get(cat.id) || [];
+    const rows: PublicComparisonFeatureRow[] = [];
+    const seenDisplayNames = new Set<string>();
+
+    keys.forEach((featureKey) => {
+      const catalogMeta = catalogNodes[featureKey];
+      if (catalogMeta && catalogMeta.isActive === false) return;
+      const treeNode = nodeMap.get(featureKey);
+      if (!catalogMeta && !treeNode) return;
+
+      const displayName =
+        catalogMeta?.marketingName?.trim() ||
+        catalogMeta?.name?.trim() ||
+        treeNode?.label ||
+        featureKey;
+
+      if (seenDisplayNames.has(displayName.toLowerCase())) return;
+      seenDisplayNames.add(displayName.toLowerCase());
+
+      const tierValues: Record<string, boolean> = {};
+      let anyEnabled = false;
+      plans.forEach((p) => {
+        const available = isFeatureAvailableInPlanForCountry(p, featureKey);
+        tierValues[p.tier] = available;
+        if (available) anyEnabled = true;
+      });
+
+      if (anyEnabled) {
+        rows.push({
+          name: displayName,
+          tierValues,
+        });
+      }
+    });
+
+    if (rows.length > 0) {
+      categoryGroups.push({
+        groupName: cat.name,
+        features: rows,
+      });
+    }
+  });
+
+  return [{ groupName: "Platform", features: platformFeatures }, ...categoryGroups];
 }
 

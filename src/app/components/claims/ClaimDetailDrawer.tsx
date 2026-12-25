@@ -700,6 +700,8 @@ export default function ClaimDetailDrawer({
     return unsub;
   }, [liveClaim?.id, liveClaim?.status, liveClaim?.currentStageId, effectiveClientId, insuranceProcess.name, currentClaimStage?.name, effectiveCreateMode]);
 
+  const [elgDrawerOpen, setElgDrawerOpen] = useState<{ logId?: string } | null>(null);
+
   if (!isOpen || !liveClaim) return null;
 
   const handleCopyClaimId = () => {
@@ -873,7 +875,6 @@ export default function ClaimDetailDrawer({
     };
     return out;
   })();
-  const [elgDrawerOpen, setElgDrawerOpen] = useState<{ logId?: string } | null>(null);
   // The two actions that are not fields: Verify eligibility, and Generate final bill
   const renderSectionFooter = (section: OverviewSection): React.ReactNode => {
     if (section.id === "sec-clm-insurance") {

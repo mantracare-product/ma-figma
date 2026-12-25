@@ -133,6 +133,7 @@ import { InfoTooltip } from "../../components/help/InfoTooltip";
 import type { PlanTemplateType } from "../../../lib/plansBillingStore";
 import { AdminControlAccordion } from "./components/AdminControlAccordion";
 import { AdminScopingRulesEditor } from "./components/AdminScopingRulesEditor";
+import { AdminMultiSelectDropdown } from "./components/AdminMultiSelectDropdown";
 import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 function getScopingSummary(scopingRules?: ScopingRule[], fallbackCategory?: string, fallbackIndustry?: string): string {
@@ -223,6 +224,7 @@ export default function AdminPlans() {
   // Plan Drawer State
   const [isPlanDrawerOpen, setIsPlanDrawerOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<IndustryPlan | null>(null);
+  const [duplicatingFromTier, setDuplicatingFromTier] = useState<PlanTier | null>(null);
   const [planDrawerTab, setPlanDrawerTab] = useState<"general" | "features" | "templates" | "pricing">("general");
   const [maxVisitedStep, setMaxVisitedStep] = useState(0);
   const [trialUnit, setTrialUnit] = useState<"days" | "weeks">("days");
@@ -234,7 +236,10 @@ export default function AdminPlans() {
     name: "",
     category: "AI Receptionist",
     tier: "Starter",
+    industry: "All",
+    industries: [],
     targetCategory: "Global",
+    service: "All",
     scopingRules: [],
     description: "",
     includedSeats: 2, // FR-1
@@ -255,12 +260,14 @@ export default function AdminPlans() {
     countryPricing: [...DEFAULT_COUNTRY_PRICING],
     trial: { ...DEFAULT_TRIAL },
     moduleAccess: {},
+    featureCountryScope: {},
   });
   const [rawFeaturesText, setRawFeaturesText] = useState("");
 
   // Template Tab Filter state inside Plan Drawer
   const [templateTypeFilter, setTemplateTypeFilter] = useState<"all" | PlanTemplateType>("all");
   const [templateIndustryFilter, setTemplateIndustryFilter] = useState<string>("all");
+  const [templateServiceFilter, setTemplateServiceFilter] = useState<string>("all");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Set<any>>(new Set());
 
@@ -416,20 +423,74 @@ export default function AdminPlans() {
     return getIndustriesForCategory(indCat === "All" ? "" : indCat);
   }, [planForm.industryCategory]);
 
+  const drawerServiceOptions = useMemo(() => {
+    const fallbackServices = [
+      "Consultation",
+      "Dental",
+      "Diagnostics",
+      "Insurance & Claims",
+      "Lead & Intake",
+      "Onboarding",
+      "Property Showing",
+      "Technical Service",
+      "Therapy & Counseling",
+      "Billing & Follow-up",
+    ];
+    try {
+      const raw = localStorage.getItem("ma_admin_services_store_v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const indCat = (planForm.industryCategory || "").toLowerCase();
+          const matching = parsed.filter(
+            (s: any) =>
+              !indCat ||
+              indCat === "all" ||
+              !s.industryCategory ||
+              s.industryCategory.toLowerCase() === indCat ||
+              s.industryCategory.toLowerCase() === "all"
+          );
+          const names = Array.from(
+            new Set(
+              (matching.length > 0 ? matching : parsed)
+                .map((s: any) => s.category || s.name)
+                .filter(Boolean)
+            )
+          ) as string[];
+          if (names.length > 0) return Array.from(new Set([...names, ...fallbackServices]));
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return fallbackServices;
+  }, [planForm.industryCategory]);
+
   const filteredDrawerTemplates = useMemo(() => {
+    const planInds = (planForm.industries || []).map((i) => i.toLowerCase());
     return PLAN_AVAILABLE_TEMPLATES.filter((tpl) => {
       const matchType = templateTypeFilter === "all" || tpl.type === templateTypeFilter;
+      const tplIndLower = tpl.industry.toLowerCase();
       const matchIndustry =
-        templateIndustryFilter === "all" ||
-        tpl.industry === "All" ||
-        tpl.industry.toLowerCase() === templateIndustryFilter.toLowerCase();
+        templateIndustryFilter !== "all"
+          ? tpl.industry === "All" || tplIndLower === templateIndustryFilter.toLowerCase()
+          : planInds.length > 0
+          ? tpl.industry === "All" || planInds.includes(tplIndLower)
+          : true;
+      const matchService =
+        templateServiceFilter === "all" ||
+        !tpl.service ||
+        tpl.service === "All" ||
+        tpl.service.toLowerCase() === templateServiceFilter.toLowerCase() ||
+        tpl.name.toLowerCase().includes(templateServiceFilter.toLowerCase());
       const matchQuery =
         !templateSearchQuery.trim() ||
         tpl.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
-        tpl.industry.toLowerCase().includes(templateSearchQuery.toLowerCase());
-      return matchType && matchIndustry && matchQuery;
+        tpl.industry.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
+        (tpl.service || "").toLowerCase().includes(templateServiceFilter.toLowerCase());
+      return matchType && matchIndustry && matchService && matchQuery;
     });
-  }, [templateTypeFilter, templateIndustryFilter, templateSearchQuery]);
+  }, [templateTypeFilter, templateIndustryFilter, templateServiceFilter, templateSearchQuery, planForm.industries]);
 
   // Filtered Plan Categories
   const filteredPlanCategories = useMemo(() => {
@@ -513,6 +574,7 @@ export default function AdminPlans() {
   // ── PLAN HANDLERS ──
   const handleOpenCreatePlan = () => {
     setEditingPlan(null);
+    setDuplicatingFromTier(null);
     const initialFeats = [
       "2 team members included",
       "1,000 Included Voice & Chat Credits / mo",
@@ -525,7 +587,10 @@ export default function AdminPlans() {
       category: "AI Receptionist",
       tier: "Starter",
       industryCategory: "Healthcare",
+      industry: "All",
+      industries: [],
       targetCategory: "Healthcare",
+      service: "All",
       trialDurationDays: 14,
       organizationId: "",
       organizationName: "",
@@ -558,7 +623,9 @@ export default function AdminPlans() {
           appointments: ["Online Booking Widget"],
         }
       ),
+      featureCountryScope: {},
     });
+    setTemplateServiceFilter("all");
     setRawFeaturesText(initialFeats.join(", "));
     setMaxVisitedStep(0);
     setPlanDrawerTab("general");
@@ -568,12 +635,21 @@ export default function AdminPlans() {
 
   const handleOpenEditPlan = (plan: IndustryPlan) => {
     setEditingPlan(plan);
+    setDuplicatingFromTier(null);
     setPlanForm({
       name: plan.name,
       category: plan.category || "",
       tier: normalizeTier(plan.tier) as PlanTier,
       industryCategory: plan.industryCategory || plan.targetCategory || "Healthcare",
+      industry: plan.industry || "All",
+      industries:
+        plan.industries && plan.industries.length > 0
+          ? [...plan.industries]
+          : plan.industry && plan.industry !== "All"
+          ? [plan.industry]
+          : [],
       targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
+      service: plan.service || "All",
       trialDurationDays: plan.trialDurationDays || 14,
       organizationId: plan.organizationId || "",
       organizationName: plan.organizationName || "",
@@ -595,7 +671,9 @@ export default function AdminPlans() {
       trial: normalizeTrial(plan.trial, plan.tier),
       moduleAccess:
         plan.moduleAccess || fromLegacy(buildModuleTree(AVAILABLE_PLAN_MODULES), plan.modules, plan.moduleFeatures),
+      featureCountryScope: plan.featureCountryScope ? JSON.parse(JSON.stringify(plan.featureCountryScope)) : {},
     });
+    setTemplateServiceFilter(plan.service && plan.service !== "All" ? plan.service : "all");
     setRawFeaturesText(plan.features.join(", "));
     setMaxVisitedStep(3);
     setPlanDrawerTab("general");
@@ -604,15 +682,53 @@ export default function AdminPlans() {
   };
 
   const handleDuplicatePlan = (plan: IndustryPlan) => {
-    const duplicated: IndustryPlan = {
-      ...plan,
-      id: `plan-${Date.now()}`,
+    const sourceTier = normalizeTier(plan.tier) as PlanTier;
+    setEditingPlan(null);
+    setDuplicatingFromTier(sourceTier);
+    setPlanForm({
       name: `${plan.name} (Copy)`,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    savePlan(duplicated);
-    toast.success(`Plan duplicated as "${duplicated.name}"`);
+      category: plan.category || "",
+      tier: sourceTier,
+      industryCategory: plan.industryCategory || plan.targetCategory || "Healthcare",
+      industry: plan.industry || "All",
+      industries:
+        plan.industries && plan.industries.length > 0
+          ? [...plan.industries]
+          : plan.industry && plan.industry !== "All"
+          ? [plan.industry]
+          : [],
+      targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
+      service: plan.service || "All",
+      trialDurationDays: plan.trialDurationDays || 14,
+      organizationId: plan.organizationId || "",
+      organizationName: plan.organizationName || "",
+      isHiddenFromPublicPricing: Boolean(plan.isHiddenFromPublicPricing),
+      scopingRules: plan.scopingRules ? [...plan.scopingRules] : [],
+      description: plan.description,
+      includedSeats: plan.includedSeats || 2,
+      monthlyCredits: plan.monthlyCredits,
+      yearlyCredits: plan.yearlyCredits,
+      isActive: plan.isActive,
+      isPopular: false,
+      isInternalStaffOnly: plan.isInternalStaffOnly,
+      features: [...plan.features],
+      modules: plan.modules ? [...plan.modules] : ["telephony", "clients"],
+      moduleFeatures: plan.moduleFeatures ? JSON.parse(JSON.stringify(plan.moduleFeatures)) : {},
+      linkedTemplates: plan.linkedTemplates ? [...plan.linkedTemplates] : [],
+      linkedProcessTemplates: [...plan.linkedProcessTemplates],
+      countryPricing: JSON.parse(JSON.stringify(plan.countryPricing)),
+      trial: normalizeTrial(plan.trial, plan.tier),
+      moduleAccess:
+        plan.moduleAccess || fromLegacy(buildModuleTree(AVAILABLE_PLAN_MODULES), plan.modules, plan.moduleFeatures),
+      featureCountryScope: plan.featureCountryScope ? JSON.parse(JSON.stringify(plan.featureCountryScope)) : {},
+    });
+    setTemplateServiceFilter(plan.service && plan.service !== "All" ? plan.service : "all");
+    setRawFeaturesText(plan.features.join(", "));
+    setMaxVisitedStep(3);
+    setPlanDrawerTab("general");
+    setExpandedModuleIds([]);
+    setIsPlanDrawerOpen(true);
+    toast.info(`Change the plan tier from "${sourceTier}" before saving the duplicated plan.`);
   };
 
   const pricingMode = getPricingMode(planForm.tier);
@@ -644,6 +760,9 @@ export default function AdminPlans() {
   const validateTab = (tab: string): string | null => {
     if (tab === "general") {
       if (!planForm.name.trim()) return "Please enter a plan name";
+      if (duplicatingFromTier && normalizeTier(planForm.tier) === duplicatingFromTier) {
+        return `Please change the Tier from "${duplicatingFromTier}". Two plans cannot share the same tier.`;
+      }
       if (isEnterpriseTier(planForm.tier) && !planForm.organizationId) {
         return "Please select a target organization for the Enterprise plan";
       }
@@ -740,6 +859,7 @@ export default function AdminPlans() {
     }
 
     savePlan(planToSave);
+    setDuplicatingFromTier(null);
     setIsPlanDrawerOpen(false);
     toast.success(editingPlan ? `Plan "${planToSave.name}" updated ✓` : `Plan "${planToSave.name}" created ✓`);
   };
@@ -2424,6 +2544,17 @@ export default function AdminPlans() {
               {/* TAB 1: General & Quotas */}
               {planDrawerTab === "general" && (
                 <div className="space-y-4">
+                  {duplicatingFromTier && (
+                    <div className="p-3.5 rounded-xl border border-warning-border-alt bg-warning-bg-alt text-warning-fg-800 text-xs flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning-fg-600" />
+                      <div>
+                        <p className="font-bold">Duplicating plan — change Tier required</p>
+                        <p className="text-[11px] mt-0.5">
+                          Two plans cannot share the same tier (<span className="font-semibold">{duplicatingFromTier}</span>). Select a different Tier below before saving.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   {/* Plan Identity & Category (Vertically Stacked) */}
                   <div className="border border-line rounded-xl bg-surface p-4 space-y-4">
                     <div>
@@ -2477,9 +2608,48 @@ export default function AdminPlans() {
                           setPlanForm((prev) => ({
                             ...prev,
                             industryCategory: nextInd,
+                            industry: "All",
+                            industries: [],
                             targetCategory: nextInd === "All" ? "Global" : nextInd,
                             category: isFreeTrialTier(prev.tier) ? "" : (nextCats[0]?.name || prev.category || "AI Receptionist"),
                           }));
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <AdminMultiSelectDropdown
+                        label="Industries"
+                        tooltipText="Assign this plan to one or more specific industries. Leave empty for all industries in the category. When an organization launches, only templates matching its industry and service are provisioned."
+                        options={drawerIndustryOptions}
+                        selected={planForm.industries || []}
+                        placeholder="All Industries in category"
+                        onChange={(nextIndustries) => {
+                          setPlanForm((prev) => ({
+                            ...prev,
+                            industries: nextIndustries,
+                            industry: nextIndustries.length === 1 ? nextIndustries[0] : "All",
+                          }));
+                          setTemplateIndustryFilter(nextIndustries.length === 1 ? nextIndustries[0] : "all");
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Service</label>
+                      <PremiumSelect
+                        ariaLabel="Service"
+                        value={planForm.service || "All"}
+                        options={[
+                          { value: "All", label: "All Services" },
+                          ...drawerServiceOptions.map((srv) => ({
+                            value: srv,
+                            label: srv,
+                          })),
+                        ]}
+                        onChange={(val) => {
+                          setPlanForm((prev) => ({ ...prev, service: val }));
+                          setTemplateServiceFilter(val === "All" ? "all" : val);
                         }}
                       />
                     </div>
@@ -2861,6 +3031,10 @@ export default function AdminPlans() {
                       tree={moduleTree}
                       access={planForm.moduleAccess || {}}
                       industryCategory={planForm.industryCategory || planForm.targetCategory || "All"}
+                      countryScope={planForm.featureCountryScope || {}}
+                      onCountryScopeChange={(nextScope) =>
+                        setPlanForm((prev) => ({ ...prev, featureCountryScope: nextScope }))
+                      }
                       onChange={(next) => {
                         const legacy = deriveLegacyModules(next);
                         setPlanForm((prev) => ({
@@ -2974,6 +3148,21 @@ export default function AdminPlans() {
                               })),
                             ]}
                             onChange={(val) => setTemplateIndustryFilter(val)}
+                          />
+                        </div>
+
+                        <div className="w-[180px]">
+                          <PremiumSelect
+                            ariaLabel="Template Service"
+                            value={templateServiceFilter}
+                            options={[
+                              { value: "all", label: "All Services" },
+                              ...drawerServiceOptions.map((srv) => ({
+                                value: srv,
+                                label: srv,
+                              })),
+                            ]}
+                            onChange={(val) => setTemplateServiceFilter(val)}
                           />
                         </div>
                       </div>

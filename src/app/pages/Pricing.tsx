@@ -42,9 +42,10 @@ import {
   PublicPricingProduct,
   PublicPricingPlan,
   PublicComparisonGroup,
+  SUPPORTED_COUNTRIES,
   getPublicPricingData,
 } from "../../lib/plansBillingStore";
-import { INITIAL_CATEGORIES } from "../../data/industryReferenceData";
+import { INITIAL_CATEGORIES, getIndustriesForCategory } from "../../data/industryReferenceData";
 
 const FAQ_ITEMS = [
   {
@@ -105,6 +106,26 @@ export default function Pricing() {
     return "Healthcare";
   });
 
+  // Selected industry (e.g. "Cardiologist", "Ophthalmologist")
+  const [selectedSubIndustry, setSelectedSubIndustry] = useState<string>(() => {
+    try {
+      const sub = new URLSearchParams(window.location.search).get("subIndustry");
+      if (sub) return sub;
+    } catch {}
+    return getIndustriesForCategory(selectedIndustry)[0] || "Cardiologist";
+  });
+
+  // Selected country filter
+  const [selectedCountry, setSelectedCountry] = useState<string>(() => {
+    try {
+      const c = new URLSearchParams(window.location.search).get("country");
+      if (c && SUPPORTED_COUNTRIES.some((sc) => sc.country.toLowerCase() === c.toLowerCase())) {
+        return SUPPORTED_COUNTRIES.find((sc) => sc.country.toLowerCase() === c.toLowerCase())!.country;
+      }
+    } catch {}
+    return "India";
+  });
+
   // Selected product tab (supports ?category= query param from UpgradeFeatureModal)
   const [selectedProductId, setSelectedProductId] = useState<string>(() => {
     try {
@@ -130,11 +151,15 @@ export default function Pricing() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const loadData = async (industry = selectedIndustry) => {
+  const loadData = async (
+    industryCat = selectedIndustry,
+    country = selectedCountry,
+    subIndustry = selectedSubIndustry
+  ) => {
     setIsLoading(true);
     setFetchError(null);
     try {
-      const data = getPublicPricingData(industry);
+      const data = getPublicPricingData(industryCat, country, subIndustry);
       setPricingData(data);
       if (data.products.length > 0 && !data.products.some((p) => p.id === selectedProductId)) {
         setSelectedProductId(data.products[0].id);
@@ -147,25 +172,29 @@ export default function Pricing() {
   };
 
   useEffect(() => {
-    loadData(selectedIndustry);
-  }, [selectedIndustry]);
+    loadData(selectedIndustry, selectedCountry, selectedSubIndustry);
+  }, [selectedIndustry, selectedCountry, selectedSubIndustry]);
 
   // Keep plan cards (e.g. "Start free trial" CTA) in sync when admins edit plans in another tab/window.
   useEffect(() => {
     const refresh = () => {
       try {
-        setPricingData(getPublicPricingData(selectedIndustry));
+        setPricingData(getPublicPricingData(selectedIndustry, selectedCountry, selectedSubIndustry));
       } catch {}
     };
     window.addEventListener("storage", refresh);
     window.addEventListener("focus", refresh);
     window.addEventListener("mantra_plans_billing_changed", refresh);
+    window.addEventListener("mantra-feature-catalog-nodes-changed", refresh);
+    window.addEventListener("mantra-feature-categories-changed", refresh);
     return () => {
       window.removeEventListener("storage", refresh);
       window.removeEventListener("focus", refresh);
       window.removeEventListener("mantra_plans_billing_changed", refresh);
+      window.removeEventListener("mantra-feature-catalog-nodes-changed", refresh);
+      window.removeEventListener("mantra-feature-categories-changed", refresh);
     };
-  }, [selectedIndustry]);
+  }, [selectedIndustry, selectedCountry, selectedSubIndustry]);
 
   const handleScrollToPlans = () => {
     if (plansSectionRef.current) {
@@ -316,13 +345,44 @@ export default function Pricing() {
 
               <select
                 value={selectedIndustry}
-                onChange={(e) => setSelectedIndustry(e.target.value)}
+                onChange={(e) => {
+                  const nextCat = e.target.value;
+                  setSelectedIndustry(nextCat);
+                  const firstInd = getIndustriesForCategory(nextCat)[0] || "";
+                  setSelectedSubIndustry(firstInd);
+                }}
                 aria-label="Industry category"
                 className="px-4 py-2.5 bg-surface border border-line rounded-full text-xs sm:text-sm font-semibold text-fg-soft shadow-2xs outline-none focus:border-brand cursor-pointer"
               >
                 {INITIAL_CATEGORIES.filter((c) => c.isActive).map((cat) => (
                   <option key={cat.id} value={cat.name}>
                     {cat.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={selectedSubIndustry}
+                onChange={(e) => setSelectedSubIndustry(e.target.value)}
+                aria-label="Industry"
+                className="px-4 py-2.5 bg-surface border border-line rounded-full text-xs sm:text-sm font-semibold text-fg-soft shadow-2xs outline-none focus:border-brand cursor-pointer"
+              >
+                {getIndustriesForCategory(selectedIndustry).map((indName) => (
+                  <option key={indName} value={indName}>
+                    {indName}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                aria-label="Country"
+                className="px-4 py-2.5 bg-surface border border-line rounded-full text-xs sm:text-sm font-semibold text-fg-soft shadow-2xs outline-none focus:border-brand cursor-pointer"
+              >
+                {SUPPORTED_COUNTRIES.map((c) => (
+                  <option key={c.country} value={c.country}>
+                    {c.country} ({c.symbol})
                   </option>
                 ))}
               </select>
@@ -425,7 +485,7 @@ export default function Pricing() {
                           ) : (
                             <div>
                               <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-bold text-fg">₹</span>
+                                <span className="text-2xl font-bold text-fg">{plan.currencySymbol || "₹"}</span>
                                 <span
                                   className="text-4xl sm:text-[42px] font-extrabold text-fg tracking-tight"
                                   style={{ fontFamily: "'Outfit', sans-serif" }}
@@ -436,7 +496,7 @@ export default function Pricing() {
                               </div>
                               {billingCycle === "yearly" && (
                                 <p className="text-xs text-fg-muted mt-1 font-medium">
-                                  billed yearly ₹{plan.yearlyPrice.toLocaleString()}
+                                  billed yearly {plan.currencySymbol || "₹"}{plan.yearlyPrice.toLocaleString()}
                                 </p>
                               )}
                             </div>
@@ -577,9 +637,9 @@ export default function Pricing() {
                           >
                             <div className="text-sm font-bold text-fg">{p.tier}</div>
                             <div className="text-xs text-fg-muted mt-0.5">
-                              {p.tier.toLowerCase() === "custom"
+                              {p.tier.toLowerCase() === "custom" || p.tier.toLowerCase() === "enterprise"
                                 ? "Custom"
-                                : `₹${price.toLocaleString()}/mo`}
+                                : `${p.currencySymbol || "₹"}${price.toLocaleString()}/mo`}
                             </div>
                           </th>
                         );
