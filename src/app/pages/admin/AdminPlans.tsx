@@ -487,7 +487,7 @@ export default function AdminPlans() {
         !templateSearchQuery.trim() ||
         tpl.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
         tpl.industry.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
-        (tpl.service || "").toLowerCase().includes(templateServiceFilter.toLowerCase());
+        (tpl.service || "").toLowerCase().includes(templateSearchQuery.toLowerCase());
       return matchType && matchIndustry && matchService && matchQuery;
     });
   }, [templateTypeFilter, templateIndustryFilter, templateServiceFilter, templateSearchQuery, planForm.industries]);

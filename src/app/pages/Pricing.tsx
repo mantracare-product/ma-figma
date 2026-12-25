@@ -141,6 +141,7 @@ export default function Pricing() {
 
   // Expanded FAQ items
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(null);
+  const [comparisonTab, setComparisonTab] = useState<"features" | "templates">("features");
   const [featureDetailDrawer, setFeatureDetailDrawer] = useState<{
     moduleId: string;
     label: string;
@@ -213,7 +214,13 @@ export default function Pricing() {
 
   // Find currently active product
   const activeProduct = pricingData?.products.find((p) => p.id === selectedProductId) || pricingData?.products[0];
-  const comparisonGroups = activeProduct && pricingData?.comparisonGroups ? pricingData.comparisonGroups[activeProduct.id] || [] : [];
+  const featureComparisonGroups =
+    activeProduct && pricingData?.comparisonGroups ? pricingData.comparisonGroups[activeProduct.id] || [] : [];
+  const templateComparisonGroups =
+    activeProduct && pricingData?.templateComparisonGroups
+      ? pricingData.templateComparisonGroups[activeProduct.id] || []
+      : [];
+  const comparisonGroups = comparisonTab === "templates" ? templateComparisonGroups : featureComparisonGroups;
   const discountPercent = pricingData?.yearlyDiscountPercent ?? 20;
 
   return (
@@ -600,19 +607,46 @@ export default function Pricing() {
           </section>
 
           {/* ─────────────────────────────────────────────────────────────
-              5. COMPARISON TABLE ("Compare all features")
+              5. COMPARISON TABLE ("Compare all features" / "Templates")
               ───────────────────────────────────────────────────────────── */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
+            <div className="text-center max-w-2xl mx-auto space-y-3">
               <h2
                 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight"
                 style={{ fontFamily: "'Outfit', sans-serif" }}
               >
-                Compare all features
+                {comparisonTab === "templates" ? "Compare included templates" : "Compare all features"}
               </h2>
               <p className="text-xs sm:text-sm text-fg-muted">
-                Detailed breakdown of every capability included in {activeProduct?.name}.
+                {comparisonTab === "templates"
+                  ? `Pre-built workflows, forms, and templates included in ${activeProduct?.name} for ${selectedSubIndustry}.`
+                  : `Detailed breakdown of every capability included in ${activeProduct?.name}.`}
               </p>
+
+              <div className="inline-flex items-center p-1 bg-surface border border-line rounded-full shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setComparisonTab("features")}
+                  className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    comparisonTab === "features"
+                      ? "bg-emphasis-soft-alt5 text-fg-on-emphasis shadow-sm"
+                      : "text-fg-tertiary hover:text-fg"
+                  }`}
+                >
+                  Features
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setComparisonTab("templates")}
+                  className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    comparisonTab === "templates"
+                      ? "bg-emphasis-soft-alt5 text-fg-on-emphasis shadow-sm"
+                      : "text-fg-tertiary hover:text-fg"
+                  }`}
+                >
+                  Templates
+                </button>
+              </div>
             </div>
 
             {/* Responsive Table Container with internal scroll */}
@@ -623,7 +657,7 @@ export default function Pricing() {
                   <thead className="sticky top-0 bg-surface z-20 border-b border-line">
                     <tr>
                       <th className="py-4 px-6 text-sm font-bold text-fg-soft w-1/3">
-                        Features
+                        {comparisonTab === "templates" ? "Templates" : "Features"}
                       </th>
                       {activeProduct?.plans.map((p) => {
                         const isPop = p.isPopular;
