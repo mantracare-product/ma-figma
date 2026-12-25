@@ -428,10 +428,15 @@ export function runEligibilityCheck(input: RunEligibilityCheckInput): RunEligibi
   // 6. Add one line to Contact Activity
   addActivityEntry({
     clientId: String(input.clientId),
-    type: "note",
-    title: `Eligibility checked with ${updatedPolicy.insurerName}: ${STATUS_LABELS[resultStatus]}`,
-    description: `${log.id} · Service date ${input.serviceDate}`,
-    author: input.checkedBy,
+    processId: "insurance",
+    processName: "Insurance",
+    type: "field_update",
+    refId: log.id,
+    status: resultStatus === "active" ? "success" : "failed",
+    details: {
+      primary: `Eligibility checked with ${updatedPolicy.insurerName}: ${STATUS_LABELS[resultStatus]}`,
+      secondary: `${log.id} · Service date ${input.serviceDate}`,
+    },
   });
 
   return { ok: true, log, creditsUsed, balance };
