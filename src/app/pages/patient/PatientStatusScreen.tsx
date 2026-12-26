@@ -97,6 +97,7 @@ export default function PatientStatusScreen() {
 
   // Collapsible dropdown state for secondary active/planned pipelines
   const [isOtherPipelinesOpen, setIsOtherPipelinesOpen] = useState(false);
+  const [isActionCenterOpen, setIsActionCenterOpen] = useState(false);
 
 
 
@@ -586,121 +587,171 @@ export default function PatientStatusScreen() {
         )}
       </div>
 
-      {/* ─────────────────────────────────────────────────────────── */}
-      {/* ── 1.5 TASKS SECTION (Portal Clean Card - 6a) ───────────── */}
-      {/* ─────────────────────────────────────────────────────────── */}
-      {recentPatientTasks.length > 0 && (
-        <div className="bg-surface rounded-3xl border border-line/90 shadow-xs overflow-hidden">
-          {/* Header */}
-          <div className="p-5 sm:px-6 sm:py-5 border-b border-line-subtle flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0">
-                <CheckSquare className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="text-xs font-bold uppercase tracking-wider text-fg"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Tasks
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-100/80 text-primary-fg-700">
-                    {patientTasks.length}
-                  </span>
-                </div>
-                <p className="text-xs text-fg-muted font-medium mt-0.5">
-                  Active assigned tasks and clinical deliverables
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/patient/tasks"
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:underline shrink-0 group transition-all"
-              style={{ fontFamily: "Outfit, sans-serif" }}
+      {/* ── 1.8 ACTION CENTER DROPDOWN (Above Pipeline) ── */}
+      {(() => {
+        const pendingActionTasks = patientTasks.filter((t) => {
+          const prog = getPersonTaskProgress(t, patientId) || getPersonTaskProgress(t, patientName);
+          return !(prog.isFinished || t.status === "completed");
+        });
+        const unpaidInvoices = invoices.filter(
+          (inv) => inv.status !== "paid" && inv.total - (inv.amountPaid || 0) > 0
+        );
+        const actionCount =
+          pendingActionTasks.length + (nextAppt ? 1 : 0) + unpaidInvoices.length;
+
+        return (
+          <div className="bg-surface rounded-3xl border border-line/90 shadow-xs overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsActionCenterOpen((prev) => !prev)}
+              className="w-full px-5 py-4 flex items-center justify-between hover:bg-surface-subtle/60 transition-colors cursor-pointer"
             >
-              <span>View all</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </div>
-
-          {/* Task Rows (Max 3 most recent) */}
-          <div className="divide-y divide-line-subtle">
-            {recentPatientTasks.map((task) => {
-              const cleanTitle = task.title.replace(/^\[[^\]]+\]\s*/, "").replace(/^TSK-\d+:\s*/i, "");
-              const prog = getPersonTaskProgress(task, patientId) || getPersonTaskProgress(task, patientName);
-              const isDone = prog.isFinished || task.status === "completed";
-
-              return (
-                <div
-                  key={task.id}
-                  onClick={() => navigate(`/patient/tasks/${task.id}`)}
-                  className="py-3.5 px-4 sm:px-6 hover:bg-surface-subtle/80 transition-all cursor-pointer flex items-center justify-between gap-3 group"
-                >
-                  {/* Left: Progress Ring + Star + Title & Due Date */}
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div className="shrink-0 flex items-center">
-                      <CircularProgressRing
-                        value={prog.completed}
-                        max={prog.total}
-                        size={26}
-                        strokeWidth={3}
-                        indicatorColor={isDone ? "#10b981" : "#1456f0"}
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        {task.isImportant && (
-                          <Star className="w-3.5 h-3.5 text-warning-fg-500 fill-warning-fg-500 shrink-0" />
-                        )}
-                        <span
-                          className={`text-sm font-bold truncate transition-colors ${
-                            isDone
-                              ? "line-through text-fg-subtle"
-                              : "text-fg group-hover:text-primary-fg-600"
-                          }`}
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        >
-                          {cleanTitle}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-xs text-fg-muted mt-0.5 font-medium">
-                        {task.deadline && (
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-fg-subtle" />
-                            <span>{task.deadline}</span>
-                          </span>
-                        )}
-                        {prog.total > 0 && (
-                          <span>
-                            {task.deadline ? "· " : ""}{prog.completed}/{prog.total} done
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Status chip & Arrow */}
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                        isDone
-                          ? "bg-success-50 text-success-fg-700 border border-success-200/80"
-                          : "bg-primary-50 text-primary-fg-700 border border-primary-200/80"
-                      }`}
-                    >
-                      {isDone ? "Completed" : "In Progress"}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all" />
-                  </div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0">
+                  <Sparkles className="w-4 h-4" />
                 </div>
-              );
-            })}
+                <span
+                  className="text-xs font-bold uppercase tracking-wider text-fg"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Action Center
+                </span>
+                <span className="text-[11px] font-bold text-primary-fg-700 bg-primary-100/80 px-2 py-0.5 rounded-full">
+                  {actionCount}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
+                <span>{isActionCenterOpen ? "Collapse" : "View"}</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    isActionCenterOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
+            </button>
+
+            {isActionCenterOpen && (
+              <div className="px-5 pb-5 pt-2 border-t border-line-subtle space-y-2.5">
+                {actionCount === 0 ? (
+                  <p className="text-xs text-fg-muted py-2">
+                    You&apos;re all caught up — no pending tasks, appointments, or unpaid invoices.
+                  </p>
+                ) : (
+                  <>
+                    {/* New / Pending Tasks */}
+                    {pendingActionTasks.map((task) => {
+                      const cleanTitle = task.title
+                        .replace(/^\[[^\]]+\]\s*/, "")
+                        .replace(/^TSK-\d+:\s*/i, "");
+                      return (
+                        <button
+                          key={task.id}
+                          type="button"
+                          onClick={() => navigate(`/patient/tasks/${task.id}`)}
+                          className="w-full p-3 rounded-2xl bg-surface-subtle/70 hover:bg-surface-muted/70 border border-line/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <CheckSquare className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-fg truncate">{cleanTitle}</p>
+                              <p className="text-[11px] text-fg-muted">
+                                New Task{task.deadline ? ` • Due ${task.deadline}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-semibold text-primary-fg-600 shrink-0">
+                            Open
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {/* Upcoming Appointment */}
+                    {nextAppt && (() => {
+                      const isOnline = isOnlineAppointment(nextAppt);
+                      const payLock = getAppointmentPaymentLockState(nextAppt, invoices);
+                      return (
+                        <button
+                          key={nextAppt.id}
+                          type="button"
+                          onClick={() => {
+                            if (isOnline && payLock.isLocked && payLock.invoice?.id) {
+                              navigate(`/patient/pay?invoiceId=${encodeURIComponent(payLock.invoice.id)}`);
+                            } else if (isOnline && nextAppt.meetingUrl) {
+                              window.open(nextAppt.meetingUrl, "_blank", "noopener,noreferrer");
+                            } else {
+                              navigate("/patient/book");
+                            }
+                          }}
+                          className="w-full p-3 rounded-2xl bg-surface-subtle/70 hover:bg-surface-muted/70 border border-line/80 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {isOnline ? (
+                              <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                            ) : (
+                              <Calendar className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                            )}
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-fg truncate">
+                                {nextAppt.title || nextAppt.serviceName || "Upcoming Appointment"}
+                              </p>
+                              <p className="text-[11px] text-fg-muted truncate">
+                                {nextAppt.date
+                                  ? new Date(nextAppt.date).toLocaleDateString("en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                    })
+                                  : "Upcoming"}{" "}
+                                at {nextAppt.time || "10:30 AM"} •{" "}
+                                {isOnline
+                                  ? getMeetingProviderLabel(nextAppt.meetingProvider)
+                                  : nextAppt.location || "Clinic Visit"}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-semibold text-primary-fg-600 shrink-0">
+                            {isOnline && payLock.isLocked
+                              ? "Pay to Join"
+                              : isOnline && nextAppt.meetingUrl
+                              ? "Join"
+                              : "View"}
+                          </span>
+                        </button>
+                      );
+                    })()}
+
+                    {/* Invoices to be Paid */}
+                    {unpaidInvoices.map((inv) => {
+                      const balance = Math.max(0, inv.total - (inv.amountPaid || 0));
+                      return (
+                        <button
+                          key={inv.id}
+                          type="button"
+                          onClick={() => navigate(`/patient/pay?invoiceId=${encodeURIComponent(inv.id)}`)}
+                          className="w-full p-3 rounded-2xl bg-warning-bg-alt/50 hover:bg-warning-bg-alt border border-warning-border-alt/70 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Receipt className="w-4 h-4 text-warning-fg-700 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-fg truncate">
+                                Invoice {inv.invoiceNumber || inv.id} • ${balance.toFixed(2)} due
+                              </p>
+                              <p className="text-[11px] text-fg-muted">Pending payment</p>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-bold text-warning-fg-700 shrink-0">
+                            Pay Now
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ─────────────────────────────────────────────────────────── */}
       {/* ── 2. HERO CARE STAGE CARD (Clean, Focused, Sketch-Aligned) ── */}
@@ -915,130 +966,6 @@ export default function PatientStatusScreen() {
           </div>
         );
       })()}
-
-      {/* ── 4. QUICK CLINIC ESSENTIALS ── */}
-      <QuietList title="Clinic Essentials">
-        {/* Next Appointment Row */}
-        {nextAppt ? (() => {
-          const isOnline = isOnlineAppointment(nextAppt);
-          const payLock = getAppointmentPaymentLockState(nextAppt, invoices);
-          return (
-            <QuietRow
-              icon={isOnline ? <Video className="w-4 h-4" /> : <Calendar className="w-4 h-4" />}
-              iconBg={isOnline ? "#eff6ff" : "#eff6ff"}
-              iconColor={isOnline ? "#1d4ed8" : "#2563eb"}
-              title={nextAppt.title || nextAppt.serviceName || "Clinical Consultation"}
-              subtitle={`${
-                nextAppt.date
-                  ? new Date(nextAppt.date).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : "Upcoming"
-              } at ${nextAppt.time || "10:30 AM"} • ${
-                isOnline ? `Online (${getMeetingProviderLabel(nextAppt.meetingProvider)})` : nextAppt.location || "Clinic Visit"
-              } • ${nextAppt.employeeName || "Clinician"}`}
-              right={
-                isOnline ? (
-                  payLock.isLocked ? (
-                    <span className="inline-flex items-center gap-1 text-warning-fg-700 font-semibold">
-                      <Lock className="w-3 h-3" /> Pay to Join
-                    </span>
-                  ) : nextAppt.meetingUrl ? (
-                    <span className="inline-flex items-center gap-1 text-primary-fg-600 font-semibold">
-                      <Video className="w-3 h-3" /> Join Call
-                    </span>
-                  ) : (
-                    "View"
-                  )
-                ) : (
-                  "View"
-                )
-              }
-              onClick={() => {
-                if (isOnline && payLock.isLocked && payLock.invoice?.id) {
-                  navigate(`/patient/pay?invoiceId=${encodeURIComponent(payLock.invoice.id)}`);
-                } else if (isOnline && nextAppt.meetingUrl) {
-                  window.open(nextAppt.meetingUrl, "_blank", "noopener,noreferrer");
-                } else {
-                  navigate("/patient/book");
-                }
-              }}
-            />
-          );
-        })() : (
-          <QuietRow
-            icon={<Calendar className="w-4 h-4" />}
-            iconBg="#f1f5f9"
-            iconColor="#64748b"
-            title="Book an Appointment"
-            subtitle="Follow-up visits & specialist care"
-            right="Book"
-            onClick={() => navigate("/patient/book")}
-          />
-        )}
-
-        {/* Documents & Records Row */}
-        <QuietRow
-          icon={<FileText className="w-4 h-4" />}
-          iconBg="#eff6ff"
-          iconColor="#2563eb"
-          title="Documents & Records"
-          subtitle="Consultation notes, active Rx, and reports"
-          right="View"
-          onClick={() => navigate("/patient/documents")}
-        />
-
-        {/* Forms & Questionnaires Row */}
-        <QuietRow
-          icon={<ClipboardList className="w-4 h-4" />}
-          iconBg="#f5f3ff"
-          iconColor="#7c3aed"
-          title="Forms & Questionnaires"
-          subtitle="Clinical intake, health history & consents"
-          right="View"
-          onClick={() => navigate("/patient/forms")}
-        />
-
-        {/* Account Balance Row */}
-        <QuietRow
-          icon={<Receipt className="w-4 h-4" />}
-          iconBg={totalBalanceDue > 0 ? "#fffbeb" : "#ecfdf5"}
-          iconColor={totalBalanceDue > 0 ? "#d97706" : "#059669"}
-          title={
-            totalBalanceDue > 0
-              ? `$${totalBalanceDue.toFixed(2)} Balance Due`
-              : "Account Settled ($0.00)"
-          }
-          subtitle={
-            totalBalanceDue > 0 ? "Click to pay online" : "No pending clinic invoices"
-          }
-          right={totalBalanceDue > 0 ? "Pay" : "Invoices"}
-          onClick={() => navigate(totalBalanceDue > 0 ? "/patient/pay" : "/patient/bill")}
-        />
-
-        {/* Resources Row */}
-        <QuietRow
-          icon={<BookOpen className="w-4 h-4" />}
-          iconBg="#eff6ff"
-          iconColor="#2563eb"
-          title="Resources"
-          subtitle="Guides, videos & clinic handouts"
-          right="View"
-          onClick={() => navigate("/patient/resources")}
-        />
-
-        {/* Care Bot Assistant Row */}
-        <QuietRow
-          icon={<Bot className="w-4 h-4" />}
-          iconBg="#eff6ff"
-          iconColor="#2563eb"
-          title="Care Bot"
-          subtitle="24/7 Clinical AI Assistant & questions"
-          right="Chat"
-          onClick={() => navigate("/patient/care-bot")}
-        />
-      </QuietList>
 
       {/* ── STAGE CONTENT DRAWER (Slide-Out Guidance & Details) ── */}
       <StageContentDrawer
