@@ -80,6 +80,7 @@ import {
   getPlanCategoriesForIndustry,
   isFreeTrialTier,
   isEnterpriseTier,
+  isCustomTier,
   isCategoryMatch,
   CountryPricing,
   CountryPackagePrice,
@@ -239,7 +240,6 @@ export default function AdminPlans() {
     industry: "All",
     industries: [],
     targetCategory: "Global",
-    service: "All",
     scopingRules: [],
     description: "",
     includedSeats: 2, // FR-1
@@ -267,7 +267,6 @@ export default function AdminPlans() {
   // Template Tab Filter state inside Plan Drawer
   const [templateTypeFilter, setTemplateTypeFilter] = useState<"all" | PlanTemplateType>("all");
   const [templateIndustryFilter, setTemplateIndustryFilter] = useState<string>("all");
-  const [templateServiceFilter, setTemplateServiceFilter] = useState<string>("all");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Set<any>>(new Set());
 
@@ -423,49 +422,6 @@ export default function AdminPlans() {
     return getIndustriesForCategory(indCat === "All" ? "" : indCat);
   }, [planForm.industryCategory]);
 
-  const drawerServiceOptions = useMemo(() => {
-    const fallbackServices = [
-      "Consultation",
-      "Dental",
-      "Diagnostics",
-      "Insurance & Claims",
-      "Lead & Intake",
-      "Onboarding",
-      "Property Showing",
-      "Technical Service",
-      "Therapy & Counseling",
-      "Billing & Follow-up",
-    ];
-    try {
-      const raw = localStorage.getItem("ma_admin_services_store_v2");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const indCat = (planForm.industryCategory || "").toLowerCase();
-          const matching = parsed.filter(
-            (s: any) =>
-              !indCat ||
-              indCat === "all" ||
-              !s.industryCategory ||
-              s.industryCategory.toLowerCase() === indCat ||
-              s.industryCategory.toLowerCase() === "all"
-          );
-          const names = Array.from(
-            new Set(
-              (matching.length > 0 ? matching : parsed)
-                .map((s: any) => s.category || s.name)
-                .filter(Boolean)
-            )
-          ) as string[];
-          if (names.length > 0) return Array.from(new Set([...names, ...fallbackServices]));
-        }
-      }
-    } catch {
-      // fallback
-    }
-    return fallbackServices;
-  }, [planForm.industryCategory]);
-
   const filteredDrawerTemplates = useMemo(() => {
     const planInds = (planForm.industries || []).map((i) => i.toLowerCase());
     return PLAN_AVAILABLE_TEMPLATES.filter((tpl) => {
@@ -477,20 +433,13 @@ export default function AdminPlans() {
           : planInds.length > 0
           ? tpl.industry === "All" || planInds.includes(tplIndLower)
           : true;
-      const matchService =
-        templateServiceFilter === "all" ||
-        !tpl.service ||
-        tpl.service === "All" ||
-        tpl.service.toLowerCase() === templateServiceFilter.toLowerCase() ||
-        tpl.name.toLowerCase().includes(templateServiceFilter.toLowerCase());
       const matchQuery =
         !templateSearchQuery.trim() ||
         tpl.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
-        tpl.industry.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
-        (tpl.service || "").toLowerCase().includes(templateSearchQuery.toLowerCase());
-      return matchType && matchIndustry && matchService && matchQuery;
+        tpl.industry.toLowerCase().includes(templateSearchQuery.toLowerCase());
+      return matchType && matchIndustry && matchQuery;
     });
-  }, [templateTypeFilter, templateIndustryFilter, templateServiceFilter, templateSearchQuery, planForm.industries]);
+  }, [templateTypeFilter, templateIndustryFilter, templateSearchQuery, planForm.industries]);
 
   // Filtered Plan Categories
   const filteredPlanCategories = useMemo(() => {
@@ -590,7 +539,6 @@ export default function AdminPlans() {
       industry: "All",
       industries: [],
       targetCategory: "Healthcare",
-      service: "All",
       trialDurationDays: 14,
       organizationId: "",
       organizationName: "",
@@ -625,7 +573,6 @@ export default function AdminPlans() {
       ),
       featureCountryScope: {},
     });
-    setTemplateServiceFilter("all");
     setRawFeaturesText(initialFeats.join(", "));
     setMaxVisitedStep(0);
     setPlanDrawerTab("general");
@@ -649,7 +596,6 @@ export default function AdminPlans() {
           ? [plan.industry]
           : [],
       targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
-      service: plan.service || "All",
       trialDurationDays: plan.trialDurationDays || 14,
       organizationId: plan.organizationId || "",
       organizationName: plan.organizationName || "",
@@ -673,7 +619,6 @@ export default function AdminPlans() {
         plan.moduleAccess || fromLegacy(buildModuleTree(AVAILABLE_PLAN_MODULES), plan.modules, plan.moduleFeatures),
       featureCountryScope: plan.featureCountryScope ? JSON.parse(JSON.stringify(plan.featureCountryScope)) : {},
     });
-    setTemplateServiceFilter(plan.service && plan.service !== "All" ? plan.service : "all");
     setRawFeaturesText(plan.features.join(", "));
     setMaxVisitedStep(3);
     setPlanDrawerTab("general");
@@ -698,7 +643,6 @@ export default function AdminPlans() {
           ? [plan.industry]
           : [],
       targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
-      service: plan.service || "All",
       trialDurationDays: plan.trialDurationDays || 14,
       organizationId: plan.organizationId || "",
       organizationName: plan.organizationName || "",
@@ -722,7 +666,6 @@ export default function AdminPlans() {
         plan.moduleAccess || fromLegacy(buildModuleTree(AVAILABLE_PLAN_MODULES), plan.modules, plan.moduleFeatures),
       featureCountryScope: plan.featureCountryScope ? JSON.parse(JSON.stringify(plan.featureCountryScope)) : {},
     });
-    setTemplateServiceFilter(plan.service && plan.service !== "All" ? plan.service : "all");
     setRawFeaturesText(plan.features.join(", "));
     setMaxVisitedStep(3);
     setPlanDrawerTab("general");
@@ -732,19 +675,22 @@ export default function AdminPlans() {
   };
 
   const pricingMode = getPricingMode(planForm.tier);
+  const isEnterpriseShowcase = isEnterpriseTier(planForm.tier);
   const visibleTabs = useMemo(
     () =>
-      [
-        { id: "general", label: "1. General & Quotas" },
-        { id: "features", label: "2. Modules & Features" },
-        { id: "templates", label: "3. Templates" },
-        ...(pricingMode === "fixed"
-          ? [{ id: "pricing", label: "4. Country Pricing" }]
-          : pricingMode === "custom"
-            ? [{ id: "pricing", label: "4. Custom pricing" }]
-            : []),
-      ] as Array<{ id: "general" | "features" | "templates" | "pricing"; label: string }>,
-    [pricingMode]
+      (isEnterpriseShowcase
+        ? [{ id: "general", label: "1. General & Marketing Content" }]
+        : [
+            { id: "general", label: "1. General & Quotas" },
+            { id: "features", label: "2. Modules & Features" },
+            { id: "templates", label: "3. Templates" },
+            ...(pricingMode === "fixed"
+              ? [{ id: "pricing", label: "4. Country Pricing" }]
+              : pricingMode === "custom"
+                ? [{ id: "pricing", label: "4. Custom pricing" }]
+                : []),
+          ]) as Array<{ id: "general" | "features" | "templates" | "pricing"; label: string }>,
+    [pricingMode, isEnterpriseShowcase]
   );
   const currentStepIndex = Math.max(0, visibleTabs.findIndex((t) => t.id === planDrawerTab));
   const isLastStep = currentStepIndex === visibleTabs.length - 1;
@@ -763,8 +709,8 @@ export default function AdminPlans() {
       if (duplicatingFromTier && normalizeTier(planForm.tier) === duplicatingFromTier) {
         return `Please change the Tier from "${duplicatingFromTier}". Two plans cannot share the same tier.`;
       }
-      if (isEnterpriseTier(planForm.tier) && !planForm.organizationId) {
-        return "Please select a target organization for the Enterprise plan";
+      if (isCustomTier(planForm.tier) && !planForm.organizationId) {
+        return "Please select a target organization for the Custom plan";
       }
       const trialErrors = validatePlanRules({
         tier: planForm.tier,
@@ -822,28 +768,30 @@ export default function AdminPlans() {
       cleanedFeatures = fromMods.length > 0 ? fromMods : legacy.modules;
     }
     const isFree = pricingMode === "free";
-    const isEnt = pricingMode === "custom";
+    const isEntShowcase = isEnterpriseTier(planForm.tier);
+    const isCustom = isCustomTier(planForm.tier);
     const indCat = isFree ? (planForm.industryCategory || "All") : (planForm.industryCategory || "Healthcare");
-    const countryPricing = isEnt
-      ? []
-      : isFree
-      ? planForm.countryPricing.map((cp) => ({ ...cp, monthlyPrice: 0, yearlyPrice: 0 }))
-      : planForm.countryPricing;
+    const countryPricing =
+      isCustom || isEntShowcase
+        ? []
+        : isFree
+        ? planForm.countryPricing.map((cp) => ({ ...cp, monthlyPrice: 0, yearlyPrice: 0 }))
+        : planForm.countryPricing;
     const planToSave: IndustryPlan = {
       ...planForm,
       pricingMode,
       trial: normalizeTrial(planForm.trial, planForm.tier),
       moduleAccess,
-      modules: legacy.modules,
+      modules: isEntShowcase ? AVAILABLE_PLAN_MODULES.map((m) => m.id) : legacy.modules,
       moduleFeatures: legacy.moduleFeatures,
-      category: isFree ? "" : (planForm.category || "AI Receptionist"),
+      category: isFree ? "" : isCustom ? (planForm.category || "Custom") : (planForm.category || "AI Receptionist"),
       industryCategory: indCat,
       targetCategory: indCat === "All" ? "Global" : indCat,
       trialDurationDays: isFree ? Math.max(1, planForm.trialDurationDays || 14) : undefined,
-      organizationId: isEnt ? planForm.organizationId : undefined,
-      organizationName: isEnt ? planForm.organizationName : undefined,
-      isHiddenFromPublicPricing: isEnt ? Boolean(planForm.isHiddenFromPublicPricing) : false,
-      yearlyCredits: isFree ? 0 : planForm.yearlyCredits,
+      organizationId: isCustom ? planForm.organizationId : undefined,
+      organizationName: isCustom ? planForm.organizationName : undefined,
+      isHiddenFromPublicPricing: false,
+      yearlyCredits: isFree || isEntShowcase ? 0 : planForm.yearlyCredits,
       countryPricing,
       scopingRules: [],
       features: cleanedFeatures,
@@ -1331,7 +1279,7 @@ export default function AdminPlans() {
             <span className="text-xs font-medium text-fg-secondary">
               {plan.industryCategory || plan.targetCategory || "All"}
             </span>
-            {isEnterpriseTier(plan.tier) && plan.organizationName && (
+            {isCustomTier(plan.tier) && plan.organizationName && (
               <span className="text-[11px] font-medium text-warning-fg-700">
                 Org: {plan.organizationName}
               </span>
@@ -1932,6 +1880,7 @@ export default function AdminPlans() {
                     <option value="Starter">Starter</option>
                     <option value="Growth">Growth</option>
                     <option value="Enterprise">Enterprise</option>
+                    <option value="Custom">Custom</option>
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -2579,16 +2528,24 @@ export default function AdminPlans() {
                           { value: "Starter", label: "Starter" },
                           { value: "Growth", label: "Growth" },
                           { value: "Enterprise", label: "Enterprise" },
+                          { value: "Custom", label: "Custom" },
                         ]}
                         onChange={(val) => {
                           const nextTier = val as PlanTier;
                           const isFree = isFreeTrialTier(nextTier);
+                          const isCustom = isCustomTier(nextTier);
                           setPlanForm((prev) => ({
                             ...prev,
                             tier: nextTier,
                             trial: normalizeTrial(prev.trial, nextTier),
-                            isHiddenFromPublicPricing: false,
-                            category: isFree ? "" : (prev.category || availablePlanCategories[0]?.name || "AI Receptionist"),
+                            isHiddenFromPublicPricing: isCustom,
+                            category: isFree
+                              ? ""
+                              : isCustom
+                              ? "Custom"
+                              : prev.category === "Custom" || !prev.category
+                              ? availablePlanCategories[0]?.name || "AI Receptionist"
+                              : prev.category,
                           }));
                         }}
                       />
@@ -2631,25 +2588,6 @@ export default function AdminPlans() {
                             industry: nextIndustries.length === 1 ? nextIndustries[0] : "All",
                           }));
                           setTemplateIndustryFilter(nextIndustries.length === 1 ? nextIndustries[0] : "all");
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Service</label>
-                      <PremiumSelect
-                        ariaLabel="Service"
-                        value={planForm.service || "All"}
-                        options={[
-                          { value: "All", label: "All Services" },
-                          ...drawerServiceOptions.map((srv) => ({
-                            value: srv,
-                            label: srv,
-                          })),
-                        ]}
-                        onChange={(val) => {
-                          setPlanForm((prev) => ({ ...prev, service: val }));
-                          setTemplateServiceFilter(val === "All" ? "all" : val);
                         }}
                       />
                     </div>
@@ -2705,11 +2643,18 @@ export default function AdminPlans() {
 
                         <PremiumSelect
                           ariaLabel="Plan Category"
-                          value={planForm.category || (availablePlanCategories[0]?.name ?? "")}
-                          options={availablePlanCategories.map((cat) => ({
-                            value: cat.name,
-                            label: cat.name,
-                          }))}
+                          value={
+                            isCustomTier(planForm.tier)
+                              ? planForm.category || "Custom"
+                              : planForm.category || (availablePlanCategories[0]?.name ?? "")
+                          }
+                          options={[
+                            ...(isCustomTier(planForm.tier) ? [{ value: "Custom", label: "Custom (Org-specific)" }] : []),
+                            ...availablePlanCategories.map((cat) => ({
+                              value: cat.name,
+                              label: cat.name,
+                            })),
+                          ]}
                           onChange={(val) => setPlanForm({ ...planForm, category: val })}
                         />
                       </div>
@@ -2722,10 +2667,10 @@ export default function AdminPlans() {
                       </div>
                     )}
 
-                    {isEnterpriseTier(planForm.tier) && (
+                    {isCustomTier(planForm.tier) && (
                       <div className="p-3.5 bg-surface-subtle border border-line rounded-xl space-y-2">
                         <label className="block text-xs font-bold text-fg-soft">
-                          Target Organization (Enterprise Custom Plan) *
+                          Target Organization (Custom Plan) *
                         </label>
                         <PremiumSelect
                           ariaLabel="Target Organization"
@@ -2745,7 +2690,7 @@ export default function AdminPlans() {
                           }}
                         />
                         <p className="text-[11px] text-fg-muted">
-                          Custom pricing and features on this Enterprise plan apply only to the selected organization.
+                          Custom pricing, features, and the Custom category apply only to the selected organization.
                         </p>
                       </div>
                     )}
@@ -2762,7 +2707,80 @@ export default function AdminPlans() {
                     </div>
                   </div>
 
-                  {/* Quotas Section: Included Seats + Credits (White Rectangular Card) */}
+                  {isEnterpriseShowcase ? (
+                    <div className="p-4 bg-surface rounded-xl border border-line space-y-4">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                          <Sparkles className="w-4 h-4 text-fg-secondary" />
+                          <span>Enterprise Showcase Content (Contact Sales)</span>
+                        </h4>
+                        <p className="text-[11px] text-fg-muted mt-0.5">
+                          Enterprise plans show marketing highlights and Contact Sales on /pricing. Credits and pricing are custom, and all features appear ticked on the comparison grid.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">
+                          Marketing Highlights (comma-separated)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={rawFeaturesText}
+                          onChange={(e) => handleRawFeaturesChange(e.target.value)}
+                          placeholder="e.g. Custom SLA & Dedicated Account Manager, Multi-location & Custom Integrations, Enterprise Security & SSO"
+                          className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">
+                            Price Display Text
+                          </label>
+                          <input
+                            type="text"
+                            value={planForm.customPricing?.displayText || "Custom pricing"}
+                            onChange={(e) =>
+                              setPlanForm((prev) => ({
+                                ...prev,
+                                customPricing: {
+                                  displayText: e.target.value,
+                                  ctaLabel: prev.customPricing?.ctaLabel || "Contact sales",
+                                  ctaDestination:
+                                    prev.customPricing?.ctaDestination ||
+                                    "mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry",
+                                },
+                              }))
+                            }
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">
+                            CTA Button Label
+                          </label>
+                          <input
+                            type="text"
+                            value={planForm.customPricing?.ctaLabel || "Contact sales"}
+                            onChange={(e) =>
+                              setPlanForm((prev) => ({
+                                ...prev,
+                                customPricing: {
+                                  displayText: prev.customPricing?.displayText || "Custom pricing",
+                                  ctaLabel: e.target.value,
+                                  ctaDestination:
+                                    prev.customPricing?.ctaDestination ||
+                                    "mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry",
+                                },
+                              }))
+                            }
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                  /* Quotas Section: Included Seats + Credits (White Rectangular Card) */
                   <div className="p-4 bg-surface rounded-xl border border-line space-y-4">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
                       <Users className="w-4 h-4 text-fg-secondary" />
@@ -2813,6 +2831,7 @@ export default function AdminPlans() {
                       </div>
                     </div>
                   </div>
+                  )}
 
                   {/* Visibility & Status Flags */}
                   <div className="p-4 bg-surface rounded-xl border border-line space-y-3">
@@ -3148,21 +3167,6 @@ export default function AdminPlans() {
                               })),
                             ]}
                             onChange={(val) => setTemplateIndustryFilter(val)}
-                          />
-                        </div>
-
-                        <div className="w-[180px]">
-                          <PremiumSelect
-                            ariaLabel="Template Service"
-                            value={templateServiceFilter}
-                            options={[
-                              { value: "all", label: "All Services" },
-                              ...drawerServiceOptions.map((srv) => ({
-                                value: srv,
-                                label: srv,
-                              })),
-                            ]}
-                            onChange={(val) => setTemplateServiceFilter(val)}
                           />
                         </div>
                       </div>

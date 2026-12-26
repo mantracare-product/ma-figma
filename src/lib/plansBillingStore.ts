@@ -56,6 +56,7 @@ export const PLAN_TIER_ORDER: PlanTier[] = [
   "Starter",
   "Growth",
   "Enterprise",
+  "Custom",
 ];
 
 export function isFreeTrialTier(tier?: string | null): boolean {
@@ -65,7 +66,12 @@ export function isFreeTrialTier(tier?: string | null): boolean {
 
 export function isEnterpriseTier(tier?: string | null): boolean {
   const t = (tier || "").trim().toLowerCase();
-  return t === "enterprise" || t === "custom";
+  return t === "enterprise";
+}
+
+export function isCustomTier(tier?: string | null): boolean {
+  const t = (tier || "").trim().toLowerCase();
+  return t === "custom";
 }
 
 export interface CountryPricing {
@@ -1354,9 +1360,9 @@ function buildDemoEnterprisePlan(): IndustryPlan {
   });
   return {
     id: DEMO_ENTERPRISE_PLAN_ID,
-    name: "Demo Enterprise (All Access)",
-    category: "AI Receptionist",
-    tier: "Enterprise",
+    name: "Demo Custom (All Access)",
+    category: "Custom",
+    tier: "Custom",
     industryCategory: "Healthcare",
     targetCategory: "Healthcare",
     organizationId: DEMO_WORKSPACE_ID,
@@ -1395,7 +1401,7 @@ function withDemoEnterprisePlan(plans: IndustryPlan[]): IndustryPlan[] {
 }
 
 export function getStoredPlans(): IndustryPlan[] {
-  return withDemoEnterprisePlan(readStoredPlans());
+  return readStoredPlans().filter((p) => p.id !== DEMO_ENTERPRISE_PLAN_ID);
 }
 
 function readStoredPlans(): IndustryPlan[] {
@@ -1574,7 +1580,11 @@ function seedSampleTrialPlan(plans: IndustryPlan[]): IndustryPlan[] {
 
 /** Idempotent plan migration: canonical tier, pricingMode, trial defaults, module tri-state, internal-flag retirement, default country fallback, yearlyCredits auto-calc. */
 export function migratePlan(plan: IndustryPlan): IndustryPlan {
-  const tier = normalizeTier(plan.tier) as PlanTier;
+  let tier = normalizeTier(plan.tier) as PlanTier;
+  // Migrate legacy org-specific Enterprise plans to Custom tier
+  if (tier === "Enterprise" && plan.organizationId) {
+    tier = "Custom";
+  }
   const pricingMode = getPricingMode(tier);
   let trial = plan.trial;
   if (!trial) {
@@ -1599,7 +1609,7 @@ export function migratePlan(plan: IndustryPlan): IndustryPlan {
   const tree = buildModuleTree(AVAILABLE_PLAN_MODULES);
   const moduleAccess = plan.moduleAccess || fromLegacy(tree, plan.modules, plan.moduleFeatures);
   const name = plan.name === "Free Trial Plan" ? "Free Plan" : plan.name;
-  const isHiddenFromPublicPricing = pricingMode === "free" ? false : plan.isHiddenFromPublicPricing;
+  const isHiddenFromPublicPricing = pricingMode === "free" || isCustomTier(tier) ? false : plan.isHiddenFromPublicPricing;
   const isActive = plan.isInternalStaffOnly ? false : plan.isActive;
   const yearlyCredits = computeYearlyCredits(plan.monthlyCredits);
   const customPricing =
@@ -2292,11 +2302,22 @@ export function getAvailablePlansForWorkspace(
       // Rule 1: Must be active
       if (!plan.isActive) return false;
 
-      // Rule 2: Must NOT be internal staff only or hidden Free Trial plan
-      if (plan.isInternalStaffOnly || plan.isHiddenFromPublicPricing || isFreeTrialTier(plan.tier)) return false;
+      // Rule 2: Must NOT be internal staff only or hidden Free Trial plan (unless it's a Custom plan for this workspace)
+      const isMatchingCustomPlan =
+        isCustomTier(plan.tier) &&
+        Boolean(plan.organizationId) &&
+        Boolean(scope.workspaceId) &&
+        plan.organizationId === scope.workspaceId;
+      if (!isMatchingCustomPlan && (plan.isInternalStaffOnly || plan.isHiddenFromPublicPricing || isFreeTrialTier(plan.tier))) {
+        return false;
+      }
 
-      // Rule 2b: Enterprise plans with assigned organization only show for that organization
-      if (isEnterpriseTier(plan.tier) && plan.organizationId && scope.workspaceId && plan.organizationId !== scope.workspaceId) {
+      // Rule 2b: Custom (and org-scoped) plans only show for their assigned organization
+      if ((isCustomTier(plan.tier) || isEnterpriseTier(plan.tier)) && plan.organizationId) {
+        if (!scope.workspaceId || plan.organizationId !== scope.workspaceId) {
+          return false;
+        }
+      } else if (isCustomTier(plan.tier) && !plan.organizationId) {
         return false;
       }
 
@@ -3340,6 +3361,7 @@ export function getPublicPricingData(
       p.isActive !== false &&
       !p.isInternalStaffOnly &&
       !p.isHiddenFromPublicPricing &&
+      !isCustomTier(p.tier) &&
       !(isEnterpriseTier(p.tier) && p.organizationId) &&
       (() => {
         const ind = (p.industryCategory || p.targetCategory || "").trim().toLowerCase();
@@ -3534,13 +3556,13 @@ function buildProductComparisonGroups(
     {
       name: "Credits / month",
       tierValues: Object.fromEntries(
-        plans.map((p) => [p.tier, p.monthlyCredits.toLocaleString()])
+        plans.map((p) => [p.tier, isEnterpriseTier(p.tier) ? "Custom" : p.monthlyCredits.toLocaleString()])
       ),
     },
     {
       name: "Team members",
       tierValues: Object.fromEntries(
-        plans.map((p) => [p.tier, `Up to ${p.includedSeats}`])
+        plans.map((p) => [p.tier, isEnterpriseTier(p.tier) ? "Custom" : `Up to ${p.includedSeats}`])
       ),
     },
   ];
@@ -3571,14 +3593,16 @@ function buildProductComparisonGroups(
   });
 
   const isFeatureAvailableInPlanForCountry = (plan: PublicPricingPlan, featureKey: string): boolean => {
+    // Enterprise showcase tier always displays all features as available on the grid
+    if (isEnterpriseTier(plan.tier)) return true;
+
     const rootMod = featureKey.split(".")[0];
     const eff = effectiveByPlanId.get(plan.id) || {};
     const nodeInfo = nodeMap.get(featureKey);
     const enabledInPlan =
       Boolean(eff[featureKey]) ||
       Boolean(nodeInfo?.isDefault) ||
-      Boolean(plan.modules?.includes(rootMod)) ||
-      isEnterpriseTier(plan.tier);
+      Boolean(plan.modules?.includes(rootMod));
 
     if (!enabledInPlan) return false;
 

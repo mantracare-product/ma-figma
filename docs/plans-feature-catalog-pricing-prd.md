@@ -41,13 +41,12 @@ Each node in the catalog carries:
 
 ## 3. Plans & Credits Updates (`AdminPlans.tsx` & `PlanModuleTreeEditor.tsx`)
 
-### 3.1 Plan Scoping: Industry Category, Industry, Service & Plan Category
+### 3.1 Plan Scoping: Industry Category, Industries & Plan Category
 In the Plan Drawer **General** tab (`IndustryPlan` in `plansBillingStore.ts`), plans support structured scoping:
-- **Tier**: `Free` | `Starter` | `Growth` | `Enterprise`.
+- **Tier**: `Free` | `Starter` | `Growth` | `Enterprise` | `Custom`.
 - **Industry Category**: Broad vertical (e.g., `Healthcare`, `Real Estate`, `Automobile`, or `All` for Free).
-- **Industries** (`industries?: string[]`): Multi-select specific industries within that category (e.g., `["Ophthalmologist", "Cardiologist"]`). Leaving it empty targets all industries in the category.
-- **Service** *(positioned above Plan Category)*: Service specialty filter (`All` or services from `ma_admin_services_store_v2` / presets). Changing Service or Industries in General automatically pre-filters the **Templates** tab (`templateServiceFilter` / `templateIndustryFilter`).
-- **Plan Category**: Product line (`AI Receptionist`, `CRM`, `EHR`, `RCM`, `AI Scribe`).
+- **Industries** (`industries?: string[]`): Multi-select specific industries within that category (e.g., `["Ophthalmologist", "Cardiologist"]`). Leaving it empty targets all industries in the category. Changing Industries in General automatically pre-filters the **Templates** tab (`templateIndustryFilter`).
+- **Plan Category**: Product line (`AI Receptionist`, `CRM`, `EHR`, `RCM`, `AI Scribe`, or `Custom` for Custom tier).
 
 ### 3.2 Feature Matrix with Country Scope (`PlanModuleTreeEditor.tsx`)
 In the **Modules & Features** tab of the Plan Drawer, each row in the nested module tree has:

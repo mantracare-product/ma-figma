@@ -1,15 +1,16 @@
 /** Pure plan rules: tiers, pricing mode, free-trial config and validation. */
 
-export type CanonicalTier = "Free" | "Starter" | "Growth" | "Enterprise";
+export type CanonicalTier = "Free" | "Starter" | "Growth" | "Enterprise" | "Custom";
 export type PricingMode = "fixed" | "free" | "custom";
 
-export const CANONICAL_TIERS: CanonicalTier[] = ["Free", "Starter", "Growth", "Enterprise"];
+export const CANONICAL_TIERS: CanonicalTier[] = ["Free", "Starter", "Growth", "Enterprise", "Custom"];
 
-/** Maps legacy tier values onto the four canonical tiers. */
+/** Maps legacy tier values onto the five canonical tiers. */
 export function normalizeTier(tier?: string | null): CanonicalTier {
   const t = (tier || "").trim().toLowerCase();
   if (t === "free" || t === "free trial") return "Free";
-  if (t === "enterprise" || t === "custom") return "Enterprise";
+  if (t === "custom") return "Custom";
+  if (t === "enterprise") return "Enterprise";
   if (t === "growth" || t === "scale" || t === "professional") return "Growth";
   return "Starter";
 }
@@ -17,7 +18,7 @@ export function normalizeTier(tier?: string | null): CanonicalTier {
 export function getPricingMode(tier?: string | null): PricingMode {
   const t = normalizeTier(tier);
   if (t === "Free") return "free";
-  if (t === "Enterprise") return "custom";
+  if (t === "Enterprise" || t === "Custom") return "custom";
   return "fixed";
 }
 

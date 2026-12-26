@@ -75,6 +75,7 @@ import {
   checkoutCart,
   isFreeTrialTier,
   isEnterpriseTier,
+  isCustomTier,
   PLANS_BILLING_CHANGED_EVENT,
   CART_CHANGED_EVENT,
 } from "../../../lib/plansBillingStore";
@@ -125,8 +126,17 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
           .map((c) => c.name)
       )
     );
-    return names.length > 0 ? names : Array.from(PLAN_CATEGORIES);
-  }, [activeOrganization?.industryCategory, activeOrganization?.industry, activeOrganization?.location]);
+    const base = names.length > 0 ? names : Array.from(PLAN_CATEGORIES);
+    const hasCustomForOrg = plans.some(
+      (p) =>
+        (isCustomTier(p.tier) || isCategoryMatch(p.category, "Custom")) &&
+        (!p.organizationId || p.organizationId === activeOrganization?.id)
+    );
+    if (hasCustomForOrg && !base.includes("Custom")) {
+      return [...base, "Custom"];
+    }
+    return base;
+  }, [activeOrganization?.industryCategory, activeOrganization?.industry, activeOrganization?.location, activeOrganization?.id, plans]);
 
   // Category filter state (strictly category-wise: "AI Receptionist", "AI Scribe", "EHR", "RCM")
   // Preselect category tab that matches default_category on first open.
@@ -223,10 +233,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
     // 1. Free plan is an onboarding plan and is NOT shown on the plans page
     let visiblePlans = available.filter(
-      ({ plan }) => !isFreeTrialTier(plan.tier) && !plan.isHiddenFromPublicPricing
+      ({ plan }) =>
+        !isFreeTrialTier(plan.tier) &&
+        (!plan.isHiddenFromPublicPricing ||
+          (isCustomTier(plan.tier) && (!plan.organizationId || plan.organizationId === activeOrganization?.id)))
     );
 
-    // Filter strictly by selected category ("AI Receptionist", "CRM", "EHR", "RCM")
+    // Filter strictly by selected category ("AI Receptionist", "CRM", "EHR", "RCM", "Custom")
     if (selectedCategory) {
       visiblePlans = visiblePlans.filter(
         ({ plan }) => isCategoryMatch(plan.category, selectedCategory)
@@ -237,8 +250,15 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     // display all active plans for that category so the tenant workspace is never locked out
     if (visiblePlans.length === 0 && plans.length > 0) {
       const fallbackActive = plans
-        .filter((p) => p.isActive && !p.isInternalStaffOnly && !isFreeTrialTier(p.tier) && !p.isHiddenFromPublicPricing)
-        .filter((p) => !(isEnterpriseTier(p.tier) && p.organizationId && p.organizationId !== activeOrganization?.id))
+        .filter(
+          (p) =>
+            p.isActive &&
+            !p.isInternalStaffOnly &&
+            !isFreeTrialTier(p.tier) &&
+            (!p.isHiddenFromPublicPricing ||
+              (isCustomTier(p.tier) && (!p.organizationId || p.organizationId === activeOrganization?.id)))
+        )
+        .filter((p) => !((isEnterpriseTier(p.tier) || isCustomTier(p.tier)) && p.organizationId && p.organizationId !== activeOrganization?.id))
         .filter((p) => !selectedCategory || isCategoryMatch(p.category, selectedCategory));
 
       if (fallbackActive.length > 0) {
@@ -257,9 +277,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       }
     }
 
-    // Always include an Enterprise card in every category
+    // Always include an Enterprise card in standard categories (not on the org-specific Custom tab)
     const hasEnterprise = visiblePlans.some(({ plan }) => isEnterpriseTier(plan.tier));
-    if (!hasEnterprise) {
+    if (!hasEnterprise && selectedCategory.toLowerCase() !== "custom") {
       const targetCurrency = activeOrganization?.currency || "INR";
       const fallbackPricing =
         DEFAULT_COUNTRY_PRICING.find((c) => c.currency === targetCurrency) || DEFAULT_COUNTRY_PRICING[0];

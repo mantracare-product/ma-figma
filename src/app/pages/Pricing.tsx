@@ -508,13 +508,13 @@ export default function Pricing() {
                           <div className="flex items-center gap-2.5">
                             <Coins className="w-4 h-4 text-warning-fg-500 shrink-0" />
                             <span className="text-xs sm:text-sm font-bold text-fg">
-                              {plan.monthlyCredits.toLocaleString()} credits / month
+                              {isCustom ? "Custom credits / month" : `${plan.monthlyCredits.toLocaleString()} credits / month`}
                             </span>
                           </div>
                           <div className="flex items-center gap-2.5">
                             <Users className="w-4 h-4 text-fg-muted shrink-0" />
                             <span className="text-xs sm:text-sm font-semibold text-fg-tertiary">
-                              {plan.teamMembers}
+                              {isCustom ? "Custom team members" : plan.teamMembers}
                             </span>
                           </div>
                         </div>
