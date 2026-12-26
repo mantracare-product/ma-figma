@@ -47,7 +47,9 @@ interface OrgData {
 interface Transaction {
   orgId: string;
   kind: "enrol" | "verify";
-  stage: "aadhaar_otp" | "mobile_otp" | "verified" | "login_otp";
+  stage: "aadhaar_otp" | "mobile_otp" | "verified" | "login_otp" | "update_otp";
+  patientId?: string;
+  pendingMobile?: string;
   resends: number;
   maskedMobile: string;
   isNew: boolean;
@@ -200,7 +202,14 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
     return SAMPLE_PROFILES.map((p) => ({ ...p, mobile }));
   };
 
-  const linkIn = (data: OrgData, patientId: string, profile: AbhaProfile, method: AbhaMethod, actor: string): AbhaLink => {
+  const linkIn = (
+    data: OrgData,
+    patientId: string,
+    profile: AbhaProfile,
+    method: AbhaMethod,
+    actor: string,
+    replaced?: Record<string, string>
+  ): AbhaLink => {
     const taken = data.links.find((l) => l.abhaNumber === profile.abhaNumber && l.patientId !== patientId);
     if (taken) {
       fail("already_linked", `This ABHA profile is already linked to HMIS Beneficiary ID ${taken.patientId}`, taken.patientId);
@@ -217,9 +226,11 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       method,
       verifiedAt: now().toISOString(),
       verifiedBy: actor,
+      profile,
     };
     data.links = [...data.links.filter((l) => l.patientId !== patientId), link];
     audit(data, actor, `abha.link.${method}`, patientId);
+    if (replaced && Object.keys(replaced).length) data.audit[data.audit.length - 1].replaced = replaced;
     return link;
   };
 
@@ -315,27 +326,86 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       return open({ orgId, kind: "enrol", stage: "aadhaar_otp", maskedMobile: mask(profile.mobile), isNew, profiles: [profile] });
     },
 
-    async verifyEnrolOtp(orgId, txnId, otp, mobile) {
+    async verifyEnrolOtp(orgId, txnId, otp) {
       const t = txn(orgId, txnId, "aadhaar_otp");
       requireOtp(otp);
+      t.stage = "verified";
+      return { profile: t.profiles[0], isNew: t.isNew };
+    },
+
+    async setEnrolMobile(orgId, txnId, mobile) {
+      const t = transactions.get(txnId);
+      if (!t || t.orgId !== orgId || (t.stage !== "verified" && t.stage !== "mobile_otp")) {
+        fail("invalid_input", "This request has expired. Start again.");
+      }
       const chosen = last10(mobile);
       if (chosen.length !== 10) fail("invalid_input", "Enter a 10 digit mobile number.");
       if (chosen !== last10(t.profiles[0].mobile)) {
         t.stage = "mobile_otp";
         t.resends = 0;
-        t.profiles = [{ ...t.profiles[0], mobile: chosen }];
+        t.pendingMobile = chosen;
         t.maskedMobile = mask(chosen);
         return { status: "mobile_otp_required", challenge: challenge(txnId, t) };
       }
       t.stage = "verified";
-      return { status: "done", profile: t.profiles[0], isNew: t.isNew };
+      return { status: "done", profile: t.profiles[0] };
     },
 
     async verifyEnrolMobileOtp(orgId, txnId, otp) {
       const t = txn(orgId, txnId, "mobile_otp");
       requireOtp(otp);
       t.stage = "verified";
-      return { status: "done", profile: t.profiles[0], isNew: t.isNew };
+      t.profiles = [{ ...t.profiles[0], mobile: t.pendingMobile ?? t.profiles[0].mobile }];
+      return t.profiles[0];
+    },
+
+    async getCard(orgId, profile) {
+      requireOn(orgId);
+      const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const lines = [
+        "SAMPLE - PROTOTYPE - NOT A REAL ABHA CARD",
+        profile.name,
+        `ABHA number: ${profile.abhaNumber}`,
+        `ABHA address: ${profile.abhaAddress}`,
+        `Date of birth: ${profile.dateOfBirth}`,
+      ];
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" font-family="sans-serif">' +
+        '<rect width="418" height="218" x="1" y="1" rx="14" fill="white" stroke="black"/>' +
+        lines.map((l, i) => `<text x="20" y="${40 + i * 36}" font-size="${i ? 16 : 13}">${esc(l)}</text>`).join("") +
+        "</svg>";
+      return { fileName: "abha-card-sample.svg", dataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
+    },
+
+    async requestMobileUpdateOtp(orgId, patientId, mobile) {
+      requireOn(orgId);
+      const link = read(orgId).links.find((l) => l.patientId === patientId);
+      if (!link) fail("invalid_input", "No ABHA is linked to this record.");
+      if (link.method === "address") {
+        fail("invalid_input", "The ABHA mobile can be updated only after verification by ABHA number.");
+      }
+      const chosen = last10(mobile);
+      if (chosen.length !== 10) fail("invalid_input", "Enter a 10 digit mobile number.");
+      return open({
+        orgId,
+        kind: "verify",
+        stage: "update_otp",
+        maskedMobile: mask(chosen),
+        isNew: false,
+        patientId,
+        profiles: [{ ...link.profile, mobile: chosen }],
+      });
+    },
+
+    async confirmMobileUpdate(orgId, txnId, otp, actor) {
+      const t = txn(orgId, txnId, "update_otp");
+      requireOtp(otp);
+      t.stage = "verified";
+      write(orgId, (data) => {
+        const link = data.links.find((l) => l.patientId === t.patientId);
+        if (link) link.profile = t.profiles[0];
+        audit(data, actor, "abha.mobile_updated", t.patientId);
+      });
     },
 
     async suggestAddresses(orgId, txnId) {
@@ -387,9 +457,9 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       return read(orgId).links.find((l) => l.abhaNumber === abhaNumber) ?? null;
     },
 
-    async linkAbha(orgId, patientId, profile, method, actor) {
+    async linkAbha(orgId, patientId, profile, method, actor, replaced) {
       requireOn(orgId);
-      return write(orgId, (data) => linkIn(data, patientId, profile, method, actor));
+      return write(orgId, (data) => linkIn(data, patientId, profile, method, actor, replaced));
     },
 
     async requestUnlink(orgId, patientId, reason, actor) {

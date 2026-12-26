@@ -128,10 +128,12 @@ describe("Aadhaar and OTP", () => {
     const consent = await abdm.recordConsent("org", { agreed: true, patientName: "Asha", staffName: "Desk" });
 
     const start = await abdm.requestEnrolOtp("org", consent.id, TEST_AADHAAR.newAccount);
-    await expect(abdm.verifyEnrolOtp("org", start.txnId, "999999", TEST_AADHAAR_MOBILE)).rejects.toMatchObject({ kind: "wrong_otp" });
-    const second = await abdm.verifyEnrolOtp("org", start.txnId, TEST_OTP, "9812345678");
+    await expect(abdm.verifyEnrolOtp("org", start.txnId, "999999")).rejects.toMatchObject({ kind: "wrong_otp" });
+    await abdm.verifyEnrolOtp("org", start.txnId, TEST_OTP);
+    const second = await abdm.setEnrolMobile("org", start.txnId, "9812345678");
     expect(second.status).toBe("mobile_otp_required");
-    await abdm.verifyEnrolMobileOtp("org", start.txnId, TEST_OTP);
+    const enrolled = await abdm.verifyEnrolMobileOtp("org", start.txnId, TEST_OTP);
+    expect(enrolled.mobile).toBe("9812345678");
     const login = await abdm.requestVerifyOtp("org", "aadhaar", TEST_AADHAAR.alreadyExists, "aadhaar");
     const [profile] = await abdm.verifyOtp("org", login.txnId, TEST_OTP);
     await abdm.linkAbha("org", "CL-1", profile, "aadhaar", "Desk");
@@ -158,7 +160,7 @@ describe("documented failure inputs", () => {
     await expect(abdm.resendOtp("org", start.txnId)).rejects.toMatchObject({
       message: "Maximum OTP resend attempts reached. Please try again after 30 mins",
     });
-    await abdm.verifyEnrolOtp("org", start.txnId, TEST_OTP, TEST_AADHAAR_MOBILE);
+    await abdm.verifyEnrolOtp("org", start.txnId, TEST_OTP);
     await expect(abdm.createAddress("org", start.txnId, "taken@abdm")).rejects.toMatchObject({ kind: "address_taken" });
   });
 });

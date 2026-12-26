@@ -6,7 +6,7 @@ import type { AbdmOrgSettings } from "./types";
 export * from "./types";
 export type { AbdmService } from "./service";
 export { CONSENT_PLACEHOLDER } from "./sampleData";
-export { GENDER_LABEL, nextPatientId } from "./patientDirectory";
+export { GENDER_LABEL, nextPatientId, updateClientRecord } from "./patientDirectory";
 
 const memory = new Map<string, string>();
 const storage: MockStorage =

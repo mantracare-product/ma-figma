@@ -47,6 +47,9 @@ import { useAuth } from "../context/AuthContext";
 import { useAbdm } from "../../lib/abdm/useAbdm";
 import { abdm, nextPatientId } from "../../lib/abdm";
 import { AbhaStep, AbdmPatientFields, emptyAbhaDraft, type AbhaDraft } from "../components/abdm/AbhaStep";
+import CreateAbhaDrawer from "../components/abdm/CreateAbhaDrawer";
+import type { AbhaResultContext } from "../components/abdm/AbhaResult";
+import { recordFieldsFrom } from "../../lib/abdm/compare";
 import AddToSidebarModal from "../components/layout/AddToSidebarModal";
 import ClientProfile from "./ClientProfile";
 
@@ -920,6 +923,39 @@ export default function Clients() {
         return null;
     }
   };
+
+  const abhaContext = (): AbhaResultContext => ({
+    orgId: abdmState.orgId,
+    actor: abdmUser?.name ?? "Staff",
+    records: clients,
+    onUseInForm: (profile, method) => {
+      const { name, ...fields } = recordFieldsFrom(profile);
+      setAbha({ ...emptyAbhaDraft, ...fields, choice: { profile, method } });
+      setNewClient((prev) => ({
+        ...prev,
+        name,
+        // Mobile stays editable, so keep a number staff already typed.
+        ...(prev.phone ? {} : { phone: profile.mobile, countryCode: "+91", countryFlag: "🇮🇳" }),
+      }));
+      setAbhaDrawer(null);
+    },
+    onLinked: (patientId) => {
+      setAbhaDrawer(null);
+      setShowAddModal(false);
+      toast.success("ABHA linked to the existing record");
+      navigate(`/clients/${patientId}`);
+    },
+    onOpenRecord: (patientId) => {
+      setAbhaDrawer(null);
+      setShowAddModal(false);
+      navigate(`/clients/${patientId}`);
+    },
+    // "Continue without ABHA" from anywhere inside a drawer.
+    onClose: () => {
+      setAbhaDrawer(null);
+      setAbha((d) => ({ ...d, skipped: true }));
+    },
+  });
 
   const handleAddClient = (forceCreate = false) => {
     // Validate required fields
@@ -3168,6 +3204,15 @@ export default function Clients() {
               />
             );
           })()}
+
+          {abdmState.on && abhaDrawer === "create" && (
+            <CreateAbhaDrawer
+              context={abhaContext()}
+              patientName={newClient.name}
+              onClose={() => setAbhaDrawer(null)}
+              onSkipCreated={() => setAbha((d) => ({ ...d, skipped: true, verifyLater: true }))}
+            />
+          )}
 
           {/* Add Contact Modal */}
           <Modal

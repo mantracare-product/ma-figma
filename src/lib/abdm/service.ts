@@ -8,7 +8,8 @@ import type {
   AbhaLink,
   AbhaMethod,
   AbhaProfile,
-  EnrolResult,
+  EnrolledAccount,
+  EnrolMobileResult,
   OtpChallenge,
   OtpChannel,
   QueueToken,
@@ -36,8 +37,11 @@ export interface AbdmService {
 
   recordConsent(orgId: string, input: AbdmConsentInput): Promise<AbdmConsent>;
   requestEnrolOtp(orgId: string, consentId: string, aadhaar: string): Promise<OtpChallenge>;
-  verifyEnrolOtp(orgId: string, txnId: string, otp: string, mobile: string): Promise<EnrolResult>;
-  verifyEnrolMobileOtp(orgId: string, txnId: string, otp: string): Promise<EnrolResult>;
+  verifyEnrolOtp(orgId: string, txnId: string, otp: string): Promise<EnrolledAccount>;
+  /** A mobile other than the Aadhaar one needs its own OTP. */
+  setEnrolMobile(orgId: string, txnId: string, mobile: string): Promise<EnrolMobileResult>;
+  verifyEnrolMobileOtp(orgId: string, txnId: string, otp: string): Promise<AbhaProfile>;
+  getCard(orgId: string, profile: AbhaProfile): Promise<{ fileName: string; dataUrl: string }>;
   suggestAddresses(orgId: string, txnId: string): Promise<string[]>;
   createAddress(orgId: string, txnId: string, address: string): Promise<AbhaProfile>;
 
@@ -47,10 +51,21 @@ export interface AbdmService {
 
   resendOtp(orgId: string, txnId: string): Promise<OtpChallenge>;
 
+  requestMobileUpdateOtp(orgId: string, patientId: string, mobile: string): Promise<OtpChallenge>;
+  confirmMobileUpdate(orgId: string, txnId: string, otp: string, actor: string): Promise<void>;
+
   listLinks(orgId: string): Promise<AbhaLink[]>;
   getLink(orgId: string, patientId: string): Promise<AbhaLink | null>;
   findLinkByNumber(orgId: string, abhaNumber: string): Promise<AbhaLink | null>;
-  linkAbha(orgId: string, patientId: string, profile: AbhaProfile, method: AbhaMethod, actor: string): Promise<AbhaLink>;
+  /** `replaced` keeps the record values that ABHA overwrote, for the audit trail. */
+  linkAbha(
+    orgId: string,
+    patientId: string,
+    profile: AbhaProfile,
+    method: AbhaMethod,
+    actor: string,
+    replaced?: Record<string, string>
+  ): Promise<AbhaLink>;
   requestUnlink(orgId: string, patientId: string, reason: string, actor: string): Promise<void>;
   listAudit(orgId: string): Promise<AbdmAuditEvent[]>;
 

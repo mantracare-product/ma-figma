@@ -50,6 +50,7 @@ export interface AbhaLink {
   method: AbhaMethod;
   verifiedAt: string;
   verifiedBy: string;
+  profile: AbhaProfile;
 }
 
 export interface AbdmConsentInput {
@@ -73,6 +74,7 @@ export interface AbdmAuditEvent {
   patientId?: string;
   at: string;
   result: "ok" | "failed" | "declined";
+  replaced?: Record<string, string>;
 }
 
 export interface OtpChallenge {
@@ -81,9 +83,15 @@ export interface OtpChallenge {
   resendsUsed: number;
 }
 
-export type EnrolResult =
+export interface EnrolledAccount {
+  profile: AbhaProfile;
+  /** False when the person already had an ABHA. That is not an error. */
+  isNew: boolean;
+}
+
+export type EnrolMobileResult =
   | { status: "mobile_otp_required"; challenge: OtpChallenge }
-  | { status: "done"; profile: AbhaProfile; isNew: boolean };
+  | { status: "done"; profile: AbhaProfile };
 
 export type VerifyMethod = "number" | "address" | "mobile" | "aadhaar";
 export type OtpChannel = "aadhaar" | "abha";

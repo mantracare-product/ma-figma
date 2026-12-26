@@ -9,6 +9,10 @@ export function nextPatientId(existing: Array<{ id: string }>): string {
   return `CL-${String(max + 1).padStart(3, "0")}`;
 }
 
+export function updateClientRecord(patientId: string, patch: Partial<Client>): void {
+  saveStoredClients(getStoredClients().map((c) => (c.id === patientId ? { ...c, ...patch } : c)));
+}
+
 export const clientDirectory: PatientDirectory = {
   list: (orgId) => getStoredClientsForOrg(orgId),
   createFromAbha(_orgId: string, profile: AbhaProfile) {
