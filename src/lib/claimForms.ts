@@ -8,15 +8,25 @@ import { jsPDF } from "jspdf";
 import { fmtDate } from "./dateFmt";
 
 /** The two claim form templates. Part C is shown on India claims only, CMS-1500 on US claims only. */
-export type ClaimFormKind = "partc" | "cover" | "summary" | "cms1500" | "insurer";
+export type ClaimFormKind = "partc" | "cover" | "summary" | "cms1500" | "ub04" | "ada" | "insurer";
 
 export const CLAIM_FORMS: Record<ClaimFormKind, { label: string; region: "IN" | "US" }> = {
   partc: { label: "Preauth request (Part C)", region: "IN" },
   cover: { label: "Cover letter", region: "IN" },
   summary: { label: "Claim summary", region: "IN" },
-  cms1500: { label: "CMS-1500", region: "US" },
+  cms1500: { label: "CMS-1500 (Professional)", region: "US" },
+  ub04: { label: "UB-04 (Institutional)", region: "US" },
+  ada: { label: "ADA Dental", region: "US" },
   insurer: { label: "Insurer preauth form", region: "IN" },
 };
+
+export function defaultFormKindForClaim(c: Pick<Claim, "region" | "formType">, workflowName?: string): ClaimFormKind {
+  const wf = (workflowName || c.formType || "").toLowerCase();
+  if (c.region === "IN") return "summary";
+  if (wf.includes("ub-04") || wf.includes("ub04") || wf.includes("institutional")) return "ub04";
+  if (wf.includes("ada") || wf.includes("dental")) return "ada";
+  return "cms1500";
+}
 
 /** The insurer's own form that the clinic uploaded in the insurer directory, if this claim's insurer has one. */
 export const insurerFormFor = (c: Pick<Claim, "payer">) => findInsurer(c.payer?.id, c.payer?.name)?.preauthForm;
@@ -77,16 +87,61 @@ const writeAll = (l: ClaimFormRecord[]) => { localStorage.setItem(KEY, JSON.stri
 
 export const getClaimForms = (claimId: string) => readAll().filter((f) => f.claimId === claimId);
 
+function buildFormSummaryPdf(title: string, c: Claim) {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const M = 56;
+  let y = 70;
+  const line = (t: string, bold = false, gap = 18) => {
+    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(11).setTextColor(15, 23, 42);
+    const rows = doc.splitTextToSize(t, 480) as string[];
+    doc.text(rows, M, y);
+    y += rows.length * 14 + (gap - 14);
+  };
+  line(title, true, 24);
+  line(`Claim ID: ${c.claimNumber}`, false, 18);
+  line(`Patient: ${c.patientName || "-"}`, false, 18);
+  line(`Payer: ${c.payer?.name || "-"}`, false, 18);
+  line(`Policy / Member ID: ${c.insuredId || "-"}`, false, 18);
+  line(`Service Date: ${c.serviceDate ? fmtDate(c.serviceDate) : "-"}`, false, 24);
+  line(`Total Charge: $${(Number(c.totalCharge) || 0).toFixed(2)}`, true, 18);
+  return doc;
+}
+
 /** Builds the PDF from the claim and stores it. Empty fields stay blank; they are recorded in `missing`. */
 export function generateClaimForm(kind: ClaimFormKind, claim: Claim): ClaimFormRecord {
   // The insurer's own form is the clinic's uploaded file as it is; the claim gets its own copy to sign and send
   const uploaded = kind === "insurer" ? insurerFormFor(claim) : undefined;
-  const doc = kind === "partc" ? buildPartCPdf(claim) : kind === "cms1500" ? buildCms1500Pdf(claim) : kind === "cover" ? buildCoverLetterPdf(claim) : kind === "summary" ? buildIndiaClaimDoc(claim) : null;
+  const doc =
+    kind === "partc"
+      ? buildPartCPdf(claim)
+      : kind === "cms1500"
+      ? buildCms1500Pdf(claim)
+      : kind === "ub04"
+      ? buildFormSummaryPdf("UB-04 Institutional Claim (837I)", claim)
+      : kind === "ada"
+      ? buildFormSummaryPdf("ADA Dental Claim (837D)", claim)
+      : kind === "cover"
+      ? buildCoverLetterPdf(claim)
+      : kind === "summary"
+      ? buildIndiaClaimDoc(claim)
+      : null;
+  const fileLabel =
+    kind === "partc"
+      ? "PreauthPartC"
+      : kind === "cover"
+      ? "CoverLetter"
+      : kind === "summary"
+      ? "ClaimSummary"
+      : kind === "ub04"
+      ? "UB04"
+      : kind === "ada"
+      ? "ADADental"
+      : "CMS1500";
   const rec: ClaimFormRecord = {
     id: `form-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
     claimId: claim.id, kind,
     generatedAt: new Date().toISOString(),
-    fileName: uploaded ? `${claim.claimNumber}_${uploaded.name}` : `${claim.claimNumber}_${kind === "partc" ? "PreauthPartC" : kind === "cover" ? "CoverLetter" : kind === "summary" ? "ClaimSummary" : "CMS1500"}.pdf`,
+    fileName: uploaded ? `${claim.claimNumber}_${uploaded.name}` : `${claim.claimNumber}_${fileLabel}.pdf`,
     pdf: uploaded ? uploaded.dataUrl : doc!.output("datauristring"),
     missing: missingFor(kind, claim),
   };

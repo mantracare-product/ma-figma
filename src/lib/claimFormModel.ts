@@ -5,6 +5,7 @@ import { resolveClaimBind, sourceOf, SOURCE_LABEL, totalClaimedOf } from "./clai
 import { isVisibleWhen } from "./fieldVisibility";
 import { regionOf } from "./regionMoney";
 import { getOrgPayers } from "./orgPayersStore";
+import { workflowOfClaim } from "./claimWorkflows";
 import { findInsurer } from "./insurerDirectory";
 import type { BindInfo } from "../app/components/fields/FieldBindContext";
 
@@ -54,9 +55,16 @@ export function formContext(c: Claim): Record<string, any> {
   const payerRec: any = getOrgPayers().find((p) => p.name.toLowerCase() === (c.payer?.name || "").toLowerCase());
   const dir: any = findInsurer(c.payer?.payerId, c.payer?.name);
   const status = String(c.status || "").toLowerCase();
+  const wfName = (workflowOfClaim({ workflowId: c.workflowId })?.name || "").toLowerCase();
+  const derivedUsForm =
+    wfName.includes("ub-04") || wfName.includes("ub04") || wfName.includes("institutional")
+      ? "institutional"
+      : wfName.includes("ada") || wfName.includes("dental")
+      ? "dental"
+      : (c.formType || "professional").toLowerCase();
   return {
     "@region": region,
-    "@claimForm": region === "IN" ? "cashless" : (c.formType || "Professional").toLowerCase(),
+    "@claimForm": region === "IN" ? (wfName.includes("reimbursement") ? "reimbursement" : "cashless") : derivedUsForm,
     "@sent": claimIsSent(c),
     "@needsHardCopy": !!(payerRec?.hardCopyRequired || dir?.hardCopy || dir?.hardCopyRequired),
     "@closed": status === "denied" || status === "cancelled",

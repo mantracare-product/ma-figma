@@ -646,10 +646,6 @@ export default function Claims() {
                     processId={insuranceProcess.id}
                     processName={insuranceProcess.name}
                     readOnly={insuranceProcess.source === "system"}
-                    extraItems={[
-                      { label: "Insurers", onClick: () => setShowDirectory(true), testId: "open-directory" },
-                      { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
-                    ]}
                     buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
                   />}
                 </>

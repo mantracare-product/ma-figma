@@ -78,24 +78,31 @@ export default function ClaimPaymentsTab({
 
   const set = (p: Partial<Form>) => setForm((f) => (f ? { ...f, ...p } : f));
 
-  // The same list the invoice shows: what the insurer paid on this claim plus everything paid against the linked invoice
-  const { getPaymentsByInvoice, getClientCredit } = useInvoices();
+  // The same list the invoice shows: what the insurer paid on this claim plus everything paid against linked invoices
+  const { invoices, getPaymentsByInvoice, getClientCredit } = useInvoices();
   const rows = (() => {
     const out = new Map<string, any>();
     payments.forEach((p) => out.set(String(p.id), {
       ...p, id: p.id, date: p.paymentDate, invoiceId: claim.invoiceId || claim.id, reference: p.utr || p.receiptNumber,
       paymentType: "Insurance", status: "settled",
     }));
-    if (claim.invoiceId) {
-      getPaymentsByInvoice(claim.invoiceId).forEach((p: any) => {
+    const linkedInvIds = new Set<string>();
+    if (claim.invoiceId) linkedInvIds.add(claim.invoiceId);
+    invoices.forEach((inv) => {
+      if (Array.isArray(inv.claimIds) && inv.claimIds.includes(claim.id)) {
+        linkedInvIds.add(inv.id);
+      }
+    });
+    linkedInvIds.forEach((invId) => {
+      getPaymentsByInvoice(invId).forEach((p: any) => {
         if (out.has(String(p.id))) return;
-        const alloc = Array.isArray(p.allocations) ? p.allocations.find((x: any) => x.invoiceId === claim.invoiceId) : undefined;
+        const alloc = Array.isArray(p.allocations) ? p.allocations.find((x: any) => x.invoiceId === invId) : undefined;
         out.set(String(p.id), {
           ...p, amount: alloc ? Number(alloc.amount) || 0 : p.amount,
           date: p.date || (p.paidAt ? String(p.paidAt).slice(0, 10) : (p.createdAt ? String(p.createdAt).slice(0, 10) : "")), status: p.status || "settled",
         });
       });
-    }
+    });
     return Array.from(out.values());
   })();
   const paid = rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);

@@ -595,28 +595,6 @@ export default function EligibilityDrawer({
               Through Mantra disabled: Not enough credits ({credits} left). Portal and Phone still work.
             </p>
           )}
-          {checkedTodayLog && (
-            <p className="text-fg-secondary">
-              Checked today at {new Date(checkedTodayLog.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} by{" "}
-              {checkedTodayLog.checkedBy}: <strong>{checkedTodayLog.status}</strong>{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setViewLog(checkedTodayLog);
-                  setValues({
-                    elg_client: checkedTodayLog.clientId,
-                    elg_payer: checkedTodayLog.clientInsuranceId,
-                    check_method: checkedTodayLog.method || "mantra",
-                    ...checkedTodayLog.request,
-                    ...checkedTodayLog.result,
-                  });
-                }}
-                className="text-brand-fg underline cursor-pointer ml-1"
-              >
-                View log ({checkedTodayLog.id})
-              </button>
-            </p>
-          )}
         </div>
       );
     }
@@ -629,25 +607,13 @@ export default function EligibilityDrawer({
       );
     }
     if (section.id === "sec-elg-result") {
+      if (!isEstimateOverCover) return null;
       return (
         <div className="space-y-2 pt-1">
-          {viewLog && (
-            <div className="flex items-center gap-2">
-              <EligibilityResultBadge status={viewLog.status} />
-            </div>
-          )}
-          {isEstimateOverCover && (
-            <div className="flex items-center gap-1.5 text-xs text-warning-fg-700">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              <span>Estimate is higher than the cover left</span>
-            </div>
-          )}
-          {viewLog && (
-            <div className="text-[11px] text-fg-muted space-y-0.5">
-              <p>This is what the payer reported on this date. It is not a promise to pay.</p>
-              {viewLog.source === "demo" && <p>Demo result. It did not come from the payer.</p>}
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 text-xs text-warning-fg-700">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>Estimate is higher than the cover left</span>
+          </div>
         </div>
       );
     }

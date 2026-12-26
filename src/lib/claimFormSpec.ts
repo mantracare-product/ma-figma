@@ -107,8 +107,6 @@ export const CLAIM_SPEC: SpecSection[] = [
       n("claim_client", "Patient", "select", { req: "ALWAYS" }),
       n("claim_appointment", "Appointment", "select"),
       n("claim_encounters", "Encounters", "multiselect"),
-      n("claim_invoice", "Invoice", "select", { req: "FINAL", empty: "Made at discharge" }),
-      n("claim_type", "Claim form", "select", { req: "SUBMIT", list: "claimForm", def: "professional", rule: US }),
     ],
   },
   {

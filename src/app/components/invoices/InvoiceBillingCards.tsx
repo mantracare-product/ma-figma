@@ -5,6 +5,7 @@ import type { ClientInvoice, InvoiceLineItem } from "../../types/invoiceTypes";
 import {
   claimMoney,
   getStoredClaims,
+  saveClaim,
   INDIA_PAYERS,
   money,
   POPULAR_PAYERS,
@@ -576,6 +577,65 @@ export default function InvoiceBillingCards({
                 />
               </Grid>
             )}
+
+            <SelectField
+              label="Linked claim"
+              value={invoice.claimIds?.[0] || ""}
+              disabled={readOnly}
+              placeholder={
+                claims.length
+                  ? "Select a claim to load services"
+                  : "No claims for this client"
+              }
+              options={claims.map((c) => ({
+                value: c.id,
+                label: `${c.claimNumber} · ${c.payer?.name || "Payer"} · ${claimMoney(c, c.totalCharge)}`,
+              }))}
+              onCommit={(v) => {
+                if (!v) {
+                  patch({ claimIds: undefined });
+                  return;
+                }
+                const clm = claims.find((c) => c.id === v);
+                if (!clm) return;
+                const rawLines =
+                  clm.lines && clm.lines.length > 0
+                    ? clm.lines
+                    : Array.isArray((clm.extra as any)?.service_lines)
+                    ? (clm.extra as any).service_lines
+                    : [];
+                const loadedItems = rawLines.map((l: any, idx: number) => {
+                  const qty = Number(l.units ?? l.quantity ?? 1) || 1;
+                  const unitPrice = Number(l.chargeAmount ?? l.charge ?? l.unitPrice ?? 0) || 0;
+                  const total = round2(qty * unitPrice);
+                  return {
+                    id: l.id || `clm-item-${idx}-${Date.now()}`,
+                    name: l.description || l.service || l.cptCode || l.cpt || "Claim Service",
+                    description: l.cptCode || l.cpt || "",
+                    quantity: qty,
+                    unitPrice,
+                    total,
+                    cptCode: l.cptCode || l.cpt,
+                  };
+                });
+                const nextSub = loadedItems.reduce((s: number, it: any) => s + (Number(it.total) || 0), 0);
+                const nextTotal = loadedItems.length > 0 ? round2(nextSub) : invoice.total;
+                const nextBalance = Math.max(0, round2(nextTotal - (invoice.amountPaid || 0)));
+                patch({
+                  claimIds: [clm.id],
+                  insuranceId: clm.insuranceId || invoice.insuranceId,
+                  insuranceExpected: (clm as any).approvedAmount ?? clm.totalCharge,
+                  ...(loadedItems.length > 0
+                    ? { items: loadedItems, subtotal: nextSub, total: nextTotal, balance: nextBalance }
+                    : {}),
+                });
+                saveClaim({
+                  ...clm,
+                  invoiceId: invoice.id,
+                  invoiceNumber: invoice.invoiceNumber,
+                });
+              }}
+            />
           </div>
         )}
 

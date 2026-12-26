@@ -102,6 +102,7 @@ const AdminBilling = withLazy(() => import("./pages/admin/AdminBilling"));
 const AdminProductsServices = withLazy(() => import("./pages/admin/AdminProductsServices"));
 const AdminKnowledgeBase = withLazy(() => import("./pages/admin/AdminKnowledgeBase"));
 const AdminIntegrations = withLazy(() => import("./pages/admin/AdminIntegrations"));
+const AdminPayers = withLazy(() => import("./pages/admin/AdminPayers"));
 const AdminFeatureUpgrades = withLazy(() => import("./pages/admin/AdminFeatureUpgrades"));
 const AdminSupport = withLazy(() => import("./pages/admin/AdminSupport"));
 const AdminIntegrationRequests = withLazy(() => import("./pages/admin/AdminIntegrationRequests"));
@@ -381,6 +382,7 @@ export const router = createBrowserRouter([
           { path: "telephony", element: <Navigate to="/admin/integrations/telephony" replace /> },
           { path: "integrations/telephony-providers", element: <Navigate to="/admin/integrations/telephony?tab=providers" replace /> },
           { path: "integrations", Component: AdminIntegrations },
+          { path: "rcm/payers", Component: AdminPayers },
           { path: "integrations/telephony", Component: AdminTelephony },
           { path: "product-analytics/overview", Component: AdminAnalyticsOverview },
           { path: "product-analytics/calls", Component: AdminAnalyticsCalls },

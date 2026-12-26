@@ -103,7 +103,14 @@ const selfProcess = (id: string, name: string, description: string, list: Mantra
   mode: "self",
 });
 
+export const WF_CMS1500 = "wf-claims-cms1500";
+export const WF_UB04 = "wf-claims-ub04";
+export const WF_ADA_DENTAL = "wf-claims-ada-dental";
+
 export const SYSTEM_CLAIM_WORKFLOWS: Process[] = [
+  selfProcess(WF_CMS1500, "CMS-1500 (Professional)", "Professional medical claims (837P / CMS-1500)", SELF_CASHLESS, "Professional"),
+  selfProcess(WF_UB04, "UB-04 (Institutional)", "Institutional & facility claims (837I / UB-04)", SELF_CASHLESS, "Institutional"),
+  selfProcess(WF_ADA_DENTAL, "ADA Dental", "Dental claims (837D / ADA Dental)", SELF_CASHLESS, "Dental"),
   selfProcess(WF_CASHLESS_SELF, "Cashless claim (You manage)", "You work the claim yourself, with paid one-click steps", SELF_CASHLESS, "Cashless"),
   selfProcess(WF_REIMB_SELF, "Reimbursement claim (You manage)", "Patient paid first. You file the claim", SELF_REIMB, "Reimbursement"),
   mantraProcess(WF_CASHLESS_MANTRA, "Cashless claim (Mantra managed)", "Mantra handles it end to end", CASHLESS, "Cashless"),

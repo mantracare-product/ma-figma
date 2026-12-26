@@ -84,8 +84,10 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
   };
 
   const payerColumns: TableColumn<ClientInsurance>[] = [
-    { id: "payer", header: "Payer", render: (p) => (<div><div className="text-sm font-semibold text-fg">{p.insurerName}</div><div className="text-[11px] text-fg-subtle">{[payerOf(p)?.type, p.planType].filter(Boolean).join(" · ") || (coversOf(p) === "vision" ? "Vision plan" : "")}</div></div>) },
+    { id: "payer", header: "Payer", render: (p) => <span className="text-sm font-semibold text-fg">{p.insurerName}</span> },
     { id: "covers", header: "Covers", render: (p) => <span className="inline-flex rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-bold text-fg-secondary">{COVERS_LABEL[coversOf(p)]}</span> },
+    { id: "planType", header: "Plan type", render: (p) => <span className="text-xs text-fg-secondary">{payerOf(p)?.type || "—"}</span> },
+    { id: "plan", header: "Plan", render: (p) => <span className="text-xs text-fg-secondary">{p.planType || "—"}</span> },
     { id: "priority", header: "Priority", render: (p) => <span className="text-xs text-fg-secondary">{statusOf(p) === "archived" ? "Archived" : p.priority === "primary" ? "Primary" : "Secondary"}</span> },
     { id: "member", header: "Member ID", render: (p) => <span className="font-mono text-xs">{p.memberId || p.policyNo || "—"}</span> },
     { id: "group", header: "Group No.", render: (p) => <span className="text-xs">{p.groupNo || "—"}</span> },

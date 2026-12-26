@@ -5,6 +5,8 @@ import { useFieldRegistry } from "./FieldRegistryContext";
 import { DEFAULT_ENTITY_PROCESSES } from "../../lib/useProcessStore";
 import { mapInvoiceStatusToCategory, findStageForCategory } from "../../lib/entityMigration";
 import { invoiceService } from "../../lib/invoiceService";
+import { getStoredClaims, saveClaim } from "../../lib/claimsStore";
+import { addClaimPayment, paymentsReceived, getClaimPayments } from "../../lib/claimPayments";
 import { migratePayments } from "../../lib/claimInvoiceMigration";
 import { fmtMoney } from "../../lib/regionMoney";
 
@@ -715,6 +717,45 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           console.warn("[InvoiceContext] Error forwarding payment to invoiceService:", err);
         }
       }
+    });
+
+    // Sync insurance payments back to any linked claim so ClaimPaymentsTab shows the entry
+    createdPayments.forEach((p: any) => {
+      const pType = String(p.paymentType || "").toLowerCase();
+      const isIns = pType === "insurance" || p.method === "insurance" || p.method === "credit";
+      if (!isIns) return;
+      const targetInvIds: string[] = Array.isArray(p.allocations) && p.allocations.length > 0
+        ? p.allocations.map((a: any) => a.invoiceId).filter(Boolean)
+        : p.invoiceId && p.invoiceId !== "UNLINKED"
+        ? [p.invoiceId]
+        : [];
+      const allClaims = getStoredClaims();
+      targetInvIds.forEach((invId) => {
+        const inv = invoiceService.getInvoices().find((i) => i.id === invId);
+        const claimIds = new Set<string>([
+          ...(Array.isArray(inv?.claimIds) ? inv!.claimIds! : []),
+        ]);
+        allClaims.forEach((c) => {
+          if (c.invoiceId === invId) claimIds.add(c.id);
+        });
+        claimIds.forEach((cid) => {
+          const clm = allClaims.find((c) => c.id === cid);
+          if (!clm) return;
+          const amt = Array.isArray(p.allocations)
+            ? Number(p.allocations.find((a: any) => a.invoiceId === invId)?.amount || p.amount || 0)
+            : Number(p.amount || 0);
+          if (amt > 0) {
+            addClaimPayment(clm, {
+              amount: amt,
+              date: p.paymentDate || new Date().toISOString().slice(0, 10),
+              utr: p.reference || undefined,
+              method: p.method || "bank_transfer",
+            });
+            const received = paymentsReceived(getClaimPayments(clm.id));
+            saveClaim({ ...clm, amountPaid: received });
+          }
+        });
+      });
     });
 
     // Refresh live invoice state from invoiceService

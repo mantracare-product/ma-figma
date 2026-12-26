@@ -18,6 +18,7 @@ import {
 } from "../../../lib/clientInsuranceStore";
 import { INDIA_PAYERS, POPULAR_PAYERS, getStoredClaims } from "../../../lib/claimsStore";
 import { getOrgPayers, ORG_PAYERS_EVENT } from "../../../lib/orgPayersStore";
+import { getActiveAdminPayers, ADMIN_PAYERS_EVENT } from "../../../lib/adminPayersStore";
 import {
   ELIGIBILITY_LOGS_CHANGED_EVENT,
   getLogsFor,
@@ -228,9 +229,17 @@ export default function ClientPayerDrawer({
   const region = useMemo(() => inferPayerRegion(values.payer || policy?.insurerId, "US"), [values.payer, policy?.insurerId]);
 
   const orgPayers = useMemo(() => getOrgPayers(), [tick]);
+  const adminPayers = useMemo(() => getActiveAdminPayers(), [tick]);
+  const mergedPayers = useMemo(() => {
+    const seen = new Set(orgPayers.map((p) => p.name.toLowerCase()));
+    return [
+      ...orgPayers,
+      ...adminPayers.filter((ap) => !seen.has(ap.name.toLowerCase())),
+    ];
+  }, [orgPayers, adminPayers]);
   const fieldOptionsOverride = useMemo(() => {
-    const payerOpts = orgPayers.map((p, i) => ({ id: i + 1, label: p.name, value: p.id }));
-    const selectedOrgPayer = orgPayers.find((p) => p.id === values.payer || p.name === values.payer);
+    const payerOpts = mergedPayers.map((p, i) => ({ id: i + 1, label: p.name, value: p.id }));
+    const selectedOrgPayer = mergedPayers.find((p) => p.id === values.payer || p.name === values.payer);
     const policyList =
       selectedOrgPayer?.policies && selectedOrgPayer.policies.length > 0
         ? selectedOrgPayer.policies
@@ -239,7 +248,7 @@ export default function ClientPayerDrawer({
       payer: payerOpts,
       policy_name: policyList.map((name, i) => ({ id: i + 1, label: name, value: name })),
     };
-  }, [orgPayers, values.payer]);
+  }, [mergedPayers, values.payer]);
 
   const logs = useMemo(() => {
     if (!policy) return [];
@@ -365,15 +374,6 @@ export default function ClientPayerDrawer({
     return (
       <div className="flex items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-2">
-          <EligibilityResultBadge
-            status={
-              policy?.eligibility?.status === "verified"
-                ? "verified"
-                : policy?.eligibility?.status === "inactive"
-                  ? "inactive"
-                  : "not_checked"
-            }
-          />
           {policy?.eligibility?.checkedAt && (
             <span className="text-xs text-fg-muted">
               Checked {fmtDate(policy.eligibility.checkedAt)}

@@ -155,6 +155,13 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       ],
     },
     {
+      id: "rcm",
+      title: "RCM",
+      items: [
+        { id: "admin-rcm-payers", label: "Payers", icon: ShieldCheck, path: "/admin/rcm/payers" },
+      ],
+    },
+    {
       id: "integrations",
       title: "INTEGRATIONS",
       items: [

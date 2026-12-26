@@ -5,6 +5,7 @@ import DrawerShell from "../ui/DrawerShell";
 import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
 import { useFieldRegistry } from "../../context/FieldRegistryContext";
 import { saveOrgPayer, newPayerId, type OrgPayer } from "../../../lib/orgPayersStore";
+import { getActiveAdminPayers, useAdminPayers } from "../../../lib/adminPayersStore";
 import { findInsurer, saveInsurerEntry } from "../../../lib/insurerDirectory";
 
 const btn = "h-9 rounded-lg px-4 text-xs font-semibold cursor-pointer";
@@ -23,6 +24,18 @@ export default function PayerDrawer({
   payer, isOpen, onClose, patients = 0, claims = 0,
 }: { payer: OrgPayer | null; isOpen: boolean; onClose: () => void; patients?: number; claims?: number }) {
   const { getAllSections } = useFieldRegistry();
+  const adminPayersAll = useAdminPayers();
+  const adminPayers = useMemo(() => adminPayersAll.filter((p) => p.active !== false), [adminPayersAll]);
+  const payerOptionsOverride = useMemo(
+    () => ({
+      payer_name: adminPayers.map((p, i) => ({
+        id: i + 1,
+        label: `${p.name}${p.payerId ? ` (${p.payerId})` : ""}`,
+        value: p.name,
+      })),
+    }),
+    [adminPayers]
+  );
   const blank = (): OrgPayer => ({ id: newPayerId(), name: "", payerId: "", type: "Commercial", region: "US" });
   const [values, setValues] = useState<Record<string, any>>(() => toValues(blank()));
   const [draftId, setDraftId] = useState(() => newPayerId());
@@ -46,7 +59,30 @@ export default function PayerDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, payer?.id]);
 
-  const set = (k: string, v: any) => setValues((x) => ({ ...x, [k]: v }));
+  const set = (k: string, v: any) => {
+    if (k === "payer_name") {
+      const matched = getActiveAdminPayers().find(
+        (p) => p.name.toLowerCase() === String(v || "").trim().toLowerCase() || p.id === v
+      );
+      if (matched) {
+        setValues((x) => ({
+          ...x,
+          payer_name: matched.name,
+          payer_edi_id: matched.payerId || x.payer_edi_id || "",
+          payer_kind: matched.type || x.payer_kind || "Commercial",
+          payer_region: matched.region || x.payer_region || "US",
+          payer_address: matched.address ?? x.payer_address ?? "",
+          payer_policies: matched.policies?.length ? matched.policies : x.payer_policies || [],
+          payer_phone: matched.contactPhone ?? x.payer_phone ?? "",
+          payer_email: matched.contactEmail ?? x.payer_email ?? "",
+          payer_preauth_email: matched.preauthEmail ?? x.payer_preauth_email ?? "",
+          payer_hard_copy: matched.hardCopyRequired ?? x.payer_hard_copy ?? false,
+        }));
+        return;
+      }
+    }
+    setValues((x) => ({ ...x, [k]: v }));
+  };
   const save = () => {
     const name = String(values.payer_name || "").trim();
     if (!name) { toast.error("Payer name is required"); return; }
@@ -100,6 +136,7 @@ export default function PayerDrawer({
           onSectionsChange={() => {}}
           fieldValues={values}
           onFieldValueChange={set}
+          fieldOptionsOverride={payerOptionsOverride}
           columns={1}
         />
       </div>

@@ -2583,7 +2583,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "payment_url", label: "Payment Link URL", module: "invoice", sectionId: "sec-inv-payment-link", inputType: "link", placeholder: "https://pay.example.com/...", showAlways: true },
   ],
   orgPayer: [
-    { key: "payer_name", label: "Payer name", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "Blue Cross Blue Shield", required: true, showAlways: true },
+    { key: "payer_name", label: "Select Payer", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "new_list", placeholder: "Select payer...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, required: true, showAlways: true },
     { key: "payer_edi_id", label: "Payer ID (EDI)", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "00060", showAlways: true },
     { key: "payer_kind", label: "Type", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: ["Commercial", "Medicare", "Medicaid", "Private"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
     { key: "payer_region", label: "Region", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: [{ id: 1, label: "United States", value: "US" }, { id: 2, label: "India", value: "IN" }], showAlways: true },

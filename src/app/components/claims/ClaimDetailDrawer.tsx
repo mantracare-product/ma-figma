@@ -96,6 +96,7 @@ import { useInvoices } from "../../context/InvoiceContext";
 import { appointmentService } from "../../../lib/appointmentService";
 import type { Payment } from "../../types/invoiceTypes";
 import { workflowOfClaim, isMantraWorkflow, defaultWorkflowFor, getClaimWorkflows } from "../../../lib/claimWorkflows";
+import { defaultFormKindForClaim, generateClaimForm } from "../../../lib/claimForms";
 import { currentRegion, INDIA_PAYERS, POPULAR_PAYERS } from "../../../lib/claimsStore";
 import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
 import { useClients } from "../../../lib/clientsStore";
@@ -751,6 +752,13 @@ export default function ClaimDetailDrawer({
       saveClaim(saved);
     }
 
+    // Auto-generate the claim form document matching the workflow (just like Invoices auto-generates invoice PDFs)
+    try {
+      generateClaimForm(defaultFormKindForClaim(saved, insuranceProcess.name), saved);
+    } catch {
+      // ignore PDF generation errors
+    }
+
     if (saved.invoiceId) {
       const inv = invoices.find((i) => i.id === saved.invoiceId);
       if (inv) {
@@ -936,10 +944,17 @@ export default function ClaimDetailDrawer({
   const changeWorkflow = (wfId: string) => {
     const wf = getClaimWorkflows().find((w) => w.id === wfId);
     if (!wf || wf.id === liveClaim.workflowId) return;
+    const wfLower = wf.name.toLowerCase();
+    const nextFormType =
+      wfLower.includes("ub-04") || wfLower.includes("ub04") || wfLower.includes("institutional")
+        ? ("Institutional" as const)
+        : wfLower.includes("ada") || wfLower.includes("dental")
+        ? ("Dental" as const)
+        : ("Professional" as const);
     const first = wf.stages[0];
-    if (effectiveCreateMode) { patchClaim({ workflowId: wf.id }); return; }
+    if (effectiveCreateMode) { patchClaim({ workflowId: wf.id, formType: nextFormType }); return; }
     const base = getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim;
-    const next: Claim = { ...base, workflowId: wf.id, currentStageId: first?.id, statusLabel: first?.name || base.statusLabel, status: statusForStage(first, base.status, first?.name || base.statusLabel), updatedAt: new Date().toISOString() };
+    const next: Claim = { ...base, workflowId: wf.id, formType: nextFormType, currentStageId: first?.id, statusLabel: first?.name || base.statusLabel, status: statusForStage(first, base.status, first?.name || base.statusLabel), updatedAt: new Date().toISOString() };
     saveClaim(next);
     setLiveClaim(next);
     toast.success(`Workflow changed to ${wf.name}`);
