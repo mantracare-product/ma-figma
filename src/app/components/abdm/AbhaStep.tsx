@@ -116,6 +116,7 @@ export function AbdmPatientFields({ draft, onChange }: { draft: AbhaDraft; onCha
         </select>
       </label>
       <Input
+        aria-label={locked ? "Date of birth (from ABHA, locked)" : "Date of birth"}
         label={locked ? "Date of birth (from ABHA, locked)" : "Date of birth"}
         type="date"
         readOnly={locked}
@@ -124,11 +125,11 @@ export function AbdmPatientFields({ draft, onChange }: { draft: AbhaDraft; onCha
         onChange={(e) => onChange({ dateOfBirth: e.target.value })}
       />
       <div className="sm:col-span-2">
-        <Input label="Address" value={draft.address} onChange={(e) => onChange({ address: e.target.value })} />
+        <Input aria-label="Address" label="Address" value={draft.address} onChange={(e) => onChange({ address: e.target.value })} />
       </div>
-      <Input label="District" value={draft.district} onChange={(e) => onChange({ district: e.target.value })} />
-      <Input label="State" value={draft.state} onChange={(e) => onChange({ state: e.target.value })} />
-      <Input label="PIN code" inputMode="numeric" value={draft.pinCode} onChange={(e) => onChange({ pinCode: e.target.value })} />
+      <Input aria-label="District" label="District" value={draft.district} onChange={(e) => onChange({ district: e.target.value })} />
+      <Input aria-label="State" label="State" value={draft.state} onChange={(e) => onChange({ state: e.target.value })} />
+      <Input aria-label="PIN code" label="PIN code" inputMode="numeric" value={draft.pinCode} onChange={(e) => onChange({ pinCode: e.target.value })} />
     </div>
   );
 }

@@ -168,6 +168,7 @@ export default function CreateAbhaDrawer({
                   I ({actor}) have explained this to the patient in a language they understand.
                 </label>
                 <Input
+                  aria-label="Patient confirms by name"
                   label="Patient confirms by name"
                   value={confirmedName}
                   onChange={(e) => setConfirmedName(e.target.value)}
@@ -192,6 +193,7 @@ export default function CreateAbhaDrawer({
                 }}
               >
                 <Input
+                  aria-label="Aadhaar number (test numbers only)"
                   label="Aadhaar number (test numbers only)"
                   type="password"
                   inputMode="numeric"
@@ -227,6 +229,7 @@ export default function CreateAbhaDrawer({
                 }}
               >
                 <Input
+                  aria-label="Mobile for ABHA messages"
                   label="Mobile for ABHA messages"
                   inputMode="numeric"
                   maxLength={10}
@@ -270,6 +273,7 @@ export default function CreateAbhaDrawer({
                   </label>
                 ))}
                 <Input
+                  aria-label="Or choose your own"
                   label="Or choose your own"
                   placeholder="name@abdm"
                   value={suggestions.includes(address) ? "" : address}

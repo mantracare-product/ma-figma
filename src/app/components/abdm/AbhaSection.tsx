@@ -187,7 +187,7 @@ export default function AbhaSection({
                   run(async () => setChallenge(await abdm.requestMobileUpdateOtp(orgId, patient.id, mobile)));
                 }}
               >
-                <Input label="New mobile for ABHA" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} />
+                <Input aria-label="New mobile for ABHA" label="New mobile for ABHA" inputMode="numeric" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} />
                 <Button type="submit" variant="outline" disabled={mobile.length !== 10}>
                   Send OTP
                 </Button>

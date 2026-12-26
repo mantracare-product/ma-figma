@@ -41,6 +41,7 @@ export default function OtpStep({
     >
       <p className="text-sm text-foreground">OTP sent to {challenge.maskedMobile}</p>
       <Input
+        aria-label="6 digit OTP"
         label="6 digit OTP"
         inputMode="numeric"
         autoComplete="one-time-code"

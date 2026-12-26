@@ -106,6 +106,7 @@ export default function VerifyAbhaDrawer({
             }}
           >
             <Input
+              aria-label={current.input}
               label={current.input}
               type={secret ? "password" : "text"}
               autoComplete={secret ? "one-time-code" : "off"}

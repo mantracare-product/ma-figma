@@ -1,11 +1,25 @@
 /** Connects the mock to the app's browser patient store. A real backend owns this. */
 import { getStoredClientsForOrg, getStoredClients, saveStoredClients, type Client } from "../clientsStore";
+import { ABDM_STORAGE_KEY } from "./mockService";
 import type { AbhaProfile, PatientDirectory } from "./types";
 
 export const GENDER_LABEL = { M: "Male", F: "Female", O: "Other" } as const;
 
-export function nextPatientId(existing: Array<{ id: string }>): string {
-  const max = existing.reduce((m, c) => Math.max(m, Number(/^CL-(\d+)$/i.exec(c.id ?? "")?.[1] ?? 0)), 30);
+/** IDs that hold an ABHA link, including records deleted since. */
+function linkedIds(): string[] {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(ABDM_STORAGE_KEY) || "{}");
+    return Object.values<any>(all).flatMap((org) => (org.links ?? []).map((l: any) => l.patientId));
+  } catch {
+    return [];
+  }
+}
+
+export function nextPatientId(existing: Array<{ id: string }>, reserved: string[] = linkedIds()): string {
+  const max = [...existing.map((c) => c.id), ...reserved].reduce(
+    (m, id) => Math.max(m, Number(/^CL-(\d+)$/i.exec(id ?? "")?.[1] ?? 0)),
+    30
+  );
   return `CL-${String(max + 1).padStart(3, "0")}`;
 }
 

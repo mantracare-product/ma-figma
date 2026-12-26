@@ -104,6 +104,7 @@ export default function AbdmSettings() {
               <div key={location} className="flex flex-wrap items-end gap-3">
                 <div className="w-full sm:w-64">
                   <Input
+                    aria-label={`${location}: HFR facility ID`}
                     label={`${location}: HFR facility ID`}
                     value={hipDrafts[location] ?? hipFor(location)}
                     onChange={(e) => setHipDrafts((d) => ({ ...d, [location]: e.target.value }))}
@@ -164,10 +165,10 @@ export default function AbdmSettings() {
               }}
             >
               <div className="w-32">
-                <Input label="Counter ID" value={counterDraft.code} onChange={(e) => setCounterDraft((d) => ({ ...d, code: e.target.value }))} />
+                <Input aria-label="Counter ID" label="Counter ID" value={counterDraft.code} onChange={(e) => setCounterDraft((d) => ({ ...d, code: e.target.value }))} />
               </div>
               <div className="w-44">
-                <Input label="Name" value={counterDraft.name} onChange={(e) => setCounterDraft((d) => ({ ...d, name: e.target.value }))} />
+                <Input aria-label="Name" label="Name" value={counterDraft.name} onChange={(e) => setCounterDraft((d) => ({ ...d, name: e.target.value }))} />
               </div>
               <label className="text-sm font-medium text-foreground">
                 <span className="block mb-2">Location</span>

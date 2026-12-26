@@ -114,7 +114,7 @@ export default function AbhaResult({
           <p className="text-xs text-muted-foreground">Unlink request recorded for an admin.</p>
         ) : (
           <div className="flex items-end gap-2">
-            <Input label="Ask an admin to unlink: reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Input aria-label="Ask an admin to unlink: reason" label="Ask an admin to unlink: reason" value={reason} onChange={(e) => setReason(e.target.value)} />
             <Button
               type="button"
               variant="outline"
