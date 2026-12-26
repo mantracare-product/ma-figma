@@ -1,0 +1,151 @@
+/**
+ * ABDM Milestone 1 types. A real backend replaces the mock by implementing
+ * `AbdmService`; no screen should depend on anything else in the mock.
+ */
+
+export type AbdmGender = "M" | "F" | "O";
+
+export interface AbdmOrgSettings {
+  allowedByPlatform: boolean;
+  enabled: boolean;
+  environment: "sandbox";
+  enabledBy?: string;
+  enabledAt?: string;
+}
+
+export interface AbdmFacility {
+  location: string;
+  hipId: string;
+  registered: boolean;
+}
+
+export interface AbdmCounter {
+  /** 1 to 20 letters and digits. */
+  code: string;
+  name: string;
+  location: string;
+}
+
+export interface AbhaProfile {
+  abhaNumber: string;
+  abhaAddress: string;
+  name: string;
+  gender: AbdmGender;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  mobile: string;
+  address: string;
+  district: string;
+  state: string;
+  pinCode: string;
+}
+
+export type AbhaMethod = "aadhaar_enrolment" | "number" | "address" | "mobile" | "aadhaar" | "scan";
+
+export interface AbhaLink {
+  patientId: string;
+  abhaNumber: string;
+  addresses: string[];
+  preferredAddress: string;
+  method: AbhaMethod;
+  verifiedAt: string;
+  verifiedBy: string;
+}
+
+export interface AbdmConsentInput {
+  agreed: boolean;
+  patientName: string;
+  staffName: string;
+}
+
+export interface AbdmConsent extends AbdmConsentInput {
+  id: string;
+  code: "abha-enrollment";
+  version: "1.4";
+  language: "en";
+  at: string;
+}
+
+export interface AbdmAuditEvent {
+  id: string;
+  actor: string;
+  action: string;
+  patientId?: string;
+  at: string;
+  result: "ok" | "failed" | "declined";
+}
+
+export interface OtpChallenge {
+  txnId: string;
+  maskedMobile: string;
+  resendsUsed: number;
+}
+
+export type EnrolResult =
+  | { status: "mobile_otp_required"; challenge: OtpChallenge }
+  | { status: "done"; profile: AbhaProfile; isNew: boolean };
+
+export type VerifyMethod = "number" | "address" | "mobile" | "aadhaar";
+export type OtpChannel = "aadhaar" | "abha";
+
+export type TokenStatus = "waiting" | "called" | "done";
+export type TokenMatch = "existing" | "new" | "check";
+
+export interface QueueToken {
+  id: string;
+  location: string;
+  counterCode: string;
+  date: string;
+  number: number;
+  status: TokenStatus;
+  match: TokenMatch;
+  /** Empty while staff still have to decide ("check"). */
+  patientId?: string;
+  possiblePatientIds: string[];
+  profile: AbhaProfile;
+  requestIds: string[];
+  sentToPatientApp: boolean;
+}
+
+export interface ScanShare {
+  requestId: string;
+  location: string;
+  counterCode: string;
+  profile: AbhaProfile;
+}
+
+export type AbdmErrorKind =
+  | "invalid_input"
+  | "wrong_otp"
+  | "resend_limit"
+  | "unavailable"
+  | "no_mobile"
+  | "no_abha"
+  | "address_taken"
+  | "already_linked"
+  | "not_enabled";
+
+export class AbdmError extends Error {
+  constructor(
+    public kind: AbdmErrorKind,
+    message: string,
+    public requestId: string,
+    public linkedPatientId?: string
+  ) {
+    super(message);
+    this.name = "AbdmError";
+  }
+}
+
+/** The little the ABDM module needs to know about a patient record. */
+export interface DirectoryPatient {
+  id: string;
+  name: string;
+  phone: string;
+  gender?: string;
+}
+
+export interface PatientDirectory {
+  list(orgId: string): DirectoryPatient[];
+  createFromAbha(orgId: string, profile: AbhaProfile): string;
+}
