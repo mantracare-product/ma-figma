@@ -135,6 +135,7 @@ export default function VerifyAbhaDrawer({
             challenge={challenge}
             busy={busy}
             onSubmit={submitOtp}
+            onContinue={context.onClose}
             onResend={() => run(async () => setChallenge(await abdm.resendOtp(orgId, challenge.txnId)))}
           />
         )}
@@ -178,7 +179,12 @@ export default function VerifyAbhaDrawer({
           </div>
         )}
 
-        <AbdmNotice problem={problem} onContinue={context.onClose} />
+        <AbdmNotice
+          problem={problem}
+          onContinue={context.onClose}
+          // An Aadhaar number is cleared once sent, so retrying it means typing it again.
+          onRetry={!secret && !challenge && !profiles.length && value.trim() ? send : undefined}
+        />
         {noAbha && (
           <Button type="button" onClick={onCreate}>
             Create ABHA

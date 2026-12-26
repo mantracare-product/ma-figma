@@ -12,11 +12,13 @@ export default function OtpStep({
   busy,
   onSubmit,
   onResend,
+  onContinue,
 }: {
   challenge: OtpChallenge;
   busy: boolean;
   onSubmit: (otp: string) => void;
   onResend: () => void;
+  onContinue?: () => void;
 }) {
   const [otp, setOtp] = useState("");
   const [left, setLeft] = useState(WAIT_SECONDS);
@@ -60,9 +62,14 @@ export default function OtpStep({
         </span>
       </div>
       {challenge.resendsUsed >= MAX_RESENDS && left === 0 && (
-        <p role="alert" className="text-xs text-destructive">
-          Maximum OTP resend attempts reached. Please try again after 30 mins
-        </p>
+        <div role="alert" className="space-y-2">
+          <p className="text-xs text-destructive">Maximum OTP resend attempts reached. Please try again after 30 mins</p>
+          {onContinue && (
+            <Button type="button" variant="outline" size="sm" onClick={onContinue}>
+              Continue without ABHA
+            </Button>
+          )}
+        </div>
       )}
     </form>
   );

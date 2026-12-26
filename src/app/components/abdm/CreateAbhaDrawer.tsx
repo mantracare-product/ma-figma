@@ -213,6 +213,7 @@ export default function CreateAbhaDrawer({
                 challenge={challenge}
                 busy={busy}
                 onSubmit={submitOtp}
+                onContinue={created ? undefined : context.onClose}
                 onResend={() => run(async () => setChallenge(await abdm.resendOtp(orgId, challenge.txnId)))}
               />
             )}
