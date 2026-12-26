@@ -32,6 +32,8 @@ import AdminAuditLogs from "./admin/AdminAuditLogs";
 import OrganizationLocationsSection from "../components/settings/OrganizationLocationsSection";
 import MemberLocationScheduleTab from "../components/settings/MemberLocationScheduleTab";
 import ReceptionSettingsTab from "../components/reception/ReceptionSettingsTab";
+import AbdmSettings from "../components/abdm/AbdmSettings";
+import { useAbdm } from "../../lib/abdm/useAbdm";
 import WorkspaceBillingPlansTab from "../components/billing/WorkspaceBillingPlansTab";
 import WorkspaceBillingOverviewTab from "../components/billing/WorkspaceBillingOverviewTab";
 import WorkspaceBillingCreditUsageTab from "../components/billing/WorkspaceBillingCreditUsageTab";
@@ -951,6 +953,7 @@ export default function Settings() {
   const { tab: urlTab, subtab: urlSubtab } = useParams<{ tab?: string; subtab?: string }>();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("organization");
+  const { allowed: abdmAllowed } = useAbdm();
   const [settingsSidebarCollapsed, setSettingsSidebarCollapsed] = useState(false);
   const [showSectionSwitcher, setShowSectionSwitcher] = useState(false);
   useEffect(() => {
@@ -4381,6 +4384,8 @@ export default function Settings() {
         return "Billing";
       case "voice-config":
         return "AI Voices / Models";
+      case "abdm":
+        return "ABDM";
       case "reception":
         return "AI Receptionist";
       case "numbers":
@@ -4415,6 +4420,8 @@ export default function Settings() {
         return "Manage subscription plan, invoices, payment methods, and credit balance";
       case "voice-config":
         return "Configure AI receptionist voice, language models, and speech parameters";
+      case "abdm":
+        return "Ayushman Bharat Digital Mission: ABHA and Scan and Share";
       case "reception":
         return "Configure kiosk branding, persona, self-service toggles, and receptionist terminals";
       case "numbers":
@@ -4990,7 +4997,20 @@ export default function Settings() {
                 return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
               });
 
+            // Listed only when the platform has allowed ABDM for this organization.
+            if (abdmAllowed) {
+              const after = rawItems.findIndex((it) => it.id === "settings-integrations");
+              rawItems.splice(after < 0 ? rawItems.length : after + 1, 0, {
+                id: "settings-abdm",
+                label: "ABDM",
+                iconName: "ShieldCheck",
+                path: "/settings/abdm",
+                visible: true,
+              } as (typeof rawItems)[number]);
+            }
+
             const mapPathToTab = (p: string): string => {
+              if (p.includes("/abdm")) return "abdm";
               if (p.includes("/team")) return "users";
               if (p.includes("/billing")) return "billing";
               if (p.includes("/reception")) return "reception";
@@ -8137,6 +8157,7 @@ export default function Settings() {
         )}
 
         {activeTab === "reception" && <ReceptionSettingsTab />}
+        {activeTab === "abdm" && <AbdmSettings />}
         {/* Unified Integration Capability & Sync Config Drawer */}
         <IntegrationConfigDrawer
           isOpen={isRegistryDrawerOpen}
