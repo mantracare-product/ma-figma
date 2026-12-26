@@ -98,6 +98,7 @@ A stored plan is included for `(industryCategory, country, industry)` when:
 | **Comparison Table — Category Groups** | `getStoredFeatureCategories()` + `getStoredCatalogNodes()` + `buildModuleTree()` | Each active **Feature Category** renders as a dark section header bar. Rows under it come from the category's linked catalog keys. |
 | **Comparison Table — Feature Label** | `FeatureCatalogNode` | Displays `catalogNode.marketingName || catalogNode.name || treeNode.label`. |
 | **Comparison Table — Tick Logic (`✓` vs `—`)** | `plan.moduleAccess` / `plan.modules` + `plan.featureCountryScope` | A cell shows `✓` **only if**: (1) the feature is enabled in that plan (`computeEffective(tree, access)` or `isDefault` or root module in `plan.modules` or `Enterprise` tier), **AND** (2) `plan.featureCountryScope[featureKey]` (or its root module scope) is empty/`All` **or** includes the selected `country`. Otherwise it shows `—`. Categories with zero enabled features across all visible plans are omitted. |
+| **Templates Confidentiality** | Internal only (`linkedTemplates` / `getProvisionedTemplatesForOrg`) | Provisioned templates are **not** exposed on the public `/pricing` page (confidential); they are only configured in Admin and provisioned internally at organization launch. |
 
 ### 4.4 Live Sync
 `Pricing.tsx` listens to `storage`, `focus`, `mantra_plans_billing_changed`, `mantra-feature-catalog-nodes-changed`, and `mantra-feature-categories-changed` events so edits made in Admin reflect immediately on `/pricing`.

@@ -3263,7 +3263,6 @@ export interface PublicPricingPlan {
   moduleAccess?: ModuleAccessMap;
   modules?: string[];
   featureCountryScope?: Record<string, string[]>;
-  linkedTemplates?: PlanLinkedTemplate[];
 }
 
 export interface PublicPricingProduct {
@@ -3303,7 +3302,6 @@ export interface PublicPricingData {
   yearlyDiscountPercent: number;
   products: PublicPricingProduct[];
   comparisonGroups: Record<string, PublicComparisonGroup[]>;
-  templateComparisonGroups: Record<string, PublicComparisonGroup[]>;
   creditActions: PublicCreditActionItem[];
   topUpPacks: PublicTopUpPackItem[];
 }
@@ -3435,7 +3433,6 @@ export function getPublicPricingData(
         moduleAccess: p.moduleAccess,
         modules: p.modules,
         featureCountryScope: p.featureCountryScope,
-        linkedTemplates: p.linkedTemplates,
       };
     });
 
@@ -3481,12 +3478,10 @@ export function getPublicPricingData(
     };
   });
 
-  // Build comparison groups per product (Features + Templates)
+  // Build comparison groups per product
   const comparisonGroups: Record<string, PublicComparisonGroup[]> = {};
-  const templateComparisonGroups: Record<string, PublicComparisonGroup[]> = {};
   products.forEach((prod) => {
     comparisonGroups[prod.id] = buildProductComparisonGroups(prod, country);
-    templateComparisonGroups[prod.id] = buildProductTemplateComparisonGroups(prod, industry);
   });
 
   // Credit actions (Item 6)
@@ -3523,7 +3518,6 @@ export function getPublicPricingData(
     yearlyDiscountPercent: 20,
     products,
     comparisonGroups,
-    templateComparisonGroups,
     creditActions,
     topUpPacks,
   };
@@ -3659,82 +3653,5 @@ function buildProductComparisonGroups(
   });
 
   return [{ groupName: "Platform", features: platformFeatures }, ...categoryGroups];
-}
-
-const TEMPLATE_TYPE_LABELS: Record<PlanTemplateType, string> = {
-  process: "Processes",
-  workflow: "Workflows",
-  automation: "Automations",
-  chat_agent: "Chat Agents",
-  webform: "Web Forms",
-  document: "Document Templates",
-  product_service: "Product / Services",
-  task: "Task Templates",
-  resource: "Resources",
-  knowledge_base: "Knowledge Base",
-  sections_fields: "Sections & Fields",
-  roles_permissions: "Roles & Permissions",
-};
-
-function buildProductTemplateComparisonGroups(
-  prod: PublicPricingProduct,
-  selectedIndustry: string = "All"
-): PublicComparisonGroup[] {
-  const plans = prod.plans;
-  const normInd = (selectedIndustry || "All").trim().toLowerCase();
-
-  // Collect all templates attached to any plan in this product, or fallback to PLAN_AVAILABLE_TEMPLATES matching the industry
-  const catalogById = new Map<string, PlanLinkedTemplate>();
-  plans.forEach((p) => {
-    (p.linkedTemplates || []).forEach((tpl) => {
-      const tplInd = (tpl.industry || "All").trim().toLowerCase();
-      if (normInd === "all" || tplInd === "all" || tplInd === normInd) {
-        catalogById.set(tpl.id, tpl);
-      }
-    });
-  });
-
-  if (catalogById.size === 0) {
-    PLAN_AVAILABLE_TEMPLATES.forEach((tpl) => {
-      const tplInd = (tpl.industry || "All").trim().toLowerCase();
-      if (normInd === "all" || tplInd === "all" || tplInd === normInd) {
-        catalogById.set(tpl.id, tpl);
-      }
-    });
-  }
-
-  const byType = new Map<PlanTemplateType, PlanLinkedTemplate[]>();
-  catalogById.forEach((tpl) => {
-    const list = byType.get(tpl.type) || [];
-    list.push(tpl);
-    byType.set(tpl.type, list);
-  });
-
-  const groups: PublicComparisonGroup[] = [];
-  (Object.keys(TEMPLATE_TYPE_LABELS) as PlanTemplateType[]).forEach((tType) => {
-    const list = byType.get(tType) || [];
-    if (list.length === 0) return;
-
-    const rows: PublicComparisonFeatureRow[] = list.map((tpl) => ({
-      name: tpl.service && tpl.service !== "All" ? `${tpl.name} (${tpl.service})` : tpl.name,
-      tierValues: Object.fromEntries(
-        plans.map((p) => {
-          const explicitlyLinked = (p.linkedTemplates || []).some((lt) => lt.id === tpl.id);
-          const included =
-            explicitlyLinked ||
-            isEnterpriseTier(p.tier) ||
-            ((p.linkedTemplates || []).length === 0 && tpl.industry === "All");
-          return [p.tier, included];
-        })
-      ),
-    }));
-
-    groups.push({
-      groupName: TEMPLATE_TYPE_LABELS[tType],
-      features: rows,
-    });
-  });
-
-  return groups;
 }
 
