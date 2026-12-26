@@ -63,6 +63,8 @@ export function useNewPatientAbha({
   };
 
   return {
+    draft,
+    reset: () => setDraft(emptyAbhaDraft),
     locked: !!draft.choice,
     /** The extra record values to save with a new patient. */
     fields: () => ({

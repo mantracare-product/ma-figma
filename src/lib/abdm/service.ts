@@ -4,6 +4,7 @@ import type {
   AbdmConsentInput,
   AbdmCounter,
   AbdmFacility,
+  AbdmFacilityStatus,
   AbdmOrgSettings,
   AbhaLink,
   AbhaMethod,
@@ -31,7 +32,13 @@ export interface AbdmService {
   checkConnection(orgId: string): Promise<{ ok: boolean; message: string }>;
 
   listFacilities(orgId: string): Promise<AbdmFacility[]>;
-  saveFacility(orgId: string, location: string, hipId: string): Promise<void>;
+  saveFacility(
+    orgId: string,
+    location: string,
+    hipId: string,
+    displayName?: string,
+    status?: AbdmFacilityStatus
+  ): Promise<void>;
   listCounters(orgId: string): Promise<AbdmCounter[]>;
   addCounter(orgId: string, counter: AbdmCounter): Promise<void>;
 

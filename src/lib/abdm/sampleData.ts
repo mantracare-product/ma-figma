@@ -12,6 +12,7 @@ export const TEST_AADHAAR = {
   alreadyExists: "111111111112",
   noMobile: "111111111113",
   unavailable: "111111111114",
+  verifyNoAbha: "111111111115",
 } as const;
 
 /** The mobile the mock treats as linked to every test Aadhaar. */

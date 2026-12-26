@@ -106,6 +106,8 @@ export const FEATURE_UPGRADE_INTEGRATIONS = [
   { id: "facebook-leads", label: "Facebook Lead Ads", category: "Marketing" },
   { id: "instagram-leads", label: "Instagram Lead Ads", category: "Marketing" },
   { id: "google-ads-leads", label: "Google Ads", category: "Marketing" },
+  // Medical Compliances
+  { id: "abdm", label: "ABDM", category: "Medical Compliances" },
 ] as const;
 
 export const FEATURE_UPGRADE_PAGES = [
@@ -179,6 +181,7 @@ const DEFAULT_RECOMMENDED_INTEGRATION_IDS = new Set([
   "healthie",
   "gmail",
   "whatsapp-business",
+  "abdm",
 ]);
 
 const DEFAULT_INCLUDED_IN_PLAN_IDS = new Set([
@@ -197,6 +200,7 @@ const DEFAULT_INCLUDED_IN_PLAN_IDS = new Set([
   "facebook-leads",
   "instagram-leads",
   "google-ads-leads",
+  "abdm",
 ]);
 
 function createIntegrationCmsEntry(
@@ -637,6 +641,166 @@ const DEFAULT_INTEGRATION_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
       { title: "Approved message templates", description: "Sync your Meta-approved templates for outbound notifications." },
     ]
   ),
+  // Medical Compliances
+  {
+    id: "upg-int-abdm",
+    targetType: "integration",
+    moduleId: "abdm",
+    featureName: "ABDM",
+    headerTitle: "ABDM (Ayushman Bharat Digital Mission)",
+    headerDescription:
+      "NHA M1 compliant ABHA creation, multi-mode verification, HFR facility mapping, and Scan & Share counter QRs — included in all MantraAssist plans.",
+    rating: "4.9",
+    isRecommended: true,
+    includedInPlan: true,
+    sectionHeading: "Core ABDM M1 capabilities in MantraAssist",
+    summary:
+      "Verify or create 14-digit ABHA numbers and ABHA addresses, link clinic locations to HFR IDs, and generate Scan & Share counter QRs.",
+    bullets: [
+      "ABHA creation via Aadhaar + OTP with Consent v1.4",
+      "Multi-mode ABHA verification (ABHA Number, Address, Mobile, Aadhaar)",
+      "HFR facility mapping & Scan & Share counter QR generation",
+      "Category-scoped onboarding popup & draggable ABDM profile section",
+    ],
+    benefitItems: [
+      {
+        id: "pt-abdm-cap-0",
+        title: "ABHA creation via Aadhaar + OTP",
+        description:
+          "Record patient consent (v1.4), verify Aadhaar OTP, suggest/claim an ABHA address, and download the ABHA card.",
+        resourceType: "none",
+      },
+      {
+        id: "pt-abdm-cap-1",
+        title: "Multi-mode ABHA verification",
+        description:
+          "Verify existing ABHA records by 14-digit ABHA number, ABHA address, mobile number, or Aadhaar OTP.",
+        resourceType: "none",
+      },
+      {
+        id: "pt-abdm-cap-2",
+        title: "HFR facility mapping & Scan & Share QRs",
+        description:
+          "Centers are synced from your organization locations. Assign HFR Facility IDs and generate printable Scan & Share counter QRs.",
+        resourceType: "none",
+      },
+      {
+        id: "pt-abdm-cap-3",
+        title: "Configurable Contact Category routing",
+        description:
+          "Choose whether ABDM applies to Patients, Leads, or any custom contact category—triggering the ABHA popup on creation and surfacing the ABDM / ABHA Details section.",
+        resourceType: "none",
+      },
+    ],
+    sections: [
+      {
+        id: "sec-abdm-overview",
+        heading: "Core ABDM M1 capabilities",
+        description:
+          "Everything required for NHA Milestone 1 (ABHA Creation, Verification, and Scan & Share) built directly into MantraAssist.",
+        keyPoints: [
+          {
+            id: "pt-abdm-ov-1",
+            title: "ABHA creation & address claiming",
+            description:
+              "Guided Aadhaar + OTP enrollment with Consent v1.4 capture, optional secondary mobile verification, and custom @abdm/@sbx address creation.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-ov-2",
+            title: "Instant ABHA verification & profile sync",
+            description:
+              "Verify by ABHA Number, ABHA Address, Mobile, or Aadhaar. Synced demographics (name, DOB, gender, address) update the contact record with full audit history.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-ov-3",
+            title: "Scan & Share reception counter QRs",
+            description:
+              "Automatically pulls centers from your Organization Locations, binds each center to an HFR Facility ID, and generates printable counter QRs.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-video",
+            title: "ABDM setup & workflow walkthrough",
+            description:
+              "See how clinics enable ABDM, map contact categories, generate counter QRs, and link ABHA profiles.",
+            resourceType: "video",
+            resourceName: "ABDM Integration Walkthrough",
+            resourceValue: SAMPLE_INTEGRATION_VIDEO_URL,
+          },
+        ],
+      },
+      {
+        id: "sec-abdm-routing",
+        heading: "MantraAssist workflow & contact routing",
+        description:
+          "Control exactly where the ABHA onboarding popup and profile section appear across your CRM.",
+        keyPoints: [
+          {
+            id: "pt-abdm-rt-1",
+            title: "Contact category targeting (Patients, Leads, or custom)",
+            description:
+              "Link ABDM to specific contact categories in configuration. Only matching contacts show the ABHA creation/verification popup and ABDM overview section.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-rt-2",
+            title: "Draggable ABDM / ABHA Details section",
+            description:
+              "Displays ABHA Number, ABHA Address, Verification Status, and Verified At as the top draggable section inside Contact Overview.",
+            resourceType: "none",
+          },
+        ],
+      },
+      {
+        id: "sec-abdm-setup",
+        heading: "What you need to get started",
+        description:
+          "Included in all MantraAssist plans with zero additional add-on fees.",
+        keyPoints: [
+          {
+            id: "pt-abdm-req-1",
+            title: "Organization locations",
+            description:
+              "Ensure your clinic centers are added under Settings → Organization Locations so HFR IDs and counter QRs map automatically.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-req-2",
+            title: "HFR Facility ID & counter codes",
+            description:
+              "Enter each center's Health Facility Registry (HFR) ID and reception counter code (e.g. REG1) to generate Scan & Share QRs.",
+            resourceType: "none",
+          },
+        ],
+      },
+      {
+        id: "sec-abdm-compliance",
+        heading: "Privacy & NHA compliance safeguards",
+        description:
+          "Built with strict healthcare data minimization and auditability.",
+        keyPoints: [
+          {
+            id: "pt-abdm-comp-1",
+            title: "Zero Aadhaar & OTP persistence",
+            description:
+              "Aadhaar numbers and OTPs are never written to local storage, browser caches, or audit logs—even on failed attempts.",
+            resourceType: "none",
+          },
+          {
+            id: "pt-abdm-comp-2",
+            title: "1-to-1 ABHA uniqueness & audit trail",
+            description:
+              "Prevents linking the same ABHA to multiple contacts and logs every consent, link, mobile update, and unlink action.",
+            resourceType: "none",
+          },
+        ],
+      },
+    ],
+    isActive: true,
+    updatedAt: "2026-03-01",
+  },
 ];
 
 function createMigratedPageEntry(
@@ -1105,13 +1269,16 @@ export function getStoredFeatureUpgradeCms(): FeatureUpgradeCmsEntry[] {
           headerDescription: item.headerDescription ?? def?.headerDescription ?? item.summary,
           rating: item.rating ?? def?.rating ?? "4.8",
           isRecommended: item.isRecommended ?? def?.isRecommended ?? false,
-          includedInPlan: item.includedInPlan ?? def?.includedInPlan ?? false,
+          includedInPlan:
+            item.moduleId === "abdm"
+              ? true
+              : item.includedInPlan ?? def?.includedInPlan ?? false,
           ...(fixedSections ? { sections: fixedSections } : {}),
         };
       });
 
       const merged = missingDefaults.length > 0 ? [...normalized, ...missingDefaults] : normalized;
-      if (changed) {
+      if (changed || missingDefaults.length > 0) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       }
       return merged;

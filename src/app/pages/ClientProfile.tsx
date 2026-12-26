@@ -49,10 +49,11 @@ import { getActivityForProcess, getActivityForClient } from "../../lib/activityL
 import { ACTIVITY_ENGINE_EVENT } from "../../lib/activityEngine";
 import { CLIENTS_STORE_EVENT, ClientProcessStage } from "../../lib/clientProcessState";
 import { useClients, getStoredClients, saveStoredClients, findClientsByPhone } from "../../lib/clientsStore";
+import { saveClientDocument } from "../../lib/clientDocumentsStore";
 import { useAbdm } from "../../lib/abdm/useAbdm";
 import AbhaSection, { ABHA_LOCKED_KEYS, useAbhaLink } from "../components/abdm/AbhaSection";
-import { useNewPatientAbha } from "../components/abdm/NewPatientAbha";
-import { nextPatientId } from "../../lib/abdm";
+import AbhaModal from "../components/abdm/AbhaModal";
+import { abdm, ABDM_CATEGORIES_EVENT, getAbdmTargetCategories, nextPatientId, type PatientPrefill } from "../../lib/abdm";
 import DuplicatePhoneModal from "../components/clients/DuplicatePhoneModal";
 import { useInvoices } from "../context/InvoiceContext";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
@@ -404,9 +405,10 @@ interface ClientProfileProps {
   initialCategoryProp?: string;
   onCloseOverride?: () => void;
   initialOpenState?: { openFormsTab: boolean; formId: number; submissionDate?: string };
+  initialPatientPrefill?: PatientPrefill;
 }
 
-export default function ClientProfile({ clientIdProp, initialCategoryProp, onCloseOverride, initialOpenState }: ClientProfileProps = {}) {
+export default function ClientProfile({ clientIdProp, initialCategoryProp, onCloseOverride, initialOpenState, initialPatientPrefill }: ClientProfileProps = {}) {
   const { id: routeId } = useParams<{ id: string }>();
   const id = clientIdProp ?? routeId;
   const navigate = useNavigate();
@@ -575,10 +577,10 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     const baseSections: OverviewSection[] = shouldUsePatientDefaults
       ? JSON.parse(JSON.stringify(DEFAULT_PATIENT_SECTIONS))
       : shouldUseGenericDefaults
-      ? JSON.parse(JSON.stringify(DEFAULT_CLIENT_SECTIONS))
-      : existingSections && existingSections.length > 0
-      ? existingSections.map((s) => ({ ...s, fieldKeys: [...s.fieldKeys] }))
-      : JSON.parse(JSON.stringify(fallbackSections));
+        ? JSON.parse(JSON.stringify(DEFAULT_CLIENT_SECTIONS))
+        : existingSections && existingSections.length > 0
+          ? existingSections.map((s) => ({ ...s, fieldKeys: [...s.fieldKeys] }))
+          : JSON.parse(JSON.stringify(fallbackSections));
 
     // System section IDs that should never be deleted
     const SYSTEM_SEC_IDS = new Set([
@@ -702,19 +704,31 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     return raw.trim().toLowerCase() === "client" ? "Patient" : raw;
   };
 
-  const [clientName, setClientName] = useState(initialTarget?.name || "");
+  const [abhaPrefill, setAbhaPrefill] = useState<PatientPrefill | undefined>(initialPatientPrefill);
+  const [clientName, setClientName] = useState(initialPatientPrefill?.name || initialTarget?.name || "");
   const [clientContactType, setClientContactType] = useState<string>(
     normalizeContactType(initialTarget?.contact_type || initialTarget?.contactType)
   );
   const [clientEmail, setClientEmail] = useState(initialTarget?.email || "");
-  const [clientPhone, setClientPhone] = useState(initialTarget?.phone || "");
+  const [clientPhone, setClientPhone] = useState(initialPatientPrefill?.phone || initialTarget?.phone || "");
   const [clientCompany, setClientCompany] = useState(initialTarget?.companyName || "");
   const [clientRole, setClientRole] = useState(initialTarget?.jobPosition || "");
   const [clientStatus, setClientStatus] = useState(initialTarget?.status || "Active");
   const [clientLocation, setClientLocation] = useState(initialTarget?.location || "");
   const [clientCountry, setClientCountry] = useState(initialTarget?.country || "");
   const [selectedProcesses, setSelectedProcesses] = useState<string[]>(initialTarget?.processes ?? []);
-  const [dynamicFieldValues, setDynamicFieldValues] = useState<Record<string, any>>({});
+  const [dynamicFieldValues, setDynamicFieldValues] = useState<Record<string, any>>(() =>
+    initialPatientPrefill
+      ? {
+          ...(initialPatientPrefill.gender ? { gender: initialPatientPrefill.gender } : {}),
+          ...(initialPatientPrefill.dateOfBirth ? { dateOfBirth: initialPatientPrefill.dateOfBirth } : {}),
+          ...(initialPatientPrefill.address ? { address: initialPatientPrefill.address } : {}),
+          ...(initialPatientPrefill.district ? { district: initialPatientPrefill.district } : {}),
+          ...(initialPatientPrefill.state ? { state: initialPatientPrefill.state } : {}),
+          ...(initialPatientPrefill.pinCode ? { pinCode: initialPatientPrefill.pinCode } : {}),
+        }
+      : {}
+  );
 
   // Keep form fields synced whenever id route changes or client is selected
   useEffect(() => {
@@ -897,21 +911,53 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     }
   }, [client?.id]);
 
+  const abdmState = useAbdm();
+  const [abdmTargetCats, setAbdmTargetCats] = useState<string[]>(() => getAbdmTargetCategories(abdmState.orgId));
+  useEffect(() => {
+    const sync = () => setAbdmTargetCats(getAbdmTargetCategories(abdmState.orgId));
+    sync();
+    window.addEventListener(ABDM_CATEGORIES_EVENT, sync);
+    return () => window.removeEventListener(ABDM_CATEGORIES_EVENT, sync);
+  }, [abdmState.orgId]);
+  const matchesAbdmCategory = abdmTargetCats.some(
+    (c) => c.toLowerCase() === (clientContactType || "Patient").trim().toLowerCase()
+  );
+
+  const abhaLink = useAbhaLink(abdmState.on, abdmState.orgId, client?.id);
+  const [abhaCardUrl, setAbhaCardUrl] = useState<string>("");
+  useEffect(() => {
+    const profile = abhaLink?.profile || abhaPrefill?.abhaChoice?.profile;
+    if (!abdmState.on || !profile) {
+      setAbhaCardUrl("");
+      return;
+    }
+    let live = true;
+    abdm
+      .getCard(abdmState.orgId, profile)
+      .then((res) => {
+        if (live) setAbhaCardUrl(res.dataUrl);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [abdmState.on, abdmState.orgId, abhaLink?.abhaNumber, abhaPrefill?.abhaChoice?.profile?.abhaNumber]);
+
   const fieldValues = useMemo(() => {
     const primaryProc = (selectedProcesses && selectedProcesses.length > 0) ? selectedProcesses[0] : "";
     const attr = client.leadAttribution;
     const attrValues = attr
       ? {
-          ad_platform: `${attr.platform} (${attr.organicOrPaid})`,
-          ad_form_name: attr.formName || "",
-          ad_campaign: attr.campaign || "",
-          ad_set: attr.adSet || "",
-          ad_name: attr.ad || "",
-          ad_consent: attr.consent ? "Opted in" : attr.consentLabel || "No consent mapped",
-          ad_form_answers: (attr.formAnswers || [])
-            .map((a) => `${a.question}: ${a.answer}`)
-            .join("\n"),
-        }
+        ad_platform: `${attr.platform} (${attr.organicOrPaid})`,
+        ad_form_name: attr.formName || "",
+        ad_campaign: attr.campaign || "",
+        ad_set: attr.adSet || "",
+        ad_name: attr.ad || "",
+        ad_consent: attr.consent ? "Opted in" : attr.consentLabel || "No consent mapped",
+        ad_form_answers: (attr.formAnswers || [])
+          .map((a) => `${a.question}: ${a.answer}`)
+          .join("\n"),
+      }
       : {};
     return {
       name: clientName,
@@ -928,11 +974,31 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       location: clientLocation,
       country: clientCountry,
       processes: selectedProcesses,
+      abha_number: abhaLink?.abhaNumber || abhaPrefill?.abhaChoice?.profile?.abhaNumber || (client as any)?.abhaNumber || "",
+      abha_address: abhaLink?.preferredAddress || abhaPrefill?.abhaChoice?.profile?.abhaAddress || (client as any)?.abhaAddress || "",
+      abha_status: abhaLink || abhaPrefill?.abhaChoice ? "Verified" : (abhaPrefill?.abhaVerifyLater || (client as any)?.abhaVerifyLater) ? "Verify later" : "Not linked",
+      abha_verified_at: abhaLink?.verifiedAt ? new Date(abhaLink.verifiedAt).toLocaleDateString() : abhaPrefill?.abhaChoice ? "Pending save" : "",
+      abha_card:
+        abhaLink || abhaPrefill?.abhaChoice
+          ? abhaCardUrl
+            ? { fileName: "abha-card-sample.svg", dataUrl: abhaCardUrl }
+            : "abha-card-sample.svg"
+          : "",
+      aadhaar_card:
+        abhaLink?.method === "aadhaar_enrolment" ||
+        abhaLink?.method === "aadhaar" ||
+        abhaPrefill?.abhaChoice?.method === "aadhaar_enrolment" ||
+        abhaPrefill?.abhaChoice?.method === "aadhaar"
+          ? "Aadhaar Verified (KYC)"
+          : "",
       ...attrValues,
       ...dynamicFieldValues,
     };
   }, [
     client.leadAttribution,
+    abhaLink,
+    abhaCardUrl,
+    abhaPrefill,
     clientName,
     clientContactType,
     clientEmail,
@@ -946,9 +1012,54 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     dynamicFieldValues,
   ]);
 
-  const abdmState = useAbdm();
-  const abhaLink = useAbhaLink(abdmState.on, abdmState.orgId, client?.id);
-  const showAbha = abdmState.on && !!client && client.id !== "new" && !/^(supplier|vendor)$/i.test(clientContactType || "");
+  const showAbha = abdmState.on && !!client && client.id !== "new" && matchesAbdmCategory;
+  const [showAbhaFlowPopup, setShowAbhaFlowPopup] = useState(false);
+  const [abhaPopupResolved, setAbhaPopupResolved] = useState(Boolean(initialPatientPrefill));
+
+  const syncAbhaDocuments = async (
+    patientId: string,
+    profile: { abhaNumber: string; abhaAddress: string; name: string },
+    method: string
+  ) => {
+    try {
+      const card = await abdm.getCard(abdmState.orgId, profile as any);
+      const today = new Date().toISOString().split("T")[0];
+      saveClientDocument({
+        id: `doc-abha-card-${patientId}`,
+        clientId: patientId,
+        entityId: patientId,
+        entityType: "client",
+        name: "ABHA Card",
+        category: "ABDM / ABHA",
+        fileType: "image",
+        fileSize: "12 KB",
+        uploadedDate: today,
+        uploadedBy: "ABDM",
+        status: "Verified",
+        notes: `${profile.abhaNumber} · ${profile.abhaAddress}`,
+        pdfBase64: card.dataUrl,
+        pdfBlobUrl: card.dataUrl,
+        showToPatient: true,
+      });
+      if (method === "aadhaar_enrolment" || method === "aadhaar") {
+        saveClientDocument({
+          id: `doc-aadhaar-card-${patientId}`,
+          clientId: patientId,
+          entityId: patientId,
+          entityType: "client",
+          name: "Aadhaar Card",
+          category: "Identity / KYC",
+          fileType: "pdf",
+          fileSize: "Verified",
+          uploadedDate: today,
+          uploadedBy: "ABDM",
+          status: "Verified",
+          notes: "Verified via ABDM Aadhaar OTP (number not stored)",
+          showToPatient: false,
+        });
+      }
+    } catch {}
+  };
 
   // ABHA linking writes to the store, so bring the values this page holds up to date.
   const refreshFromAbha = () => {
@@ -963,23 +1074,15 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       });
       return next;
     });
+    if (client?.id) {
+      abdm.getLink(abdmState.orgId, client.id).then((lnk) => {
+        if (lnk) syncAbhaDocuments(client.id, lnk.profile, lnk.method);
+      });
+    }
   };
 
-  const isSupplierOrVendor = /^(supplier|vendor)$/i.test(clientContactType || "");
-  const showNewAbha = abdmState.on && isNewClient && !isSupplierOrVendor;
-  const newAbha = useNewPatientAbha({
-    orgId: abdmState.orgId,
-    records: clients,
-    name: clientName,
-    phone: clientPhone,
-    setName: setClientName,
-    setPhone: setClientPhone,
-    onOpenRecord: (patientId) => {
-      handleClose();
-      navigate(`/clients/${patientId}`);
-    },
-  });
-  const abhaLocked = !!abhaLink || (showNewAbha && newAbha.locked);
+  const showNewAbha = abdmState.on && isNewClient && matchesAbdmCategory;
+  const abhaLocked = !!abhaLink || (showNewAbha && Boolean(abhaPrefill?.abhaChoice));
 
   const handleFieldValueChange = (key: string, val: any) => {
     if (abhaLocked && ABHA_LOCKED_KEYS.includes(key)) return;
@@ -1227,9 +1330,13 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
   const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
   const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
 
-  const handleSaveNewClient = (forceCreate = false, linkedContact?: Client) => {
+  const handleSaveNewClient = (forceCreate = false, linkedContact?: Client, abhaResolvedOverride = false) => {
     if (!clientName.trim()) {
       toast.error("Please enter a client name");
+      return;
+    }
+    if (showNewAbha && !abhaPopupResolved && !abhaResolvedOverride) {
+      setShowAbhaFlowPopup(true);
       return;
     }
     if (!forceCreate && clientPhone.trim()) {
@@ -1265,18 +1372,28 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       customSections: clientSections,
       visibleFieldKeys: allAssignedKeys,
       ...dynamicFieldValues,
-      ...(showNewAbha ? newAbha.fields() : {}),
+      ...(abhaPrefill
+        ? {
+            gender: abhaPrefill.gender || undefined,
+            dateOfBirth: abhaPrefill.dateOfBirth || undefined,
+            address: abhaPrefill.address || undefined,
+            district: abhaPrefill.district || undefined,
+            state: abhaPrefill.state || undefined,
+            pinCode: abhaPrefill.pinCode || undefined,
+            abhaVerifyLater: abhaPrefill.abhaVerifyLater || undefined,
+          }
+        : {}),
       ...(forceCreate
         ? {
-            relatedToPrimaryPhone: true,
-            primaryPhoneRelation: primaryPhoneRelation || "Family Member",
-            ...(linkedContact
-              ? {
-                  linkedContactIds: [linkedContact.id],
-                  linkedContacts: [{ id: linkedContact.id, name: linkedContact.name }],
-                }
-              : {}),
-          }
+          relatedToPrimaryPhone: true,
+          primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+          ...(linkedContact
+            ? {
+              linkedContactIds: [linkedContact.id],
+              linkedContacts: [{ id: linkedContact.id, name: linkedContact.name }],
+            }
+            : {}),
+        }
         : {}),
     };
 
@@ -1305,21 +1422,21 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
     const baseClients = linkedContact
       ? clients.map((c) =>
-          c.id === linkedContact.id
-            ? {
-                ...c,
-                linkedContactIds: Array.from(
-                  new Set([...(((c as any).linkedContactIds as string[]) || []), newId])
-                ),
-                linkedContacts: [
-                  ...((((c as any).linkedContacts as Array<{ id: string; name: string }>) || []).filter(
-                    (lc) => lc.id !== newId
-                  )),
-                  { id: newId, name: createdClient.name },
-                ],
-              }
-            : c
-        )
+        c.id === linkedContact.id
+          ? {
+            ...c,
+            linkedContactIds: Array.from(
+              new Set([...(((c as any).linkedContactIds as string[]) || []), newId])
+            ),
+            linkedContacts: [
+              ...((((c as any).linkedContacts as Array<{ id: string; name: string }>) || []).filter(
+                (lc) => lc.id !== newId
+              )),
+              { id: newId, name: createdClient.name },
+            ],
+          }
+          : c
+      )
       : clients;
     const updated = [createdClient, ...baseClients];
     setClients(updated);
@@ -1330,9 +1447,28 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT));
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
     } catch { }
-    if (showNewAbha) newAbha.link(newId);
+    if (abhaPrefill?.abhaChoice) {
+      abdm
+        .linkAbha(
+          abdmState.orgId,
+          newId,
+          abhaPrefill.abhaChoice.profile,
+          abhaPrefill.abhaChoice.method,
+          "Staff"
+        )
+        .then(() => {
+          syncAbhaDocuments(
+            newId,
+            abhaPrefill.abhaChoice!.profile,
+            abhaPrefill.abhaChoice!.method
+          );
+        })
+        .catch(() => {});
+    }
     toast.success("Client created successfully!");
-    handleClose();
+    setAbhaPopupResolved(false);
+    setShowAbhaFlowPopup(false);
+    navigate(`/clients/${newId}`);
   };
 
   const handleConfirmAssignProcess = () => {
@@ -2322,25 +2458,25 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     status: string;
     createdBy: string;
   }> = [
-    { timestamp: "2026-12-01T09:00:00.000Z", type: "call", title: "Follow-up Consultation Call", details: "Discussed pre-op checklist and answered questions (4m 12s)", process: "Patient Intake", status: "completed", createdBy: "user" },
-    { timestamp: "2026-12-01T09:15:00.000Z", type: "whatsapp", title: "WhatsApp Reminder Sent", details: "Hi! Confirming your appointment for tomorrow at 10:00 AM.", process: "Patient Intake", status: "delivered", createdBy: "user" },
-    { timestamp: "2026-12-01T09:30:00.000Z", type: "sms", title: "SMS Confirmation", details: "Your lab report is ready for pickup at Reception.", process: "Patient Intake", status: "delivered", createdBy: "system" },
-    { timestamp: "2026-12-01T09:45:00.000Z", type: "email", title: "Welcome & Intake Packet", details: "Sent pre-visit instructions and consent forms via email.", process: "Patient Intake", status: "opened", createdBy: "user" },
-    { timestamp: "2026-12-01T10:00:00.000Z", type: "appointment_booked", title: "Initial Evaluation Booked", details: "Main Clinic · Room 3 · 10:00 AM", process: "Patient Intake", status: "confirmed", createdBy: "user" },
-    { timestamp: "2026-12-01T10:15:00.000Z", type: "appointment_rescheduled", title: "Follow-up Rescheduled", details: "Moved to Dec 5 at 2:30 PM per patient request", process: "Patient Intake", status: "rescheduled", createdBy: "user" },
-    { timestamp: "2026-12-01T10:30:00.000Z", type: "appointment_completed", title: "Vision Screening Completed", details: "Completed comprehensive eye exam with Dr. Sharma", process: "Patient Intake", status: "completed", createdBy: "user" },
-    { timestamp: "2026-12-01T10:45:00.000Z", type: "appointment_cancelled", title: "Evening Slot Cancelled", details: "Patient cancelled due to travel conflict", process: "Patient Intake", status: "cancelled", createdBy: "user" },
-    { timestamp: "2026-12-01T11:00:00.000Z", type: "form_submitted", title: "Medical History Intake Form", details: "Allergy & medication sections completed", process: "Patient Intake", status: "completed", createdBy: "system" },
-    { timestamp: "2026-12-01T11:15:00.000Z", type: "stage_update", title: "Stage Moved: Screening → Consultation", details: "Advanced after intake form verification", process: "Patient Intake", status: "completed", createdBy: "user" },
-    { timestamp: "2026-12-01T11:30:00.000Z", type: "field_update", title: "Updated Insurance Provider", details: "Changed from Self-Pay to BlueCross PPO", process: "Patient Intake", status: "completed", createdBy: "user" },
-    { timestamp: "2026-12-01T11:45:00.000Z", type: "note", title: "Internal Care Note", details: "Patient prefers morning appointments and SMS updates.", process: "Patient Intake", status: "completed", createdBy: "user" },
-    { timestamp: "2026-12-01T12:00:00.000Z", type: "reminder", title: "Verify Insurance Pre-Auth", details: "Check pre-authorization approval before surgery date", process: "Patient Intake", status: "pending", createdBy: "user" },
-    { timestamp: "2026-12-01T12:15:00.000Z", type: "scribe", title: "AI Scribe Consultation Note", details: "Chief Complaint: Blurred distance vision · Plan: Refraction test", process: "Patient Intake", status: "completed", createdBy: "ai" },
-    { timestamp: "2026-12-01T12:30:00.000Z", type: "process_entry", title: "Entered Process: Patient Intake", details: "Added via front-desk registration", process: "Patient Intake", status: "completed", createdBy: "system" },
-    { timestamp: "2026-12-01T12:45:00.000Z", type: "process_completed", title: "Process Completed", details: "All required stages and forms finalized", process: "Patient Intake", status: "completed", createdBy: "system" },
-    { timestamp: "2026-12-01T13:00:00.000Z", type: "webhook_trigger", title: "EHR Sync Webhook Triggered", details: "Synced patient demographics to external EHR", process: "Patient Intake", status: "completed", createdBy: "system" },
-    { timestamp: "2026-12-01T13:15:00.000Z", type: "website_message", title: "Website Chat Inquiry", details: "Asked about weekend clinic hours and parking", process: "Patient Intake", status: "completed", createdBy: "system" },
-  ];
+      { timestamp: "2026-12-01T09:00:00.000Z", type: "call", title: "Follow-up Consultation Call", details: "Discussed pre-op checklist and answered questions (4m 12s)", process: "Patient Intake", status: "completed", createdBy: "user" },
+      { timestamp: "2026-12-01T09:15:00.000Z", type: "whatsapp", title: "WhatsApp Reminder Sent", details: "Hi! Confirming your appointment for tomorrow at 10:00 AM.", process: "Patient Intake", status: "delivered", createdBy: "user" },
+      { timestamp: "2026-12-01T09:30:00.000Z", type: "sms", title: "SMS Confirmation", details: "Your lab report is ready for pickup at Reception.", process: "Patient Intake", status: "delivered", createdBy: "system" },
+      { timestamp: "2026-12-01T09:45:00.000Z", type: "email", title: "Welcome & Intake Packet", details: "Sent pre-visit instructions and consent forms via email.", process: "Patient Intake", status: "opened", createdBy: "user" },
+      { timestamp: "2026-12-01T10:00:00.000Z", type: "appointment_booked", title: "Initial Evaluation Booked", details: "Main Clinic · Room 3 · 10:00 AM", process: "Patient Intake", status: "confirmed", createdBy: "user" },
+      { timestamp: "2026-12-01T10:15:00.000Z", type: "appointment_rescheduled", title: "Follow-up Rescheduled", details: "Moved to Dec 5 at 2:30 PM per patient request", process: "Patient Intake", status: "rescheduled", createdBy: "user" },
+      { timestamp: "2026-12-01T10:30:00.000Z", type: "appointment_completed", title: "Vision Screening Completed", details: "Completed comprehensive eye exam with Dr. Sharma", process: "Patient Intake", status: "completed", createdBy: "user" },
+      { timestamp: "2026-12-01T10:45:00.000Z", type: "appointment_cancelled", title: "Evening Slot Cancelled", details: "Patient cancelled due to travel conflict", process: "Patient Intake", status: "cancelled", createdBy: "user" },
+      { timestamp: "2026-12-01T11:00:00.000Z", type: "form_submitted", title: "Medical History Intake Form", details: "Allergy & medication sections completed", process: "Patient Intake", status: "completed", createdBy: "system" },
+      { timestamp: "2026-12-01T11:15:00.000Z", type: "stage_update", title: "Stage Moved: Screening → Consultation", details: "Advanced after intake form verification", process: "Patient Intake", status: "completed", createdBy: "user" },
+      { timestamp: "2026-12-01T11:30:00.000Z", type: "field_update", title: "Updated Insurance Provider", details: "Changed from Self-Pay to BlueCross PPO", process: "Patient Intake", status: "completed", createdBy: "user" },
+      { timestamp: "2026-12-01T11:45:00.000Z", type: "note", title: "Internal Care Note", details: "Patient prefers morning appointments and SMS updates.", process: "Patient Intake", status: "completed", createdBy: "user" },
+      { timestamp: "2026-12-01T12:00:00.000Z", type: "reminder", title: "Verify Insurance Pre-Auth", details: "Check pre-authorization approval before surgery date", process: "Patient Intake", status: "pending", createdBy: "user" },
+      { timestamp: "2026-12-01T12:15:00.000Z", type: "scribe", title: "AI Scribe Consultation Note", details: "Chief Complaint: Blurred distance vision · Plan: Refraction test", process: "Patient Intake", status: "completed", createdBy: "ai" },
+      { timestamp: "2026-12-01T12:30:00.000Z", type: "process_entry", title: "Entered Process: Patient Intake", details: "Added via front-desk registration", process: "Patient Intake", status: "completed", createdBy: "system" },
+      { timestamp: "2026-12-01T12:45:00.000Z", type: "process_completed", title: "Process Completed", details: "All required stages and forms finalized", process: "Patient Intake", status: "completed", createdBy: "system" },
+      { timestamp: "2026-12-01T13:00:00.000Z", type: "webhook_trigger", title: "EHR Sync Webhook Triggered", details: "Synced patient demographics to external EHR", process: "Patient Intake", status: "completed", createdBy: "system" },
+      { timestamp: "2026-12-01T13:15:00.000Z", type: "website_message", title: "Website Chat Inquiry", details: "Asked about weekend clinic hours and parking", process: "Patient Intake", status: "completed", createdBy: "system" },
+    ];
 
   const handleDownloadSampleActivityCsv = () => {
     const escapeCsv = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
@@ -2887,11 +3023,10 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                 <button
                   key={tab.id}
                   onClick={() => setActiveProfileTab(tab.id)}
-                  className={`py-3 text-[13px] whitespace-nowrap transition-colors relative cursor-pointer ${
-                    isSelected
-                      ? "text-brand-fg font-semibold"
-                      : "text-fg-subtle hover:text-fg-secondary font-medium"
-                  }`}
+                  className={`py-3 text-[13px] whitespace-nowrap transition-colors relative cursor-pointer ${isSelected
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
+                    }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {tab.label}
@@ -2912,21 +3047,23 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
-                {showNewAbha && newAbha.ui}
-                {showAbha && (
-                  <AbhaSection
-                    orgId={abdmState.orgId}
-                    patient={client as any}
-                    records={clients}
-                    verifyLater={!!(client as any).abhaVerifyLater}
-                    onRecordChanged={refreshFromAbha}
-                  />
-                )}
                 <DraggableOverviewSections
-                  readOnlyKeys={abhaLocked ? ABHA_LOCKED_KEYS : undefined}
+                  readOnlyKeys={abhaLocked ? [...ABHA_LOCKED_KEYS, "abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"] : ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"]}
                   mode="client"
                   client={client}
-                  sections={clientSections}
+                  sections={
+                    (showAbha || showNewAbha) && !clientSections.some((s) => s.id === "sec-abha-details")
+                      ? [
+                        {
+                          id: "sec-abha-details",
+                          title: "ABDM / ABHA Details",
+                          description: "Ayushman Bharat Health Account verification and details",
+                          fieldKeys: ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"],
+                        },
+                        ...clientSections,
+                      ]
+                      : clientSections
+                  }
                   contactCategory={clientContactType}
                   onSectionsChange={handleSectionsChange}
                   fieldValues={fieldValues}
@@ -5245,6 +5382,54 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             </Modal>
           )}
         </div>
+
+        {(showAbha || showNewAbha) && (
+          <div className="flex-shrink-0 border-t border-line-subtle bg-surface px-7 py-3 flex items-center justify-between gap-3">
+            {showAbha ? (
+              <AbhaSection
+                compact
+                orgId={abdmState.orgId}
+                patient={client as any}
+                records={clients}
+                verifyLater={!!(client as any).abhaVerifyLater}
+                onRecordChanged={refreshFromAbha}
+              />
+            ) : abhaPrefill?.abhaChoice ? (
+              <div className="w-full flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs font-medium text-[#065f46]">
+                  <b>ABHA verified</b> · {abhaPrefill.abhaChoice.profile.abhaNumber} · {abhaPrefill.abhaChoice.profile.abhaAddress}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSaveNewClient(false)}
+                  className="h-8 px-4 rounded-lg bg-primary hover:bg-primary/90 text-xs font-semibold text-fg-on-emphasis cursor-pointer"
+                >
+                  Save Patient
+                </button>
+              </div>
+            ) : (
+              <div className="w-full flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs text-fg-muted">ABHA: Not linked</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAbhaFlowPopup(true)}
+                    className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
+                  >
+                    Create ABHA
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAbhaFlowPopup(true)}
+                    className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
+                  >
+                    Verify ABHA
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <DuplicatePhoneModal
@@ -5254,6 +5439,38 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
         onRelationChange={setPrimaryPhoneRelation}
         onClose={() => setShowDuplicatePhoneModal(false)}
         onConfirmAddNew={(linked) => handleSaveNewClient(true, linked)}
+      />
+
+      <AbhaModal
+        open={showAbhaFlowPopup && showNewAbha}
+        onClose={() => setShowAbhaFlowPopup(false)}
+        initialPatientName={clientName}
+        onSkip={() => {
+          setAbhaPopupResolved(true);
+          setShowAbhaFlowPopup(false);
+          handleSaveNewClient(false, undefined, true);
+        }}
+        onComplete={(prefill) => {
+          setAbhaPrefill(prefill);
+          setClientName(prefill.name);
+          if (prefill.phone && !clientPhone.trim()) setClientPhone(prefill.phone);
+          setDynamicFieldValues((prev) => ({
+            ...prev,
+            ...(prefill.gender ? { gender: prefill.gender } : {}),
+            ...(prefill.dateOfBirth ? { dateOfBirth: prefill.dateOfBirth } : {}),
+            ...(prefill.address ? { address: prefill.address } : {}),
+            ...(prefill.district ? { district: prefill.district } : {}),
+            ...(prefill.state ? { state: prefill.state } : {}),
+            ...(prefill.pinCode ? { pinCode: prefill.pinCode } : {}),
+          }));
+          setAbhaPopupResolved(true);
+          setShowAbhaFlowPopup(false);
+        }}
+        onOpenExistingPatient={(patientId) => {
+          setShowAbhaFlowPopup(false);
+          handleClose();
+          navigate(`/clients/${patientId}`);
+        }}
       />
     </>
   );

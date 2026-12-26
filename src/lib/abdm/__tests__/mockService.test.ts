@@ -58,19 +58,19 @@ describe("ABDM switch", () => {
     expect(writes).toEqual([]);
   });
 
-  it("needs India, platform permission and the organization switch", async () => {
+  it("follows the organization integration enable switch", async () => {
     const abdm = await switchedOn();
     const settings = await abdm.getSettings("org");
     expect(isAbdmOn("India", settings)).toBe(true);
-    expect(isAbdmOn("United States", settings)).toBe(false);
-    await abdm.setPlatformAllowed("org", false);
+    await abdm.setEnabled("org", false, "Admin");
     expect(isAbdmOn("India", await abdm.getSettings("org"))).toBe(false);
   });
 
-  it("refuses ABDM actions while off", async () => {
+  it("refuses ABDM actions while off and allows enabling via integration", async () => {
     const abdm = make();
     await expect(abdm.receiveScan("org", share("r1"))).rejects.toMatchObject({ kind: "not_enabled" });
-    await expect(abdm.setEnabled("org", true, "Admin")).rejects.toMatchObject({ kind: "not_enabled" });
+    await abdm.setEnabled("org", true, "Admin");
+    expect(isAbdmOn("India", await abdm.getSettings("org"))).toBe(true);
     expect(people).toEqual([]);
   });
 });

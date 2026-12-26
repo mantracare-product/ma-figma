@@ -13,9 +13,13 @@ export interface AbdmOrgSettings {
   enabledAt?: string;
 }
 
+export type AbdmFacilityStatus = "not_set" | "id_saved" | "linked";
+
 export interface AbdmFacility {
   location: string;
   hipId: string;
+  displayName?: string;
+  status?: AbdmFacilityStatus;
   registered: boolean;
 }
 
@@ -24,6 +28,7 @@ export interface AbdmCounter {
   code: string;
   name: string;
   location: string;
+  workflowId?: string;
 }
 
 export interface AbhaProfile {
@@ -57,6 +62,24 @@ export interface AbdmConsentInput {
   agreed: boolean;
   patientName: string;
   staffName: string;
+  termsAgreed?: boolean;
+  otherDocument?: boolean;
+  staffConfirmed?: boolean;
+  patientAgreed?: boolean;
+}
+
+export interface PatientPrefill {
+  name: string;
+  phone?: string;
+  gender?: AbdmGender;
+  dateOfBirth?: string;
+  address?: string;
+  district?: string;
+  state?: string;
+  pinCode?: string;
+  abhaChoice?: { profile: AbhaProfile; method: AbhaMethod };
+  abhaVerifyLater?: boolean;
+  consentId?: string;
 }
 
 export interface AbdmConsent extends AbdmConsentInput {

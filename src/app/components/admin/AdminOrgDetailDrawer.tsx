@@ -47,7 +47,6 @@ import { getStoredSubscriptions } from "../../../lib/plansBillingStore";
 import type { OrganizationItem, OrganizationStatus } from "../../pages/Organizations";
 import AdminOrgCallsTab from "./AdminOrgCallsTab";
 import AdminOrgIntegrationsTab from "./AdminOrgIntegrationsTab";
-import AbdmPlatformSwitch from "../abdm/AbdmPlatformSwitch";
 
 export interface AdminOrgDetailDrawerProps {
   isOpen: boolean;
@@ -1251,7 +1250,6 @@ export function AdminOrgDetailDrawer({
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Sections matching DraggableOverviewSections UI */}
               <div className="flex-1 min-w-0 space-y-4 w-full transition-all duration-300">
-                <AbdmPlatformSwitch orgId={resolvedOrg.id} country={resolvedOrg.country} />
                 {sectionOrder.map((secId, sIdx) => {
                   const sec = sectionMeta[secId];
                   const isCollapsed = Boolean(collapsedSections[secId]);

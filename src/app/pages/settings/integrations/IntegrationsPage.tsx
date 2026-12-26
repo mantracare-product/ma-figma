@@ -25,6 +25,7 @@ import VideoMeetingConfigDrawer from "../../../components/integrations/VideoMeet
 import AdLeadSourcesPanel from "./components/AdLeadSourcesPanel";
 import AddLeadSourceDrawer from "./components/AddLeadSourceDrawer";
 import ConnectAdAccountDrawer from "./components/ConnectAdAccountDrawer";
+import AbdmConfigDrawer from "./components/AbdmConfigDrawer";
 import LeadSourceDetailDrawer from "./components/LeadSourceDetailDrawer";
 import type { AdPlatform } from "../../../../lib/adLeadSourcesStore";
 import { getVideoAccounts, getVideoProvider, isVideoProviderId } from "../../../../lib/videoMeetingsStore";
@@ -61,6 +62,7 @@ const VALID_CATS = new Set<MarketplaceCategoryId>([
   "crm",
   "marketing",
   "ad-marketing",
+  "medical-compliances",
 ]);
 
 export default function IntegrationsPage({
@@ -140,6 +142,7 @@ export default function IntegrationsPage({
   const [addLeadSourceOpen, setAddLeadSourceOpen] = useState(false);
   const [addLeadSourcePlatform, setAddLeadSourcePlatform] = useState<AdPlatform | undefined>(undefined);
   const [connectAccountPlatform, setConnectAccountPlatform] = useState<AdPlatform | null>(null);
+  const [abdmConfigOpen, setAbdmConfigOpen] = useState(false);
   const [selectedLeadSourceId, setSelectedLeadSourceId] = useState<string | null>(null);
   const deepLinkHandled = useRef<string>("");
   useEffect(() => {
@@ -153,6 +156,11 @@ export default function IntegrationsPage({
   }, [searchParams]);
 
   const handleManage = (id: string) => {
+    if (id === "abdm") {
+      setDetailsDrawerIntegrationId(null);
+      setAbdmConfigOpen(true);
+      return;
+    }
     if (id === "facebook-leads" || id === "instagram-leads" || id === "google-ads-leads") {
       setDetailsDrawerIntegrationId(null);
       setConnectAccountPlatform(
@@ -197,6 +205,7 @@ export default function IntegrationsPage({
       crm: 0,
       marketing: 0,
       "ad-marketing": 0,
+      "medical-compliances": 0,
     };
     for (const item of integrations) {
       if (item.category in counts) {
@@ -736,6 +745,10 @@ export default function IntegrationsPage({
           // Close the details drawer first so the config drawer isn't hidden behind it
           setDetailsDrawerIntegrationId(null);
           setDetailsSourceCategory(null);
+          if (id === "abdm") {
+            setAbdmConfigOpen(true);
+            return;
+          }
           if (id === "facebook-leads" || id === "instagram-leads" || id === "google-ads-leads") {
             setConnectAccountPlatform(
               id === "facebook-leads" ? "facebook" : id === "instagram-leads" ? "instagram" : "google"
@@ -754,6 +767,11 @@ export default function IntegrationsPage({
         isOpen={Boolean(connectAccountPlatform)}
         platform={connectAccountPlatform}
         onClose={() => setConnectAccountPlatform(null)}
+      />
+
+      <AbdmConfigDrawer
+        isOpen={abdmConfigOpen}
+        onClose={() => setAbdmConfigOpen(false)}
       />
 
       <AddLeadSourceDrawer

@@ -42,12 +42,14 @@ export default function AbhaSection({
   records,
   verifyLater,
   onRecordChanged,
+  compact = false,
 }: {
   orgId: string;
   patient: RecordLike;
   records: RecordLike[];
   verifyLater?: boolean;
   onRecordChanged: () => void;
+  compact?: boolean;
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -108,46 +110,60 @@ export default function AbhaSection({
     });
 
   return (
-    <section className="bg-surface border border-line rounded-xl shadow-xs p-4 space-y-3" aria-label="ABHA">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-xs font-bold text-fg-secondary uppercase tracking-wider">ABHA</h3>
-        {link && <span className="text-xs text-fg-subtle">Verified {new Date(link.verifiedAt).toLocaleDateString()}</span>}
-      </div>
+    <section
+      className={
+        compact
+          ? "w-full flex flex-wrap items-center justify-between gap-3"
+          : "bg-surface border border-line rounded-xl shadow-xs p-4 space-y-3"
+      }
+      aria-label="ABHA"
+    >
+      {!compact && (
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-xs font-bold text-fg-secondary uppercase tracking-wider">ABHA</h3>
+          {link && <span className="text-xs text-fg-subtle">Verified {new Date(link.verifiedAt).toLocaleDateString()}</span>}
+        </div>
+      )}
 
       {link ? (
         <>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-            <dt className="text-fg-subtle">Number</dt>
-            <dd className="text-fg">{maskAbhaNumber(link.abhaNumber)}</dd>
-            <dt className="text-fg-subtle">Address</dt>
-            <dd className="text-fg break-all">{link.addresses.join(", ")}</dd>
-            <dt className="text-fg-subtle">Gender</dt>
-            <dd className="text-fg">{GENDER_LABEL[link.profile.gender]}</dd>
-            <dt className="text-fg-subtle">Date of birth</dt>
-            <dd className="text-fg">{link.profile.dateOfBirth}</dd>
-          </dl>
-          <p className="text-xs text-fg-subtle">Name, gender and date of birth come from ABHA and are locked.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={showCard}>
-              View card
-            </Button>
-            <Button variant="outline" size="sm" onClick={showQr}>
-              Show QR
-            </Button>
+          {!compact && (
+            <>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+                <dt className="text-fg-subtle">Number</dt>
+                <dd className="text-fg">{maskAbhaNumber(link.abhaNumber)}</dd>
+                <dt className="text-fg-subtle">Address</dt>
+                <dd className="text-fg break-all">{link.addresses.join(", ")}</dd>
+                <dt className="text-fg-subtle">Gender</dt>
+                <dd className="text-fg">{GENDER_LABEL[link.profile.gender]}</dd>
+                <dt className="text-fg-subtle">Date of birth</dt>
+                <dd className="text-fg">{link.profile.dateOfBirth}</dd>
+              </dl>
+              <p className="text-xs text-fg-subtle">Name, gender and date of birth come from ABHA and are locked.</p>
+            </>
+          )}
+          <div className={compact ? "flex items-center justify-between gap-3 flex-wrap w-full" : "contents"}>
+            {compact && (
+              <span className="text-xs font-medium text-fg-secondary">
+                ABHA: <b>{maskAbhaNumber(link.abhaNumber)}</b> · {link.preferredAddress}
+              </span>
+            )}
+            <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setDrawer("verify")}>
               Verify again
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setMobileOpen((v) => !v);
-                setChallenge(null);
-                setProblem(null);
-              }}
-            >
-              Update mobile
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setMobileOpen((v) => !v);
+                  setChallenge(null);
+                  setProblem(null);
+                }}
+              >
+                Update mobile
+              </Button>
+            </div>
           </div>
 
           {panel && (
@@ -195,9 +211,9 @@ export default function AbhaSection({
             ))}
         </>
       ) : (
-        <>
+        <div className={compact ? "flex items-center justify-between gap-3 flex-wrap w-full" : "contents"}>
           <p className="text-xs text-fg-subtle">
-            {verifyLater ? "Not linked. An ABHA was created earlier: verify it to link." : "Not linked"}
+            {verifyLater ? "Not linked. An ABHA was created earlier: verify it to link." : "ABHA: Not linked"}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setDrawer("create")}>
@@ -207,7 +223,7 @@ export default function AbhaSection({
               Verify ABHA
             </Button>
           </div>
-        </>
+        </div>
       )}
 
       <AbdmNotice problem={problem} />

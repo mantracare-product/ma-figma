@@ -43,6 +43,9 @@ import { TableActivityCell } from "../components/activity/TableActivityCell";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import type { ShareChannel } from "../components/webform/shareTypes";
 import { useSidebarMenu } from "../context/SidebarMenuContext";
+import { useAbdm } from "../../lib/abdm/useAbdm";
+import { getAbdmTargetCategories, ABDM_CATEGORIES_EVENT, nextPatientId, abdm, type PatientPrefill } from "../../lib/abdm";
+import AbhaModal from "../components/abdm/AbhaModal";
 import AddToSidebarModal from "../components/layout/AddToSidebarModal";
 import ClientProfile from "./ClientProfile";
 
@@ -372,6 +375,21 @@ export default function Clients() {
     numberOfEmployees: "",
   });
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
+  const abdmState = useAbdm();
+  const [abdmTargetCats, setAbdmTargetCats] = useState<string[]>(() => getAbdmTargetCategories(abdmState.orgId));
+  useEffect(() => {
+    const sync = () => setAbdmTargetCats(getAbdmTargetCategories(abdmState.orgId));
+    sync();
+    window.addEventListener(ABDM_CATEGORIES_EVENT, sync);
+    return () => window.removeEventListener(ABDM_CATEGORIES_EVENT, sync);
+  }, [abdmState.orgId]);
+  const matchesAbdmCategory = abdmTargetCats.some(
+    (c) => c.toLowerCase() === (newClient.contact_type || "Lead").trim().toLowerCase()
+  );
+  const showNewAbha = abdmState.on && matchesAbdmCategory;
+  const [showAbhaFlowPopup, setShowAbhaFlowPopup] = useState(false);
+  const [showPreDrawerAbhaPopup, setShowPreDrawerAbhaPopup] = useState(false);
+  const [acceptedAbhaPrefill, setAcceptedAbhaPrefill] = useState<PatientPrefill | undefined>(undefined);
   const [duplicatePhoneMatches, setDuplicatePhoneMatches] = useState<Client[]>([]);
   const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
   const [shareContactsChannel, setShareContactsChannel] = useState<ShareChannel | null>(null);
@@ -908,7 +926,7 @@ export default function Clients() {
     }
   };
 
-  const handleAddClient = (forceCreate = false) => {
+  const handleAddClient = (forceCreate = false, abhaResolvedOverride = false) => {
     // Validate required fields
     if (!newClient.name || !newClient.phone || newClient.stage.length === 0 || !newClient.responsible) {
       toast.error("Please fill in all required fields");
@@ -918,6 +936,11 @@ export default function Clients() {
     // Validate email format if provided
     if (newClient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.email)) {
       toast.error("Please enter a valid email address");
+      return;
+    }
+
+    if (showNewAbha && !abhaResolvedOverride) {
+      setShowAbhaFlowPopup(true);
       return;
     }
 
@@ -939,7 +962,7 @@ export default function Clients() {
       )
     );
 
-    const generatedId = `CL-${String(Date.now()).slice(-4)}`;
+    const generatedId = abdmState.on ? nextPatientId(clients) : `CL-${String(Date.now()).slice(-4)}`;
 
     const client: Client = {
       id: generatedId,
@@ -960,6 +983,17 @@ export default function Clients() {
       companyName: newClient.companyName,
       jobPosition: newClient.jobPosition,
       numberOfEmployees: newClient.numberOfEmployees,
+      ...(acceptedAbhaPrefill
+        ? {
+            gender: acceptedAbhaPrefill.gender || undefined,
+            dateOfBirth: acceptedAbhaPrefill.dateOfBirth || undefined,
+            address: acceptedAbhaPrefill.address || undefined,
+            district: acceptedAbhaPrefill.district || undefined,
+            state: acceptedAbhaPrefill.state || undefined,
+            pinCode: acceptedAbhaPrefill.pinCode || undefined,
+            abhaVerifyLater: acceptedAbhaPrefill.abhaVerifyLater || undefined,
+          }
+        : {}),
       ...(forceCreate
         ? {
           relatedToPrimaryPhone: true,
@@ -1027,6 +1061,22 @@ export default function Clients() {
     });
     setShowAdditionalDetails(false);
     setShowAddModal(false);
+    setShowAbhaFlowPopup(false);
+    if (showNewAbha && acceptedAbhaPrefill?.abhaChoice) {
+      abdm
+        .linkAbha(
+          abdmState.orgId,
+          generatedId,
+          acceptedAbhaPrefill.abhaChoice.profile,
+          acceptedAbhaPrefill.abhaChoice.method,
+          "Staff"
+        )
+        .catch(() => {});
+      setAcceptedAbhaPrefill(undefined);
+      toast.success("Contact added successfully");
+      navigate(`/clients/${generatedId}`);
+      return;
+    }
 
     toast.success("Contact added successfully");
   };
@@ -1713,6 +1763,17 @@ export default function Clients() {
             primaryAction={{
               label: `Add ${categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Contact"}`,
               onClick: () => {
+                const targetCategory =
+                  categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Lead";
+                const shouldShowAbhaFirst =
+                  abdmState.on &&
+                  abdmTargetCats.some((c) => c.toLowerCase() === targetCategory.trim().toLowerCase());
+                if (shouldShowAbhaFirst) {
+                  setAcceptedAbhaPrefill(undefined);
+                  setShowPreDrawerAbhaPopup(true);
+                  return;
+                }
+                setAcceptedAbhaPrefill(undefined);
                 setIsNewContactDrawerOpen(true);
               },
             }}
@@ -3526,6 +3587,26 @@ export default function Clients() {
             </div>
           </Modal>
 
+          <AbhaModal
+            open={showAbhaFlowPopup && showNewAbha}
+            onClose={() => setShowAbhaFlowPopup(false)}
+            initialPatientName={newClient.name}
+            onSkip={() => {
+              setShowAbhaFlowPopup(false);
+              handleAddClient(false, true);
+            }}
+            onComplete={(prefill) => {
+              setAcceptedAbhaPrefill(prefill);
+              setShowAbhaFlowPopup(false);
+              setTimeout(() => handleAddClient(false, true), 0);
+            }}
+            onOpenExistingPatient={(patientId) => {
+              setShowAbhaFlowPopup(false);
+              setShowAddModal(false);
+              navigate(`/clients/${patientId}`);
+            }}
+          />
+
           {/* Import Clients Drawer (DrawerShell with outside semi-capsule close & How It Works) */}
           <DrawerShell
             isOpen={showImportModal}
@@ -5216,11 +5297,33 @@ export default function Clients() {
             phone: c.phone || "",
           }))}
       />
+      <AbhaModal
+        open={showPreDrawerAbhaPopup}
+        onClose={() => setShowPreDrawerAbhaPopup(false)}
+        onSkip={(patientName) => {
+          setShowPreDrawerAbhaPopup(false);
+          setAcceptedAbhaPrefill(patientName ? { name: patientName } : undefined);
+          setIsNewContactDrawerOpen(true);
+        }}
+        onComplete={(prefill) => {
+          setShowPreDrawerAbhaPopup(false);
+          setAcceptedAbhaPrefill(prefill);
+          setIsNewContactDrawerOpen(true);
+        }}
+        onOpenExistingPatient={(patientId) => {
+          setShowPreDrawerAbhaPopup(false);
+          navigate(`/clients/${patientId}`);
+        }}
+      />
       {isNewContactDrawerOpen && (
         <ClientProfile
           clientIdProp="new"
           initialCategoryProp={categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || activeCategoryMode}
-          onCloseOverride={() => setIsNewContactDrawerOpen(false)}
+          initialPatientPrefill={acceptedAbhaPrefill}
+          onCloseOverride={() => {
+            setIsNewContactDrawerOpen(false);
+            setAcceptedAbhaPrefill(undefined);
+          }}
         />
       )}
 

@@ -63,7 +63,6 @@ import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
 import { ListOrdered } from "lucide-react";
-import { useAbdm } from "../../../lib/abdm/useAbdm";
 import AddToSidebarModal from "./AddToSidebarModal";
 import { getWorkspaceFeatureGate, FeatureGateResult } from "../../../lib/featureGating";
 import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
@@ -509,10 +508,6 @@ export default function Sidebar() {
     setIsConfiguring(true);
   };
 
-  // The ABDM queue is added while rendering, so saved menu layouts are never changed.
-  const { on: abdmOn } = useAbdm();
-  const queueItem = { id: "abdm-queue", label: "Queue", icon: ListOrdered, path: "/queue", isFeatured: true } as NavItem & { isFeatured?: boolean };
-
   // Dynamic sections mapped from config (Settings is now a dedicated single-page button above User Profile)
   const sections = React.useMemo(() => {
     const mapped = config.sections
@@ -535,13 +530,8 @@ export default function Sidebar() {
         };
       })
       .filter((sec) => sec.items.length > 0);
-    if (abdmOn && mapped.length) {
-      const target = mapped.find((sec) => sec.items.some((item) => item.path === "/appointments")) ?? mapped[0];
-      const after = target.items.findIndex((item) => item.path === "/appointments");
-      target.items.splice(after < 0 ? target.items.length : after + 1, 0, queueItem as (typeof target.items)[number]);
-    }
     return mapped;
-  }, [config, abdmOn]);
+  }, [config]);
 
   // Collapsed mode items: all items marked visible AND featured (excluding settings)
   const collapsedItems = React.useMemo(() => {
@@ -567,9 +557,8 @@ export default function Sidebar() {
       });
     });
 
-    if (abdmOn) list.push(queueItem);
     return list;
-  }, [config, abdmOn]);
+  }, [config]);
 
   // Auto-collapse main sidebar when Settings page is opened
   const wasInSettingsRef = useRef(false);

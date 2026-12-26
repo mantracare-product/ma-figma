@@ -32,7 +32,6 @@ import AdminAuditLogs from "./admin/AdminAuditLogs";
 import OrganizationLocationsSection from "../components/settings/OrganizationLocationsSection";
 import MemberLocationScheduleTab from "../components/settings/MemberLocationScheduleTab";
 import ReceptionSettingsTab from "../components/reception/ReceptionSettingsTab";
-import AbdmSettings from "../components/abdm/AbdmSettings";
 import { useAbdm } from "../../lib/abdm/useAbdm";
 import WorkspaceBillingPlansTab from "../components/billing/WorkspaceBillingPlansTab";
 import WorkspaceBillingOverviewTab from "../components/billing/WorkspaceBillingOverviewTab";
@@ -442,7 +441,7 @@ interface Integration {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing" | "medical-compliances";
   connected: boolean;
   credentials?: Record<string, string>;
   processes?: string[];
@@ -3496,8 +3495,11 @@ export default function Settings() {
     { id: "facebook-leads", name: "Facebook Lead Ads", description: "Pull leads from your Facebook Instant Forms automatically", category: "ad-marketing", connected: false },
     { id: "instagram-leads", name: "Instagram Lead Ads", description: "Pull leads from your Instagram Instant Forms via your linked Facebook Page", category: "ad-marketing", connected: false },
     { id: "google-ads-leads", name: "Google Ads", description: "Receive Google Ads lead form submissions via webhook", category: "ad-marketing", connected: false },
+
+    // Medical Compliances
+    { id: "abdm", name: "ABDM", description: "Ayushman Bharat Digital Mission — ABHA creation, verification, HFR facilities, and Scan & Share QR", category: "medical-compliances", connected: false },
   ]);
-  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "video-meetings" | "marketing" | "ad-marketing">("telephony");
+  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "video-meetings" | "marketing" | "ad-marketing" | "medical-compliances">("telephony");
   const [integrationSearchQuery, setIntegrationSearchQuery] = useState("");
   const [selectedRegistryDef, setSelectedRegistryDef] = useState<IntegrationDefinition | null>(null);
   const [isRegistryDrawerOpen, setIsRegistryDrawerOpen] = useState(false);
@@ -4384,8 +4386,6 @@ export default function Settings() {
         return "Billing";
       case "voice-config":
         return "AI Voices / Models";
-      case "abdm":
-        return "ABDM";
       case "reception":
         return "AI Receptionist";
       case "numbers":
@@ -4420,8 +4420,6 @@ export default function Settings() {
         return "Manage subscription plan, invoices, payment methods, and credit balance";
       case "voice-config":
         return "Configure AI receptionist voice, language models, and speech parameters";
-      case "abdm":
-        return "Ayushman Bharat Digital Mission: ABHA and Scan and Share";
       case "reception":
         return "Configure kiosk branding, persona, self-service toggles, and receptionist terminals";
       case "numbers":
@@ -4740,13 +4738,13 @@ export default function Settings() {
         ...(routing.isTest
           ? []
           : [
-              {
-                label: "Delete",
-                icon: <Trash2 className="w-3.5 h-3.5" />,
-                isDanger: true,
-                onClick: (row: CountryRouting) => handleDeleteRouting(row.id),
-              },
-            ]),
+            {
+              label: "Delete",
+              icon: <Trash2 className="w-3.5 h-3.5" />,
+              isDanger: true,
+              onClick: (row: CountryRouting) => handleDeleteRouting(row.id),
+            },
+          ]),
       ];
     };
 
@@ -4762,11 +4760,10 @@ export default function Settings() {
                   setNumbersDirectionTab("outbound");
                   setEditingRowId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
-                  numbersDirectionTab === "outbound"
-                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
-                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${numbersDirectionTab === "outbound"
+                  ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                  : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
+                  }`}
               >
                 <PhoneOutgoing className="w-3.5 h-3.5" />
                 Outbound
@@ -4777,11 +4774,10 @@ export default function Settings() {
                   setNumbersDirectionTab("inbound");
                   setEditingRowId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
-                  numbersDirectionTab === "inbound"
-                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
-                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${numbersDirectionTab === "inbound"
+                  ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                  : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
+                  }`}
               >
                 <PhoneIncoming className="w-3.5 h-3.5" />
                 Inbound
@@ -4961,101 +4957,87 @@ export default function Settings() {
 
   // Settings navigation entries (shared by the sidebar / tab strip and the mobile section switcher)
   const getSettingsNav = () => {
-            const SETTINGS_ORDER = [
-              "settings-org",
-              "settings-team",
-              "settings-sections",
-              "settings-integrations",
-              "settings-voices",
-              "settings-reception",
-              "settings-audit",
-              "settings-appearance",
-              "settings-notifications",
-              "settings-billing",
-            ];
-            const settingsSec = sidebarConfig.sections.find((s) => s.id === "settings");
-            const fallbackItems = [
-              { id: "settings-org", label: "Organization", iconName: "Building2", path: "/settings/organization", visible: true },
-              { id: "settings-team", label: "Team", iconName: "UserCog", path: "/settings/team", visible: true },
-              { id: "settings-sections", label: "Sections / Fields", iconName: "Layers", path: "/settings/sections-fields", visible: true },
-              { id: "settings-integrations", label: "Integrations", iconName: "Link", path: "/settings/integrations", visible: true },
-              { id: "settings-voices", label: "AI Voices / Models", iconName: "Volume2", path: "/settings/voices", visible: true },
-              { id: "settings-reception", label: "AI Receptionist", iconName: "Monitor", path: "/settings/reception", visible: true },
-              { id: "settings-audit", label: "Audit Logs", iconName: "ScrollText", path: "/settings/audit-logs", visible: true },
-              { id: "settings-notifications", label: "Notifications", iconName: "Bell", path: "/settings/notifications", visible: true },
-              { id: "settings-billing", label: "Billing", iconName: "CreditCard", path: "/settings/billing", visible: true },
-            ];
-            const rawItems = (
-              settingsSec && settingsSec.items.length > 0
-                ? settingsSec.items.filter((it) => it.visible && it.id !== "settings-security")
-                : fallbackItems
-            )
-              .slice()
-              .sort((a, b) => {
-                const ai = SETTINGS_ORDER.indexOf(a.id);
-                const bi = SETTINGS_ORDER.indexOf(b.id);
-                return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-              });
+    const SETTINGS_ORDER = [
+      "settings-org",
+      "settings-team",
+      "settings-sections",
+      "settings-integrations",
+      "settings-voices",
+      "settings-reception",
+      "settings-audit",
+      "settings-appearance",
+      "settings-notifications",
+      "settings-billing",
+    ];
+    const settingsSec = sidebarConfig.sections.find((s) => s.id === "settings");
+    const fallbackItems = [
+      { id: "settings-org", label: "Organization", iconName: "Building2", path: "/settings/organization", visible: true },
+      { id: "settings-team", label: "Team", iconName: "UserCog", path: "/settings/team", visible: true },
+      { id: "settings-sections", label: "Sections / Fields", iconName: "Layers", path: "/settings/sections-fields", visible: true },
+      { id: "settings-integrations", label: "Integrations", iconName: "Link", path: "/settings/integrations", visible: true },
+      { id: "settings-voices", label: "AI Voices / Models", iconName: "Volume2", path: "/settings/voices", visible: true },
+      { id: "settings-reception", label: "AI Receptionist", iconName: "Monitor", path: "/settings/reception", visible: true },
+      { id: "settings-audit", label: "Audit Logs", iconName: "ScrollText", path: "/settings/audit-logs", visible: true },
+      { id: "settings-notifications", label: "Notifications", iconName: "Bell", path: "/settings/notifications", visible: true },
+      { id: "settings-billing", label: "Billing", iconName: "CreditCard", path: "/settings/billing", visible: true },
+    ];
+    const rawItems = (
+      settingsSec && settingsSec.items.length > 0
+        ? settingsSec.items.filter((it) => it.visible && it.id !== "settings-security")
+        : fallbackItems
+    )
+      .slice()
+      .sort((a, b) => {
+        const ai = SETTINGS_ORDER.indexOf(a.id);
+        const bi = SETTINGS_ORDER.indexOf(b.id);
+        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+      });
 
-            // Listed only when the platform has allowed ABDM for this organization.
-            if (abdmAllowed) {
-              const after = rawItems.findIndex((it) => it.id === "settings-integrations");
-              rawItems.splice(after < 0 ? rawItems.length : after + 1, 0, {
-                id: "settings-abdm",
-                label: "ABDM",
-                iconName: "ShieldCheck",
-                path: "/settings/abdm",
-                visible: true,
-              } as (typeof rawItems)[number]);
-            }
+    const mapPathToTab = (p: string): string => {
+      if (p.includes("/team")) return "users";
+      if (p.includes("/billing")) return "billing";
+      if (p.includes("/reception")) return "reception";
+      if (p.includes("/voices")) return "voice-config";
+      if (p.includes("/sections-fields") || p.includes("/sections")) return "custom-fields";
+      if (p.includes("/integrations")) return "integrations";
+      if (p.includes("/audit-logs")) return "audit-logs";
+      if (p.includes("/notifications")) return "notifications";
+      if (p.includes("/appearance")) return "appearance";
+      return "organization";
+    };
 
-            const mapPathToTab = (p: string): string => {
-              if (p.includes("/abdm")) return "abdm";
-              if (p.includes("/team")) return "users";
-              if (p.includes("/billing")) return "billing";
-              if (p.includes("/reception")) return "reception";
-              if (p.includes("/voices")) return "voice-config";
-              if (p.includes("/sections-fields") || p.includes("/sections")) return "custom-fields";
-              if (p.includes("/integrations")) return "integrations";
-              if (p.includes("/audit-logs")) return "audit-logs";
-              if (p.includes("/notifications")) return "notifications";
-              if (p.includes("/appearance")) return "appearance";
-              return "organization";
-            };
+    // Appearance is a per-device preference: always listed right above Notifications, independent of the configurable sidebar.
+    const appearanceItem = {
+      id: "settings-appearance",
+      label: "Appearance",
+      iconName: "Palette",
+      path: "/settings/appearance",
+      visible: true,
+    } as (typeof rawItems)[number];
+    const navItems = (() => {
+      if (rawItems.some((it) => it.path.includes("/appearance"))) {
+        return rawItems;
+      }
+      const notifIdx = rawItems.findIndex(
+        (it) => it.id === "settings-notifications" || it.path.includes("/notifications")
+      );
+      if (notifIdx === -1) {
+        return [...rawItems, appearanceItem];
+      }
+      const next = [...rawItems];
+      next.splice(notifIdx, 0, appearanceItem);
+      return next;
+    })();
 
-            // Appearance is a per-device preference: always listed right above Notifications, independent of the configurable sidebar.
-            const appearanceItem = {
-              id: "settings-appearance",
-              label: "Appearance",
-              iconName: "Palette",
-              path: "/settings/appearance",
-              visible: true,
-            } as (typeof rawItems)[number];
-            const navItems = (() => {
-              if (rawItems.some((it) => it.path.includes("/appearance"))) {
-                return rawItems;
-              }
-              const notifIdx = rawItems.findIndex(
-                (it) => it.id === "settings-notifications" || it.path.includes("/notifications")
-              );
-              if (notifIdx === -1) {
-                return [...rawItems, appearanceItem];
-              }
-              const next = [...rawItems];
-              next.splice(notifIdx, 0, appearanceItem);
-              return next;
-            })();
-
-            return { navItems, mapPathToTab };
+    return { navItems, mapPathToTab };
   };
 
   return (
     <div className="min-h-screen bg-canvas flex items-start max-lg:flex-col max-lg:items-stretch">
       {/* Hanging, Separate Rounded Settings Left Sidebar (below lg: a horizontally scrollable tab strip) */}
       <aside
-        className={`${
-          settingsSidebarCollapsed ? "w-[64px]" : "w-60"
-        } bg-surface border border-line/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-md:hidden max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
+        className={`${settingsSidebarCollapsed ? "w-[64px]" : "w-60"
+          } bg-surface border border-line/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-md:hidden max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
@@ -5094,18 +5076,15 @@ export default function Settings() {
                   onClick={() => navigate(item.path)}
                   title={item.label}
                   aria-current={isItemActive ? "page" : undefined}
-                  className={`w-full max-lg:w-auto max-lg:shrink-0 max-lg:snap-start max-lg:whitespace-nowrap flex items-center ${
-                    settingsSidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                    isItemActive
+                  className={`w-full max-lg:w-auto max-lg:shrink-0 max-lg:snap-start max-lg:whitespace-nowrap flex items-center ${settingsSidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                    } py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${isItemActive
                       ? "bg-emphasis-soft-alt3 text-fg-on-emphasis font-semibold shadow-xs"
                       : "text-fg-tertiary hover:bg-surface-muted hover:text-fg"
-                  }`}
+                    }`}
                 >
                   <IconComp
-                    className={`w-4 h-4 shrink-0 ${
-                      isItemActive ? "text-fg-on-emphasis" : "text-fg-muted"
-                    }`}
+                    className={`w-4 h-4 shrink-0 ${isItemActive ? "text-fg-on-emphasis" : "text-fg-muted"
+                      }`}
                   />
                   {!settingsSidebarCollapsed && (
                     <span className="truncate">{item.label}</span>
@@ -5140,9 +5119,8 @@ export default function Settings() {
                     setShowSectionSwitcher(false);
                     navigate(item.path);
                   }}
-                  className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold ${
-                    isActive ? "bg-primary-50 text-brand-fg" : "text-foreground active:bg-muted"
-                  }`}
+                  className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold ${isActive ? "bg-primary-50 text-brand-fg" : "text-foreground active:bg-muted"
+                    }`}
                 >
                   <IconComp className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
@@ -5171,7 +5149,7 @@ export default function Settings() {
           <OrganizationDetailDrawer
             inline
             isOpen={true}
-            onClose={() => {}}
+            onClose={() => { }}
             organization={
               orgList.find((o) => o.id === activeOrganization?.id) ||
               orgList[0] ||
@@ -5483,8 +5461,8 @@ export default function Settings() {
                     return (
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${isObserver
-                            ? "bg-warning-50 text-warning-fg-700 border border-warning-200"
-                            : "bg-success-50 text-success-fg-700 border border-success-200"
+                          ? "bg-warning-50 text-warning-fg-700 border border-warning-200"
+                          : "bg-success-50 text-success-fg-700 border border-success-200"
                           }`}
                       >
                         {isObserver ? "Observer (View & Monitor)" : "Responsible (Full Access)"}
@@ -5763,8 +5741,8 @@ export default function Settings() {
                     navigate("/settings/billing/overview");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
-                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
-                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5777,8 +5755,8 @@ export default function Settings() {
                     navigate("/settings/billing/plans");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "plans"
-                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
-                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5791,8 +5769,8 @@ export default function Settings() {
                     navigate("/settings/billing/credit-usage");
                   }}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "credit-usage"
-                      ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
-                      : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
+                    ? "bg-surface text-fg font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-emphasis/[0.04]"
+                    : "bg-transparent text-fg-muted hover:text-fg-soft hover:bg-surface/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5853,12 +5831,12 @@ export default function Settings() {
                             <div className="flex items-center gap-3.5">
                               <div
                                 className={`w-11 h-7 rounded flex items-center justify-center text-fg-on-emphasis text-[10px] font-black shadow-xs shrink-0 tracking-wider italic ${pm.provider.toLowerCase() === "mastercard"
-                                    ? "bg-[#EB001B]"
-                                    : pm.provider.toLowerCase() === "amex"
-                                      ? "bg-[#006FCF]"
-                                      : pm.provider.toLowerCase() === "discover"
-                                        ? "bg-[#FF6000]"
-                                        : "bg-[#1A1F71]"
+                                  ? "bg-[#EB001B]"
+                                  : pm.provider.toLowerCase() === "amex"
+                                    ? "bg-[#006FCF]"
+                                    : pm.provider.toLowerCase() === "discover"
+                                      ? "bg-[#FF6000]"
+                                      : "bg-[#1A1F71]"
                                   }`}
                               >
                                 {pm.provider.toLowerCase() === "mastercard"
@@ -6111,10 +6089,10 @@ export default function Settings() {
                         render: (tx) => (
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tx.category === "Plan"
-                                ? "bg-primary-50 text-primary-fg-700 border-primary-200/60"
-                                : tx.category === "Credit Packs"
-                                  ? "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200/60"
-                                  : "bg-success-50 text-success-fg-700 border-success-200/60"
+                              ? "bg-primary-50 text-primary-fg-700 border-primary-200/60"
+                              : tx.category === "Credit Packs"
+                                ? "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200/60"
+                                : "bg-success-50 text-success-fg-700 border-success-200/60"
                               }`}
                           >
                             {tx.category}
@@ -7500,8 +7478,8 @@ export default function Settings() {
                       <div
                         key={voice.id}
                         className={`bg-surface rounded-2xl border transition-all duration-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 group shadow-2xs ${isPlaying
-                            ? "border-primary-500 shadow-xs ring-2 ring-primary-100"
-                            : "border-line hover:border-line-strong hover:shadow-xs"
+                          ? "border-primary-500 shadow-xs ring-2 ring-primary-100"
+                          : "border-line hover:border-line-strong hover:shadow-xs"
                           }`}
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -7509,8 +7487,8 @@ export default function Settings() {
                             type="button"
                             onClick={() => handlePlayVoice(voice)}
                             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-2xs ${isPlaying
-                                ? "bg-primary-600 text-fg-on-emphasis ring-4 ring-primary-100 scale-105"
-                                : "bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis group-hover:scale-105"
+                              ? "bg-primary-600 text-fg-on-emphasis ring-4 ring-primary-100 scale-105"
+                              : "bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis group-hover:scale-105"
                               }`}
                             title={isPlaying ? "Stop audio" : "Play preview"}
                           >
@@ -8157,7 +8135,6 @@ export default function Settings() {
         )}
 
         {activeTab === "reception" && <ReceptionSettingsTab />}
-        {activeTab === "abdm" && <AbdmSettings />}
         {/* Unified Integration Capability & Sync Config Drawer */}
         <IntegrationConfigDrawer
           isOpen={isRegistryDrawerOpen}
@@ -9081,12 +9058,12 @@ export default function Settings() {
                                 },
                               })}
                               className={`px-2.5 py-1 font-semibold transition-colors capitalize ${readScope === opt
-                                  ? opt === "deny"
-                                    ? "bg-danger-500 text-fg-on-emphasis"
-                                    : opt === "own"
-                                      ? "bg-warning-500 text-fg-on-emphasis"
-                                      : "bg-primary-600 text-fg-on-emphasis"
-                                  : "bg-surface text-fg-muted-alt hover:bg-surface-subtle"
+                                ? opt === "deny"
+                                  ? "bg-danger-500 text-fg-on-emphasis"
+                                  : opt === "own"
+                                    ? "bg-warning-500 text-fg-on-emphasis"
+                                    : "bg-primary-600 text-fg-on-emphasis"
+                                : "bg-surface text-fg-muted-alt hover:bg-surface-subtle"
                                 }`}
                             >
                               {opt}
@@ -9165,11 +9142,10 @@ export default function Settings() {
                     key={option.id}
                     type="button"
                     onClick={() => setBuyNumberOption(option.id)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
-                      buyNumberOption === option.id
-                        ? "bg-primary-600 text-fg-on-emphasis font-medium"
-                        : "text-fg-secondary-alt hover:bg-surface-muted-alt"
-                    }`}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${buyNumberOption === option.id
+                      ? "bg-primary-600 text-fg-on-emphasis font-medium"
+                      : "text-fg-secondary-alt hover:bg-surface-muted-alt"
+                      }`}
                   >
                     {option.label}
                   </button>
@@ -9179,513 +9155,513 @@ export default function Settings() {
 
             {/* Right content area */}
             <div className="flex-1 p-6 overflow-y-auto">
-                {/* Free Vapi Number */}
-                {buyNumberOption === "free-vapi-number" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi Number</h2>
+              {/* Free Vapi Number */}
+              {buyNumberOption === "free-vapi-number" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi Number</h2>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Area Code</label>
-                      <input
-                        type="text"
-                        placeholder="725"
-                        value={buyNumberFormData.areaCode}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, areaCode: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
-                      <p className="text-sm text-fg-secondary-alt">
-                        Free US phone numbers Ã¢â‚¬Â¢ Up to 10 per account Ã¢â‚¬â€ Only US area codes are supported. For international numbers, use the import options above.
-                      </p>
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          const area = buyNumberFormData.areaCode.trim() || "725";
-                          const generated = `+1 (${area}) 555-${String(Math.floor(1000 + Math.random() * 9000))}`;
-                          addBoughtNumberToTable(generated, "United States", "VAPI");
-                          toast.success("Free Vapi Number created successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({ ...buyNumberFormData, areaCode: "" });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Create
-                      </Button>
-                    </div>
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Area Code</label>
+                    <input
+                      type="text"
+                      placeholder="725"
+                      value={buyNumberFormData.areaCode}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, areaCode: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
                   </div>
-                )}
 
-                {/* Free Vapi SIP */}
-                {buyNumberOption === "free-vapi-sip" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi SIP</h2>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Identifier</label>
-                      <input
-                        type="text"
-                        placeholder="my-example-identifier"
-                        value={buyNumberFormData.sipIdentifier}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                      <p className="text-xs text-fg-muted-alt mt-1">Will be used as: sip:identifier@sip.vapi.ai</p>
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
-                      <input
-                        type="text"
-                        placeholder="Label for SIP URI"
-                        value={buyNumberFormData.sipLabel}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <h3 className="text-fg-secondary-alt text-sm font-semibold mb-3">SIP Authentication (Optional)</h3>
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Username</label>
-                          <input
-                            type="text"
-                            placeholder="SIP Authentication Username"
-                            value={buyNumberFormData.sipUsername}
-                            onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipUsername: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Password</label>
-                          <input
-                            type="password"
-                            placeholder="SIP Authentication Password"
-                            value={buyNumberFormData.sipPassword}
-                            onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipPassword: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
-                      Read more about using SIP with Vapi in the documentation
-                    </a>
-
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          addBoughtNumberToTable(buyNumberFormData.sipIdentifier || buyNumberFormData.sipLabel, "United States", "VAPI SIP");
-                          toast.success("SIP URI imported successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: "", sipLabel: "", sipUsername: "", sipPassword: "" });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Import SIP URI
-                      </Button>
-                    </div>
+                  <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
+                    <p className="text-sm text-fg-secondary-alt">
+                      Free US phone numbers Ã¢â‚¬Â¢ Up to 10 per account Ã¢â‚¬â€ Only US area codes are supported. For international numbers, use the import options above.
+                    </p>
                   </div>
-                )}
 
-                {/* Import Twilio */}
-                {buyNumberOption === "import-twilio" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">Import Twilio</h2>
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        const area = buyNumberFormData.areaCode.trim() || "725";
+                        const generated = `+1 (${area}) 555-${String(Math.floor(1000 + Math.random() * 9000))}`;
+                        addBoughtNumberToTable(generated, "United States", "VAPI");
+                        toast.success("Free Vapi Number created successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({ ...buyNumberFormData, areaCode: "" });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Create
+                    </Button>
+                  </div>
+                </div>
+              )}
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Phone Number</label>
-                      <div className="flex gap-2">
-                        <select
-                          value={buyNumberFormData.twilioCountryCode}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                        >
-                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
-                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
-                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
-                        </select>
-                        <input
-                          type="text"
-                          placeholder="+14156021922"
-                          value={buyNumberFormData.twilioPhoneNumber}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioPhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                        />
-                      </div>
-                    </div>
+              {/* Free Vapi SIP */}
+              {buyNumberOption === "free-vapi-sip" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">Free Vapi SIP</h2>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Account SID</label>
-                      <input
-                        type="text"
-                        placeholder="Twilio Account SID"
-                        value={buyNumberFormData.twilioAccountSid}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAccountSid: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Identifier</label>
+                    <input
+                      type="text"
+                      placeholder="my-example-identifier"
+                      value={buyNumberFormData.sipIdentifier}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                    <p className="text-xs text-fg-muted-alt mt-1">Will be used as: sip:identifier@sip.vapi.ai</p>
+                  </div>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Auth Token</label>
-                      <input
-                        type="password"
-                        placeholder="Twilio Auth Token"
-                        value={buyNumberFormData.twilioAuthToken}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAuthToken: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
+                    <input
+                      type="text"
+                      placeholder="Label for SIP URI"
+                      value={buyNumberFormData.sipLabel}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipLabel: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
-                      <input
-                        type="text"
-                        placeholder="Label for Phone Number"
-                        value={buyNumberFormData.twilioLabel}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between py-3 px-4 bg-surface-subtle rounded-lg">
+                  <div>
+                    <h3 className="text-fg-secondary-alt text-sm font-semibold mb-3">SIP Authentication (Optional)</h3>
+                    <div className="space-y-4">
                       <div>
-                        <p className="text-fg-secondary-alt text-sm font-medium">SMS Enabled</p>
-                        <p className="text-fg-muted-alt text-xs">Enable SMS messaging for this phone number</p>
-                      </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="sr-only peer"
-                          checked={buyNumberFormData.twilioSmsEnabled}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioSmsEnabled: e.target.checked })}
-                        />
-                        <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                      </label>
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          addBoughtNumberToTable(buyNumberFormData.twilioPhoneNumber, buyNumberFormData.twilioCountryCode, "Twilio");
-                          toast.success("Twilio number imported successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({
-                            ...buyNumberFormData,
-                            twilioPhoneNumber: "",
-                            twilioAccountSid: "",
-                            twilioAuthToken: "",
-                            twilioLabel: "",
-                          });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Import from Twilio
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Import Vonage */}
-                {buyNumberOption === "import-vonage" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">Import Vonage</h2>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Vonage Phone Number</label>
-                      <div className="flex gap-2">
-                        <select
-                          value={buyNumberFormData.vonageCountryCode}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                        >
-                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
-                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
-                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
-                        </select>
+                        <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Username</label>
                         <input
                           type="text"
-                          placeholder="+14156021922"
-                          value={buyNumberFormData.vonagePhoneNumber}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonagePhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                          placeholder="SIP Authentication Username"
+                          value={buyNumberFormData.sipUsername}
+                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipUsername: e.target.value })}
+                          className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         />
                       </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
-                      <input
-                        type="text"
-                        placeholder="Enter API Key"
-                        value={buyNumberFormData.vonageApiKey}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiKey: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Secret</label>
-                      <input
-                        type="password"
-                        placeholder="Enter API Secret"
-                        value={buyNumberFormData.vonageApiSecret}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiSecret: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
-                      <input
-                        type="text"
-                        placeholder="Label for Phone Number"
-                        value={buyNumberFormData.vonageLabel}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          addBoughtNumberToTable(buyNumberFormData.vonagePhoneNumber, buyNumberFormData.vonageCountryCode, "Vonage");
-                          toast.success("Vonage number imported successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({
-                            ...buyNumberFormData,
-                            vonagePhoneNumber: "",
-                            vonageApiKey: "",
-                            vonageApiSecret: "",
-                            vonageLabel: "",
-                          });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Import from Vonage
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Import Telnyx */}
-                {buyNumberOption === "import-telnyx" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">Import Telnyx</h2>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Telnyx Phone Number</label>
-                      <div className="flex gap-2">
-                        <select
-                          value={buyNumberFormData.telnyxCountryCode}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxCountryCode: e.target.value })}
-                          className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                        >
-                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
-                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
-                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
-                        </select>
+                      <div>
+                        <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Password</label>
                         <input
-                          type="text"
-                          placeholder="+14156021922"
-                          value={buyNumberFormData.telnyxPhoneNumber}
-                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxPhoneNumber: e.target.value })}
-                          className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                          type="password"
+                          placeholder="SIP Authentication Password"
+                          value={buyNumberFormData.sipPassword}
+                          onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, sipPassword: e.target.value })}
+                          className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                         />
                       </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
+                  <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
+                    Read more about using SIP with Vapi in the documentation
+                  </a>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        addBoughtNumberToTable(buyNumberFormData.sipIdentifier || buyNumberFormData.sipLabel, "United States", "VAPI SIP");
+                        toast.success("SIP URI imported successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: "", sipLabel: "", sipUsername: "", sipPassword: "" });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Import SIP URI
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Import Twilio */}
+              {buyNumberOption === "import-twilio" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">Import Twilio</h2>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Phone Number</label>
+                    <div className="flex gap-2">
+                      <select
+                        value={buyNumberFormData.twilioCountryCode}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioCountryCode: e.target.value })}
+                        className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                      >
+                        <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                        <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                        <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
+                      </select>
                       <input
                         type="text"
-                        placeholder="Enter API Key"
-                        value={buyNumberFormData.telnyxApiKey}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxApiKey: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                        placeholder="+14156021922"
+                        value={buyNumberFormData.twilioPhoneNumber}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioPhoneNumber: e.target.value })}
+                        className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
-                      <input
-                        type="text"
-                        placeholder="Label for Phone Number"
-                        value={buyNumberFormData.telnyxLabel}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          addBoughtNumberToTable(buyNumberFormData.telnyxPhoneNumber, buyNumberFormData.telnyxCountryCode, "Telnyx");
-                          toast.success("Telnyx number imported successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({
-                            ...buyNumberFormData,
-                            telnyxPhoneNumber: "",
-                            telnyxApiKey: "",
-                            telnyxLabel: "",
-                          });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Import from Telnyx
-                      </Button>
                     </div>
                   </div>
-                )}
 
-                {/* BYO SIP Trunk Number */}
-                {buyNumberOption === "byo-sip-trunk" && (
-                  <div className="space-y-6">
-                    <h2 className="text-fg-alt text-2xl font-semibold">BYO SIP Trunk Number</h2>
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Account SID</label>
+                    <input
+                      type="text"
+                      placeholder="Twilio Account SID"
+                      value={buyNumberFormData.twilioAccountSid}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAccountSid: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
 
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Twilio Auth Token</label>
+                    <input
+                      type="password"
+                      placeholder="Twilio Auth Token"
+                      value={buyNumberFormData.twilioAuthToken}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioAuthToken: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
+                    <input
+                      type="text"
+                      placeholder="Label for Phone Number"
+                      value={buyNumberFormData.twilioLabel}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioLabel: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between py-3 px-4 bg-surface-subtle rounded-lg">
                     <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Phone Number</label>
-                      <input
-                        type="text"
-                        placeholder="+14155551234"
-                        value={buyNumberFormData.byoPhoneNumber}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoPhoneNumber: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                      />
+                      <p className="text-fg-secondary-alt text-sm font-medium">SMS Enabled</p>
+                      <p className="text-fg-muted-alt text-xs">Enable SMS messaging for this phone number</p>
                     </div>
-
-                    <div className="flex items-start gap-3">
+                    <label className="relative inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={buyNumberFormData.byoAllowNonE164}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoAllowNonE164: e.target.checked })}
-                        className="mt-1 w-4 h-4 text-primary-fg-600 bg-surface border-line-strong-alt rounded focus:ring-primary-500"
+                        className="sr-only peer"
+                        checked={buyNumberFormData.twilioSmsEnabled}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioSmsEnabled: e.target.checked })}
                       />
-                      <div>
-                        <p className="text-fg-secondary-alt text-sm font-medium">Allow non-E164 phone numbers</p>
-                        <p className="text-fg-muted-alt text-xs">Check this box to disable E164 format validation and use custom phone number formats</p>
-                      </div>
-                    </div>
+                      <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                    </label>
+                  </div>
 
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Trunk Credential</label>
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        addBoughtNumberToTable(buyNumberFormData.twilioPhoneNumber, buyNumberFormData.twilioCountryCode, "Twilio");
+                        toast.success("Twilio number imported successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({
+                          ...buyNumberFormData,
+                          twilioPhoneNumber: "",
+                          twilioAccountSid: "",
+                          twilioAuthToken: "",
+                          twilioLabel: "",
+                        });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Import from Twilio
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Import Vonage */}
+              {buyNumberOption === "import-vonage" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">Import Vonage</h2>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Vonage Phone Number</label>
+                    <div className="flex gap-2">
                       <select
-                        value={buyNumberFormData.byoSipTrunkCredential}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoSipTrunkCredential: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                        value={buyNumberFormData.vonageCountryCode}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageCountryCode: e.target.value })}
+                        className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       >
-                        <option value="">Select a SIP trunk credential</option>
-                        <option value="credential-1">Credential 1</option>
-                        <option value="credential-2">Credential 2</option>
+                        <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                        <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                        <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
                       </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
                       <input
                         type="text"
-                        placeholder="Label for Phone Number"
-                        value={buyNumberFormData.byoLabel}
-                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoLabel: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                        placeholder="+14156021922"
+                        value={buyNumberFormData.vonagePhoneNumber}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonagePhoneNumber: e.target.value })}
+                        className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       />
                     </div>
+                  </div>
 
-                    <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
-                      Read more about SIP trunking in the documentation
-                    </a>
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
+                    <input
+                      type="text"
+                      placeholder="Enter API Key"
+                      value={buyNumberFormData.vonageApiKey}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiKey: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
 
-                    <div className="flex justify-end gap-3 pt-4">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowBuyNumberModal(false);
-                          setBuyNumberOption("free-vapi-number");
-                        }}
-                        className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Secret</label>
+                    <input
+                      type="password"
+                      placeholder="Enter API Secret"
+                      value={buyNumberFormData.vonageApiSecret}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageApiSecret: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
+                    <input
+                      type="text"
+                      placeholder="Label for Phone Number"
+                      value={buyNumberFormData.vonageLabel}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageLabel: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        addBoughtNumberToTable(buyNumberFormData.vonagePhoneNumber, buyNumberFormData.vonageCountryCode, "Vonage");
+                        toast.success("Vonage number imported successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({
+                          ...buyNumberFormData,
+                          vonagePhoneNumber: "",
+                          vonageApiKey: "",
+                          vonageApiSecret: "",
+                          vonageLabel: "",
+                        });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Import from Vonage
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Import Telnyx */}
+              {buyNumberOption === "import-telnyx" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">Import Telnyx</h2>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Telnyx Phone Number</label>
+                    <div className="flex gap-2">
+                      <select
+                        value={buyNumberFormData.telnyxCountryCode}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxCountryCode: e.target.value })}
+                        className="px-3 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
                       >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => {
-                          addBoughtNumberToTable(buyNumberFormData.byoPhoneNumber, "United States", "SIP Trunk");
-                          toast.success("SIP phone number imported successfully");
-                          setShowBuyNumberModal(false);
-                          setBuyNumberFormData({
-                            ...buyNumberFormData,
-                            byoPhoneNumber: "",
-                            byoSipTrunkCredential: "",
-                            byoLabel: "",
-                          });
-                        }}
-                        className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
-                      >
-                        Import SIP Phone Number
-                      </Button>
+                        <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                        <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                        <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="+14156021922"
+                        value={buyNumberFormData.telnyxPhoneNumber}
+                        onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxPhoneNumber: e.target.value })}
+                        className="flex-1 px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                      />
                     </div>
                   </div>
-                )}
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">API Key</label>
+                    <input
+                      type="text"
+                      placeholder="Enter API Key"
+                      value={buyNumberFormData.telnyxApiKey}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxApiKey: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
+                    <input
+                      type="text"
+                      placeholder="Label for Phone Number"
+                      value={buyNumberFormData.telnyxLabel}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxLabel: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        addBoughtNumberToTable(buyNumberFormData.telnyxPhoneNumber, buyNumberFormData.telnyxCountryCode, "Telnyx");
+                        toast.success("Telnyx number imported successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({
+                          ...buyNumberFormData,
+                          telnyxPhoneNumber: "",
+                          telnyxApiKey: "",
+                          telnyxLabel: "",
+                        });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Import from Telnyx
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* BYO SIP Trunk Number */}
+              {buyNumberOption === "byo-sip-trunk" && (
+                <div className="space-y-6">
+                  <h2 className="text-fg-alt text-2xl font-semibold">BYO SIP Trunk Number</h2>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Phone Number</label>
+                    <input
+                      type="text"
+                      placeholder="+14155551234"
+                      value={buyNumberFormData.byoPhoneNumber}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoPhoneNumber: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={buyNumberFormData.byoAllowNonE164}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoAllowNonE164: e.target.checked })}
+                      className="mt-1 w-4 h-4 text-primary-fg-600 bg-surface border-line-strong-alt rounded focus:ring-primary-500"
+                    />
+                    <div>
+                      <p className="text-fg-secondary-alt text-sm font-medium">Allow non-E164 phone numbers</p>
+                      <p className="text-fg-muted-alt text-xs">Check this box to disable E164 format validation and use custom phone number formats</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">SIP Trunk Credential</label>
+                    <select
+                      value={buyNumberFormData.byoSipTrunkCredential}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoSipTrunkCredential: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    >
+                      <option value="">Select a SIP trunk credential</option>
+                      <option value="credential-1">Credential 1</option>
+                      <option value="credential-2">Credential 2</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-fg-secondary-alt text-sm font-medium mb-2">Label</label>
+                    <input
+                      type="text"
+                      placeholder="Label for Phone Number"
+                      value={buyNumberFormData.byoLabel}
+                      onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, byoLabel: e.target.value })}
+                      className="w-full px-4 py-2.5 bg-surface border border-line-strong-alt rounded-lg text-fg-alt placeholder-fg-subtle-alt focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <a href="#" className="text-primary-fg-600 text-sm hover:underline inline-block">
+                    Read more about SIP trunking in the documentation
+                  </a>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowBuyNumberModal(false);
+                        setBuyNumberOption("free-vapi-number");
+                      }}
+                      className="bg-surface border-line-strong-alt text-fg-secondary-alt hover:bg-surface-subtle"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        addBoughtNumberToTable(buyNumberFormData.byoPhoneNumber, "United States", "SIP Trunk");
+                        toast.success("SIP phone number imported successfully");
+                        setShowBuyNumberModal(false);
+                        setBuyNumberFormData({
+                          ...buyNumberFormData,
+                          byoPhoneNumber: "",
+                          byoSipTrunkCredential: "",
+                          byoLabel: "",
+                        });
+                      }}
+                      className="bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis"
+                    >
+                      Import SIP Phone Number
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </Drawer>
@@ -9795,25 +9771,25 @@ export default function Settings() {
           number={
             rowTestCallModal
               ? {
-                  id: rowTestCallModal.routing.id,
-                  label: rowTestCallModal.routing.label,
-                  phoneNumber: rowTestCallModal.routing.phoneNumber,
-                  country: rowTestCallModal.routing.country,
-                  countryCode: rowTestCallModal.routing.country.toLowerCase().includes("india")
-                    ? "IN"
-                    : rowTestCallModal.routing.country.toLowerCase().includes("uk")
+                id: rowTestCallModal.routing.id,
+                label: rowTestCallModal.routing.label,
+                phoneNumber: rowTestCallModal.routing.phoneNumber,
+                country: rowTestCallModal.routing.country,
+                countryCode: rowTestCallModal.routing.country.toLowerCase().includes("india")
+                  ? "IN"
+                  : rowTestCallModal.routing.country.toLowerCase().includes("uk")
                     ? "UK"
                     : rowTestCallModal.routing.country.toLowerCase().includes("uae")
-                    ? "AE"
-                    : "US",
-                  countriesServed: rowTestCallModal.routing.countriesServed || [],
-                  provider: rowTestCallModal.routing.provider,
-                  inboundOutbound: rowTestCallModal.direction === "outbound" ? "Outbound" : "Inbound",
-                  priority: rowTestCallModal.routing.priority,
-                  processes: rowTestCallModal.routing.processes,
-                  isTest: Boolean(rowTestCallModal.routing.isTest),
-                  status: rowTestCallModal.routing.status,
-                }
+                      ? "AE"
+                      : "US",
+                countriesServed: rowTestCallModal.routing.countriesServed || [],
+                provider: rowTestCallModal.routing.provider,
+                inboundOutbound: rowTestCallModal.direction === "outbound" ? "Outbound" : "Inbound",
+                priority: rowTestCallModal.routing.priority,
+                processes: rowTestCallModal.routing.processes,
+                isTest: Boolean(rowTestCallModal.routing.isTest),
+                status: rowTestCallModal.routing.status,
+              }
               : null
           }
           onClose={() => setRowTestCallModal(null)}
@@ -10125,7 +10101,7 @@ export default function Settings() {
             : `Configure ${selectedIntegration?.name || "Provider"}`}
           headerRight={
             selectedIntegration &&
-            getFeatureUpgradeContent(selectedIntegration.id, selectedIntegration.name) ? (
+              getFeatureUpgradeContent(selectedIntegration.id, selectedIntegration.name) ? (
               <HowItWorksButton
                 label={`How ${selectedIntegration.name} Works`}
                 onClick={() => {

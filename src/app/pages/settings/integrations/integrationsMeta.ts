@@ -7,7 +7,8 @@ export type MarketplaceCategoryId =
   | "ehr"
   | "crm"
   | "marketing"
-  | "ad-marketing";
+  | "ad-marketing"
+  | "medical-compliances";
 
 export const RECOMMENDED_INTEGRATION_IDS: readonly string[] = [
   "cliniko",
@@ -27,6 +28,7 @@ export const CATEGORY_DEFINITIONS: {
   { id: "crm", label: "CRM / Data Source", subtitle: "Leads, deals and contacts" },
   { id: "marketing", label: "Messenger", subtitle: "WhatsApp, Facebook, Instagram, SMS & Email" },
   { id: "ad-marketing", label: "Marketing", subtitle: "Facebook, Instagram and Google Ads lead forms" },
+  { id: "medical-compliances", label: "Medical Compliances", subtitle: "National health registries and ABDM" },
 ];
 
 export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
@@ -36,6 +38,7 @@ export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, s
   crm: "CRM / Data Source",
   marketing: "Messenger",
   "ad-marketing": "Marketing",
+  "medical-compliances": "Medical Compliances",
 };
 
 export type AuthKind = "key" | "oauth" | "login" | "smtp";
@@ -106,6 +109,9 @@ export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
   "facebook-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "f", color: "#1877F2" },
   "instagram-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "IG", color: "#E1306C" },
   "google-ads-leads": { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "webhook", letter: "G", color: "#4285F4" },
+
+  // Medical Compliances
+  abdm: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "AB", color: "#0F766E" },
 };
 
 export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
@@ -121,6 +127,8 @@ export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all"
     "Connect WhatsApp Business, Facebook Messenger, Instagram Messenger, SMS, and Email to message patients, send approved templates, and hand conversations to an AI agent or your team.",
   "ad-marketing":
     "Respond to new ad leads while they are still warm. Pull leads from Facebook, Instagram, and Google Ads lead forms and trigger instant AI calls, WhatsApp, SMS, or tasks.",
+  "medical-compliances":
+    "Connect national health registries and compliance frameworks like ABDM (Ayushman Bharat Digital Mission) for ABHA verification, HFR facilities, and Scan & Share QR.",
 };
 
 export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
@@ -156,6 +164,10 @@ export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
     { id: "mkt.leads", label: "Pull leads from ad forms", description: "Capture Facebook, Instagram, and Google Ads lead form submissions in real time.", direction: "inbound" },
     { id: "mkt.outreach", label: "Message new leads within minutes", description: "Trigger AI voice calls, WhatsApp, SMS, or follow-up tasks automatically.", direction: "outbound" },
     { id: "mkt.attribution", label: "Full ad attribution", description: "Record campaign, ad set, ad, form, and consent on every contact.", direction: "inbound" },
+  ],
+  "medical-compliances": [
+    { id: "abdm.abha", label: "ABHA creation & verification", description: "Create or verify ABHA health IDs during contact onboarding or on existing records.", direction: "two-way" },
+    { id: "abdm.hfr", label: "HFR facility & Scan & Share QR", description: "Map organization locations to HFR facility IDs and generate Scan & Share counter QRs.", direction: "outbound" },
   ],
 };
 

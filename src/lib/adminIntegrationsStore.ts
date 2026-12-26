@@ -100,6 +100,8 @@ export const ADMIN_INTEGRATIONS_CATALOG: AdminCatalogIntegrationItem[] = [
   { id: "facebook-leads", name: "Facebook Lead Ads", description: "Sync Facebook Instant Form leads directly to Contacts", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "OAuth (one click)", syncLabel: "Real-time" },
   { id: "instagram-leads", name: "Instagram Lead Ads", description: "Sync Instagram Instant Form leads directly to Contacts", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "OAuth (one click)", syncLabel: "Real-time" },
   { id: "google-ads-leads", name: "Google Ads", description: "Receive Google Ads lead form submissions via webhook", category: "ad-marketing", categoryLabel: CATEGORY_LABEL_MAP["ad-marketing"], authLabel: "Webhook key", syncLabel: "Real-time" },
+  // Medical Compliances
+  { id: "abdm", name: "ABDM", description: "Ayushman Bharat Digital Mission — ABHA verification, HFR facilities, and Scan & Share QR", category: "medical-compliances", categoryLabel: CATEGORY_LABEL_MAP["medical-compliances"], authLabel: "HFR / Sandbox", syncLabel: "Two-way sync" },
 ];
 
 const STORAGE_KEY = "mantra_admin_integrations_status_v1";

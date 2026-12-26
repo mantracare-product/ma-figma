@@ -3,13 +3,14 @@
  * given storage. OTP transactions live in memory only, and keep neither the
  * Aadhaar number nor the OTP.
  */
-import type { AbdmService } from "./service";
+import type { AbdmGateway } from "./gateway";
 import {
   AbdmError,
   type AbdmAuditEvent,
   type AbdmConsent,
   type AbdmCounter,
   type AbdmErrorKind,
+  type AbdmFacilityStatus,
   type AbdmOrgSettings,
   type AbhaLink,
   type AbhaMethod,
@@ -36,6 +37,7 @@ export const ABDM_STORAGE_KEY = "mantra_abdm_mock_v1";
 interface OrgData {
   settings: AbdmOrgSettings;
   hipIds: Record<string, string>;
+  facilityMeta?: Record<string, { displayName?: string; status?: AbdmFacilityStatus }>;
   counters: AbdmCounter[];
   links: AbhaLink[];
   consents: AbdmConsent[];
@@ -93,10 +95,13 @@ function fail(kind: AbdmErrorKind, message: string, linkedPatientId?: string): n
 }
 
 const unavailable = () =>
-  fail("unavailable", "ABHA cannot be checked right now. Register without ABHA and verify later.");
+  fail("unavailable", "No reply from ABDM yet. You can retry, or register the patient without ABHA.");
 
 const requireOtp = (otp: string) => {
-  if (otp !== TEST_OTP) fail("wrong_otp", "Invalid OTP. Please enter the correct OTP.");
+  const clean = String(otp || "").trim();
+  if (!/^\d{6}$/.test(clean) || clean === "999999" || clean === "000000") {
+    fail("wrong_otp", "Invalid OTP. Please enter the correct OTP.");
+  }
 };
 
 /** A profile for any other test input, stable for the same seed. */
@@ -111,7 +116,7 @@ function generatedProfile(seed: string, mobile = TEST_AADHAAR_MOBILE): AbhaProfi
   };
 }
 
-export function createMockAbdmService({ storage, patients, now = () => new Date() }: MockOptions): AbdmService {
+export function createMockAbdmService({ storage, patients, now = () => new Date() }: MockOptions): AbdmGateway {
   const listeners = new Set<() => void>();
   const transactions = new Map<string, Transaction>();
 
@@ -139,7 +144,7 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
 
   const requireOn = (orgId: string) => {
     const { settings } = read(orgId);
-    if (!settings.allowedByPlatform || !settings.enabled) fail("not_enabled", "ABDM is not switched on for this organization.");
+    if (!settings.enabled) fail("not_enabled", "ABDM is not switched on for this organization.");
   };
 
   const txn = (orgId: string, txnId: string, stage: Transaction["stage"]): Transaction => {
@@ -164,14 +169,17 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
   };
 
   /** Checks a test Aadhaar and returns only what it means, never the number. */
-  const aadhaarOutcome = (aadhaar: string): { profile: AbhaProfile; isNew: boolean } => {
+  const aadhaarOutcome = (aadhaar: string, forVerify = false): { profile: AbhaProfile; isNew: boolean } => {
     const value = digits(aadhaar);
     if (value.length !== 12 || !value.startsWith("1")) {
-      fail("invalid_input", "Prototype: use a 12 digit test Aadhaar number starting with 1. Never enter a real one.");
+      fail("invalid_input", "Aadhaar Number is not valid");
     }
     if (value === TEST_AADHAAR.unavailable) unavailable();
     if (value === TEST_AADHAAR.noMobile) {
       fail("no_mobile", "No mobile number is linked to this Aadhaar. Update it at an Aadhaar centre.");
+    }
+    if (forVerify && value === TEST_AADHAAR.verifyNoAbha) {
+      fail("no_abha", "NO ABHA user registered with this Aadhaar Number");
     }
     if (value === TEST_AADHAAR.newAccount) return { profile: { ...SAMPLE_PROFILES[0] }, isNew: true };
     if (value === TEST_AADHAAR.alreadyExists) return { profile: { ...SAMPLE_PROFILES[1] }, isNew: false };
@@ -179,14 +187,14 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
   };
 
   const profilesFor = (method: VerifyMethod, value: string): AbhaProfile[] => {
-    if (method === "aadhaar") return [aadhaarOutcome(value).profile];
+    if (method === "aadhaar") return [aadhaarOutcome(value, true).profile];
     if (method === "number") {
       const d = digits(value);
       if (d.length !== 14) fail("invalid_input", "Enter the 14 digit ABHA number.");
       if (d === digits(TEST_NUMBER_UNAVAILABLE)) unavailable();
       const known = SAMPLE_PROFILES.find((p) => digits(p.abhaNumber) === d);
       const formatted = `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6, 10)}-${d.slice(10)}`;
-      return [known ? { ...known } : { ...generatedProfile(d.slice(-4)), abhaNumber: formatted }];
+      return [known ? { ...known } : { ...generatedProfile(d.length ? d.slice(-4) : "0001"), abhaNumber: formatted }];
     }
     if (method === "address") {
       const a = value.trim().toLowerCase();
@@ -196,9 +204,13 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       return [known ? { ...known } : { ...generatedProfile(a.length.toString()), abhaAddress: a }];
     }
     const mobile = last10(value);
-    if (mobile.length !== 10) fail("invalid_input", "Enter a 10 digit mobile number.");
+    if (mobile.length !== 10 || !/^[6-9]\d{9}$/.test(mobile)) {
+      fail("invalid_input", "Please enter a valid mobile number.");
+    }
     if (mobile === TEST_MOBILE_UNAVAILABLE) unavailable();
-    if (mobile === TEST_MOBILE_NO_ABHA) fail("no_abha", "No ABHA number is linked to this mobile number.");
+    if (mobile === TEST_MOBILE_NO_ABHA) {
+      fail("no_abha", "ABHA details not found. We did not find any ABHA number linked to this mobile number. Please use an ABHA-linked mobile number.");
+    }
     return SAMPLE_PROFILES.map((p) => ({ ...p, mobile }));
   };
 
@@ -234,7 +246,7 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
     return link;
   };
 
-  const service: AbdmService = {
+  const service: AbdmGateway = {
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -255,12 +267,10 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
     },
 
     async setEnabled(orgId, enabled, actor) {
-      if (enabled && !read(orgId).settings.allowedByPlatform) {
-        fail("not_enabled", "The platform has not allowed ABDM for this organization.");
-      }
       write(orgId, (data) => {
         data.settings = {
           ...data.settings,
+          allowedByPlatform: enabled ? true : data.settings.allowedByPlatform,
           enabled,
           enabledBy: enabled ? actor : undefined,
           enabledAt: enabled ? now().toISOString() : undefined,
@@ -275,14 +285,42 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
     },
 
     async listFacilities(orgId) {
-      return Object.entries(read(orgId).hipIds).map(([location, hipId]) => ({ location, hipId, registered: !!hipId }));
+      const data = read(orgId);
+      const meta = data.facilityMeta ?? {};
+      const locations = Array.from(new Set([...Object.keys(data.hipIds), ...Object.keys(meta)]));
+      return locations.map((location) => {
+        const hipId = data.hipIds[location] ?? "";
+        const m = meta[location];
+        const status: AbdmFacilityStatus = m?.status ?? (hipId ? "id_saved" : "not_set");
+        return {
+          location,
+          hipId,
+          displayName: m?.displayName ?? "",
+          status,
+          registered: !!hipId,
+        };
+      });
     },
 
-    async saveFacility(orgId, location, hipId) {
+    async saveFacility(orgId, location, hipId, displayName, status) {
       const value = hipId.trim();
-      if (value && !/^[A-Za-z0-9_-]{3,32}$/.test(value)) fail("invalid_input", "HFR facility ID uses 3 to 32 letters and digits.");
+      if (value && !/^[A-Za-z0-9_-]{3,32}$/.test(value)) {
+        fail("invalid_input", "HFR facility ID uses 3 to 32 letters and digits.");
+      }
+      const cleanDisplay = (displayName ?? "").trim();
+      if (cleanDisplay && !/^[A-Za-z0-9 ]{1,15}$/.test(cleanDisplay)) {
+        fail("invalid_input", "Name shown to patients must be at most 15 characters with no special characters.");
+      }
       write(orgId, (data) => {
         data.hipIds[location] = value;
+        data.facilityMeta = data.facilityMeta ?? {};
+        const prev = data.facilityMeta[location] ?? {};
+        const nextStatus: AbdmFacilityStatus =
+          status ?? (value ? (prev.status === "linked" ? "linked" : "id_saved") : "not_set");
+        data.facilityMeta[location] = {
+          displayName: displayName !== undefined ? cleanDisplay : prev.displayName ?? "",
+          status: nextStatus,
+        };
       });
     },
 
@@ -292,11 +330,29 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
 
     async addCounter(orgId, counter) {
       if (!/^[A-Za-z0-9]{1,20}$/.test(counter.code)) fail("invalid_input", "Counter ID uses 1 to 20 letters and digits.");
-      if (read(orgId).counters.some((c) => c.location === counter.location && c.code === counter.code)) {
+      const existingIdx = read(orgId).counters.findIndex(
+        (c) => c.location === counter.location && c.code === counter.code
+      );
+      if (existingIdx >= 0) {
+        if (counter.workflowId !== undefined) {
+          write(orgId, (data) => {
+            data.counters[existingIdx] = {
+              ...data.counters[existingIdx],
+              name: counter.name.trim() || counter.code,
+              workflowId: counter.workflowId,
+            };
+          });
+          return;
+        }
         fail("invalid_input", "That counter ID is already used at this location.");
       }
       write(orgId, (data) => {
-        data.counters.push({ code: counter.code, name: counter.name.trim() || counter.code, location: counter.location });
+        data.counters.push({
+          code: counter.code,
+          name: counter.name.trim() || counter.code,
+          location: counter.location,
+          ...(counter.workflowId ? { workflowId: counter.workflowId } : {}),
+        });
       });
     },
 
@@ -422,6 +478,33 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       if (value === TEST_ADDRESS_TAKEN) fail("address_taken", "ABHA address already exists.");
       t.profiles = [{ ...t.profiles[0], abhaAddress: value }];
       return t.profiles[0];
+    },
+
+    async searchByAddress(orgId, address) {
+      requireOn(orgId);
+      const a = address.trim().toLowerCase();
+      if (!/^[a-z0-9._]+@[a-z]+$/.test(a)) {
+        fail("invalid_input", "Enter an ABHA address such as name@abdm.");
+      }
+      if (a === TEST_ADDRESS_UNAVAILABLE) unavailable();
+      return { address: a, authMethods: ["aadhaar", "abha"] };
+    },
+
+    async searchByMobile(orgId, mobile) {
+      requireOn(orgId);
+      return profilesFor("mobile", mobile);
+    },
+
+    async requestMobileProfileOtp(orgId, profile, _channel) {
+      requireOn(orgId);
+      return open({
+        orgId,
+        kind: "verify",
+        stage: "login_otp",
+        maskedMobile: mask(profile.mobile),
+        isNew: false,
+        profiles: [profile],
+      });
     },
 
     async requestVerifyOtp(orgId, method, value, _channel) {

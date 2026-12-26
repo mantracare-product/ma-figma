@@ -46,7 +46,9 @@ import {
   Grid3X3,
   Building2,
   Users,
+  Download,
 } from "lucide-react";
+import { Modal } from "../ui/Modal";
 import { toast } from "sonner";
 import { useAuth } from "../../context/AuthContext";
 import { useFieldRegistry, FieldDefinition, SectionDefinition, FieldModule, isFieldMatchingOrg, isSectionMatchingOrg, isProcessMatchingAssignment, SectionPermissions, ScopingRule, CURRENCY_SYMBOLS, FIELD_REGISTRY_EVENT, SECTION_REGISTRY_EVENT } from "../../context/FieldRegistryContext";
@@ -859,6 +861,7 @@ export default function DraggableOverviewSections({
 
   // Edit field modal state
   const [editingFieldDef, setEditingFieldDef] = useState<FieldDefinition | null>(null);
+  const [previewMediaField, setPreviewMediaField] = useState<{ label: string; fileName: string; fileUrl?: string } | null>(null);
 
   // Add section modal state
   const [addSectionModalOpen, setAddSectionModalOpen] = useState(false);
@@ -1267,6 +1270,46 @@ export default function DraggableOverviewSections({
           </div>
 
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            {regField?.inputType === "file" && Boolean(rawVal) && (() => {
+              const fileMeta =
+                typeof rawVal === "object" && rawVal !== null
+                  ? {
+                      fileName: String((rawVal as any).fileName || (rawVal as any).name || "Attachment"),
+                      fileUrl: ((rawVal as any).dataUrl || (rawVal as any).url || "") as string,
+                    }
+                  : {
+                      fileName: String(rawVal).startsWith("data:") ? `${label}.svg` : String(rawVal),
+                      fileUrl: String(rawVal).startsWith("data:") || String(rawVal).startsWith("http") ? String(rawVal) : "",
+                    };
+              return (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPreviewMediaField({ label, fileName: fileMeta.fileName, fileUrl: fileMeta.fileUrl || undefined });
+                    }}
+                    className="p-0.5 text-fg-faint hover:text-primary-fg-600 rounded transition-colors cursor-pointer"
+                    title="View attachment"
+                    aria-label="View attachment"
+                  >
+                    <Eye className="w-3 h-3" />
+                  </button>
+                  {fileMeta.fileUrl && (
+                    <a
+                      href={fileMeta.fileUrl}
+                      download={fileMeta.fileName}
+                      onClick={(e) => e.stopPropagation()}
+                      className="p-0.5 text-fg-faint hover:text-primary-fg-600 rounded transition-colors cursor-pointer"
+                      title="Download attachment"
+                      aria-label="Download attachment"
+                    >
+                      <Download className="w-3 h-3" />
+                    </a>
+                  )}
+                </>
+              );
+            })()}
             {regField && (
               <div className="relative">
                 <button
@@ -2364,10 +2407,28 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField?.inputType === "file" ? (
           /* ── File / Attachment Field ── */
-          <div className="border-2 border-dashed border-line rounded-xl p-3 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-all text-center cursor-pointer">
+          <div
+            onClick={() => {
+              if (!rawVal) return;
+              const fileMeta =
+                typeof rawVal === "object" && rawVal !== null
+                  ? {
+                      fileName: String((rawVal as any).fileName || (rawVal as any).name || "Attachment"),
+                      fileUrl: ((rawVal as any).dataUrl || (rawVal as any).url || "") as string,
+                    }
+                  : {
+                      fileName: String(rawVal).startsWith("data:") ? `${label}.svg` : String(rawVal),
+                      fileUrl: String(rawVal).startsWith("data:") || String(rawVal).startsWith("http") ? String(rawVal) : "",
+                    };
+              setPreviewMediaField({ label, fileName: fileMeta.fileName, fileUrl: fileMeta.fileUrl || undefined });
+            }}
+            className="border-2 border-dashed border-line rounded-xl p-3 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-all text-center cursor-pointer"
+          >
             <Paperclip className="w-4 h-4 text-fg-subtle mx-auto mb-1" />
             <p className="text-xs font-semibold text-fg-tertiary">
-              {rawVal || `Upload ${label.toLowerCase()}`}
+              {typeof rawVal === "object" && rawVal !== null
+                ? String((rawVal as any).fileName || (rawVal as any).name || `Upload ${label.toLowerCase()}`)
+                : rawVal || `Upload ${label.toLowerCase()}`}
             </p>
             <p className="text-[10px] text-fg-subtle mt-0.5">
               {regField.mediaConfig?.acceptedFormats && regField.mediaConfig.acceptedFormats.length > 0
@@ -2907,6 +2968,63 @@ export default function DraggableOverviewSections({
       )}
 
       {/* ── Customize Layout Modal ────────────────────────────────────────── */}
+      {previewMediaField && (
+        <Modal
+          isOpen={true}
+          onClose={() => setPreviewMediaField(null)}
+          title={previewMediaField.label}
+          maxWidth="lg"
+          zIndex={10020}
+        >
+          <div className="p-5 space-y-4">
+            {previewMediaField.fileUrl ? (
+              previewMediaField.fileUrl.startsWith("data:image") ||
+              /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(previewMediaField.fileName) ? (
+                <div className="border border-line rounded-xl p-3 bg-surface-subtle flex items-center justify-center">
+                  <img
+                    src={previewMediaField.fileUrl}
+                    alt={previewMediaField.fileName}
+                    className="max-w-full max-h-[60vh] object-contain rounded-lg"
+                  />
+                </div>
+              ) : (
+                <iframe
+                  src={previewMediaField.fileUrl}
+                  title={previewMediaField.fileName}
+                  className="w-full h-[60vh] border border-line rounded-xl bg-white"
+                />
+              )
+            ) : (
+              <div className="border border-line rounded-xl p-6 bg-surface-subtle text-center space-y-1">
+                <FileText className="w-8 h-8 text-fg-muted mx-auto" />
+                <p className="text-sm font-semibold text-fg">{previewMediaField.fileName}</p>
+                <p className="text-xs text-fg-muted">
+                  Verified document record attached to this profile.
+                </p>
+              </div>
+            )}
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
+              {previewMediaField.fileUrl && (
+                <a
+                  href={previewMediaField.fileUrl}
+                  download={previewMediaField.fileName}
+                  className="h-9 px-4 rounded-lg bg-primary text-fg-on-emphasis text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setPreviewMediaField(null)}
+                className="h-9 px-4 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {customizeSection && (
         <CustomizeLayoutModal
           isOpen={true}
