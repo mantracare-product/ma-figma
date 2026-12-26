@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, useLocation } from "react-router";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import MainLayout from "./components/layout/MainLayout";
 import AdminLayout from "./components/layout/AdminLayout";
+import AbdmQueue from "./pages/AbdmQueue";
 import SettingsGuard from "./components/auth/SettingsGuard";
 import Login from "./pages/auth/Login";
 import PageContentLoader from "./components/layout/PageContentLoader";
@@ -269,6 +270,7 @@ export const router = createBrowserRouter([
               { path: ":id", Component: ClientProfile }
             ]
           },
+          { path: "queue", Component: AbdmQueue },
           { path: "call-logs", Component: CallLogs },
           { path: "call-logs/:id", Component: CallDetails },
           { path: "calls", Component: CallLogs },

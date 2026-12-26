@@ -26,6 +26,24 @@ export const CONSENT_PLACEHOLDER =
   "PLACEHOLDER - NOT THE ABDM CONSENT TEXT. The approved consent wording for ABHA creation " +
   "(code abha-enrollment, version 1.4) must replace this before any real use.";
 
+/** For the scan simulator: a profile that looks like an existing record, to exercise match review. */
+export function profileMatching(record: { id: string; name: string; phone?: string; gender?: string }): AbhaProfile {
+  const tail = record.id.replace(/\D/g, "").padStart(4, "0").slice(-4);
+  const gender = /^f/i.test(record.gender ?? "") ? "F" : /^m/i.test(record.gender ?? "") ? "M" : "O";
+  return {
+    abhaNumber: `91-2222-2222-${tail}`,
+    abhaAddress: `match.${tail}@abdm`,
+    name: record.name,
+    gender,
+    dateOfBirth: "1990-01-01",
+    mobile: (record.phone ?? "").replace(/\D/g, "").slice(-10),
+    address: "3 Sample Lane",
+    district: "Pune",
+    state: "Maharashtra",
+    pinCode: "411001",
+  };
+}
+
 export const SAMPLE_PROFILES: AbhaProfile[] = [
   {
     abhaNumber: "91-0000-0000-0001",
