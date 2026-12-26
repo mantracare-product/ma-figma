@@ -49,6 +49,8 @@ import { getActivityForProcess, getActivityForClient } from "../../lib/activityL
 import { ACTIVITY_ENGINE_EVENT } from "../../lib/activityEngine";
 import { CLIENTS_STORE_EVENT, ClientProcessStage } from "../../lib/clientProcessState";
 import { useClients, getStoredClients, saveStoredClients, findClientsByPhone } from "../../lib/clientsStore";
+import { useAbdm } from "../../lib/abdm/useAbdm";
+import AbhaSection, { ABHA_LOCKED_KEYS, useAbhaLink } from "../components/abdm/AbhaSection";
 import DuplicatePhoneModal from "../components/clients/DuplicatePhoneModal";
 import { useInvoices } from "../context/InvoiceContext";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
@@ -942,7 +944,28 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     dynamicFieldValues,
   ]);
 
+  const abdmState = useAbdm();
+  const abhaLink = useAbhaLink(abdmState.on, abdmState.orgId, client?.id);
+  const showAbha =
+    abdmState.on && !!client && client.id !== "new" && !/^(supplier|vendor)$/i.test(clientContactType || "");
+
+  // ABHA linking writes to the store, so bring the values this page holds up to date.
+  const refreshFromAbha = () => {
+    const fresh: any = getStoredClients().find((c) => c.id === client?.id);
+    if (!fresh) return;
+    setClientName(fresh.name || "");
+    setClientPhone(fresh.phone || "");
+    setDynamicFieldValues((prev) => {
+      const next = { ...prev };
+      ["gender", "dateOfBirth", "address", "district", "state", "pinCode", "abhaVerifyLater"].forEach((k) => {
+        if (fresh[k] !== undefined) next[k] = fresh[k];
+      });
+      return next;
+    });
+  };
+
   const handleFieldValueChange = (key: string, val: any) => {
+    if (abhaLink && ABHA_LOCKED_KEYS.includes(key)) return;
     if (key === "name") setClientName(val);
     else if (key === "contact_type" || key === "contactType") setClientContactType(val);
     else if (key === "email") setClientEmail(val);
@@ -2869,7 +2892,17 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             <div className="flex flex-col lg:flex-row gap-6 items-start relative">
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
+                {showAbha && (
+                  <AbhaSection
+                    orgId={abdmState.orgId}
+                    patient={client as any}
+                    records={clients}
+                    verifyLater={!!(client as any).abhaVerifyLater}
+                    onRecordChanged={refreshFromAbha}
+                  />
+                )}
                 <DraggableOverviewSections
+                  readOnlyKeys={abhaLink ? ABHA_LOCKED_KEYS : undefined}
                   mode="client"
                   client={client}
                   sections={clientSections}
