@@ -48,6 +48,7 @@ import { useAbdm } from "../../lib/abdm/useAbdm";
 import { abdm, nextPatientId } from "../../lib/abdm";
 import { AbhaStep, AbdmPatientFields, emptyAbhaDraft, type AbhaDraft } from "../components/abdm/AbhaStep";
 import CreateAbhaDrawer from "../components/abdm/CreateAbhaDrawer";
+import VerifyAbhaDrawer from "../components/abdm/VerifyAbhaDrawer";
 import type { AbhaResultContext } from "../components/abdm/AbhaResult";
 import { recordFieldsFrom } from "../../lib/abdm/compare";
 import AddToSidebarModal from "../components/layout/AddToSidebarModal";
@@ -3212,6 +3213,10 @@ export default function Clients() {
               onClose={() => setAbhaDrawer(null)}
               onSkipCreated={() => setAbha((d) => ({ ...d, skipped: true, verifyLater: true }))}
             />
+          )}
+
+          {abdmState.on && abhaDrawer === "verify" && (
+            <VerifyAbhaDrawer context={abhaContext()} onClose={() => setAbhaDrawer(null)} onCreate={() => setAbhaDrawer("create")} />
           )}
 
           {/* Add Contact Modal */}
