@@ -43,6 +43,10 @@ import { TableActivityCell } from "../components/activity/TableActivityCell";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import type { ShareChannel } from "../components/webform/shareTypes";
 import { useSidebarMenu } from "../context/SidebarMenuContext";
+import { useAuth } from "../context/AuthContext";
+import { useAbdm } from "../../lib/abdm/useAbdm";
+import { abdm, nextPatientId } from "../../lib/abdm";
+import { AbhaStep, AbdmPatientFields, emptyAbhaDraft, type AbhaDraft } from "../components/abdm/AbhaStep";
 import AddToSidebarModal from "../components/layout/AddToSidebarModal";
 import ClientProfile from "./ClientProfile";
 
@@ -188,6 +192,15 @@ export default function Clients() {
   }, [clients, contactCategories]);
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const abdmState = useAbdm();
+  const { user: abdmUser } = useAuth();
+  const [abha, setAbha] = useState<AbhaDraft>(emptyAbhaDraft);
+  const [abhaDrawer, setAbhaDrawer] = useState<"create" | "verify" | null>(null);
+  useEffect(() => {
+    // An ABHA chosen for one organization must not carry over to another.
+    setAbha(emptyAbhaDraft);
+    setAbhaDrawer(null);
+  }, [abdmState.orgId]);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showImportHowItWorks, setShowImportHowItWorks] = useState(false);
   const entityType = "clients";
@@ -939,7 +952,8 @@ export default function Clients() {
       )
     );
 
-    const generatedId = `CL-${String(Date.now()).slice(-4)}`;
+    // An ABHA link depends on the ID being unique, so ABDM organizations number records in order.
+    const generatedId = abdmState.on ? nextPatientId(clients) : `CL-${String(Date.now()).slice(-4)}`;
 
     const client: Client = {
       id: generatedId,
@@ -964,6 +978,17 @@ export default function Clients() {
         ? {
           relatedToPrimaryPhone: true,
           primaryPhoneRelation: primaryPhoneRelation || "Family Member",
+        }
+        : {}),
+      ...(abdmState.on
+        ? {
+          gender: abha.gender || undefined,
+          dateOfBirth: abha.dateOfBirth || undefined,
+          address: abha.address || undefined,
+          district: abha.district || undefined,
+          state: abha.state || undefined,
+          pinCode: abha.pinCode || undefined,
+          abhaVerifyLater: abha.verifyLater || undefined,
         }
         : {}),
     } as Client;
@@ -1027,6 +1052,13 @@ export default function Clients() {
     });
     setShowAdditionalDetails(false);
     setShowAddModal(false);
+
+    if (abdmState.on && abha.choice) {
+      abdm
+        .linkAbha(abdmState.orgId, client.id, abha.choice.profile, abha.choice.method, abdmUser?.name ?? "Staff")
+        .catch((error) => toast.error(`Contact saved, but ABHA was not linked. ${error.message}`));
+    }
+    setAbha(emptyAbhaDraft);
 
     toast.success("Contact added successfully");
   };
@@ -3141,6 +3173,7 @@ export default function Clients() {
           <Modal
             isOpen={showAddModal}
             onClose={() => {
+              if (abhaDrawer) return;
               setShowAddModal(false);
               setShowAdditionalDetails(false);
             }}
@@ -3167,6 +3200,15 @@ export default function Clients() {
             }
           >
             <div className="space-y-6">
+              {abdmState.on && (
+                <AbhaStep
+                  draft={abha}
+                  onCreate={() => setAbhaDrawer("create")}
+                  onVerify={() => setAbhaDrawer("verify")}
+                  onSkip={(skipped) => setAbha((d) => ({ ...d, skipped, verifyLater: skipped && d.verifyLater }))}
+                  onRemove={() => setAbha(emptyAbhaDraft)}
+                />
+              )}
               {/* Section 1: Contact Information (Primary) */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
@@ -3187,6 +3229,8 @@ export default function Clients() {
                       value={newClient.name}
                       onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
                       placeholder="Enter contact name"
+                      readOnly={abdmState.on && !!abha.choice}
+                      title={abdmState.on && abha.choice ? "Filled from ABHA, locked" : undefined}
                       className="w-full px-4 py-3 bg-input-background border-2 border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
@@ -3251,6 +3295,8 @@ export default function Clients() {
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
+
+                  {abdmState.on && <AbdmPatientFields draft={abha} onChange={(patch) => setAbha((d) => ({ ...d, ...patch }))} />}
                 </div>
               </div>
 
