@@ -1,5 +1,8 @@
 /** Connects the mock to the app's browser patient store. A real backend owns this. */
 import { getStoredClientsForOrg, getStoredClients, saveStoredClients, type Client } from "../clientsStore";
+import { initialClients as canonicalClients } from "../../data/canonicalClients";
+import { getStoredCallLogs } from "../processLogsStore";
+import { getAbdmTargetCategories } from "./index";
 import { ABDM_STORAGE_KEY } from "./mockService";
 import type { AbhaProfile, PatientDirectory } from "./types";
 
@@ -16,9 +19,15 @@ function linkedIds(): string[] {
 }
 
 export function nextPatientId(existing: Array<{ id: string }>, reserved: string[] = linkedIds()): string {
-  const max = [...existing.map((c) => c.id), ...reserved].reduce(
+  const allIds = [
+    ...existing.map((c) => c.id),
+    ...canonicalClients.map((c) => c.id),
+    ...getStoredCallLogs().map((l) => l.clientId),
+    ...reserved,
+  ];
+  const max = allIds.reduce(
     (m, id) => Math.max(m, Number(/^CL-(\d+)$/i.exec(id ?? "")?.[1] ?? 0)),
-    30
+    100
   );
   return `CL-${String(max + 1).padStart(3, "0")}`;
 }
@@ -29,9 +38,11 @@ export function updateClientRecord(patientId: string, patch: Partial<Client>): v
 
 export const clientDirectory: PatientDirectory = {
   list: (orgId) => getStoredClientsForOrg(orgId),
-  createFromAbha(_orgId: string, profile: AbhaProfile) {
+  createFromAbha(orgId: string, profile: AbhaProfile) {
     // The queue only runs for the active organization, which is what the store saves to.
     const clients = getStoredClients();
+    const rawCat = getAbdmTargetCategories(orgId)[0] ?? "Patient";
+    const contactType = rawCat === "Patient" || rawCat === "Patients" ? "Client" : rawCat;
     const client: Client = {
       id: nextPatientId(clients),
       name: profile.name,
@@ -40,8 +51,10 @@ export const clientDirectory: PatientDirectory = {
       country: "IN",
       countryCode: "+91",
       countryFlag: "🇮🇳",
-      processes: ["Patient Intake"],
-      stage: "Initial Contact",
+      contactType,
+      contact_type: contactType,
+      processes: ["Patient Encounter"],
+      stage: "Client Checked In",
       lastContact: new Date().toISOString().split("T")[0],
       status: "Active",
       source: "ABHA Scan and Share",
@@ -51,6 +64,9 @@ export const clientDirectory: PatientDirectory = {
       district: profile.district,
       state: profile.state,
       pinCode: profile.pinCode,
+      abhaNumber: profile.abhaNumber,
+      abhaAddress: profile.abhaAddress,
+      abhaStatus: "Linked",
     };
     saveStoredClients([client, ...clients]);
     return client.id;

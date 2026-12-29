@@ -16,7 +16,16 @@ const storage: MockStorage =
     : { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => void memory.set(k, v) };
 
 /** Swap this one line for a backend client when it exists. */
-export const abdm: AbdmGateway = createMockAbdmService({ storage, patients: clientDirectory });
+export const abdm: AbdmGateway = createMockAbdmService({
+  storage,
+  patients: clientDirectory,
+  // Testing aid: set mantra_abdm_clock_offset_min (minutes) in local storage to move the mock's clock,
+  // for example 61 to see a Scan and Share token expire.
+  now: () => {
+    const offset = Number(storage.getItem("mantra_abdm_clock_offset_min") || 0);
+    return new Date(Date.now() + (Number.isFinite(offset) ? offset : 0) * 60_000);
+  },
+});
 
 export const isIndia = (country?: string) => /^(india|in)$/i.test((country ?? "").trim());
 

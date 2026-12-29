@@ -26,9 +26,6 @@ export default function AbhaCreatedStep({
         </div>
       )}
 
-      <p className="m-0 text-xs text-fg-muted">
-        Sample layout only. The product shows the card image exactly as ABDM returns it.
-      </p>
     </div>
   );
 }

@@ -7,6 +7,8 @@ interface AbhaConfirmStepProps {
   method: AbhaMethod;
   existingRecordMobile?: string;
   updateAbhaMobileDecision: "yes" | "no" | null;
+  /** Linking is blocked, so the mobile update is not offered. */
+  hideMobileUpdate?: boolean;
   onDecideMobileUpdate: (decision: "yes" | "no") => void;
 }
 
@@ -16,13 +18,13 @@ export default function AbhaConfirmStep({
   existingRecordMobile,
   updateAbhaMobileDecision,
   onDecideMobileUpdate,
+  hideMobileUpdate = false,
 }: AbhaConfirmStepProps) {
   const cleanRecordMobile = (existingRecordMobile || "").replace(/\D/g, "").slice(-10);
   const cleanAbhaMobile = (profile.mobile || "").replace(/\D/g, "").slice(-10);
   const mobileDiffers =
     Boolean(cleanRecordMobile) &&
-    cleanRecordMobile !== cleanAbhaMobile &&
-    method !== "address";
+    cleanRecordMobile !== cleanAbhaMobile;
 
   const rows = [
     { label: "Name", value: profile.name },
@@ -31,14 +33,26 @@ export default function AbhaConfirmStep({
     { label: "Date of birth", value: profile.dateOfBirth },
     { label: "Gender", value: GENDER_LABEL[profile.gender] || profile.gender },
     { label: "Mobile", value: `******${cleanAbhaMobile.slice(-4)}` },
+    ...(profile.address ? [{ label: "Address", value: profile.address }] : []),
+    ...(profile.district ? [{ label: "District", value: profile.district }] : []),
+    ...(profile.state ? [{ label: "State", value: profile.state }] : []),
+    ...(profile.pinCode ? [{ label: "Pin code", value: profile.pinCode }] : []),
   ];
 
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex gap-4 items-start">
-        <div className="w-[92px] h-[108px] shrink-0 border border-dashed border-slate-400 rounded-[14px] flex items-center justify-center text-xs text-fg-muted">
-          Photo
-        </div>
+        {profile.photo ? (
+          <img
+            src={profile.photo}
+            alt="ABHA profile"
+            className="w-[92px] h-[108px] shrink-0 rounded-[14px] object-cover border border-line"
+          />
+        ) : (
+          <div className="w-[92px] h-[108px] shrink-0 border border-dashed border-slate-400 rounded-[14px] flex items-center justify-center text-xs text-fg-muted">
+            Photo
+          </div>
+        )}
         <div className="flex-1 min-w-0">
           {rows.map((row) => (
             <div
@@ -52,11 +66,17 @@ export default function AbhaConfirmStep({
         </div>
       </div>
 
-      {mobileDiffers && (
+      {mobileDiffers && !hideMobileUpdate && (
         <div className="bg-[#fffbeb] text-[#92400e] border border-[#fde68a] rounded-[14px] px-4 py-3 text-[12.5px] leading-[1.5] flex items-center justify-between gap-3 flex-wrap">
           <span>
             The mobile in your record differs from the ABHA profile. Update the ABHA
             profile mobile?
+            {method === "address" && updateAbhaMobileDecision === "yes" && (
+              <>
+                {" "}
+                You will verify by ABHA number first, in this window.
+              </>
+            )}
           </span>
           <span className="inline-flex items-center gap-2 font-bold">
             <button

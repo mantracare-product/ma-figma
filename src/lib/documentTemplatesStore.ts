@@ -1,4 +1,5 @@
 import type { ScopingRule } from "../app/context/FieldRegistryContext";
+import { ABDM_RECORD_TYPES, getActiveAbdmOrgId } from "./abdm/recordTypesMapping";
 
 export type { ScopingRule };
 export type TemplateEntity = "client" | "process" | "appointment" | "invoice" | "claim";
@@ -31,7 +32,6 @@ export const DOCUMENT_CATEGORIES_EVENT = "documentCategories_updated";
 
 export const DEFAULT_TEMPLATE_CATEGORIES: string[] = [
   "Invoices",
-  "Prescription",
   "Session Notes",
   "Consent forms",
   "Patient Intake form",
@@ -865,18 +865,31 @@ export function getDefaultDocumentTemplate(entity: TemplateEntity = "invoice"): 
   return scoped[0] || templates[0] || null;
 }
 
+function isAbdmEnabledForActiveOrg(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const orgId = getActiveAbdmOrgId();
+    const raw = window.localStorage?.getItem("mantra_abdm_mock_v1");
+    if (!raw) return false;
+    const all = JSON.parse(raw) as Record<string, { settings?: { enabled?: boolean } }>;
+    return Boolean(all?.[orgId]?.settings?.enabled);
+  } catch {
+    return false;
+  }
+}
+
 export function getStoredTemplateCategories(): string[] {
+  const abhaCats = isAbdmEnabledForActiveOrg() ? [...ABDM_RECORD_TYPES] : [];
   try {
     const raw = sessionStorage.getItem("clientTemplateCategories");
     if (raw) {
       const parsed: string[] = JSON.parse(raw);
       const legacyToExclude = new Set(["identification", "contract", "financial"]);
       const filtered = parsed.filter((c) => !legacyToExclude.has(c.toLowerCase()));
-      const combined = Array.from(new Set([...DEFAULT_TEMPLATE_CATEGORIES, ...filtered]));
-      return combined;
+      return Array.from(new Set([...DEFAULT_TEMPLATE_CATEGORIES, ...abhaCats, ...filtered]));
     }
   } catch {}
-  return DEFAULT_TEMPLATE_CATEGORIES;
+  return Array.from(new Set([...DEFAULT_TEMPLATE_CATEGORIES, ...abhaCats]));
 }
 
 export function saveTemplateCategory(category: string): void {

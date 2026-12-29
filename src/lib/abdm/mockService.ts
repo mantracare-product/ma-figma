@@ -4,6 +4,15 @@
  * Aadhaar number nor the OTP.
  */
 import type { AbdmGateway } from "./gateway";
+import { createEncounter } from "../encountersStore";
+import { getStoredClients, saveStoredClients } from "../clientsStore";
+import { addProcessCallLog } from "../processLogsStore";
+import { getStoredProcesses } from "../useProcessStore";
+import {
+  processPatientShare,
+  resolveShareMatch,
+  type ShareVisitRecord,
+} from "./shareProcessor";
 import {
   AbdmError,
   type AbdmAuditEvent,
@@ -12,6 +21,7 @@ import {
   type AbdmErrorKind,
   type AbdmFacilityStatus,
   type AbdmOrgSettings,
+  type AbdmWorkflowRule,
   type AbhaLink,
   type AbhaMethod,
   type AbhaProfile,
@@ -37,13 +47,14 @@ export const ABDM_STORAGE_KEY = "mantra_abdm_mock_v1";
 interface OrgData {
   settings: AbdmOrgSettings;
   hipIds: Record<string, string>;
-  facilityMeta?: Record<string, { displayName?: string; status?: AbdmFacilityStatus }>;
+  facilityMeta?: Record<string, { displayName?: string; workflowId?: string; workflowRules?: AbdmWorkflowRule[]; status?: AbdmFacilityStatus }>;
   counters: AbdmCounter[];
   links: AbhaLink[];
   consents: AbdmConsent[];
   audit: AbdmAuditEvent[];
   unlinkRequests: { patientId: string; reason: string; actor: string; at: string }[];
   queue: QueueToken[];
+  visits?: ShareVisitRecord[];
 }
 
 interface Transaction {
@@ -78,6 +89,7 @@ const emptyOrg = (): OrgData => ({
   audit: [],
   unlinkRequests: [],
   queue: [],
+  visits: [],
 });
 
 const digits = (v: string) => (v || "").replace(/\D/g, "");
@@ -97,11 +109,33 @@ function fail(kind: AbdmErrorKind, message: string, linkedPatientId?: string): n
 const unavailable = () =>
   fail("unavailable", "No reply from ABDM yet. You can retry, or register the patient without ABHA.");
 
+/** Mock OTPs: 888888 is expired, 000000 and 999999 are wrong, any other six digits are right. */
+export const EXPIRED_TEST_OTP = "888888";
+
 const requireOtp = (otp: string) => {
   const clean = String(otp || "").trim();
+  if (clean === EXPIRED_TEST_OTP) {
+    fail("otp_expired", "OTP has expired. Please request a new OTP.");
+  }
   if (!/^\d{6}$/.test(clean) || clean === "999999" || clean === "000000") {
     fail("wrong_otp", "Invalid OTP. Please enter the correct OTP.");
   }
+};
+
+/** ABHA address rules: 8 to 18 characters, letters and digits, at most one dot and one underscore, not first or last. */
+export const isValidAbhaAddress = (value: string): boolean => {
+  const v = value.trim().toLowerCase();
+  if (!v.endsWith("@abdm")) return false;
+  const local = v.slice(0, -5);
+  return (
+    local.length >= 8 &&
+    local.length <= 18 &&
+    /^[a-z0-9._]+$/.test(local) &&
+    (local.match(/\./g) || []).length <= 1 &&
+    (local.match(/_/g) || []).length <= 1 &&
+    !/^[._]/.test(local) &&
+    !/[._]$/.test(local)
+  );
 };
 
 /** A profile for any other test input, stable for the same seed. */
@@ -292,17 +326,21 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
         const hipId = data.hipIds[location] ?? "";
         const m = meta[location];
         const status: AbdmFacilityStatus = m?.status ?? (hipId ? "id_saved" : "not_set");
+        const wfId = m?.workflowId ?? "";
+        const wfRules = m?.workflowRules ?? (wfId ? [{ processId: wfId, stageId: "" }] : []);
         return {
           location,
           hipId,
           displayName: m?.displayName ?? "",
+          workflowId: wfId,
+          workflowRules: wfRules,
           status,
           registered: !!hipId,
         };
       });
     },
 
-    async saveFacility(orgId, location, hipId, displayName, status) {
+    async saveFacility(orgId, location, hipId, displayName, status, workflowId, workflowRules) {
       const value = hipId.trim();
       if (value && !/^[A-Za-z0-9_-]{3,32}$/.test(value)) {
         fail("invalid_input", "HFR facility ID uses 3 to 32 letters and digits.");
@@ -317,8 +355,15 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
         const prev = data.facilityMeta[location] ?? {};
         const nextStatus: AbdmFacilityStatus =
           status ?? (value ? (prev.status === "linked" ? "linked" : "id_saved") : "not_set");
+        const resolvedRules = workflowRules !== undefined ? workflowRules : prev.workflowRules;
+        const resolvedWfId =
+          workflowId !== undefined
+            ? workflowId
+            : resolvedRules?.[0]?.processId ?? prev.workflowId ?? "";
         data.facilityMeta[location] = {
           displayName: displayName !== undefined ? cleanDisplay : prev.displayName ?? "",
+          workflowId: resolvedWfId,
+          workflowRules: resolvedRules,
           status: nextStatus,
         };
       });
@@ -352,13 +397,49 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
           name: counter.name.trim() || counter.code,
           location: counter.location,
           ...(counter.workflowId ? { workflowId: counter.workflowId } : {}),
+          ...(counter.workflowRules?.length ? { workflowRules: counter.workflowRules } : {}),
         });
+      });
+    },
+
+    async updateCounter(orgId, location, previousCode, counter) {
+      if (!/^[A-Za-z0-9]{1,20}$/.test(counter.code)) {
+        fail("invalid_input", "Counter ID uses 1 to 20 letters and digits.");
+      }
+      write(orgId, (data) => {
+        const duplicate = data.counters.some(
+          (c) =>
+            c.location === location &&
+            c.code.toLowerCase() === counter.code.toLowerCase() &&
+            c.code !== previousCode
+        );
+        if (duplicate) fail("invalid_input", "That counter ID is already used at this location.");
+        data.counters = data.counters.map((c) =>
+          c.location === location && c.code === previousCode
+            ? {
+                code: counter.code,
+                name: counter.name.trim() || counter.code,
+                location,
+                ...(counter.workflowId ? { workflowId: counter.workflowId } : {}),
+                ...(counter.workflowRules?.length ? { workflowRules: counter.workflowRules } : {}),
+              }
+            : c
+        );
+      });
+    },
+
+    async deleteCounter(orgId, location, code) {
+      write(orgId, (data) => {
+        data.counters = data.counters.filter(
+          (c) => !(c.location === location && c.code === code)
+        );
       });
     },
 
     async recordConsent(orgId, input) {
       requireOn(orgId);
       const consent: AbdmConsent = {
+        purpose: "enrolment",
         ...input,
         id: newId("con"),
         code: "abha-enrollment",
@@ -371,6 +452,18 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
         audit(data, input.staffName, "abha.consent", undefined, input.agreed ? "ok" : "declined");
       });
       return consent;
+    },
+
+    async linkConsent(orgId, consentId, patientId) {
+      write(orgId, (data) => {
+        const consent = data.consents.find((c) => c.id === consentId);
+        if (!consent || consent.patientId) return;
+        consent.patientId = patientId;
+        const entry = data.audit.find(
+          (a) => a.action === "abha.consent" && !a.patientId && a.at === consent.at
+        );
+        if (entry) entry.patientId = patientId;
+      });
     },
 
     async requestEnrolOtp(orgId, consentId, aadhaar) {
@@ -466,16 +559,37 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
 
     async suggestAddresses(orgId, txnId) {
       const profile = txn(orgId, txnId, "verified").profiles[0];
-      const [first = "abha", second = "user"] = normName(profile.name).split(" ");
+      const clean = (v: string) => v.replace(/[^a-z0-9]/g, "");
+      const [first = "abha", second = "user"] = normName(profile.name).split(" ").map(clean);
       const year = profile.dateOfBirth.slice(0, 4);
-      return [`${first}.${second}@abdm`, `${first}${year}@abdm`, `${second}.${first}@abdm`];
+      const yy = year.slice(2);
+      const candidates = [
+        `${first}.${second}`,
+        `${first}${year}`,
+        `${second}.${first}`,
+        `${first}${second}${yy}`,
+        `${first}.${second}${yy}`,
+        `${first}${year}${second}`,
+      ].map((c) => `${c}@abdm`);
+      const valid = Array.from(new Set(candidates.filter(isValidAbhaAddress)));
+      // Very short names: pad with the year so there are always three valid choices.
+      for (let i = 0; valid.length < 3 && i < 20; i++) {
+        const padded = `${first}${second}${year}${i || ""}`.slice(0, 18) + "@abdm";
+        if (isValidAbhaAddress(padded) && !valid.includes(padded)) valid.push(padded);
+      }
+      return valid.slice(0, 3);
     },
 
     async createAddress(orgId, txnId, address) {
       const t = txn(orgId, txnId, "verified");
       const value = address.trim().toLowerCase();
-      if (!/^[a-z0-9._]{4,32}@abdm$/.test(value)) fail("invalid_input", "Use 4 to 32 letters, digits, dots or underscores before @abdm.");
-      if (value === TEST_ADDRESS_TAKEN) fail("address_taken", "ABHA address already exists.");
+      // Reserved test addresses: `taken@abdm` (for direct calls) and `already.taken@abdm` (long enough to type in the screen).
+      if (value === TEST_ADDRESS_TAKEN || value === "already.taken@abdm") {
+        fail("address_taken", "ABHA address already exists.");
+      }
+      if (!isValidAbhaAddress(value)) {
+        fail("invalid_input", "Use 8 to 18 letters or digits before @abdm, with at most one dot and one underscore, not at the start or end.");
+      }
       t.profiles = [{ ...t.profiles[0], abhaAddress: value }];
       return t.profiles[0];
     },
@@ -507,8 +621,11 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       });
     },
 
-    async requestVerifyOtp(orgId, method, value, _channel) {
+    async requestVerifyOtp(orgId, method, value, _channel, consentId) {
       requireOn(orgId);
+      if (consentId && !read(orgId).consents.some((c) => c.id === consentId && c.agreed)) {
+        fail("invalid_input", "Record the patient's consent first.");
+      }
       const profiles = profilesFor(method, value);
       return open({ orgId, kind: "verify", stage: "login_otp", maskedMobile: mask(profiles[0].mobile), isNew: false, profiles });
     },
@@ -560,91 +677,267 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
 
     async listQueue(orgId) {
       const today = dayKey(now());
-      return read(orgId).queue.filter((t) => t.date === today);
+      const at = now().toISOString();
+      return read(orgId)
+        .queue.filter((t) => t.date === today)
+        .map((t) => (t.status !== "done" && t.expiresAt && t.expiresAt <= at ? { ...t, status: "expired" as const } : t));
     },
 
     async receiveScan(orgId, share) {
       requireOn(orgId);
-      return write(orgId, (data) => {
-        const repeat = data.queue.find((t) => t.requestIds.includes(share.requestId));
-        if (repeat) return repeat;
+      const current = read(orgId);
+      const counterCfg = current.counters.find(
+        (c) => c.location === share.location && c.code === share.counterCode
+      );
+      const facilityRules = current.facilityMeta?.[share.location]?.workflowRules;
+      const nowIso = now().toISOString();
+      const orgPatients = patients.list(orgId).map((p) => ({
+        id: p.id,
+        orgId,
+        name: p.name,
+        phone: p.phone,
+        gender: p.gender,
+        dateOfBirth: (p as { dateOfBirth?: string }).dateOfBirth,
+        openProcesses: (p as { processes?: string[] }).processes,
+      }));
 
-        const today = dayKey(now());
-        const sameCounter = data.queue.filter(
-          (t) => t.date === today && t.location === share.location && t.counterCode === share.counterCode
-        );
-        const { profile } = share;
-        const active = sameCounter.find(
-          (t) =>
-            t.status !== "done" &&
-            (t.profile.abhaNumber === profile.abhaNumber || t.profile.abhaAddress === profile.abhaAddress)
-        );
-        if (active) {
-          active.requestIds.push(share.requestId);
-          return active;
-        }
-
-        const linked = data.links.find(
-          (l) => l.abhaNumber === profile.abhaNumber || l.addresses.includes(profile.abhaAddress)
-        );
-        const token: QueueToken = {
-          id: newId("tok"),
+      const result = processPatientShare(
+        {
+          orgId,
+          patients: orgPatients,
+          links: current.links.map((l) => ({ ...l, orgId })),
+          queue: current.queue,
+          visits: current.visits ?? [],
+        },
+        share,
+        {
           location: share.location,
           counterCode: share.counterCode,
-          date: today,
-          number: sameCounter.reduce((max, t) => Math.max(max, t.number), 0) + 1,
-          status: "waiting",
-          match: "new",
-          possiblePatientIds: [],
-          profile,
-          requestIds: [share.requestId],
-          sentToPatientApp: true,
-        };
+          counterName: counterCfg?.name,
+          workflowRules: counterCfg?.workflowRules ?? facilityRules,
+        },
+        {
+          nowIso,
+          tokenId: newId("tok"),
+          patientId: "", // filled by patients.createFromAbha when creating
+          visitId: newId("vis"),
+          auditId: newId("aud"),
+        }
+      );
 
-        if (linked) {
-          token.match = "existing";
-          token.patientId = linked.patientId;
-          if (!linked.addresses.includes(profile.abhaAddress)) linked.addresses.push(profile.abhaAddress);
-        } else {
-          // A record with no gender does not rule the match out: staff decide.
-          const possible = patients.list(orgId).filter(
-            (p) =>
-              normName(p.name) === normName(profile.name) &&
-              last10(p.phone) === last10(profile.mobile) &&
-              (!p.gender || !/^[mfo]/i.test(p.gender) || p.gender[0].toUpperCase() === profile.gender) &&
-              !data.links.some((l) => l.patientId === p.id)
-          );
-          if (possible.length) {
-            token.match = "check";
-            token.possiblePatientIds = possible.map((p) => p.id);
-          } else {
-            token.patientId = patients.createFromAbha(orgId, profile);
-            linkIn(data, token.patientId, profile, "scan", "scan-and-share");
+      if (!result.token) {
+        if (result.auditEvent) {
+          write(orgId, (data) => {
+            data.audit.push(result.auditEvent!);
+          });
+        }
+        throw new AbdmError(
+          "unavailable",
+          result.safeErrorMessage ?? "Scan & Share did not complete.",
+          share.requestId
+        );
+      }
+
+      // Atomic commit: if patient creation or any step throws, nothing is persisted to ABDM storage.
+      return write(orgId, (data) => {
+        if (result.outcome === "existing_token") {
+          const existingIdx = data.queue.findIndex((t) => t.id === result.token!.id);
+          if (existingIdx >= 0) {
+            data.queue[existingIdx] = result.token!;
+            return data.queue[existingIdx];
+          }
+          return result.token!;
+        }
+
+        const token = { ...result.token! };
+        const visit = result.visit ? { ...result.visit } : null;
+
+        if (result.patientAction === "create") {
+          const createdId = patients.createFromAbha(orgId, share.profile);
+          token.patientId = createdId;
+          if (visit) visit.patientId = createdId;
+          linkIn(data, createdId, share.profile, "scan", "scan-and-share");
+        } else if (result.patientAction === "update_abha_address" && result.patientId) {
+          const link = data.links.find((l) => l.patientId === result.patientId);
+          if (link && !link.addresses.includes(share.profile.abhaAddress)) {
+            link.addresses.push(share.profile.abhaAddress);
           }
         }
 
+        if (visit) {
+          data.visits = [...(data.visits ?? []), visit];
+          if (typeof window !== "undefined") {
+            try {
+              const procs = getStoredProcesses();
+              const rules = result.workflowRules?.length
+                ? result.workflowRules
+                : result.workflowRule
+                ? [result.workflowRule]
+                : [];
+              const resolvedProcs = rules
+                .map((rule) => {
+                  const proc = procs.find((p) => p.id === rule.processId);
+                  if (!proc) return null;
+                  const stage = proc.stages.find((s) => s.id === rule.stageId) ?? proc.stages[0];
+                  return { proc, stage };
+                })
+                .filter(Boolean) as Array<{ proc: ReturnType<typeof getStoredProcesses>[number]; stage: ReturnType<typeof getStoredProcesses>[number]["stages"][number] | undefined }>;
+
+              if (resolvedProcs.length > 0) {
+                const clients = getStoredClients();
+                const assignedNames = resolvedProcs.map((rp) => rp.proc.name);
+                saveStoredClients(
+                  clients.map((c) =>
+                    c.id === visit.patientId
+                      ? {
+                          ...c,
+                          processes: Array.from(new Set([...(c.processes ?? []), ...assignedNames])),
+                          stage: resolvedProcs[0].stage?.name ?? c.stage,
+                          lastContact: visit.date,
+                        }
+                      : c
+                  )
+                );
+                for (const { proc, stage } of resolvedProcs) {
+                  addProcessCallLog({
+                    clientId: visit.patientId,
+                    clientName: visit.patientName,
+                    processName: proc.name,
+                    stageName: stage?.name ?? proc.stages[0]?.name ?? "Initial Contact",
+                  });
+                }
+              }
+              createEncounter({
+                clientId: visit.patientId,
+                clientName: visit.patientName,
+                type: "ABHA Scan & Share",
+                providerName: counterCfg?.name || share.counterCode,
+                placeOfService: share.location,
+                startedAt: visit.createdAt,
+              });
+            } catch {
+              // Best-effort browser store sync; ABDM queue/visit already persisted
+            }
+          }
+        }
         data.queue.push(token);
         return token;
       });
     },
 
     async setTokenStatus(orgId, tokenId, status) {
+      const at = now().toISOString();
       write(orgId, (data) => {
         const token = data.queue.find((t) => t.id === tokenId);
-        if (token) token.status = status;
+        if (!token) return;
+        if (token.status !== "done" && token.expiresAt && token.expiresAt <= at) {
+          fail("invalid_input", "This token has expired. Ask the patient to scan the QR again.");
+        }
+        token.status = status;
       });
     },
 
     async resolveMatch(orgId, tokenId, patientId, actor) {
       requireOn(orgId);
       write(orgId, (data) => {
-        const token = data.queue.find((t) => t.id === tokenId);
-        if (!token || token.match !== "check") return;
-        const id = patientId ?? patients.createFromAbha(orgId, token.profile);
-        linkIn(data, id, token.profile, "scan", actor);
-        token.patientId = id;
-        token.match = patientId ? "existing" : "new";
-        token.possiblePatientIds = [];
+        const tokenIdx = data.queue.findIndex((t) => t.id === tokenId);
+        if (tokenIdx < 0) return;
+        const token = data.queue[tokenIdx];
+        if (token.match !== "check") return;
+        if (token.expiresAt && token.expiresAt <= now().toISOString()) {
+          fail("invalid_input", "This token has expired. Ask the patient to scan the QR again.");
+        }
+
+        const counterCfg = data.counters.find(
+          (c) => c.location === token.location && c.code === token.counterCode
+        );
+        const facilityRules = data.facilityMeta?.[token.location]?.workflowRules;
+        const existingPatient = patientId
+          ? patients.list(orgId).find((p) => p.id === patientId)
+          : undefined;
+        const chosenId = patientId ?? patients.createFromAbha(orgId, token.profile);
+
+        const { resolvedToken, visit, workflowRules: resolvedRules } = resolveShareMatch(
+          token,
+          existingPatient
+            ? {
+                id: existingPatient.id,
+                orgId,
+                name: existingPatient.name,
+                phone: existingPatient.phone,
+                gender: existingPatient.gender,
+                openProcesses: (existingPatient as { processes?: string[] }).processes,
+              }
+            : null,
+          {
+            location: token.location,
+            counterCode: token.counterCode,
+            counterName: counterCfg?.name,
+            workflowRules: counterCfg?.workflowRules ?? facilityRules,
+          },
+          {
+            orgId,
+            nowIso: now().toISOString(),
+            patientId: chosenId,
+            visitId: newId("vis"),
+          }
+        );
+
+        linkIn(data, chosenId, token.profile, "scan", actor);
+        data.queue[tokenIdx] = resolvedToken;
+        data.visits = [...(data.visits ?? []), visit];
+
+        if (typeof window !== "undefined") {
+          try {
+            const procs = getStoredProcesses();
+            const resolvedProcs = resolvedRules
+              .map((rule) => {
+                const proc = procs.find((p) => p.id === rule.processId);
+                if (!proc) return null;
+                const stage = proc.stages.find((s) => s.id === rule.stageId) ?? proc.stages[0];
+                return { proc, stage };
+              })
+              .filter(Boolean) as Array<{ proc: ReturnType<typeof getStoredProcesses>[number]; stage: ReturnType<typeof getStoredProcesses>[number]["stages"][number] | undefined }>;
+
+            const clients = getStoredClients();
+            const assignedNames = resolvedProcs.map((rp) => rp.proc.name);
+            saveStoredClients(
+              clients.map((c) =>
+                c.id === visit.patientId
+                  ? {
+                      ...c,
+                      abhaNumber: token.profile.abhaNumber,
+                      abhaAddress: token.profile.abhaAddress,
+                      abhaStatus: "Linked",
+                      processes: assignedNames.length > 0
+                        ? Array.from(new Set([...(c.processes ?? []), ...assignedNames]))
+                        : c.processes,
+                      stage: resolvedProcs[0]?.stage?.name ?? c.stage,
+                      lastContact: visit.date,
+                    }
+                  : c
+              )
+            );
+            for (const { proc, stage } of resolvedProcs) {
+              addProcessCallLog({
+                clientId: visit.patientId,
+                clientName: visit.patientName,
+                processName: proc.name,
+                stageName: stage?.name ?? proc.stages[0]?.name ?? "Initial Contact",
+              });
+            }
+            createEncounter({
+              clientId: visit.patientId,
+              clientName: visit.patientName,
+              type: "ABHA Scan & Share",
+              providerName: counterCfg?.name || token.counterCode,
+              placeOfService: token.location,
+              startedAt: visit.createdAt,
+            });
+          } catch {
+            // Best-effort browser store sync
+          }
+        }
       });
     },
   };

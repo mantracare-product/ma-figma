@@ -576,6 +576,7 @@ export default function WebFormsTest() {
         const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
         // 1. Write to clientFormSubmissions (for ClientProfile Forms tab)
+        // Patient-filled forms never receive an ABDM record type.
         appendClientSubmission({
           clientId: resolvedClientId,
           formId: selectedForm.id,
@@ -583,6 +584,7 @@ export default function WebFormsTest() {
           submittedAt: today,  // must match Submission.date below for the find() in ClientProfile
           status: "completed",
           fields: fieldData,
+          submittedByRole: "patient",
         });
 
         // 2. Write to webFormSubmissions (for WebForms Submissions tab)

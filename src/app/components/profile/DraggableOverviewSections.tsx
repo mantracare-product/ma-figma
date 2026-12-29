@@ -1241,6 +1241,14 @@ export default function DraggableOverviewSections({
     return (
       <div
         key={`${sectionId}-${key}-${index}`}
+        // A locked field cannot be focused or typed into, by mouse or keyboard.
+        ref={
+          isReadOnlyField
+            ? (el) => {
+                if (el) Array.from(el.children).slice(1).forEach((child) => child.setAttribute("inert", ""));
+              }
+            : undefined
+        }
         style={columns === 2 && isFullWidthField && !isExplicitHalf ? { gridColumn: "1 / -1" } : undefined}
         className={`group relative rounded-lg transition-all ${isThisFieldMenuOpen ? "relative z-40" : ""} ${
           isRequiredMissing
@@ -1295,7 +1303,7 @@ export default function DraggableOverviewSections({
                   >
                     <Eye className="w-3 h-3" />
                   </button>
-                  {fileMeta.fileUrl && (
+                  {fileMeta.fileUrl ? (
                     <a
                       href={fileMeta.fileUrl}
                       download={fileMeta.fileName}
@@ -1306,6 +1314,19 @@ export default function DraggableOverviewSections({
                     >
                       <Download className="w-3 h-3" />
                     </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast.info("Attachment preview/download is loading or unavailable.");
+                      }}
+                      className="p-0.5 text-fg-faint hover:text-primary-fg-600 rounded transition-colors cursor-pointer"
+                      title="Download attachment"
+                      aria-label="Download attachment"
+                    >
+                      <Download className="w-3 h-3" />
+                    </button>
                   )}
                 </>
               );
@@ -2407,36 +2428,81 @@ export default function DraggableOverviewSections({
           </div>
         ) : regField?.inputType === "file" ? (
           /* ── File / Attachment Field ── */
-          <div
-            onClick={() => {
-              if (!rawVal) return;
-              const fileMeta =
-                typeof rawVal === "object" && rawVal !== null
-                  ? {
-                      fileName: String((rawVal as any).fileName || (rawVal as any).name || "Attachment"),
-                      fileUrl: ((rawVal as any).dataUrl || (rawVal as any).url || "") as string,
+          (() => {
+            const fileInputId = `file-upload-${sectionId}-${key}`;
+            const accepted =
+              regField.mediaConfig?.acceptedFormats && regField.mediaConfig.acceptedFormats.length > 0
+                ? regField.mediaConfig.acceptedFormats
+                    .map((f) => (f.startsWith(".") ? f : `.${f.toLowerCase()}`))
+                    .join(",")
+                : ".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp";
+            return (
+              <div
+                onClick={() => {
+                  if (isReadOnlyField) {
+                    if (!rawVal) return;
+                    const fileMeta =
+                      typeof rawVal === "object" && rawVal !== null
+                        ? {
+                            fileName: String((rawVal as any).fileName || (rawVal as any).name || "Attachment"),
+                            fileUrl: ((rawVal as any).dataUrl || (rawVal as any).url || "") as string,
+                          }
+                        : {
+                            fileName: String(rawVal).startsWith("data:") ? `${label}.svg` : String(rawVal),
+                            fileUrl: String(rawVal).startsWith("data:") || String(rawVal).startsWith("http") ? String(rawVal) : "",
+                          };
+                    setPreviewMediaField({ label, fileName: fileMeta.fileName, fileUrl: fileMeta.fileUrl || undefined });
+                    return;
+                  }
+                  (document.getElementById(fileInputId) as HTMLInputElement | null)?.click();
+                }}
+                className="border-2 border-dashed border-line rounded-xl p-3 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-all text-center cursor-pointer"
+              >
+                <input
+                  id={fileInputId}
+                  type="file"
+                  accept={accepted}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const maxMb = regField.mediaConfig?.maxFileSizeMB || 10;
+                    if (file.size > maxMb * 1024 * 1024) {
+                      toast.error(`File exceeds ${maxMb}MB limit`);
+                      e.target.value = "";
+                      return;
                     }
-                  : {
-                      fileName: String(rawVal).startsWith("data:") ? `${label}.svg` : String(rawVal),
-                      fileUrl: String(rawVal).startsWith("data:") || String(rawVal).startsWith("http") ? String(rawVal) : "",
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+                      onFieldValueChange?.(key, {
+                        fileName: file.name,
+                        name: file.name,
+                        dataUrl,
+                        size: file.size,
+                      });
                     };
-              setPreviewMediaField({ label, fileName: fileMeta.fileName, fileUrl: fileMeta.fileUrl || undefined });
-            }}
-            className="border-2 border-dashed border-line rounded-xl p-3 bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-all text-center cursor-pointer"
-          >
-            <Paperclip className="w-4 h-4 text-fg-subtle mx-auto mb-1" />
-            <p className="text-xs font-semibold text-fg-tertiary">
-              {typeof rawVal === "object" && rawVal !== null
-                ? String((rawVal as any).fileName || (rawVal as any).name || `Upload ${label.toLowerCase()}`)
-                : rawVal || `Upload ${label.toLowerCase()}`}
-            </p>
-            <p className="text-[10px] text-fg-subtle mt-0.5">
-              {regField.mediaConfig?.acceptedFormats && regField.mediaConfig.acceptedFormats.length > 0
-                ? regField.mediaConfig.acceptedFormats.join(", ")
-                : "PDF, DOCX, JPG"}
-              {regField.mediaConfig?.maxFileSizeMB ? ` up to ${regField.mediaConfig.maxFileSizeMB}MB` : " up to 10MB"}
-            </p>
-          </div>
+                    reader.readAsDataURL(file);
+                    e.target.value = "";
+                  }}
+                />
+                <Paperclip className="w-4 h-4 text-fg-subtle mx-auto mb-1" />
+                <p className="text-xs font-semibold text-fg-tertiary">
+                  {typeof rawVal === "object" && rawVal !== null
+                    ? String((rawVal as any).fileName || (rawVal as any).name || `Upload ${label.toLowerCase()}`)
+                    : String(rawVal || "").startsWith("data:")
+                    ? `${label} attached`
+                    : rawVal || `Upload ${label.toLowerCase()}`}
+                </p>
+                <p className="text-[10px] text-fg-subtle mt-0.5">
+                  {regField.mediaConfig?.acceptedFormats && regField.mediaConfig.acceptedFormats.length > 0
+                    ? regField.mediaConfig.acceptedFormats.join(", ")
+                    : "PDF, DOCX, JPG"}
+                  {regField.mediaConfig?.maxFileSizeMB ? ` up to ${regField.mediaConfig.maxFileSizeMB}MB` : " up to 10MB"}
+                </p>
+              </div>
+            );
+          })()
         ) : regField?.inputType === "select" ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

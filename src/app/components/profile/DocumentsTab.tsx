@@ -945,6 +945,34 @@ export default function DocumentsTab({
             ),
           },
           {
+            id: "abha",
+            key: "abha",
+            header: "ABHA",
+            render: (doc) => {
+              if (doc.abdmEligible && doc.abdmRecordType) {
+                return (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200 whitespace-nowrap">
+                    Eligible · {doc.abdmRecordType}
+                  </span>
+                );
+              }
+              if (doc.abdmEligible === false && doc.abdmIneligibleReason) {
+                const reasonLabel =
+                  doc.abdmIneligibleReason === "no_appointment"
+                    ? "No appointment"
+                    : doc.abdmIneligibleReason === "workflow_not_selected"
+                    ? "Workflow not selected"
+                    : "Template not mapped";
+                return (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-subtle text-fg-muted border border-line whitespace-nowrap">
+                    Not eligible · {reasonLabel}
+                  </span>
+                );
+              }
+              return <span className="text-xs text-fg-muted">—</span>;
+            },
+          },
+          {
             id: "showToPatient",
             key: "showToPatient",
             header: "Show to Patient",

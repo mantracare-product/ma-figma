@@ -20,9 +20,27 @@ describe("ABDM off", () => {
 });
 
 describe("patient IDs in ABDM organizations", () => {
+  const num = (id: string) => Number(id.replace("CL-", ""));
+
+  it("never reuses the ID of an existing patient", () => {
+    const existing = [{ id: "CL-031" }, { id: "CL-101" }, { id: "CL-102" }];
+    const next = nextPatientId(existing, []);
+    expect(existing.map((c) => c.id)).not.toContain(next);
+    expect(num(next)).toBeGreaterThan(102);
+    // Canonical patients (CL-001 to CL-040) are never handed out again.
+    expect(num(nextPatientId([{ id: "CL-031" }], []))).toBeGreaterThan(40);
+  });
+
   it("never reuses an ID that still holds an ABHA link", () => {
-    expect(nextPatientId([{ id: "CL-031" }])).toBe("CL-032");
-    // CL-032 was deleted after being linked.
-    expect(nextPatientId([{ id: "CL-031" }], ["CL-032"])).toBe("CL-033");
+    // CL-150 was deleted after being linked, so only the link still holds it.
+    const next = nextPatientId([{ id: "CL-101" }], ["CL-150"]);
+    expect(next).not.toBe("CL-150");
+    expect(num(next)).toBeGreaterThan(150);
+  });
+
+  it("gives every new patient a different ID", () => {
+    const people: Array<{ id: string }> = [];
+    for (let i = 0; i < 5; i++) people.push({ id: nextPatientId(people, []) });
+    expect(new Set(people.map((p) => p.id)).size).toBe(5);
   });
 });

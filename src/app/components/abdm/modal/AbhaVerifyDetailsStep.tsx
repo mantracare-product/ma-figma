@@ -1,4 +1,5 @@
 import React from "react";
+import { maskAbhaNumber } from "../../../../lib/abdm/compare";
 import type { AbhaProfile, OtpChannel, VerifyMethod } from "../../../../lib/abdm/types";
 
 interface AbhaVerifyDetailsStepProps {
@@ -190,7 +191,7 @@ export default function AbhaVerifyDetailsStep({
                 <span className="flex flex-col gap-0.5">
                   <b className="text-[13.5px] text-fg">{p.name}</b>
                   <span className="text-[12.5px] text-fg-muted">
-                    {p.abhaNumber} · {p.abhaAddress}
+                    {maskAbhaNumber(p.abhaNumber)} · {p.abhaAddress}
                   </span>
                 </span>
               </label>

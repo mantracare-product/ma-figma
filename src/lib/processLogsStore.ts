@@ -364,7 +364,9 @@ export function addProcessCallLog(entry: {
     return updated[existingIndex];
   } else {
     const cleanCId = String(entry.clientId).startsWith("CL-") ? String(entry.clientId) : `CL-${String(entry.clientId).replace(/^cl-?/i, "")}`;
-    const canonicalId = `PRC-${cleanCId}`;
+    const baseCanonicalId = `PRC-${cleanCId}`;
+    const existingCountForClient = currentLogs.filter((l) => l.clientId === entry.clientId).length;
+    const canonicalId = existingCountForClient === 0 ? baseCanonicalId : `${baseCanonicalId}-${existingCountForClient + 1}`;
     const newLog: CallLog = {
       id: canonicalId,
       processId: canonicalId,

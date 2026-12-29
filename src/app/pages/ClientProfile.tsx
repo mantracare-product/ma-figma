@@ -919,9 +919,13 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     window.addEventListener(ABDM_CATEGORIES_EVENT, sync);
     return () => window.removeEventListener(ABDM_CATEGORIES_EVENT, sync);
   }, [abdmState.orgId]);
-  const matchesAbdmCategory = abdmTargetCats.some(
-    (c) => c.toLowerCase() === (clientContactType || "Patient").trim().toLowerCase()
-  );
+  const matchesAbdmCategory = abdmTargetCats.some((c) => {
+    const norm = (v: string) => {
+      const s = v.trim().toLowerCase();
+      return s === "client" || s === "clients" || s === "patients" ? "patient" : s;
+    };
+    return norm(c) === norm(clientContactType || "Patient");
+  });
 
   const abhaLink = useAbhaLink(abdmState.on, abdmState.orgId, client?.id);
   const [abhaCardUrl, setAbhaCardUrl] = useState<string>("");
@@ -942,6 +946,28 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       live = false;
     };
   }, [abdmState.on, abdmState.orgId, abhaLink?.abhaNumber, abhaPrefill?.abhaChoice?.profile?.abhaNumber]);
+
+  // Date of birth and age come from ABHA once an ABHA is linked or chosen, and are locked.
+  const abhaDob: string =
+    abhaLink?.profile.dateOfBirth ||
+    abhaPrefill?.abhaChoice?.profile?.dateOfBirth ||
+    abhaPrefill?.dateOfBirth ||
+    dynamicFieldValues.dateOfBirth ||
+    dynamicFieldValues.date_of_birth ||
+    (client as any)?.dateOfBirth ||
+    "";
+  const abhaDobValues = useMemo(() => {
+    if (!abhaDob) return {};
+    const born = new Date(abhaDob);
+    let age = "";
+    if (!Number.isNaN(born.getTime())) {
+      const today = new Date();
+      let years = today.getFullYear() - born.getFullYear();
+      if (today.getMonth() < born.getMonth() || (today.getMonth() === born.getMonth() && today.getDate() < born.getDate())) years -= 1;
+      age = String(Math.max(0, years));
+    }
+    return { date_of_birth: abhaDob, dateOfBirth: abhaDob, ...(age ? { age } : {}) };
+  }, [abhaDob]);
 
   const fieldValues = useMemo(() => {
     const primaryProc = (selectedProcesses && selectedProcesses.length > 0) ? selectedProcesses[0] : "";
@@ -977,27 +1003,20 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
       abha_number: abhaLink?.abhaNumber || abhaPrefill?.abhaChoice?.profile?.abhaNumber || (client as any)?.abhaNumber || "",
       abha_address: abhaLink?.preferredAddress || abhaPrefill?.abhaChoice?.profile?.abhaAddress || (client as any)?.abhaAddress || "",
       abha_status: abhaLink || abhaPrefill?.abhaChoice ? "Verified" : (abhaPrefill?.abhaVerifyLater || (client as any)?.abhaVerifyLater) ? "Verify later" : "Not linked",
-      abha_verified_at: abhaLink?.verifiedAt ? new Date(abhaLink.verifiedAt).toLocaleDateString() : abhaPrefill?.abhaChoice ? "Pending save" : "",
-      abha_card:
-        abhaLink || abhaPrefill?.abhaChoice
-          ? abhaCardUrl
-            ? { fileName: "abha-card-sample.svg", dataUrl: abhaCardUrl }
-            : "abha-card-sample.svg"
-          : "",
-      aadhaar_card:
-        abhaLink?.method === "aadhaar_enrolment" ||
-        abhaLink?.method === "aadhaar" ||
-        abhaPrefill?.abhaChoice?.method === "aadhaar_enrolment" ||
-        abhaPrefill?.abhaChoice?.method === "aadhaar"
-          ? "Aadhaar Verified (KYC)"
-          : "",
+      abha_verified_at: abhaLink?.verifiedAt ? new Date(abhaLink.verifiedAt).toLocaleDateString() : abhaPrefill?.abhaChoice ? new Date().toLocaleDateString() : "",
+      patient_address: dynamicFieldValues.address ?? (client as any)?.address ?? "",
+      patient_district: dynamicFieldValues.district ?? (client as any)?.district ?? "",
+      patient_state: dynamicFieldValues.state ?? (client as any)?.state ?? "",
+      patient_pin_code: dynamicFieldValues.pinCode ?? (client as any)?.pinCode ?? "",
+      abha_card: abhaLink || abhaPrefill?.abhaChoice ? "ABHA card available" : "",
       ...attrValues,
       ...dynamicFieldValues,
+      ...abhaDobValues,
     };
   }, [
     client.leadAttribution,
     abhaLink,
-    abhaCardUrl,
+    abhaDobValues,
     abhaPrefill,
     clientName,
     clientContactType,
@@ -1084,7 +1103,8 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
   const showNewAbha = abdmState.on && isNewClient && matchesAbdmCategory;
   const abhaLocked = !!abhaLink || (showNewAbha && Boolean(abhaPrefill?.abhaChoice));
 
-  const handleFieldValueChange = (key: string, val: any) => {
+  const handleFieldValueChange = (rawKey: string, val: any) => {
+    const key = ({ patient_address: "address", patient_district: "district", patient_state: "state", patient_pin_code: "pinCode" } as Record<string, string>)[rawKey] ?? rawKey;
     if (abhaLocked && ABHA_LOCKED_KEYS.includes(key)) return;
     if (key === "name") setClientName(val);
     else if (key === "contact_type" || key === "contactType") setClientContactType(val);
@@ -1376,10 +1396,12 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
         ? {
             gender: abhaPrefill.gender || undefined,
             dateOfBirth: abhaPrefill.dateOfBirth || undefined,
-            address: abhaPrefill.address || undefined,
-            district: abhaPrefill.district || undefined,
-            state: abhaPrefill.state || undefined,
-            pinCode: abhaPrefill.pinCode || undefined,
+            // Staff may edit these after ABHA fills them in, so an edited value wins.
+            address: dynamicFieldValues.address ?? (abhaPrefill.address || undefined),
+            district: dynamicFieldValues.district ?? (abhaPrefill.district || undefined),
+            state: dynamicFieldValues.state ?? (abhaPrefill.state || undefined),
+            pinCode: dynamicFieldValues.pinCode ?? (abhaPrefill.pinCode || undefined),
+            abhaPhoto: abhaPrefill.photo || undefined,
             abhaVerifyLater: abhaPrefill.abhaVerifyLater || undefined,
           }
         : {}),
@@ -1456,7 +1478,8 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
           abhaPrefill.abhaChoice.method,
           "Staff"
         )
-        .then(() => {
+        .then(async () => {
+          if (abhaPrefill.consentId) await abdm.linkConsent(abdmState.orgId, abhaPrefill.consentId, newId);
           syncAbhaDocuments(
             newId,
             abhaPrefill.abhaChoice!.profile,
@@ -2082,7 +2105,9 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
   const drawerClientProcesses = useMemo(() => {
     if (!client) return [];
     const storedCallLogs = getStoredCallLogs().filter(
-      (l) => l.clientId === client.id || l.client.toLowerCase() === client.name.toLowerCase()
+      (l) =>
+        (l.clientId === client.id && (!l.client || l.client.toLowerCase() === client.name.toLowerCase())) ||
+        l.client.toLowerCase() === client.name.toLowerCase()
     );
     const realStages: ClientProcessStage[] = (client as any).processStages ?? [];
     const headings = new Set<string>();
@@ -3048,7 +3073,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
                 <DraggableOverviewSections
-                  readOnlyKeys={abhaLocked ? [...ABHA_LOCKED_KEYS, "abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"] : ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"]}
+                  readOnlyKeys={abhaLocked ? [...ABHA_LOCKED_KEYS, "abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card"] : ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card"]}
                   mode="client"
                   client={client}
                   sections={
@@ -3058,7 +3083,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                           id: "sec-abha-details",
                           title: "ABDM / ABHA Details",
                           description: "Ayushman Bharat Health Account verification and details",
-                          fieldKeys: ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "aadhaar_card"],
+                          fieldKeys: ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "patient_address", "patient_district", "patient_state", "patient_pin_code"],
                         },
                         ...clientSections,
                       ]
@@ -3152,7 +3177,9 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             <div className="space-y-4">
               {(() => {
                 const storedLogs = getStoredCallLogs().filter(
-                  (l) => l.clientId === client.id || (l.client && l.client.toLowerCase() === client.name.toLowerCase())
+                  (l) =>
+                    (l.clientId === client.id && (!l.client || l.client.toLowerCase() === client.name.toLowerCase())) ||
+                    (l.client && l.client.toLowerCase() === client.name.toLowerCase())
                 );
 
                 const clientProcesses = Array.from(

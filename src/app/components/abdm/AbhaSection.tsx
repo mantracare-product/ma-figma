@@ -9,12 +9,12 @@ import { abdm, GENDER_LABEL, updateClientRecord, type AbhaLink, type OtpChalleng
 import { maskAbhaNumber, type RecordLike } from "../../../lib/abdm/compare";
 import AbdmNotice, { toProblem, type AbdmProblem } from "./AbdmNotice";
 import CreateAbhaDrawer from "./CreateAbhaDrawer";
-import VerifyAbhaDrawer from "./VerifyAbhaDrawer";
+import AbhaModal from "./AbhaModal";
 import OtpStep from "./OtpStep";
 import type { AbhaResultContext } from "./AbhaResult";
 
 /** Record fields that come from ABHA and cannot be edited once linked. */
-export const ABHA_LOCKED_KEYS = ["name", "gender", "dateOfBirth", "date_of_birth", "dob"];
+export const ABHA_LOCKED_KEYS = ["name", "gender", "dateOfBirth", "date_of_birth", "dob", "age"];
 
 /** The linked ABHA of a patient, or null. Stays null while ABDM is off. */
 export function useAbhaLink(on: boolean, orgId: string, patientId?: string) {
@@ -239,7 +239,26 @@ export default function AbhaSection({
           }}
         />
       )}
-      {drawer === "verify" && <VerifyAbhaDrawer context={context} onClose={close} onCreate={() => setDrawer("create")} />}
+      <AbhaModal
+        open={drawer === "verify"}
+        orgId={orgId}
+        onClose={close}
+        onSkip={close}
+        onComplete={close}
+        linkPatient={{
+          id: patient.id,
+          name: patient.name,
+          gender: patient.gender,
+          dateOfBirth: patient.dateOfBirth,
+          phone: patient.phone,
+        }}
+        existingRecordMobile={patient.phone}
+        onLinked={() => {
+          close();
+          onRecordChanged();
+          toast.success("ABHA linked");
+        }}
+      />
     </section>
   );
 }

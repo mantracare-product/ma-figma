@@ -35,7 +35,7 @@ export function useAbdm() {
     settings,
     loading: settings === null,
     india: isIndia(activeOrganization.country),
-    allowed: true,
+    allowed: !!settings?.allowedByPlatform,
     on: isAbdmOn(activeOrganization.country, settings),
   };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { TaskAttachedForm, TaskEntity } from "../types/task";
+import { getActiveAbdmOrgId, resolveMappedAbdmRecordType, type AbdmRecordType } from "./abdm/recordTypesMapping";
 
 const KEY = "mantra_task_form_submissions_v1";
 export const TASK_FORMS_EVENT = "mantra_task_forms_updated";
@@ -15,6 +16,7 @@ export interface TaskFormSubmission {
   values: Record<string, any>;
   submittedAt: string;
   submittedBy: string;
+  abdmRecordType?: AbdmRecordType;
 }
 
 function read(): TaskFormSubmission[] {
@@ -35,7 +37,14 @@ export function getContactFormSubmissions(clientId: string): TaskFormSubmission[
 }
 
 export function submitTaskForm(input: Omit<TaskFormSubmission, "id" | "submittedAt">): TaskFormSubmission {
-  const sub: TaskFormSubmission = { ...input, id: `tfs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, submittedAt: new Date().toISOString() };
+  const abdmRecordType =
+    input.abdmRecordType ?? resolveMappedAbdmRecordType(getActiveAbdmOrgId(), `form:${input.formId}`);
+  const sub: TaskFormSubmission = {
+    ...input,
+    ...(abdmRecordType ? { abdmRecordType } : {}),
+    id: `tfs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    submittedAt: new Date().toISOString(),
+  };
   // one live submission per (task, form): a resubmit replaces the previous one
   const rest = read().filter((s) => !(s.taskId === input.taskId && s.formId === input.formId));
   try {

@@ -48,6 +48,12 @@ import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
 import { Tooltip } from "../ui/Tooltip";
 import { Switch } from "../ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 import { toast } from "sonner";
 import {
   useFieldRegistry,
@@ -363,70 +369,156 @@ export default function OrganizationDetailDrawer({
   // Availability / Weekly Schedule State (Location-wise with Multi-slot Support)
   const initialOrgId = organization?.id || "eye-mantra";
 
-  const [locations, setLocations] = useState<OrganizationLocationItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(`mantra_org_locations_${initialOrgId}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((loc: any, idx: number) => ({
-            ...loc,
-            id: loc.id || `loc-${idx + 1}`,
-            name: loc.name || `Location ${idx + 1}`,
-            type: loc.type || (loc.name?.toLowerCase().includes("online") ? "online" : "physical"),
-            address: loc.address || "",
-            city: loc.city || "",
-            state: loc.state || "",
-            zip: loc.zip || "",
-            timezone: loc.timezone || organization?.timezone || "America/Los_Angeles (Pacific Time - UTC-08:00)",
-            weeklySlots: loc.weeklySlots || convertWorkingHoursToWeeklySlots(loc.workingHours),
-          }));
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
+const INDIA_STATE_CITIES: Record<string, string[]> = {
+  "Delhi": ["New Delhi", "Delhi", "Dwarka", "Rohini", "Saket"],
+  "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik"],
+  "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"],
+  "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
+  "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar"],
+  "Uttar Pradesh": ["Noida", "Lucknow", "Kanpur", "Ghaziabad", "Varanasi", "Agra"],
+  "Haryana": ["Gurugram", "Faridabad", "Panipat", "Ambala"],
+  "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot"],
+  "West Bengal": ["Kolkata", "Howrah", "Siliguri", "Durgapur"],
+  "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota"],
+  "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur"],
+  "Punjab": ["Chandigarh", "Ludhiana", "Amritsar", "Jalandhar"],
+};
+const INDIA_STATES = Object.keys(INDIA_STATE_CITIES);
+const isIndianStateName = (s?: string) =>
+  Boolean(s && INDIA_STATES.some((st) => st.toLowerCase() === s.trim().toLowerCase() || s.trim().toLowerCase().includes("delhi")));
+
+const buildDefaultLocationsForOrg = (orgId: string, org?: OrganizationDetail | null): OrganizationLocationItem[] => {
+  const isInd = orgId === "demo" || /^(india|in)$/i.test(((org as any)?.country || "").trim());
+  if (isInd) {
     return [
       {
         id: "loc-1",
-        name: "California Branch",
+        name: "New Delhi Branch",
         type: "physical",
-        address: "123 Healthcare Ave, Suite 100",
-        city: "San Francisco",
-        state: "CA",
-        zip: "94102",
-        country: "United States",
-        timezone: "America/Los_Angeles (Pacific Time - UTC-08:00)",
+        address: "Connaught Place, Block B",
+        city: "New Delhi",
+        state: "Delhi",
+        zip: "110001",
+        country: "India",
+        timezone: "Asia/Kolkata (IST - UTC+05:30)",
         isPrimary: true,
         weeklySlots: createDefaultLocationWeeklySlots(),
       },
       {
         id: "loc-2",
-        name: "New York Branch",
+        name: "Mumbai Branch",
         type: "physical",
-        address: "450 Lexington Ave, Suite 240",
-        city: "New York",
-        state: "NY",
-        zip: "10017",
-        country: "United States",
-        timezone: "America/New_York (Eastern Time - UTC-05:00)",
+        address: "Nariman Point, Marine Drive",
+        city: "Mumbai",
+        state: "Maharashtra",
+        zip: "400001",
+        country: "India",
+        timezone: "Asia/Kolkata (IST - UTC+05:30)",
         isPrimary: false,
         weeklySlots: createDefaultLocationWeeklySlots(),
       },
       {
         id: "loc-3",
+        name: "Bengaluru Branch",
+        type: "physical",
+        address: "MG Road, Indiranagar",
+        city: "Bengaluru",
+        state: "Karnataka",
+        zip: "560001",
+        country: "India",
+        timezone: "Asia/Kolkata (IST - UTC+05:30)",
+        isPrimary: false,
+        weeklySlots: createDefaultLocationWeeklySlots(),
+      },
+      {
+        id: "loc-4",
         name: "Online",
         type: "online",
         address: "Virtual / Telehealth Consultation",
         city: "",
         state: "",
         zip: "",
-        country: "United States",
-        timezone: "America/Los_Angeles (Pacific Time - UTC-08:00)",
+        country: "India",
+        timezone: "Asia/Kolkata (IST - UTC+05:30)",
         isPrimary: false,
         weeklySlots: createDefaultLocationWeeklySlots(),
       },
     ];
+  }
+  return [
+    {
+      id: "loc-1",
+      name: "California Branch",
+      type: "physical",
+      address: "123 Healthcare Ave, Suite 100",
+      city: "San Francisco",
+      state: "CA",
+      zip: "94102",
+      country: (org as any)?.country || "United States",
+      timezone: "America/Los_Angeles (Pacific Time - UTC-08:00)",
+      isPrimary: true,
+      weeklySlots: createDefaultLocationWeeklySlots(),
+    },
+    {
+      id: "loc-2",
+      name: "New York Branch",
+      type: "physical",
+      address: "450 Lexington Ave, Suite 240",
+      city: "New York",
+      state: "NY",
+      zip: "10017",
+      country: (org as any)?.country || "United States",
+      timezone: "America/New_York (Eastern Time - UTC-05:00)",
+      isPrimary: false,
+      weeklySlots: createDefaultLocationWeeklySlots(),
+    },
+    {
+      id: "loc-3",
+      name: "Online",
+      type: "online",
+      address: "Virtual / Telehealth Consultation",
+      city: "",
+      state: "",
+      zip: "",
+      country: (org as any)?.country || "United States",
+      timezone: "America/Los_Angeles (Pacific Time - UTC-08:00)",
+      isPrimary: false,
+      weeklySlots: createDefaultLocationWeeklySlots(),
+    },
+  ];
+};
+
+  const [locations, setLocations] = useState<OrganizationLocationItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(`mantra_org_locations_${initialOrgId}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const isDemoLegacyUS =
+            initialOrgId === "demo" &&
+            parsed.some((l: any) => /california|new york/i.test(String(l?.name || ""))) &&
+            !parsed.some((l: any) => /delhi|mumbai|bengaluru|bangalore/i.test(String(l?.name || "")));
+          if (!isDemoLegacyUS) {
+            return parsed.map((loc: any, idx: number) => ({
+              ...loc,
+              id: loc.id || `loc-${idx + 1}`,
+              name: loc.name || `Location ${idx + 1}`,
+              type: loc.type || (loc.name?.toLowerCase().includes("online") ? "online" : "physical"),
+              address: loc.address || "",
+              city: loc.city || "",
+              state: loc.state || "",
+              zip: loc.zip || "",
+              country: isIndianStateName(loc.state) || initialOrgId === "demo" ? "India" : loc.country || (organization as any)?.country || "India",
+              timezone: loc.timezone || organization?.timezone || "Asia/Kolkata (IST - UTC+05:30)",
+              weeklySlots: loc.weeklySlots || convertWorkingHoursToWeeklySlots(loc.workingHours),
+            }));
+          }
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return buildDefaultLocationsForOrg(initialOrgId, organization);
   });
 
   const [expandedLocs, setExpandedLocs] = useState<Record<string, boolean>>(() => {
@@ -453,18 +545,25 @@ export default function OrganizationDetailDrawer({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const list = parsed.map((loc: any, idx: number) => ({
-            ...loc,
-            id: loc.id || `loc-${idx + 1}`,
-            name: loc.name || `Location ${idx + 1}`,
-            type: loc.type || (loc.name?.toLowerCase().includes("online") ? "online" : "physical"),
-            address: loc.address || "",
-            city: loc.city || "",
-            state: loc.state || "",
-            zip: loc.zip || "",
-            timezone: loc.timezone || formData?.timezone || "America/Los_Angeles (Pacific Time - UTC-08:00)",
-            weeklySlots: loc.weeklySlots || convertWorkingHoursToWeeklySlots(loc.workingHours),
-          }));
+          const isDemoLegacyUS =
+            formData.id === "demo" &&
+            parsed.some((l: any) => /california|new york/i.test(String(l?.name || ""))) &&
+            !parsed.some((l: any) => /delhi|mumbai|bengaluru|bangalore/i.test(String(l?.name || "")));
+          const list = isDemoLegacyUS
+            ? buildDefaultLocationsForOrg(formData.id, formData as any)
+            : parsed.map((loc: any, idx: number) => ({
+                ...loc,
+                id: loc.id || `loc-${idx + 1}`,
+                name: loc.name || `Location ${idx + 1}`,
+                type: loc.type || (loc.name?.toLowerCase().includes("online") ? "online" : "physical"),
+                address: loc.address || "",
+                city: loc.city || "",
+                state: loc.state || "",
+                zip: loc.zip || "",
+                country: isIndianStateName(loc.state) || formData.id === "demo" ? "India" : loc.country || (formData as any)?.country || "India",
+                timezone: loc.timezone || formData?.timezone || "Asia/Kolkata (IST - UTC+05:30)",
+                weeklySlots: loc.weeklySlots || convertWorkingHoursToWeeklySlots(loc.workingHours),
+              }));
           setLocations(list);
           setExpandedLocs((prev) => (Object.keys(prev).length === 0 ? { [list[0].id]: true } : prev));
         }
@@ -715,8 +814,8 @@ export default function OrganizationDetailDrawer({
       city: "",
       state: "",
       zip: "",
-      country: "United States",
-      timezone: formData?.timezone || "America/Los_Angeles (Pacific Time - UTC-08:00)",
+      country: formData?.id === "demo" || /^(india|in)$/i.test(((formData as any)?.country || "").trim()) ? "India" : (formData as any)?.country || "India",
+      timezone: formData?.timezone || "Asia/Kolkata (IST - UTC+05:30)",
       isPrimary: false,
       weeklySlots: newSlots,
       workingHours: convertWeeklySlotsToWorkingHours(newSlots),
@@ -2003,37 +2102,101 @@ export default function OrganizationDetailDrawer({
                                     <div className="grid grid-cols-3 gap-2">
                                       <div>
                                         <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
-                                          City
-                                        </label>
-                                        <input
-                                          type="text"
-                                          value={loc.city || ""}
-                                          onChange={(e) => handleUpdateLocationField(loc.id, { city: e.target.value })}
-                                          placeholder="San Francisco"
-                                          className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
                                           State
                                         </label>
-                                        <input
-                                          type="text"
-                                          value={loc.state || ""}
-                                          onChange={(e) => handleUpdateLocationField(loc.id, { state: e.target.value })}
-                                          placeholder="CA"
-                                          className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
-                                        />
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <button
+                                              type="button"
+                                              className="w-full h-9 px-3 rounded-xl border border-line bg-surface hover:border-line-strong text-xs text-fg-soft font-medium flex items-center justify-between gap-2 outline-none focus:border-primary-500 cursor-pointer"
+                                            >
+                                              <span className={loc.state ? "truncate" : "text-fg-subtle truncate"}>
+                                                {loc.state || "Select state..."}
+                                              </span>
+                                              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                                            </button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent
+                                            align="start"
+                                            className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]"
+                                          >
+                                            {INDIA_STATES.map((st) => {
+                                              const isSelected = loc.state === st;
+                                              return (
+                                                <DropdownMenuItem
+                                                  key={st}
+                                                  onClick={() => {
+                                                    const cities = INDIA_STATE_CITIES[st] || [];
+                                                    handleUpdateLocationField(loc.id, {
+                                                      state: st,
+                                                      city: cities.length > 0 && !cities.includes(loc.city || "") ? cities[0] : loc.city,
+                                                      ...(isIndianStateName(st) ? { country: "India" } : {}),
+                                                    });
+                                                  }}
+                                                  className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                                                    isSelected
+                                                      ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                                                      : "text-fg-secondary hover:bg-surface-subtle"
+                                                  }`}
+                                                >
+                                                  <span className="truncate">{st}</span>
+                                                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                                                </DropdownMenuItem>
+                                              );
+                                            })}
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
                                       </div>
                                       <div>
                                         <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
-                                          ZIP
+                                          City
+                                        </label>
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <button
+                                              type="button"
+                                              disabled={!loc.state}
+                                              className="w-full h-9 px-3 rounded-xl border border-line bg-surface hover:border-line-strong text-xs text-fg-soft font-medium flex items-center justify-between gap-2 outline-none focus:border-primary-500 cursor-pointer disabled:opacity-50"
+                                            >
+                                              <span className={loc.city ? "truncate" : "text-fg-subtle truncate"}>
+                                                {loc.city || (loc.state ? "Select city..." : "Select state first")}
+                                              </span>
+                                              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                                            </button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent
+                                            align="start"
+                                            className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]"
+                                          >
+                                            {(INDIA_STATE_CITIES[loc.state || ""] || []).map((c) => {
+                                              const isSelected = loc.city === c;
+                                              return (
+                                                <DropdownMenuItem
+                                                  key={c}
+                                                  onClick={() => handleUpdateLocationField(loc.id, { city: c })}
+                                                  className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                                                    isSelected
+                                                      ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                                                      : "text-fg-secondary hover:bg-surface-subtle"
+                                                  }`}
+                                                >
+                                                  <span className="truncate">{c}</span>
+                                                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                                                </DropdownMenuItem>
+                                              );
+                                            })}
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
+                                      </div>
+                                      <div>
+                                        <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider block mb-1.5">
+                                          ZIP / PIN
                                         </label>
                                         <input
                                           type="text"
                                           value={loc.zip || ""}
                                           onChange={(e) => handleUpdateLocationField(loc.id, { zip: e.target.value })}
-                                          placeholder="94102"
+                                          placeholder="110001"
                                           className="w-full h-9 px-3 rounded-xl border border-line bg-surface text-xs text-fg-soft font-medium outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                                         />
                                       </div>

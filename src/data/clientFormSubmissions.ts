@@ -1,3 +1,5 @@
+import type { AbdmRecordType } from "../lib/abdm/recordTypesMapping";
+
 export interface ClientFormSubmission {
   id: string;            // unique, e.g. "SUB-CL001-1"
   clientId: string;      // must match Client.id, e.g. "CL-001"
@@ -6,6 +8,8 @@ export interface ClientFormSubmission {
   submittedAt: string;   // display date, same style as Client.lastContact, e.g. "Apr 8, 2024"
   status: "completed" | "pending" | "failed";
   fields: Record<string, string>; // keys MUST exactly match that Form's field `label`s — no extra, no missing
+  submittedByRole?: "staff" | "patient";
+  abdmRecordType?: AbdmRecordType;
 }
 
 export const CLIENT_FORM_SUBMISSIONS: ClientFormSubmission[] = [

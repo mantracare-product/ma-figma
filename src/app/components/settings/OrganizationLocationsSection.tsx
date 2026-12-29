@@ -11,7 +11,14 @@ import {
   Info,
   Lock,
   Video,
+  Check,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Tooltip } from "../ui/Tooltip";
@@ -50,7 +57,25 @@ const DAYS_OF_WEEK: Array<{ key: keyof WeeklyAvailability; label: string; short:
   { key: "sunday", label: "Sunday", short: "Sun" },
 ];
 
-const FIXED_ORG_COUNTRY = "United States";
+const INDIA_STATE_CITIES: Record<string, string[]> = {
+  "Delhi": ["New Delhi", "Delhi", "Dwarka", "Rohini", "Saket"],
+  "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik"],
+  "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"],
+  "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
+  "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar"],
+  "Uttar Pradesh": ["Noida", "Lucknow", "Kanpur", "Ghaziabad", "Varanasi", "Agra"],
+  "Haryana": ["Gurugram", "Faridabad", "Panipat", "Ambala"],
+  "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot"],
+  "West Bengal": ["Kolkata", "Howrah", "Siliguri", "Durgapur"],
+  "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota"],
+  "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur"],
+  "Punjab": ["Chandigarh", "Ludhiana", "Amritsar", "Jalandhar"],
+};
+
+const INDIA_STATES = Object.keys(INDIA_STATE_CITIES);
+const isIndianStateName = (s?: string) =>
+  Boolean(s && INDIA_STATES.some((st) => st.toLowerCase() === s.trim().toLowerCase() || s.trim().toLowerCase().includes("delhi")));
+const isIndiaCountry = (c?: string) => /^(india|in)$/i.test((c ?? "").trim());
 
 interface OrganizationLocationsSectionProps {
   isEditing?: boolean;
@@ -62,28 +87,39 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
   const currentOrg = organizationId ? (organizations.find(o => o.id === organizationId) || activeOrganization) : activeOrganization;
   const storageKey = `mantra_org_locations_${currentOrg.id}`;
 
+  const defaultOrgCountry = isIndiaCountry(currentOrg.country) || currentOrg.id === "demo" ? "India" : currentOrg.country || "India";
+
   const [locations, setLocations] = useState<OrganizationLocationItem[]>(() => {
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((l: any) => ({
-            id: l.id || `loc-${Math.random()}`,
-            name: l.name || "Location",
-            type: l.type || (l.name?.toLowerCase().includes("online") ? "online" : "physical"),
-            address: l.address || "",
-            city: l.city || "",
-            state: l.state || "",
-            zip: l.zip || "",
-            country: FIXED_ORG_COUNTRY,
-            isPrimary: !!l.isPrimary,
-            workingHours: l.workingHours || createDefaultAvailability(),
-            daysOff: l.daysOff || [
-              { id: `do-1`, date: "2026-12-25", label: "Christmas Day" },
-              { id: `do-2`, date: "2027-01-01", label: "New Year's Day" },
-            ],
-          }));
+          const isDemoLegacyUS =
+            currentOrg.id === "demo" &&
+            parsed.some((l: any) => /california|new york/i.test(String(l?.name || ""))) &&
+            !parsed.some((l: any) => /delhi|mumbai|bengaluru|bangalore/i.test(String(l?.name || "")));
+          if (!isDemoLegacyUS) {
+            return parsed.map((l: any) => {
+              const inferredIndia = isIndiaCountry(l.country) || isIndianStateName(l.state) || defaultOrgCountry === "India";
+              return {
+                id: l.id || `loc-${Math.random()}`,
+                name: l.name || "Location",
+                type: l.type || (l.name?.toLowerCase().includes("online") ? "online" : "physical"),
+                address: l.address || "",
+                city: l.city || "",
+                state: l.state || "",
+                zip: l.zip || "",
+                country: inferredIndia ? "India" : l.country || defaultOrgCountry,
+                isPrimary: !!l.isPrimary,
+                workingHours: l.workingHours || createDefaultAvailability(),
+                daysOff: l.daysOff || [
+                  { id: `do-1`, date: "2026-12-25", label: "Christmas Day" },
+                  { id: `do-2`, date: "2027-01-01", label: "New Year's Day" },
+                ],
+              };
+            });
+          }
         }
       }
     } catch (e) {
@@ -91,16 +127,33 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
     }
 
     const orgLocs =
-      activeOrganization.locations && activeOrganization.locations.length > 0
+      currentOrg.id === "demo"
+        ? ["New Delhi", "Mumbai", "Bengaluru"]
+        : activeOrganization.locations && activeOrganization.locations.length > 0
         ? [...activeOrganization.locations]
-        : [activeOrganization.location || "California"];
+        : [activeOrganization.location || "New Delhi"];
 
     if (!orgLocs.some((l) => l.toLowerCase() === "online" || l.toLowerCase().includes("virtual"))) {
       orgLocs.push("Online");
     }
 
+    const defaultCityStateZip = (locName: string, idx: number) => {
+      const lower = locName.toLowerCase();
+      if (lower.includes("delhi")) return { city: "New Delhi", state: "Delhi", zip: "110001", address: "Connaught Place, Block B, New Delhi" };
+      if (lower.includes("mumbai")) return { city: "Mumbai", state: "Maharashtra", zip: "400001", address: "Nariman Point, Marine Drive, Mumbai" };
+      if (lower.includes("bengaluru") || lower.includes("bangalore")) return { city: "Bengaluru", state: "Karnataka", zip: "560001", address: "MG Road, Indiranagar, Bengaluru" };
+      if (defaultOrgCountry === "India") return { city: "New Delhi", state: "Delhi", zip: "110001", address: `${locName} Clinic` };
+      return {
+        city: idx === 0 ? "San Francisco" : "New York",
+        state: idx === 0 ? "CA" : "NY",
+        zip: idx === 0 ? "94102" : "10017",
+        address: idx === 0 ? "123 Healthcare Ave, Suite 100" : "450 Lexington Ave, Suite 240",
+      };
+    };
+
     return orgLocs.map((locName, idx) => {
       const isOnline = locName.toLowerCase() === "online" || locName.toLowerCase().includes("virtual");
+      const geo = defaultCityStateZip(locName, idx);
       return {
         id: `loc-${idx + 1}-${Date.now()}`,
         name: isOnline
@@ -109,12 +162,11 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
           ? locName
           : `${locName} Branch`,
         type: isOnline ? ("online" as const) : ("physical" as const),
-        address: isOnline
-          ? "Virtual / Telehealth Consultation"
-          : idx === 0
-          ? "123 Healthcare Ave, Suite 100, San Francisco, CA 94102"
-          : "450 Lexington Ave, Suite 240, New York, NY 10017",
-        country: FIXED_ORG_COUNTRY,
+        address: isOnline ? "Virtual / Telehealth Consultation" : geo.address,
+        city: isOnline ? "" : geo.city,
+        state: isOnline ? "" : geo.state,
+        zip: isOnline ? "" : geo.zip,
+        country: defaultOrgCountry,
         isPrimary: idx === 0,
         workingHours: createDefaultAvailability(),
         daysOff: [
@@ -339,7 +391,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
       city: newLocationCity.trim(),
       state: newLocationState.trim(),
       zip: newLocationZip.trim(),
-      country: FIXED_ORG_COUNTRY,
+      country: isIndianStateName(newLocationState) || defaultOrgCountry === "India" ? "India" : defaultOrgCountry,
       isPrimary: newLocationIsPrimary || locations.length === 0,
       workingHours: newLocationWorkingHours,
       daysOff: newLocationDaysOff,
@@ -543,7 +595,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                   </span>
                   <span className="text-[11px] text-fg-muted flex items-center gap-1 bg-surface-subtle px-2 py-0.5 rounded-md border border-line">
                     <Lock className="w-3 h-3 text-fg-subtle" />
-                    Country: <strong>{FIXED_ORG_COUNTRY}</strong> (Locked)
+                    Country: <strong>{isIndianStateName(newLocationState) || defaultOrgCountry === "India" ? "India" : defaultOrgCountry}</strong>
                   </span>
                 </div>
 
@@ -559,30 +611,78 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
+                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State</label>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className="w-full h-9 px-3 rounded-lg border border-line bg-surface hover:border-line-strong text-xs text-fg font-medium flex items-center justify-between gap-2 outline-none focus:border-primary cursor-pointer"
+                        >
+                          <span className={newLocationState ? "truncate" : "text-fg-subtle truncate"}>
+                            {newLocationState || "Select state..."}
+                          </span>
+                          <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]">
+                        {INDIA_STATES.map((st) => (
+                          <DropdownMenuItem
+                            key={st}
+                            onClick={() => {
+                              setNewLocationState(st);
+                              const cities = INDIA_STATE_CITIES[st] || [];
+                              setNewLocationCity(cities[0] || "");
+                            }}
+                            className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                              newLocationState === st ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                            }`}
+                          >
+                            <span className="truncate">{st}</span>
+                            {newLocationState === st && <Check className="w-3.5 h-3.5 shrink-0" />}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  <div>
                     <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">City</label>
-                    <Input
-                      placeholder="e.g. Austin"
-                      value={newLocationCity}
-                      onChange={(e) => setNewLocationCity(e.target.value)}
-                      className="w-full text-xs"
-                    />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={!newLocationState}
+                          className="w-full h-9 px-3 rounded-lg border border-line bg-surface hover:border-line-strong text-xs text-fg font-medium flex items-center justify-between gap-2 outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                        >
+                          <span className={newLocationCity ? "truncate" : "text-fg-subtle truncate"}>
+                            {newLocationCity || (newLocationState ? "Select city..." : "Select state first")}
+                          </span>
+                          <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]">
+                        {(INDIA_STATE_CITIES[newLocationState] || []).map((c) => (
+                          <DropdownMenuItem
+                            key={c}
+                            onClick={() => setNewLocationCity(c)}
+                            className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                              newLocationCity === c ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                            }`}
+                          >
+                            <span className="truncate">{c}</span>
+                            {newLocationCity === c && <Check className="w-3.5 h-3.5 shrink-0" />}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State / Province</label>
-                    <Input
-                      placeholder="e.g. TX"
-                      value={newLocationState}
-                      onChange={(e) => setNewLocationState(e.target.value)}
-                      className="w-full text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / Postal Code</label>
-                    <Input
-                      placeholder="e.g. 78701"
+                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / PIN Code</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 110001"
                       value={newLocationZip}
                       onChange={(e) => setNewLocationZip(e.target.value)}
-                      className="w-full text-xs"
+                      className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-primary"
                     />
                   </div>
                 </div>
@@ -888,7 +988,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                         </span>
                         <span className="text-[11px] text-fg-muted flex items-center gap-1 bg-surface-subtle px-2 py-0.5 rounded-md border border-line">
                           <Lock className="w-3 h-3 text-fg-subtle" />
-                          Country: <strong>{FIXED_ORG_COUNTRY}</strong> (Locked)
+                          Country: <strong>{loc.country || defaultOrgCountry}</strong>
                         </span>
                       </div>
 
@@ -904,30 +1004,83 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
+                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State</label>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                className="w-full h-9 px-3 rounded-lg border border-line bg-surface hover:border-line-strong text-xs text-fg font-medium flex items-center justify-between gap-2 outline-none focus:border-primary cursor-pointer"
+                              >
+                                <span className={loc.state ? "truncate" : "text-fg-subtle truncate"}>
+                                  {loc.state || "Select state..."}
+                                </span>
+                                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]">
+                              {INDIA_STATES.map((st) => (
+                                <DropdownMenuItem
+                                  key={st}
+                                  onClick={() => {
+                                    handleUpdateLocationField(loc.id, "state", st);
+                                    const cities = INDIA_STATE_CITIES[st] || [];
+                                    if (cities.length > 0 && !cities.includes(loc.city || "")) {
+                                      handleUpdateLocationField(loc.id, "city", cities[0]);
+                                    }
+                                    if (isIndianStateName(st)) {
+                                      handleUpdateLocationField(loc.id, "country", "India");
+                                    }
+                                  }}
+                                  className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                                    loc.state === st ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                                  }`}
+                                >
+                                  <span className="truncate">{st}</span>
+                                  {loc.state === st && <Check className="w-3.5 h-3.5 shrink-0" />}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                        <div>
                           <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">City</label>
-                          <Input
-                            value={loc.city || ""}
-                            onChange={(e) => handleUpdateLocationField(loc.id, "city", e.target.value)}
-                            placeholder="e.g. San Francisco"
-                            className="w-full text-xs"
-                          />
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                disabled={!loc.state}
+                                className="w-full h-9 px-3 rounded-lg border border-line bg-surface hover:border-line-strong text-xs text-fg font-medium flex items-center justify-between gap-2 outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                              >
+                                <span className={loc.city ? "truncate" : "text-fg-subtle truncate"}>
+                                  {loc.city || (loc.state ? "Select city..." : "Select state first")}
+                                </span>
+                                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[200]">
+                              {(INDIA_STATE_CITIES[loc.state || ""] || []).map((c) => (
+                                <DropdownMenuItem
+                                  key={c}
+                                  onClick={() => handleUpdateLocationField(loc.id, "city", c)}
+                                  className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                                    loc.city === c ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
+                                  }`}
+                                >
+                                  <span className="truncate">{c}</span>
+                                  {loc.city === c && <Check className="w-3.5 h-3.5 shrink-0" />}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State / Province</label>
-                          <Input
-                            value={loc.state || ""}
-                            onChange={(e) => handleUpdateLocationField(loc.id, "state", e.target.value)}
-                            placeholder="e.g. CA"
-                            className="w-full text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / Postal Code</label>
-                          <Input
+                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / PIN Code</label>
+                          <input
+                            type="text"
                             value={loc.zip || ""}
                             onChange={(e) => handleUpdateLocationField(loc.id, "zip", e.target.value)}
-                            placeholder="e.g. 94102"
-                            className="w-full text-xs"
+                            placeholder="e.g. 110001"
+                            className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-primary"
                           />
                         </div>
                       </div>

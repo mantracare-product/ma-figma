@@ -69,5 +69,11 @@ export const SAMPLE_PROFILES: AbhaProfile[] = [
     district: "New Delhi",
     state: "Delhi",
     pinCode: "110001",
+    // A neutral placeholder, to show a photo when ABDM returns one.
+    photo:
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="108"><rect width="92" height="108" fill="#e2e8f0"/><circle cx="46" cy="42" r="18" fill="#94a3b8"/><rect x="18" y="68" width="56" height="40" rx="22" fill="#94a3b8"/></svg>'
+      ),
   },
 ];

@@ -15,10 +15,17 @@ export interface AbdmOrgSettings {
 
 export type AbdmFacilityStatus = "not_set" | "id_saved" | "linked";
 
+export interface AbdmWorkflowRule {
+  processId: string;
+  stageId?: string;
+}
+
 export interface AbdmFacility {
   location: string;
   hipId: string;
   displayName?: string;
+  workflowId?: string;
+  workflowRules?: AbdmWorkflowRule[];
   status?: AbdmFacilityStatus;
   registered: boolean;
 }
@@ -29,6 +36,7 @@ export interface AbdmCounter {
   name: string;
   location: string;
   workflowId?: string;
+  workflowRules?: AbdmWorkflowRule[];
 }
 
 export interface AbhaProfile {
@@ -43,6 +51,8 @@ export interface AbhaProfile {
   district: string;
   state: string;
   pinCode: string;
+  /** Photo as returned by ABDM (a data URL), when there is one. */
+  photo?: string;
 }
 
 export type AbhaMethod = "aadhaar_enrolment" | "number" | "address" | "mobile" | "aadhaar" | "scan";
@@ -66,6 +76,8 @@ export interface AbdmConsentInput {
   otherDocument?: boolean;
   staffConfirmed?: boolean;
   patientAgreed?: boolean;
+  /** What the consent covers. Defaults to enrolment. */
+  purpose?: "enrolment" | "verification";
 }
 
 export interface PatientPrefill {
@@ -77,6 +89,7 @@ export interface PatientPrefill {
   district?: string;
   state?: string;
   pinCode?: string;
+  photo?: string;
   abhaChoice?: { profile: AbhaProfile; method: AbhaMethod };
   abhaVerifyLater?: boolean;
   consentId?: string;
@@ -88,6 +101,8 @@ export interface AbdmConsent extends AbdmConsentInput {
   version: "1.4";
   language: "en";
   at: string;
+  /** Set when the patient record is saved. */
+  patientId?: string;
 }
 
 export interface AbdmAuditEvent {
@@ -119,7 +134,10 @@ export type EnrolMobileResult =
 export type VerifyMethod = "number" | "address" | "mobile" | "aadhaar";
 export type OtpChannel = "aadhaar" | "abha";
 
-export type TokenStatus = "waiting" | "called" | "done";
+export type TokenStatus = "waiting" | "called" | "done" | "expired";
+
+/** A Scan and Share token is valid for this long after it is issued. */
+export const TOKEN_VALID_MINUTES = 60;
 export type TokenMatch = "existing" | "new" | "check";
 
 export interface QueueToken {
@@ -136,6 +154,8 @@ export interface QueueToken {
   profile: AbhaProfile;
   requestIds: string[];
   sentToPatientApp: boolean;
+  /** ISO time the token stops being valid. */
+  expiresAt?: string;
 }
 
 export interface ScanShare {
@@ -148,6 +168,7 @@ export interface ScanShare {
 export type AbdmErrorKind =
   | "invalid_input"
   | "wrong_otp"
+  | "otp_expired"
   | "resend_limit"
   | "unavailable"
   | "no_mobile"

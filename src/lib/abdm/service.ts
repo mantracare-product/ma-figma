@@ -6,6 +6,7 @@ import type {
   AbdmFacility,
   AbdmFacilityStatus,
   AbdmOrgSettings,
+  AbdmWorkflowRule,
   AbhaLink,
   AbhaMethod,
   AbhaProfile,
@@ -37,12 +38,23 @@ export interface AbdmService {
     location: string,
     hipId: string,
     displayName?: string,
-    status?: AbdmFacilityStatus
+    status?: AbdmFacilityStatus,
+    workflowId?: string,
+    workflowRules?: AbdmWorkflowRule[]
   ): Promise<void>;
   listCounters(orgId: string): Promise<AbdmCounter[]>;
   addCounter(orgId: string, counter: AbdmCounter): Promise<void>;
+  updateCounter(
+    orgId: string,
+    location: string,
+    previousCode: string,
+    counter: AbdmCounter
+  ): Promise<void>;
+  deleteCounter(orgId: string, location: string, code: string): Promise<void>;
 
   recordConsent(orgId: string, input: AbdmConsentInput): Promise<AbdmConsent>;
+  /** Ties a consent, and its audit entry, to the patient record once it exists. */
+  linkConsent(orgId: string, consentId: string, patientId: string): Promise<void>;
   requestEnrolOtp(orgId: string, consentId: string, aadhaar: string): Promise<OtpChallenge>;
   verifyEnrolOtp(orgId: string, txnId: string, otp: string): Promise<EnrolledAccount>;
   /** A mobile other than the Aadhaar one needs its own OTP. */
@@ -52,7 +64,14 @@ export interface AbdmService {
   suggestAddresses(orgId: string, txnId: string): Promise<string[]>;
   createAddress(orgId: string, txnId: string, address: string): Promise<AbhaProfile>;
 
-  requestVerifyOtp(orgId: string, method: VerifyMethod, value: string, channel: OtpChannel): Promise<OtpChallenge>;
+  requestVerifyOtp(
+    orgId: string,
+    method: VerifyMethod,
+    value: string,
+    channel: OtpChannel,
+    /** Required by the screens for Aadhaar verification. */
+    consentId?: string
+  ): Promise<OtpChallenge>;
   /** A mobile search can return several profiles; every other method returns one. */
   verifyOtp(orgId: string, txnId: string, otp: string): Promise<AbhaProfile[]>;
 

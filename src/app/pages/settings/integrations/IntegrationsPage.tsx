@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useOrganization } from "../../../context/OrganizationContext";
+import { isIndia } from "../../../../lib/abdm";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -66,7 +68,7 @@ const VALID_CATS = new Set<MarketplaceCategoryId>([
 ]);
 
 export default function IntegrationsPage({
-  integrations,
+  integrations: allIntegrations,
   selectedIntegrationId,
   phoneRows,
   phoneNumbersTableNode,
@@ -85,6 +87,12 @@ export default function IntegrationsPage({
   const searchQuery = searchParams.get("q") || "";
   const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "telephony";
 
+  // ABDM is an India feature: other organizations do not see it in the list at all.
+  const { activeOrganization: abdmOrg } = useOrganization();
+  const integrations = useMemo(
+    () => (isIndia(abdmOrg?.country) ? allIntegrations : allIntegrations.filter((item) => item.id !== "abdm")),
+    [allIntegrations, abdmOrg?.country]
+  );
   const { statusMap } = useIntegrationStatus(integrations);
   const { entries: cmsEntries } = useFeatureUpgradeCms();
   const { states: adminIntegrationStates } = useAdminIntegrations();

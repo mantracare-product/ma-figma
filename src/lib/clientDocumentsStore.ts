@@ -1,3 +1,5 @@
+import type { AbdmDocumentEligibilityReason, AbdmRecordType } from "./abdm/recordTypesMapping";
+
 export interface StoredClientDocument {
   id: string;
   clientId: string;
@@ -21,6 +23,9 @@ export interface StoredClientDocument {
   pdfBase64?: string;
   pdfBlobUrl?: string;
   showToPatient?: boolean;
+  abdmRecordType?: AbdmRecordType;
+  abdmEligible?: boolean;
+  abdmIneligibleReason?: AbdmDocumentEligibilityReason;
 }
 
 export const CLIENT_DOCUMENTS_EVENT = "clientDocuments_updated";

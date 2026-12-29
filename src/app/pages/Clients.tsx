@@ -1071,6 +1071,11 @@ export default function Clients() {
           acceptedAbhaPrefill.abhaChoice.method,
           "Staff"
         )
+        .then(async () => {
+          if (acceptedAbhaPrefill.consentId) {
+            await abdm.linkConsent(abdmState.orgId, acceptedAbhaPrefill.consentId, generatedId);
+          }
+        })
         .catch(() => {});
       setAcceptedAbhaPrefill(undefined);
       toast.success("Contact added successfully");

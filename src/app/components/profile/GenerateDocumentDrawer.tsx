@@ -17,6 +17,11 @@ import {
   saveClientDocument,
   getStoredClientDocuments,
 } from "../../../lib/clientDocumentsStore";
+import {
+  evaluateDocumentAbhaEligibility,
+  getActiveAbdmOrgId,
+} from "../../../lib/abdm/recordTypesMapping";
+import { appointmentService } from "../../../lib/appointmentService";
 import { loadClientSubmissions, ClientFormSubmission } from "../../../data/submissionsStore";
 import { getScribeSessions, ScribeSession } from "../../../lib/scribeSessionStore";
 import { generateClientPdf } from "../../../lib/pdfGenerator";
@@ -779,10 +784,22 @@ export default function GenerateDocumentDrawer({
         initialText = initialText.replace(new RegExp(`«\\s*${esc}\\s*»`, "gi"), v);
       });
 
+      const appt =
+        entityType === "appointment" && entityId
+          ? appointmentService.getAppointmentById(entityId)
+          : undefined;
+      const abhaEval = evaluateDocumentAbhaEligibility({
+        orgId: getActiveAbdmOrgId(),
+        templateKey: `doc:${tpl.id}`,
+        hasAppointment: Boolean(appt),
+        appointmentProcessId: appt?.processId,
+      });
+
       const newDoc: StoredClientDocument = {
         id: docId,
         clientId: client.id,
         invoiceId: entityType === "invoice" ? entityId : undefined,
+        appointmentId: appt ? String(appt.id) : undefined,
         entityId,
         entityType,
         name: `${baseName}.pdf`,
@@ -798,6 +815,9 @@ export default function GenerateDocumentDrawer({
         generatedContent: initialText,
         fieldValues: resolvedVals,
         rawDocxBase64: tpl.rawDocxBase64,
+        abdmEligible: abhaEval.eligible,
+        abdmIneligibleReason: abhaEval.reason,
+        abdmRecordType: abhaEval.abdmRecordType,
       };
 
       saveClientDocument(newDoc);
@@ -965,10 +985,22 @@ export default function GenerateDocumentDrawer({
         const pdfResult = await generateClientPdf(selectedTemplate, renderedText, client);
         const blobUrl = URL.createObjectURL(pdfResult.blob);
 
+        const appt =
+          entityType === "appointment" && entityId
+            ? appointmentService.getAppointmentById(entityId)
+            : undefined;
+        const abhaEval = evaluateDocumentAbhaEligibility({
+          orgId: getActiveAbdmOrgId(),
+          templateKey: `doc:${selectedTemplate.id}`,
+          hasAppointment: Boolean(appt),
+          appointmentProcessId: appt?.processId,
+        });
+
         const newDoc: StoredClientDocument = {
           id: docId,
           clientId: client.id,
           invoiceId: entityType === "invoice" ? entityId : undefined,
+          appointmentId: appt ? String(appt.id) : undefined,
           entityId,
           entityType,
           name: `${baseName}.pdf`,
@@ -986,6 +1018,9 @@ export default function GenerateDocumentDrawer({
           rawDocxBase64: selectedTemplate.rawDocxBase64,
           pdfBase64: pdfResult.base64,
           pdfBlobUrl: blobUrl,
+          abdmEligible: abhaEval.eligible,
+          abdmIneligibleReason: abhaEval.reason,
+          abdmRecordType: abhaEval.abdmRecordType,
         };
 
         saveClientDocument(newDoc);
@@ -1022,10 +1057,22 @@ export default function GenerateDocumentDrawer({
           downloadAsWordDoc(`${baseName}.docx`, renderedText);
         }
 
+        const appt =
+          entityType === "appointment" && entityId
+            ? appointmentService.getAppointmentById(entityId)
+            : undefined;
+        const abhaEval = evaluateDocumentAbhaEligibility({
+          orgId: getActiveAbdmOrgId(),
+          templateKey: `doc:${selectedTemplate.id}`,
+          hasAppointment: Boolean(appt),
+          appointmentProcessId: appt?.processId,
+        });
+
         const newDoc: StoredClientDocument = {
           id: docId,
           clientId: client.id,
           invoiceId: entityType === "invoice" ? entityId : undefined,
+          appointmentId: appt ? String(appt.id) : undefined,
           entityId,
           entityType,
           name: `${baseName}.docx`,
@@ -1041,6 +1088,9 @@ export default function GenerateDocumentDrawer({
           generatedContent: renderedText,
           fieldValues,
           rawDocxBase64: selectedTemplate.rawDocxBase64,
+          abdmEligible: abhaEval.eligible,
+          abdmIneligibleReason: abhaEval.reason,
+          abdmRecordType: abhaEval.abdmRecordType,
         };
 
         saveClientDocument(newDoc);

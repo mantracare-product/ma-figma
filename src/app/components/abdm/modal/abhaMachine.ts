@@ -20,10 +20,13 @@ export type AbhaStepId =
   | "verify_number"
   | "verify_address"
   | "verify_mobile"
+  | "verify_consent"
   | "verify_aadhaar"
   | "verify_otp"
   | "verify_confirm"
-  | "already_linked";
+  | "already_linked"
+  | "match_review"
+  | "mobile_update_otp";
 
 export type SlideDirection = "forward" | "back";
 
@@ -32,6 +35,7 @@ export interface AbhaModalErrorState {
     | "wrong_aadhaar"
     | "wrong_mobile"
     | "wrong_otp"
+    | "otp_expired"
     | "resend_limit"
     | "no_abha_mobile"
     | "no_abha_aadhaar"
@@ -84,6 +88,7 @@ export function getVerifyProgressIndex(step: AbhaStepId): number | null {
     case "verify_number":
     case "verify_address":
     case "verify_mobile":
+    case "verify_consent":
     case "verify_aadhaar":
       return 1;
     case "verify_otp":

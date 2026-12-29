@@ -12,7 +12,7 @@ import ScanSimulator from "../components/abdm/ScanSimulator";
 import AbdmNotice, { toProblem, type AbdmProblem } from "../components/abdm/AbdmNotice";
 
 const select = "px-3 py-1.5 bg-input-background border border-input rounded-xl text-xs";
-const STATUS = { waiting: "Waiting", called: "Called", done: "Done" } as const;
+const STATUS = { waiting: "Waiting", called: "Called", done: "Done", expired: "Expired" } as const;
 
 export default function AbdmQueue() {
   const { activeOrganization } = useOrganization();
@@ -145,7 +145,7 @@ export default function AbdmQueue() {
                     <Button variant="outline" size="sm" disabled={t.status !== "waiting"} onClick={() => abdm.setTokenStatus(orgId, t.id, "called")}>
                       Call
                     </Button>
-                    <Button variant="outline" size="sm" disabled={t.status === "done"} onClick={() => abdm.setTokenStatus(orgId, t.id, "done")}>
+                    <Button variant="outline" size="sm" disabled={t.status === "done" || t.status === "expired"} onClick={() => abdm.setTokenStatus(orgId, t.id, "done")}>
                       Done
                     </Button>
                   </div>

@@ -47,18 +47,6 @@ export default function AbhaNoticeBanner({
     >
       <p className="m-0 font-medium">{error.message}</p>
 
-      {error.kind === "wrong_otp" && (
-        <p className="m-0 text-xs text-slate-600">
-          Same screen, same request. Patient enters OTP again.
-        </p>
-      )}
-
-      {error.kind === "aadhaar_exists" && (
-        <p className="m-0 text-xs text-slate-600">
-          Not an error. Show the profile and card, then continue to ABHA address.
-        </p>
-      )}
-
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         {error.kind === "resend_limit" && onClose && (
           <button
@@ -98,7 +86,7 @@ export default function AbhaNoticeBanner({
                 onClick={onCreateAbha}
                 className="h-8 px-4 rounded-full bg-[#155dfc] text-white text-xs font-semibold cursor-pointer hover:bg-[#1447e6]"
               >
-                Create new
+                Choose another
               </button>
             )}
           </>

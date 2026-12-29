@@ -1,5 +1,5 @@
 import React from "react";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 interface AbhaAddressStepProps {
   suggestions: string[];
@@ -71,12 +71,14 @@ export default function AbhaAddressStep({
           <span
             key={r.label}
             className={`text-xs flex items-center gap-1.5 ${
-              r.ok ? "text-[#065f46]" : "text-fg-muted"
+              r.ok ? "text-[#065f46]" : "text-[#b91c1c] font-medium"
             }`}
           >
-            <Check
-              className={`w-3.5 h-3.5 ${r.ok ? "text-[#047857]" : "text-fg-subtle"}`}
-            />
+            {r.ok ? (
+              <Check className="w-3.5 h-3.5 text-[#047857]" />
+            ) : (
+              <X className="w-3.5 h-3.5 text-[#dc2626]" />
+            )}
             {r.label}
           </span>
         ))}
