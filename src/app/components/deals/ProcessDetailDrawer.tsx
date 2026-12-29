@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
+import { appointmentService } from "../../../lib/appointmentService";
+import { getEncounters } from "../../../lib/encountersStore";
 import { motion, AnimatePresence } from "motion/react";
 import {
   X,
@@ -1116,7 +1118,15 @@ export default function ProcessDetailDrawer({
                 className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                {isAdminPreview ? "Process Template Preview" : ((log as any).title || (log as any).dealName || `${clientName}_${log.process || "Process"}` || clientName)}
+                {isAdminPreview
+                  ? "Process Template Preview"
+                  : (() => {
+                      const rawTitle = ((log as any).title || (log as any).dealName || "").trim();
+                      if (rawTitle && !rawTitle.includes("_—")) return rawTitle;
+                      const procPart = log.process && log.process !== "—" ? log.process : "Process";
+                      const datePart = log.date && log.date !== "—" ? log.date : "";
+                      return [clientName, procPart, datePart].filter(Boolean).join("_");
+                    })()}
               </h1>
               <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {isAdminPreview ? "Template Preview" : [log.process, `#${(log.id || clientId || "PROC-1").replace(/^#/, "")}`].filter(Boolean).join(" · ")}
@@ -1470,20 +1480,48 @@ export default function ProcessDetailDrawer({
                   </div>
                 ) : (
                   <div className="bg-surface rounded-xl border border-line p-5 shadow-xs">
-                    <DocumentsTab
-                      client={{
-                        id: clientId,
-                        name: clientName,
-                        email: client?.email || "client@email.com",
-                        phone: client?.phone || "—",
-                        companyName: client?.companyName,
-                        jobPosition: client?.jobPosition,
-                        location: client?.location,
-                        responsible: client?.responsible || (log as any)?.responsible,
-                        status: client?.status || log?.status,
-                      }}
-                      processName={log?.process}
-                    />
+                    {(() => {
+                      const rawAppt =
+                        editedValues?.appointmentId ??
+                        editedValues?.appointment ??
+                        (log as any)?.appointmentId ??
+                        (log as any)?.appointment;
+                      const appts = appointmentService.getAppointments();
+                      const matchedByField = rawAppt
+                        ? appts.find(
+                            (a) =>
+                              String(a.id) === String(rawAppt) ||
+                              (a.title && a.title.toLowerCase() === String(rawAppt).trim().toLowerCase())
+                          )
+                        : undefined;
+                      const encMatch =
+                        !matchedByField && clientId
+                          ? getEncounters().find((e) => e.clientId === clientId && e.appointmentId)
+                          : undefined;
+                      const resolvedApptId = matchedByField
+                        ? String(matchedByField.id)
+                        : encMatch?.appointmentId;
+                      return (
+                        <DocumentsTab
+                          client={{
+                            id: clientId,
+                            name: clientName,
+                            email: client?.email || "client@email.com",
+                            phone: client?.phone || (log as any)?.phone || "—",
+                            companyName: client?.companyName,
+                            jobPosition: client?.jobPosition,
+                            location: client?.location,
+                            responsible: client?.responsible || (log as any)?.responsible,
+                            status: client?.status || log?.status,
+                            ...(client ? { abhaAddress: (client as any).abhaAddress } : {}),
+                          } as any}
+                          processName={log?.process}
+                          entityType="process"
+                          entityId={log?.id}
+                          appointmentId={resolvedApptId}
+                        />
+                      );
+                    })()}
                   </div>
                 )}
               </div>

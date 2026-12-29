@@ -1,6 +1,7 @@
 import { isFreshWorkspace } from "./onboardingWorkspace";
 import { appendActivity } from "./activityEngine";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, type Process, type Stage } from "./useProcessStore";
+import { canChangeEncounterAppointment, getAbhaVisitForAppointment } from "./abdm/m2Linking";
 
 /**
  * Encounters: one step of a visit (doctor, optical, pharmacy). One appointment can have several.
@@ -50,6 +51,8 @@ export interface Encounter {
   clientName?: string;
   /** Empty for a walk-in. */
   appointmentId?: string;
+  needsAppointmentSelection?: boolean;
+  candidateAppointmentIds?: string[];
   /** "Doctor consultation", "Optical", "Pharmacy": a registry list. */
   type: string;
   providerId?: string;
@@ -183,6 +186,8 @@ export interface CreateEncounterInput {
   placeOfService?: string;
   orderedInEncounterId?: string;
   startedAt?: string;
+  needsAppointmentSelection?: boolean;
+  candidateAppointmentIds?: string[];
   /** Lines to start with (e.g. the appointment's service). */
   lines?: Omit<EncounterLine, "id">[];
 }
@@ -196,6 +201,8 @@ export function createEncounter(input: CreateEncounterInput): StoreResult {
     clientId: String(input.clientId),
     clientName: input.clientName,
     appointmentId: input.appointmentId === undefined || input.appointmentId === "" ? undefined : String(input.appointmentId),
+    needsAppointmentSelection: input.needsAppointmentSelection,
+    candidateAppointmentIds: input.candidateAppointmentIds,
     type: input.type,
     providerId: input.providerId,
     providerName: input.providerName,
@@ -212,6 +219,38 @@ export function createEncounter(input: CreateEncounterInput): StoreResult {
   write([...list, enc]);
   log(enc, "Encounter created", undefined, `${enc.type} · ${enc.providerName}`);
   return { ok: true, value: enc };
+}
+
+/**
+ * Attach or change an encounter's appointment.
+ * Enforces same-patient rule and blocks changes once the current appointment is linked to ABHA.
+ */
+export function setEncounterAppointment(
+  encounterId: string,
+  appointmentId: string,
+  appointmentClientId: string
+): StoreResult {
+  const list = getEncounters();
+  const idx = list.findIndex((e) => e.id === encounterId);
+  if (idx < 0) return fail("Encounter not found");
+  const enc = list[idx];
+  const check = canChangeEncounterAppointment({
+    encounterClientId: enc.clientId,
+    currentAppointmentId: enc.appointmentId,
+    targetAppointmentClientId: appointmentClientId,
+    isCurrentAppointmentLinkedToAbha: Boolean(
+      enc.appointmentId && getAbhaVisitForAppointment(enc.appointmentId)
+    ),
+  });
+  if (!check.allowed) return fail(check.reason || "Cannot change appointment");
+  const updated: Encounter = {
+    ...enc,
+    appointmentId: String(appointmentId),
+    needsAppointmentSelection: false,
+    candidateAppointmentIds: undefined,
+  };
+  write(list.map((e, i) => (i === idx ? updated : e)));
+  return { ok: true, value: updated };
 }
 
 // ─── updates (all go through here) ───────────────────────────────────────────

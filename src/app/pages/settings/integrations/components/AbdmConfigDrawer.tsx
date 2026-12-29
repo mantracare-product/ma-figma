@@ -57,6 +57,7 @@ import {
 } from "../../../../../lib/abdm";
 import AbdmNotice, { toProblem, type AbdmProblem } from "../../../../components/abdm/AbdmNotice";
 import AbdmRecordsSharedSection from "./AbdmRecordsSharedSection";
+import AbdmWhoCanRequestSection from "./AbdmWhoCanRequestSection";
 import {
   getAbdmAppointmentWorkflows,
   saveAbdmAppointmentWorkflows,
@@ -81,6 +82,17 @@ const SLIM_INPUT_ERR_CLS =
 export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerProps) {
   const { activeOrganization } = useOrganization();
   const { user } = useAuth();
+  const [whoCanRequestDirty, setWhoCanRequestDirty] = useState(false);
+  const handleSafeClose = () => {
+    if (
+      whoCanRequestDirty &&
+      typeof window !== "undefined" &&
+      !window.confirm('You have unsaved changes in "Who can request records". Discard changes?')
+    ) {
+      return;
+    }
+    onClose();
+  };
   const contactCategories = useContactCategories();
   const { processes: allProcesses } = useProcessStore();
   const processes = useMemo(
@@ -664,29 +676,44 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
   const statusChip = (status: AbdmFacilityStatus) => {
     if (status === "linked") {
       return (
-        <span className="text-[11px] font-semibold text-success-fg-700-alt bg-success-50 border border-success-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          HIP linked
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-success-fg-700-alt bg-success-50 border border-success-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            HIP linked
+          </span>
+          <span className="text-[11px] font-semibold text-success-fg-700-alt bg-success-50 border border-success-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            HIU linked
+          </span>
+        </div>
       );
     }
     if (status === "id_saved") {
       return (
-        <span className="text-[11px] font-semibold text-warning-fg-800 bg-warning-50 border border-warning-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          ID saved
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-warning-fg-800 bg-warning-50 border border-warning-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            ID saved
+          </span>
+          <span className="text-[11px] font-medium text-fg-muted bg-surface-muted border border-line px-2.5 py-0.5 rounded-full whitespace-nowrap">
+            HIU not set up
+          </span>
+        </div>
       );
     }
     return (
-      <span className="text-[11px] font-medium text-fg-muted bg-surface-muted border border-line px-2.5 py-0.5 rounded-full whitespace-nowrap">
-        Not set up
-      </span>
+      <div className="flex items-center gap-1.5">
+        <span className="text-[11px] font-medium text-fg-muted bg-surface-muted border border-line px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          Not set up
+        </span>
+        <span className="text-[11px] font-medium text-fg-muted bg-surface-muted border border-line px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          HIU not set up
+        </span>
+      </div>
     );
   };
 
   return (
     <DrawerShell
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleSafeClose}
       title="ABDM (Ayushman Bharat Digital Mission)"
       subtitle="NHA M1 integration — contact category routing, Indian HFR centers, Scan & Share QRs, and audit logs"
       icon={<ShieldCheck className="w-5 h-5 text-fg-secondary" />}
@@ -1404,7 +1431,10 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
             </div>
 
             {on && isIndiaOrg && (
-              <AbdmRecordsSharedSection orgId={orgId} />
+              <>
+                <AbdmRecordsSharedSection orgId={orgId} />
+                <AbdmWhoCanRequestSection orgId={orgId} onDirtyChange={setWhoCanRequestDirty} />
+              </>
             )}
           </div>
         )}

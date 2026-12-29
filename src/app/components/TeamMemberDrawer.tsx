@@ -310,6 +310,7 @@ export function TeamMemberDrawer({
       gender: "Male",
       dateOfBirth: "1990-01-15",
       role: member?.role || "Admin",
+      registrationNumber: member?.registrationNumber || "",
       department: memberDepts.join(", ") || member?.department || "Clinical Operations",
       departments: memberDepts.length > 0 ? memberDepts : ["Clinical Operations"],
       language: "English",
@@ -699,6 +700,7 @@ export function TeamMemberDrawer({
         email: member.email || "",
         phone: member.phone || "",
         role: member.role || prev.role || "Admin",
+        registrationNumber: member.registrationNumber || "",
         department: memberDepts.join(", ") || prev.department || "Clinical Operations",
         departments: memberDepts.length > 0 ? memberDepts : (prev as any).departments || ["Clinical Operations"],
       }));
@@ -1141,6 +1143,25 @@ export function TeamMemberDrawer({
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                           />
                           <Phone className="w-4 h-4 text-fg-subtle" />
+                        </div>
+                      </div>
+
+                      {/* Professional registration number */}
+                      <div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
+                            PROFESSIONAL REGISTRATION NUMBER
+                          </label>
+                        </div>
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
+                          <input
+                            type="text"
+                            value={personalInfo.registrationNumber}
+                            onChange={(e) => updatePersonalInfo({ registrationNumber: e.target.value })}
+                            placeholder="e.g. MCI-12345"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
+                          />
                         </div>
                       </div>
 
@@ -2395,6 +2416,7 @@ export function TeamMemberDrawer({
                     email: personalInfo.email,
                     phone: personalInfo.phone,
                     role: personalInfo.role,
+                    registrationNumber: personalInfo.registrationNumber.trim(),
                     department: userDepts.join(", ") || personalInfo.department,
                     departments: userDepts,
                     assignedDepartments: userDepts.map((d: string) => ({
@@ -2422,6 +2444,7 @@ export function TeamMemberDrawer({
                     email: personalInfo.email,
                     phone: personalInfo.phone,
                     role: personalInfo.role,
+                    registrationNumber: personalInfo.registrationNumber.trim(),
                     department: userDepts.join(", ") || personalInfo.department,
                     departments: userDepts,
                     assignedDepartments: userDepts.map((d: string) => ({

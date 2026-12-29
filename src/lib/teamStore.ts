@@ -6,6 +6,7 @@ export interface TeamMember {
   email: string;
   phone?: string;
   role?: string;
+  registrationNumber?: string;
   department?: string;
   departments?: string[];
   assignedDepartments?: Array<{ department: string; role: string }>;
@@ -40,8 +41,8 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     canBookAppointments: true,
     calendarConnected: true,
     connectedCalendar: "google",
-    locations: ["California", "California Branch", "Online"],
-    availableLocations: ["California", "California Branch", "Online"],
+    locations: ["New Delhi", "Mumbai", "Bengaluru"],
+    availableLocations: ["New Delhi", "Mumbai", "Bengaluru"],
   },
   {
     id: 2,
@@ -54,8 +55,8 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     organizationId: "1",
     canBookAppointments: true,
     calendarConnected: true,
-    locations: ["California", "California Branch", "Online"],
-    availableLocations: ["California", "California Branch", "Online"],
+    locations: ["New Delhi", "Mumbai", "Bengaluru"],
+    availableLocations: ["New Delhi", "Mumbai", "Bengaluru"],
   },
   {
     id: 3,
@@ -68,8 +69,8 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     organizationId: "1",
     canBookAppointments: true,
     calendarConnected: true,
-    locations: ["California", "California Branch", "Online"],
-    availableLocations: ["California", "California Branch", "Online"],
+    locations: ["New Delhi", "Mumbai", "Bengaluru"],
+    availableLocations: ["New Delhi", "Mumbai", "Bengaluru"],
   },
   {
     id: 4,
@@ -82,8 +83,8 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     organizationId: "1",
     canBookAppointments: true,
     calendarConnected: true,
-    locations: ["California", "California Branch", "Online"],
-    availableLocations: ["California", "California Branch", "Online"],
+    locations: ["New Delhi", "Mumbai", "Bengaluru"],
+    availableLocations: ["New Delhi", "Mumbai", "Bengaluru"],
   },
 ];
 
@@ -107,7 +108,22 @@ export function cleanLegacyMembers(list: any[]): TeamMember[] {
     if (emailKey) seenEmails.add(emailKey);
     if (idKey) seenIds.add(idKey);
     if (nameKey && emailKey) seenNames.add(`${nameKey}::${emailKey}`);
-    deduped.push(m);
+    const staleUs = new Set(["california", "california branch", "new york", "online"]);
+    const rawLocs: string[] = Array.isArray(m.locations)
+      ? m.locations
+      : Array.isArray(m.availableLocations)
+      ? m.availableLocations
+      : [];
+    const cleanedLocs = rawLocs.filter((l) => !staleUs.has(String(l).toLowerCase().trim()));
+    const normalizedMember =
+      cleanedLocs.length > 0
+        ? { ...m, locations: cleanedLocs, availableLocations: cleanedLocs }
+        : {
+            ...m,
+            locations: ["New Delhi", "Mumbai", "Bengaluru"],
+            availableLocations: ["New Delhi", "Mumbai", "Bengaluru"],
+          };
+    deduped.push(normalizedMember);
   }
 
   let filtered = deduped;

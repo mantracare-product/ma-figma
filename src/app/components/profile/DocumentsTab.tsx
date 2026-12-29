@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   FileText, FileSpreadsheet, FileImage, Plus, Search, Eye, EyeOff, Download,
   Trash2, MoreVertical, ChevronDown, ChevronRight, Upload, PlusCircle, Sparkles,
-  Folder, Tag, Info, User, Layers, Edit, Star, Share2
+  Folder, Tag, Info, User, Layers, Edit, Star, Share2, Check
 } from "lucide-react";
 import { toast } from "sonner";
 import { generateClientPdf } from "../../../lib/pdfGenerator";
@@ -19,6 +19,7 @@ import {
   deleteDocumentTemplate,
   DOCUMENT_TEMPLATES_EVENT,
   getStoredTemplateCategories,
+  DEFAULT_TEMPLATE_CATEGORIES,
   DOCUMENT_CATEGORIES_EVENT,
   getDefaultDocumentTemplateId,
   setDefaultDocumentTemplate,
@@ -29,7 +30,47 @@ import DocumentPreviewDrawer from "./DocumentPreviewDrawer";
 import AddDocumentTemplateDrawer from "./AddDocumentTemplateDrawer";
 import ShareDocumentDrawer from "./ShareDocumentDrawer";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
+import { Modal } from "../ui/Modal";
+import { Button } from "../ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
+import { appointmentService } from "../../../lib/appointmentService";
+import { getEncounters } from "../../../lib/encountersStore";
+import { DEFAULT_ENTITY_PROCESSES } from "../../../lib/useProcessStore";
+import { useOrganization } from "../../context/OrganizationContext";
+import { isIndia } from "../../../lib/abdm";
+import { useAbdm } from "../../../lib/abdm/useAbdm";
+import { abdm } from "../../../lib/abdm";
+import { ABDM_RECORD_TYPES, type AbdmRecordType } from "../../../lib/abdm/recordTypesMapping";
+import {
+  getAbdmLinkSimMode,
+  linkDocumentToAbha,
+  setAbdmLinkSimMode,
+  type AbdmLinkSimMode,
+} from "../../../lib/abdm/m2Linking";
+import { useAuth } from "../../context/AuthContext";
+import { useTeamMembers } from "../../../lib/teamStore";
+import HiuRequestModal from "../abdm/HiuRequestModal";
+import HiuRequestLogsDrawer from "../abdm/HiuRequestLogsDrawer";
+import AbhaModal from "../abdm/AbhaModal";
+import {
+  M3_EVENT,
+  canMemberRequestHiu,
+  checkAndExpireConsents,
+  evaluateHiuRequestGate,
+  evaluateHiuViewAccess,
+  getHiuRecords,
+  getHiuRequests,
+  logExternalRecordOpen,
+  retryFacilityFetch,
+  type HiuConsentRequest,
+  type HiuExternalRecord,
+} from "../../../lib/abdm/m3Hiu";
 
 export interface DocumentsTabProps {
   client: {
@@ -47,6 +88,7 @@ export interface DocumentsTabProps {
   title?: string;
   entityType?: "client" | "process" | "appointment" | "invoice" | "claim";
   entityId?: string;
+  appointmentId?: string | number;
   invoiceData?: any;
   claimData?: any;
   hideClientDefaultDocs?: boolean;
@@ -69,6 +111,7 @@ export default function DocumentsTab({
   title,
   entityType,
   entityId,
+  appointmentId,
   invoiceData,
   claimData,
   hideClientDefaultDocs,
@@ -93,6 +136,172 @@ export default function DocumentsTab({
   const [drawerInitialTemplate, setDrawerInitialTemplate] = useState<DocumentTemplate | null>(null);
   const [showAddTemplateDrawer, setShowAddTemplateDrawer] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const modalFileInputRef = useRef<HTMLInputElement>(null);
+  const { activeOrganization } = useOrganization();
+  const { user } = useAuth();
+  const abdmState = useAbdm();
+  const [linkedAbhaAddr, setLinkedAbhaAddr] = useState("");
+  const [linkedAbhaNum, setLinkedAbhaNum] = useState("");
+  const [centerHasHiuRole, setCenterHasHiuRole] = useState(false);
+  useEffect(() => {
+    if (!abdmState.on) {
+      setLinkedAbhaAddr("");
+      setLinkedAbhaNum("");
+      setCenterHasHiuRole(false);
+      return;
+    }
+    abdm.listFacilities(abdmState.orgId).then((facs) => {
+      setCenterHasHiuRole(facs.some((f) => f.registered || Boolean(f.hipId?.trim())));
+    }).catch(() => { });
+    if (!client.id) return;
+    abdm.listLinks(abdmState.orgId).then((links) => {
+      const found = links.find((l) => String(l.patientId) === String(client.id));
+      setLinkedAbhaAddr(found?.preferredAddress || found?.addresses?.[0] || "");
+      setLinkedAbhaNum(found?.abhaNumber || "");
+    }).catch(() => { });
+  }, [abdmState.on, abdmState.orgId, client.id]);
+  const isIndiaOrg =
+    isIndia(activeOrganization.country) ||
+    Boolean(
+      activeOrganization.locations?.some((l) =>
+        /india|delhi|mumbai|bengaluru|chennai|hyderabad|pune/i.test(l)
+      )
+    ) ||
+    (() => {
+      try {
+        const raw = localStorage.getItem(`mantra_locations_${activeOrganization.id}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.some((loc: any) => isIndia(loc?.country));
+      } catch {
+        return false;
+      }
+    })();
+  const patientAbhaAddress = linkedAbhaAddr || (client as any).abhaAddress || "";
+  const patientAbhaNumber = linkedAbhaNum || (client as any).abhaNumber || "";
+  const showAbhaUploadFeatures = abdmState.on && isIndiaOrg;
+
+  // M3 ("From other providers") state
+  const [docSubTab, setDocSubTab] = useState<"our" | "external">("our");
+  const [externalSearchQuery, setExternalSearchQuery] = useState("");
+  const [facilityFilter, setFacilityFilter] = useState<string>("All");
+  const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [hiuRequests, setHiuRequests] = useState<HiuConsentRequest[]>([]);
+  const [hiuRecords, setHiuRecords] = useState<HiuExternalRecord[]>([]);
+  const [showHiuRequestModal, setShowHiuRequestModal] = useState(false);
+  const [prefillHiuRequest, setPrefillHiuRequest] = useState<HiuConsentRequest | null>(null);
+  const [showHiuLogsDrawer, setShowHiuLogsDrawer] = useState(false);
+  const [viewingExternalRecord, setViewingExternalRecord] = useState<HiuExternalRecord | null>(null);
+  const [showLinkAbhaModal, setShowLinkAbhaModal] = useState(false);
+
+  const [hiuTick, setHiuTick] = useState(0);
+  const { teamMembers } = useTeamMembers();
+
+  useEffect(() => {
+    if (!showAbhaUploadFeatures || !client.id) {
+      setHiuRequests([]);
+      setHiuRecords([]);
+      return;
+    }
+    const refreshM3 = () => {
+      checkAndExpireConsents(abdmState.orgId);
+      setHiuRequests(getHiuRequests(abdmState.orgId, client.id));
+      setHiuRecords(getHiuRecords(abdmState.orgId, client.id));
+      setHiuTick((t) => t + 1);
+    };
+    refreshM3();
+    window.addEventListener(M3_EVENT, refreshM3);
+    return () => window.removeEventListener(M3_EVENT, refreshM3);
+  }, [showAbhaUploadFeatures, abdmState.orgId, client.id]);
+
+  // centerHasHiuRole loaded from abdm.listFacilities above
+
+  const currentTeamMember = useMemo(
+    () =>
+      teamMembers.find(
+        (m) =>
+          (user?.id && String(m.id) === String(user.id)) ||
+          (user?.email && m.email.toLowerCase() === user.email.toLowerCase())
+      ),
+    [teamMembers, user?.id, user?.email]
+  );
+
+  const effectiveRegNo = (
+    currentTeamMember?.registrationNumber ||
+    user?.registrationNumber ||
+    ""
+  ).trim();
+
+  const memberAccess = useMemo(
+    () =>
+      canMemberRequestHiu({
+        orgId: abdmState.orgId,
+        member: currentTeamMember
+          ? currentTeamMember
+          : user
+            ? { id: user.id || user.email, status: true, registrationNumber: effectiveRegNo }
+            : null,
+      }),
+    [abdmState.orgId, currentTeamMember, user, effectiveRegNo, hiuTick]
+  );
+
+  const hiuGate = useMemo(
+    () =>
+      evaluateHiuRequestGate({
+        abdmOn: abdmState.on,
+        isIndiaOrg,
+        patientAbhaAddress,
+        centerHasHiuRole,
+        userRegistrationNumber: effectiveRegNo,
+        userCanRequest: memberAccess.allowed,
+      }),
+    [
+      abdmState.on,
+      isIndiaOrg,
+      patientAbhaAddress,
+      centerHasHiuRole,
+      effectiveRegNo,
+      memberAccess.allowed,
+    ]
+  );
+
+  const hiuViewAccess = useMemo(
+    () =>
+      evaluateHiuViewAccess({
+        userRegistrationNumber: effectiveRegNo,
+        userCanRequest: memberAccess.allowed,
+      }),
+    [effectiveRegNo, memberAccess.allowed]
+  );
+
+  const externalFacilities = useMemo(
+    () => Array.from(new Set(hiuRecords.map((r) => r.facilityName))),
+    [hiuRecords]
+  );
+
+  const filteredExternalRecords = useMemo(() => {
+    return hiuRecords.filter((rec) => {
+      if (facilityFilter !== "All" && rec.facilityName !== facilityFilter) return false;
+      if (categoryFilter !== "All" && rec.category !== categoryFilter) return false;
+      if (externalSearchQuery.trim()) {
+        const q = externalSearchQuery.toLowerCase();
+        return (
+          rec.title.toLowerCase().includes(q) ||
+          rec.category.toLowerCase().includes(q) ||
+          rec.facilityName.toLowerCase().includes(q) ||
+          rec.author.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [hiuRecords, facilityFilter, categoryFilter, externalSearchQuery]);
+
+  // Upload Document Modal state (used when ABDM is on + patient has ABHA address linked)
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadLinkWithAbha, setUploadLinkWithAbha] = useState(false);
+  const [uploadCategory, setUploadCategory] = useState("");
+  const [simMode, setSimMode] = useState<AbdmLinkSimMode>(() => getAbdmLinkSimMode());
 
   // Close dropdown on outside click or scroll
   useEffect(() => {
@@ -633,71 +842,187 @@ export default function DocumentsTab({
       />
 
       {/* Top Header Controls Bar */}
-      <div className="flex items-center justify-between p-4 border border-line-alt rounded-xl bg-surface shadow-xs gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <h3 className="font-bold text-sm text-fg-soft-alt2 whitespace-nowrap" style={{ fontFamily: "DM Sans, sans-serif" }}>
-            {title || (entityType === "invoice" ? "Invoice Documents" : processName ? `${processName} Documents` : "Client Documents")}
-          </h3>
-          <span
-            className="text-xs text-fg-muted-alt font-medium px-2 py-0.5 bg-surface-muted-alt rounded-full whitespace-nowrap shrink-0"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            {documents.length} files
-          </span>
+      <div className="flex flex-wrap items-center justify-between p-4 border border-line-alt rounded-xl bg-surface shadow-xs gap-3">
+        <div className="flex items-center gap-3 shrink-0">
+          {showAbhaUploadFeatures ? (
+            <div className="inline-flex items-center rounded-lg border border-line-alt bg-surface-subtle p-0.5">
+              <button
+                type="button"
+                onClick={() => setDocSubTab("our")}
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${docSubTab === "our"
+                  ? "bg-surface text-fg shadow-xs"
+                  : "text-fg-muted hover:text-fg"
+                  }`}
+              >
+                Our documents ({documents.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDocSubTab("external")}
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${docSubTab === "external"
+                  ? "bg-surface text-fg shadow-xs"
+                  : "text-fg-muted hover:text-fg"
+                  }`}
+              >
+                From other providers ({hiuRecords.length})
+              </button>
+            </div>
+          ) : (
+            <>
+              <h3 className="font-bold text-sm text-fg-soft-alt2 whitespace-nowrap" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                {title || (entityType === "invoice" ? "Invoice Documents" : processName ? `${processName} Documents` : "Client Documents")}
+              </h3>
+              <span
+                className="text-xs text-fg-muted-alt font-medium px-2 py-0.5 bg-surface-muted-alt rounded-full whitespace-nowrap shrink-0"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                {documents.length} files
+              </span>
+            </>
+          )}
         </div>
 
         {/* Filter & Action Controls */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative min-w-0">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle-alt" />
-            <input
-              type="text"
-              placeholder="Search documents..."
-              value={docSearchQuery}
-              onChange={(e) => setDocSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-44 sm:w-52"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            />
-          </div>
+        {docSubTab === "external" && showAbhaUploadFeatures ? (
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="relative min-w-0">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle-alt" />
+              <input
+                type="text"
+                placeholder="Search external records..."
+                value={externalSearchQuery}
+                onChange={(e) => setExternalSearchQuery(e.target.value)}
+                className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-44"
+              />
+            </div>
 
-          {/* Upload / Generate Document Dropdown */}
-          <div className="relative shrink-0">
-            <button
-              onClick={() => setShowActionDropdown((v) => !v)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>Upload / Generate Document</span>
-              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${showActionDropdown ? "rotate-180" : ""}`} />
-            </button>
-
-            {/* Dropdown Popover */}
-            {showActionDropdown && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowActionDropdown(false)} />
-                <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-surface border border-line rounded-xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="px-2.5 py-1.5 rounded-lg border border-line-alt bg-surface text-xs text-fg flex items-center gap-1.5 cursor-pointer"
                 >
-                  {/* Available Templates Header & Search */}
-                  <div className="p-2.5 bg-surface-subtle border-b border-line-subtle space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-fg-muted uppercase tracking-wider">
-                        TEMPLATES BY CATEGORY ({filteredCategoriesList.length})
-                      </span>
+                  <span>{facilityFilter === "All" ? "All facilities" : facilityFilter}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-muted" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52 p-1 bg-surface border border-line rounded-xl shadow-xl z-[10010]">
+                <DropdownMenuItem onClick={() => setFacilityFilter("All")} className="text-xs cursor-pointer">
+                  All facilities
+                </DropdownMenuItem>
+                {externalFacilities.map((f) => (
+                  <DropdownMenuItem key={f} onClick={() => setFacilityFilter(f)} className="text-xs cursor-pointer">
+                    {f}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="px-2.5 py-1.5 rounded-lg border border-line-alt bg-surface text-xs text-fg flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>{categoryFilter === "All" ? "All categories" : categoryFilter}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-muted" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52 p-1 bg-surface border border-line rounded-xl shadow-xl z-[10010]">
+                <DropdownMenuItem onClick={() => setCategoryFilter("All")} className="text-xs cursor-pointer">
+                  All categories
+                </DropdownMenuItem>
+                {ABDM_RECORD_TYPES.map((cat) => (
+                  <DropdownMenuItem key={cat} onClick={() => setCategoryFilter(cat)} className="text-xs cursor-pointer">
+                    {cat}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHiuLogsDrawer(true)}
+            >
+              Request logs
+            </Button>
+
+            {hiuGate.reason === "no_abha" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowLinkAbhaModal(true)}
+              >
+                Link ABHA
+              </Button>
+            )}
+
+            <span title={!hiuGate.allowed ? hiuGate.message : undefined}>
+              <Button
+                size="sm"
+                disabled={!hiuGate.allowed}
+                onClick={() => {
+                  setPrefillHiuRequest(null);
+                  setShowHiuRequestModal(true);
+                }}
+              >
+                Request documents
+              </Button>
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative min-w-0">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-fg-subtle-alt" />
+              <input
+                type="text"
+                placeholder="Search documents..."
+                value={docSearchQuery}
+                onChange={(e) => setDocSearchQuery(e.target.value)}
+                className="pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 w-44 sm:w-52"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              />
+            </div>
+
+            {/* Upload / Generate Document Dropdown */}
+            <div className="relative shrink-0">
+              <button
+                onClick={() => setShowActionDropdown((v) => !v)}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis font-medium text-xs rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>Upload / Generate Document</span>
+                <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${showActionDropdown ? "rotate-180" : ""}`} />
+              </button>
+
+              {/* Dropdown Popover */}
+              {showActionDropdown && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowActionDropdown(false)} />
+                  <div
+                    className="absolute right-0 top-full mt-1.5 w-80 bg-surface border border-line rounded-xl shadow-2xl z-50 overflow-hidden text-left animate-in fade-in-50 zoom-in-95 duration-100"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    {/* Available Templates Header & Search */}
+                    <div className="p-2.5 bg-surface-subtle border-b border-line-subtle space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-fg-muted uppercase tracking-wider">
+                          TEMPLATES BY CATEGORY ({filteredCategoriesList.length})
+                        </span>
+                      </div>
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-fg-subtle" />
+                        <input
+                          type="text"
+                          placeholder="Search category or template..."
+                          value={templateSearchQuery}
+                          onChange={(e) => setTemplateSearchQuery(e.target.value)}
+                          className="w-full pl-8 pr-3 py-1 bg-surface border border-line rounded-lg text-xs focus:outline-none focus:border-line-max"
+                        />
+                      </div>
                     </div>
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-fg-subtle" />
-                      <input
-                        type="text"
-                        placeholder="Search category or template..."
-                        value={templateSearchQuery}
-                        onChange={(e) => setTemplateSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1 bg-surface border border-line rounded-lg text-xs focus:outline-none focus:border-line-max"
-                      />
-                    </div>
-                  </div>
 
                     {/* Grouped Category Dropdown Accordions (Only one open at a time) */}
                     <div className="max-h-64 overflow-y-auto">
@@ -713,21 +1038,18 @@ export default function DocumentsTab({
                             <button
                               type="button"
                               onClick={() => toggleCategoryExpand(catName)}
-                              className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                isExpanded
-                                  ? "bg-surface-muted border-l-2 border-neutral-solid-strong"
-                                  : "hover:bg-surface-subtle border-l-2 border-transparent"
-                              }`}
+                              className={`w-full px-3 py-2 flex items-center justify-between text-left transition-colors cursor-pointer ${isExpanded
+                                ? "bg-surface-muted border-l-2 border-neutral-solid-strong"
+                                : "hover:bg-surface-subtle border-l-2 border-transparent"
+                                }`}
                             >
-                              <span className={`text-[11px] font-bold uppercase tracking-wide ${
-                                isExpanded ? "text-fg-soft" : "text-fg-muted"
-                              }`}>
+                              <span className={`text-[11px] font-bold uppercase tracking-wide ${isExpanded ? "text-fg-soft" : "text-fg-muted"
+                                }`}>
                                 {catName}
                               </span>
                               <ChevronDown
-                                className={`w-3 h-3 text-fg-subtle transition-transform duration-150 shrink-0 ${
-                                  isExpanded ? "rotate-180 text-fg-tertiary" : ""
-                                }`}
+                                className={`w-3 h-3 text-fg-subtle transition-transform duration-150 shrink-0 ${isExpanded ? "rotate-180 text-fg-tertiary" : ""
+                                  }`}
                               />
                             </button>
 
@@ -755,64 +1077,62 @@ export default function DocumentsTab({
                                       key={tpl.id}
                                       className="w-full px-3.5 py-1.5 hover:bg-surface-subtle transition-colors flex items-center justify-between group border-b border-line-faint last:border-b-0"
                                     >
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setShowActionDropdown(false);
+                                          setDrawerInitialTemplate(tpl);
+                                          setShowGenerateDocDrawer(true);
+                                        }}
+                                        className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                                      >
+                                        <span
+                                          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${defaultTemplateId === tpl.id
+                                            ? "bg-primary-500"
+                                            : "bg-surface-stronger group-hover:bg-primary-500"
+                                            }`}
+                                        />
+                                        <p className="text-xs text-fg-secondary truncate group-hover:text-primary-fg-700 font-medium">
+                                          {tpl.name}
+                                        </p>
+                                        {defaultTemplateId === tpl.id && (
+                                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary-50 text-primary-fg-700 shrink-0">
+                                            Default
+                                          </span>
+                                        )}
+                                      </button>
+                                      <div className="flex items-center gap-0.5 shrink-0 ml-2">
                                         <button
                                           type="button"
-                                          onClick={() => {
-                                            setShowActionDropdown(false);
-                                            setDrawerInitialTemplate(tpl);
-                                            setShowGenerateDocDrawer(true);
+                                          title={defaultTemplateId === tpl.id ? "Default Template" : "Set as Default"}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            const targetEntity = (entityType || "invoice") as TemplateEntity;
+                                            setDefaultDocumentTemplate(targetEntity, tpl.id);
+                                            setDefaultTemplateId(tpl.id);
+                                            toast.success(`"${tpl.name}" set as default template`);
                                           }}
-                                          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                                          className={`p-1 rounded hover:bg-surface-strong transition-colors cursor-pointer ${defaultTemplateId === tpl.id
+                                            ? "text-amber-500"
+                                            : "text-fg-subtle hover:text-amber-500"
+                                            }`}
                                         >
-                                          <span
-                                            className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
-                                              defaultTemplateId === tpl.id
-                                                ? "bg-primary-500"
-                                                : "bg-surface-stronger group-hover:bg-primary-500"
-                                            }`}
-                                          />
-                                          <p className="text-xs text-fg-secondary truncate group-hover:text-primary-fg-700 font-medium">
-                                            {tpl.name}
-                                          </p>
-                                          {defaultTemplateId === tpl.id && (
-                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary-50 text-primary-fg-700 shrink-0">
-                                              Default
-                                            </span>
-                                          )}
+                                          <Star className={`w-3 h-3 ${defaultTemplateId === tpl.id ? "fill-current" : ""}`} />
                                         </button>
-                                        <div className="flex items-center gap-0.5 shrink-0 ml-2">
-                                          <button
-                                            type="button"
-                                            title={defaultTemplateId === tpl.id ? "Default Template" : "Set as Default"}
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              const targetEntity = (entityType || "invoice") as TemplateEntity;
-                                              setDefaultDocumentTemplate(targetEntity, tpl.id);
-                                              setDefaultTemplateId(tpl.id);
-                                              toast.success(`"${tpl.name}" set as default template`);
-                                            }}
-                                            className={`p-1 rounded hover:bg-surface-strong transition-colors cursor-pointer ${
-                                              defaultTemplateId === tpl.id
-                                                ? "text-amber-500"
-                                                : "text-fg-subtle hover:text-amber-500"
-                                            }`}
-                                          >
-                                            <Star className={`w-3 h-3 ${defaultTemplateId === tpl.id ? "fill-current" : ""}`} />
-                                          </button>
-                                          <button
-                                            type="button"
-                                            title="Download Template"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleDownloadTemplate(tpl);
-                                            }}
-                                            className="p-1 rounded hover:bg-surface-strong text-fg-subtle hover:text-fg-secondary transition-colors cursor-pointer"
-                                          >
-                                            <Download className="w-3 h-3" />
-                                          </button>
-                                          <button
-                                            type="button"
-                                            title="Edit Template"
+                                        <button
+                                          type="button"
+                                          title="Download Template"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDownloadTemplate(tpl);
+                                          }}
+                                          className="p-1 rounded hover:bg-surface-strong text-fg-subtle hover:text-fg-secondary transition-colors cursor-pointer"
+                                        >
+                                          <Download className="w-3 h-3" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          title="Edit Template"
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             setShowActionDropdown(false);
@@ -846,259 +1166,577 @@ export default function DocumentsTab({
                         );
                       })}
 
-                    {filteredCategoriesList.length === 0 && (
-                      <p className="text-center text-xs text-fg-subtle py-3">No matching categories found.</p>
-                    )}
-                  </div>
+                      {filteredCategoriesList.length === 0 && (
+                        <p className="text-center text-xs text-fg-subtle py-3">No matching categories found.</p>
+                      )}
+                    </div>
 
-                  {/* Action Options (Text Only, Brand Slate Palette) */}
-                  <div className="p-1.5 border-t border-line-subtle bg-surface-subtle/70 space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowActionDropdown(false);
-                        fileInputRef.current?.click();
-                      }}
-                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
-                    >
-                      + Upload Document
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowActionDropdown(false);
-                        setTemplateToEdit(null);
-                        setShowAddTemplateDrawer(true);
-                      }}
-                      className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
-                    >
-                      + Create New Template
-                    </button>
+                    {/* Action Options (Text Only, Brand Slate Palette) */}
+                    <div className="p-1.5 border-t border-line-subtle bg-surface-subtle/70 space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowActionDropdown(false);
+                          setUploadFile(null);
+                          setUploadLinkWithAbha(false);
+                          setUploadCategory("");
+                          setUploadModalOpen(true);
+                        }}
+                        className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
+                      >
+                        + Upload Document
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowActionDropdown(false);
+                          setTemplateToEdit(null);
+                          setShowAddTemplateDrawer(true);
+                        }}
+                        className="w-full py-1.5 px-3 text-left text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-strong/60 rounded-lg transition-colors cursor-pointer block border border-line/80 bg-surface"
+                      >
+                        + Create New Template
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Available Documents Table */}
-      <TableComponent
-        columns={[
-          {
-            id: "name",
-            key: "name",
-            header: "Document Name",
-            accessorKey: "name",
-            render: (doc) => (
-              <button
-                onClick={() => setPreviewDoc(doc)}
-                className="text-left font-medium text-sm text-fg-alt hover:text-primary-fg-600 transition-colors truncate cursor-pointer w-full block"
-                style={{ fontFamily: "DM Sans, sans-serif" }}
-                title={doc.name}
+      {docSubTab === "external" && showAbhaUploadFeatures ? (
+        <div className="space-y-3">
+          {!hiuGate.allowed && hiuGate.message && (
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+              <span>{hiuGate.message}</span>
+              {hiuGate.reason === "no_abha" && (
+                <Button size="sm" variant="outline" onClick={() => setShowLinkAbhaModal(true)}>
+                  Link ABHA
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Fetch / Partial / Error banners for Granted requests */}
+          {hiuRequests
+            .filter((r) => r.status === "Granted")
+            .flatMap((r) =>
+              r.facilities
+                .filter((f) => f.fetchState === "partial" || f.fetchState === "error" || f.fetchState === "fetching")
+                .map((f) => ({ req: r, fac: f }))
+            )
+            .map(({ req, fac }) => (
+              <div
+                key={fac.id}
+                className="rounded-xl border border-line-alt bg-surface px-3.5 py-2.5 text-xs flex items-center justify-between gap-2"
               >
-                {doc.name}
-              </button>
-            ),
-          },
-          {
-            id: "category",
-            key: "category",
-            header: "Category",
-            accessorKey: "category",
-            render: (doc) => (
-              <span className="text-xs truncate text-fg-soft font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                {doc.category || "General"}
-              </span>
-            ),
-          },
-          {
-            id: "valueBy",
-            key: "valueBy",
-            header: "Value By",
-            render: (doc) => (
-              <span className="text-xs truncate text-fg-secondary font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                {doc.valueBy || (doc.templateId ? "Client Profile Data" : doc.uploadedBy.includes("WebForm") ? "WebForm Submission" : "Manual Upload")}
-              </span>
-            ),
-          },
-          {
-            id: "uploadedBy",
-            key: "uploadedBy",
-            header: "Uploaded By",
-            accessorKey: "uploadedBy",
-            render: (doc) => (
-              <span className="text-xs truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-secondary-alt3)" }}>
-                {doc.uploadedBy}
-              </span>
-            ),
-          },
-          {
-            id: "uploadedDate",
-            key: "uploadedDate",
-            header: "Date",
-            accessorKey: "uploadedDate",
-            render: (doc) => (
-              <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
-                {doc.uploadedDate}
-              </span>
-            ),
-          },
-          {
-            id: "abha",
-            key: "abha",
-            header: "ABHA",
-            render: (doc) => {
-              if (doc.abdmEligible && doc.abdmRecordType) {
-                return (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200 whitespace-nowrap">
-                    Eligible · {doc.abdmRecordType}
-                  </span>
-                );
-              }
-              if (doc.abdmEligible === false && doc.abdmIneligibleReason) {
-                const reasonLabel =
-                  doc.abdmIneligibleReason === "no_appointment"
-                    ? "No appointment"
-                    : doc.abdmIneligibleReason === "workflow_not_selected"
-                    ? "Workflow not selected"
-                    : "Template not mapped";
-                return (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-subtle text-fg-muted border border-line whitespace-nowrap">
-                    Not eligible · {reasonLabel}
-                  </span>
-                );
-              }
-              return <span className="text-xs text-fg-muted">—</span>;
-            },
-          },
-          {
-            id: "showToPatient",
-            key: "showToPatient",
-            header: "Show to Patient",
-            accessorKey: "showToPatient",
-            render: (doc) => {
-              const isShown = doc.showToPatient ?? true;
-              return (
-                <div
-                  className="flex items-center gap-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleToggleShowToPatient(doc)}
-                    className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isShown ? "bg-success-500" : "bg-surface-stronger"
-                    }`}
-                    title={
-                      isShown
-                        ? "Visible to patient in portal (click to hide)"
-                        : "Hidden from patient (click to make visible)"
-                    }
-                    aria-label={isShown ? "Hide from patient" : "Show to patient"}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                        isShown ? "translate-x-3" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                  <span
-                    className={`text-[11px] font-medium ${
-                      isShown ? "text-success-fg-700 font-semibold" : "text-fg-subtle"
-                    }`}
-                  >
-                    {isShown ? "Visible" : "Hidden"}
+                <div>
+                  <span className="font-semibold text-fg">{fac.facilityName}:</span>{" "}
+                  <span className="text-fg-muted">
+                    {fac.fetchError || (fac.fetchState === "fetching" ? "Fetching records from HIP..." : "Partly received.")}
                   </span>
                 </div>
-              );
-            },
-          },
-          {
-            id: "fileSize",
-            key: "fileSize",
-            header: "Size",
-            accessorKey: "fileSize",
-            render: (doc) => (
-              <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
-                {doc.fileSize}
-              </span>
-            ),
-          },
-        ]}
-        data={filteredDocuments}
-        getRowId={(doc) => doc.id}
-        enableSelection={true}
-        selectedIds={selectedDocIds}
-        onSelectionChange={setSelectedDocIds}
-        enableColumnCustomization={true}
-        tableId="client-profile-documents"
-        emptyMessage={
-          entityType === "invoice"
-            ? "No documents attached to this invoice yet. Upload or generate a document to get started."
-            : "No documents found for this client."
-        }
-        rowActions={(doc) => [
-          {
-            label: "Preview",
-            icon: <Eye className="w-3.5 h-3.5 text-fg-muted" />,
-            onClick: (d) => setPreviewDoc(d),
-          },
-          {
-            label: (doc.showToPatient ?? true) ? "Hide from Patient" : "Show to Patient",
-            icon: (doc.showToPatient ?? true) ? (
-              <EyeOff className="w-3.5 h-3.5 text-warning-fg-600" />
-            ) : (
-              <Eye className="w-3.5 h-3.5 text-success-fg-600" />
-            ),
-            onClick: (d) => handleToggleShowToPatient(d),
-          },
-          {
-            label: "Download",
-            icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
-            onClick: (d) => handleDownloadDoc(d),
-          },
-          {
-            label: "Share Document",
-            icon: <Share2 className="w-3.5 h-3.5 text-fg-muted" />,
-            onClick: (d) => setShareDoc(d),
-          },
-          ...(doc.templateId && entityType
-            ? [
+                {fac.fetchState === "partial" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      retryFacilityFetch(abdmState.orgId, req.id, fac.id);
+                      toast.success(`Retried fetch for ${fac.facilityName}`);
+                    }}
+                  >
+                    Retry
+                  </Button>
+                )}
+              </div>
+            ))}
+
+          {filteredExternalRecords.length === 0 ? (
+            <div className="rounded-xl border border-line-alt bg-surface p-10 text-center space-y-1.5">
+              {hiuRequests.length === 0 ? (
+                <>
+                  <div className="text-sm font-semibold text-fg">No request yet</div>
+                  <div className="text-xs text-fg-muted">
+                    Send an ABHA consent request to view records shared by other hospitals or labs.
+                  </div>
+                </>
+              ) : hiuRequests.some((r) => r.status === "Requested") ? (
+                <>
+                  <div className="text-sm font-semibold text-fg">Waiting for patient</div>
+                  <div className="text-xs text-fg-muted">
+                    Consent request is pending approval in the patient&apos;s ABHA app.
+                  </div>
+                </>
+              ) : hiuRequests.every((r) => r.status === "Expired" || r.status === "Revoked" || r.status === "Denied") ? (
+                <>
+                  <div className="text-sm font-semibold text-fg">Access ended</div>
+                  <div className="text-xs text-fg-muted">
+                    All prior consent requests have ended, been denied, or been revoked. Request again to view records.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-sm font-semibold text-fg">Nothing found</div>
+                  <div className="text-xs text-fg-muted">
+                    No records matched the consent or active filters.
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <TableComponent
+              columns={[
                 {
-                  label:
-                    defaultTemplateId === doc.templateId
-                      ? "Default Template"
-                      : "Set Template as Default",
-                  icon: (
-                    <Star
-                      className={`w-3.5 h-3.5 ${
-                        defaultTemplateId === doc.templateId
-                          ? "fill-amber-400 text-amber-500"
-                          : "text-fg-muted"
-                      }`}
-                    />
+                  id: "title",
+                  key: "title",
+                  header: "Document Name",
+                  accessorKey: "title",
+                  render: (rec: HiuExternalRecord) => (
+                    <button
+                      type="button"
+                      disabled={!hiuViewAccess.allowed}
+                      title={!hiuViewAccess.allowed ? hiuViewAccess.message : rec.title}
+                      onClick={() => {
+                        if (!hiuViewAccess.allowed) return;
+                        logExternalRecordOpen(abdmState.orgId, rec, user?.name || "Staff");
+                        setViewingExternalRecord(rec);
+                      }}
+                      className={`text-left font-medium text-sm truncate w-full block ${hiuViewAccess.allowed
+                        ? "text-fg-alt hover:text-primary-fg-600 transition-colors cursor-pointer"
+                        : "text-fg-muted cursor-not-allowed opacity-60"
+                        }`}
+                    >
+                      {rec.title}
+                    </button>
                   ),
-                  onClick: (d: StoredClientDocument) => {
-                    if (d.templateId && entityType) {
-                      setDefaultDocumentTemplate(entityType as TemplateEntity, d.templateId);
-                      setDefaultTemplateId(d.templateId);
-                      toast.success(`Template set as default`);
-                    }
+                },
+                {
+                  id: "category",
+                  key: "category",
+                  header: "Category",
+                  accessorKey: "category",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-soft font-medium">{rec.category}</span>
+                  ),
+                },
+                {
+                  id: "facilityName",
+                  key: "facilityName",
+                  header: "Received from",
+                  accessorKey: "facilityName",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-secondary">{rec.facilityName}</span>
+                  ),
+                },
+                {
+                  id: "author",
+                  key: "author",
+                  header: "Author",
+                  accessorKey: "author",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-secondary">{rec.author}</span>
+                  ),
+                },
+                {
+                  id: "recordDate",
+                  key: "recordDate",
+                  header: "Record date",
+                  accessorKey: "recordDate",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-muted font-mono">{rec.recordDate}</span>
+                  ),
+                },
+                {
+                  id: "accessUntil",
+                  key: "accessUntil",
+                  header: "Access until",
+                  accessorKey: "accessUntil",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-muted font-mono">{rec.accessUntil}</span>
+                  ),
+                },
+                {
+                  id: "sizeLabel",
+                  key: "sizeLabel",
+                  header: "Size",
+                  accessorKey: "sizeLabel",
+                  render: (rec: HiuExternalRecord) => (
+                    <span className="text-xs text-fg-muted">{rec.sizeLabel}</span>
+                  ),
+                },
+              ]}
+              data={filteredExternalRecords}
+              actionIcon="menu"
+              rowActions={[
+                {
+                  label: "Preview",
+                  icon: <Eye className="w-3.5 h-3.5 text-fg-muted" />,
+                  disabled: !hiuViewAccess.allowed,
+                  onClick: (rec: HiuExternalRecord) => {
+                    if (!hiuViewAccess.allowed) return;
+                    logExternalRecordOpen(abdmState.orgId, rec, user?.name || "Staff");
+                    setViewingExternalRecord(rec);
                   },
                 },
-              ]
-            : []),
-          {
-            label: "Delete",
-            icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
-            onClick: (d) => handleDeleteDoc(d.id, d.name),
-            isDanger: true,
-          },
-        ]}
-        pagination={true}
-        defaultRowsPerPage={10}
-      />
+              ]}
+              pagination={true}
+              defaultRowsPerPage={10}
+              tableId="abdm-external-records"
+            />
+          )}
+        </div>
+      ) : (
+        /* Available Documents Table */
+        <TableComponent
+          columns={[
+            {
+              id: "name",
+              key: "name",
+              header: "Document Name",
+              accessorKey: "name",
+              render: (doc) => (
+                <button
+                  onClick={() => setPreviewDoc(doc)}
+                  className="text-left font-medium text-sm text-fg-alt hover:text-primary-fg-600 transition-colors truncate cursor-pointer w-full block"
+                  style={{ fontFamily: "DM Sans, sans-serif" }}
+                  title={doc.name}
+                >
+                  {doc.name}
+                </button>
+              ),
+            },
+            {
+              id: "category",
+              key: "category",
+              header: "Category",
+              accessorKey: "category",
+              render: (doc) => (
+                <span className="text-xs truncate text-fg-soft font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  {doc.category || "General"}
+                </span>
+              ),
+            },
+            {
+              id: "valueBy",
+              key: "valueBy",
+              header: "Value By",
+              render: (doc) => (
+                <span className="text-xs truncate text-fg-secondary font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  {doc.valueBy || (doc.templateId ? "Client Profile Data" : doc.uploadedBy.includes("WebForm") ? "WebForm Submission" : "Manual Upload")}
+                </span>
+              ),
+            },
+            {
+              id: "uploadedBy",
+              key: "uploadedBy",
+              header: "Uploaded By",
+              accessorKey: "uploadedBy",
+              render: (doc) => (
+                <span className="text-xs truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-secondary-alt3)" }}>
+                  {doc.uploadedBy}
+                </span>
+              ),
+            },
+            {
+              id: "uploadedDate",
+              key: "uploadedDate",
+              header: "Date",
+              accessorKey: "uploadedDate",
+              render: (doc) => (
+                <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  {doc.uploadedDate}
+                </span>
+              ),
+            },
+            {
+              id: "abha",
+              key: "abha",
+              header: "ABHA",
+              render: (doc) => {
+                const reasonText = (r?: string) =>
+                  r === "no_appointment"
+                    ? "No appointment"
+                    : r === "workflow_not_selected"
+                      ? "Workflow not selected"
+                      : r === "no_abha_or_mobile"
+                        ? "No ABHA or mobile"
+                        : "Template not mapped";
+
+                if (doc.abdmLinkStatus === "linked") {
+                  return (
+                    <span
+                      title={
+                        [doc.abdmVisitName, doc.abdmRecordType, doc.abdmRecordUpdate ? "Record update" : ""]
+                          .filter(Boolean)
+                          .join(" · ")
+                      }
+                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200 whitespace-nowrap"
+                    >
+                      Linked{doc.abdmRecordType ? ` · ${doc.abdmRecordType}` : ""}
+                    </span>
+                  );
+                }
+                if (doc.abdmLinkStatus === "waiting") {
+                  return (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200 whitespace-nowrap">
+                      Waiting
+                    </span>
+                  );
+                }
+                if (doc.abdmLinkStatus === "sms_sent") {
+                  return (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200 whitespace-nowrap">
+                      SMS sent
+                    </span>
+                  );
+                }
+                if (doc.abdmLinkStatus === "failed") {
+                  return (
+                    <span
+                      title={doc.abdmLinkError || "ABHA link failed"}
+                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-danger-50 text-danger-fg-700 border border-danger-200 whitespace-nowrap cursor-help"
+                    >
+                      Failed
+                    </span>
+                  );
+                }
+                if (doc.abdmLinkStatus === "not_eligible" || (doc.abdmEligible === false && doc.abdmIneligibleReason)) {
+                  return (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-subtle text-fg-muted border border-line whitespace-nowrap">
+                      Not eligible · {reasonText(doc.abdmIneligibleReason)}
+                    </span>
+                  );
+                }
+                if (doc.abdmEligible && doc.abdmRecordType) {
+                  return (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200 whitespace-nowrap">
+                      Linked · {doc.abdmRecordType}
+                    </span>
+                  );
+                }
+                return <span className="text-xs text-fg-muted">—</span>;
+              },
+            },
+            {
+              id: "showToPatient",
+              key: "showToPatient",
+              header: "Show to Patient",
+              accessorKey: "showToPatient",
+              render: (doc) => {
+                const isShown = doc.showToPatient ?? true;
+                return (
+                  <div
+                    className="flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleToggleShowToPatient(doc)}
+                      className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isShown ? "bg-success-500" : "bg-surface-stronger"
+                        }`}
+                      title={
+                        isShown
+                          ? "Visible to patient in portal (click to hide)"
+                          : "Hidden from patient (click to make visible)"
+                      }
+                      aria-label={isShown ? "Hide from patient" : "Show to patient"}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${isShown ? "translate-x-3" : "translate-x-0"
+                          }`}
+                      />
+                    </button>
+                    <span
+                      className={`text-[11px] font-medium ${isShown ? "text-success-fg-700 font-semibold" : "text-fg-subtle"
+                        }`}
+                    >
+                      {isShown ? "Visible" : "Hidden"}
+                    </span>
+                  </div>
+                );
+              },
+            },
+            {
+              id: "fileSize",
+              key: "fileSize",
+              header: "Size",
+              accessorKey: "fileSize",
+              render: (doc) => (
+                <span className="text-xs text-fg-muted-alt whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  {doc.fileSize}
+                </span>
+              ),
+            },
+          ]}
+          data={filteredDocuments}
+          getRowId={(doc) => doc.id}
+          enableSelection={true}
+          selectedIds={selectedDocIds}
+          onSelectionChange={setSelectedDocIds}
+          enableColumnCustomization={true}
+          tableId="client-profile-documents"
+          emptyMessage={
+            entityType === "invoice"
+              ? "No documents attached to this invoice yet. Upload or generate a document to get started."
+              : "No documents found for this client."
+          }
+          rowActions={(doc) => [
+            {
+              label: "Preview",
+              icon: <Eye className="w-3.5 h-3.5 text-fg-muted" />,
+              onClick: (d) => setPreviewDoc(d),
+            },
+            {
+              label: (doc.showToPatient ?? true) ? "Hide from Patient" : "Show to Patient",
+              icon: (doc.showToPatient ?? true) ? (
+                <EyeOff className="w-3.5 h-3.5 text-warning-fg-600" />
+              ) : (
+                <Eye className="w-3.5 h-3.5 text-success-fg-600" />
+              ),
+              onClick: (d) => handleToggleShowToPatient(d),
+            },
+            {
+              label: "Download",
+              icon: <Download className="w-3.5 h-3.5 text-fg-muted" />,
+              onClick: (d) => handleDownloadDoc(d),
+            },
+            {
+              label: "Share Document",
+              icon: <Share2 className="w-3.5 h-3.5 text-fg-muted" />,
+              onClick: (d) => setShareDoc(d),
+            },
+            {
+              label: "Delete",
+              icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
+              onClick: (d) => handleDeleteDoc(d.id, d.name),
+              isDanger: true,
+            },
+          ]}
+          pagination={true}
+          defaultRowsPerPage={10}
+        />
+      )}
+
+      {/* M3 External Records Modals & Logs Drawer */}
+      {showAbhaUploadFeatures && (
+        <>
+          <HiuRequestModal
+            isOpen={showHiuRequestModal}
+            onClose={() => {
+              setShowHiuRequestModal(false);
+              setPrefillHiuRequest(null);
+            }}
+            orgId={abdmState.orgId}
+            patientId={client.id}
+            patientName={client.name}
+            abhaNumber={patientAbhaNumber}
+            abhaAddress={patientAbhaAddress}
+            requesterName={currentTeamMember?.name || user?.name || "Staff"}
+            requesterRegNo={effectiveRegNo}
+            prefillFrom={prefillHiuRequest}
+          />
+          <HiuRequestLogsDrawer
+            isOpen={showHiuLogsDrawer}
+            onClose={() => setShowHiuLogsDrawer(false)}
+            orgId={abdmState.orgId}
+            patientId={client.id}
+            canRequest={hiuGate.allowed}
+            requestDisabledReason={hiuGate.message}
+            onRequestDocuments={() => {
+              setPrefillHiuRequest(null);
+              setShowHiuRequestModal(true);
+            }}
+            onRequestAgain={(req) => {
+              setShowHiuLogsDrawer(false);
+              setPrefillHiuRequest(req);
+              setShowHiuRequestModal(true);
+            }}
+          />
+          {viewingExternalRecord && (
+            <GenerateDocumentDrawer
+              isOpen={Boolean(viewingExternalRecord)}
+              onClose={() => setViewingExternalRecord(null)}
+              client={client}
+              isReadOnly={true}
+              isExternalReadOnly={true}
+              previewDoc={{
+                id: viewingExternalRecord.id,
+                clientId: client.id,
+                name: viewingExternalRecord.title,
+                category: viewingExternalRecord.category,
+                uploadedBy: `${viewingExternalRecord.author} (${viewingExternalRecord.facilityName})`,
+                uploadedDate: viewingExternalRecord.recordDate,
+                fileType: "pdf",
+                fileSize: viewingExternalRecord.sizeLabel,
+                status: "Verified",
+                generatedContent: `
+                  <div style="font-family: 'DM Sans', sans-serif; padding: 8px 4px; color: #111827;">
+                    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 16px;">
+                      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; font-weight: 700;">ABHA External Health Record · Read-Only</div>
+                      <h2 style="font-size: 18px; font-weight: 700; margin: 4px 0 6px;">${viewingExternalRecord.title}</h2>
+                      <div style="font-size: 12px; color: #4b5563;">
+                        <strong>Category:</strong> ${viewingExternalRecord.category} &nbsp;|&nbsp;
+                        <strong>Facility:</strong> ${viewingExternalRecord.facilityName} &nbsp;|&nbsp;
+                        <strong>Author:</strong> ${viewingExternalRecord.author} &nbsp;|&nbsp;
+                        <strong>Record Date:</strong> ${viewingExternalRecord.recordDate}
+                      </div>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px;">
+                      <tbody>
+                        ${Object.entries(viewingExternalRecord.structuredFields || {})
+                    .map(
+                      ([k, v]) =>
+                        `<tr><td style="padding: 8px 10px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: 600; width: 34%;">${k}</td><td style="padding: 8px 10px; border: 1px solid #e5e7eb;">${v}</td></tr>`
+                    )
+                    .join("")}
+                      </tbody>
+                    </table>
+                    ${viewingExternalRecord.category !== "Invoice" &&
+                    viewingExternalRecord.attachments &&
+                    viewingExternalRecord.attachments.length > 0
+                    ? `<div style="border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px; background: #f8fafc;">
+                            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; margin-bottom: 6px;">Attached Clinical Document (View Only)</div>
+                            ${viewingExternalRecord.attachments
+                      .map(
+                        (att) =>
+                          `<div style="font-size: 12px; color: #1e293b; padding: 4px 0;">• ${att.name} (${att.type.toUpperCase()})</div>`
+                      )
+                      .join("")}
+                          </div>`
+                    : ""
+                  }
+                  </div>
+                `,
+              }}
+            />
+          )}
+          {showLinkAbhaModal && (
+            <AbhaModal
+              open={showLinkAbhaModal}
+              onClose={() => setShowLinkAbhaModal(false)}
+              onSkip={() => setShowLinkAbhaModal(false)}
+              initialPatientName={client.name}
+              linkPatient={{ id: client.id, name: client.name, phone: client.phone }}
+              onLinked={() => {
+                setShowLinkAbhaModal(false);
+                abdm.listLinks(abdmState.orgId).then((links) => {
+                  const found = links.find((l) => String(l.patientId) === String(client.id));
+                  setLinkedAbhaAddr(found?.preferredAddress || found?.addresses?.[0] || "");
+                  setLinkedAbhaNum(found?.abhaNumber || "");
+                }).catch(() => { });
+              }}
+              onComplete={(prefill) => {
+                setShowLinkAbhaModal(false);
+                const addr = prefill.abhaChoice?.profile.abhaAddress;
+                if (addr) setLinkedAbhaAddr(addr);
+                if (prefill.abhaChoice?.profile.abhaNumber) setLinkedAbhaNum(prefill.abhaChoice.profile.abhaNumber);
+              }}
+            />
+          )}
+        </>
+      )}
 
       {/* Document Preview Drawer (Opens same template view in non-editable read-only form) */}
       {previewDoc && (
@@ -1110,6 +1748,7 @@ export default function DocumentsTab({
           isReadOnly={true}
           entityType={entityType}
           entityId={entityId}
+          appointmentId={appointmentId}
           invoiceData={invoiceData}
           claimData={claimData}
           onToggleStatus={handleToggleDocStatus}
@@ -1128,6 +1767,7 @@ export default function DocumentsTab({
           initialTemplate={drawerInitialTemplate}
           entityType={entityType}
           entityId={entityId}
+          appointmentId={appointmentId}
           invoiceData={invoiceData}
           claimData={claimData}
           onDocumentGenerated={(doc) => {
@@ -1168,6 +1808,315 @@ export default function DocumentsTab({
           hideLinkOption={true}
         />
       )}
+
+      {/* Upload Document Popup (ABHA-enabled India org + patient has ABHA address) */}
+      <Modal
+        isOpen={uploadModalOpen}
+        onClose={() => setUploadModalOpen(false)}
+        maxWidth="md"
+        title="Upload Document"
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setUploadModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={!uploadFile || !uploadCategory}
+              onClick={() => {
+                if (!uploadFile || !uploadCategory) return;
+                const ext = uploadFile.name.split(".").pop()?.toLowerCase();
+                let fileType: StoredClientDocument["fileType"] = "pdf";
+                if (ext === "doc" || ext === "docx") fileType = "doc";
+                else if (ext === "xls" || ext === "xlsx") fileType = "sheet";
+                else if (ext === "jpg" || ext === "jpeg" || ext === "png") fileType = "image";
+
+                const docId = `doc-upload-${Date.now()}`;
+                const encLinkedApptId =
+                  !appointmentId && entityType === "process"
+                    ? getEncounters().find((e) => e.clientId === client.id && e.appointmentId)?.appointmentId
+                    : undefined;
+                const resolvedApptId =
+                  appointmentId ??
+                  (entityType === "appointment" ? entityId : undefined) ??
+                  encLinkedApptId;
+                const appt = resolvedApptId
+                  ? appointmentService.getAppointmentById(resolvedApptId)
+                  : undefined;
+                const abhaEval = showAbhaUploadFeatures
+                  ? linkDocumentToAbha({
+                    orgId: abdmState.orgId,
+                    documentId: docId,
+                    patientId: String(client.id),
+                    hasAppointment: Boolean(appt),
+                    appointmentId: appt ? String(appt.id) : undefined,
+                    appointmentDate: appt?.date,
+                    appointmentTime: appt?.time,
+                    appointmentProcessId: appt ? (appt.processId || DEFAULT_ENTITY_PROCESSES.appointment.id) : undefined,
+                    appointmentProcessName: (appt as any)?.processName,
+                    isUpload: true,
+                    uploadLinkWithAbha,
+                    uploadAbhaCategory: uploadLinkWithAbha
+                      ? (uploadCategory as AbdmRecordType)
+                      : undefined,
+                    patientAbhaAddress,
+                    patientMobile: client.phone,
+                    simMode,
+                  })
+                  : null;
+
+                const newDoc: StoredClientDocument = {
+                  id: docId,
+                  clientId: client.id,
+                  invoiceId: entityType === "invoice" ? entityId : undefined,
+                  appointmentId: appt ? String(appt.id) : undefined,
+                  entityId,
+                  entityType,
+                  name: uploadFile.name,
+                  category: uploadCategory,
+                  valueBy: "Manual File Upload",
+                  fileType,
+                  fileSize: `${(uploadFile.size / (1024 * 1024)).toFixed(1)} MB`,
+                  uploadedDate: new Date().toISOString().replace("T", " ").substring(0, 16),
+                  uploadedBy: client.responsible || "Admin User",
+                  status: "Verified",
+                  notes: `Uploaded file (${uploadFile.name})`,
+                  showToPatient: true,
+                  ...(abhaEval
+                    ? {
+                      abdmEligible: abhaEval.abdmEligible,
+                      abdmIneligibleReason: abhaEval.abdmIneligibleReason,
+                      abdmRecordType: abhaEval.abdmRecordType,
+                      abdmLinkStatus: abhaEval.abdmLinkStatus,
+                      abdmLinkError: abhaEval.abdmLinkError,
+                      abdmVisitId: abhaEval.abdmVisitId,
+                      abdmVisitName: abhaEval.abdmVisitName,
+                      abdmRecordUpdate: abhaEval.abdmRecordUpdate,
+                    }
+                    : {}),
+                };
+                saveClientDocument(newDoc);
+                toast.success(`Uploaded "${uploadFile.name}"!`);
+                setUploadModalOpen(false);
+              }}
+            >
+              Upload
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          {/* 1. File upload first */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg-secondary">File</label>
+            <input
+              ref={modalFileInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                if (!file) return;
+                setUploadFile(file);
+                setUploadLinkWithAbha(false);
+                setUploadCategory("");
+                e.target.value = "";
+              }}
+            />
+            <div
+              onClick={() => modalFileInputRef.current?.click()}
+              className="border-2 border-dashed border-line rounded-xl p-4 text-center cursor-pointer bg-surface-subtle/40 hover:bg-surface-subtle hover:border-primary-400 transition-colors"
+            >
+              <Upload className="w-4 h-4 text-fg-muted mx-auto mb-1" />
+              <p className="text-xs font-semibold text-fg">
+                {uploadFile ? uploadFile.name : "Click to choose a file"}
+              </p>
+              <p className="text-[11px] text-fg-muted mt-0.5">
+                {uploadFile ? "Click to replace file" : "PDF, DOCX, XLSX, PNG, JPG"}
+              </p>
+            </div>
+          </div>
+
+          {uploadFile && (
+            <>
+              {/* 2. Link with ABHA toggle (only when ABDM enabled in India org AND patient has ABHA address) */}
+              {showAbhaUploadFeatures && (
+                <div className="border border-line rounded-xl p-3 bg-surface space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-fg">Link with ABHA</p>
+                      <p className="text-[11px] text-fg-muted">
+                        Share this upload as an ABHA health record.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={uploadLinkWithAbha}
+                      onClick={() => {
+                        const next = !uploadLinkWithAbha;
+                        setUploadLinkWithAbha(next);
+                        setUploadCategory("");
+                      }}
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${uploadLinkWithAbha ? "bg-primary" : "bg-line-strong"
+                        }`}
+                    >
+                      <span
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${uploadLinkWithAbha ? "translate-x-4.5" : "translate-x-1"
+                          }`}
+                      />
+                    </button>
+                  </div>
+
+                  {uploadLinkWithAbha &&
+                    (() => {
+                      const encLinkedApptId =
+                        !appointmentId && entityType === "process"
+                          ? getEncounters().find((e) => e.clientId === client.id && e.appointmentId)?.appointmentId
+                          : undefined;
+                      const resolvedApptId =
+                        appointmentId ??
+                        (entityType === "appointment" ? entityId : undefined) ??
+                        encLinkedApptId;
+                      const appt = resolvedApptId
+                        ? appointmentService.getAppointmentById(resolvedApptId)
+                        : undefined;
+                      const check = linkDocumentToAbha({
+                        orgId: abdmState.orgId,
+                        documentId: "preview",
+                        patientId: String(client.id),
+                        hasAppointment: Boolean(appt),
+                        appointmentId: appt ? String(appt.id) : undefined,
+                        appointmentProcessId: appt ? (appt.processId || DEFAULT_ENTITY_PROCESSES.appointment.id) : undefined,
+                        appointmentProcessName: (appt as any)?.processName,
+                        isUpload: true,
+                        uploadLinkWithAbha: true,
+                        uploadAbhaCategory: (uploadCategory || "Health document") as AbdmRecordType,
+                        patientAbhaAddress,
+                        patientMobile: client.phone,
+                        simMode: "success",
+                      });
+                      if (!check.abdmEligible && check.abdmIneligibleReason) {
+                        const reasonMsg =
+                          check.abdmIneligibleReason === "no_appointment"
+                            ? "Not eligible: no appointment linked to this upload."
+                            : check.abdmIneligibleReason === "workflow_not_selected"
+                              ? "Not eligible: this appointment's workflow is not selected for ABHA."
+                              : check.abdmIneligibleReason === "no_abha_or_mobile"
+                                ? "Not eligible: patient has no linked ABHA address or mobile."
+                                : "Not eligible for ABHA linking.";
+                        return (
+                          <p className="text-[11px] text-warning-fg-700 font-medium">
+                            {reasonMsg}
+                          </p>
+                        );
+                      }
+                      return null;
+                    })()}
+                </div>
+              )}
+
+              {/* 3. Single Category dropdown (required) */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-fg-secondary">
+                  Category <span className="text-danger-fg-700">*</span>
+                </label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="w-full h-9 px-3 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <span className={uploadCategory ? "truncate" : "text-fg-muted truncate"}>
+                        {uploadCategory || "Select category..."}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="w-72 max-h-60 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[10010]"
+                  >
+                    {(uploadLinkWithAbha
+                      ? [...ABDM_RECORD_TYPES]
+                      : categories.filter(
+                        (c) =>
+                          DEFAULT_TEMPLATE_CATEGORIES.includes(c) ||
+                          !ABDM_RECORD_TYPES.includes(c as AbdmRecordType)
+                      )
+                    ).map((cat) => (
+                      <DropdownMenuItem
+                        key={cat}
+                        onClick={() => setUploadCategory(cat)}
+                        className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${uploadCategory === cat
+                          ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                          : "text-fg-secondary hover:bg-surface-subtle"
+                          }`}
+                      >
+                        <span>{cat}</span>
+                        {uploadCategory === cat && <Check className="w-3.5 h-3.5 shrink-0" />}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              {import.meta.env.DEV && showAbhaUploadFeatures && uploadLinkWithAbha && (
+                <div className="space-y-1.5 pt-1 border-t border-line-subtle">
+                  <label className="block text-[11px] font-medium text-fg-muted">
+                    ABHA Simulation <span className="font-mono">(&lt;/dev&gt;)</span>
+                  </label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="w-full h-8 px-2.5 rounded-lg border border-dashed border-line bg-surface-subtle/40 hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span>
+                          {simMode === "failure"
+                            ? "Failure"
+                            : simMode === "no_confirmation"
+                              ? "No confirmation (Waiting)"
+                              : "Link success"}
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="start"
+                      className="w-64 p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[10010]"
+                    >
+                      {(
+                        [
+                          { id: "success", label: "Link success" },
+                          { id: "failure", label: "Failure" },
+                          { id: "no_confirmation", label: "No confirmation (Waiting)" },
+                        ] as const
+                      ).map((opt) => (
+                        <DropdownMenuItem
+                          key={opt.id}
+                          onClick={() => {
+                            setAbdmLinkSimMode(opt.id);
+                            setSimMode(opt.id);
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${simMode === opt.id
+                            ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                            : "text-fg-secondary hover:bg-surface-subtle"
+                            }`}
+                        >
+                          <span>{opt.label}</span>
+                          {simMode === opt.id && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

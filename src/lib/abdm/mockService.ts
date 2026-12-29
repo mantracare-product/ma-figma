@@ -5,9 +5,11 @@
  */
 import type { AbdmGateway } from "./gateway";
 import { createEncounter } from "../encountersStore";
+import { appointmentService } from "../appointmentService";
 import { getStoredClients, saveStoredClients } from "../clientsStore";
 import { addProcessCallLog } from "../processLogsStore";
 import { getStoredProcesses } from "../useProcessStore";
+import { resolveAppointmentForScan } from "./m2Linking";
 import {
   processPatientShare,
   resolveShareMatch,
@@ -807,9 +809,53 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
                   });
                 }
               }
+              const appts = appointmentService.getAppointments();
+              const apptRes = resolveAppointmentForScan({
+                patientId: visit.patientId,
+                date: visit.date,
+                location: share.location,
+                counterDepartment: counterCfg?.name,
+                appointments: appts.map((a) => ({
+                  id: String(a.id),
+                  clientId: String(a.clientId ?? ""),
+                  date: a.date,
+                  time: a.time,
+                  location: a.location,
+                  department: (a as { department?: string; specialty?: string }).department || (a as { specialty?: string }).specialty,
+                  doctorName: (a as { provider?: string; staffName?: string }).provider || (a as { staffName?: string }).staffName,
+                  processId: a.processId,
+                  status: a.status,
+                })),
+              });
+              let resolvedAppointmentId: string | undefined;
+              let needsSelection = false;
+              let candidateIds: string[] | undefined;
+              if (apptRes.action === "attach") {
+                resolvedAppointmentId = apptRes.appointmentId;
+              } else if (apptRes.action === "create_walk_in") {
+                const walkIn = appointmentService.createAppointment({
+                  clientId: visit.patientId,
+                  clientName: visit.patientName,
+                  title: "Walk-in OPD Visit",
+                  date: visit.date,
+                  time: visit.createdAt.slice(11, 16) || "09:00",
+                  location: share.location,
+                  provider: counterCfg?.name || share.counterCode,
+                  channel: "Walk-in (ABHA)",
+                  status: "checked_in",
+                } as any);
+                if (walkIn?.appointment) resolvedAppointmentId = String(walkIn.appointment.id);
+              } else {
+                needsSelection = true;
+                candidateIds = apptRes.candidateIds;
+              }
+
               createEncounter({
                 clientId: visit.patientId,
                 clientName: visit.patientName,
+                appointmentId: resolvedAppointmentId,
+                needsAppointmentSelection: needsSelection,
+                candidateAppointmentIds: candidateIds,
                 type: "ABHA Scan & Share",
                 providerName: counterCfg?.name || share.counterCode,
                 placeOfService: share.location,
@@ -926,9 +972,53 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
                 stageName: stage?.name ?? proc.stages[0]?.name ?? "Initial Contact",
               });
             }
+            const appts = appointmentService.getAppointments();
+            const apptRes = resolveAppointmentForScan({
+              patientId: visit.patientId,
+              date: visit.date,
+              location: token.location,
+              counterDepartment: counterCfg?.name,
+              appointments: appts.map((a) => ({
+                id: String(a.id),
+                clientId: String(a.clientId ?? ""),
+                date: a.date,
+                time: a.time,
+                location: a.location,
+                department: (a as { department?: string; specialty?: string }).department || (a as { specialty?: string }).specialty,
+                doctorName: (a as { provider?: string; staffName?: string }).provider || (a as { staffName?: string }).staffName,
+                processId: a.processId,
+                status: a.status,
+              })),
+            });
+            let resolvedAppointmentId: string | undefined;
+            let needsSelection = false;
+            let candidateIds: string[] | undefined;
+            if (apptRes.action === "attach") {
+              resolvedAppointmentId = apptRes.appointmentId;
+            } else if (apptRes.action === "create_walk_in") {
+              const walkIn = appointmentService.createAppointment({
+                clientId: visit.patientId,
+                clientName: visit.patientName,
+                title: "Walk-in OPD Visit",
+                date: visit.date,
+                time: visit.createdAt.slice(11, 16) || "09:00",
+                location: token.location,
+                provider: counterCfg?.name || token.counterCode,
+                channel: "Walk-in (ABHA)",
+                status: "checked_in",
+              } as any);
+              if (walkIn?.appointment) resolvedAppointmentId = String(walkIn.appointment.id);
+            } else {
+              needsSelection = true;
+              candidateIds = apptRes.candidateIds;
+            }
+
             createEncounter({
               clientId: visit.patientId,
               clientName: visit.patientName,
+              appointmentId: resolvedAppointmentId,
+              needsAppointmentSelection: needsSelection,
+              candidateAppointmentIds: candidateIds,
               type: "ABHA Scan & Share",
               providerName: counterCfg?.name || token.counterCode,
               placeOfService: token.location,

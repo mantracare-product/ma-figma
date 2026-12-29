@@ -1,4 +1,5 @@
-import type { AbdmDocumentEligibilityReason, AbdmRecordType } from "./abdm/recordTypesMapping";
+import type { AbdmRecordType } from "./abdm/recordTypesMapping";
+import type { AbdmLinkStatus, AbdmM2IneligibleReason } from "./abdm/m2Linking";
 
 export interface StoredClientDocument {
   id: string;
@@ -25,7 +26,12 @@ export interface StoredClientDocument {
   showToPatient?: boolean;
   abdmRecordType?: AbdmRecordType;
   abdmEligible?: boolean;
-  abdmIneligibleReason?: AbdmDocumentEligibilityReason;
+  abdmIneligibleReason?: AbdmM2IneligibleReason;
+  abdmLinkStatus?: AbdmLinkStatus;
+  abdmLinkError?: string;
+  abdmVisitId?: string;
+  abdmVisitName?: string;
+  abdmRecordUpdate?: boolean;
 }
 
 export const CLIENT_DOCUMENTS_EVENT = "clientDocuments_updated";

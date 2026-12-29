@@ -8,6 +8,7 @@ export interface UserData {
   email: string;
   role: Role;
   department?: string;
+  registrationNumber?: string;
   permissions?: any;
 }
 

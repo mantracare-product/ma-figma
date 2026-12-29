@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Edit2,
   FileText,
-  Plus,
   Unlink,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -151,14 +150,6 @@ export default function AbdmRecordsSharedSection({
       setModalTemplateId("");
     }
   }, [linkModalOpen, entityTemplates, modalTemplateId]);
-
-  const openLinkModal = () => {
-    setModalEntity("client");
-    setModalAbhaCategory(
-      categoryFilter !== "all" ? (categoryFilter as AbdmRecordType) : "Prescription"
-    );
-    setLinkModalOpen(true);
-  };
 
   const openEditModal = (row: LinkedTemplateRow) => {
     const ents =
@@ -358,11 +349,6 @@ export default function AbdmRecordsSharedSection({
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder="Search linked document templates..."
-            primaryAction={{
-              label: "Link Template",
-              icon: <Plus className="w-3.5 h-3.5" />,
-              onClick: openLinkModal,
-            }}
           />
 
           <TableComponent
@@ -370,7 +356,7 @@ export default function AbdmRecordsSharedSection({
             columns={columns}
             rowActions={rowActions}
             getRowId={(r) => r.templateKey}
-            emptyMessage="No document templates linked to ABHA yet. Click Link Template to add one."
+            emptyMessage="No document templates linked to ABHA yet. Enable 'Link with ABHA' in a template's Advance Settings."
           />
         </div>
       )}
