@@ -349,12 +349,13 @@ describe("ABDM M3 HIU (view records from other providers)", () => {
       abhaAddress: "asha@sbx",
       purpose: "Care Management",
       recordTypes: ["Prescription", "Diagnostic report"],
-      fromDate: "2026-01-01",
+      fromDate: "2026-12-01",
       toDate: "2026-12-29",
       answerBy: "2026-12-30",
       accessEnds: "2026-12-31",
       requesterName: "Dr. Sarah Jenkins",
       requesterRegNo: "MCI-12345",
+      nowIso: "2026-12-29T10:00:00.000Z",
     });
     simulateHiuOutcome(ORG, created.id, "grant");
 

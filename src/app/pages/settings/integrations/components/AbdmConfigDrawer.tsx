@@ -67,6 +67,7 @@ import {
 import AbdmNotice, { toProblem, type AbdmProblem } from "../../../../components/abdm/AbdmNotice";
 import AbdmRecordsSharedSection from "./AbdmRecordsSharedSection";
 import AbdmWhoCanRequestSection from "./AbdmWhoCanRequestSection";
+import AbdmHprSection from "./AbdmHprSection";
 import {
   getAbdmAppointmentWorkflows,
   saveAbdmAppointmentWorkflows,
@@ -77,7 +78,7 @@ interface AbdmConfigDrawerProps {
   onClose: () => void;
 }
 
-type AbdmDrawerTab = "general" | "facilities" | "records_shared" | "who_can_request" | "audit";
+type AbdmDrawerTab = "general" | "facilities" | "hprs" | "records_shared" | "who_can_request" | "audit";
 
 const isValidHfrId = (v: string) => /^IN[A-Za-z0-9]{10}$/.test(v.trim());
 const isValidPatientName = (v: string) => /^[A-Za-z0-9 ]{0,15}$/.test(v.trim());
@@ -1061,6 +1062,7 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     { id: "facilities", label: `Facilities (${facilityRows.length})` },
     ...(on && isIndiaOrg
       ? [
+          { id: "hprs" as const, label: "HPRs" },
           { id: "records_shared" as const, label: "Records Shared" },
           { id: "who_can_request" as const, label: "Who Can Request" },
         ]
@@ -1307,6 +1309,12 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
               }}
               emptyMessage="No facility added yet"
             />
+          </div>
+        )}
+
+        {activeTab === "hprs" && on && isIndiaOrg && (
+          <div>
+            <AbdmHprSection orgId={orgId} />
           </div>
         )}
 

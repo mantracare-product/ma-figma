@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { TeamMemberDrawer } from "../components/TeamMemberDrawer";
+import { useAuth } from "../context/AuthContext";
 import { getStoredTeamMembers, saveStoredTeamMembers } from "../../lib/teamStore";
 
 export default function Profile() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     setIsDrawerOpen(true);
@@ -18,6 +20,26 @@ export default function Profile() {
 
   const members = getStoredTeamMembers();
   const currentAdmin =
+    members.find(
+      (m) =>
+        (user?.id && String(m.id) === String(user.id)) ||
+        (user?.email && m.email?.toLowerCase() === user.email.toLowerCase()) ||
+        (user?.name && m.name?.toLowerCase() === user.name.toLowerCase())
+    ) ||
+    (user
+      ? {
+          id: user.id || "current-user",
+          name: user.name,
+          email: user.email,
+          phone: "+1 (555) 019-2834",
+          role: user.role || "Admin",
+          department: user.department || "Administration",
+          canBookAppointments: true,
+          calendarConnected: true,
+          connectedCalendar: "google" as const,
+          status: true,
+        }
+      : null) ||
     members.find((m) => (m.role || "").toLowerCase() === "admin") ||
     members[0] || {
       id: 1,

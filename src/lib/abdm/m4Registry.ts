@@ -571,6 +571,40 @@ export function getAllMemberHprRecords(orgId: string): Record<string, MemberHprR
   return all[orgId] || {};
 }
 
+/** Single feature flag controlling admin-assisted HPR flow for another team member. */
+export const ENABLE_ADMIN_ASSISTED_HPR = true;
+
+export function isAdminAssistedHprEnabled(): boolean {
+  try {
+    const override =
+      typeof window !== "undefined"
+        ? window.localStorage?.getItem("mantra_abdm_admin_assisted_hpr")
+        : null;
+    if (override === "false") return false;
+    if (override === "true") return true;
+  } catch {
+    // ignore
+  }
+  return ENABLE_ADMIN_ASSISTED_HPR;
+}
+
+export function formatHprStatusLabel(status?: string): string {
+  if (!status || status === "not_linked") return "Not linked";
+  if (status === "hpid_linked") return "HPID linked";
+  if (status === "draft") return "Draft";
+  if (status === "submitted") return "Submitted";
+  if (status === "verified") return "Verified";
+  return status.replace(/_/g, " ");
+}
+
+export const M4_HPR_EVENT = "mantra_abdm_m4_hpr_updated";
+
+function emitM4Hpr() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(M4_HPR_EVENT));
+  }
+}
+
 export function saveMemberHprRecord(orgId: string, record: MemberHprRecord): MemberHprRecord {
   const all = readJson<Record<string, Record<string, MemberHprRecord>>>(M4_HPR_KEY, {});
   const orgMap = { ...(all[orgId] || {}) };
@@ -580,7 +614,16 @@ export function saveMemberHprRecord(orgId: string, record: MemberHprRecord): Mem
   };
   orgMap[record.memberId] = next;
   writeJson(M4_HPR_KEY, { ...all, [orgId]: orgMap });
+  emitM4Hpr();
   return next;
+}
+
+export function deleteMemberHprRecord(orgId: string, memberId: string): void {
+  const all = readJson<Record<string, Record<string, MemberHprRecord>>>(M4_HPR_KEY, {});
+  const orgMap = { ...(all[orgId] || {}) };
+  delete orgMap[memberId];
+  writeJson(M4_HPR_KEY, { ...all, [orgId]: orgMap });
+  emitM4Hpr();
 }
 
 export function isHprProfileEligible(category?: string): boolean {

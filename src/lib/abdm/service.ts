@@ -162,4 +162,10 @@ export interface AbdmService {
     profile: import("./m4Registry").HprProfessionalProfile,
     isSelf: boolean
   ): Promise<{ ok: true; record: MemberHprRecord } | { ok: false; message: string }>;
+  recordHprAudit(
+    orgId: string,
+    actor: string,
+    action: string,
+    targetMember: string
+  ): Promise<void>;
 }

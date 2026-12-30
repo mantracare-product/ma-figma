@@ -21,7 +21,7 @@ import { Switch } from "./ui/switch";
 import { toast } from "sonner";
 import MemberLocationScheduleTab from "./settings/MemberLocationScheduleTab";
 import SecurityTab from "./settings/SecurityTab";
-import { MemberHprTab } from "./abdm/MemberHprTab";
+import MemberHprDrawer from "./abdm/MemberHprDrawer";
 import { getStoredTeamMembers, saveStoredTeamMembers, TeamMember } from "../../lib/teamStore";
 import { getStoredDepartments } from "../../lib/departmentStore";
 import { useAuth } from "../context/AuthContext";
@@ -187,6 +187,23 @@ export function TeamMemberDrawer({
   const { user: currentUser } = useAuth();
   const { activeOrganization } = useOrganization();
   const { on: abdmHprEnabled } = useAbdm();
+  const [myHprDrawerOpen, setMyHprDrawerOpen] = useState(false);
+  const isOwnProfile =
+    Boolean(
+      currentUser?.id &&
+        member?.id &&
+        String(currentUser.id) === String(member.id)
+    ) ||
+    Boolean(
+      currentUser?.email &&
+        member?.email &&
+        currentUser.email.toLowerCase() === member.email.toLowerCase()
+    ) ||
+    Boolean(
+      currentUser?.name &&
+        member?.name &&
+        currentUser.name.toLowerCase() === member.name.toLowerCase()
+    );
 
   // Tab state
   const [activeTab, setActiveTab] = useState<"personal-info" | "calendar" | "availability" | "days-off" | "services" | "security" | "hpr">(initialTab);
@@ -853,21 +870,6 @@ export function TeamMemberDrawer({
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
-                {abdmHprEnabled && (
-                  <button
-                    onClick={() => setActiveTab("hpr")}
-                    className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "hpr"
-                        ? "text-brand-fg font-semibold"
-                        : "text-fg-subtle hover:text-fg-secondary font-medium"
-                      }`}
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    HPR
-                    {activeTab === "hpr" && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
-                    )}
-                  </button>
-                )}
               </div>
             </div>
           ) : undefined
@@ -906,6 +908,16 @@ export function TeamMemberDrawer({
                             <ChevronsRight className="w-2.5 h-2.5 text-primary-fg-400" />
                             ADMIN
                           </span>
+                        )}
+                        {isOwnProfile && abdmHprEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => setMyHprDrawerOpen(true)}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-primary-200 bg-primary-50/60 hover:bg-primary-100/70 text-primary-fg-700 text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Shield className="w-3 h-3 text-primary-fg-600" />
+                            <span>My HPR</span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -1034,6 +1046,18 @@ export function TeamMemberDrawer({
                     {/* 3. Quick Actions */}
                     <div className="p-4 space-y-2 bg-surface">
                       <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider mb-2">Quick Actions</p>
+
+                      {/* My HPR (signed-in user's own profile only, no ABDM settings access needed) */}
+                      {isOwnProfile && abdmHprEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => setMyHprDrawerOpen(true)}
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-200 bg-primary-50/50 hover:bg-primary-100/60 text-primary-fg-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                        >
+                          <Shield className="w-3.5 h-3.5 text-primary-fg-600" />
+                          <span>My HPR</span>
+                        </button>
+                      )}
 
                       {/* Reset Password */}
                       <button
@@ -1687,35 +1711,6 @@ export function TeamMemberDrawer({
             {activeTab === "security" && (
               <div className="pt-2">
                 <SecurityTab member={member} />
-              </div>
-            )}
-
-            {/* HPR Tab (M4, gated on ABDM enabled) */}
-            {abdmHprEnabled && activeTab === "hpr" && (
-              <div className="pt-2">
-                <MemberHprTab
-                  orgId={activeOrganization?.id || ""}
-                  memberId={String(member?.id ?? member?.email ?? "")}
-                  memberName={personalInfo.fullName || member?.name || ""}
-                  memberRole={personalInfo.role || member?.role}
-                  memberCategory={(personalInfo as any).category || (member as any)?.category}
-                  registrationNumber={personalInfo.registrationNumber}
-                  onRegistrationNumberChange={(val) =>
-                    updatePersonalInfo({ registrationNumber: val })
-                  }
-                  isSelf={
-                    Boolean(
-                      currentUser?.email &&
-                        member?.email &&
-                        currentUser.email.toLowerCase() === member.email.toLowerCase()
-                    ) ||
-                    Boolean(
-                      currentUser?.name &&
-                        member?.name &&
-                        currentUser.name.toLowerCase() === member.name.toLowerCase()
-                    )
-                  }
-                />
               </div>
             )}
 
@@ -2593,6 +2588,17 @@ export function TeamMemberDrawer({
           />
         )}
       </Drawer>
+
+      {isOwnProfile && abdmHprEnabled && (
+        <MemberHprDrawer
+          isOpen={myHprDrawerOpen}
+          onClose={() => setMyHprDrawerOpen(false)}
+          orgId={activeOrganization?.id || ""}
+          initialMemberId={String(member?.id ?? "")}
+          selfOnly={true}
+          zIndex={zIndex + 20}
+        />
+      )}
     </>
   );
 }

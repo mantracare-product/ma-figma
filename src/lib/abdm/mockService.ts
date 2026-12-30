@@ -1175,6 +1175,12 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
         return { ok: false, message: e?.message || "HPR submission failed." };
       }
     },
+
+    async recordHprAudit(orgId, actor, action, targetMember) {
+      write(orgId, (data) => {
+        audit(data, actor, action, targetMember);
+      });
+    },
   };
 
   return service;

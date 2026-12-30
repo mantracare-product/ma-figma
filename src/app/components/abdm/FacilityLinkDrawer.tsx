@@ -19,6 +19,7 @@ import {
   getM4SimScenario,
   getMemberHprRecord,
   isValidPatientDisplayName,
+  M4_HPR_EVENT,
   M4_ADDRESS_PROOF_TYPES,
   M4_CENTRAL_SUBTYPES,
   M4_FACILITY_DECLARATION_PLACEHOLDER,
@@ -41,6 +42,7 @@ import {
 } from "../../../lib/abdm";
 import { useAuth } from "../../context/AuthContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
+import MemberHprDrawer from "./MemberHprDrawer";
 
 export interface OrgLocationOption {
   id: string;
@@ -172,9 +174,18 @@ export const FacilityLinkDrawer: React.FC<FacilityLinkDrawerProps> = ({
     return String(match?.id ?? user?.email ?? "TM-CURRENT");
   }, [user]);
 
+  const [hprTick, setHprTick] = useState(0);
+  const [hprDrawerOpen, setHprDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const onHpr = () => setHprTick((t) => t + 1);
+    window.addEventListener(M4_HPR_EVENT, onHpr);
+    return () => window.removeEventListener(M4_HPR_EVENT, onHpr);
+  }, []);
+
   const currentHpr = useMemo(
     () => getMemberHprRecord(orgId, currentMemberId),
-    [orgId, currentMemberId, isOpen]
+    [orgId, currentMemberId, isOpen, hprTick]
   );
   const hasHpid = Boolean(currentHpr?.hpid || currentHpr?.hprId);
 
@@ -557,6 +568,7 @@ export const FacilityLinkDrawer: React.FC<FacilityLinkDrawerProps> = ({
       : "Search ABDM HFR by Facility ID, or name, ownership, state and district";
 
   return (
+    <>
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
@@ -675,7 +687,7 @@ export const FacilityLinkDrawer: React.FC<FacilityLinkDrawerProps> = ({
                   ))}
                 </select>
               </div>
-              <div className="sm:col-span-2 flex items-center justify-between gap-2 pt-1">
+              <div className="sm:col-span-2 flex items-center justify-end gap-2.5 pt-1">
                 <Button
                   variant="outline"
                   size="sm"
@@ -813,14 +825,12 @@ export const FacilityLinkDrawer: React.FC<FacilityLinkDrawerProps> = ({
                   <span>HPID required to register a facility</span>
                 </div>
                 <p className="leading-relaxed">
-                  Only a logged-in team member with a linked Healthcare Professionals ID (HPID) can submit a new HFR facility registration. Link or create your HPID in Settings → Team → HPR first.
+                  Only a logged-in team member with a linked Healthcare Professionals ID (HPID) can submit a new HFR facility registration. Link or create your HPID first.
                 </p>
-                {onOpenTeam && (
-                  <Button variant="outline" size="sm" onClick={onOpenTeam}>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Open Team</span>
-                  </Button>
-                )}
+                <Button variant="outline" size="sm" onClick={() => setHprDrawerOpen(true)}>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Create / Link HPR</span>
+                </Button>
               </div>
             ) : (
               <>
@@ -1471,5 +1481,12 @@ export const FacilityLinkDrawer: React.FC<FacilityLinkDrawerProps> = ({
         )}
       </div>
     </DrawerShell>
+    <MemberHprDrawer
+      isOpen={hprDrawerOpen}
+      onClose={() => setHprDrawerOpen(false)}
+      orgId={orgId}
+      initialMemberId={currentMemberId}
+    />
+  </>
   );
 };

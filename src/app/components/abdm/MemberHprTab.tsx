@@ -15,8 +15,10 @@ import { Button } from "../ui/Button";
 import AbdmNotice from "./AbdmNotice";
 import {
   abdm,
+  formatHprStatusLabel,
   getM4SimScenario,
   getMemberHprRecord,
+  isAdminAssistedHprEnabled,
   isHprProfileEligible,
   M4_CATEGORY_TYPES,
   M4_COLLEGES,
@@ -49,6 +51,7 @@ interface MemberHprTabProps {
   registrationNumber: string;
   onRegistrationNumberChange: (val: string) => void;
   isSelf: boolean;
+  adminActorName?: string;
 }
 
 const INPUT_CLS =
@@ -112,7 +115,10 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
   registrationNumber,
   onRegistrationNumberChange,
   isSelf,
+  adminActorName,
 }) => {
+  const adminAssistEnabled = isAdminAssistedHprEnabled();
+  const [assistedActive, setAssistedActive] = useState(false);
   const [record, setRecord] = useState<MemberHprRecord | null>(() =>
     getMemberHprRecord(orgId, memberId)
   );
@@ -207,6 +213,11 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
       setOtp("");
       setTxnId(null);
       setRecord(res.record);
+      if (!isSelf) {
+        abdm
+          .recordHprAudit(orgId, adminActorName || "Admin", "hpr.admin_assisted_hpid_create", `${memberName} (${memberId})`)
+          .catch(() => {});
+      }
       toast.success(`HPID linked: ${res.record.hpid}`);
     } finally {
       setBusy(false);
@@ -223,6 +234,11 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
         return;
       }
       setRecord(res.record);
+      if (!isSelf) {
+        abdm
+          .recordHprAudit(orgId, adminActorName || "Admin", "hpr.admin_assisted_hpid_link", `${memberName} (${memberId})`)
+          .catch(() => {});
+      }
       toast.success(`HPID linked: ${res.record.hpid}`);
     } finally {
       setBusy(false);
@@ -247,6 +263,11 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
     };
     const saved = saveMemberHprRecord(orgId, nextRec);
     setRecord(saved);
+    if (!isSelf) {
+      abdm
+        .recordHprAudit(orgId, adminActorName || "Admin", "hpr.admin_saved_draft", `${memberName} (${memberId})`)
+        .catch(() => {});
+    }
     toast.success("HPR profile draft saved.");
   };
 
@@ -333,17 +354,14 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
         </div>
       )}
 
-      {/* ADMIN READ-ONLY VIEW WHEN NOT SELF */}
-      {!isSelf && (
+      {/* ADMIN VIEW WHEN NOT SELF & NOT STARTED */}
+      {!isSelf && !assistedActive && (
         <div className="space-y-3">
-          <div className="rounded-xl border border-line bg-surface-subtle/50 p-3 text-xs text-fg-secondary">
-            Read-only admin view: Only {memberName || "this team member"} can enter or submit their own HPID and Healthcare Professionals Registry (HPR) details.
-          </div>
           <div className="border border-line rounded-xl p-4 bg-surface space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-fg">HPR Status Summary</span>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-line bg-surface-subtle capitalize">
-                {record?.hprStatus ?? "not_linked"}
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-line bg-surface-subtle">
+                {formatHprStatusLabel(record?.hprStatus)}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
@@ -360,13 +378,39 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
                 <div className="font-semibold text-fg">{registrationNumber || "—"}</div>
               </div>
             </div>
+            {adminAssistEnabled && (
+              <div className="pt-2 border-t border-line-subtle flex items-center justify-end">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setAssistedActive(true);
+                    abdm
+                      .recordHprAudit(
+                        orgId,
+                        adminActorName || "Admin",
+                        "hpr.admin_assisted_start",
+                        `${memberName} (${memberId})`
+                      )
+                      .catch(() => {});
+                  }}
+                >
+                  Start with member
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* SELF VIEW */}
-      {isSelf && (
+      {/* SELF VIEW OR ADMIN-ASSISTED VIEW */}
+      {(isSelf || (adminAssistEnabled && assistedActive)) && (
         <>
+          {!isSelf && !record?.hpid && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 font-medium">
+              Ask {memberName || "this team member"} to enter their Aadhaar, give consent and enter the OTP themselves.
+            </div>
+          )}
           {/* Section 1: HPID Link / Create */}
           <div className="border border-line rounded-xl p-4 bg-surface space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -374,8 +418,8 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
                 <UserCheck className="w-4 h-4 text-primary-600" />
                 <span className="text-xs font-bold text-fg">Healthcare Professionals ID (HPID)</span>
               </div>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-line bg-surface-subtle capitalize">
-                {record?.hpid ? record.hprStatus : "not_linked"}
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-line bg-surface-subtle">
+                {formatHprStatusLabel(record?.hpid ? record.hprStatus : "not_linked")}
               </span>
             </div>
 
@@ -1023,16 +1067,22 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
                         <p className="text-[11px] text-fg-secondary leading-relaxed">
                           {M4_HPR_DECLARATION_PLACEHOLDER}
                         </p>
-                        <label className="flex items-center gap-2 text-xs font-semibold text-fg cursor-pointer">
+                        <label className={`flex items-center gap-2 text-xs font-semibold text-fg ${isSelf ? "cursor-pointer" : "opacity-60 cursor-not-allowed"}`}>
                           <input
                             type="checkbox"
-                            checked={profile.declarationAgreed}
+                            disabled={!isSelf}
+                            checked={isSelf ? profile.declarationAgreed : false}
                             onChange={(e) =>
-                              setProfile((p) => ({ ...p, declarationAgreed: e.target.checked }))
+                              isSelf && setProfile((p) => ({ ...p, declarationAgreed: e.target.checked }))
                             }
                           />
                           <span>I accept the HPR declaration *</span>
                         </label>
+                        {!isSelf && (
+                          <p className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
+                            Only {memberName || "this team member"} can accept the declaration and submit from My HPR.
+                          </p>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1046,16 +1096,19 @@ export const MemberHprTab: React.FC<MemberHprTabProps> = ({
                       )}
                     </div>
                     <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={handleSaveDraft}>
+                        Save draft
+                      </Button>
                       {step < 3 ? (
                         <Button variant="primary" size="sm" onClick={handleNextStep}>
                           Next step
                         </Button>
-                      ) : (
+                      ) : isSelf ? (
                         <Button variant="primary" size="sm" disabled={busy} onClick={handleSubmitProfile}>
                           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                           <span>Submit to HPR</span>
                         </Button>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 </>
