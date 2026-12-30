@@ -294,16 +294,10 @@ export default function AbdmWhoCanRequestSection({
   ];
 
   return (
-    <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-fg-secondary" />
-          <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
-            Who can request records
-          </h4>
-          <InfoTooltip text="Choose which active team members with a professional registration number can request and view ABHA records from other providers." />
-        </div>
-      </div>
+    <div className="space-y-3">
+      <p className="text-xs text-fg-muted">
+        Choose which active team members with a professional registration number can request and view ABHA records from other providers.
+      </p>
 
       {/* TopBar */}
       <PageTopBar

@@ -4,6 +4,7 @@
  * Aadhaar number nor the OTP.
  */
 import type { AbdmGateway } from "./gateway";
+import * as m4 from "./m4Registry";
 import { createEncounter } from "../encountersStore";
 import { appointmentService } from "../appointmentService";
 import { getStoredClients, saveStoredClients } from "../clientsStore";
@@ -49,7 +50,17 @@ export const ABDM_STORAGE_KEY = "mantra_abdm_mock_v1";
 interface OrgData {
   settings: AbdmOrgSettings;
   hipIds: Record<string, string>;
-  facilityMeta?: Record<string, { displayName?: string; workflowId?: string; workflowRules?: AbdmWorkflowRule[]; status?: AbdmFacilityStatus }>;
+  facilityMeta?: Record<
+    string,
+    {
+      displayName?: string;
+      workflowId?: string;
+      workflowRules?: AbdmWorkflowRule[];
+      status?: AbdmFacilityStatus;
+      locationId?: string;
+      locationAliases?: string[];
+    }
+  >;
   counters: AbdmCounter[];
   links: AbhaLink[];
   consents: AbdmConsent[];
@@ -332,6 +343,8 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
         const wfRules = m?.workflowRules ?? (wfId ? [{ processId: wfId, stageId: "" }] : []);
         return {
           location,
+          locationId: m?.locationId,
+          locationAliases: m?.locationAliases,
           hipId,
           displayName: m?.displayName ?? "",
           workflowId: wfId,
@@ -342,7 +355,7 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
       });
     },
 
-    async saveFacility(orgId, location, hipId, displayName, status, workflowId, workflowRules) {
+    async saveFacility(orgId, location, hipId, displayName, status, workflowId, workflowRules, locationId) {
       const value = hipId.trim();
       if (value && !/^[A-Za-z0-9_-]{3,32}$/.test(value)) {
         fail("invalid_input", "HFR facility ID uses 3 to 32 letters and digits.");
@@ -367,8 +380,58 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
           workflowId: resolvedWfId,
           workflowRules: resolvedRules,
           status: nextStatus,
+          locationId: locationId ?? prev.locationId,
+          locationAliases: prev.locationAliases,
         };
       });
+    },
+
+    async renameLocation(orgId, oldName, newName) {
+      const from = oldName.trim();
+      const to = newName.trim();
+      if (!from || !to || from === to) return;
+
+      write(orgId, (data) => {
+        if (from in data.hipIds) {
+          data.hipIds[to] = data.hipIds[from];
+          delete data.hipIds[from];
+        }
+        data.facilityMeta = data.facilityMeta ?? {};
+        if (data.facilityMeta[from]) {
+          const prev = data.facilityMeta[from];
+          const aliases = Array.from(new Set([...(prev.locationAliases ?? []), from])).filter(
+            (a) => a !== to
+          );
+          data.facilityMeta[to] = { ...prev, locationAliases: aliases };
+          delete data.facilityMeta[from];
+        }
+        data.counters = data.counters.map((c) =>
+          c.location === from ? { ...c, location: to } : c
+        );
+        data.queue = data.queue.map((t) =>
+          t.location === from ? { ...t, location: to } : t
+        );
+        if (data.visits) {
+          data.visits = data.visits.map((v) =>
+            v.location === from ? { ...v, location: to } : v
+          );
+        }
+      });
+
+      m4.renameFacilityLocationInM4(orgId, from, to);
+
+      if (typeof window !== "undefined") {
+        try {
+          const appts = appointmentService.getAppointments();
+          for (const a of appts) {
+            if (a.location === from) {
+              appointmentService.updateAppointment(String(a.id), { location: to } as any);
+            }
+          }
+        } catch {
+          // best-effort sync
+        }
+      }
     },
 
     async listCounters(orgId) {
@@ -688,10 +751,24 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
     async receiveScan(orgId, share) {
       requireOn(orgId);
       const current = read(orgId);
+      // Resolve old printed QR location names via locationAliases
+      let resolvedLocation = share.location;
+      const metaEntries = Object.entries(current.facilityMeta ?? {});
+      if (!current.facilityMeta?.[resolvedLocation] && !current.hipIds[resolvedLocation]) {
+        const aliasMatch = metaEntries.find(([, m]) =>
+          (m.locationAliases ?? []).some(
+            (a) => a.toLowerCase() === share.location.trim().toLowerCase()
+          )
+        );
+        if (aliasMatch) {
+          resolvedLocation = aliasMatch[0];
+        }
+      }
+      const effectiveShare = resolvedLocation === share.location ? share : { ...share, location: resolvedLocation };
       const counterCfg = current.counters.find(
-        (c) => c.location === share.location && c.code === share.counterCode
+        (c) => c.location === effectiveShare.location && c.code === effectiveShare.counterCode
       );
-      const facilityRules = current.facilityMeta?.[share.location]?.workflowRules;
+      const facilityRules = current.facilityMeta?.[effectiveShare.location]?.workflowRules;
       const nowIso = now().toISOString();
       const orgPatients = patients.list(orgId).map((p) => ({
         id: p.id,
@@ -711,10 +788,10 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
           queue: current.queue,
           visits: current.visits ?? [],
         },
-        share,
+        effectiveShare,
         {
-          location: share.location,
-          counterCode: share.counterCode,
+          location: effectiveShare.location,
+          counterCode: effectiveShare.counterCode,
           counterName: counterCfg?.name,
           workflowRules: counterCfg?.workflowRules ?? facilityRules,
         },
@@ -813,7 +890,7 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
               const apptRes = resolveAppointmentForScan({
                 patientId: visit.patientId,
                 date: visit.date,
-                location: share.location,
+                location: effectiveShare.location,
                 counterDepartment: counterCfg?.name,
                 appointments: appts.map((a) => ({
                   id: String(a.id),
@@ -839,8 +916,8 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
                   title: "Walk-in OPD Visit",
                   date: visit.date,
                   time: visit.createdAt.slice(11, 16) || "09:00",
-                  location: share.location,
-                  provider: counterCfg?.name || share.counterCode,
+                  location: effectiveShare.location,
+                  provider: counterCfg?.name || effectiveShare.counterCode,
                   channel: "Walk-in (ABHA)",
                   status: "checked_in",
                 } as any);
@@ -857,8 +934,8 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
                 needsAppointmentSelection: needsSelection,
                 candidateAppointmentIds: candidateIds,
                 type: "ABHA Scan & Share",
-                providerName: counterCfg?.name || share.counterCode,
-                placeOfService: share.location,
+                providerName: counterCfg?.name || effectiveShare.counterCode,
+                placeOfService: effectiveShare.location,
                 startedAt: visit.createdAt,
               });
             } catch {
@@ -1029,6 +1106,74 @@ export function createMockAbdmService({ storage, patients, now = () => new Date(
           }
         }
       });
+    },
+
+    async searchHfrFacilities(orgId, query) {
+      try {
+        return { ok: true, results: m4.searchHfrFacilities(orgId, query) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "HFR search failed." };
+      }
+    },
+
+    async submitFacilityRegistration(orgId, draft, hasLoggedInHpid) {
+      requireOn(orgId);
+      try {
+        return { ok: true, draft: m4.submitFacilityRegistration(orgId, draft, hasLoggedInHpid) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "Facility registration failed." };
+      }
+    },
+
+    async linkFacilityRole(orgId, locationName, role, patientDisplayName) {
+      requireOn(orgId);
+      try {
+        return { ok: true, draft: m4.linkFacilityRole(orgId, locationName, role, patientDisplayName) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "Facility link failed." };
+      }
+    },
+
+    async linkBothFacilityRoles(orgId, locationName, patientDisplayName) {
+      requireOn(orgId);
+      return m4.linkBothFacilityRoles(orgId, locationName, patientDisplayName);
+    },
+
+    getCenterStatuses(reg) {
+      return m4.getCenterStatuses(reg);
+    },
+
+    async requestHpidOtp(aadhaar, captcha, consent) {
+      try {
+        const res = m4.requestHpidOtp(aadhaar, captcha, consent);
+        return { ok: true, txnId: res.txnId };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "OTP request failed." };
+      }
+    },
+
+    async verifyHpidOtpAndCreate(orgId, memberId, txnId, otp, mobile, memberName) {
+      try {
+        return { ok: true, record: m4.verifyHpidOtpAndCreate(orgId, memberId, txnId, otp, mobile, memberName) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "OTP verification failed." };
+      }
+    },
+
+    async linkExistingHpid(orgId, memberId, hpid, memberName) {
+      try {
+        return { ok: true, record: m4.linkExistingHpid(orgId, memberId, hpid, memberName) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "HPID link failed." };
+      }
+    },
+
+    async submitHprProfessionalProfile(orgId, memberId, profile, isSelf) {
+      try {
+        return { ok: true, record: m4.submitHprProfessionalProfile(orgId, memberId, profile, isSelf) };
+      } catch (e: any) {
+        return { ok: false, message: e?.message || "HPR submission failed." };
+      }
     },
   };
 

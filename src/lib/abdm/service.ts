@@ -19,6 +19,12 @@ import type {
   TokenStatus,
   VerifyMethod,
 } from "./types";
+import type {
+  CenterM4Status,
+  FacilityRegistrationDraft,
+  HfrDirectoryFacility,
+  MemberHprRecord,
+} from "./m4Registry";
 
 /**
  * Everything ABDM, behind one interface. Aadhaar numbers and OTPs are only ever
@@ -40,8 +46,10 @@ export interface AbdmService {
     displayName?: string,
     status?: AbdmFacilityStatus,
     workflowId?: string,
-    workflowRules?: AbdmWorkflowRule[]
+    workflowRules?: AbdmWorkflowRule[],
+    locationId?: string
   ): Promise<void>;
+  renameLocation(orgId: string, oldName: string, newName: string): Promise<void>;
   listCounters(orgId: string): Promise<AbdmCounter[]>;
   addCounter(orgId: string, counter: AbdmCounter): Promise<void>;
   updateCounter(
@@ -100,4 +108,58 @@ export interface AbdmService {
   receiveScan(orgId: string, share: ScanShare): Promise<QueueToken>;
   setTokenStatus(orgId: string, tokenId: string, status: TokenStatus): Promise<void>;
   resolveMatch(orgId: string, tokenId: string, patientId: string | null, actor: string): Promise<void>;
+
+  // M4: HFR & HPR registration
+  searchHfrFacilities(
+    orgId: string,
+    query: {
+      facilityId?: string;
+      name?: string;
+      ownership?: string;
+      state?: string;
+      district?: string;
+    }
+  ): Promise<{ ok: true; results: HfrDirectoryFacility[] } | { ok: false; message: string }>;
+  submitFacilityRegistration(
+    orgId: string,
+    draft: FacilityRegistrationDraft,
+    hasLoggedInHpid: boolean
+  ): Promise<{ ok: true; draft: FacilityRegistrationDraft } | { ok: false; message: string }>;
+  linkFacilityRole(
+    orgId: string,
+    locationName: string,
+    role: "HIP" | "HIU",
+    patientDisplayName: string
+  ): Promise<{ ok: true; draft: FacilityRegistrationDraft } | { ok: false; message: string }>;
+  linkBothFacilityRoles(
+    orgId: string,
+    locationName: string,
+    patientDisplayName: string
+  ): Promise<{ draft: FacilityRegistrationDraft; hipError?: string; hiuError?: string }>;
+  getCenterStatuses(reg: FacilityRegistrationDraft | null): CenterM4Status[];
+  requestHpidOtp(
+    aadhaar: string,
+    captcha: string,
+    consent: boolean
+  ): Promise<{ ok: true; txnId: string } | { ok: false; message: string }>;
+  verifyHpidOtpAndCreate(
+    orgId: string,
+    memberId: string,
+    txnId: string,
+    otp: string,
+    mobile: string,
+    memberName: string
+  ): Promise<{ ok: true; record: MemberHprRecord } | { ok: false; message: string }>;
+  linkExistingHpid(
+    orgId: string,
+    memberId: string,
+    hpid: string,
+    memberName: string
+  ): Promise<{ ok: true; record: MemberHprRecord } | { ok: false; message: string }>;
+  submitHprProfessionalProfile(
+    orgId: string,
+    memberId: string,
+    profile: import("./m4Registry").HprProfessionalProfile,
+    isSelf: boolean
+  ): Promise<{ ok: true; record: MemberHprRecord } | { ok: false; message: string }>;
 }

@@ -4,6 +4,8 @@ import type { AbdmGateway } from "./gateway";
 import type { AbdmOrgSettings } from "./types";
 
 export * from "./types";
+export * from "./m4MasterData";
+export * from "./m4Registry";
 export type { AbdmGateway } from "./gateway";
 export type { AbdmService } from "./service";
 export { CONSENT_PLACEHOLDER } from "./sampleData";

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import QRCode from "qrcode";
 import {
   Activity,
@@ -27,10 +28,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../../../../components/ui/DrawerShell";
+import PageTopBar from "../../../../components/layout/PageTopBar";
 import MetricCapsuleRow from "../../../../components/ui/MetricCapsuleRow";
-import { TableComponent, type TableColumn } from "../../../../components/ui/TableComponent";
+import { TableComponent, type TableColumn, type TableRowAction } from "../../../../components/ui/TableComponent";
 import { InfoTooltip } from "../../../../components/help/InfoTooltip";
 import { CounterScanSimulatorModal } from "../../../../components/abdm/ScanSimulator";
+import { FacilityLinkDrawer } from "../../../../components/abdm/FacilityLinkDrawer";
 import { Button } from "../../../../components/ui/Button";
 import {
   DropdownMenu,
@@ -46,8 +49,14 @@ import { useAbdm } from "../../../../../lib/abdm/useAbdm";
 import {
   abdm,
   getAbdmTargetCategories,
+  getAllFacilityRegistrations,
+  getCenterStatuses,
+  getFacilityRegistration,
+  isAbdmOn,
   isIndia,
+  M4_STORE_EVENT,
   setAbdmTargetCategories,
+  type CenterM4Status,
   type AbdmAuditEvent,
   type AbdmCounter,
   type AbdmFacility,
@@ -68,7 +77,7 @@ interface AbdmConfigDrawerProps {
   onClose: () => void;
 }
 
-type AbdmDrawerTab = "setup" | "audit";
+type AbdmDrawerTab = "general" | "facilities" | "records_shared" | "who_can_request" | "audit";
 
 const isValidHfrId = (v: string) => /^IN[A-Za-z0-9]{10}$/.test(v.trim());
 const isValidPatientName = (v: string) => /^[A-Za-z0-9 ]{0,15}$/.test(v.trim());
@@ -150,7 +159,9 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     return base.filter((l) => l && l.toLowerCase() !== "online");
   }, [activeOrganization.id, activeOrganization.country, activeOrganization.locations, activeOrganization.location, locTick]);
 
-  const [activeTab, setActiveTab] = useState<AbdmDrawerTab>("setup");
+  const [activeTab, setActiveTab] = useState<AbdmDrawerTab>("general");
+  const [facilitySearch, setFacilitySearch] = useState("");
+  const [detailFacilityLocation, setDetailFacilityLocation] = useState<string | null>(null);
   const [expandedLocation, setExpandedLocation] = useState<string | null>(null);
   const [targetCategories, setTargetCategories] = useState<string[]>(() =>
     getAbdmTargetCategories(orgId)
@@ -190,9 +201,96 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
   const [hipDrafts, setHipDrafts] = useState<Record<string, string>>({});
   const [displayNameDrafts, setDisplayNameDrafts] = useState<Record<string, string>>({});
 
+  const indiaLocationOptions = useMemo(() => {
+    const indianStateHint = (s?: string) =>
+      /^(delhi|new delhi|maharashtra|karnataka|tamil nadu|telangana|uttar pradesh|haryana|gujarat|west bengal|rajasthan|kerala|punjab|goa|bihar|odisha|assam|madhya pradesh|andhra pradesh)$/i.test(
+        (s || "").trim()
+      );
+    const dayMap: Record<string, string> = {
+      mon: "Mon", monday: "Mon",
+      tue: "Tue", tuesday: "Tue",
+      wed: "Wed", wednesday: "Wed",
+      thu: "Thu", thursday: "Thu",
+      fri: "Fri", friday: "Fri",
+      sat: "Sat", saturday: "Sat",
+      sun: "Sun", sunday: "Sun",
+    };
+    const extractSchedule = (loc: any): { workingDays?: string[]; openingHours?: string } => {
+      if (Array.isArray(loc?.workingDays) && loc.workingDays.length > 0) {
+        return { workingDays: loc.workingDays, openingHours: loc.openingHours };
+      }
+      const wh = loc?.workingHours;
+      if (wh && typeof wh === "object" && !Array.isArray(wh)) {
+        const days: string[] = [];
+        let hours: string | undefined;
+        for (const [k, v] of Object.entries<any>(wh)) {
+          const short = dayMap[k.toLowerCase()];
+          if (!short) continue;
+          const isOpen = v?.enabled ?? v?.isOpen ?? v?.open ?? true;
+          if (isOpen) {
+            days.push(short);
+            if (!hours) {
+              const s = v?.start ?? v?.from ?? (typeof v?.open === "string" ? v.open : undefined);
+              const e = v?.end ?? v?.to ?? v?.close;
+              if (s && e) hours = `${s} - ${e}`;
+            }
+          }
+        }
+        if (days.length > 0) return { workingDays: days, openingHours: hours };
+      }
+      if (Array.isArray(loc?.daysOff)) {
+        const off = new Set(loc.daysOff.map((d: string) => dayMap[String(d).toLowerCase()] || d));
+        return {
+          workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].filter((d) => !off.has(d)),
+        };
+      }
+      return {};
+    };
+    try {
+      const raw = localStorage.getItem(`mantra_org_locations_${activeOrganization.id}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+            .filter((loc: any) => {
+              const name = String(loc?.name || "").trim();
+              if (!name || loc?.type === "online" || name.toLowerCase() === "online") return false;
+              return isIndia(loc?.country) || indianStateHint(loc?.state) || isIndia(activeOrganization.country);
+            })
+            .map((loc: any, idx: number) => {
+              const sched = extractSchedule(loc);
+              return {
+                id: String(loc?.id || `loc-${idx + 1}`),
+                name: String(loc?.name || "").trim(),
+                address: String(loc?.addressLine1 || loc?.address || "").trim() || undefined,
+                city: String(loc?.district || loc?.city || "").trim() || undefined,
+                state: String(loc?.state || "").trim() || undefined,
+                zip: String(loc?.pincode || loc?.zip || "").trim() || undefined,
+                phone: String(loc?.phone || "").trim() || undefined,
+                email: String(loc?.email || "").trim() || undefined,
+                workingDays: sched.workingDays,
+                openingHours: sched.openingHours,
+              };
+            })
+            .filter((x: { id: string; name: string }) => Boolean(x.name));
+        }
+      }
+    } catch {
+      // fall back
+    }
+    return indiaLocations.map((name, idx) => ({ id: `loc-${idx + 1}`, name }));
+  }, [activeOrganization.id, activeOrganization.country, indiaLocations, locTick]);
+
   // Part 2: Counters & automatic QR map (`location::code` -> dataUrl)
   const [qrMap, setQrMap] = useState<Record<string, string>>({});
   const [simCounter, setSimCounter] = useState<AbdmCounter | null>(null);
+  const [linkDrawerState, setLinkDrawerState] = useState<{
+    locationName?: string;
+    initialView: "search" | "register" | "status";
+  } | null>(null);
+  const [, setM4Tick] = useState(0);
+  const navigate = useNavigate();
+  const abdmM4Enabled = on;
 
   const { processNamesById, stageNamesById } = useMemo(() => {
     const pMap: Record<string, string> = {};
@@ -255,8 +353,91 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     setExpandedLocation((prev) =>
       prev && indiaLocations.includes(prev) ? prev : indiaLocations[0] ?? null
     );
-    return abdm.subscribe(load);
+    const unsubAbdm = abdm.subscribe(load);
+    const onM4 = () => setM4Tick((t) => t + 1);
+    window.addEventListener(M4_STORE_EVENT, onM4);
+    return () => {
+      unsubAbdm();
+      window.removeEventListener(M4_STORE_EVENT, onM4);
+    };
   }, [isOpen, load, indiaLocations]);
+
+  // Sync renamed locations using stable locationId when mantra_org_locations_<orgId> changes
+  useEffect(() => {
+    if (!isOpen || facilities.length === 0 || indiaLocationOptions.length === 0) return;
+    let renamed = false;
+    (async () => {
+      for (const fac of facilities) {
+        if (!fac.locationId) continue;
+        const match = indiaLocationOptions.find((l) => l.id === fac.locationId);
+        if (match && match.name !== fac.location) {
+          await abdm.renameLocation(orgId, fac.location, match.name);
+          renamed = true;
+        }
+      }
+      if (renamed) await load();
+    })();
+  }, [isOpen, facilities, indiaLocationOptions, orgId, load]);
+
+  const savedFacilityLocations = useMemo(() => {
+    return facilities
+      .filter((f) => Boolean(f.hipId) || counters.some((c) => c.location === f.location))
+      .map((f) => f.location);
+  }, [facilities, counters]);
+
+  const pendingRegistrations = useMemo(() => {
+    const all = getAllFacilityRegistrations(orgId);
+    const savedSet = new Set(savedFacilityLocations.map((l) => l.toLowerCase()));
+    return Object.values(all).filter(
+      (r) =>
+        (r.status === "draft" || r.status === "submitted" || r.status === "rejected") &&
+        !savedSet.has(r.location.toLowerCase())
+    );
+  }, [orgId, savedFacilityLocations]);
+
+  const usedFacilityLocations = useMemo(() => {
+    const all = getAllFacilityRegistrations(orgId);
+    return Array.from(
+      new Set([
+        ...savedFacilityLocations,
+        ...Object.values(all).map((r) => r.location),
+      ])
+    );
+  }, [orgId, savedFacilityLocations]);
+
+  const handleLinkCardRole = async (location: string, role: "HIP" | "HIU", displayName: string) => {
+    setProblem(null);
+    const cleanDisp = displayName.trim();
+    if (!isValidPatientName(cleanDisp)) {
+      setProblem({
+        message: "Name shown to patients must be 1–15 characters, letters, numbers and spaces only.",
+      });
+      return;
+    }
+    const m4Reg = getFacilityRegistration(orgId, location);
+    if (m4Reg && m4Reg.status === "approved" && m4Reg.facilityId) {
+      const res = await abdm.linkFacilityRole(orgId, location, role, cleanDisp);
+      if (!res.ok) {
+        const msg = (res as { ok: false; message: string }).message;
+        setProblem({ message: msg });
+        toast.error(msg);
+        return;
+      }
+      if (role === "HIP") {
+        await abdm.saveFacility(orgId, location, m4Reg.facilityId, cleanDisp, "linked");
+      }
+      await load();
+      toast.success(`Facility linked as ${role}.`);
+      return;
+    }
+    // Legacy facility without M4 registration record
+    const fac = facilityFor(location);
+    if (!fac?.hipId) return;
+    await ensureAbdmEnabled();
+    await abdm.saveFacility(orgId, location, fac.hipId, cleanDisp, role === "HIP" ? "linked" : fac.status);
+    await load();
+    toast.success(`Facility linked as ${role}.`);
+  };
 
   const facilityFor = (location: string) =>
     facilities.find((f) => f.location === location);
@@ -288,8 +469,9 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     let live = true;
     const generateAll = async () => {
       const next: Record<string, string> = {};
-      for (const loc of indiaLocations) {
-        if (effectiveStatusFor(loc) !== "linked") continue;
+      for (const loc of savedFacilityLocations) {
+        const m4Reg = getFacilityRegistration(orgId, loc);
+        if (effectiveStatusFor(loc) !== "linked" && !m4Reg?.hipLinked) continue;
         const hipId = hipFor(loc);
         const locCounters = counters.filter((c) => c.location === loc);
         for (const c of locCounters) {
@@ -314,7 +496,7 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     return () => {
       live = false;
     };
-  }, [isOpen, indiaLocations, facilities, counters]);
+  }, [isOpen, savedFacilityLocations, facilities, counters]);
 
   const ensureAbdmEnabled = async () => {
     if (!on) {
@@ -668,8 +850,221 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
     []
   );
 
+  interface FacilityTableRow {
+    id: string;
+    location: string;
+    facilityName: string;
+    hipId: string;
+    displayName: string;
+    countersCount: number;
+    kind: "saved" | "draft" | "submitted" | "rejected";
+    trackingId?: string;
+    isHipLinked: boolean;
+    isHiuLinked: boolean;
+    hipLinkError?: string;
+    hiuLinkError?: string;
+    statuses: CenterM4Status[];
+  }
+
+  const facilityRows = useMemo<FacilityTableRow[]>(() => {
+    const savedRows: FacilityTableRow[] = savedFacilityLocations.map((loc) => {
+      const fac = facilities.find((f) => f.location === loc);
+      const m4Reg = getFacilityRegistration(orgId, loc);
+      const hipId = fac?.hipId ?? "";
+      const disp = fac?.displayName ?? "";
+      const isHipLinked = Boolean(m4Reg?.hipLinked) || fac?.status === "linked";
+      const isHiuLinked = Boolean(m4Reg?.hiuLinked);
+      const statuses: CenterM4Status[] =
+        isHipLinked || isHiuLinked
+          ? [
+              ...(isHipLinked ? (["HIP linked"] as const) : []),
+              ...(isHiuLinked ? (["HIU linked"] as const) : []),
+            ]
+          : getCenterStatuses(m4Reg);
+      return {
+        id: `saved-${loc}`,
+        location: loc,
+        facilityName: m4Reg?.name || loc,
+        hipId,
+        displayName: disp,
+        countersCount: counters.filter((c) => c.location === loc).length,
+        kind: "saved",
+        trackingId: m4Reg?.trackingId,
+        isHipLinked,
+        isHiuLinked,
+        hipLinkError: m4Reg?.hipLinkError,
+        hiuLinkError: m4Reg?.hiuLinkError,
+        statuses,
+      };
+    });
+
+    const regRows: FacilityTableRow[] = pendingRegistrations.map((reg) => ({
+      id: `reg-${reg.location}`,
+      location: reg.location,
+      facilityName: reg.name || reg.location,
+      hipId: reg.facilityId || "",
+      displayName: reg.patientDisplayName || "",
+      countersCount: 0,
+      kind: reg.status as "draft" | "submitted" | "rejected",
+      trackingId: reg.trackingId,
+      isHipLinked: false,
+      isHiuLinked: false,
+      statuses: getCenterStatuses(reg),
+    }));
+
+    const q = facilitySearch.trim().toLowerCase();
+    const combined = [...regRows, ...savedRows];
+    if (!q) return combined;
+    return combined.filter(
+      (r) =>
+        r.location.toLowerCase().includes(q) ||
+        r.facilityName.toLowerCase().includes(q) ||
+        r.hipId.toLowerCase().includes(q) ||
+        r.statuses.some((s) => s.toLowerCase().includes(q))
+    );
+  }, [savedFacilityLocations, pendingRegistrations, facilities, counters, orgId, facilitySearch]);
+
+  const facilityColumns = useMemo<TableColumn<FacilityTableRow>[]>(
+    () => [
+      {
+        id: "location",
+        header: "Facility / Location",
+        render: (row) => (
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-fg truncate">{row.location}</div>
+            {row.facilityName && row.facilityName !== row.location && (
+              <div className="text-[11px] text-fg-muted truncate">{row.facilityName}</div>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "hipId",
+        header: "HFR Facility ID",
+        render: (row) => (
+          <span className="text-xs font-mono text-fg-secondary">
+            {row.hipId || (row.trackingId ? row.trackingId : "—")}
+          </span>
+        ),
+      },
+      {
+        id: "displayName",
+        header: "Patient Display Name",
+        render: (row) => (
+          <span className="text-xs text-fg-secondary">{row.displayName || "—"}</span>
+        ),
+      },
+      {
+        id: "statuses",
+        header: "Status",
+        render: (row) => (
+          <div className="flex items-center gap-1 flex-wrap">
+            {row.statuses.map((st) => (
+              <span
+                key={st}
+                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                  st === "HIP linked" || st === "HIU linked"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : st === "Rejected"
+                    ? "bg-red-50 text-red-700 border-red-200"
+                    : st === "Submitted" || st === "Registration draft"
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : "bg-surface text-fg-muted border-line"
+                }`}
+              >
+                {st}
+              </span>
+            ))}
+            {row.hipLinkError && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap bg-red-50 text-red-700 border-red-200">
+                HIP failed
+              </span>
+            )}
+            {row.hiuLinkError && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap bg-red-50 text-red-700 border-red-200">
+                HIU failed
+              </span>
+            )}
+          </div>
+        ),
+      },
+      {
+        id: "counters",
+        header: "Counters",
+        align: "right",
+        render: (row) => (
+          <span className="text-xs text-fg-muted tabular-nums">{row.countersCount}</span>
+        ),
+      },
+    ],
+    []
+  );
+
+  const facilityRowActions = useMemo<(row: FacilityTableRow) => TableRowAction<FacilityTableRow>[]>(
+    () => (row) => {
+      if (row.kind === "draft") {
+        return [
+          {
+            label: "Continue",
+            onClick: (r) => setLinkDrawerState({ locationName: r.location, initialView: "register" }),
+          },
+        ];
+      }
+      if (row.kind === "submitted") {
+        return [
+          {
+            label: "Check status",
+            onClick: (r) => setLinkDrawerState({ locationName: r.location, initialView: "status" }),
+          },
+        ];
+      }
+      if (row.kind === "rejected") {
+        return [
+          {
+            label: "Edit",
+            onClick: (r) => setLinkDrawerState({ locationName: r.location, initialView: "register" }),
+          },
+        ];
+      }
+      return [
+        {
+          label: "View details",
+          onClick: (r) => setDetailFacilityLocation(r.location),
+        },
+        {
+          label: "Retry HIP",
+          hidden: (r) => !r.hipLinkError || r.isHipLinked,
+          onClick: (r) =>
+            handleLinkCardRole(
+              r.location,
+              "HIP",
+              displayNameDrafts[r.location] ?? r.displayName ?? r.location.slice(0, 15)
+            ),
+        },
+        {
+          label: "Retry HIU",
+          hidden: (r) => !r.hiuLinkError || r.isHiuLinked,
+          onClick: (r) =>
+            handleLinkCardRole(
+              r.location,
+              "HIU",
+              displayNameDrafts[r.location] ?? r.displayName ?? r.location.slice(0, 15)
+            ),
+        },
+      ];
+    },
+    [displayNameDrafts]
+  );
+
   const tabs: { id: AbdmDrawerTab; label: string }[] = [
-    { id: "setup", label: `Configuration & Centers (${indiaLocations.length})` },
+    { id: "general", label: "General" },
+    { id: "facilities", label: `Facilities (${facilityRows.length})` },
+    ...(on && isIndiaOrg
+      ? [
+          { id: "records_shared" as const, label: "Records Shared" },
+          { id: "who_can_request" as const, label: "Who Can Request" },
+        ]
+      : []),
     { id: "audit", label: `Audit & Compliance (${auditEvents.length})` },
   ];
 
@@ -753,7 +1148,7 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
         <MetricCapsuleRow items={kpiCapsules} gridClassName="grid-cols-1 sm:grid-cols-[1.35fr_1fr_1fr_1fr]" />
 
         {/* Sub-navigation tabs */}
-        <div className="flex items-center gap-1 border-b border-line pb-0">
+        <div className="flex items-center gap-1 border-b border-line pb-0 flex-wrap">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -761,7 +1156,7 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px ${
+                className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px whitespace-nowrap shrink-0 ${
                   active
                     ? "border-primary text-primary"
                     : "border-transparent text-fg-muted hover:text-fg"
@@ -773,713 +1168,209 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
           })}
         </div>
 
-        {activeTab === "setup" && (
+        {activeTab === "general" && (
           <div className="space-y-4">
-            {/* Section 1: MantraAssist Settings */}
-            <div className="border border-line rounded-xl bg-surface p-4 space-y-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
-                  MantraAssist Settings
-                </span>
-                <InfoTooltip text="Choose which contact category opens the ABHA verification/creation popup before the patient form and displays the ABDM / ABHA Details section." />
+            <p className="text-xs text-fg-muted">
+              Choose which contact category and appointment workflow trigger ABHA verification and display the ABDM / ABHA Details section.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-fg-secondary">
+                  Applies to Contact Category
+                </label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <span className="truncate">
+                        {targetCategories.length > 0
+                          ? targetCategories.join(", ")
+                          : "Select contact category"}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-64 p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[700]">
+                    {contactCategories.map((cat) => {
+                      const checked = targetCategories.some(
+                        (c) => c.toLowerCase() === cat.toLowerCase()
+                      );
+                      return (
+                        <DropdownMenuItem
+                          key={cat}
+                          onClick={() => toggleCategory(cat)}
+                          className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
+                            checked
+                              ? "bg-primary-50 text-primary-fg-700 font-semibold"
+                              : "text-fg-secondary hover:bg-surface-subtle"
+                          }`}
+                        >
+                          <span className="truncate">{cat}</span>
+                          {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-fg-secondary">
-                    Applies to Contact Category
-                  </label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span className="truncate">
-                          {targetCategories.length > 0
-                            ? targetCategories.join(", ")
-                            : "Select contact category"}
-                        </span>
-                        <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-64 p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[700]">
-                      {contactCategories.map((cat) => {
-                        const checked = targetCategories.some(
-                          (c) => c.toLowerCase() === cat.toLowerCase()
-                        );
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-fg-secondary">
+                  Appointment Workflow
+                </label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <span className="truncate">
+                        {selectedApptWorkflows.length > 0
+                          ? `${selectedApptWorkflows.length} workflow${selectedApptWorkflows.length > 1 ? "s" : ""} selected`
+                          : "Select appointment workflow"}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-64 p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[700]">
+                    {appointmentWorkflows.length === 0 ? (
+                      <div className="px-3 py-2 text-xs text-fg-muted">
+                        No appointment workflows found.
+                      </div>
+                    ) : (
+                      appointmentWorkflows.map((wf) => {
+                        const checked = selectedApptWorkflows.includes(wf.id);
                         return (
                           <DropdownMenuItem
-                            key={cat}
-                            onClick={() => toggleCategory(cat)}
+                            key={wf.id}
+                            onClick={() => toggleApptWorkflow(wf.id)}
                             className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
                               checked
                                 ? "bg-primary-50 text-primary-fg-700 font-semibold"
                                 : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
                           >
-                            <span>{cat}</span>
+                            <span className="truncate">{wf.name}</span>
                             {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
                           </DropdownMenuItem>
                         );
-                      })}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-medium text-fg-secondary">
-                    Appointment workflows
-                  </label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span className={selectedApptWorkflows.length > 0 ? "truncate" : "text-fg-muted truncate"}>
-                          {selectedApptWorkflows.length > 0
-                            ? selectedApptWorkflows
-                                .map((id) => appointmentWorkflows.find((p) => p.id === id)?.name ?? id)
-                                .join(", ")
-                            : "None selected"}
-                        </span>
-                        <ChevronDown className="w-3.5 h-3.5 text-fg-muted shrink-0" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-64 max-h-60 overflow-y-auto p-1.5 bg-surface border border-line rounded-xl shadow-xl z-[700]">
-                      {appointmentWorkflows.length === 0 ? (
-                        <div className="px-3 py-2 text-xs text-fg-muted">
-                          No appointment workflows found
-                        </div>
-                      ) : (
-                        appointmentWorkflows.map((wf) => {
-                          const checked = selectedApptWorkflows.includes(wf.id);
-                          return (
-                            <DropdownMenuItem
-                              key={wf.id}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                toggleApptWorkflow(wf.id);
-                              }}
-                              className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer ${
-                                checked
-                                  ? "bg-primary-50 text-primary-fg-700 font-semibold"
-                                  : "text-fg-secondary hover:bg-surface-subtle"
-                              }`}
-                            >
-                              <span className="truncate">{wf.name}</span>
-                              {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
-                            </DropdownMenuItem>
-                          );
-                        })
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                      })
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-              <p className="text-[11px] text-fg-muted leading-relaxed">
-                When adding a contact in a selected category, MantraAssist opens the ABHA verification/creation popup before the patient form and displays{" "}
-                <span className="font-semibold text-fg-secondary">ABDM / ABHA Details</span> as their top draggable overview section.
-              </p>
             </div>
 
-            {/* Section 2: Centers & Scan and Share QRs (Accordion, India locations only) */}
-            <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
-                    Centers &amp; Scan and Share QRs
-                  </span>
-                  <InfoTooltip text="Only locations in India are listed. Configure each center's 12-character HFR Facility ID, patient display name, and counters with workflows." />
-                </div>
-                <span className="text-[11px] text-fg-muted">
-                  India locations only
-                </span>
-              </div>
+            <p className="text-[11px] text-fg-muted leading-relaxed">
+              When adding a contact in a selected category, MantraAssist opens the ABHA verification/creation popup before the patient form and displays{" "}
+              <span className="font-semibold text-fg-secondary">ABDM / ABHA Details</span> as their top draggable overview section.
+            </p>
+          </div>
+        )}
 
-              {indiaLocations.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-line bg-surface-subtle/40 p-6 text-center space-y-1.5">
-                  <MapPin className="w-6 h-6 text-fg-muted mx-auto" />
-                  <div className="text-xs font-semibold text-fg">
-                    No locations in India found
-                  </div>
-                  <p className="text-[11px] text-fg-muted max-w-md mx-auto leading-relaxed">
-                    ABDM facility registration and Scan &amp; Share QRs are available only for clinic locations in India. Add an Indian location in Settings → Organization Locations.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {indiaLocations.map((location) => {
-                    const isExpanded = expandedLocation === location;
-                    const savedHip = hipFor(location);
-                    const savedDisplay = displayNameFor(location);
-                    const centerStatus = effectiveStatusFor(location);
-                    const locCounters = counters.filter((c) => c.location === location);
+        {activeTab === "facilities" && (
+          <div className="space-y-3">
+            <p className="text-xs text-fg-muted">
+              Add your ABDM Health Facility Registry (HFR) facilities, manage HIP/HIU linking, and configure Scan &amp; Share counter QRs.
+            </p>
+            <PageTopBar
+              searchQuery={facilitySearch}
+              onSearchChange={setFacilitySearch}
+              searchPlaceholder="Search facilities by location, HFR ID, or status..."
+              primaryAction={{
+                label: "Add facility",
+                icon: <Plus className="w-4 h-4" />,
+                onClick: () => setLinkDrawerState({ initialView: "search" }),
+              }}
+            />
 
-                    const draftHip = hipDrafts[location] ?? savedHip;
-                    const draftDisplay = displayNameDrafts[location] ?? savedDisplay;
+            <TableComponent
+              data={facilityRows}
+              columns={facilityColumns}
+              getRowId={(row) => row.id}
+              enableSelection={false}
+              actionIcon="menu"
+              rowActions={facilityRowActions}
+              onRowClick={(row) => {
+                if (row.kind === "draft") {
+                  setLinkDrawerState({ locationName: row.location, initialView: "register" });
+                } else if (row.kind === "submitted") {
+                  setLinkDrawerState({ locationName: row.location, initialView: "status" });
+                } else if (row.kind === "rejected") {
+                  setLinkDrawerState({ locationName: row.location, initialView: "register" });
+                } else {
+                  setDetailFacilityLocation(row.location);
+                }
+              }}
+              emptyMessage="No facility added yet"
+            />
+          </div>
+        )}
 
-                    const hipError =
-                      draftHip.trim() && !isValidHfrId(draftHip)
-                        ? "Facility ID must be 12 characters starting with IN (e.g. IN0110000123)."
-                        : null;
-                    const displayError = !isValidPatientName(draftDisplay)
-                      ? "Max 15 characters, letters, numbers and spaces only."
-                      : null;
+        {activeTab === "records_shared" && on && isIndiaOrg && (
+          <div>
+            <AbdmRecordsSharedSection orgId={orgId} />
+          </div>
+        )}
 
-                    const isDirty =
-                      draftHip.trim() !== savedHip.trim() ||
-                      draftDisplay.trim() !== savedDisplay.trim();
-                    const canSave = isDirty && !hipError && !displayError;
-                    const isLinked = centerStatus === "linked";
-
-                    const missingReasons: string[] = [];
-                    if (!savedHip || !isValidHfrId(savedHip)) {
-                      missingReasons.push("Save a valid 12-character HFR Facility ID starting with IN");
-                    }
-                    if (!isValidPatientName(savedDisplay)) {
-                      missingReasons.push("Ensure 'Name shown to patients' is valid (max 15 chars, no symbols)");
-                    }
-                    if (!isLinked) {
-                      missingReasons.push("Link this center to MantraAssist to auto-generate Scan & Share QRs");
-                    }
-
-                    return (
-                      <div
-                        key={location}
-                        className="border border-line rounded-xl bg-surface overflow-hidden"
-                      >
-                        {/* Accordion Header */}
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          onClick={() =>
-                            setExpandedLocation((prev) => (prev === location ? null : location))
-                          }
-                          className="w-full px-4 py-2.5 flex items-center justify-between gap-3 bg-surface-subtle/50 hover:bg-surface-subtle transition-colors text-left cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1 flex-wrap">
-                            {isExpanded ? (
-                              <ChevronDown className="w-4 h-4 text-fg-muted shrink-0" />
-                            ) : (
-                              <ChevronRight className="w-4 h-4 text-fg-muted shrink-0" />
-                            )}
-                            <span className="text-xs font-bold text-fg truncate">
-                              {location}
-                            </span>
-                            {savedHip && (
-                              <span className="text-[11px] font-mono text-fg-muted bg-surface border border-line px-2 py-0.5 rounded-md">
-                                {savedHip}
-                              </span>
-                            )}
-                            <span className="text-[11px] text-fg-muted">
-                              {locCounters.length} {locCounters.length === 1 ? "counter" : "counters"}
-                            </span>
-                          </div>
-                          {statusChip(centerStatus)}
-                        </button>
-
-                        {/* Accordion Body */}
-                        {isExpanded && (
-                          <div className="p-4 border-t border-line-subtle space-y-5">
-                            {/* Part 1: Facility Setup (Same Row) */}
-                            <div className="space-y-3">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary">
-                                Facility Configuration
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                  <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
-                                    HFR Facility ID
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={draftHip}
-                                    onChange={(e) =>
-                                      setHipDrafts((d) => ({
-                                        ...d,
-                                        [location]: e.target.value.toUpperCase().slice(0, 12),
-                                      }))
-                                    }
-                                    placeholder="IN0110000123"
-                                    maxLength={12}
-                                    className={hipError ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
-                                  />
-                                  {hipError && (
-                                    <p className="text-[11px] text-danger-fg-600 mt-1">{hipError}</p>
-                                  )}
-                                </div>
-
-                                <div>
-                                  <div className="flex items-center justify-between mb-1">
-                                    <label className="text-[11px] font-semibold text-fg-secondary">
-                                      Name shown to patients
-                                    </label>
-                                    <span className="text-[10px] text-fg-subtle tabular-nums">
-                                      {draftDisplay.length}/15
-                                    </span>
-                                  </div>
-                                  <input
-                                    type="text"
-                                    value={draftDisplay}
-                                    onChange={(e) =>
-                                      setDisplayNameDrafts((d) => ({
-                                        ...d,
-                                        [location]: e.target.value.slice(0, 15),
-                                      }))
-                                    }
-                                    placeholder="Max 15 chars, no symbols"
-                                    maxLength={15}
-                                    className={displayError ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
-                                  />
-                                  {displayError && (
-                                    <p className="text-[11px] text-danger-fg-600 mt-1">{displayError}</p>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-end gap-2 flex-wrap pt-1">
-                                {!isLinked && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={
-                                      Boolean(hipError) ||
-                                      Boolean(displayError) ||
-                                      !isValidHfrId(draftHip)
-                                    }
-                                    onClick={() => handleSaveFacility(location, "linked")}
-                                  >
-                                    <Link2 className="w-3.5 h-3.5" />
-                                    <span>Link to MantraAssist (Mock)</span>
-                                  </Button>
-                                )}
-
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  disabled={!canSave}
-                                  onClick={() => handleSaveFacility(location)}
-                                >
-                                  Save changes
-                                </Button>
-                              </div>
-                            </div>
-
-                            {/* Part 2: Counters & Auto-Generated QRs */}
-                            <div className="border-t border-line-subtle pt-4 space-y-3">
-                              <span className="block text-[11px] font-bold uppercase tracking-wider text-fg-tertiary">
-                                Counters &amp; Scan and Share QRs
-                              </span>
-
-                              {!isLinked ? (
-                                <div className="rounded-xl border border-warning-200 bg-warning-50 p-3.5 text-xs text-warning-fg-900 space-y-1.5">
-                                  <div className="font-semibold flex items-center gap-1.5">
-                                    <AlertCircle className="w-4 h-4 shrink-0" />
-                                    <span>Complete setup to enable Scan &amp; Share counters</span>
-                                  </div>
-                                  <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
-                                    {missingReasons.map((r) => (
-                                      <li key={r}>{r}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              ) : (
-                                <div className="space-y-2.5">
-                                  {locCounters.length === 0 && addingCounterLoc !== location && (
-                                    <div className="rounded-xl border border-dashed border-line bg-surface-subtle/40 p-4 text-center text-xs text-fg-muted">
-                                      No counters yet. Click <b>+ Add counter</b> to generate a Scan &amp; Share QR.
-                                    </div>
-                                  )}
-
-                                  {locCounters.map((counter) => {
-                                    const key = `${location}::${counter.code}`;
-                                    const qrUrl = qrMap[key];
-                                    const cRules = rulesForCounter(counter);
-                                    const isEditing =
-                                      editingCounter?.location === location &&
-                                      editingCounter?.previousCode === counter.code;
-                                    const isConfirmDelete = confirmDeleteKey === key;
-
-                                    if (isEditing && editingCounter) {
-                                      const editCode = editingCounter.code.trim().toUpperCase();
-                                      const editCodeErr = !isValidCounterCode(editCode)
-                                        ? "1-8 letters/numbers only."
-                                        : locCounters.some(
-                                            (c) =>
-                                              c.code.toLowerCase() === editCode.toLowerCase() &&
-                                              c.code !== editingCounter.previousCode
-                                          )
-                                        ? "Code already exists in this center."
-                                        : null;
-                                      return (
-                                        <div
-                                          key={key}
-                                          className="border border-line rounded-xl p-3 bg-surface-subtle/40 space-y-3"
-                                        >
-                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                            <div>
-                                              <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
-                                                Counter code
-                                              </label>
-                                              <input
-                                                type="text"
-                                                value={editingCounter.code}
-                                                onChange={(e) =>
-                                                  setEditingCounter({
-                                                    ...editingCounter,
-                                                    code: e.target.value.toUpperCase().slice(0, 8),
-                                                  })
-                                                }
-                                                maxLength={8}
-                                                className={editCodeErr ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
-                                              />
-                                              {editCodeErr && (
-                                                <p className="text-[11px] text-danger-fg-600 mt-1">{editCodeErr}</p>
-                                              )}
-                                            </div>
-                                            <div>
-                                              <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
-                                                Desk name
-                                              </label>
-                                              <input
-                                                type="text"
-                                                value={editingCounter.name}
-                                                onChange={(e) =>
-                                                  setEditingCounter({
-                                                    ...editingCounter,
-                                                    name: e.target.value,
-                                                  })
-                                                }
-                                                placeholder="e.g. Reception Desk 1"
-                                                className={SLIM_INPUT_CLS}
-                                              />
-                                            </div>
-                                          </div>
-
-                                          {renderWorkflowRulesEditor(
-                                            editingCounter.workflowRules,
-                                            (next) =>
-                                              setEditingCounter({
-                                                ...editingCounter,
-                                                workflowRules: next,
-                                              })
-                                          )}
-
-                                          <div className="flex items-center justify-end gap-2">
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => setEditingCounter(null)}
-                                            >
-                                              Cancel
-                                            </Button>
-                                            <Button
-                                              variant="primary"
-                                              size="sm"
-                                              disabled={Boolean(editCodeErr)}
-                                              onClick={handleUpdateCounter}
-                                            >
-                                              Save counter
-                                            </Button>
-                                          </div>
-                                        </div>
-                                      );
-                                    }
-
-                                    return (
-                                      <div
-                                        key={key}
-                                        className="border border-line rounded-xl p-3 bg-surface-subtle/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                                      >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                          {qrUrl ? (
-                                            <img
-                                              src={qrUrl}
-                                              alt={`QR for ${counter.code}`}
-                                              className="w-14 h-14 rounded-lg border border-line bg-white p-0.5 shrink-0"
-                                            />
-                                          ) : (
-                                            <div className="w-14 h-14 rounded-lg border border-line bg-surface flex items-center justify-center shrink-0">
-                                              <QrCode className="w-5 h-5 text-fg-muted" />
-                                            </div>
-                                          )}
-                                          <div className="min-w-0 space-y-1">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                              <span className="text-xs font-bold font-mono text-fg bg-surface border border-line px-2 py-0.5 rounded-md">
-                                                {counter.code}
-                                              </span>
-                                              <span className="text-xs font-semibold text-fg truncate">
-                                                {counter.name}
-                                              </span>
-                                            </div>
-                                            {cRules.length > 0 && (
-                                              <div className="flex flex-wrap gap-1">
-                                                {cRules.map((r, idx) => {
-                                                  const p = processes.find((pr) => pr.id === r.processId);
-                                                  const st = p?.stages.find((s) => s.id === r.stageId);
-                                                  if (!p) return null;
-                                                  return (
-                                                    <span
-                                                      key={idx}
-                                                      className="text-[10px] text-fg-muted bg-surface border border-line px-1.5 py-0.5 rounded"
-                                                    >
-                                                      {p.name}
-                                                      {st ? ` · ${st.name}` : ""}
-                                                    </span>
-                                                  );
-                                                })}
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-
-                                        {isConfirmDelete ? (
-                                          <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-xs text-danger-fg-700 font-medium">
-                                              Delete {counter.code}?
-                                            </span>
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => setConfirmDeleteKey(null)}
-                                            >
-                                              Cancel
-                                            </Button>
-                                            <Button
-                                              variant="destructive"
-                                              size="sm"
-                                              onClick={() => handleDeleteCounter(location, counter.code)}
-                                            >
-                                              Confirm
-                                            </Button>
-                                          </div>
-                                        ) : (
-                                          <div className="flex items-center gap-1.5 flex-wrap">
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              disabled={!qrUrl}
-                                              onClick={() => handlePrintQr(location, counter)}
-                                            >
-                                              <Printer className="w-3.5 h-3.5" />
-                                              <span>Print</span>
-                                            </Button>
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              disabled={!qrUrl}
-                                              onClick={() => handleDownloadQr(location, counter)}
-                                            >
-                                              <Download className="w-3.5 h-3.5" />
-                                              <span>Download</span>
-                                            </Button>
-                                            <DropdownMenu>
-                                              <DropdownMenuTrigger asChild>
-                                                <button
-                                                  type="button"
-                                                  aria-label={`More actions for counter ${counter.code}`}
-                                                  className="w-8 h-8 rounded-lg border border-line bg-surface hover:bg-surface-muted text-fg-secondary flex items-center justify-center cursor-pointer"
-                                                >
-                                                  <MoreVertical className="w-3.5 h-3.5" />
-                                                </button>
-                                              </DropdownMenuTrigger>
-                                              <DropdownMenuContent align="end" className="w-44 p-1 bg-surface border border-line rounded-xl shadow-lg z-[700]">
-                                                {import.meta.env.DEV && (
-                                                  <DropdownMenuItem
-                                                    onClick={() => setSimCounter(counter)}
-                                                    className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg rounded-lg cursor-pointer hover:bg-surface-subtle"
-                                                  >
-                                                    <FlaskConical className="w-3.5 h-3.5 shrink-0" />
-                                                    <span>Simulate</span>
-                                                    <span className="ml-auto text-[10px] font-mono text-fg-muted px-1 py-0.5 rounded bg-surface-subtle border border-line">
-                                                      &lt;/dev&gt;
-                                                    </span>
-                                                  </DropdownMenuItem>
-                                                )}
-                                                <DropdownMenuItem
-                                                  onClick={() =>
-                                                    setEditingCounter({
-                                                      location,
-                                                      previousCode: counter.code,
-                                                      code: counter.code,
-                                                      name: counter.name,
-                                                      workflowRules:
-                                                        cRules.length > 0
-                                                          ? cRules
-                                                          : [{ processId: "", stageId: "" }],
-                                                    })
-                                                  }
-                                                  className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-fg rounded-lg cursor-pointer hover:bg-surface-subtle"
-                                                >
-                                                  <Edit2 className="w-3.5 h-3.5" />
-                                                  <span>Edit</span>
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                  onClick={() => setConfirmDeleteKey(key)}
-                                                  className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-danger-fg-700 rounded-lg cursor-pointer hover:bg-danger-50"
-                                                >
-                                                  <Trash2 className="w-3.5 h-3.5" />
-                                                  <span>Delete</span>
-                                                </DropdownMenuItem>
-                                              </DropdownMenuContent>
-                                            </DropdownMenu>
-                                          </div>
-                                        )}
-                                      </div>
-                                    );
-                                  })}
-
-                                  {/* Add counter inline form */}
-                                  {addingCounterLoc === location && (() => {
-                                    const cleanCode = newCounterCode.trim().toUpperCase();
-                                    const addCodeErr =
-                                      cleanCode.length > 0 && !isValidCounterCode(cleanCode)
-                                        ? "1-8 letters/numbers only."
-                                        : locCounters.some(
-                                            (c) => c.code.toLowerCase() === cleanCode.toLowerCase()
-                                          )
-                                        ? "Counter code already exists in this center."
-                                        : null;
-                                    return (
-                                      <div className="border border-line rounded-xl p-3 bg-surface-subtle/40 space-y-3">
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                          <div>
-                                            <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
-                                              Counter code
-                                            </label>
-                                            <input
-                                              type="text"
-                                              value={newCounterCode}
-                                              onChange={(e) =>
-                                                setNewCounterCode(e.target.value.toUpperCase().slice(0, 8))
-                                              }
-                                              placeholder="e.g. REG1"
-                                              maxLength={8}
-                                              className={addCodeErr ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
-                                            />
-                                            {addCodeErr && (
-                                              <p className="text-[11px] text-danger-fg-600 mt-1">{addCodeErr}</p>
-                                            )}
-                                          </div>
-                                          <div>
-                                            <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
-                                              Desk name
-                                            </label>
-                                            <input
-                                              type="text"
-                                              value={newCounterName}
-                                              onChange={(e) => setNewCounterName(e.target.value)}
-                                              placeholder="e.g. Front Desk"
-                                              className={SLIM_INPUT_CLS}
-                                            />
-                                          </div>
-                                        </div>
-
-                                        {renderWorkflowRulesEditor(newCounterRules, setNewCounterRules)}
-
-                                        <div className="flex items-center justify-end gap-2">
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setAddingCounterLoc(null)}
-                                          >
-                                            Cancel
-                                          </Button>
-                                          <Button
-                                            variant="primary"
-                                            size="sm"
-                                            disabled={!cleanCode || Boolean(addCodeErr)}
-                                            onClick={() => handleAddCounter(location)}
-                                          >
-                                            Add counter
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    );
-                                  })()}
-
-                                  {addingCounterLoc !== location && (
-                                    <div className="flex justify-end pt-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setAddingCounterLoc(location);
-                                          setNewCounterCode("");
-                                          setNewCounterName("");
-                                          setNewCounterRules([{ processId: "", stageId: "" }]);
-                                        }}
-                                        className="text-xs font-semibold text-fg-muted hover:text-fg inline-flex items-center gap-1 cursor-pointer"
-                                      >
-                                        <Plus className="w-3.5 h-3.5" />
-                                        <span>Add counter</span>
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {on && isIndiaOrg && (
-              <>
-                <AbdmRecordsSharedSection orgId={orgId} />
-                <AbdmWhoCanRequestSection orgId={orgId} onDirtyChange={setWhoCanRequestDirty} />
-              </>
-            )}
+        {activeTab === "who_can_request" && on && isIndiaOrg && (
+          <div>
+            <AbdmWhoCanRequestSection orgId={orgId} onDirtyChange={setWhoCanRequestDirty} />
           </div>
         )}
 
         {activeTab === "audit" && (
-          <div className="space-y-4">
-            {/* Privacy Safeguards */}
-            <div className="border border-line rounded-xl bg-surface p-4 space-y-2.5">
+          <div className="space-y-3">
+            <p className="text-xs text-fg-muted">
+              Review ABDM consent, linking, and verification audit events for this organization.
+            </p>
+
+            <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-tertiary">
                 <Lock className="w-3.5 h-3.5" />
                 <span>Data Privacy &amp; NHA M1 Safeguards</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-fg-muted">
-                <div className="flex items-start gap-2 rounded-lg bg-surface-subtle/50 p-2.5 border border-line-subtle">
+                <div className="flex items-start gap-2 rounded-lg bg-surface p-2.5 border border-line-subtle">
                   <FileCheck2 className="w-3.5 h-3.5 text-success-fg-700-alt shrink-0 mt-0.5" />
                   <span>Consent version 1.4 is recorded before every Aadhaar OTP enrollment request.</span>
                 </div>
-                <div className="flex items-start gap-2 rounded-lg bg-surface-subtle/50 p-2.5 border border-line-subtle">
+                <div className="flex items-start gap-2 rounded-lg bg-surface p-2.5 border border-line-subtle">
                   <ShieldCheck className="w-3.5 h-3.5 text-success-fg-700-alt shrink-0 mt-0.5" />
                   <span>Aadhaar numbers and OTPs are never persisted in storage or audit logs.</span>
                 </div>
               </div>
             </div>
 
-            {/* Audit Log Table */}
-            <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fg-tertiary">
-                  <Activity className="w-3.5 h-3.5" />
-                  <span>Recent ABDM Audit Events</span>
-                </div>
-                <span className="text-[11px] text-fg-muted tabular-nums">
-                  {auditEvents.length} total
-                </span>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Data Privacy &amp; NHA M1 Safeguards</span>
               </div>
-
-              <TableComponent
-                data={auditEvents}
-                columns={auditColumns}
-                getRowId={(row) => row.id}
-                emptyMessage="No ABDM audit events recorded yet for this organization."
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-fg-muted">
+                <div className="flex items-start gap-2 rounded-lg bg-surface p-2.5 border border-line-subtle">
+                  <FileCheck2 className="w-3.5 h-3.5 text-success-fg-700-alt shrink-0 mt-0.5" />
+                  <span>Consent version 1.4 is recorded before every Aadhaar OTP enrollment request.</span>
+                </div>
+                <div className="flex items-start gap-2 rounded-lg bg-surface p-2.5 border border-line-subtle">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success-fg-700-alt shrink-0 mt-0.5" />
+                  <span>Aadhaar numbers and OTPs are never persisted in storage or audit logs.</span>
+                </div>
+              </div>
             </div>
+
+            <TableComponent
+              data={auditEvents}
+              columns={auditColumns}
+              getRowId={(row) => row.id}
+              emptyMessage="No ABDM audit events recorded yet for this organization."
+            />
           </div>
         )}
+
       </div>
       {simCounter && (
         <CounterScanSimulatorModal
@@ -1489,6 +1380,464 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
           counter={simCounter}
           processNamesById={processNamesById}
           stageNamesById={stageNamesById}
+        />
+      )}
+      {detailFacilityLocation && (() => {
+        const location = detailFacilityLocation;
+        const savedHip = hipFor(location);
+        const savedDisplay = displayNameFor(location);
+        const centerStatus = effectiveStatusFor(location);
+        const m4Reg = getFacilityRegistration(orgId, location);
+        const isHipLinked = Boolean(m4Reg?.hipLinked) || centerStatus === "linked";
+        const isHiuLinked = Boolean(m4Reg?.hiuLinked);
+        const locCounters = counters.filter((c) => c.location === location);
+        const draftDisplay = displayNameDrafts[location] ?? savedDisplay;
+        const displayError = !isValidPatientName(draftDisplay)
+          ? "Max 15 characters, letters, numbers and spaces only."
+          : null;
+        const isDirty = draftDisplay.trim() !== savedDisplay.trim();
+
+        return (
+          <DrawerShell
+            isOpen={Boolean(detailFacilityLocation)}
+            onClose={() => setDetailFacilityLocation(null)}
+            zIndex={700}
+            title={location}
+            subtitle={savedHip ? `HFR Facility ID: ${savedHip}` : "ABDM Facility Details"}
+            icon={<Building2 className="w-4 h-4" />}
+            width="max-w-2xl"
+            footer={
+              <div className="flex justify-end w-full">
+                <Button variant="outline" size="sm" onClick={() => setDetailFacilityLocation(null)}>
+                  Close
+                </Button>
+              </div>
+            }
+          >
+            <div className="space-y-5">
+              {/* Facility Configuration */}
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                      HFR Facility ID
+                    </label>
+                    <div className="h-8 px-2.5 rounded-lg border border-line bg-surface-subtle/50 flex items-center text-xs font-mono text-fg">
+                      {savedHip || "Not linked to HFR"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-semibold text-fg-secondary">
+                        Name shown to patients
+                      </label>
+                      <span className="text-[10px] text-fg-subtle tabular-nums">
+                        {draftDisplay.length}/15
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={draftDisplay}
+                      onChange={(e) =>
+                        setDisplayNameDrafts((d) => ({
+                          ...d,
+                          [location]: e.target.value.slice(0, 15),
+                        }))
+                      }
+                      placeholder="Max 15 chars, no symbols"
+                      maxLength={15}
+                      className={displayError ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
+                    />
+                    {displayError && (
+                      <p className="text-[11px] text-danger-fg-600 mt-1">{displayError}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                        isHipLinked
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : m4Reg?.hipLinkError
+                          ? "bg-red-50 text-red-700 border-red-200"
+                          : "bg-surface-subtle text-fg-muted border-line"
+                      }`}
+                    >
+                      {isHipLinked ? "HIP linked" : m4Reg?.hipLinkError ? "HIP failed" : "HIP not linked"}
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                        isHiuLinked
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : m4Reg?.hiuLinkError
+                          ? "bg-red-50 text-red-700 border-red-200"
+                          : "bg-surface-subtle text-fg-muted border-line"
+                      }`}
+                    >
+                      {isHiuLinked ? "HIU linked" : m4Reg?.hiuLinkError ? "HIU failed" : "HIU not linked"}
+                    </span>
+                  </div>
+
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={!isDirty || Boolean(displayError)}
+                    onClick={() => handleSaveFacility(location)}
+                  >
+                    Save changes
+                  </Button>
+                </div>
+
+                {(m4Reg?.hipLinkError || m4Reg?.hiuLinkError) && (
+                  <div className="space-y-2 pt-1">
+                    {m4Reg?.hipLinkError && !isHipLinked && (
+                      <div className="rounded-lg border border-red-200 bg-red-50 p-3 flex items-center justify-between gap-3 flex-wrap">
+                        <span className="text-xs text-red-800">{m4Reg.hipLinkError}</span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleLinkCardRole(location, "HIP", draftDisplay)}
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Retry HIP</span>
+                        </Button>
+                      </div>
+                    )}
+                    {m4Reg?.hiuLinkError && !isHiuLinked && (
+                      <div className="rounded-lg border border-red-200 bg-red-50 p-3 flex items-center justify-between gap-3 flex-wrap">
+                        <span className="text-xs text-red-800">{m4Reg.hiuLinkError}</span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleLinkCardRole(location, "HIU", draftDisplay)}
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Retry HIU</span>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Counters & Scan and Share QRs */}
+              <div className="border-t border-line-subtle pt-4 space-y-3">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-fg-tertiary">
+                  Counters &amp; Scan and Share QRs
+                </span>
+
+                {!isHipLinked ? (
+                  <div className="rounded-xl border border-warning-200 bg-warning-50 p-3.5 text-xs text-warning-fg-900">
+                    Link this facility as <b>HIP</b> above to add Scan &amp; Share counters and generate QRs.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {locCounters.length === 0 && addingCounterLoc !== location && (
+                      <div className="rounded-xl border border-dashed border-line bg-surface-subtle/40 p-4 text-center text-xs text-fg-muted">
+                        No counters yet. Click <b>+ Add counter</b> to generate a Scan &amp; Share QR.
+                      </div>
+                    )}
+
+                    {locCounters.map((counter) => {
+                      const key = `${location}::${counter.code}`;
+                      const qrUrl = qrMap[key];
+                      const cRules = rulesForCounter(counter);
+                      const isEditing =
+                        editingCounter?.location === location &&
+                        editingCounter?.previousCode === counter.code;
+                      const isConfirmDelete = confirmDeleteKey === key;
+
+                      if (isEditing && editingCounter) {
+                        const editCode = editingCounter.code.trim().toUpperCase();
+                        const editCodeErr = !isValidCounterCode(editCode)
+                          ? "1-8 letters/numbers only."
+                          : locCounters.some(
+                              (c) =>
+                                c.code.toLowerCase() === editCode.toLowerCase() &&
+                                c.code !== editingCounter.previousCode
+                            )
+                          ? "Code already exists in this center."
+                          : null;
+                        return (
+                          <div
+                            key={key}
+                            className="border border-line rounded-xl p-3 bg-surface-subtle/40 space-y-3"
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                  Counter code
+                                </label>
+                                <input
+                                  type="text"
+                                  value={editingCounter.code}
+                                  onChange={(e) =>
+                                    setEditingCounter((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            code: e.target.value.toUpperCase().slice(0, 8),
+                                          }
+                                        : prev
+                                    )
+                                  }
+                                  maxLength={8}
+                                  className={editCodeErr ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
+                                />
+                                {editCodeErr && (
+                                  <p className="text-[11px] text-danger-fg-600 mt-1">{editCodeErr}</p>
+                                )}
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                  Desk name
+                                </label>
+                                <input
+                                  type="text"
+                                  value={editingCounter.name}
+                                  onChange={(e) =>
+                                    setEditingCounter((prev) =>
+                                      prev ? { ...prev, name: e.target.value } : prev
+                                    )
+                                  }
+                                  placeholder="Front Desk"
+                                  className={SLIM_INPUT_CLS}
+                                />
+                              </div>
+                            </div>
+
+                            {renderWorkflowRulesEditor(
+                              editingCounter.workflowRules,
+                              (next) =>
+                                setEditingCounter((prev) =>
+                                  prev ? { ...prev, workflowRules: next } : prev
+                                )
+                            )}
+
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setEditingCounter(null)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                disabled={Boolean(editCodeErr) || !editCode}
+                                onClick={handleSaveEditCounter}
+                              >
+                                Save counter
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div
+                          key={key}
+                          className="flex flex-wrap items-center justify-between gap-3 border border-line rounded-xl p-3 bg-surface"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {qrUrl ? (
+                              <img
+                                src={qrUrl}
+                                alt={`QR ${counter.code}`}
+                                className="w-12 h-12 rounded-lg border border-line shrink-0 bg-white"
+                              />
+                            ) : (
+                              <div className="w-12 h-12 rounded-lg border border-line bg-surface-subtle flex items-center justify-center shrink-0">
+                                <QrCode className="w-4 h-4 text-fg-muted" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-mono font-bold bg-surface-subtle border border-line px-1.5 py-0.5 rounded">
+                                  {counter.code}
+                                </span>
+                                <span className="text-xs font-bold text-fg truncate">
+                                  {counter.name}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {isConfirmDelete ? (
+                            <div className="flex items-center gap-1.5">
+                              <Button variant="outline" size="sm" onClick={() => setConfirmDeleteKey(null)}>
+                                Cancel
+                              </Button>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                className="!bg-danger-600 hover:!bg-danger-700 !text-white"
+                                onClick={() => handleDeleteCounter(location, counter.code)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <Button variant="outline" size="sm" disabled={!qrUrl} onClick={() => handlePrintQr(location, counter)}>
+                                <Printer className="w-3.5 h-3.5" />
+                                <span>Print</span>
+                              </Button>
+                              <Button variant="outline" size="sm" disabled={!qrUrl} onClick={() => handleDownloadQr(location, counter)}>
+                                <Download className="w-3.5 h-3.5" />
+                                <span>Download</span>
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                aria-label="Edit counter"
+                                onClick={() =>
+                                  setEditingCounter({
+                                    location,
+                                    previousCode: counter.code,
+                                    code: counter.code,
+                                    name: counter.name,
+                                    workflowRules:
+                                      cRules.length > 0 ? cRules : [{ processId: "", stageId: "" }],
+                                  })
+                                }
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </Button>
+                              <Button variant="outline" size="sm" onClick={() => setConfirmDeleteKey(key)}>
+                                <Trash2 className="w-3.5 h-3.5 text-danger-fg-700" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {addingCounterLoc === location ? (() => {
+                      const cleanCode = newCounterCode.trim().toUpperCase();
+                      const addCodeErr =
+                        cleanCode.length > 0 && !isValidCounterCode(cleanCode)
+                          ? "1-8 letters/numbers only."
+                          : locCounters.some((c) => c.code.toLowerCase() === cleanCode.toLowerCase())
+                          ? "Counter code already exists in this center."
+                          : null;
+                      return (
+                        <div className="border border-line rounded-xl p-3 bg-surface-subtle/40 space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                Counter code
+                              </label>
+                              <input
+                                type="text"
+                                value={newCounterCode}
+                                onChange={(e) => setNewCounterCode(e.target.value.toUpperCase().slice(0, 8))}
+                                placeholder="e.g. REG1"
+                                maxLength={8}
+                                className={addCodeErr ? SLIM_INPUT_ERR_CLS : SLIM_INPUT_CLS}
+                              />
+                              {addCodeErr && <p className="text-[11px] text-danger-fg-600 mt-1">{addCodeErr}</p>}
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-fg-secondary mb-1">
+                                Desk name
+                              </label>
+                              <input
+                                type="text"
+                                value={newCounterName}
+                                onChange={(e) => setNewCounterName(e.target.value)}
+                                placeholder="e.g. Front Desk"
+                                className={SLIM_INPUT_CLS}
+                              />
+                            </div>
+                          </div>
+                          {renderWorkflowRulesEditor(newCounterRules, setNewCounterRules)}
+                          <div className="flex items-center justify-end gap-2">
+                            <Button variant="outline" size="sm" onClick={() => setAddingCounterLoc(null)}>
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              disabled={!cleanCode || Boolean(addCodeErr)}
+                              onClick={() => handleAddCounter(location)}
+                            >
+                              Add counter
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })() : (
+                      <div className="flex justify-end pt-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setAddingCounterLoc(location);
+                            setNewCounterCode("");
+                            setNewCounterName("");
+                            setNewCounterRules([{ processId: "", stageId: "" }]);
+                          }}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add counter</span>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </DrawerShell>
+        );
+      })()}
+      {linkDrawerState && (
+        <FacilityLinkDrawer
+          isOpen={Boolean(linkDrawerState)}
+          onClose={() => setLinkDrawerState(null)}
+          orgId={orgId}
+          locationName={linkDrawerState.locationName}
+          initialView={linkDrawerState.initialView}
+          availableLocations={indiaLocationOptions}
+          usedLocations={usedFacilityLocations}
+          onOpenTeam={() => {
+            setLinkDrawerState(null);
+            onClose();
+            navigate("/settings/team");
+          }}
+          onChanged={async (updated) => {
+            if (updated.facilityId && updated.location) {
+              const disp = (
+                updated.patientDisplayName ||
+                displayNameDrafts[updated.location] ||
+                displayNameFor(updated.location) ||
+                updated.location.slice(0, 15)
+              ).slice(0, 15);
+              await ensureAbdmEnabled();
+              await abdm.saveFacility(
+                orgId,
+                updated.location,
+                updated.facilityId,
+                disp,
+                updated.hipLinked ? "linked" : "id_saved",
+                undefined,
+                undefined,
+                updated.locationId
+              );
+              if (updated.hipError || updated.hiuError) {
+                setProblem({
+                  message: [updated.hipError, updated.hiuError].filter(Boolean).join(" "),
+                });
+              }
+              setExpandedLocation(updated.location);
+              await load();
+            } else {
+              setM4Tick((t) => t + 1);
+            }
+          }}
         />
       )}
     </DrawerShell>

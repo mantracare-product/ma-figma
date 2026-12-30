@@ -45,7 +45,7 @@ import { DEFAULT_ENTITY_PROCESSES } from "../../../lib/useProcessStore";
 import { useOrganization } from "../../context/OrganizationContext";
 import { isIndia } from "../../../lib/abdm";
 import { useAbdm } from "../../../lib/abdm/useAbdm";
-import { abdm } from "../../../lib/abdm";
+import { abdm, getAbdmTargetCategories, ABDM_CATEGORIES_EVENT } from "../../../lib/abdm";
 import { ABDM_RECORD_TYPES, type AbdmRecordType } from "../../../lib/abdm/recordTypesMapping";
 import {
   getAbdmLinkSimMode,
@@ -140,6 +140,26 @@ export default function DocumentsTab({
   const { activeOrganization } = useOrganization();
   const { user } = useAuth();
   const abdmState = useAbdm();
+  const [abdmTargetCats, setAbdmTargetCats] = useState<string[]>(() =>
+    getAbdmTargetCategories(abdmState.orgId)
+  );
+  useEffect(() => {
+    const sync = () => setAbdmTargetCats(getAbdmTargetCategories(abdmState.orgId));
+    sync();
+    window.addEventListener(ABDM_CATEGORIES_EVENT, sync);
+    return () => window.removeEventListener(ABDM_CATEGORIES_EVENT, sync);
+  }, [abdmState.orgId]);
+  const matchesAbdmCategory = abdmTargetCats.some((c) => {
+    const norm = (v: string) => {
+      const s = v.trim().toLowerCase();
+      return s === "client" || s === "clients" || s === "patients" ? "patient" : s.replace(/s$/, "");
+    };
+    const cat =
+      (client as { category?: string; contactType?: string }).category ||
+      (client as { contactType?: string }).contactType ||
+      "";
+    return norm(c) === norm(cat);
+  });
   const [linkedAbhaAddr, setLinkedAbhaAddr] = useState("");
   const [linkedAbhaNum, setLinkedAbhaNum] = useState("");
   const [centerHasHiuRole, setCenterHasHiuRole] = useState(false);
@@ -179,7 +199,7 @@ export default function DocumentsTab({
     })();
   const patientAbhaAddress = linkedAbhaAddr || (client as any).abhaAddress || "";
   const patientAbhaNumber = linkedAbhaNum || (client as any).abhaNumber || "";
-  const showAbhaUploadFeatures = abdmState.on && isIndiaOrg;
+  const showAbhaUploadFeatures = abdmState.on && isIndiaOrg && matchesAbdmCategory;
 
   // M3 ("From other providers") state
   const [docSubTab, setDocSubTab] = useState<"our" | "external">("our");

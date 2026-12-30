@@ -46,6 +46,8 @@ export interface AbhaModalProps {
   existingRecordMobile?: string;
   /** Set when verifying an ABHA for a patient who already has a record. */
   linkPatient?: { id: string; name: string; gender?: string; dateOfBirth?: string; phone?: string };
+  /** Skip the start chooser and open directly on Create or Verify. */
+  initialMode?: "start" | "create" | "verify";
   /** Called after the ABHA has been linked to `linkPatient`. */
   onLinked?: (patientId: string) => void;
   orgId?: string;
@@ -96,6 +98,7 @@ export default function AbhaModal({
   initialPatientName = "",
   existingRecordMobile,
   linkPatient,
+  initialMode = "start",
   onLinked,
   orgId: orgIdProp,
   gateway = abdm,
@@ -123,9 +126,15 @@ export default function AbhaModal({
   // Reset when opened
   useEffect(() => {
     if (!open) return;
+    const initialStep: AbhaStepId | undefined =
+      linkPatient || initialMode === "verify"
+        ? "verify_method"
+        : initialMode === "create"
+        ? "create_terms"
+        : undefined;
     setState({
       ...createInitialAbhaState(initialPatientName),
-      ...(linkPatient ? { step: "verify_method" as const } : {}),
+      ...(initialStep ? { step: initialStep } : {}),
     });
     setBusy(false);
     setConfirmCloseOpen(false);
@@ -133,7 +142,7 @@ export default function AbhaModal({
     setMatchState(null);
     setVerifyForMobile(false);
     lastActionRef.current = null;
-  }, [open, initialPatientName, linkPatient?.id]);
+  }, [open, initialPatientName, linkPatient?.id, initialMode]);
 
   // 60s OTP resend countdown
   const isOtpStep =

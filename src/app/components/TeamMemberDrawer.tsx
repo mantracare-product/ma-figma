@@ -21,9 +21,12 @@ import { Switch } from "./ui/switch";
 import { toast } from "sonner";
 import MemberLocationScheduleTab from "./settings/MemberLocationScheduleTab";
 import SecurityTab from "./settings/SecurityTab";
+import { MemberHprTab } from "./abdm/MemberHprTab";
 import { getStoredTeamMembers, saveStoredTeamMembers, TeamMember } from "../../lib/teamStore";
 import { getStoredDepartments } from "../../lib/departmentStore";
 import { useAuth } from "../context/AuthContext";
+import { useOrganization } from "../context/OrganizationContext";
+import { useAbdm } from "../../lib/abdm/useAbdm";
 import {
   useFieldRegistry,
   FieldDefinition,
@@ -101,7 +104,7 @@ export interface TeamMemberDrawerProps {
     [key: string]: any;
   }) | null;
   zIndex?: number;
-  initialTab?: "personal-info" | "calendar" | "availability" | "days-off" | "services" | "security";
+  initialTab?: "personal-info" | "calendar" | "availability" | "days-off" | "services" | "security" | "hpr";
   onSave?: (updated?: any) => void;
 }
 
@@ -182,9 +185,11 @@ export function TeamMemberDrawer({
 }: TeamMemberDrawerProps) {
   // Current user & authentication context for permission gating
   const { user: currentUser } = useAuth();
+  const { activeOrganization } = useOrganization();
+  const { on: abdmHprEnabled } = useAbdm();
 
   // Tab state
-  const [activeTab, setActiveTab] = useState<"personal-info" | "calendar" | "availability" | "days-off" | "services" | "security">(initialTab);
+  const [activeTab, setActiveTab] = useState<"personal-info" | "calendar" | "availability" | "days-off" | "services" | "security" | "hpr">(initialTab);
 
   // Actions dropdown state
   const [showActionsDropdown, setShowActionsDropdown] = useState(false);
@@ -848,6 +853,21 @@ export function TeamMemberDrawer({
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
+                {abdmHprEnabled && (
+                  <button
+                    onClick={() => setActiveTab("hpr")}
+                    className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "hpr"
+                        ? "text-brand-fg font-semibold"
+                        : "text-fg-subtle hover:text-fg-secondary font-medium"
+                      }`}
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    HPR
+                    {activeTab === "hpr" && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           ) : undefined
@@ -1667,6 +1687,35 @@ export function TeamMemberDrawer({
             {activeTab === "security" && (
               <div className="pt-2">
                 <SecurityTab member={member} />
+              </div>
+            )}
+
+            {/* HPR Tab (M4, gated on ABDM enabled) */}
+            {abdmHprEnabled && activeTab === "hpr" && (
+              <div className="pt-2">
+                <MemberHprTab
+                  orgId={activeOrganization?.id || ""}
+                  memberId={String(member?.id ?? member?.email ?? "")}
+                  memberName={personalInfo.fullName || member?.name || ""}
+                  memberRole={personalInfo.role || member?.role}
+                  memberCategory={(personalInfo as any).category || (member as any)?.category}
+                  registrationNumber={personalInfo.registrationNumber}
+                  onRegistrationNumberChange={(val) =>
+                    updatePersonalInfo({ registrationNumber: val })
+                  }
+                  isSelf={
+                    Boolean(
+                      currentUser?.email &&
+                        member?.email &&
+                        currentUser.email.toLowerCase() === member.email.toLowerCase()
+                    ) ||
+                    Boolean(
+                      currentUser?.name &&
+                        member?.name &&
+                        currentUser.name.toLowerCase() === member.name.toLowerCase()
+                    )
+                  }
+                />
               </div>
             )}
 

@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../ui/DrawerShell";
-import { Modal } from "../ui/Modal";
 import PageTopBar from "../layout/PageTopBar";
 import { TableComponent, type TableColumn } from "../ui/TableComponent";
 import { Button } from "../ui/Button";
@@ -356,16 +355,19 @@ export default function HiuRequestLogsDrawer({
         )}
       </DrawerShell>
 
-      {/* Activity Timeline Modal (opens over Logs Drawer, timeline only) */}
-      <Modal
+      {/* Activity Timeline Drawer (opens over Logs Drawer, timeline only) */}
+      <DrawerShell
         isOpen={Boolean(isOpen && selectedRequest)}
         onClose={() => setSelectedRequestId(null)}
         title="Activity Timeline"
-        maxWidth="lg"
+        subtitle={selectedRequest ? `${selectedRequest.patientName} · ${selectedRequest.purpose}` : undefined}
+        width="max-w-lg"
+        zIndex={800}
+        bodyClassName="flex-1 overflow-y-auto p-5"
         footer={
           selectedRequest ? (
             <div className="flex items-center justify-between w-full gap-2">
-              <div>
+              <div className="flex items-center gap-2">
                 {selectedRequest.status === "Requested" && (
                   <Button
                     variant="outline"
@@ -391,6 +393,54 @@ export default function HiuRequestLogsDrawer({
                     Request again
                   </Button>
                 )}
+                {isDev && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                        <FlaskConical className="w-3.5 h-3.5 mr-1" />
+                        Simulate
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" side="top" className="w-48 z-[900]">
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "grant")}>
+                        Grant
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "grant_with_changes")}>
+                        Grant w/ changes
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "deny")}>
+                        Deny
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "expire")}>
+                        Expire
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "revoke_all")}>
+                        Revoke all
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "revoke_one_facility")}>
+                        Revoke 1 facility
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "fetch_partial")}>
+                        Fetch partial
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "fetch_empty")}>
+                        Fetch empty
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "fetch_open_failure")}>
+                        Open fail
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleSim(selectedRequest, "fetch_abdm_error")}>
+                        ABDM error
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleAdvanceClock(60, "+1 hour")}>
+                        +1 hour
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleAdvanceClock(60 * 24 * 8, "+8 days")}>
+                        +8 days
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </div>
               <Button variant="outline" size="sm" onClick={() => setSelectedRequestId(null)}>
                 Close
@@ -400,7 +450,7 @@ export default function HiuRequestLogsDrawer({
         }
       >
         {selectedRequest && (
-          <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-1">
+          <div className="space-y-4">
             {/* Activity Timeline (newest first) */}
             <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-line">
               {[...selectedRequest.timeline].reverse().map((t, idx) => (
@@ -431,107 +481,9 @@ export default function HiuRequestLogsDrawer({
               ))}
             </div>
 
-            {/* Dev-only collapsed Simulate (dev) section */}
-            {isDev && (
-              <div className="rounded-xl border border-dashed border-line bg-surface p-3">
-                <button
-                  type="button"
-                  onClick={() => setSimExpanded((v) => !v)}
-                  className="w-full flex items-center justify-between text-xs font-semibold text-fg-muted hover:text-fg cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <FlaskConical className="w-3.5 h-3.5" />
-                    <span>Simulate (dev)</span>
-                  </span>
-                  {simExpanded ? (
-                    <ChevronDown className="w-4 h-4" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4" />
-                  )}
-                </button>
-                {simExpanded && (
-                  <div className="pt-3 mt-2 border-t border-line-alt flex flex-wrap items-center gap-1.5">
-                    <Button size="sm" variant="outline" onClick={() => handleSim(selectedRequest, "grant")}>
-                      Grant
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "grant_with_changes")}
-                    >
-                      Grant w/ changes
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleSim(selectedRequest, "deny")}>
-                      Deny
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleSim(selectedRequest, "expire")}>
-                      Expire
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "revoke_all")}
-                    >
-                      Revoke all
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "revoke_one_facility")}
-                    >
-                      Revoke 1 facility
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "fetch_partial")}
-                    >
-                      Fetch partial
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "fetch_empty")}
-                    >
-                      Fetch empty
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "fetch_open_failure")}
-                    >
-                      Open fail
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleSim(selectedRequest, "fetch_abdm_error")}
-                    >
-                      ABDM error
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleAdvanceClock(60, "+1 hour")}
-                    >
-                      <Clock className="w-3.5 h-3.5 mr-1" />
-                      +1h
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleAdvanceClock(60 * 24 * 8, "+8 days")}
-                    >
-                      <Clock className="w-3.5 h-3.5 mr-1" />
-                      +8d
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         )}
-      </Modal>
+      </DrawerShell>
     </>
   );
 }

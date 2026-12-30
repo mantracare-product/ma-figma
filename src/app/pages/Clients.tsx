@@ -939,11 +939,6 @@ export default function Clients() {
       return;
     }
 
-    if (showNewAbha && !abhaResolvedOverride) {
-      setShowAbhaFlowPopup(true);
-      return;
-    }
-
     // Check for existing contact(s) sharing this phone number
     if (!forceCreate) {
       const fullPhone = `${newClient.countryCode} ${newClient.phone}`;
@@ -1768,16 +1763,6 @@ export default function Clients() {
             primaryAction={{
               label: `Add ${categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Contact"}`,
               onClick: () => {
-                const targetCategory =
-                  categoryOptions.find((c) => c.id === activeCategoryMode)?.singular || "Lead";
-                const shouldShowAbhaFirst =
-                  abdmState.on &&
-                  abdmTargetCats.some((c) => c.toLowerCase() === targetCategory.trim().toLowerCase());
-                if (shouldShowAbhaFirst) {
-                  setAcceptedAbhaPrefill(undefined);
-                  setShowPreDrawerAbhaPopup(true);
-                  return;
-                }
                 setAcceptedAbhaPrefill(undefined);
                 setIsNewContactDrawerOpen(true);
               },

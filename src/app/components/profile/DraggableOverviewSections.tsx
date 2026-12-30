@@ -108,6 +108,8 @@ export interface OverviewSection {
 }
 
 export interface DraggableOverviewSectionsProps {
+  /** Extra content at the top of a section, above its fields. Return null for none. */
+  renderSectionTop?: (section: OverviewSection) => React.ReactNode;
   /** Extra content under the fields of a section (an action button, help text). Return null for none. */
   renderSectionFooter?: (section: OverviewSection) => React.ReactNode;
   /** Values the "Field settings" visibility rule can test besides field values (keys start with "@", e.g. "@region"). */
@@ -356,6 +358,7 @@ function isFieldVisibleToCurrentUser(
 }
 
 export default function DraggableOverviewSections({
+  renderSectionTop,
   renderSectionFooter,
   visibilityContext,
   mode,
@@ -2839,6 +2842,11 @@ export default function DraggableOverviewSections({
                       }
                     }}
                   >
+                    {renderSectionTop && renderSectionTop(section) && (
+                      <div className={spanAllClass} style={isMultiCol ? { gridColumn: "1 / -1" } : undefined}>
+                        {renderSectionTop(section)}
+                      </div>
+                    )}
                     {renderCustomSection && renderCustomSection(section) ? (
                       <div className={spanAllClass} style={isMultiCol ? { gridColumn: "1 / -1" } : undefined}>
                         {renderCustomSection(section)}

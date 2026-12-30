@@ -273,19 +273,10 @@ export default function AbdmRecordsSharedSection({
     : undefined;
 
   return (
-    <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <FileText className="w-3.5 h-3.5 text-fg-tertiary" />
-          <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
-            Records shared to ABHA
-          </span>
-          <InfoTooltip text="Link Document templates to ABHA record categories. Changes apply only to appointments and documents created afterwards." />
-        </div>
-        <span className="text-[11px] text-fg-muted">
-          Changes apply only to appointments and documents created afterwards.
-        </span>
-      </div>
+    <div className="space-y-3">
+      <p className="text-xs text-fg-muted">
+        Link document templates to ABHA record categories. Changes apply only to appointments and documents created afterwards.
+      </p>
 
       {docTemplates.length === 0 ? (
         <div className="border border-dashed border-line rounded-xl p-6 text-center space-y-1 bg-surface-subtle/30">

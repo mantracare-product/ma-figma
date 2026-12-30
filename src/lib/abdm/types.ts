@@ -22,6 +22,8 @@ export interface AbdmWorkflowRule {
 
 export interface AbdmFacility {
   location: string;
+  locationId?: string;
+  locationAliases?: string[];
   hipId: string;
   displayName?: string;
   workflowId?: string;

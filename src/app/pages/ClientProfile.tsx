@@ -1033,6 +1033,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
   const showAbha = abdmState.on && !!client && client.id !== "new" && matchesAbdmCategory;
   const [showAbhaFlowPopup, setShowAbhaFlowPopup] = useState(false);
+  const [abhaModalMode, setAbhaModalMode] = useState<"create" | "verify">("create");
   const [abhaPopupResolved, setAbhaPopupResolved] = useState(Boolean(initialPatientPrefill));
 
   const syncAbhaDocuments = async (
@@ -1350,13 +1351,9 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
   const [showDuplicatePhoneModal, setShowDuplicatePhoneModal] = useState(false);
   const [primaryPhoneRelation, setPrimaryPhoneRelation] = useState("Family Member");
 
-  const handleSaveNewClient = (forceCreate = false, linkedContact?: Client, abhaResolvedOverride = false) => {
+  const handleSaveNewClient = (forceCreate = false, linkedContact?: Client, _abhaResolvedOverride = false) => {
     if (!clientName.trim()) {
       toast.error("Please enter a client name");
-      return;
-    }
-    if (showNewAbha && !abhaPopupResolved && !abhaResolvedOverride) {
-      setShowAbhaFlowPopup(true);
       return;
     }
     if (!forceCreate && clientPhone.trim()) {
@@ -3073,22 +3070,115 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
               {/* LEFT COLUMN: Draggable Structured Information Sections */}
               <div className="flex-1 min-w-0 space-y-5 w-full transition-all duration-300">
                 <DraggableOverviewSections
-                  readOnlyKeys={abhaLocked ? [...ABHA_LOCKED_KEYS, "abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card"] : ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card"]}
+                  readOnlyKeys={(() => {
+                    const baseAbha = ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card"];
+                    if (showNewAbha && !abhaPrefill?.abhaChoice && !abhaPopupResolved) {
+                      const allKeys = clientSections.flatMap((s) => s.fieldKeys || []);
+                      return Array.from(
+                        new Set([
+                          ...baseAbha,
+                          ...ABHA_LOCKED_KEYS,
+                          "patient_address",
+                          "patient_district",
+                          "patient_state",
+                          "patient_pin_code",
+                          ...allKeys,
+                        ])
+                      );
+                    }
+                    return abhaLocked ? [...ABHA_LOCKED_KEYS, ...baseAbha] : baseAbha;
+                  })()}
                   mode="client"
                   client={client}
-                  sections={
-                    (showAbha || showNewAbha) && !clientSections.some((s) => s.id === "sec-abha-details")
-                      ? [
-                        {
-                          id: "sec-abha-details",
-                          title: "ABDM / ABHA Details",
-                          description: "Ayushman Bharat Health Account verification and details",
-                          fieldKeys: ["abha_number", "abha_address", "abha_status", "abha_verified_at", "abha_card", "patient_address", "patient_district", "patient_state", "patient_pin_code"],
-                        },
-                        ...clientSections,
-                      ]
-                      : clientSections
-                  }
+                  sections={(() => {
+                    if (!(showAbha || showNewAbha)) return clientSections;
+                    const existingAbha = clientSections.find((s) => s.id === "sec-abha-details");
+                    const abhaSec = existingAbha || {
+                      id: "sec-abha-details",
+                      title: "ABDM / ABHA Details",
+                      description: "Ayushman Bharat Health Account verification and details",
+                      fieldKeys: [
+                        "abha_number",
+                        "abha_address",
+                        "abha_status",
+                        "abha_verified_at",
+                        "abha_card",
+                        "patient_address",
+                        "patient_district",
+                        "patient_state",
+                        "patient_pin_code",
+                      ],
+                    };
+                    return [abhaSec, ...clientSections.filter((s) => s.id !== "sec-abha-details")];
+                  })()}
+                  renderSectionTop={(sec) => {
+                    if (sec.id !== "sec-abha-details") return null;
+                    if (showAbha) {
+                      return (
+                        <AbhaSection
+                          compact
+                          orgId={abdmState.orgId}
+                          patient={client as any}
+                          records={clients}
+                          verifyLater={!!(client as any).abhaVerifyLater}
+                          onRecordChanged={refreshFromAbha}
+                        />
+                      );
+                    }
+                    if (!showNewAbha) return null;
+                    if (abhaPrefill?.abhaChoice) {
+                      return (
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
+                          <span className="text-xs font-medium text-[#065f46]">
+                            <b>ABHA verified</b> · {abhaPrefill.abhaChoice.profile.abhaNumber} ·{" "}
+                            {abhaPrefill.abhaChoice.profile.abhaAddress}
+                          </span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <span className="text-xs text-fg-muted">
+                          {abhaPrefill?.abhaVerifyLater
+                            ? "Continuing without ABHA (verify later)"
+                            : "ABHA: Not linked"}
+                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAbhaModalMode("create");
+                              setShowAbhaFlowPopup(true);
+                            }}
+                            className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
+                          >
+                            Create ABHA
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAbhaModalMode("verify");
+                              setShowAbhaFlowPopup(true);
+                            }}
+                            className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
+                          >
+                            Verify ABHA
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAbhaPopupResolved(true);
+                              setAbhaPrefill((prev) => ({ ...(prev || {}), abhaVerifyLater: true }));
+                              toast.info("Continuing without ABHA");
+                            }}
+                            className="h-8 px-3.5 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-fg-secondary cursor-pointer"
+                          >
+                            Continue without ABHA
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }}
                   contactCategory={clientContactType}
                   onSectionsChange={handleSectionsChange}
                   fieldValues={fieldValues}
@@ -5440,17 +5530,34 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowAbhaFlowPopup(true)}
+                    onClick={() => {
+                      setAbhaModalMode("create");
+                      setShowAbhaFlowPopup(true);
+                    }}
                     className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
                   >
                     Create ABHA
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowAbhaFlowPopup(true)}
+                    onClick={() => {
+                      setAbhaModalMode("verify");
+                      setShowAbhaFlowPopup(true);
+                    }}
                     className="h-8 px-3.5 rounded-lg border border-line bg-surface hover:bg-surface-muted text-xs font-semibold text-fg cursor-pointer"
                   >
                     Verify ABHA
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAbhaPopupResolved(true);
+                      setAbhaPrefill((prev) => ({ ...(prev || {}), abhaVerifyLater: true }));
+                      toast.info("Continuing without ABHA");
+                    }}
+                    className="h-8 px-3.5 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-fg-secondary cursor-pointer"
+                  >
+                    Continue without ABHA
                   </button>
                 </div>
               </div>
@@ -5470,6 +5577,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
       <AbhaModal
         open={showAbhaFlowPopup && showNewAbha}
+        initialMode={abhaModalMode}
         onClose={() => setShowAbhaFlowPopup(false)}
         initialPatientName={clientName}
         onSkip={() => {
