@@ -11,7 +11,7 @@ import {
   OPHTHO_SECTIONS,
 } from "../data/seeds/ophthalmologyEncounter";
 
-export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter" | "orgPayer" | "eligibility";
+export type FieldModule = "client" | "process" | "appointment" | "call" | "service" | "organization" | "deal" | "teamMember" | "scribe" | "invoice" | "claim" | "payment" | "payer" | "encounter" | "orgPayer" | "payerRate" | "eligibility";
 
 export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "client",
@@ -27,6 +27,7 @@ export const ALL_MODULES: Exclude<FieldModule, "deal">[] = [
   "payer",
   "encounter",
   "orgPayer",
+  "payerRate",
   "eligibility",
 ];
 
@@ -45,6 +46,7 @@ export const MODULE_NOUN: Record<Exclude<FieldModule, "deal">, { singular: strin
   payer: { singular: "payer", plural: "payers" },
   encounter: { singular: "encounter", plural: "encounters" },
   orgPayer: { singular: "payer", plural: "payers" },
+  payerRate: { singular: "payer rate", plural: "payer rates" },
   eligibility: { singular: "eligibility", plural: "eligibility" },
 };
 
@@ -91,7 +93,9 @@ export type FieldInputType =
   | "list"
   | "user"
   | "formula"
-  | "resource";
+  | "resource"
+  | "cpt_code"
+  | "icd_code";
 
 export type SubFieldInputType =
   | "text"
@@ -262,6 +266,7 @@ export interface SubFieldConfig {
   /** Source this field reads, e.g. "contact.dob" (claim drawer). */
   bindFrom?: string | string[];
   alwaysReadOnly?: boolean;
+  readOnly?: boolean;
   /** Moment the field must be filled by (claim workflows), e.g. "SUBMIT". */
   requiredAt?: string;
   placeholder?: string;
@@ -589,6 +594,7 @@ export interface FieldDefinition {
   /** Show this field only when these conditions hold (see lib/fieldVisibility). Admin-defined; ANDed. */
   bindFrom?: string | string[];
   alwaysReadOnly?: boolean;
+  readOnly?: boolean;
   requiredAt?: string;
   /** Columns of a group (claim drawer). */
   groupColumns?: number;
@@ -598,6 +604,8 @@ export interface FieldDefinition {
   industry?: string;          // Scoped to industry e.g. "Cardiologist", empty/All = global
   locations?: string[];       // Scoped to locations e.g. ["California"], empty/All = global
   tooltip?: string;           // Client-facing help text shown in tooltip on hover next to field name
+  helpText?: string;          // Field help text shown in InfoTooltip
+  helpTextIN?: string;        // India-specific help text shown in InfoTooltip when region is IN
   textConfig?: {
     textMode?: "short" | "paragraph";
     maxChars?: number;
@@ -791,7 +799,7 @@ export function isProcessMatchingAssignment(
         const matchedL = Array.isArray(parsedLogs) ? parsedLogs.find((l: any) => l.id?.toLowerCase() === targetClean || l.processId?.toLowerCase() === targetClean) : null;
         if (matchedL?.process) recordProcessName = matchedL.process.trim().toLowerCase();
       }
-    } catch {}
+    } catch { }
   }
 
   for (const assignedId of assignedProcessIds) {
@@ -2175,7 +2183,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     },
     { key: "registrationIdType", label: "Registration ID Type", module: "organization", inputType: "text", placeholder: "e.g. EIN / GST / NPI", showAlways: true },
     { key: "registrationNumber", label: "Registration Number", module: "organization", inputType: "text", placeholder: "Tax / business ID", showAlways: true },
-    { key: "npi", label: "Billing NPI", module: "organization", inputType: "text", placeholder: "10-digit NPI", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
+    { key: "npi", label: "NPI ID", module: "organization", inputType: "text", placeholder: "10-digit NPI", helpText: "The clinic's 10-digit organization NPI (Type 2).", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
     { key: "website", label: "Website", module: "organization", inputType: "link", placeholder: "https://example.com", showAlways: true },
     { key: "language", label: "Language", module: "organization", inputType: "text", placeholder: "English", showAlways: true },
     {
@@ -2260,7 +2268,7 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "process", label: "Process", module: "teamMember", inputType: "text", placeholder: "Process", showAlways: true },
     { key: "assigned_service", label: "Assigned Service", module: "teamMember", inputType: "text", placeholder: "Assigned service", showAlways: true },
     { key: "next_available_slot", label: "Next Available Slot", module: "teamMember", inputType: "text", placeholder: "Next slot", showAlways: true },
-    { key: "npi", label: "NPI", module: "teamMember", sectionId: "sec-team-billing", inputType: "text", placeholder: "10-digit NPI", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
+    { key: "npi", label: "NPI ID", module: "teamMember", sectionId: "sec-team-billing", inputType: "text", placeholder: "10-digit NPI", helpText: "This provider's own 10-digit NPI (Type 1).", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
   ],
   scribe: [
     { key: "session_notes", label: "Session Clinical Notes", module: "scribe", inputType: "textarea", placeholder: "Clinical dialogue notes", showAlways: true },
@@ -2591,39 +2599,48 @@ export const SYSTEM_SEEDS: Record<Exclude<FieldModule, "deal">, Omit<FieldDefini
     { key: "discount_applied", label: "Additional Discount", module: "invoice", sectionId: "sec-inv-items", inputType: "money", placeholder: "0.00", currency: regionCurrency(), defaultValue: 0, showAlways: true },
     { key: "payment_url", label: "Payment Link URL", module: "invoice", sectionId: "sec-inv-payment-link", inputType: "link", placeholder: "https://pay.example.com/...", showAlways: true },
   ],
+  payerRate: [
+    { key: "code", label: "Service code", module: "payerRate", sectionId: "sec-payer-rate", inputType: "cpt_code", required: true, helpText: "The CPT or HCPCS code from your products and services.", showAlways: true },
+    { key: "modifier", label: "Modifier", module: "payerRate", sectionId: "sec-payer-rate", inputType: "text", placeholder: "e.g. 95", helpText: "Add only if the payer pays a different amount with this modifier, such as 95 for telehealth.", showAlways: true },
+    { key: "plan", label: "Plan", module: "payerRate", sectionId: "sec-payer-rate", inputType: "select", placeholder: "All plans", helpText: "Choose a plan only if its rate differs.", showAlways: true },
+    { key: "rate", label: "Payer rate", module: "payerRate", sectionId: "sec-payer-rate", inputType: "money", currency: "USD", required: true, helpText: "The amount this payer agreed to allow for one unit, from your contract or fee schedule.", showAlways: true },
+    { key: "effective_from", label: "Effective from", module: "payerRate", sectionId: "sec-payer-rate", inputType: "date", required: true, helpText: "The first service date this rate applies to.", showAlways: true },
+    { key: "effective_to", label: "Effective to", module: "payerRate", sectionId: "sec-payer-rate", inputType: "date", helpText: "Leave empty while the rate is current.", showAlways: true },
+  ],
   orgPayer: [
-    { key: "payer_name", label: "Select Payer", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "new_list", placeholder: "Select payer...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, required: true, showAlways: true },
-    { key: "payer_edi_id", label: "Payer ID (EDI)", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "00060", showAlways: true },
-    { key: "payer_kind", label: "Type", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: ["Commercial", "Medicare", "Medicaid", "Private"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
-    { key: "payer_region", label: "Region", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: [{ id: 1, label: "United States", value: "US" }, { id: 2, label: "India", value: "IN" }], showAlways: true },
-    { key: "payer_address", label: "Address", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "Street, city, state, postal code", showAlways: true },
-    { key: "payer_policies", label: "Supported Policies", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "multiselect", selectionMode: "multiple", placeholder: "Select supported policies...", options: ["Gold PPO", "Silver HMO", "HDHP Saver", "PPO", "HMO", "EPO", "POS", "Medicare Advantage", "Medicaid", "Individual Health", "Family Floater", "Corporate Group"].map((v, i) => ({ id: i + 1, label: v, value: v })), tooltip: "Policies offered by this payer.", showAlways: true },
-    { key: "payer_phone", label: "Contact phone", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "tel", placeholder: "+1 (555) 000-0000", showAlways: true },
-    { key: "payer_email", label: "Contact email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "claims@payer.com", showAlways: true },
-    { key: "payer_preauth_email", label: "Preauth email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "preauth@payer.com", showAlways: true },
-    { key: "payer_hard_copy", label: "Hard copy required", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "yes_no", tooltip: "Claim documents must also be couriered to this payer.", showAlways: true },
+    { key: "payer_name", label: "Select Payer", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "new_list", placeholder: "Select payer...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, required: true, helpText: "The insurer's official name, as it should appear on claims.", showAlways: true },
+    { key: "payer_edi_id", label: "Payer ID (EDI)", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "00060", visibleWhen: [{ key: "payer_region", op: "neq", value: "IN" }], helpText: "The electronic payer ID from your clearing house's payer list. A wrong ID sends checks and claims to the wrong insurer.", showAlways: true },
+    { key: "payer_kind", label: "Type", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: ["Commercial", "Medicare", "Medicaid", "Private"].map((v, i) => ({ id: i + 1, label: v, value: v })), helpText: "What kind of payer this is, for example commercial insurer or government program.", showAlways: true },
+    { key: "payer_region", label: "Region", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "select", options: [{ id: 1, label: "United States", value: "US" }, { id: 2, label: "India", value: "IN" }], helpText: "The country this payer operates in.", showAlways: true },
+    { key: "payer_address", label: "Address", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "text", placeholder: "Street, city, state, postal code", helpText: "The address where this insurer takes claims, including the postal code.", showAlways: true },
+    { key: "payer_policies", label: "Supported Policies", module: "orgPayer", sectionId: "sec-opayer-details", inputType: "multiselect", selectionMode: "multiple", placeholder: "Select supported policies...", options: ["Gold PPO", "Silver HMO", "HDHP Saver", "PPO", "HMO", "EPO", "POS", "Medicare Advantage", "Medicaid", "Individual Health", "Family Floater", "Corporate Group"].map((v, i) => ({ id: i + 1, label: v, value: v })), helpText: "The plans from this insurer that your clinic accepts.", showAlways: true },
+    { key: "payer_phone", label: "Contact phone", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "tel", placeholder: "+1 (555) 000-0000", helpText: "The provider helpline staff call to check cover or follow up a claim.", showAlways: true },
+    { key: "payer_email", label: "Contact email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "claims@payer.com", helpText: "The address for claim questions and documents.", showAlways: true },
+    { key: "payer_preauth_email", label: "Preauth email", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "email", placeholder: "preauth@payer.com", helpText: "The address for pre-auth requests, if the insurer takes them by email.", showAlways: true },
+    { key: "payer_hard_copy", label: "Hard copy required", module: "orgPayer", sectionId: "sec-opayer-contact", inputType: "yes_no", helpText: "Choose Yes if this insurer also needs signed paper claim documents by courier.", showAlways: true },
   ],
   claim: claimRegistrySeeds().fields,
   payer: [
-    { key: "payer", label: "Select Payer", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select payer...", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: POPULAR_PAYERS.map((p, i) => ({ id: i + 1, label: p.name, value: p.id })), showAlways: true },
-    { key: "payer_id", label: "Payer ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], showAlways: true },
-    { key: "policy_name", label: "Policy", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select policy...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: ["Gold PPO", "Silver HMO", "HDHP Saver"].map((v, i) => ({ id: i + 1, label: v, value: v })), visibleWhen: [{ key: "payer", op: "truthy" }], showAlways: true },
-    { key: "covers", label: "Covers", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", required: true, options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }], defaultValue: "medical" as any, showAlways: true },
-    { key: "plan_type", label: "Plan Type", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: ["PPO", "HMO", "EPO", "POS", "HDHP", "Medicare", "Medicaid", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), showAlways: true },
-    { key: "member_id", label: "Member ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Member ID", required: true, showAlways: true },
-    { key: "group_number", label: "Group Number", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Group #", showAlways: true },
-    { key: "tpa_name", label: "TPA", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "TPA name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
-    { key: "policy_no", label: "Policy no.", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Policy number", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
-    { key: "corporate_name", label: "Corporate name", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Corporate name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
-    { key: "employee_id", label: "Employee ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Employee ID", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], showAlways: true },
-    { key: "effective_date", label: "Effective Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", showAlways: true },
-    { key: "expiry_date", label: "Expiry Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", showAlways: true },
-    { key: "priority", label: "Priority", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: [{ id: 1, label: "Primary", value: "primary" }, { id: 2, label: "Secondary", value: "secondary" }, { id: 3, label: "Tertiary", value: "tertiary" }], defaultValue: "primary" as any, showAlways: true },
-    { key: "relationship", label: "Relationship to patient", module: "payer", sectionId: "sec-payer-subscriber", inputType: "select", required: true, options: ["Self", "Spouse", "Child", "Parent", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), defaultValue: "Self" as any, showAlways: true },
-    { key: "subscriber_dob", label: "Date of birth", module: "payer", sectionId: "sec-payer-subscriber", inputType: "date", showAlways: true },
-    { key: "subscriber_name", label: "Subscriber name", module: "payer", sectionId: "sec-payer-subscriber", inputType: "text", placeholder: "Subscriber name", showAlways: true },
-    { key: "card_front", label: "Front", module: "payer", sectionId: "sec-payer-card", inputType: "file", showAlways: true },
-    { key: "card_back", label: "Back", module: "payer", sectionId: "sec-payer-card", inputType: "file", showAlways: true },
+    { key: "payer", label: "Select Payer", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select payer...", required: true, newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: POPULAR_PAYERS.map((p, i) => ({ id: i + 1, label: p.name, value: p.id })), helpText: "Choose the insurance company named on the card. If it is not listed, type the name to add it.", showAlways: true },
+    { key: "payer_id", label: "Payer ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", readOnly: true, visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], helpText: "The insurer's electronic ID used to send checks and claims. It fills in when you pick the payer.", showAlways: true },
+    { key: "policy_name", label: "Plan name", module: "payer", sectionId: "sec-payer-coverage", inputType: "new_list", placeholder: "Select plan name...", newListConfig: { sourceMode: "basic_list", allowSearch: true, allowCustomOptions: true }, options: ["Gold PPO", "Silver HMO", "HDHP Saver"].map((v, i) => ({ id: i + 1, label: v, value: v })), visibleWhen: [{ key: "payer", op: "truthy" }], helpText: "The name of the plan or product printed on the card, for example \"Blue Choice PPO\". This is not a number.", helpTextIN: "The product name on the policy, for example \"Family Health Optima\". This is not the policy number.", showAlways: true },
+    { key: "covers", label: "Covers", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", required: true, options: [{ id: 1, label: "Medical", value: "medical" }, { id: 2, label: "Vision", value: "vision" }, { id: 3, label: "Dental", value: "dental" }], defaultValue: "medical" as any, helpText: "What this insurance pays for: Medical, Vision or Dental. Add a separate payer for each.", showAlways: true },
+    { key: "plan_type", label: "Plan Type", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: ["PPO", "HMO", "EPO", "POS", "Medicare", "Medicaid", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), helpText: "The kind of plan printed on the card, such as PPO or HMO. Leave empty if you cannot find it.", helpTextIN: "Individual, family floater, employer group or government scheme.", showAlways: true },
+    { key: "member_id", label: "Member ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Member ID", required: true, helpText: "Copy the ID exactly as printed on the card, including letters, leading zeros and any prefix.", helpTextIN: "The ID on the e-card or TPA card. It identifies this patient within the policy.", showAlways: true },
+    { key: "group_number", label: "Group Number", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Group #", visibleWhen: [{ key: "@region", op: "neq", value: "IN" }], helpText: "The employer or group plan number on the card, often marked \"Group\" or \"GRP\". Leave empty if there is none.", showAlways: true },
+    { key: "tpa_name", label: "TPA", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "TPA name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], helpTextIN: "The company that handles claims for the insurer, such as Medi Assist, if the card names one. Leave empty if the insurer handles claims itself.", showAlways: true },
+    { key: "policy_no", label: "Policy no.", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Policy number", required: true, visibleWhen: [{ key: "@region", op: "eq", value: "IN" }], helpTextIN: "The policy number on the policy document or e-card. It identifies the contract and is needed for pre-auth and claims.", showAlways: true },
+    { key: "corporate_name", label: "Corporate name", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Corporate name", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }, { key: "plan_type", op: "eq", value: "Group (employer)" }], helpTextIN: "The employer that bought the group policy.", showAlways: true },
+    { key: "employee_id", label: "Employee ID", module: "payer", sectionId: "sec-payer-coverage", inputType: "text", placeholder: "Employee ID", visibleWhen: [{ key: "@region", op: "eq", value: "IN" }, { key: "plan_type", op: "eq", value: "Group (employer)" }], helpTextIN: "The patient's or policyholder's employee number at that employer.", showAlways: true },
+    { key: "effective_date", label: "Effective Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", helpText: "The date this cover started, from the card or policy.", showAlways: true },
+    { key: "expiry_date", label: "Expiry Date", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", helpText: "The last date of cover. Leave empty if the card shows none.", showAlways: true },
+    { key: "priority", label: "Priority", module: "payer", sectionId: "sec-payer-coverage", inputType: "select", options: [{ id: 1, label: "Primary", value: "primary" }, { id: 2, label: "Secondary", value: "secondary" }, { id: 3, label: "Tertiary", value: "tertiary" }], defaultValue: "primary" as any, helpText: "Which insurer is billed first. Primary pays first, then Secondary, then Tertiary.", showAlways: true },
+    { key: "patient_dob", label: "Patient's date of birth", module: "payer", sectionId: "sec-payer-coverage", inputType: "date", required: true, visibleWhen: [{ key: "@needsPatientDob", op: "truthy" }], helpText: "Insurers match it with the ID to find the right person. Saved to the patient's profile.", showAlways: true },
+    { key: "relationship", label: "Relationship to patient", module: "payer", sectionId: "sec-payer-subscriber", inputType: "select", required: true, options: ["Self", "Spouse", "Child", "Parent", "Other"].map((v, i) => ({ id: i + 1, label: v, value: v })), defaultValue: "Self" as any, helpText: "How the patient is related to the policyholder. Choose Self if the policy is in the patient's own name.", showAlways: true },
+    { key: "subscriber_dob", label: "Policyholder's date of birth", module: "payer", sectionId: "sec-payer-subscriber", inputType: "date", visibleWhen: [{ key: "relationship", op: "neq", value: "Self" }], helpText: "The policyholder's date of birth, not the patient's. Insurers use it to find the policy.", showAlways: true },
+    { key: "subscriber_name", label: "Policyholder's name", module: "payer", sectionId: "sec-payer-subscriber", inputType: "text", placeholder: "Policyholder's full name", visibleWhen: [{ key: "relationship", op: "neq", value: "Self" }], helpText: "The policyholder's full name as written on the card.", showAlways: true },
+    { key: "card_front", label: "Front", module: "payer", sectionId: "sec-payer-card", inputType: "file", helpText: "A clear photo or scan of the front of the card, with every number readable.", helpTextIN: "A clear photo or scan of the e-card or card front.", showAlways: true },
+    { key: "card_back", label: "Back", module: "payer", sectionId: "sec-payer-card", inputType: "file", helpText: "The back of the card, where claim addresses and phone numbers are usually printed.", showAlways: true },
     { key: "eligibility_status", label: "Status", module: "payer", sectionId: "sec-pay-eligibility", inputType: "text", readOnly: true, showAlways: true },
     { key: "eligibility_checked_at", label: "Checked on", module: "payer", sectionId: "sec-pay-eligibility", inputType: "date_time", readOnly: true, visibleWhen: [{ key: "eligibility_checked_at", op: "truthy" }], showAlways: true },
     { key: "eligibility_service_date", label: "Cover checked for", module: "payer", sectionId: "sec-pay-eligibility", inputType: "date", readOnly: true, visibleWhen: [{ key: "eligibility_service_date", op: "truthy" }], showAlways: true },
@@ -2975,7 +2992,7 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
     },
     {
       id: "sec-org-contact-billing",
-      title: "Contact & Billing",
+      title: "Billing info",
       description: "Official contact numbers, emails, addresses, and registration details",
       module: "organization",
       source: "system",
@@ -3108,14 +3125,17 @@ export const SYSTEM_SECTIONS: Record<Exclude<FieldModule, "deal">, SectionDefini
     },
   ],
   claim: claimRegistrySeeds().sections,
+  payerRate: [
+    { id: "sec-payer-rate", title: "Rate details", description: "Agreed insurer rate for a service code", module: "payerRate", source: "system", fieldKeys: ["code", "modifier", "plan", "rate", "effective_from", "effective_to"], createdAt: 0 },
+  ],
   orgPayer: [
-    { id: "sec-opayer-details", title: "Payer details", module: "orgPayer", source: "system", fieldKeys: ["payer_name", "payer_edi_id", "payer_kind", "payer_region", "payer_address", "payer_policies"], createdAt: 0 },
-    { id: "sec-opayer-contact", title: "Contact & submission", module: "orgPayer", source: "system", fieldKeys: ["payer_phone", "payer_email", "payer_preauth_email", "payer_hard_copy"], createdAt: 0 },
+    { id: "sec-opayer-details", title: "Payer details", description: "An insurer your clinic works with. Staff pick from this list for patients.", module: "orgPayer", source: "system", fieldKeys: ["payer_name", "payer_edi_id", "payer_kind", "payer_region", "payer_address", "payer_policies"], createdAt: 0 },
+    { id: "sec-opayer-contact", title: "Contact and submission", description: "How to reach this insurer and send pre-auth requests and claims.", module: "orgPayer", source: "system", fieldKeys: ["payer_phone", "payer_email", "payer_preauth_email", "payer_hard_copy"], createdAt: 0 },
   ],
   payer: [
-    { id: "sec-payer-coverage", title: "Coverage details", module: "payer", source: "system", fieldKeys: ["payer", "payer_id", "policy_name", "covers", "plan_type", "member_id", "group_number", "tpa_name", "policy_no", "corporate_name", "employee_id", "effective_date", "expiry_date", "priority"], createdAt: 0 },
-    { id: "sec-payer-subscriber", title: "Subscriber", module: "payer", source: "system", fieldKeys: ["relationship", "subscriber_dob", "subscriber_name"], createdAt: 0 },
-    { id: "sec-payer-card", title: "Insurance card", module: "payer", source: "system", fieldKeys: ["card_front", "card_back"], createdAt: 0 },
+    { id: "sec-payer-coverage", title: "Coverage details", description: "The patient's insurance, copied from their insurance card or policy document.", module: "payer", source: "system", fieldKeys: ["payer", "payer_id", "policy_name", "covers", "plan_type", "member_id", "group_number", "tpa_name", "policy_no", "corporate_name", "employee_id", "effective_date", "expiry_date", "priority"], createdAt: 0 },
+    { id: "sec-payer-subscriber", title: "Subscriber", description: "The person who holds the policy. This may be the patient or a family member.", module: "payer", source: "system", fieldKeys: ["relationship", "subscriber_dob", "subscriber_name"], createdAt: 0 },
+    { id: "sec-payer-card", title: "Insurance card", description: "Photos of the card so staff can check the IDs later without asking again.", module: "payer", source: "system", fieldKeys: ["card_front", "card_back"], createdAt: 0 },
     { id: "sec-pay-eligibility", title: "Latest eligibility", module: "payer", source: "system", fieldKeys: ["eligibility_status", "eligibility_checked_at", "eligibility_service_date", "copay", "coinsurance", "deductible_left", "cover_left", "copay_percent", "room_rent_limit"], createdAt: 0 },
   ],
   eligibility: eligibilityRegistrySeeds().sections,
@@ -3395,12 +3415,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
   const defaultRegistry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
     client: [],
     process: [],
-    appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+    appointment: [],
     call: [],
     service: [],
     organization: [],
@@ -3412,6 +3427,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payer: [],
     encounter: [],
     orgPayer: [],
+    payerRate: [],
     eligibility: [],
   };
 
@@ -3429,12 +3445,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
       const registry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
         client: [],
         process: [],
-        appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+        appointment: [],
         call: [],
         service: [],
         organization: [],
@@ -3446,6 +3457,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
         payer: [],
         encounter: [],
         orgPayer: [],
+        payerRate: [],
         eligibility: [],
       };
 
@@ -3495,12 +3507,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
   const registry: Record<Exclude<FieldModule, "deal">, FieldDefinition[]> = {
     client: [],
     process: [],
-    appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+    appointment: [],
     call: [],
     service: [],
     organization: [],
@@ -3512,6 +3519,7 @@ function loadCustomFieldsFromStorage(): Record<Exclude<FieldModule, "deal">, Fie
     payer: [],
     encounter: [],
     orgPayer: [],
+    payerRate: [],
     eligibility: [],
   };
 
@@ -3638,7 +3646,7 @@ function sanitizeSectionDefinition(s: any, fallbackModule: Exclude<FieldModule, 
 }
 
 /** Bump when system fields or sections change, so saved copies of the old ones are dropped. */
-const SYSTEM_SEED_VERSION = "3";
+const SYSTEM_SEED_VERSION = "8";
 const SYSTEM_SEED_VERSION_KEY = "mantra_system_seed_version";
 
 /** Removes stale saved copies of claim, patient, payer, and eligibility system fields and sections. Runs once per version. */
@@ -3670,8 +3678,30 @@ function migrateRegistryStorage() {
     );
 
     const claimSections = new Set(SYSTEM_SECTIONS.claim.map((s) => s.id));
+    const orgPayerKeys = new Set((SYSTEM_SEEDS.orgPayer || []).map((f) => f.key));
+    const orgPayerSections = new Set(SYSTEM_SECTIONS.orgPayer.map((s) => s.id));
     const payerSections = new Set(SYSTEM_SECTIONS.payer.map((s) => s.id));
     const eligibilitySections = new Set(SYSTEM_SECTIONS.eligibility.map((s) => s.id));
+
+    // One-time upgrade for saved custom/overridden registry entries without overwriting admin-written help text
+    const isDefaultHelp = (v?: string) => !v || !v.trim() || v.trim().startsWith("Configure ");
+    fieldRegistryKeys.forEach((k) =>
+      rewrite(k, (r) => ({
+        ...r,
+        orgPayer: (r.orgPayer || [])
+          .filter((f: any) => !orgPayerKeys.has(f.key) || !isDefaultHelp(f.helpText))
+          .map((f: any) => {
+            const seed = (SYSTEM_SEEDS.orgPayer || []).find((s) => s.key === f.key);
+            if (!seed) return f;
+            return {
+              ...f,
+              visibleWhen: seed.visibleWhen,
+              helpText: isDefaultHelp(f.helpText) ? seed.helpText : f.helpText,
+            };
+          }),
+      }))
+    );
+
     const sectionRegistryKeys = Object.keys(localStorage).filter(
       (k) => k === SECTION_REGISTRY_STORAGE_KEY || k.startsWith("mantra_section_registry_")
     );
@@ -3679,9 +3709,12 @@ function migrateRegistryStorage() {
       rewrite(k, (r) => ({
         ...r,
         claim: (r.claim || []).filter((s: any) => !claimSections.has(s.id)),
+        orgPayer: (r.orgPayer || []).filter((s: any) => !orgPayerSections.has(s.id)),
         client: (r.client || []).filter((s: any) => !String(s.id).startsWith("sec-patient-")),
         payer: (r.payer || []).filter((s: any) => !payerSections.has(s.id) && s.id !== "sec-payer-eligibility"),
         eligibility: (r.eligibility || []).filter((s: any) => !eligibilitySections.has(s.id)),
+        organization: (r.organization || []).filter((s: any) => s.id !== "sec-org-contact-billing"),
+        teamMember: (r.teamMember || []).filter((s: any) => s.id !== "sec-team-billing"),
       }))
     );
 
@@ -3710,12 +3743,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
   const defaultSections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
     client: [],
     process: [],
-    appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+    appointment: [],
     call: [],
     service: [],
     organization: [],
@@ -3727,6 +3755,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payer: [],
     encounter: [],
     orgPayer: [],
+    payerRate: [],
     eligibility: [],
   };
 
@@ -3742,12 +3771,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
       const sections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
         client: [],
         process: [],
-        appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+        appointment: [],
         call: [],
         service: [],
         organization: [],
@@ -3759,6 +3783,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
         payer: [],
         encounter: [],
         orgPayer: [],
+        payerRate: [],
         eligibility: [],
       };
 
@@ -3789,12 +3814,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
   const sections: Record<Exclude<FieldModule, "deal">, SectionDefinition[]> = {
     client: [],
     process: [],
-    appointment: [
-    { id: "sec-appt-details", title: "Appointment Details", description: "Title, client, team member, and service", module: "appointment", source: "system", fieldKeys: ["title", "description", "client_name", "provider", "service", "appointment_type"], createdAt: 0 },
-    { id: "sec-appt-schedule", title: "Date & Slots", description: "Appointment date, time, duration, and time zone", module: "appointment", source: "system", fieldKeys: ["appointment_date", "appointment_time", "duration", "timezone"], createdAt: 0 },
-    { id: "sec-appt-location", title: "Location & Channel", description: "Clinic room or teleconsultation channel", module: "appointment", source: "system", fieldKeys: ["location", "room_number", "meeting_channel", "meeting_url"], createdAt: 0 },
-    { id: "sec-appt-payment", title: "Payment", description: "Service price, advance, and balance", module: "appointment", source: "system", fieldKeys: ["payment_status", "service_price", "advance_amount", "balance_amount"], createdAt: 0 },
-  ],
+    appointment: [],
     call: [],
     service: [],
     organization: [],
@@ -3806,6 +3826,7 @@ function loadCustomSectionsFromStorage(): Record<Exclude<FieldModule, "deal">, S
     payer: [],
     encounter: [],
     orgPayer: [],
+    payerRate: [],
     eligibility: [],
   };
 
@@ -4052,7 +4073,7 @@ export function FieldRegistryProvider({ children }: { children: ReactNode }) {
             localStorage.setItem(FIELD_REGISTRY_STORAGE_KEY, JSON.stringify(nextState));
             sessionStorage.setItem("fieldRegistry_v3", JSON.stringify(nextState));
             window.dispatchEvent(new CustomEvent(FIELD_REGISTRY_EVENT, { detail: nextState }));
-          } catch {}
+          } catch { }
           return nextState;
         }
         return {
@@ -4133,7 +4154,7 @@ export function FieldRegistryProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(FIELD_REGISTRY_STORAGE_KEY, JSON.stringify(nextState));
         sessionStorage.setItem("fieldRegistry_v3", JSON.stringify(nextState));
         window.dispatchEvent(new CustomEvent(FIELD_REGISTRY_EVENT, { detail: nextState }));
-      } catch {}
+      } catch { }
       return nextState;
     });
   };

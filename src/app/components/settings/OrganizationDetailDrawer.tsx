@@ -61,6 +61,7 @@ import {
   SectionDefinition,
 } from "../../context/FieldRegistryContext";
 import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
+import { InfoTooltip } from "../help/InfoTooltip";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
 import { AdminFieldDrawer } from "../../pages/admin/components/AdminFieldDrawer";
 import { AddOrganizationDrawer } from "./AddOrganizationDrawer";
@@ -273,6 +274,7 @@ export default function OrganizationDetailDrawer({
   const [billingCustomFieldKeys, setBillingCustomFieldKeys] = useState<string[]>([]);
   const [languageCustomFieldKeys, setLanguageCustomFieldKeys] = useState<string[]>([]);
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, any>>({});
+  const [npiError, setNpiError] = useState<string | null>(null);
 
   const systemBasicSec = allOrgSections.find((s) => s.id === "sec-org-basic");
   const effectiveBasicCustomKeys = useMemo(() => {
@@ -306,6 +308,11 @@ export default function OrganizationDetailDrawer({
         language: organization.language || "English",
         customSections: organization.customSections || [],
       });
+      setCustomFieldValues({
+        ...((organization as any).customFields || {}),
+        ...((organization as any).npi ? { npi: (organization as any).npi } : {}),
+      });
+      setNpiError(null);
     }
   }, [organization]);
 
@@ -985,6 +992,14 @@ const buildDefaultLocationsForOrg = (orgId: string, org?: OrganizationDetail | n
       return;
     }
 
+    const rawNpi = String(customFieldValues.npi ?? "").trim();
+    if (rawNpi && !/^\d{10}$/.test(rawNpi)) {
+      setNpiError("NPI must be 10 digits");
+      toast.error("NPI must be 10 digits");
+      return;
+    }
+    setNpiError(null);
+
     if (formData.id && locations.length > 0) {
       try {
         localStorage.setItem(`mantra_org_locations_${formData.id}`, JSON.stringify(locations));
@@ -1000,7 +1015,13 @@ const buildDefaultLocationsForOrg = (orgId: string, org?: OrganizationDetail | n
       locations: locNames,
       location: primaryLoc?.name || locNames[0] || formData.location,
       timezone: primaryLoc?.timezone || formData.timezone,
-    };
+      ...(rawNpi ? { npi: rawNpi } : { npi: "" }),
+      customFields: {
+        ...((formData as any).customFields || {}),
+        ...customFieldValues,
+        npi: rawNpi,
+      },
+    } as any;
 
     onSave(updatedForm);
     toast.success("Organization details saved successfully");
@@ -1728,6 +1749,7 @@ const buildDefaultLocationsForOrg = (orgId: string, org?: OrganizationDetail | n
                                 <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                                   {fieldLabel}
                                 </label>
+                                {fieldDef?.helpText && <InfoTooltip content={fieldDef.helpText} />}
                               </div>
                               <div className="flex items-center gap-1">
                                 {fieldDef && (
@@ -1750,18 +1772,47 @@ const buildDefaultLocationsForOrg = (orgId: string, org?: OrganizationDetail | n
                                 </button>
                               </div>
                             </div>
-                            <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
+                            <div
+                              className={`relative flex items-center rounded-xl border bg-surface px-3.5 py-2 transition-all ${
+                                fieldKey === "npi" && npiError
+                                  ? "border-danger-500 ring-1 ring-danger-500"
+                                  : "border-line hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10"
+                              }`}
+                            >
                               <input
                                 type="text"
+                                inputMode={fieldKey === "npi" ? "numeric" : undefined}
+                                maxLength={fieldKey === "npi" ? 10 : undefined}
                                 value={customFieldValues[fieldKey] ?? ""}
-                                onChange={(e) =>
-                                  handleCustomFieldValueChange(fieldKey, e.target.value)
-                                }
+                                onChange={(e) => {
+                                  if (fieldKey === "npi") {
+                                    const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                    const invalid = Boolean(digits && !/^\d{10}$/.test(digits));
+                                    setNpiError(invalid ? "NPI must be 10 digits" : null);
+                                    handleCustomFieldValueChange(fieldKey, digits);
+                                    if (!invalid && formData?.id) {
+                                      onSave({
+                                        ...formData,
+                                        npi: digits,
+                                        customFields: {
+                                          ...((formData as any).customFields || {}),
+                                          ...customFieldValues,
+                                          npi: digits,
+                                        },
+                                      } as any);
+                                    }
+                                    return;
+                                  }
+                                  handleCustomFieldValueChange(fieldKey, e.target.value);
+                                }}
                                 className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
-                                placeholder={`Enter ${fieldLabel.toLowerCase()}...`}
+                                placeholder={fieldDef?.placeholder || `Enter ${fieldLabel.toLowerCase()}...`}
                               />
                               <Tag className="w-4 h-4 text-fg-subtle" />
                             </div>
+                            {fieldKey === "npi" && npiError && (
+                              <p className="mt-1 text-[11px] text-danger-fg-600">{npiError}</p>
+                            )}
                           </div>
                         );
                       })}

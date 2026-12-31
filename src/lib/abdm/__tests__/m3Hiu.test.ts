@@ -268,6 +268,7 @@ describe("ABDM M3 HIU (view records from other providers)", () => {
       accessEnds: "2027-01-15",
       requesterName: "Dr. Sarah Jenkins",
       requesterRegNo: "MCI-12345",
+      nowIso: "2026-12-29T10:00:00.000Z",
     });
 
     const granted = simulateHiuOutcome(ORG, created.id, "grant");
@@ -303,6 +304,7 @@ describe("ABDM M3 HIU (view records from other providers)", () => {
       accessEnds: "2027-01-15",
       requesterName: "Dr. Sarah Jenkins",
       requesterRegNo: "MCI-12345",
+      nowIso: "2026-12-29T10:00:00.000Z",
     });
     const reqId = created.id;
 

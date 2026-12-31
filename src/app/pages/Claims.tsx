@@ -29,6 +29,7 @@ import { Tooltip } from "../components/ui/Tooltip";
 import { DataExportModal } from "../components/common/DataExportModal";
 import WorkflowGearDropdown from "../components/workflow/WorkflowGearDropdown";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import TableActivityCell from "../components/activity/TableActivityCell";
 import {
   Claim,
   ClaimStatus,
@@ -495,38 +496,35 @@ export default function Claims() {
             setCurrentPage(1);
           }}
           searchPlaceholder={pageTab === "payers" ? "Search payers" : "Search"}
-          secondaryActions={pageTab === "payers" ? undefined :
+          secondaryActions={
             <div className="flex items-center gap-2">
-              <select
-                value={selectedStatusTab}
-                onChange={(e) => {
-                  setSelectedStatusTab(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
-                style={{ fontFamily: "Outfit, sans-serif" }}
+              {pageTab !== "payers" && (
+                <select
+                  value={selectedPayerFilter}
+                  onChange={(e) => {
+                    setSelectedPayerFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <option value="all">All Payers</option>
+                  {uniquePayers.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button
+                type="button"
+                onClick={() => setElgDrawer({})}
+                data-testid="verify-eligibility-claims-page"
+                className="inline-flex h-[36px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer shadow-2xs shrink-0"
               >
-                {statusOptions.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-
-              <select
-                value={selectedPayerFilter}
-                onChange={(e) => {
-                  setSelectedPayerFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <option value="all">All Payers</option>
-                {uniquePayers.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Verify eligibility</span>
+              </button>
             </div>
           }
           leftElement={pageTab === "payers" ? undefined :
@@ -618,39 +616,28 @@ export default function Claims() {
             },
           }}
           afterPrimaryAction={
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setElgDrawer({})}
-                data-testid="verify-eligibility-claims-page"
-                className="inline-flex h-[36px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer shadow-2xs"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Verify eligibility</span>
-              </button>
-              {pageTab !== "payers" && (
-                <>
-                  <Tooltip text="Export Claims">
-                    <button
-                      type="button"
-                      onClick={() => setShowExportModal(true)}
-                      className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-                      aria-label="Export Claims"
-                      title="Export Claims"
-                    >
-                      <Download className="w-4 h-4 text-fg-tertiary" />
-                    </button>
-                  </Tooltip>
-                  {!isAllWorkflows && <WorkflowGearDropdown
-                    entityType="insurance"
-                    processId={insuranceProcess.id}
-                    processName={insuranceProcess.name}
-                    readOnly={insuranceProcess.source === "system"}
-                    buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
-                  />}
-                </>
-              )}
-            </div>
+            pageTab !== "payers" ? (
+              <div className="flex items-center gap-2">
+                <Tooltip text="Export Claims">
+                  <button
+                    type="button"
+                    onClick={() => setShowExportModal(true)}
+                    className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+                    aria-label="Export Claims"
+                    title="Export Claims"
+                  >
+                    <Download className="w-4 h-4 text-fg-tertiary" />
+                  </button>
+                </Tooltip>
+                {!isAllWorkflows && <WorkflowGearDropdown
+                  entityType="insurance"
+                  processId={insuranceProcess.id}
+                  processName={insuranceProcess.name}
+                  readOnly={insuranceProcess.source === "system"}
+                  buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
+                />}
+              </div>
+            ) : undefined
           }
         />
 
@@ -733,8 +720,8 @@ export default function Claims() {
               ),
             },
             {
-              id: "payer", header: "Insurer", align: "left", maxWidth: 130,
-              render: (claim) => <span className="inline-block max-w-[76px] truncate text-xs font-medium text-fg-secondary" title={claim.payer.name}>{claim.payer.name}</span>,
+              id: "payer", header: "Insurer", align: "left",
+              render: (claim) => <span className="whitespace-nowrap text-xs font-medium text-fg-secondary" title={claim.payer.name}>{claim.payer.name}</span>,
             },
             { id: "tpa", header: "TPA", align: "left", maxWidth: 110, defaultVisible: false, render: (claim) => (claim.tpaName ? <span className="inline-block max-w-[100px] truncate text-xs text-fg-secondary">{claim.tpaName}</span> : dash) },
             {
@@ -762,7 +749,35 @@ export default function Claims() {
             { id: "serviceDate", header: "Service date", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.serviceDate)}</span> },
             { id: "claimType", header: "Claim type", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{claim.claimType || "—"}</span> },
             { id: "created", header: "Created", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.createdAt)}</span> },
-            { id: "responsible", header: "Responsible", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses)) ? "Mantra" : claim.renderingProviderName || "—"}</span> },
+            {
+              id: "lastActivity",
+              header: "Last Activity",
+              align: "left",
+              render: (claim) => (
+                <TableActivityCell
+                  clientId={claim.clientId || claim.patientId || ""}
+                  claimId={claim.id}
+                  appointmentId={claim.appointmentId ? String(claim.appointmentId) : undefined}
+                  defaultAssignee={isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses)) ? "Mantra" : claim.renderingProviderName}
+                  onOpenActivity={() => {
+                    setDrawerTab("overview");
+                    setSelectedClaimForDetail(claim);
+                    setIsDetailDrawerOpen(true);
+                  }}
+                />
+              ),
+            },
+            {
+              id: "responsible",
+              header: "Responsible",
+              align: "left",
+              render: (claim) => {
+                const label = isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses))
+                  ? "Mantra"
+                  : claim.renderingProviderName || claim.renderingProvider || (claim as any).responsible || claim.billingProviderName || "—";
+                return <span className="whitespace-nowrap text-xs text-fg-secondary">{label}</span>;
+              },
+            },
           ];
 
           const claimRowActions: TableRowAction<Claim>[] = [

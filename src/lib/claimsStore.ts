@@ -163,6 +163,28 @@ export interface Claim {
   finalApprovalLetter?: ClaimDocument;
 
   preauthDetails?: PreauthDetails;
+  preauthNeeded?: boolean;
+  priorAuthNumber?: string;
+  renderingProviderId?: string;
+  preauthHistory?: Array<{
+    id: string;
+    sentAt: string;
+    sentBy: string;
+    requestType: string;
+    result?: string;
+    reason?: string;
+    decisionDate?: string;
+  }>;
+  submissionHistory?: Array<{
+    id: string;
+    date: string;
+    type: "original" | "corrected";
+    payerClaimNumber?: string;
+    result: string;
+    reason?: string;
+  }>;
+  usedAuthId?: string;
+  appointmentCancelled?: boolean;
   queries?: ClaimQuery[];
   courier?: { date?: string; trackingNo?: string };
   closure?: { reason: ClaimClosureReason; note?: string };

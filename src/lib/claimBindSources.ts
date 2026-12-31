@@ -118,8 +118,13 @@ export function resolveClaimBind(path: string, claim: Claim): any {
         case "validTill": return first(p.validTill);
         case "eligibility": {
           const e = p.eligibility; if (!e) return "Not checked";
-          const label = e.status === "verified" ? "Verified" : e.status === "inactive" ? "Inactive" : "Not checked";
-          return e.checkedAt ? `${label} · ${String(e.checkedAt).slice(0, 10)}` : label;
+          const label = e.status === "verified" ? "Active" : e.status === "inactive" ? "Inactive" : "Not checked";
+          const parts = [label];
+          if (e.copay !== undefined) parts.push(`Copay $${e.copay}`);
+          if (e.coinsurancePercent !== undefined) parts.push(`Coinsurance ${e.coinsurancePercent}%`);
+          if (e.deductibleLeft !== undefined) parts.push(`Deductible left $${e.deductibleLeft}`);
+          if (e.checkedAt) parts.push(String(e.checkedAt).slice(0, 10));
+          return parts.join(" · ");
         }
         case "relationship": return first(p.relation, p.relationship)?.toLowerCase();
         case "holderName": return first(p.holderName, self ? patient?.name : undefined);

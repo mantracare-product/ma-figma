@@ -3,25 +3,26 @@ import { toast } from "sonner";
 import {
   AlertTriangle,
   Building2,
+  Calendar,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   CreditCard,
-  Edit3,
-  ExternalLink,
+  DollarSign,
+  Eye,
+  Glasses,
   Info,
-  Phone,
+  Percent,
   Plus,
   RotateCw,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   User,
+  Wallet,
   XCircle,
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { Button } from "../ui/Button";
-import DraggableOverviewSections from "../profile/DraggableOverviewSections";
+import { InfoTooltip } from "../help/InfoTooltip";
+import TaskStyleSections from "../ui/TaskStyleSections";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
 import { FieldBindContext, type BindInfo, type FieldBindContextValue } from "../fields/FieldBindContext";
 import { useFieldRegistry } from "../../context/FieldRegistryContext";
@@ -41,19 +42,27 @@ import { getStoredTeamMembers } from "../../../lib/teamStore";
 import {
   ELIGIBILITY_LOGS_CHANGED_EVENT,
   getEligibilityLog,
-  getLogsFor,
   type EligibilityLog,
 } from "../../../lib/eligibilityLogStore";
 import { runEligibilityCheck } from "../../../lib/eligibilityRunner";
 import {
   CHECK_METHOD_OPTIONS,
   ELIGIBILITY_SECTIONS,
+  IN_CHECK_METHOD_OPTIONS,
+  IN_PLAN_TYPE_OPTIONS,
+  PLAN_TYPE_OPTIONS,
+  US_MANUAL_METHOD_OPTIONS,
 } from "../../../lib/eligibilityFormSpec";
 import { isVisibleWhen } from "../../../lib/fieldVisibility";
 import { fmtDate } from "../../../lib/dateFmt";
 import ClientPayerDrawer, { inferPayerRegion } from "../client/ClientPayerDrawer";
 import ContactDetailDrawer from "../contacts/ContactDetailDrawer";
 import { EligibilityResultBadge } from "./EligibilityResultBadge";
+
+const isValidNpi = (v: unknown): string => {
+  const s = String(v || "").trim();
+  return /^\d{10}$/.test(s) ? s : "";
+};
 
 const COVERS_LABEL: Record<string, string> = { medical: "Medical", vision: "Vision", dental: "Dental" };
 
@@ -99,6 +108,7 @@ export default function EligibilityDrawer({
   const [credits, setCredits] = useState(() => getCredits());
   const [values, setValues] = useState<Record<string, any>>({});
   const [invalidKeys, setInvalidKeys] = useState<string[]>([]);
+  const [npiFieldError, setNpiFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [viewLog, setViewLog] = useState<EligibilityLog | null>(null);
 
@@ -134,6 +144,7 @@ export default function EligibilityDrawer({
   useEffect(() => {
     if (!isOpen) return;
     setInvalidKeys([]);
+    setNpiFieldError(null);
     setBusy(false);
 
     if (propLogId) {
@@ -246,8 +257,20 @@ export default function EligibilityDrawer({
         }
       }
 
-      // Always run via API (Through Mantra)
-      next.check_method = "mantra";
+      // Default check_method by region (India has no Through Mantra; US with payerId is always mantra; US without payerId is portal/phone)
+      if (region === "IN") {
+        if (next.check_method !== "portal" && next.check_method !== "phone") {
+          next.check_method = "portal";
+        }
+      } else if (pol?.payerId) {
+        next.check_method = "mantra";
+      } else if (pol && !pol.payerId) {
+        if (next.check_method !== "portal" && next.check_method !== "phone") {
+          next.check_method = "portal";
+        }
+      } else if (!next.check_method) {
+        next.check_method = "mantra";
+      }
 
       // Default service_type / treatment_type
       if (!next.service_type) {
@@ -257,12 +280,14 @@ export default function EligibilityDrawer({
         next.treatment_type = "Planned admission";
       }
 
-      // Doctor / Org NPI
+      // Doctor / Org NPI & default NPI to send
       const pickedDoc = teamMembers.find((m) => String(m.id) === String(next.provider || ""));
-      const docNpi = (pickedDoc as any)?.npi;
-      const orgNpi = (activeOrganization as any)?.npi;
-      if (docNpi) next.provider_npi = docNpi;
-      else if (!next.provider && orgNpi) next.provider_npi = orgNpi;
+      const docNpi = isValidNpi((pickedDoc as any)?.npi || (pickedDoc as any)?.customFields?.npi);
+      const orgNpi = isValidNpi((activeOrganization as any)?.npi || (activeOrganization as any)?.customFields?.npi);
+      if (!next.npi_to_send) {
+        next.npi_to_send = docNpi ? "provider" : "organization";
+      }
+      next.provider_npi = next.npi_to_send === "provider" ? docNpi : orgNpi;
 
       // Claim fields
       if (claim) {
@@ -276,7 +301,20 @@ export default function EligibilityDrawer({
   }, [isOpen, viewLog, selectedClient, selectedPolicy, mantraAllowed, teamMembers, activeOrganization, claim, tick]);
 
   const handleFieldChange = (key: string, val: any) => {
-    if (viewLog) return;
+    if (propLogId && viewLog) return;
+    setNpiFieldError(null);
+
+    if (
+      viewLog &&
+      (key === "elg_client" ||
+        key === "elg_payer" ||
+        key === "service_date" ||
+        key === "service_type" ||
+        key === "npi_to_send" ||
+        key === "provider")
+    ) {
+      setViewLog(null);
+    }
 
     if (key === "elg_client") {
       if (val === "__add_client__") {
@@ -362,8 +400,8 @@ export default function EligibilityDrawer({
       onOpen,
     });
 
-    if (viewLog) {
-      // Everything is read-only in view mode
+    if (propLogId && viewLog) {
+      // Saved log opened from Eligibility logs: everything is read-only
       getAllFields("eligibility").forEach((f) => {
         bind[f.key] = { readOnly: true };
       });
@@ -371,6 +409,7 @@ export default function EligibilityDrawer({
       if (claim) {
         bind.elg_client = ro("From claim");
         bind.elg_claim = ro("From claim");
+        bind.provider = ro("From claim");
       }
       if (cli) {
         if (cli.name) bind.elg_patient_name = ro("From contact", () => setContactDrawerId(String(cli.id)));
@@ -428,10 +467,22 @@ export default function EligibilityDrawer({
       })),
       ...(selectedClientId ? [{ id: 999999, label: "+ Add payer", value: "__add_payer__" }] : []),
     ];
-    const methodOpts = CHECK_METHOD_OPTIONS.filter((o) => {
-      if (o.value === "mantra" && !mantraAllowed) return false;
-      return true;
-    });
+    const methodOpts =
+      region === "IN"
+        ? IN_CHECK_METHOD_OPTIONS
+        : !hasPayerId
+          ? US_MANUAL_METHOD_OPTIONS
+          : CHECK_METHOD_OPTIONS;
+
+    const orgNpi = isValidNpi(org?.npi || org?.customFields?.npi);
+    const docNpi = isValidNpi(pickedDoc?.npi || pickedDoc?.customFields?.npi);
+    const docLabel = pickedDoc
+      ? `Dr. ${pickedDoc.name} · ${docNpi || "No NPI saved"}`
+      : "Individual provider · No NPI saved";
+    const npiToSendOpts = [
+      { id: 1, label: `Organization · ${orgNpi || "No NPI saved"}`, value: "organization" },
+      { id: 2, label: docLabel, value: "provider" },
+    ];
 
     return {
       visibility: {
@@ -443,7 +494,9 @@ export default function EligibilityDrawer({
       options: {
         elg_client: clientOpts,
         elg_payer: payerOpts,
+        elg_plan_type: region === "IN" ? IN_PLAN_TYPE_OPTIONS : PLAN_TYPE_OPTIONS,
         provider: teamMembers.map((m, i) => ({ id: i + 1, label: m.name, value: String(m.id) })),
+        npi_to_send: npiToSendOpts,
         check_method: viewLog ? CHECK_METHOD_OPTIONS : methodOpts,
       },
     };
@@ -453,17 +506,17 @@ export default function EligibilityDrawer({
     teamMembers,
     activeOrganization,
     values,
+    propLogId,
     viewLog,
     claim,
     clients,
     clientActivePolicies,
     selectedClientId,
     mantraAllowed,
+    hasPayerId,
     region,
     getAllFields,
   ]);
-
-  const [showAllDetails, setShowAllDetails] = useState(false);
 
   const allEligibilityFields = useMemo(() => {
     const reg = getAllFields("eligibility");
@@ -513,40 +566,57 @@ export default function EligibilityDrawer({
   }, [getAllSections]);
 
   // Checked today notice
-  const checkedTodayLog = useMemo(() => {
-    if (viewLog || !selectedClientId || !selectedPolicy) return undefined;
-    const sDate = region === "IN" ? values.admission_date : values.service_date;
-    const sType = region === "IN" ? values.treatment_type : values.service_type;
-    const today = todayIso();
-    return getLogsFor(selectedClientId, {
-      insurerId: selectedPolicy.insurerId,
-      insurerName: selectedPolicy.insurerName,
-    }).find(
-      (l) =>
-        l.clientInsuranceId === selectedPolicy.id &&
-        l.checkedAt.slice(0, 10) === today &&
-        l.serviceDate === sDate &&
-        (region === "IN" ? l.request?.treatment_type === sType : l.request?.service_type === sType)
-    );
-  }, [viewLog, selectedClientId, selectedPolicy, region, values.admission_date, values.service_date, values.treatment_type, values.service_type, tick]);
-
   const activeServiceDate = region === "IN" ? values.admission_date : values.service_date;
   const isExpiredOnServiceDate =
     Boolean(values.elg_valid_till && activeServiceDate) && String(values.elg_valid_till) < String(activeServiceDate);
 
   const handleRun = () => {
-    if (busy || viewLog) return;
-    if (!hasEnoughCredits) {
+    if (busy) return;
+    if (region === "US" && missingBannerItems.length > 0) {
+      toast.error("Please add the missing required details first.");
+      return;
+    }
+    const method = (
+      region === "IN"
+        ? values.check_method === "phone"
+          ? "phone"
+          : "portal"
+        : hasPayerId
+          ? "mantra"
+          : values.check_method === "phone"
+            ? "phone"
+            : "portal"
+    ) as "mantra" | "portal" | "phone";
+
+    if (region === "US" && method === "mantra" && !hasEnoughCredits) {
       toast.error(`Not enough credits (${credits} left). 5 credits required.`);
       return;
     }
+
+    const pickedDoc = teamMembers.find((m) => String(m.id) === String(values.provider || ""));
+    const docNpi = isValidNpi((pickedDoc as any)?.npi || (pickedDoc as any)?.customFields?.npi);
+    const orgNpi = isValidNpi((activeOrganization as any)?.npi || (activeOrganization as any)?.customFields?.npi);
+    const npiChoice: "organization" | "provider" =
+      values.npi_to_send === "provider" ? "provider" : "organization";
+    const chosenNpi = npiChoice === "provider" ? docNpi : orgNpi;
+
+    if (region === "US" && method === "mantra" && !chosenNpi) {
+      setNpiFieldError("Add the NPI in the organization or team member drawer.");
+      return;
+    }
+    setNpiFieldError(null);
     const visCtx = bindCtx.visibility;
-    const keysToValidate = [
-      "elg_client",
-      "elg_payer",
-      ...detailKeys,
-      region === "IN" ? "admission_date" : "service_date",
-    ];
+    const topKeys =
+      region === "IN"
+        ? ["elg_client", "elg_payer", "check_method", "admission_date", "treatment_type", "planned_treatment", "estimated_amount"]
+        : ["elg_client", "elg_payer", "service_date", "service_type", ...(!hasPayerId ? ["check_method"] : [])];
+    const resultKeys =
+      method === "mantra"
+        ? []
+        : (ELIGIBILITY_SECTIONS.find((s) => s.id === "sec-elg-result")?.fields || []).map(
+            (f) => f.key
+          );
+    const keysToValidate = [...topKeys, ...resultKeys];
 
     const missingKeys: string[] = [];
     keysToValidate.forEach((k) => {
@@ -555,7 +625,7 @@ export default function EligibilityDrawer({
       if (!isVisibleWhen(f.visibleWhen, visCtx)) return;
       const v = values[k];
       if (v === undefined || v === null || v === "") {
-        missingKeys.push(k);
+        if (!missingKeys.includes(k)) missingKeys.push(k);
       }
     });
 
@@ -566,10 +636,23 @@ export default function EligibilityDrawer({
       return;
     }
 
+    const effectiveRequest =
+      values.elg_relationship === "Self"
+        ? {
+            ...values,
+            elg_subscriber_name: values.elg_patient_name || (selectedClient as any)?.name || "",
+            elg_subscriber_dob:
+              values.elg_patient_dob ||
+              (selectedClient as any)?.dob ||
+              (selectedClient as any)?.dateOfBirth ||
+              (selectedClient as any)?.date_of_birth ||
+              "",
+          }
+        : values;
+
     setInvalidKeys([]);
     setBusy(true);
 
-    const method = "mantra" as const;
     const sDate = (region === "IN" ? values.admission_date : values.service_date) || todayIso();
     const res = runEligibilityCheck({
       clientId: selectedClientId,
@@ -579,11 +662,15 @@ export default function EligibilityDrawer({
       method,
       serviceDate: sDate,
       providerId: values.provider ? String(values.provider) : undefined,
+      npiToSend: region === "US" && method === "mantra" ? npiChoice : undefined,
+      npiSent: region === "US" && method === "mantra" ? chosenNpi : undefined,
+      providerName:
+        region === "US" && method === "mantra" && npiChoice === "provider"
+          ? pickedDoc?.name
+          : undefined,
       checkedBy: user?.name || "Staff",
-      request: values,
-      manualResult: undefined,
-      orgNpi: (activeOrganization as any)?.npi,
-      saveOrgNpi: (npi) => activeOrganization?.id && updateOrganization(activeOrganization.id, { npi } as any),
+      request: effectiveRequest,
+      manualResult: method === "mantra" ? undefined : values,
     });
 
     setBusy(false);
@@ -619,32 +706,24 @@ export default function EligibilityDrawer({
     const bindInfo = bindCtx.bind?.[key];
     const overrideOpts = (bindCtx.options as Record<string, any> | undefined)?.[key];
     const resolvedField = overrideOpts ? { ...f, options: overrideOpts } : f;
-    const isInvalid = invalidKeys.includes(key);
+    const isInvalid = invalidKeys.includes(key) || (key === "npi_to_send" && Boolean(npiFieldError));
     const isReadOnly = Boolean(f.readOnly || bindInfo?.readOnly);
+
+    const tooltipText =
+      region === "IN"
+        ? f.helpTextIN || f.helpText || f.tooltip || ""
+        : f.helpText || f.tooltip || "";
 
     return (
       <div key={key} className={opts?.colSpan2 ? "sm:col-span-2" : ""}>
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+        <div className="flex items-center gap-1.5 min-w-0 mb-1.5">
+          <label className="text-[13px] font-medium text-fg-secondary truncate">
             {opts?.labelOverride || f.label}
-            {f.required && <span className="text-rose-500 ml-0.5">*</span>}
+            {f.required && <span className="text-danger-fg-500 ml-0.5">*</span>}
           </label>
-          {bindInfo?.label && (
-            bindInfo.onOpen ? (
-              <button
-                type="button"
-                onClick={bindInfo.onOpen}
-                className="inline-flex items-center gap-1 text-[10px] font-medium text-primary-fg-600 hover:underline"
-              >
-                {bindInfo.label}
-                <ExternalLink className="w-2.5 h-2.5" />
-              </button>
-            ) : (
-              <span className="text-[10px] font-medium text-[#94A3B8]">{bindInfo.label}</span>
-            )
-          )}
+          {tooltipText && <InfoTooltip content={tooltipText} />}
         </div>
-        <div className={isInvalid ? "rounded-lg ring-1 ring-rose-500" : ""}>
+        <div className={isInvalid ? "rounded-lg ring-1 ring-danger-500" : ""}>
           <FieldInputRenderer
             field={resolvedField}
             value={values[key]}
@@ -659,51 +738,74 @@ export default function EligibilityDrawer({
           />
         </div>
         {isInvalid && (
-          <p className="mt-1 text-[11px] text-rose-600">This field is required</p>
-        )}
-        {!isInvalid && f.helpText && (
-          <p className="mt-1 text-[11px] text-[#94A3B8]">{f.helpText}</p>
+          <p className="mt-1 text-[11px] text-danger-fg-600">
+            {key === "npi_to_send" && npiFieldError ? npiFieldError : "This field is required"}
+          </p>
         )}
       </div>
     );
   };
 
-  // Missing required fields in Patient / Policy / Subscriber so we surface them inline cleanly
-  const detailKeys = useMemo(
-    () => [
-      "elg_patient_name",
-      "elg_patient_dob",
-      "elg_patient_sex",
-      "elg_patient_phone",
-      "elg_payer_name",
-      "elg_payer_id",
-      "elg_covers",
-      "elg_plan_type",
-      "elg_member_id",
-      "elg_group_number",
-      "elg_tpa_name",
-      "elg_policy_no",
-      "elg_card_id",
-      "elg_corporate_name",
-      "elg_employee_id",
-      "elg_valid_till",
-      "elg_relationship",
-      "elg_subscriber_name",
-      "elg_subscriber_dob",
-    ],
-    []
-  );
+  interface MissingBannerItem {
+    key: string;
+    message: string;
+    buttonLabel: string;
+    onOpen: () => void;
+  }
 
-  const missingRequiredDetailKeys = useMemo(() => {
-    if (!selectedClientId || !selectedPolicyId) return [];
-    return detailKeys.filter((k) => {
-      const f = fieldByKey[k];
-      if (!f || !f.required) return false;
-      if (!isVisibleWhen(f.visibleWhen, bindCtx.visibility)) return false;
-      const v = values[k];
-      return v === undefined || v === null || v === "";
-    });
-  }, [detailKeys, fieldByKey, bindCtx.visibility, values, selectedClientId, selectedPolicyId]);
+  const missingBannerItems: MissingBannerItem[] = useMemo(() => {
+    if (viewLog || !selectedClientId || !selectedPolicyId || region !== "US") return [];
+    const items: MissingBannerItem[] = [];
+    const cli: any = selectedClient;
+    const pol: any = selectedPolicy;
+
+    const dob = cli?.dob || cli?.dateOfBirth || cli?.date_of_birth;
+    if (!dob) {
+      items.push({
+        key: "patient_dob",
+        message: "Add the date of birth in the patient's details.",
+        buttonLabel: "Open patient details",
+        onOpen: () => setContactDrawerId(String(selectedClientId)),
+      });
+    }
+
+    if (!pol?.memberId) {
+      items.push({
+        key: "member_id",
+        message: "Add the Member ID to this payer.",
+        buttonLabel: "Open payer",
+        onOpen: () => setPayerDrawerOpen({ policy: pol }),
+      });
+    }
+
+    if (pol && pol.relation !== "Self") {
+      if (!pol.holderName) {
+        items.push({
+          key: "subscriber_name",
+          message: "Add the Policyholder's name to this payer.",
+          buttonLabel: "Open payer",
+          onOpen: () => setPayerDrawerOpen({ policy: pol }),
+        });
+      }
+      if (!pol.subscriberDob) {
+        items.push({
+          key: "subscriber_dob",
+          message: "Add the Policyholder's date of birth to this payer.",
+          buttonLabel: "Open payer",
+          onOpen: () => setPayerDrawerOpen({ policy: pol }),
+        });
+      }
+    }
+
+    return items;
+  }, [
+    viewLog,
+    selectedClientId,
+    selectedPolicyId,
+    region,
+    selectedClient,
+    selectedPolicy,
+  ]);
 
   const fmtMoney = (val: any, reg: "US" | "IN") => {
     if (val === undefined || val === null || val === "") return "";
@@ -721,13 +823,7 @@ export default function EligibilityDrawer({
     return match ? match.label : String(val);
   };
 
-  const subtitle = viewLog
-    ? `${viewLog.id} · ${fmtDate(viewLog.checkedAt)} · ${viewLog.checkedBy}`
-    : selectedClient && selectedPolicy
-      ? `${selectedClient.name} · ${selectedPolicy.insurerName}`
-      : undefined;
-
-  const isManualMethod = values.check_method === "portal" || values.check_method === "phone";
+  const isManualMethod = region === "IN" || !hasPayerId;
 
   return (
     <>
@@ -735,7 +831,6 @@ export default function EligibilityDrawer({
         isOpen={isOpen}
         onClose={onClose}
         title="Verify eligibility"
-        subtitle={subtitle}
         icon={<ShieldCheck className="w-4 h-4 text-primary-fg-600" />}
         width="max-w-2xl"
         zIndex={zIndex}
@@ -748,21 +843,11 @@ export default function EligibilityDrawer({
               </Button>
               <Button
                 variant="primary"
-                onClick={() => {
-                  const keepReq = { ...viewLog.request };
-                  const clientIdKeep = viewLog.clientId;
-                  const payerIdKeep = viewLog.clientInsuranceId;
-                  setViewLog(null);
-                  setValues({
-                    ...keepReq,
-                    elg_client: clientIdKeep,
-                    elg_payer: payerIdKeep,
-                    check_method: "mantra",
-                  });
-                }}
+                disabled={busy}
+                onClick={handleRun}
               >
                 <RotateCw className="w-3.5 h-3.5" />
-                Check again
+                {busy ? "Checking..." : "Check again"}
               </Button>
             </div>
           ) : (
@@ -772,12 +857,22 @@ export default function EligibilityDrawer({
               </Button>
               <Button
                 variant="primary"
-                disabled={busy || !selectedClientId || !selectedPolicyId || !hasEnoughCredits}
+                disabled={
+                  busy ||
+                  !selectedClientId ||
+                  !selectedPolicyId ||
+                  missingBannerItems.length > 0 ||
+                  (region === "US" && !isManualMethod && !hasEnoughCredits)
+                }
                 onClick={handleRun}
                 data-testid="run-eligibility-submit"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                {busy ? "Verifying..." : "Verify eligibility · 5"}
+                {busy
+                  ? "Saving..."
+                  : isManualMethod
+                  ? "Save result"
+                  : "Verify eligibility · 5"}
               </Button>
             </div>
           )
@@ -785,450 +880,358 @@ export default function EligibilityDrawer({
       >
         <div ref={bodyRef} className="space-y-4">
           <FieldBindContext.Provider value={bindCtx}>
-            {viewLog ? (
-              /* ───────────────────────── RESULT / LOG VIEW MODE ───────────────────────── */
-              (() => {
-                const res = viewLog.result || {};
-                const req = viewLog.request || {};
-                const logRegion = viewLog.region;
-                const status = viewLog.status;
-
-                const heroStyles: Record<string, { bg: string; border: string; icon: JSX.Element; title: string }> = {
-                  active: {
-                    bg: "bg-emerald-50/80",
-                    border: "border-emerald-200",
-                    icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />,
-                    title: "Coverage is Active",
-                  },
-                  inactive: {
-                    bg: "bg-rose-50/80",
-                    border: "border-rose-200",
-                    icon: <XCircle className="w-5 h-5 text-rose-600 shrink-0" />,
-                    title: "Coverage is Inactive",
-                  },
-                  not_found: {
-                    bg: "bg-amber-50/80",
-                    border: "border-amber-200",
-                    icon: <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />,
-                    title: "Member Not Found",
-                  },
-                  could_not_check: {
-                    bg: "bg-slate-50",
-                    border: "border-slate-200",
-                    icon: <AlertTriangle className="w-5 h-5 text-slate-600 shrink-0" />,
-                    title: "Could Not Check Eligibility",
-                  },
-                };
-                const hero = heroStyles[status] || heroStyles.could_not_check;
-                const methodLabel =
-                  viewLog.source === "imported"
-                    ? "Earlier check"
-                    : viewLog.method === "mantra"
-                      ? "Through Mantra"
-                      : viewLog.method === "phone"
-                        ? "Phone"
-                        : "Insurer or TPA portal";
-
-                const benefitItems: Array<{ label: string; value: string }> = [];
-                const pushIf = (label: string, val: string) => {
-                  if (val) benefitItems.push({ label, value: val });
-                };
-
-                if (res.plan_name) pushIf("Plan name", String(res.plan_name));
-                if (res.cover_start) pushIf("Cover starts", fmtDate(String(res.cover_start)));
-                if (res.cover_end) pushIf("Cover ends", fmtDate(String(res.cover_end)));
-
-                if (logRegion === "US") {
-                  pushIf("Copay", fmtMoney(res.copay_amount, "US"));
-                  if (res.coinsurance_percent !== undefined && res.coinsurance_percent !== "") {
-                    pushIf("Coinsurance (patient pays)", `${res.coinsurance_percent}%`);
-                  }
-                  pushIf("Deductible", fmtMoney(res.deductible_total, "US"));
-                  pushIf("Deductible left", fmtMoney(res.deductible_remaining, "US"));
-                  pushIf("Out-of-pocket max", fmtMoney(res.oop_max, "US"));
-                  pushIf("Out-of-pocket left", fmtMoney(res.oop_left, "US"));
-                  pushIf("Prior authorization", optionLabel("prior_auth_needed", res.prior_auth_needed));
-                  pushIf("Clinic in network", optionLabel("network_status", res.network_status));
-                  if (res.exam_available_from) pushIf("Next eye exam from", fmtDate(String(res.exam_available_from)));
-                  pushIf("Frames allowance", fmtMoney(res.frames_allowance, "US"));
-                  if (res.frames_available_from) pushIf("Next frames from", fmtDate(String(res.frames_available_from)));
-                } else {
-                  pushIf("Cashless at this hospital", optionLabel("cashless_available", res.cashless_available));
-                  pushIf("Sum insured", fmtMoney(res.sum_insured, "IN"));
-                  pushIf("Cover left", fmtMoney(res.cover_remaining, "IN"));
-                  if (res.policy_copay_percent !== undefined && res.policy_copay_percent !== "") {
-                    pushIf("Co-pay (patient pays)", `${res.policy_copay_percent}%`);
-                  }
-                  if (res.room_limit) pushIf("Room rent limit", String(res.room_limit));
-                  pushIf("Limit for this treatment", fmtMoney(res.treatment_limit, "IN"));
-                  pushIf("Waiting period", optionLabel("waiting_period", res.waiting_period));
-                }
-
-                return (
-                  <div className="space-y-4">
-                    {/* Status Hero Card */}
-                    <div className={`rounded-xl border ${hero.border} ${hero.bg} p-4 space-y-3`}>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
-                          <div className="mt-0.5">{hero.icon}</div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="text-sm font-semibold text-[#0F172A]">{hero.title}</h3>
-                              <EligibilityResultBadge status={status} />
-                            </div>
-                            <p className="text-xs text-[#64748B] mt-0.5">
-                              {viewLog.insurerName} · Checked for {fmtDate(viewLog.serviceDate)} · {methodLabel}
-                              {viewLog.creditsUsed > 0 ? ` · ${viewLog.creditsUsed} credits` : ""}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="text-[11px] font-mono font-medium text-[#64748B] bg-white/80 border border-black/5 rounded-md px-2 py-0.5 shrink-0">
-                          {viewLog.id}
-                        </span>
-                      </div>
-
-                      {res.failure_reason && (
-                        <div className="rounded-lg bg-white/90 border border-black/5 px-3 py-2 text-xs text-[#0F172A]">
-                          <span className="font-semibold">Reason: </span>
-                          {String(res.failure_reason)}
-                        </div>
-                      )}
-
-                      <div className="flex flex-col gap-0.5 text-[11px] text-[#64748B] pt-1 border-t border-black/5">
-                        <span>This is what the payer reported on this date. It is not a promise to pay.</span>
-                        {viewLog.source === "demo" && (
-                          <span className="font-medium text-[#475569]">
-                            Demo result. It did not come from the payer.
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Benefits Breakdown */}
-                    {(benefitItems.length > 0 || res.not_covered || res.result_note || res.spoke_to || res.reference_no) && (
-                      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                            Coverage & Benefits
-                          </h4>
-                          {req.elg_covers && (
-                            <span className="text-[11px] font-medium text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2 py-0.5">
-                              {COVERS_LABEL[String(req.elg_covers)] || String(req.elg_covers)}
-                            </span>
-                          )}
-                        </div>
-
-                        {benefitItems.length > 0 && (
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            {benefitItems.map((item) => (
-                              <div
-                                key={item.label}
-                                className="rounded-lg border border-[#F1F5F9] bg-[#F8FAFC] px-3 py-2"
-                              >
-                                <div className="text-[10px] font-medium uppercase tracking-wide text-[#64748B]">
-                                  {item.label}
-                                </div>
-                                <div className="text-sm font-semibold text-[#0F172A] mt-0.5 truncate" title={item.value}>
-                                  {item.value}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {(res.spoke_to || res.reference_no) && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
-                            {res.spoke_to && (
-                              <div className="rounded-lg bg-[#F8FAFC] border border-[#F1F5F9] px-3 py-2">
-                                <span className="text-[#64748B]">Spoke to: </span>
-                                <span className="font-medium text-[#0F172A]">{String(res.spoke_to)}</span>
-                              </div>
-                            )}
-                            {res.reference_no && (
-                              <div className="rounded-lg bg-[#F8FAFC] border border-[#F1F5F9] px-3 py-2">
-                                <span className="text-[#64748B]">Reference no.: </span>
-                                <span className="font-medium text-[#0F172A]">{String(res.reference_no)}</span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {res.not_covered && (
-                          <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 px-3 py-2 text-xs text-[#0F172A]">
-                            <span className="font-semibold text-amber-900">Not covered: </span>
-                            {String(res.not_covered)}
-                          </div>
-                        )}
-
-                        {res.result_note && (
-                          <div className="rounded-lg bg-[#F8FAFC] border border-[#F1F5F9] px-3 py-2 text-xs text-[#334155]">
-                            <span className="font-semibold text-[#0F172A]">Note: </span>
-                            {String(res.result_note)}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Recorded Snapshot */}
-                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-                      <h4 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                        Checked Details Snapshot
-                      </h4>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs">
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">Patient</span>
-                          <span className="font-medium text-[#0F172A]">{String(req.elg_patient_name || "—")}</span>
-                        </div>
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">Date of birth</span>
-                          <span className="font-medium text-[#0F172A]">
-                            {req.elg_patient_dob ? fmtDate(String(req.elg_patient_dob)) : "—"}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">
-                            {logRegion === "IN" ? "Policy no." : "Member ID"}
-                          </span>
-                          <span className="font-medium text-[#0F172A]">
-                            {String((logRegion === "IN" ? req.elg_policy_no : req.elg_member_id) || req.elg_card_id || "—")}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">Insurer</span>
-                          <span className="font-medium text-[#0F172A]">{viewLog.insurerName || "—"}</span>
-                        </div>
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">
-                            {logRegion === "IN" ? "Treatment type" : "Service type"}
-                          </span>
-                          <span className="font-medium text-[#0F172A]">
-                            {logRegion === "IN"
-                              ? String(req.treatment_type || "—")
-                              : optionLabel("service_type", req.service_type) || "—"}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[#94A3B8] block text-[10px]">Checked by</span>
-                          <span className="font-medium text-[#0F172A]">{viewLog.checkedBy || "—"}</span>
-                        </div>
-                      </div>
-                    </div>
+            <div className="space-y-4">
+              {/* 1. Top Section: Client, Payer, Service date, Service type, NPI to send / How to check */}
+              <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <User className="w-4 h-4 text-fg-muted" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                      Patient and insurance
+                    </h3>
+                    <InfoTooltip content="Pick the patient, the policy and the visit you are checking." />
                   </div>
-                );
-              })()
-            ) : (
-              /* ───────────────────────── INPUT / VERIFY MODE ───────────────────────── */
-              <div className="space-y-4">
-                {/* 1. Client & Payer Picker */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-[#64748B]" />
-                      <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                        Patient & Insurance
-                      </h3>
-                    </div>
-                    {values.elg_claim && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
-                        Claim {String(values.elg_claim)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {renderField("elg_client")}
-                    {renderField("elg_payer")}
-                  </div>
-
-                  {selectedClientId && clientActivePolicies.length === 0 && (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#64748B]">
-                      <span>No payer saved for this client yet.</span>
-                      <Button variant="outline" size="sm" onClick={() => setPayerDrawerOpen({ policy: null })}>
-                        <Plus className="w-3.5 h-3.5" />
-                        Add payer
-                      </Button>
-                    </div>
+                  {values.elg_claim && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-fg-secondary">
+                      Claim {String(values.elg_claim)}
+                    </span>
                   )}
                 </div>
 
-                {/* 2. Auto-filled Patient & Policy Summary (only once both picked) */}
-                {selectedClientId && selectedPolicyId && (
-                  <>
-                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <CreditCard className="w-4 h-4 text-[#64748B]" />
-                          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                            Auto-filled Details
-                          </h3>
-                          {missingRequiredDetailKeys.length === 0 ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Ready
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                              {missingRequiredDetailKeys.length} required missing
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setShowAllDetails((v) => !v)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#475569] hover:text-[#0F172A]"
-                        >
-                          <Edit3 className="w-3 h-3" />
-                          {showAllDetails ? "Hide details" : "Edit details"}
-                          {showAllDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                        </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {renderField("elg_client")}
+                  {renderField("elg_payer")}
+                  {region === "IN" ? (
+                    <>
+                      {renderField("check_method")}
+                      {renderField("admission_date")}
+                      {renderField("treatment_type")}
+                      {renderField("planned_treatment")}
+                      {renderField("estimated_amount")}
+                    </>
+                  ) : (
+                    <>
+                      {renderField("service_date")}
+                      {renderField("service_type")}
+                      {selectedPolicyId && hasPayerId && (
+                        <>
+                          {renderField("npi_to_send")}
+                          {values.npi_to_send === "provider" && renderField("provider")}
+                        </>
+                      )}
+                      {selectedPolicyId && !hasPayerId && renderField("check_method")}
+                    </>
+                  )}
+                </div>
+
+                {selectedClientId && clientActivePolicies.length === 0 && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-line bg-surface-subtle px-3 py-2.5 text-xs text-fg-secondary">
+                    <span>No payer saved for this client yet.</span>
+                    <Button variant="outline" size="sm" onClick={() => setPayerDrawerOpen({ policy: null })}>
+                      <Plus className="w-3.5 h-3.5" />
+                      Add payer
+                    </Button>
+                  </div>
+                )}
+
+                {region === "US" && selectedPolicyId && hasPayerId && !hasEnoughCredits && !viewLog && (
+                  <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                    <span>Not enough credits ({credits} left). 5 credits are required to verify eligibility.</span>
+                  </div>
+                )}
+              </div>
+
+              {busy ? (
+                <div className="rounded-xl border border-line bg-surface p-6 flex items-center justify-center gap-2.5 text-xs text-fg-secondary">
+                  <RotateCw className="w-4 h-4 animate-spin text-fg-muted" />
+                  <span>Checking eligibility...</span>
+                </div>
+              ) : viewLog ? (
+                /* ───────────────────────── RESULT ON SAME SCREEN ───────────────────────── */
+                (() => {
+                  const res = viewLog.result || {};
+                  const req = viewLog.request || {};
+                  const logRegion = viewLog.region;
+                  const status = viewLog.status;
+                  const isVision = String(req.elg_covers || "").toLowerCase() === "vision";
+
+                  const formatPair = (left: any, total: any) => {
+                    const hasLeft = left !== undefined && left !== null && left !== "";
+                    const hasTotal = total !== undefined && total !== null && total !== "";
+                    if (hasLeft && hasTotal) return `${fmtMoney(left, logRegion)} of ${fmtMoney(total, logRegion)}`;
+                    if (hasLeft) return fmtMoney(left, logRegion);
+                    return "Not stated";
+                  };
+
+                  const coverPeriodText =
+                    res.cover_start || res.cover_end
+                      ? `${res.cover_start ? fmtDate(String(res.cover_start)) : "—"} – ${res.cover_end ? fmtDate(String(res.cover_end)) : "—"}`
+                      : "Not stated";
+
+                  const compactCards: Array<{ label: string; value: string; icon: React.ReactNode }> =
+                    logRegion === "US"
+                      ? isVision
+                        ? [
+                            { label: "Copay", value: fmtMoney(res.copay_amount, "US") || "Not stated", icon: <DollarSign className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Next eye exam", value: res.exam_available_from ? fmtDate(String(res.exam_available_from)) : "Not stated", icon: <Eye className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Frames allowance", value: fmtMoney(res.frames_allowance, "US") || "Not stated", icon: <Glasses className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Next frames", value: res.frames_available_from ? fmtDate(String(res.frames_available_from)) : "Not stated", icon: <Calendar className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Cover period", value: coverPeriodText, icon: <Calendar className="w-3.5 h-3.5 text-fg-muted" /> },
+                          ]
+                        : [
+                            { label: "Copay", value: fmtMoney(res.copay_amount, "US") || "Not stated", icon: <DollarSign className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Coinsurance", value: res.coinsurance_percent !== undefined && res.coinsurance_percent !== "" ? `${res.coinsurance_percent}%` : "Not stated", icon: <Percent className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Deductible left", value: formatPair(res.deductible_remaining, res.deductible_total), icon: <Wallet className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Out-of-pocket left", value: formatPair(res.oop_left, res.oop_max), icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Prior auth", value: optionLabel("prior_auth_needed", res.prior_auth_needed) || "Not stated", icon: <ShieldCheck className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Network", value: optionLabel("network_status", res.network_status) || "Not stated", icon: <Building2 className="w-3.5 h-3.5 text-fg-muted" /> },
+                            { label: "Cover period", value: coverPeriodText, icon: <Calendar className="w-3.5 h-3.5 text-fg-muted" /> },
+                          ]
+                      : [
+                          { label: "Cashless", value: optionLabel("cashless_available", res.cashless_available) || "Not stated", icon: <Building2 className="w-3.5 h-3.5 text-fg-muted" /> },
+                          { label: "Sum insured", value: fmtMoney(res.sum_insured, "IN") || "Not stated", icon: <Wallet className="w-3.5 h-3.5 text-fg-muted" /> },
+                          { label: "Cover left", value: fmtMoney(res.cover_remaining, "IN") || "Not stated", icon: <CreditCard className="w-3.5 h-3.5 text-fg-muted" /> },
+                          { label: "Co-pay", value: res.policy_copay_percent !== undefined && res.policy_copay_percent !== "" ? `${res.policy_copay_percent}%` : "Not stated", icon: <Percent className="w-3.5 h-3.5 text-fg-muted" /> },
+                          { label: "Waiting period", value: optionLabel("waiting_period", res.waiting_period) || "Not stated", icon: <Calendar className="w-3.5 h-3.5 text-fg-muted" /> },
+                        ];
+
+                  return (
+                    <div
+                      className="rounded-xl border border-line bg-surface p-4 space-y-3"
+                      data-testid="eligibility-result-section"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-fg-muted" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                          Result
+                        </h3>
+                        <InfoTooltip content="What the insurer said. It is not a promise to pay." />
                       </div>
 
-                      {/* Compact Read-only Summary Strip */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 rounded-lg bg-[#F8FAFC] border border-[#F1F5F9] px-3 py-2.5 text-xs">
+                      <div className="space-y-3.5" data-testid="eligibility-result-cards">
                         <div>
-                          <span className="text-[10px] text-[#94A3B8] block">Patient</span>
-                          <span className="font-medium text-[#0F172A]">
+                          <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                            Status
+                          </div>
+                          <div className="w-full rounded-full border border-line bg-surface-subtle px-4 py-2 flex items-center">
+                            <EligibilityResultBadge status={status} />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                            Insurer
+                          </div>
+                          <div className="w-full rounded-full border border-line bg-surface-subtle px-4 py-2 text-sm font-medium text-fg">
+                            {viewLog.insurerName}
+                          </div>
+                        </div>
+
+                        {res.plan_name && (
+                          <div>
+                            <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                              Plan name
+                            </div>
+                            <div className="w-full rounded-full border border-line bg-surface-subtle px-4 py-2 text-sm font-medium text-fg">
+                              {String(res.plan_name)}
+                            </div>
+                          </div>
+                        )}
+
+                        <div>
+                          <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                            Service date
+                          </div>
+                          <div className="w-full rounded-full border border-line bg-surface-subtle px-4 py-2 text-sm font-medium text-fg">
+                            {fmtDate(viewLog.serviceDate)}
+                          </div>
+                        </div>
+
+                        {status !== "active" ? (
+                          <div>
+                            <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                              Reason
+                            </div>
+                            <div className="w-full rounded-2xl border border-line bg-surface-subtle px-4 py-2.5 text-sm font-medium text-fg">
+                              {String(res.failure_reason || "No reason provided.")}
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            {compactCards.map((card) => (
+                              <div key={card.label}>
+                                <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                                  {card.label}
+                                </div>
+                                <div className="w-full rounded-full border border-line bg-surface-subtle px-4 py-2 text-sm font-medium text-fg">
+                                  {card.value}
+                                </div>
+                              </div>
+                            ))}
+
+                            {res.not_covered && (
+                              <div>
+                                <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                                  Not covered
+                                </div>
+                                <div className="w-full rounded-2xl border border-line bg-surface-subtle px-4 py-2.5 text-sm font-medium text-fg">
+                                  {String(res.not_covered)}
+                                </div>
+                              </div>
+                            )}
+
+                            {res.result_note && (
+                              <div>
+                                <div className="text-[13px] font-medium text-fg-secondary mb-1.5">
+                                  Note
+                                </div>
+                                <div className="w-full rounded-2xl border border-line bg-surface-subtle px-4 py-2.5 text-sm font-medium text-fg">
+                                  {String(res.result_note)}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()
+              ) : (
+                <>
+                  {/* 2. Missing-detail Warning Banner */}
+                  {missingBannerItems.length > 0 && (
+                    <div
+                      data-testid="eligibility-missing-banner"
+                      className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-2.5"
+                    >
+                      {missingBannerItems.map((item) => (
+                        <div
+                          key={item.key}
+                          className="flex items-center justify-between gap-3 text-xs text-amber-900"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span>{item.message}</span>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={item.onOpen}
+                            className="shrink-0 bg-white"
+                          >
+                            {item.buttonLabel}
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* 3. Read-only Summary */}
+                  {selectedClientId && selectedPolicyId && (
+                    <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+                      <div className="flex items-center gap-1.5">
+                        <CreditCard className="w-4 h-4 text-fg-muted" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                          Details from records
+                        </h3>
+                        <InfoTooltip content="Taken from the patient and payer records." />
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 rounded-lg bg-surface-subtle border border-line-subtle px-3.5 py-3 text-xs">
+                        <div>
+                          <span className="text-[10px] text-fg-muted block">Patient</span>
+                          <span className="font-medium text-fg">
                             {String(values.elg_patient_name || "—")}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-[#94A3B8] block">Date of birth</span>
-                          <span className={values.elg_patient_dob ? "font-medium text-[#0F172A]" : "text-amber-600 font-medium"}>
+                          <span className="text-[10px] text-fg-muted block">Date of birth</span>
+                          <span className={values.elg_patient_dob ? "font-medium text-fg" : "text-amber-600 font-medium"}>
                             {values.elg_patient_dob ? fmtDate(String(values.elg_patient_dob)) : "Missing"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-[#94A3B8] block">
+                          <span className="text-[10px] text-fg-muted block">Sex</span>
+                          <span className="font-medium text-fg">
+                            {String(values.elg_patient_sex || "—")}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-fg-muted block">Phone</span>
+                          <span className="font-medium text-fg">
+                            {String(values.elg_patient_phone || "—")}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-fg-muted block">
                             {region === "IN" ? "Policy no." : "Member ID"}
                           </span>
-                          <span className="font-medium text-[#0F172A]">
+                          <span className="font-medium text-fg">
                             {String((region === "IN" ? values.elg_policy_no : values.elg_member_id) || "Missing")}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-[#94A3B8] block">Insurer</span>
-                          <span className="font-medium text-[#0F172A]">
+                          <span className="text-[10px] text-fg-muted block">Insurer</span>
+                          <span className="font-medium text-fg">
                             {String(values.elg_payer_name || "—")}
                             {region === "US" && values.elg_payer_id ? ` (${values.elg_payer_id})` : ""}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-[#94A3B8] block">Policyholder</span>
-                          <span className="font-medium text-[#0F172A]">
-                            {String(values.elg_subscriber_name || "—")} ({String(values.elg_relationship || "Self")})
+                          <span className="text-[10px] text-fg-muted block">Relationship</span>
+                          <span className="font-medium text-fg">
+                            {String(values.elg_relationship || "Self")}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-[10px] text-[#94A3B8] block">Valid till</span>
-                          <span className="font-medium text-[#0F172A]">
-                            {values.elg_valid_till ? fmtDate(String(values.elg_valid_till)) : "—"}
-                          </span>
-                        </div>
+                        {values.elg_relationship !== "Self" && (
+                          <>
+                            <div>
+                              <span className="text-[10px] text-fg-muted block">Policyholder</span>
+                              <span className="font-medium text-fg">
+                                {String(values.elg_subscriber_name || "Missing")}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-fg-muted block">Policyholder DOB</span>
+                              <span className="font-medium text-fg">
+                                {values.elg_subscriber_dob ? fmtDate(String(values.elg_subscriber_dob)) : "Missing"}
+                              </span>
+                            </div>
+                          </>
+                        )}
                       </div>
 
                       {isExpiredOnServiceDate && (
                         <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                           <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                          <span>Policy expired on this date. You can still run the check.</span>
-                        </div>
-                      )}
-
-                      {/* Missing Required Fields Prompt (always visible if any required detail is missing) */}
-                      {!showAllDetails && missingRequiredDetailKeys.length > 0 && (
-                        <div className="pt-1 space-y-2.5">
-                          <p className="text-[11px] font-medium text-[#64748B]">
-                            Fill in missing required details (saved automatically to the record):
-                          </p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {missingRequiredDetailKeys.map((k) => renderField(k))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Full Editable Details (only when expanded) */}
-                      {showAllDetails && (
-                        <div className="pt-2 border-t border-[#F1F5F9] space-y-4">
-                          <div>
-                            <p className="text-[11px] font-semibold text-[#475569] mb-2">Patient</p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {renderField("elg_patient_name")}
-                              {renderField("elg_patient_dob")}
-                              {renderField("elg_patient_sex")}
-                              {renderField("elg_patient_phone")}
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-semibold text-[#475569] mb-2">Policy</p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {renderField("elg_payer_name")}
-                              {renderField("elg_payer_id")}
-                              {renderField("elg_covers")}
-                              {renderField("elg_plan_type")}
-                              {renderField("elg_member_id")}
-                              {renderField("elg_group_number")}
-                              {renderField("elg_tpa_name")}
-                              {renderField("elg_policy_no")}
-                              {renderField("elg_card_id")}
-                              {renderField("elg_corporate_name")}
-                              {renderField("elg_employee_id")}
-                              {renderField("elg_valid_till")}
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-semibold text-[#475569] mb-2">Policyholder</p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {renderField("elg_relationship")}
-                              {renderField("elg_subscriber_name")}
-                              {renderField("elg_subscriber_dob")}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Date field + Checked today / Credits notices */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        {renderField(region === "IN" ? "admission_date" : "service_date")}
-                      </div>
-
-                      {!hasEnoughCredits && (
-                        <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
-                          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                          <span>Not enough credits ({credits} left). 5 credits are required to verify eligibility.</span>
-                        </div>
-                      )}
-
-                      {checkedTodayLog && (
-                        <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-sky-900">
-                          <div className="flex items-center gap-2">
-                            <Info className="w-3.5 h-3.5 shrink-0 text-sky-600" />
-                            <span>
-                              Checked today at {new Date(checkedTodayLog.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} by{" "}
-                              {checkedTodayLog.checkedBy}:{" "}
-                              <strong className="capitalize">{checkedTodayLog.status.replace(/_/g, " ")}</strong>
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setViewLog(checkedTodayLog);
-                              setValues({
-                                ...checkedTodayLog.request,
-                                ...checkedTodayLog.result,
-                                elg_client: checkedTodayLog.clientId,
-                                elg_payer: checkedTodayLog.clientInsuranceId,
-                              });
-                            }}
-                            className="font-semibold text-sky-700 hover:underline shrink-0"
-                          >
-                            View log
-                          </button>
+                          <span>Policy expired on this date.</span>
                         </div>
                       )}
                     </div>
-                  </>
-                )}
-              </div>
-            )}
+                  )}
+
+                  {/* 4. Record result (only when no payerId in US, or in IN) */}
+                  {selectedClientId && selectedPolicyId && isManualMethod && (
+                    <div className="rounded-xl border border-line bg-surface p-4 space-y-3.5">
+                      <div className="flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-fg-muted" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                          Record result
+                        </h3>
+                        <InfoTooltip content="Type what the portal or the person on the phone said." />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {(ELIGIBILITY_SECTIONS.find((s) => s.id === "sec-elg-result")?.fields || []).map(
+                          (rf) => renderField(rf.key, { colSpan2: rf.colSpan === 3 })
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </FieldBindContext.Provider>
         </div>
       </DrawerShell>
@@ -1254,14 +1257,16 @@ export default function EligibilityDrawer({
 
       {/* Open contact drawer on top */}
       {contactDrawerId && (
-        <ContactDetailDrawer
-          isOpen
-          clientId={contactDrawerId}
-          onClose={() => {
-            setContactDrawerId(null);
-            setTick((v) => v + 1);
-          }}
-        />
+        <div className="relative" style={{ zIndex: zIndex + 20 }}>
+          <ContactDetailDrawer
+            isOpen
+            clientId={contactDrawerId}
+            onClose={() => {
+              setContactDrawerId(null);
+              setTick((v) => v + 1);
+            }}
+          />
+        </div>
       )}
 
       {/* + Add new client drawer on top */}
@@ -1316,19 +1321,17 @@ export default function EligibilityDrawer({
           </div>
         }
       >
-        <DraggableOverviewSections
-          mode="client"
+        <TaskStyleSections
           customFieldsModule="client"
           columns={1}
           sections={[
             {
               id: "sec-elg-new-client",
               title: "Client Details",
-              isCustom: false,
+              description: "Basic patient details required before checking eligibility.",
               fieldKeys: ["name", "phone", "email", "date_of_birth", "gender"],
             },
           ]}
-          onSectionsChange={() => {}}
           fieldValues={createClientDrawer.values}
           onFieldValueChange={(k, val) =>
             setCreateClientDrawer((prev) => ({

@@ -48,6 +48,15 @@ import {
   CLAIMS_CHANGED_EVENT,
   claimMoney,
 } from "../../../lib/claimsStore";
+import { ensureInvoiceOnClaimSubmit } from "../../../lib/claimLifecycle";
+import {
+  consumeAuthUnits,
+  findMatchingAuths,
+  newPriorAuthId,
+  releaseAuthUnits,
+  savePriorAuth,
+  type PriorAuth,
+} from "../../../lib/priorAuthStore";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
 import PremiumSelect from "../ui/PremiumSelect";
@@ -469,31 +478,6 @@ export default function ClaimDetailDrawer({
     }, 700);
   };
 
-  const linkInvoice = (invoiceId: string) => {
-    const inv = invoices.find((i) => i.id === invoiceId);
-    if (!inv || !liveClaim) return;
-    const base = effectiveCreateMode ? liveClaim : (getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim);
-    let next = applyInvoice(base, inv);
-    if (inv.insuranceId && inv.clientId) {
-      const pol = getPoliciesForClient(inv.clientId).find((p) => p.id === inv.insuranceId);
-      if (pol) {
-        const payer = [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId);
-        next = {
-          ...next,
-          insuranceId: pol.id,
-          payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" },
-          insuredId: pol.policyNo,
-          tpaName: pol.tpaName,
-        };
-      }
-    }
-    if (!effectiveCreateMode) {
-      saveClaim(next);
-      updateInvoice(inv.id, { billingType: "insurance", claimIds: Array.from(new Set([...(inv.claimIds || []), next.id])) });
-    }
-    setLiveClaim(next);
-    toast.success(`Linked ${next.invoiceNumber}`);
-  };
   const linkAppointment = (id: string) => {
     const a = appointmentService.getAppointments().find((x) => String(x.id) === id);
     if (!a || !liveClaim) return;
@@ -529,7 +513,6 @@ export default function ClaimDetailDrawer({
     // The links and the policy choose other records, so they fill more than one thing
     if (key === "claim_client") { pickClient(value); return; }
     if (key === "claim_appointment") { value ? linkAppointment(String(value)) : unlinkAppointment(); return; }
-    if (key === "claim_invoice") { if (value) linkInvoice(String(value)); return; }
     if (key === "claim_policy") { pickPolicy(value); return; }
     const patch = claimPatchFromField(liveClaim, key, value);
     if (patch) { patchClaim(patch); return; }
@@ -703,6 +686,17 @@ export default function ClaimDetailDrawer({
   }, [liveClaim?.id, liveClaim?.status, liveClaim?.currentStageId, effectiveClientId, insuranceProcess.name, currentClaimStage?.name, effectiveCreateMode]);
 
   const [elgDrawerOpen, setElgDrawerOpen] = useState<{ logId?: string } | null>(null);
+  const [claimDocsCount, setClaimDocsCount] = useState(0);
+  useEffect(() => {
+    const refreshDocsCount = () => {
+      if (!liveClaim?.id) { setClaimDocsCount(0); return; }
+      const all = getStoredClientDocuments();
+      setClaimDocsCount(all.filter((d) => (d as any).claimId === liveClaim.id).length);
+    };
+    refreshDocsCount();
+    window.addEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
+    return () => window.removeEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
+  }, [liveClaim?.id]);
 
   if (!isOpen || !liveClaim) return null;
 
@@ -827,9 +821,9 @@ export default function ClaimDetailDrawer({
   const readiness = claimReadiness(liveClaim);
   const footerAction = selfManaged && !effectiveCreateMode
     ? footerActionFor(liveClaim, currentClaimStage?.id, {
-        signedMissing: !liveClaim.signedPreauth, allowed: claimAccess.canSpendCredits,
-        enabled: isActionEnabled, low: (n) => credits < n,
-      })
+      signedMissing: !liveClaim.signedPreauth, allowed: claimAccess.canSpendCredits,
+      enabled: isActionEnabled, low: (n) => credits < n,
+    })
     : null;
   const downloadForm = () => (liveClaim.region === "IN" ? exportIndiaClaimPdf(liveClaim) : exportCms1500Pdf(liveClaim));
   const mailForm = () => {
@@ -837,17 +831,6 @@ export default function ClaimDetailDrawer({
     window.location.href = `mailto:?subject=${subject}`;
     toast.info("Attach the downloaded file");
   };
-  const [claimDocsCount, setClaimDocsCount] = useState(0);
-  useEffect(() => {
-    const refreshDocsCount = () => {
-      if (!liveClaim?.id) { setClaimDocsCount(0); return; }
-      const all = getStoredClientDocuments();
-      setClaimDocsCount(all.filter((d) => d.claimId === liveClaim.id).length);
-    };
-    refreshDocsCount();
-    window.addEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
-    return () => window.removeEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
-  }, [liveClaim?.id]);
   const docCount = claimDocsCount || liveClaim.claimDocuments?.length || 0;
   const lockAll = !effectiveCreateMode && mantraManaged;
   const model = buildFormModel(liveClaim, (src) => { if (src === "contact" && effectiveClientId) window.open(`/clients/${effectiveClientId}`, "_blank"); });
@@ -864,7 +847,7 @@ export default function ClaimDetailDrawer({
         fieldKeys: sec.fieldKeys,
       };
     });
-  const overviewReadOnly = lockAll ? shownSections.flatMap((x) => x.fieldKeys) : [...model.readOnlyKeys, ...(effectiveCreateMode ? [] : ["claim_client", "claim_number"]), ...(liveClaim.invoiceId ? ["claim_invoice"] : [])];
+  const overviewReadOnly = lockAll ? shownSections.flatMap((x) => x.fieldKeys) : [...model.readOnlyKeys, ...(effectiveCreateMode ? [] : ["claim_client", "claim_number"])];
 
   // Choices that come from data. The fields themselves, their labels and types come from the registry.
   const options = (() => {
@@ -885,7 +868,6 @@ export default function ClaimDetailDrawer({
       claim_client: withCurrent(clients.map((c, i) => opt(String(c.id), `${c.name}${c.phone ? ` · ${c.phone}` : ""}`, i)), String(liveClaim.clientId || liveClaim.patientId || ""), liveClaim.patientName),
       claim_appointment: withCurrent([...clientAppointments].sort((a: any, b: any) => String(b.date).localeCompare(String(a.date))).map((a, i) => opt(String(a.id), `${a.title || a.serviceName || "Visit"} · ${a.date}`, i)), liveClaim.appointmentId ? String(liveClaim.appointmentId) : "", liveClaim.appointmentTitle),
       claim_encounters: Array.from(encs.values()).map((e, i) => opt(e.id, `${e.id} · ${e.type} · ${e.providerName}${stageName(e) ? ` · ${stageName(e)}` : ""}`, i)),
-      claim_invoice: withCurrent(clientInvoices.map((i, n) => opt(String(i.id), `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}`, n)), liveClaim.invoiceId || "", liveClaim.invoiceNumber),
       claim_policy: withCurrent(policies.map((p, i) => opt(p.id, polLabel(p), i)), liveClaim.insuranceId),
       secondary_policy: policies.filter((p) => p.id !== liveClaim.insuranceId).map((p, i) => opt(p.id, polLabel(p), i)),
       closure_reason: CLOSURE_REASONS.map((r: any, i: number) => (typeof r === "string" ? opt(r, r, i) : opt(r.value, r.label, i))),
@@ -895,8 +877,265 @@ export default function ClaimDetailDrawer({
     };
     return out;
   })();
+  const applyReusableAuth = (auth: PriorAuth) => {
+    if (!liveClaim) return;
+    const approvedServices = auth.codes.map((c, i) => ({
+      id: `pa-svc-${i}`,
+      code: c.code,
+      units: c.units,
+    }));
+    const nextExtra = {
+      ...(liveClaim.extra || {}),
+      us_preauth_decision: "approved",
+      us_preauth_approved_services: approvedServices,
+      us_preauth_valid_from: auth.validFrom,
+      us_preauth_valid_to: auth.validTo,
+    };
+    const st = claimStages.find((s) => s.id === "ins-preauth-approved") || claimStages.find((s) => s.systemCategory === "preauth_approved");
+    const next: Claim = {
+      ...liveClaim,
+      priorAuthNumber: auth.authNumber,
+      usedAuthId: auth.id,
+      preauthNeeded: true,
+      extra: nextExtra,
+      ...(st ? { currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, liveClaim.status, st.name) } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    if (!effectiveCreateMode) saveClaim(next);
+    setLiveClaim(next);
+    toast.success(`Applied authorization ${auth.authNumber}`);
+  };
+
+  const handleUsAction = (
+    kind: "save" | "send_preauth" | "record_decision" | "submit" | "mark_rejected" | "correct_resubmit"
+  ) => {
+    if (!liveClaim) return;
+    const now = new Date().toISOString();
+    const extra = liveClaim.extra || {};
+
+    if (kind === "save") {
+      if (effectiveCreateMode) {
+        handleSaveClaim("draft");
+        return;
+      }
+      saveClaim({ ...liveClaim, updatedAt: now });
+      toast.success("Claim saved");
+      return;
+    }
+
+    if (kind === "send_preauth") {
+      const missing: string[] = [];
+      if (!liveClaim.patientName) missing.push("Patient name");
+      if (!liveClaim.patientDob) missing.push("Patient date of birth");
+      if (!liveClaim.patientGender) missing.push("Patient sex");
+      if (!liveClaim.patientAddress) missing.push("Patient address");
+      if (!liveClaim.payer?.name) missing.push("Insurer");
+      if (!liveClaim.insuredId) missing.push("Member ID");
+      if (!liveClaim.billingProviderNpi) missing.push("Billing NPI");
+      if (!liveClaim.renderingProviderName) missing.push("Treating doctor");
+      if (!liveClaim.renderingProviderNpi) missing.push("Doctor NPI");
+      if (!Array.isArray(extra.us_preauth_diagnoses) || extra.us_preauth_diagnoses.length === 0) {
+        missing.push("Planned diagnoses");
+      }
+      if (!Array.isArray(extra.us_preauth_services) || extra.us_preauth_services.length === 0) {
+        missing.push("Planned services");
+      }
+      if (!extra.us_preauth_from) missing.push("Requested from");
+      if (!extra.us_preauth_reason) missing.push("Clinical reason");
+      if (missing.length > 0) {
+        toast.error(`Missing required fields: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? "..." : ""}`);
+        return;
+      }
+      const st = claimStages.find((s) => s.id === "ins-prior-auth") || claimStages.find((s) => s.systemCategory === "preauth");
+      const histEntry = {
+        id: `pa-hist-${Date.now()}`,
+        sentAt: now,
+        sentBy: "Staff",
+        requestType: String(extra.us_preauth_request_type || "new"),
+      };
+      const next: Claim = {
+        ...liveClaim,
+        extra: { ...extra, us_preauth_sent_at: now },
+        preauthHistory: [histEntry, ...(liveClaim.preauthHistory || [])],
+        ...(st ? { currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, liveClaim.status, st.name) } : {}),
+        updatedAt: now,
+      };
+      saveClaim(next);
+      setLiveClaim(next);
+      toast.success("Pre-auth sent");
+      return;
+    }
+
+    if (kind === "record_decision") {
+      const dec = String(extra.us_preauth_decision || "");
+      if (!dec) { toast.error("Select a decision"); return; }
+      if ((dec === "approved" || dec === "partially_approved") && !liveClaim.priorAuthNumber) {
+        toast.error("Authorization number is required");
+        return;
+      }
+      if ((dec === "partially_approved" || dec === "rejected") && !extra.us_preauth_decision_reason) {
+        toast.error("Reason is required");
+        return;
+      }
+      const targetId = dec === "rejected" ? "ins-preauth-rejected" : "ins-preauth-approved";
+      const st = claimStages.find((s) => s.id === targetId);
+      let usedAuthId = liveClaim.usedAuthId;
+      if (dec === "approved" || dec === "partially_approved") {
+        const rawSvcs = Array.isArray(extra.us_preauth_approved_services) && extra.us_preauth_approved_services.length > 0
+          ? extra.us_preauth_approved_services
+          : Array.isArray(extra.us_preauth_services)
+            ? extra.us_preauth_services
+            : [];
+        const codes = rawSvcs.map((r: any) => ({
+          code: String(r.code || "").trim().toUpperCase(),
+          units: Math.max(1, Number(r.units) || 1),
+        })).filter((c: any) => c.code);
+        const totalUnits = codes.reduce((s: number, c: any) => s + c.units, 0) || 1;
+        const paId = usedAuthId || newPriorAuthId();
+        savePriorAuth({
+          id: paId,
+          authNumber: liveClaim.priorAuthNumber!,
+          patientId: String(liveClaim.clientId || liveClaim.patientId),
+          payerId: liveClaim.payer?.id || liveClaim.insuranceId || "",
+          payerName: liveClaim.payer?.name || "",
+          codes,
+          totalUnits,
+          usedUnits: 0,
+          validFrom: String(extra.us_preauth_valid_from || liveClaim.serviceDate || now.slice(0, 10)),
+          validTo: String(extra.us_preauth_valid_to || ""),
+          createdAt: now,
+        });
+        usedAuthId = paId;
+      }
+      const hist = [...(liveClaim.preauthHistory || [])];
+      if (hist.length > 0) {
+        hist[0] = {
+          ...hist[0],
+          result: dec,
+          reason: extra.us_preauth_decision_reason ? String(extra.us_preauth_decision_reason) : undefined,
+          decisionDate: String(extra.us_preauth_decision_date || now.slice(0, 10)),
+        };
+      }
+      const next: Claim = {
+        ...liveClaim,
+        usedAuthId,
+        preauthHistory: hist,
+        ...(st ? { currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, liveClaim.status, st.name) } : {}),
+        updatedAt: now,
+      };
+      saveClaim(next);
+      setLiveClaim(next);
+      toast.success(dec === "rejected" ? "Pre-auth marked rejected" : "Pre-auth decision saved");
+      return;
+    }
+
+    if (kind === "submit" || kind === "correct_resubmit") {
+      const missing: string[] = [];
+      if (!liveClaim.patientName) missing.push("Patient name");
+      if (!liveClaim.patientDob) missing.push("Date of birth");
+      if (!liveClaim.insuredId) missing.push("Member ID");
+      if (!liveClaim.serviceDate) missing.push("Service date");
+      if (!liveClaim.placeOfService) missing.push("Place of service");
+      if (!liveClaim.diagnosisCodes || liveClaim.diagnosisCodes.length === 0) missing.push("Diagnoses");
+      if (!liveClaim.lines || liveClaim.lines.length === 0) missing.push("Charges");
+      if (liveClaim.preauthNeeded && !liveClaim.priorAuthNumber) missing.push("Authorization number");
+      if (missing.length > 0) {
+        toast.error(`Missing required fields: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? "..." : ""}`);
+        return;
+      }
+      const isCorrected = kind === "correct_resubmit" && Boolean(liveClaim.insurerClaimNo);
+      const nextExtra = isCorrected
+        ? { ...extra, claim_frequency: "7", original_claim_ref: liveClaim.insurerClaimNo }
+        : { ...extra, claim_frequency: extra.claim_frequency || "1" };
+      if (liveClaim.usedAuthId) {
+        const totalLineUnits = (liveClaim.lines || []).reduce((s, l) => s + Math.max(1, Number(l.units) || 1), 0) || 1;
+        consumeAuthUnits(liveClaim.usedAuthId, liveClaim.id, totalLineUnits);
+      }
+      const invoiceId = ensureInvoiceOnClaimSubmit(liveClaim);
+      const st = claimStages.find((s) => s.id === "ins-3") || claimStages.find((s) => s.systemCategory === "submitted");
+      const subEntry = {
+        id: `sub-${Date.now()}`,
+        date: now,
+        type: (isCorrected ? "corrected" : "original") as "original" | "corrected",
+        payerClaimNumber: liveClaim.insurerClaimNo,
+        result: "Submitted",
+      };
+      const next: Claim = {
+        ...liveClaim,
+        invoiceId: invoiceId || liveClaim.invoiceId,
+        submittedAt: liveClaim.submittedAt || now,
+        extra: nextExtra,
+        submissionHistory: [subEntry, ...(liveClaim.submissionHistory || [])],
+        ...(st ? { currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, liveClaim.status, st.name) } : {}),
+        updatedAt: now,
+      };
+      saveClaim(next);
+      setLiveClaim(next);
+      toast.success(isCorrected ? "Corrected claim resubmitted" : "Claim submitted");
+      return;
+    }
+
+    if (kind === "mark_rejected") {
+      if (liveClaim.usedAuthId) {
+        releaseAuthUnits(liveClaim.usedAuthId, liveClaim.id);
+      }
+      const st = claimStages.find((s) => s.id === "ins-6") || claimStages.find((s) => s.systemCategory === "failed");
+      const subEntry = {
+        id: `sub-${Date.now()}`,
+        date: now,
+        type: "original" as const,
+        payerClaimNumber: liveClaim.insurerClaimNo,
+        result: "Rejected",
+      };
+      const next: Claim = {
+        ...liveClaim,
+        submissionHistory: [subEntry, ...(liveClaim.submissionHistory || [])],
+        ...(st ? { currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, liveClaim.status, st.name) } : {}),
+        updatedAt: now,
+      };
+      saveClaim(next);
+      setLiveClaim(next);
+      toast.success("Claim marked rejected");
+    }
+  };
+
   // The two actions that are not fields: Verify eligibility, and Generate final bill
   const renderSectionFooter = (section: OverviewSection): React.ReactNode => {
+    if (section.id === "sec-clm-preauth-us" && liveClaim.region !== "IN") {
+      const codes = (liveClaim.lines || []).map((l) => l.cptCode).filter(Boolean);
+      const matches = findMatchingAuths(
+        liveClaim.clientId || liveClaim.patientId,
+        liveClaim.payer?.id || liveClaim.insuranceId,
+        codes,
+        liveClaim.serviceDate
+      );
+      if (matches.length === 0) return null;
+      return (
+        <div className="space-y-2">
+          <span className="text-[11px] font-semibold text-fg-secondary block">
+            Use existing authorization
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {matches.map((pa) => {
+              const left = Math.max(0, pa.totalUnits - pa.usedUnits);
+              return (
+                <button
+                  key={pa.id}
+                  type="button"
+                  onClick={() => applyReusableAuth(pa)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg cursor-pointer"
+                >
+                  <span className="font-mono font-semibold">{pa.authNumber}</span>
+                  <span className="text-fg-muted">
+                    {left} of {pa.totalUnits} visits left
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
     if (section.id === "sec-clm-insurance") {
       if (effectiveCreateMode || mantraManaged || liveClaim.raisedAt) return null;
       return (
@@ -961,8 +1200,8 @@ export default function ClaimDetailDrawer({
       wfLower.includes("ub-04") || wfLower.includes("ub04") || wfLower.includes("institutional")
         ? ("Institutional" as const)
         : wfLower.includes("ada") || wfLower.includes("dental")
-        ? ("Dental" as const)
-        : ("Professional" as const);
+          ? ("Dental" as const)
+          : ("Professional" as const);
     const first = wf.stages[0];
     if (effectiveCreateMode) { patchClaim({ workflowId: wf.id, formType: nextFormType }); return; }
     const base = getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim;
@@ -1044,8 +1283,8 @@ export default function ClaimDetailDrawer({
               type="button"
               onClick={() => setActiveTab("overview")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "overview"
-                  ? "text-brand-fg font-semibold"
-                  : "text-fg-subtle hover:text-fg-secondary font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -1058,8 +1297,8 @@ export default function ClaimDetailDrawer({
               onClick={() => setActiveTab("payments")}
               data-testid="tab-payments"
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "payments"
-                  ? "text-brand-fg font-semibold"
-                  : "text-fg-subtle hover:text-fg-secondary font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -1070,8 +1309,8 @@ export default function ClaimDetailDrawer({
               type="button"
               onClick={() => setActiveTab("documents")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "documents"
-                  ? "text-brand-fg font-semibold"
-                  : "text-fg-subtle hover:text-fg-secondary font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -1096,6 +1335,17 @@ export default function ClaimDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
+                  {liveClaim.appointmentCancelled && (
+                    <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>Appointment cancelled</span>
+                    </div>
+                  )}
+                  {liveClaim.extra?.us_preauth_decision === "partially_approved" && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-800">
+                      Partially approved
+                    </div>
+                  )}
                   {!effectiveCreateMode && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
                   {!effectiveCreateMode && <NextStepCard claim={liveClaim} payments={payments} stage={currentClaimStage} mantra={mantraManaged} />}
                   <FieldBindContext.Provider value={bindCtxValue}>
@@ -1205,12 +1455,76 @@ export default function ClaimDetailDrawer({
 
         </div>
 
-        {!effectiveCreateMode && (
+        {!effectiveCreateMode && liveClaim.region === "IN" && (
           <ClaimFooter
             claim={liveClaim} mantra={!selfManaged} credits={credits} action={footerAction} busy={stepBusy}
             canExport={claimAccess.canExport} onRun={(id) => runStep(id)} onDownload={downloadForm} onMail={mailForm}
           />
         )}
+        {!effectiveCreateMode && liveClaim.region !== "IN" && (() => {
+          const stId = currentClaimStage?.id || liveClaim.currentStageId || "ins-1";
+          const needAuthMissing = Boolean(liveClaim.preauthNeeded && !liveClaim.priorAuthNumber);
+          const btnCls = "h-9 px-4 rounded-lg border border-line hover:bg-surface-subtle text-fg-secondary text-xs font-semibold transition-colors cursor-pointer";
+          const primCls = "h-9 px-4 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-fg-on-emphasis text-xs font-semibold transition-colors cursor-pointer";
+          return (
+            <div className="flex-shrink-0 bg-surface border-t border-line px-7 py-3 flex items-center justify-between gap-2.5" data-testid="us-claim-footer">
+              <div className="flex items-center gap-2">
+                {claimAccess.canExport && (
+                  <button type="button" onClick={downloadForm} className={btnCls}>
+                    Download CMS-1500
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2.5">
+                {stId === "ins-5" || stId === "ins-cancelled" ? (
+                  <button type="button" onClick={onClose} className={btnCls}>Close</button>
+                ) : stId === "ins-prior-auth" ? (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save</button>
+                    <button type="button" onClick={() => handleUsAction("record_decision")} className={primCls}>Record decision</button>
+                  </>
+                ) : stId === "ins-preauth-approved" ? (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save</button>
+                    <button type="button" onClick={() => handleUsAction("submit")} className={primCls}>Submit claim</button>
+                  </>
+                ) : stId === "ins-preauth-rejected" ? (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save</button>
+                    <button type="button" onClick={() => handleUsAction("send_preauth")} className={primCls}>Fix and resend pre-auth</button>
+                  </>
+                ) : stId === "ins-3" || stId === "ins-4" ? (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save</button>
+                    <button type="button" onClick={() => handleUsAction("mark_rejected")} className={btnCls}>Mark rejected</button>
+                    <button type="button" onClick={() => setActiveTab("payments")} className={primCls}>Record payment</button>
+                  </>
+                ) : stId === "ins-6" ? (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save</button>
+                    <button type="button" onClick={() => handleUsAction("correct_resubmit")} className={primCls}>Correct and resubmit</button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => handleUsAction("save")} className={btnCls}>Save as draft</button>
+                    {liveClaim.preauthNeeded && (
+                      <button type="button" onClick={() => handleUsAction("send_preauth")} className={btnCls}>Send for pre-auth</button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={needAuthMissing}
+                      title={needAuthMissing ? "Pre-auth is needed and there is no authorization number" : undefined}
+                      onClick={() => handleUsAction("submit")}
+                      className={primCls}
+                    >
+                      Submit claim
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })()}
         {effectiveCreateMode && (
           <div className="flex-shrink-0 bg-surface border-t border-line px-7 py-3 flex items-center justify-end gap-2.5" data-testid="claim-create-footer">
             <button

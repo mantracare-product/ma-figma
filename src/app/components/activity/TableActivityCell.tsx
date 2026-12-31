@@ -11,6 +11,7 @@ export interface TableActivityCellProps {
   processId?: string;
   appointmentId?: string;
   invoiceId?: string;
+  claimId?: string;
   defaultAssignee?: string;
   onOpenActivity: () => void;
 }
@@ -85,21 +86,22 @@ export function TableActivityCell({
   processId,
   appointmentId,
   invoiceId,
+  claimId,
   defaultAssignee,
   onOpenActivity,
 }: TableActivityCellProps) {
   const [entries, setEntries] = useState<ActivityEntry[]>(() =>
-    clientId || appointmentId || invoiceId
-      ? getActivity(clientId, processId, { appointmentId, invoiceId })
+    clientId || appointmentId || invoiceId || claimId
+      ? getActivity(clientId, processId, { appointmentId, invoiceId, claimId })
       : []
   );
 
   useEffect(() => {
-    if (!clientId && !appointmentId && !invoiceId) {
+    if (!clientId && !appointmentId && !invoiceId && !claimId) {
       setEntries([]);
       return;
     }
-    setEntries(getActivity(clientId, processId, { appointmentId, invoiceId }));
+    setEntries(getActivity(clientId, processId, { appointmentId, invoiceId, claimId }));
     const unsub = subscribeToActivity(
       clientId,
       (updated) => {
@@ -114,10 +116,10 @@ export function TableActivityCell({
             : updated
         );
       },
-      { appointmentId, invoiceId }
+      { appointmentId, invoiceId, claimId }
     );
     return unsub;
-  }, [clientId, processId, appointmentId, invoiceId]);
+  }, [clientId, processId, appointmentId, invoiceId, claimId]);
 
   const latest = useMemo(() => {
     if (entries.length === 0) return null;

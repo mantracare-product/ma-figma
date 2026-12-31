@@ -80,7 +80,9 @@ export const CLAIM_LISTS: Record<string, Array<[string, string]>> = {
   modifier: [["25", "25"], ["26", "26"], ["50", "50"], ["59", "59"], ["76", "76"], ["77", "77"], ["79", "79"], ["RT", "RT"], ["LT", "LT"], ["TC", "TC"], ["GT", "GT"], ["95", "95"], ["LC", "LC"], ["LD", "LD"], ["RC", "RC"], ["LM", "LM"], ["RI", "RI"], ["E1", "E1"], ["E2", "E2"], ["E3", "E3"], ["E4", "E4"]],
   dateType: [["431", "Start of illness or injury"], ["484", "Last menstrual period"]],
   otherDateType: [["444", "First visit"], ["304", "Latest visit"], ["454", "Initial treatment"], ["453", "Acute episode of a chronic illness"], ["439", "Accident"], ["455", "Last X-ray"], ["471", "Prescription"], ["090", "Care taken over"], ["091", "Care handed over"]],
-  frequency: [["original", "Original"], ["replacement", "Replacement"], ["void", "Void"]],
+  frequency: [["1", "1 - Original"], ["7", "7 - Replacement"], ["8", "8 - Void"]],
+  preauthRequestType: [["new", "New"], ["extension", "Extension"]],
+  preauthDecision: [["approved", "Approved"], ["partially_approved", "Partially approved"], ["rejected", "Rejected"]],
   visitRelatedTo: [["none", "None"], ["work", "Work / Employment"], ["auto", "Car accident"], ["other_accident", "Other accident"]],
   visitType: [["1", "Emergency"], ["2", "Urgent"], ["3", "Elective"], ["4", "Newborn"], ["5", "Trauma"]],
   ubKind: [["condition", "Condition"], ["occurrence", "Occurrence"], ["span", "Occurrence span"], ["value", "Value"]],
@@ -164,7 +166,6 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("service_date", "Service from", "date", { req: "SUBMIT", bind: ["encounters.firstDate", "appointment.date"], rule: US }),
         n("service_date_to", "Service to", "date", { req: "SUBMIT", bind: "encounters.lastDate", rule: US }),
         n("place_of_service", "Place of service", "select", { req: "SUBMIT", bind: "encounters.placeOfService", list: "pos", def: "11", rule: US }),
-        n("prior_auth_number", "Prior authorization no.", "text", { bind: "appointment.priorAuthNumber", rule: US }),
         n("rendering_provider", "Treating doctor", "text", { req: "FIRST", bind: ["encounters.providerName", "appointment.providerName"] }),
         n("rendering_npi", "Doctor NPI", "text", { req: "SUBMIT", bind: "teamMember.npi", rule: US }),
         n("doctor_phone", "Doctor phone", "tel", { req: "PREAUTH", bind: "teamMember.phone", rule: IN, saved: "pd" }),
@@ -196,6 +197,44 @@ export const CLAIM_SPEC: SpecSection[] = [
     ],
   },
   {
+    id: "sec-clm-preauth-us", title: "Pre-auth request", desc: "Request prior authorization before submitting.", rule: US, cols: 1,
+    nodes: [
+      n("preauth_needed", "Pre-auth needed", "yes_no", { def: false }),
+      n("us_preauth_request_type", "Request type", "select", { list: "preauthRequestType", def: "new", rule: is("preauth_needed", true) }),
+      n("us_preauth_diagnoses", "Planned diagnoses (ICD-10)", "table", { rule: is("preauth_needed", true), max: 12, kids: [
+        n("code", "Code", "icd_code", { req: "ROW" }),
+        n("description", "Description", "text", { req: "ROW" }),
+      ] }),
+      n("us_preauth_services", "Planned services", "table", { rule: is("preauth_needed", true), kids: [
+        n("code", "CPT / HCPCS", "cpt_code", { req: "ROW" }),
+        n("modifier", "Modifier", "text"),
+        n("units", "Units / visits", "number", { req: "ROW", def: 1 }),
+      ] }),
+      n("us_preauth_from", "Requested from", "date", { rule: is("preauth_needed", true) }),
+      n("us_preauth_to", "Requested to", "date", { rule: is("preauth_needed", true) }),
+      n("us_preauth_pos", "Place of service", "select", { list: "pos", def: "11", rule: is("preauth_needed", true) }),
+      n("us_preauth_reason", "Clinical reason", "textarea", { rule: is("preauth_needed", true) }),
+      n("us_preauth_docs", "Supporting documents", "file", { rule: is("preauth_needed", true) }),
+      n("us_preauth_estimate", "Estimated amount", "money", { rule: is("preauth_needed", true) }),
+    ],
+  },
+  {
+    id: "sec-clm-preauth-decision", title: "Pre-auth decision", desc: "Payer authorization decision.", rule: and(US, is("preauth_needed", true)), cols: 2,
+    nodes: [
+      n("us_preauth_decision", "Decision", "select", { list: "preauthDecision" }),
+      n("prior_auth_number", "Authorization number", "text"),
+      n("us_preauth_approved_services", "Approved services", "table", { kids: [
+        n("code", "CPT / HCPCS", "cpt_code", { req: "ROW" }),
+        n("units", "Units / visits", "number", { req: "ROW", def: 1 }),
+      ] }),
+      n("us_preauth_valid_from", "Valid from", "date"),
+      n("us_preauth_valid_to", "Valid to", "date"),
+      n("us_preauth_decision_date", "Decision date", "date"),
+      n("us_preauth_decision_reason", "Reason", "textarea"),
+      n("us_preauth_letter", "Payer letter", "file"),
+    ],
+  },
+  {
     id: "sec-clm-coding", title: "Diagnosis and charges", desc: "Why the patient was treated, what was done, and what it cost.", cols: 1,
     nodes: [
       n("diagnoses", "Diagnoses", "table", { req: "FIRST", bind: "encounters.diagnoses", lock: "@firstSentFinal", max: 12, kids: [
@@ -210,7 +249,7 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("side", "Side", "select", { list: "side" }),
         n("date", "Date", "date", { req: "FINAL" }),
       ] }),
-      n("service_lines", "Charges", "table", { req: "SUBMIT", bind: ["encounters.lines", "invoice.lines"], lock: "@firstSentFinal", empty: "Fills in when the final bill is generated", kids: [
+      n("service_lines", "Charges", "table", { req: "SUBMIT", bind: ["encounters.lines"], lock: "@firstSentFinal", empty: "Add charges or fill from encounters", kids: [
         n("date", "Date", "date", { req: "ROW" }),
         n("service", "Service", "text", { req: "ROW" }),
         n("charge_head", "Bill head", "select", { req: "FINAL", list: "billHead", rule: IN }),
@@ -223,10 +262,11 @@ export const CLAIM_SPEC: SpecSection[] = [
         n("tooth_surface", "Surface", "text", { rule: DENT }),
         n("oral_cavity_area", "Area", "text", { rule: DENT }),
         n("units", "Units", "number", { req: "ROW", def: 1 }),
-        n("rate", "Rate", "money", { req: "ROW" }),
+        n("rate", "Unit charge", "money", { req: "ROW" }),
         n("amount", "Amount", "money", { ro: true }),
+        n("expected", "Expected from payer", "text", { ro: true, rule: US }),
       ] }),
-      n("billed_amount", "Total claimed", "money", { req: "FIRST", bind: "calc.totalClaimed", ro: true }),
+      n("billed_amount", "Total charge", "money", { req: "FIRST", bind: "calc.totalClaimed", ro: true }),
     ],
   },
   {

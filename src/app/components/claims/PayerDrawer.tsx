@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Building2 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
-import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
+import MetricCapsuleRow from "../ui/MetricCapsuleRow";
+import TaskStyleSections from "../ui/TaskStyleSections";
+import PayerRatesTab from "./PayerRatesTab";
 import { useFieldRegistry } from "../../context/FieldRegistryContext";
+import { getStoredClaims } from "../../../lib/claimsStore";
 import { saveOrgPayer, newPayerId, type OrgPayer } from "../../../lib/orgPayersStore";
 import { getActiveAdminPayers, useAdminPayers } from "../../../lib/adminPayersStore";
 import { findInsurer, saveInsurerEntry } from "../../../lib/insurerDirectory";
@@ -21,8 +24,26 @@ const toValues = (p: OrgPayer): Record<string, any> => ({
  * Contact details are also saved to the insurer directory, which the claim flow reads.
  */
 export default function PayerDrawer({
-  payer, isOpen, onClose, patients = 0, claims = 0,
-}: { payer: OrgPayer | null; isOpen: boolean; onClose: () => void; patients?: number; claims?: number }) {
+  payer,
+  isOpen,
+  onClose,
+  patients = 0,
+  claims = 0,
+  initialTab = "general",
+  initialName = "",
+  zIndex = 1200,
+  onSaved,
+}: {
+  payer: OrgPayer | null;
+  isOpen: boolean;
+  onClose: () => void;
+  patients?: number;
+  claims?: number;
+  initialTab?: "general" | "rates";
+  initialName?: string;
+  zIndex?: number;
+  onSaved?: (saved: OrgPayer) => void;
+}) {
   const { getAllSections } = useFieldRegistry();
   const adminPayersAll = useAdminPayers();
   const adminPayers = useMemo(() => adminPayersAll.filter((p) => p.active !== false), [adminPayersAll]);
@@ -36,18 +57,22 @@ export default function PayerDrawer({
     }),
     [adminPayers]
   );
-  const blank = (): OrgPayer => ({ id: newPayerId(), name: "", payerId: "", type: "Commercial", region: "US" });
+  const blank = (): OrgPayer => ({ id: newPayerId(), name: initialName || "", payerId: "", type: "Commercial", region: "US" });
+  const [tab, setTab] = useState<"general" | "rates">(initialTab);
   const [values, setValues] = useState<Record<string, any>>(() => toValues(blank()));
   const [draftId, setDraftId] = useState(() => newPayerId());
+  const [savedPayer, setSavedPayer] = useState<OrgPayer | null>(payer);
 
   const sections = useMemo(
-    () => getAllSections("orgPayer").map((s) => ({ id: s.id, title: s.title, description: s.description, fieldKeys: s.fieldKeys, isCustom: s.source !== "system" })) as OverviewSection[],
+    () => getAllSections("orgPayer").map((s) => ({ id: s.id, title: s.title, description: s.description, fieldKeys: s.fieldKeys })),
     [getAllSections],
   );
 
   useEffect(() => {
     if (!isOpen) return;
+    setTab(initialTab);
     setDraftId(newPayerId());
+    setSavedPayer(payer);
     if (!payer) { setValues(toValues(blank())); return; }
     const ins = findInsurer(payer.id, payer.name);
     setValues(toValues({
@@ -57,7 +82,7 @@ export default function PayerDrawer({
       hardCopyRequired: payer.hardCopyRequired ?? ins?.hardCopyRequired,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, payer?.id]);
+  }, [isOpen, payer?.id, initialTab, initialName]);
 
   const set = (k: string, v: any) => {
     if (k === "payer_name") {
@@ -104,42 +129,127 @@ export default function PayerDrawer({
     if (prev || rec.contactEmail || rec.preauthEmail || rec.hardCopyRequired) {
       saveInsurerEntry({ ...(prev || {}), id: prev?.id || rec.id, name: rec.name, claimsEmail: rec.contactEmail || "", preauthEmail: rec.preauthEmail || "", hardCopyRequired: !!rec.hardCopyRequired });
     }
+    setSavedPayer(rec);
+    onSaved?.(rec);
     toast.success(payer ? "Payer saved" : "Payer added");
     onClose();
   };
+
+  const isIndia = values.payer_region === "IN";
+
+  const payerKpis = useMemo(() => {
+    if (!savedPayer) return [];
+    const targetName = savedPayer.name.trim().toLowerCase();
+    const payerClaims = getStoredClaims().filter(
+      (c) =>
+        c.payer?.id === savedPayer.id ||
+        (c.payer?.name || "").trim().toLowerCase() === targetName
+    );
+    const filedCount = payerClaims.length || claims;
+    const approvedCount = payerClaims.filter((c) => {
+      const s = (c.status || "").toLowerCase();
+      return (
+        Boolean((c as any).approvedAt) ||
+        s === "approved" ||
+        s === "paid" ||
+        s === "settled" ||
+        s === "partially paid"
+      );
+    }).length;
+    const approvalRate =
+      payerClaims.length > 0
+        ? `${Math.round((approvedCount / payerClaims.length) * 100)}%`
+        : "0%";
+
+    const paidClaims = payerClaims.filter((c) => Number(c.totalCharge) > 0 && Number(c.amountPaid) > 0);
+    const avgPayingRate =
+      paidClaims.length > 0
+        ? `${Math.round(
+            (paidClaims.reduce((sum, c) => sum + Number(c.amountPaid) / Number(c.totalCharge), 0) /
+              paidClaims.length) *
+              100
+          )}%`
+        : "0%";
+
+    return [
+      { id: "filed", label: "CLAIMS FILED", value: filedCount },
+      { id: "approval", label: "APPROVAL RATE", value: approvalRate },
+      { id: "paying", label: "AVG PAYING RATE", value: avgPayingRate },
+    ];
+  }, [savedPayer, claims]);
 
   return (
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title={payer ? String(values.payer_name || "Payer") : "Add Payer"}
-      subtitle={payer ? `${values.payer_region === "IN" ? "India" : "United States"} · ${values.payer_kind}` : "A company the clinic bills"}
+      title={savedPayer ? String(values.payer_name || "Payer") : "Add Payer"}
+      subtitle={savedPayer ? `${isIndia ? "India" : "United States"} · ${values.payer_kind}` : "A company the clinic bills"}
       icon={<Building2 className="h-4 w-4" />}
-      width="max-w-xl"
-      zIndex={1200}
-      footer={<div className="flex w-full justify-end gap-2.5">
-        <button className={`${btn} border border-line text-fg-secondary`} onClick={onClose}>Cancel</button>
-        <button className={`${btn} bg-primary-600 text-fg-on-emphasis`} data-testid="save-org-payer" onClick={save}>Save Payer</button>
-      </div>}
-    >
-      <div className="space-y-4">
-        {payer && (
-          <div className="grid grid-cols-2 gap-3" data-testid="payer-usage">
-            <div className="rounded-xl border border-line bg-surface p-3"><div className="text-[11px] font-bold uppercase text-fg-tertiary-alt2">Patients</div><div className="font-mono text-lg">{patients}</div></div>
-            <div className="rounded-xl border border-line bg-surface p-3"><div className="text-[11px] font-bold uppercase text-fg-tertiary-alt2">Claims</div><div className="font-mono text-lg">{claims}</div></div>
+      width="max-w-2xl"
+      zIndex={zIndex}
+      tabs={
+        !isIndia ? (
+          <div className="flex items-center gap-6 -mb-2.5">
+            {(
+              [
+                { id: "general", label: "General" },
+                { id: "rates", label: "Rates" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`py-2.5 text-[13px] transition-colors relative cursor-pointer focus:outline-none ${
+                  tab === t.id
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
+                }`}
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                {t.label}
+                {tab === t.id && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
+                )}
+              </button>
+            ))}
           </div>
-        )}
-        <DraggableOverviewSections
-          mode="claim"
-          customFieldsModule="orgPayer"
-          sections={sections}
-          onSectionsChange={() => {}}
-          fieldValues={values}
-          onFieldValueChange={set}
-          fieldOptionsOverride={payerOptionsOverride}
-          columns={1}
-        />
-      </div>
+        ) : undefined
+      }
+      footer={
+        tab === "rates" ? (
+          <div className="flex w-full justify-end">
+            <button className={`${btn} border border-line text-fg-secondary`} onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <div className="flex w-full justify-end gap-2.5">
+            <button className={`${btn} border border-line text-fg-secondary`} onClick={onClose}>Cancel</button>
+            <button className={`${btn} bg-primary-600 text-fg-on-emphasis`} data-testid="save-org-payer" onClick={save}>Save Payer</button>
+          </div>
+        )
+      }
+    >
+      {tab === "rates" && !isIndia ? (
+        <PayerRatesTab orgPayer={savedPayer} zIndex={zIndex} />
+      ) : (
+        <div className="space-y-4">
+          {savedPayer && (
+            <MetricCapsuleRow
+              items={payerKpis}
+              gridClassName="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+              dataTestId="payer-usage"
+            />
+          )}
+          <TaskStyleSections
+            customFieldsModule="orgPayer"
+            sections={sections}
+            fieldValues={values}
+            onFieldValueChange={set}
+            fieldOptionsOverride={payerOptionsOverride}
+            columns={1}
+          />
+        </div>
+      )}
     </DrawerShell>
   );
 }

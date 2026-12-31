@@ -950,13 +950,14 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
       style: "Balanced",
     },
     stages: [
-      { id: "ins-1", name: "Draft & Intake", description: "Patient policy info collected and claim intake prepared", status: "active", color: "#64748B", systemCategory: "draft", stageCategory: "in_progress", isSystemCategoryRequired: true, isInitial: true, stagePosition: "initial" },
-      { id: "ins-2", name: "Coverage Verified", description: "Eligibility, benefits, copay and deductible verified", status: "active", color: "#06B6D4", systemCategory: "verified_coverage", stageCategory: "in_progress", stagePosition: "intermediate" },
-      { id: "ins-prior-auth", name: "Prior auth", description: "Prior authorisation requested from the payer", status: "active", color: "#8B5CF6", systemCategory: "preauth", stageCategory: "in_progress", stagePosition: "intermediate" },
-      { id: "ins-3", name: "Submitted (837P)", description: "Electronic claim submitted to clearinghouse / payer", status: "active", color: "#3B82F6", systemCategory: "submitted", stageCategory: "in_progress", isSystemCategoryRequired: true, stagePosition: "intermediate" },
-      { id: "ins-4", name: "Under Review", description: "Payer adjudication and claims review in progress", status: "active", color: "#F59E0B", systemCategory: "in_review", stageCategory: "in_progress", stagePosition: "intermediate" },
-      { id: "ins-5", name: "Paid & Settled", description: "Claim paid in full and reconciled with billing", status: "active", color: "#10B981", systemCategory: "paid", stageCategory: "success", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
-      { id: "ins-6", name: "Denied", description: "Claim denied or coverage verification failed", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "ins-1", name: "Draft", description: "Being prepared", status: "active", color: "#64748B", systemCategory: "draft", stageCategory: "in_progress", isSystemCategoryRequired: true, isInitial: true, stagePosition: "initial" },
+      { id: "ins-prior-auth", name: "Pre-auth sent", description: "Waiting for the payer", status: "active", color: "#8B5CF6", systemCategory: "preauth", stageCategory: "in_progress", stagePosition: "intermediate" },
+      { id: "ins-preauth-approved", name: "Pre-auth approved", description: "Approved by the payer", status: "active", color: "#06B6D4", systemCategory: "preauth_approved", stageCategory: "in_progress", stagePosition: "intermediate" },
+      { id: "ins-preauth-rejected", name: "Pre-auth rejected", description: "Payer said no", status: "active", color: "#EF4444", systemCategory: "preauth_rejected", stageCategory: "lost", stagePosition: "intermediate" },
+      { id: "ins-3", name: "Claim submitted", description: "Waiting for payment", status: "active", color: "#3B82F6", systemCategory: "submitted", stageCategory: "in_progress", isSystemCategoryRequired: true, stagePosition: "intermediate" },
+      { id: "ins-4", name: "Partially settled", description: "Part paid, balance open", status: "active", color: "#F59E0B", systemCategory: "partially_settled", stageCategory: "in_progress", stagePosition: "intermediate" },
+      { id: "ins-5", name: "Settled", description: "Fully handled", status: "active", color: "#10B981", systemCategory: "paid", stageCategory: "success", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "ins-6", name: "Claim rejected", description: "Payer or clearing house refused the claim", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, stagePosition: "intermediate" },
       { id: "ins-cancelled", name: "Cancelled", description: "Claim cancelled", status: "active", color: "#9CA3AF", systemCategory: "cancelled", stageCategory: "lost", isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
   },
@@ -1585,13 +1586,25 @@ export function getStoredProcesses(): Process[] {
   list = list.filter((p) => p.entityType !== "claim");
   if (list.length !== beforeLen) changed = true;
 
-  // Rename insurance entity process to "Insurance and Claims" and populate in-progress stages if missing
+  // Rename insurance entity process to "Insurance and Claims" and migrate legacy US stages
+  const LEGACY_INSURANCE_STAGE_NAMES = new Set([
+    "draft & intake",
+    "coverage verified",
+    "prior auth",
+    "submitted (837p)",
+    "under review",
+    "paid & settled",
+    "denied",
+  ]);
   list = list.map((p): Process => {
     if (p.entityType === "insurance") {
       const hasInProgress = p.stages.some(
         (s) => s.stageCategory === "in_progress" && !s.isFinalStage && !s.isFinal
       );
-      if (!hasInProgress || p.stages.length <= 3) {
+      const hasLegacyUsStages = p.stages.some((s) =>
+        LEGACY_INSURANCE_STAGE_NAMES.has((s.name || "").trim().toLowerCase())
+      );
+      if (!hasInProgress || p.stages.length <= 3 || hasLegacyUsStages) {
         changed = true;
         return {
           ...p,

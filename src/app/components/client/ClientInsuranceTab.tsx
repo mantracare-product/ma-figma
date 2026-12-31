@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Archive, ShieldCheck } from "lucide-react";
 import PageTopBar from "../layout/PageTopBar";
 import { TableComponent, type TableColumn } from "../ui/TableComponent";
+import TableActivityCell from "../activity/TableActivityCell";
 import { SegmentedStageBar } from "../common/SegmentedStageBar";
 import ClaimDetailDrawer from "../claims/ClaimDetailDrawer";
 import ClientPayerDrawer from "./ClientPayerDrawer";
@@ -13,7 +14,7 @@ import { POPULAR_PAYERS, INDIA_PAYERS, CLAIMS_CHANGED_EVENT, getStoredClaims, cl
 import { ORG_PAYERS_EVENT } from "../../../lib/orgPayersStore";
 import { getAllClaimPayments } from "../../../lib/claimPayments";
 import { claimAmounts } from "../../../lib/claimAmounts";
-import { getClaimWorkflows, workflowOfClaim } from "../../../lib/claimWorkflows";
+import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim } from "../../../lib/claimWorkflows";
 import { fmtDate } from "../../../lib/dateFmt";
 
 /**
@@ -112,6 +113,31 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
     { id: "claimed", header: "Claimed", align: "right", render: (c) => <span className="text-xs font-mono">{claimMoney(c, c.totalCharge)}</span> },
     { id: "received", header: "Received", align: "right", render: (c) => <span className="text-xs font-mono">{claimMoney(c, claimAmounts(c, payments.filter((p) => p.claimId === c.id)).received || c.amountPaid || 0)}</span> },
     { id: "patientPays", header: "Patient pays", align: "right", render: (c) => <span className="text-xs font-mono">{claimMoney(c, c.patientResponsibility ?? claimAmounts(c, []).patientPays)}</span> },
+    {
+      id: "lastActivity",
+      header: "Last Activity",
+      align: "left",
+      render: (c) => (
+        <TableActivityCell
+          clientId={c.clientId || c.patientId || clientId}
+          claimId={c.id}
+          appointmentId={c.appointmentId ? String(c.appointmentId) : undefined}
+          defaultAssignee={isMantraWorkflow(workflowOfClaim(c, workflows)) ? "Mantra" : c.renderingProviderName}
+          onOpenActivity={() => setOpenClaim(c)}
+        />
+      ),
+    },
+    {
+      id: "responsible",
+      header: "Responsible",
+      align: "left",
+      render: (c) => {
+        const label = isMantraWorkflow(workflowOfClaim(c, workflows))
+          ? "Mantra"
+          : c.renderingProviderName || c.renderingProvider || (c as any).responsible || c.billingProviderName || "—";
+        return <span className="whitespace-nowrap text-xs text-fg-secondary">{label}</span>;
+      },
+    },
   ];
 
   const tabBar = (

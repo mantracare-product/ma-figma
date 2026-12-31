@@ -135,17 +135,8 @@ export function getClaimWorkflows(): Process[] {
  */
 export function withUsStages(p: Process): Process {
   if (p.id !== DEFAULT_ENTITY_PROCESSES.insurance.id) return p;
-  const wanted = DEFAULT_ENTITY_PROCESSES.insurance.stages.filter((s) => ["ins-prior-auth", "ins-cancelled"].includes(s.id));
-  const missing = wanted.filter((w) => !p.stages.some((s) => s.id === w.id));
-  if (missing.length === 0) return p;
-  const stages = [...p.stages];
-  for (const m of missing) {
-    if (m.id === "ins-prior-auth") {
-      const at = stages.findIndex((s) => s.systemCategory === "verified_coverage");
-      stages.splice(at >= 0 ? at + 1 : 1, 0, m);
-    } else stages.push(m);
-  }
-  return { ...p, stages };
+  // Always align the default US workflow with the canonical 9 US stages.
+  return { ...p, stages: DEFAULT_ENTITY_PROCESSES.insurance.stages };
 }
 
 const STAGE_FOR_STATUS: Record<string, string> = {
@@ -165,6 +156,7 @@ export function migrateLegacyRaisedClaims() {
   const all = getClaimWorkflows();
   migrateVerifiedStage(all);
   migrateCashlessStages(all);
+  migrateUsClaimStages(all);
   for (const c of getStoredClaims()) {
     if (!c.raisedAt || c.workflowId) continue;
     const wf = defaultWorkflowFor(c.claimType, all);
@@ -231,5 +223,50 @@ export function migrateCashlessStages(all: Process[] = getClaimWorkflows()) {
     if (!st) continue;
     if (st.id === c.currentStageId && c.statusLabel === st.name) continue;
     saveClaim({ ...c, currentStageId: st.id, statusLabel: st.name, status: statusForStage(st, c.status, st.name) });
+  }
+}
+
+const US_STAGE_ID_MAP: Record<string, string> = {
+  "ins-1": "ins-1",
+  "ins-2": "ins-1",
+  "ins-prior-auth": "ins-prior-auth",
+  "ins-3": "ins-3",
+  "ins-4": "ins-3",
+  "ins-5": "ins-5",
+  "ins-6": "ins-6",
+};
+
+const US_STAGE_NAME_MAP: Record<string, string> = {
+  "draft & intake": "ins-1",
+  "coverage verified": "ins-1",
+  "prior auth": "ins-prior-auth",
+  "submitted (837p)": "ins-3",
+  "under review": "ins-3",
+  "paid & settled": "ins-5",
+  "denied": "ins-6",
+};
+
+/** Migrates legacy US claim stages to the unified US stages (Draft, Pre-auth sent, Claim submitted, Settled, Claim rejected). */
+export function migrateUsClaimStages(all: Process[] = getClaimWorkflows()) {
+  const defWf = all.find((p) => p.id === DEFAULT_ENTITY_PROCESSES.insurance.id);
+  if (!defWf) return;
+  for (const c of getStoredClaims()) {
+    if (c.region === "IN") continue;
+    const wf = all.find((p) => p.id === c.workflowId) || defWf;
+    if (wf.id !== DEFAULT_ENTITY_PROCESSES.insurance.id && wf.mode === "mantra") continue;
+    const byId = c.currentStageId ? US_STAGE_ID_MAP[c.currentStageId] : undefined;
+    const byLabel = c.statusLabel ? US_STAGE_NAME_MAP[c.statusLabel.trim().toLowerCase()] : undefined;
+    const targetId = byId || byLabel;
+    if (!targetId) continue;
+    const st = wf.stages.find((s) => s.id === targetId);
+    if (!st) continue;
+    if (c.currentStageId === st.id && c.statusLabel === st.name) continue;
+    saveClaim({
+      ...c,
+      workflowId: wf.id,
+      currentStageId: st.id,
+      statusLabel: st.name,
+      status: statusForStage(st, c.status, st.name),
+    });
   }
 }

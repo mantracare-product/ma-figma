@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ShieldCheck, Eye, RotateCw } from "lucide-react";
+import { ShieldCheck, Eye, RotateCw, AlertTriangle } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import PageTopBar from "../layout/PageTopBar";
 import { TableComponent, type TableColumn } from "../ui/TableComponent";
-import DraggableOverviewSections, { type OverviewSection } from "../profile/DraggableOverviewSections";
+import TaskStyleSections, { type TaskStyleSectionDef } from "../ui/TaskStyleSections";
 import { FieldBindContext, type FieldBindContextValue } from "../fields/FieldBindContext";
 import { useFieldRegistry } from "../../context/FieldRegistryContext";
 import {
@@ -17,14 +17,18 @@ import {
   type ClientInsurance,
 } from "../../../lib/clientInsuranceStore";
 import { INDIA_PAYERS, POPULAR_PAYERS, getStoredClaims } from "../../../lib/claimsStore";
-import { getOrgPayers, ORG_PAYERS_EVENT } from "../../../lib/orgPayersStore";
+import { getOrgPayers, ORG_PAYERS_EVENT, type OrgPayer } from "../../../lib/orgPayersStore";
+import PayerDrawer from "../claims/PayerDrawer";
+import PayerRatesTab from "../claims/PayerRatesTab";
 import { getActiveAdminPayers, ADMIN_PAYERS_EVENT } from "../../../lib/adminPayersStore";
 import {
   ELIGIBILITY_LOGS_CHANGED_EVENT,
   getLogsFor,
   type EligibilityLog,
 } from "../../../lib/eligibilityLogStore";
-import { US_SERVICE_TYPE_OPTIONS } from "../../../lib/eligibilityFormSpec";
+import { IN_PLAN_TYPE_OPTIONS, PLAN_TYPE_OPTIONS, US_SERVICE_TYPE_OPTIONS } from "../../../lib/eligibilityFormSpec";
+import { getStoredClients } from "../../../lib/clientsStore";
+import ContactDetailDrawer from "../contacts/ContactDetailDrawer";
 import { fmtDate } from "../../../lib/dateFmt";
 import { EligibilityResultBadge } from "../eligibility/EligibilityResultBadge";
 
@@ -53,6 +57,7 @@ export function toPayerFieldValues(p: ClientInsurance | null, client: any): Reco
       relationship: "Self",
       subscriber_name: client?.name || "",
       subscriber_dob: client?.dob || client?.dateOfBirth || client?.date_of_birth || "",
+      patient_dob: client?.dob || client?.dateOfBirth || client?.date_of_birth || "",
       eligibility_status: "Not checked",
     };
   }
@@ -189,12 +194,19 @@ export default function ClientPayerDrawer({
   onOpenClaim,
 }: ClientPayerDrawerProps) {
   const { getAllSections, getAllFields } = useFieldRegistry();
-  const [tab, setTab] = useState<"general" | "logs">("general");
+  const [tab, setTab] = useState<"general" | "rates" | "logs">("general");
   const [values, setValues] = useState<Record<string, any>>({});
-  const [sections, setSections] = useState<OverviewSection[]>([]);
+  const [sections, setSections] = useState<TaskStyleSectionDef[]>([]);
   const [missing, setMissing] = useState<string[]>([]);
   const [clash, setClash] = useState<{ next: ClientInsurance; first: ClientInsurance } | null>(null);
   const [logSearch, setLogSearch] = useState("");
+  const [contactDrawerOpen, setContactDrawerOpen] = useState(false);
+  const [orgPayerDrawerState, setOrgPayerDrawerState] = useState<{
+    open: boolean;
+    payer: OrgPayer | null;
+    initialTab: "general" | "rates";
+    initialName?: string;
+  }>({ open: false, payer: null, initialTab: "rates" });
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -215,20 +227,40 @@ export default function ClientPayerDrawer({
     setLogSearch("");
     setValues(toPayerFieldValues(policy, client));
         setSections(
-      getAllSections("payer").map((s) => ({
+      getAllSections("payer")
+        .filter((s) => s.id !== "sec-pay-eligibility")
+        .map((s) => ({
         id: s.id,
         title: s.title,
         description: s.description,
         fieldKeys: s.fieldKeys || [],
         isCustom: s.source !== "system",
         visibleWhen: s.visibleWhen,
-      })) as OverviewSection[]
+      })) as TaskStyleSectionDef[]
     );
   }, [isOpen, policy, client, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const effectiveClient = useMemo(() => {
+    const fresh = getStoredClients().find((c: any) => String(c.id) === String(clientId));
+    return fresh || client;
+  }, [clientId, client, tick]);
+
   const region = useMemo(() => inferPayerRegion(values.payer || policy?.insurerId, "US"), [values.payer, policy?.insurerId]);
+  const needsPatientDob = useMemo(
+    () => !(effectiveClient?.dob || effectiveClient?.dateOfBirth || effectiveClient?.date_of_birth),
+    [effectiveClient?.dob, effectiveClient?.dateOfBirth, effectiveClient?.date_of_birth]
+  );
 
   const orgPayers = useMemo(() => getOrgPayers(), [tick]);
+  const matchedOrgPayer = useMemo(() => {
+    const targetId = policy?.insurerId || values.payer;
+    const targetName = (policy?.insurerName || "").trim().toLowerCase();
+    return (
+      orgPayers.find((p) => p.id === targetId) ||
+      (targetName ? orgPayers.find((p) => p.name.trim().toLowerCase() === targetName) : undefined) ||
+      null
+    );
+  }, [orgPayers, policy?.insurerId, policy?.insurerName, values.payer]);
   const adminPayers = useMemo(() => getActiveAdminPayers(), [tick]);
   const mergedPayers = useMemo(() => {
     const seen = new Set(orgPayers.map((p) => p.name.toLowerCase()));
@@ -247,8 +279,9 @@ export default function ClientPayerDrawer({
     return {
       payer: payerOpts,
       policy_name: policyList.map((name, i) => ({ id: i + 1, label: name, value: name })),
+      plan_type: region === "IN" ? IN_PLAN_TYPE_OPTIONS : PLAN_TYPE_OPTIONS,
     };
-  }, [mergedPayers, values.payer]);
+  }, [mergedPayers, values.payer, region]);
 
   const logs = useMemo(() => {
     if (!policy) return [];
@@ -279,8 +312,8 @@ export default function ClientPayerDrawer({
         next.payer_id = found?.payerId || "";
       }
       if (key === "relationship" && val === "Self") {
-        next.subscriber_name = client?.name || "";
-        next.subscriber_dob = client?.dob || client?.dateOfBirth || client?.date_of_birth || "";
+        next.subscriber_name = effectiveClient?.name || "";
+        next.subscriber_dob = effectiveClient?.dob || effectiveClient?.dateOfBirth || effectiveClient?.date_of_birth || "";
       }
       return next;
     });
@@ -289,23 +322,35 @@ export default function ClientPayerDrawer({
   const validateAndBuild = (): ClientInsurance | null => {
     const fields = getAllFields("payer");
     const req = fields.filter((f) => {
+      if (f.key === "member_id") return region !== "IN";
+      if (f.key === "policy_no") return region === "IN";
+      if (f.key === "patient_dob") return false;
       if (!f.required) return false;
-      if (region === "IN" && f.key === "member_id" && values.policy_no) return false;
       if (f.visibleWhen && f.visibleWhen.some((c) => c.key === "@region" && ((c.op === "eq" && c.value !== region) || (c.op === "neq" && c.value === region)))) {
         return false;
       }
       return true;
     });
     const bad = req.filter((f) => !values[f.key]).map((f) => f.key);
-    if (region === "IN" && !values.member_id && !values.policy_no) {
-      bad.push("policy_no");
-    }
     setMissing(bad);
     if (bad.length) {
       toast.error("Please fill in the required fields");
       return null;
     }
-    return toClientInsuranceRecord(values, clientId, policy);
+    const effectiveValues =
+      values.relationship === "Self"
+        ? {
+            ...values,
+            subscriber_name: effectiveClient?.name || values.subscriber_name || "",
+            subscriber_dob:
+              effectiveClient?.dob ||
+              effectiveClient?.dateOfBirth ||
+              effectiveClient?.date_of_birth ||
+              values.subscriber_dob ||
+              "",
+          }
+        : values;
+    return toClientInsuranceRecord(effectiveValues, clientId, policy);
   };
 
   const commitSave = (next: ClientInsurance, thenVerify = false) => {
@@ -351,7 +396,7 @@ export default function ClientPayerDrawer({
 
   const bindCtx: FieldBindContextValue = useMemo(
     () => ({
-      visibility: { "@region": region, ...values },
+      visibility: { "@region": region, "@needsPatientDob": needsPatientDob, ...values },
       bind: {
         eligibility_status: { readOnly: true },
         eligibility_checked_at: { readOnly: true },
@@ -369,7 +414,7 @@ export default function ClientPayerDrawer({
     [region, values, fieldOptionsOverride]
   );
 
-  const renderSectionFooter = (section: OverviewSection) => {
+  const renderSectionFooter = (section: TaskStyleSectionDef) => {
     if (section.id !== "sec-pay-eligibility") return null;
     return (
       <div className="flex items-center justify-between gap-3 pt-1">
@@ -399,17 +444,7 @@ export default function ClientPayerDrawer({
     {
       id: "checkedOn",
       header: "Checked on",
-      render: (l) => (
-        <div>
-          <div className="text-xs text-fg">{fmtDate(l.checkedAt)}</div>
-          <div className="text-[11px] font-mono text-fg-muted">{l.id}</div>
-        </div>
-      ),
-    },
-    {
-      id: "result",
-      header: "Result",
-      render: (l) => <EligibilityResultBadge status={l.status} />,
+      render: (l) => <span className="text-xs text-fg">{fmtDate(l.checkedAt)}</span>,
     },
     {
       id: "serviceDate",
@@ -442,34 +477,9 @@ export default function ClientPayerDrawer({
       ),
     },
     {
-      id: "how",
-      header: "How",
-      render: (l) => <span className="text-xs">{formatMethodLabel(l)}</span>,
-    },
-    {
       id: "checkedBy",
       header: "Checked by",
       render: (l) => <span className="text-xs">{l.checkedBy || "—"}</span>,
-    },
-    {
-      id: "claim",
-      header: "Claim",
-      render: (l) => {
-        if (!l.claimId) return <span className="text-xs text-fg-muted">—</span>;
-        const label = claimsMap.get(l.claimId) || l.claimId;
-        return (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenClaim?.(l.claimId!);
-            }}
-            className="text-xs font-mono font-semibold text-brand-fg hover:underline cursor-pointer"
-          >
-            {label}
-          </button>
-        );
-      },
     },
   ];
 
@@ -489,6 +499,7 @@ export default function ClientPayerDrawer({
             {(
               [
                 { id: "general", label: "General" },
+                ...(region !== "IN" ? [{ id: "rates" as const, label: "Rates" }] : []),
                 { id: "logs", label: `Eligibility logs (${logs.length})` },
               ] as const
             ).map((t) => (
@@ -512,7 +523,7 @@ export default function ClientPayerDrawer({
           </div>
         }
         footer={
-          tab === "logs" ? (
+          tab === "logs" || tab === "rates" ? (
             <div className="flex items-center justify-end gap-2">
               <Button variant="outline" onClick={onClose}>
                 Close
@@ -542,20 +553,68 @@ export default function ClientPayerDrawer({
       >
         {tab === "general" ? (
           <FieldBindContext.Provider value={bindCtx}>
-            <DraggableOverviewSections
-              mode="claim"
+            {region !== "IN" && needsPatientDob && (
+              <div
+                data-testid="payer-missing-dob-banner"
+                className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[12.5px]"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>Add the date of birth in the patient's details.</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setContactDrawerOpen(true)}
+                  className="shrink-0 bg-white"
+                >
+                  Open patient details
+                </Button>
+              </div>
+            )}
+            <TaskStyleSections
               customFieldsModule="payer"
               columns={2}
+              region={region}
               sections={sections}
-              onSectionsChange={setSections}
               fieldValues={values}
               onFieldValueChange={handleFieldChange}
               highlightRequiredKeys={missing}
               fieldOptionsOverride={fieldOptionsOverride}
+              fieldLabelOverride={region === "IN" ? { member_id: "Member / card ID" } : undefined}
+              fieldRequiredOverride={
+                region === "IN"
+                  ? { member_id: false, policy_no: true }
+                  : { policy_no: false, member_id: true }
+              }
               visibilityContext={bindCtx.visibility}
               renderSectionFooter={renderSectionFooter}
             />
           </FieldBindContext.Provider>
+        ) : tab === "rates" ? (
+          <PayerRatesTab
+            readOnly
+            orgPayer={matchedOrgPayer}
+            missingPayerName={policy?.insurerName}
+            zIndex={zIndex}
+            onEditRates={() =>
+              matchedOrgPayer &&
+              setOrgPayerDrawerState({
+                open: true,
+                payer: matchedOrgPayer,
+                initialTab: "rates",
+              })
+            }
+            onAddToPayerList={() =>
+              setOrgPayerDrawerState({
+                open: true,
+                payer: null,
+                initialTab: "general",
+                initialName: policy?.insurerName || "",
+              })
+            }
+          />
         ) : !policy ? (
           <div className="py-12 text-center text-sm text-fg-muted">
             Save this payer to see its eligibility checks
@@ -566,17 +625,6 @@ export default function ClientPayerDrawer({
               searchQuery={logSearch}
               onSearchChange={setLogSearch}
               searchPlaceholder="Search eligibility logs..."
-              secondaryActions={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleVerifyFromExisting}
-                  data-testid="verify-eligibility-logs-tab"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Verify eligibility
-                </Button>
-              }
             />
             {logs.length === 0 ? (
               <div className="py-12 text-center space-y-3">
@@ -644,6 +692,34 @@ export default function ClientPayerDrawer({
           This patient already has <strong>{clash?.first.insurerName}</strong> as their primary payer for this coverage. Saving will make it secondary.
         </p>
       </Modal>
+
+      {contactDrawerOpen && (
+        <div className="relative" style={{ zIndex: zIndex + 20 }}>
+          <ContactDetailDrawer
+            isOpen
+            clientId={clientId}
+            onClose={() => {
+              setContactDrawerOpen(false);
+              setTick((v) => v + 1);
+            }}
+          />
+        </div>
+      )}
+
+      {orgPayerDrawerState.open && (
+        <PayerDrawer
+          isOpen
+          payer={orgPayerDrawerState.payer}
+          initialTab={orgPayerDrawerState.initialTab}
+          initialName={orgPayerDrawerState.initialName}
+          zIndex={zIndex + 20}
+          onClose={() => {
+            setOrgPayerDrawerState({ open: false, payer: null, initialTab: "rates" });
+            setTick((v) => v + 1);
+          }}
+          onSaved={() => setTick((v) => v + 1)}
+        />
+      )}
     </>
   );
 }

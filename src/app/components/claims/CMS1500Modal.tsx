@@ -269,6 +269,34 @@ export default function CMS1500Modal({ claim, isOpen, onClose }: CMS1500ModalPro
               </div>
             </div>
 
+            {/* Boxes 22 & 23: Resubmission & Prior Authorization */}
+            {(() => {
+              const freq = String(claim.extra?.claim_frequency || "");
+              const isCorrected = freq === "7" || freq === "replacement";
+              const origRef = String(claim.extra?.original_claim_ref || claim.insurerClaimNo || "");
+              const authClean = String(claim.priorAuthNumber || "").replace(/[\s-]/g, "");
+              return (
+                <div className="grid grid-cols-12 border border-line-strong rounded-xs mb-3 text-xs divide-x divide-line-strong">
+                  <div className="col-span-6 p-2">
+                    <span className="text-[9px] font-bold text-danger-fg-600 block">
+                      22. RESUBMISSION CODE / ORIGINAL REF. NO.
+                    </span>
+                    <p className="font-mono font-semibold text-fg-soft mt-0.5">
+                      {isCorrected ? `7 · ${origRef}` : "—"}
+                    </p>
+                  </div>
+                  <div className="col-span-6 p-2">
+                    <span className="text-[9px] font-bold text-danger-fg-600 block">
+                      23. PRIOR AUTHORIZATION NUMBER
+                    </span>
+                    <p className="font-mono font-semibold text-fg-soft mt-0.5">
+                      {authClean || "—"}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Box 24: Service Lines */}
             <div className="border border-line-strong rounded-xs mb-3 overflow-x-auto">
               <div className="bg-danger-50/50 p-1.5 border-b border-line-strong text-[9px] font-bold text-danger-fg-700 uppercase tracking-wider">

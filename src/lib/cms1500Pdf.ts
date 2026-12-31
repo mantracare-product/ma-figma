@@ -112,6 +112,15 @@ export function buildCms1500Pdf(claim: Claim): jsPDF {
   const dx = claim.diagnosisCodes || [];
   row([[ "21. DIAGNOSIS", dx.map((d) => `${d.pointer}. ${d.code}`).join("    "), 12 ]]);
 
+  const freq = String(claim.extra?.claim_frequency || "");
+  const isCorrected = freq === "7" || freq === "replacement";
+  const origRef = String(claim.extra?.original_claim_ref || claim.insurerClaimNo || "");
+  const authClean = String(claim.priorAuthNumber || "").replace(/[\s-]/g, "");
+  row([
+    ["22. RESUBMISSION CODE / ORIGINAL REF. NO.", isCorrected ? `7   ${origRef}` : "", 6],
+    ["23. PRIOR AUTHORIZATION NUMBER", authClean, 6],
+  ]);
+
   heading("Service lines (box 24)");
   const cols = [
     { h: "24A Date", w: 0.16 },

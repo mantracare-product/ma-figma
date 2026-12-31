@@ -1410,7 +1410,9 @@ export default function Settings() {
       status: org.status || "Active",
       users: 1,
       createdDate: "Oct 01, 26, 04:16 PM",
-    }));
+      npi: (org as any).npi || "",
+      customFields: (org as any).customFields || {},
+    } as any));
   }, [organizations]);
 
   const [selectedOrgForDrawer, setSelectedOrgForDrawer] = useState<OrganizationDetail | null>(null);
@@ -1447,7 +1449,9 @@ export default function Settings() {
       location: updated.location,
       locations: updated.locations,
       status: updated.status,
-    });
+      npi: (updated as any).npi,
+      customFields: (updated as any).customFields,
+    } as any);
     setSelectedOrgForDrawer(updated);
   };
 

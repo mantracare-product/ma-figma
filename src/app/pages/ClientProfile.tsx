@@ -3091,7 +3091,9 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                   mode="client"
                   client={client}
                   sections={(() => {
-                    if (!(showAbha || showNewAbha)) return clientSections;
+                    if (!(showAbha || showNewAbha)) {
+                      return clientSections.filter((s) => s.id !== "sec-abha-details");
+                    }
                     const existingAbha = clientSections.find((s) => s.id === "sec-abha-details");
                     const abhaSec = existingAbha || {
                       id: "sec-abha-details",

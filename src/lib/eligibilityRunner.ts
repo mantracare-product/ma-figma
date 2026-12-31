@@ -144,6 +144,9 @@ export interface RunEligibilityCheckInput {
   method: EligibilityMethod;
   serviceDate: string;
   providerId?: string;
+  npiToSend?: "organization" | "provider";
+  npiSent?: string;
+  providerName?: string;
   checkedBy: string;
   request: Record<string, unknown>;
   /** Staff-entered result values when method is "portal" or "phone". */
@@ -337,6 +340,9 @@ export function runEligibilityCheck(input: RunEligibilityCheckInput): RunEligibi
     errorCode,
     creditsUsed,
     checkedBy: input.checkedBy,
+    npiToSend: input.npiToSend,
+    npiSent: input.npiSent,
+    providerName: input.providerName,
   });
 
   // 5. Update payer (only for Active or Inactive; past service date does not replace a check for today or later)
@@ -399,20 +405,10 @@ export function runEligibilityCheck(input: RunEligibilityCheckInput): RunEligibi
       };
 
       if (resultStatus === "active") {
-        const target = !alreadySent ? wf.stages.find((s) => s.systemCategory === "verified_coverage") : undefined;
-        const curIdx = wf.stages.findIndex((s) => s.id === claim.currentStageId);
-        const tgtIdx = target ? wf.stages.findIndex((s) => s.id === target.id) : -1;
-        const canMoveForward = Boolean(target && tgtIdx > curIdx);
+        // Eligibility updates the badge/log only; US claims stay in their current stage.
         nextClaim = {
           ...nextClaim,
           eligibility: { verified: true, at: log.checkedAt, logId: log.id } as any,
-          ...(canMoveForward && target
-            ? {
-                status: statusForStage(target, claim.status),
-                currentStageId: target.id,
-                statusLabel: target.name,
-              }
-            : {}),
         };
       } else if (resultStatus === "inactive") {
         nextClaim = {

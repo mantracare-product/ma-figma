@@ -4,6 +4,7 @@ import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { Modal } from "./ui/Modal";
 import { Tooltip } from "./ui/Tooltip";
+import { InfoTooltip } from "./help/InfoTooltip";
 import {
   Select,
   SelectContent,
@@ -369,6 +370,7 @@ export function TeamMemberDrawer({
   const customTeamMemberSections = useMemo(() => {
     const BUILTIN_SEC_IDS = new Set(["sec-team-basic", "sec-team-custom"]);
     return allTeamMemberSections.filter((s) => {
+      if (s.id === "sec-team-billing") return true;
       if (s.source === "system") return false;
       if (BUILTIN_SEC_IDS.has(s.id)) return false;
       if (s.id.startsWith("sec-team-")) return false;
@@ -379,14 +381,18 @@ export function TeamMemberDrawer({
   }, [allTeamMemberSections, BUILTIN_TEAM_SECTION_TITLES]);
 
   // Registry-backed custom field values for this team member
-  const [customFieldValues, setCustomFieldValues] = useState<Record<string, any>>(() => {
-    return (member as any)?.customFields || {};
-  });
+  const [customFieldValues, setCustomFieldValues] = useState<Record<string, any>>(() => ({
+    ...((member as any)?.customFields || {}),
+    ...((member as any)?.npi ? { npi: (member as any).npi } : {}),
+  }));
+  const [npiError, setNpiError] = useState<string | null>(null);
 
   useEffect(() => {
-    if ((member as any)?.customFields) {
-      setCustomFieldValues((member as any).customFields);
-    }
+    setCustomFieldValues({
+      ...((member as any)?.customFields || {}),
+      ...((member as any)?.npi ? { npi: (member as any).npi } : {}),
+    });
+    setNpiError(null);
   }, [member]);
 
   // Basic Info custom field keys
@@ -1638,6 +1644,7 @@ export function TeamMemberDrawer({
                                     <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
                                       {field.label}
                                     </label>
+                                    {field.helpText && <InfoTooltip content={field.helpText} />}
                                   </div>
                                   <div className="flex items-center gap-1">
                                     <button
@@ -1658,18 +1665,35 @@ export function TeamMemberDrawer({
                                     </button>
                                   </div>
                                 </div>
-                                <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
+                                <div
+                                  className={`relative flex items-center rounded-xl border bg-surface px-3.5 py-2 transition-all ${
+                                    field.key === "npi" && npiError
+                                      ? "border-danger-500 ring-1 ring-danger-500"
+                                      : "border-line hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10"
+                                  }`}
+                                >
                                   <input
                                     type="text"
+                                    inputMode={field.key === "npi" ? "numeric" : undefined}
+                                    maxLength={field.key === "npi" ? 10 : undefined}
                                     value={customFieldValues[field.key] ?? ""}
-                                    onChange={(e) =>
-                                      handleCustomFieldValueChange(field.key, e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                      if (field.key === "npi") {
+                                        const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                        setNpiError(digits && !/^\d{10}$/.test(digits) ? "NPI must be 10 digits" : null);
+                                        handleCustomFieldValueChange(field.key, digits);
+                                        return;
+                                      }
+                                      handleCustomFieldValueChange(field.key, e.target.value);
+                                    }}
                                     className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
-                                    placeholder={`Enter ${field.label.toLowerCase()}...`}
+                                    placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}...`}
                                   />
                                   <Tag className="w-4 h-4 text-fg-subtle" />
                                 </div>
+                                {field.key === "npi" && npiError && (
+                                  <p className="mt-1 text-[11px] text-danger-fg-600">{npiError}</p>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -2453,6 +2477,14 @@ export function TeamMemberDrawer({
                     ? personalInfo.department.split(",").map((s: string) => s.trim()).filter(Boolean)
                     : [];
 
+                const rawNpi = String(customFieldValues.npi ?? "").trim();
+                if (rawNpi && !/^\d{10}$/.test(rawNpi)) {
+                  setNpiError("NPI must be 10 digits");
+                  toast.error("NPI must be 10 digits");
+                  return;
+                }
+                setNpiError(null);
+
                 if (member?.id) {
                   const updatedMemberData = {
                     ...member,
@@ -2468,7 +2500,8 @@ export function TeamMemberDrawer({
                       role: personalInfo.role || "Member",
                     })),
                     status: personalInfo.status,
-                    customFields: customFieldValues,
+                    npi: rawNpi,
+                    customFields: { ...customFieldValues, npi: rawNpi },
                   };
                   try {
                     const all = getStoredTeamMembers();
@@ -2496,7 +2529,8 @@ export function TeamMemberDrawer({
                       role: personalInfo.role || "Member",
                     })),
                     status: personalInfo.status,
-                    customFields: customFieldValues,
+                    npi: rawNpi,
+                    customFields: { ...customFieldValues, npi: rawNpi },
                   });
                 }
                 toast.success("Profile updated successfully");

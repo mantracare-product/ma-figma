@@ -22,6 +22,7 @@ import {
 import { generateId } from "./ids";
 import type { SessionMode } from "./terminology";
 import { getClientPortalSettings } from "./clientPortalSettingsStore";
+import { ensureDraftClaimForAppointment } from "./claimLifecycle";
 
 // ───────────────────────────── session mode rules ─────────────────────────────
 
@@ -571,6 +572,11 @@ export function createBookedAppointment(draft: BookingDraft, opts: { createdBy?:
     { createdBy: opts.createdBy ?? "user", force: opts.force ?? true }
   );
   if (!res.appointment) return { ok: false, error: "The appointment could not be created." };
+  try {
+    ensureDraftClaimForAppointment(res.appointment);
+  } catch {
+    // non-blocking draft claim creation
+  }
   return { ok: true, appointment: res.appointment, invoiceId: res.invoiceId };
 }
 

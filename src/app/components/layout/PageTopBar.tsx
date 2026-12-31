@@ -300,7 +300,7 @@ export function PageTopBar({
 
         {/* ── Middle Search Bar & Advanced Filter Modal Popup ── */}
         {showSearch ? (
-        <div className="flex-1 min-w-[240px] relative" ref={searchContainerRef}>
+        <div className="flex-1 min-w-[120px] relative" ref={searchContainerRef}>
           <div className="relative search-bar-container">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
 

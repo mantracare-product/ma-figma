@@ -23,6 +23,7 @@ import { getClientList } from "./getClientList";
 import { findRoomForAppointment } from "./roomsStore";
 import { getStoredServices } from "./servicesStore";
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
+import { handleAppointmentCancelledForClaims } from "./claimLifecycle";
 
 export function hasAppointmentAutomation(processId?: string): boolean {
   try {
@@ -1233,6 +1234,11 @@ class AppointmentService {
     });
 
     eventBus.emit("appointment.cancelled", "appointment", String(id), updatedAppointment);
+    try {
+      handleAppointmentCancelledForClaims(id);
+    } catch {
+      // non-blocking claim cancellation sync
+    }
 
     // If there is an unpaid linked invoice, void it
     if (existing.invoiceId) {

@@ -1,5 +1,8 @@
 import type { Claim, ClaimServiceLine, ClaimDiagnosisCode } from "./claimsStore";
 import { CLAIM_SPEC, specNode, type SpecNode } from "./claimFormSpec";
+import { findRate } from "./payerRatesStore";
+import { getOrgPayers } from "./orgPayersStore";
+import { getPolicy } from "./clientInsuranceStore";
 
 /**
  * Where each claim form field is saved, and how to read it back.
@@ -28,6 +31,8 @@ export const PROPS: Record<string, Acc> = {
   claim_type: { get: (c) => (c.formType || "Professional").toLowerCase(), set: (v) => ({ formType: FORM_OUT[String(v)] || "Professional" }) },
   claim_policy: prop("insuranceId", (v) => v || undefined),
   secondary_policy: prop("secondaryInsuranceId", (v) => v || undefined),
+  preauth_needed: prop("preauthNeeded", (v) => Boolean(v)),
+  prior_auth_number: prop("priorAuthNumber", (v) => v || undefined),
   client_name: prop("patientName"),
   patient_dob: prop("patientDob"),
   patient_sex: { get: (c) => (c.patientGender ? String(c.patientGender).toLowerCase() : ""), set: (v) => ({ patientGender: cap(v) as Claim["patientGender"] }) },
@@ -80,12 +85,45 @@ export const TABLES: Record<string, TableMap> = {
     write: (rows) => ({ diagnosisCodes: rows.slice(0, 12).map((r, i) => ({ pointer: POINTERS[i], code: r.code || "", description: r.description || "", type: r.dx_type || (i === 0 ? "primary" : "additional") })) }),
   },
   service_lines: {
-    read: (c) => (c.lines || []).map((l) => ({
-      id: l.id, date: l.serviceDate, service: l.description, charge_head: l.chargeHead, code_system: l.codeSystem, code: l.cptCode,
-      modifiers: l.modifiers ?? split(l.modifier), dx_pointers: l.diagnosisPointers ?? split(l.diagnosisPointer),
-      revenue_code: l.revenueCode, tooth_number: l.toothNumber, tooth_surface: l.toothSurface, oral_cavity_area: l.oralArea,
-      units: l.units, rate: l.rate ?? (l.units ? Math.round((l.chargeAmount / l.units) * 100) / 100 : l.chargeAmount), amount: l.chargeAmount,
-    })),
+    read: (c) => {
+      const orgPayers = getOrgPayers();
+      const payerId =
+        c.payer?.id ||
+        orgPayers.find(
+          (p) => p.name.trim().toLowerCase() === (c.payer?.name || "").trim().toLowerCase()
+        )?.id;
+      const pol: any = c.insuranceId ? getPolicy(c.insuranceId) : undefined;
+      const plan = pol?.policyName || pol?.planName || pol?.planType;
+      return (c.lines || []).map((l) => {
+        const mods = l.modifiers ?? split(l.modifier);
+        const units = Math.max(1, Number(l.units) || 1);
+        const matched = findRate(
+          payerId,
+          l.cptCode,
+          mods[0],
+          plan,
+          l.serviceDate || c.serviceDate
+        );
+        return {
+          id: l.id,
+          date: l.serviceDate,
+          service: l.description,
+          charge_head: l.chargeHead,
+          code_system: l.codeSystem,
+          code: l.cptCode,
+          modifiers: mods,
+          dx_pointers: l.diagnosisPointers ?? split(l.diagnosisPointer),
+          revenue_code: l.revenueCode,
+          tooth_number: l.toothNumber,
+          tooth_surface: l.toothSurface,
+          oral_cavity_area: l.oralArea,
+          units: l.units,
+          rate: l.rate ?? (l.units ? Math.round((l.chargeAmount / l.units) * 100) / 100 : l.chargeAmount),
+          amount: l.chargeAmount,
+          expected: matched ? `$${(matched.rate * units).toFixed(2)}` : "No rate",
+        };
+      });
+    },
     write: (rows, c) => {
       const old = new Map((c.lines || []).map((l) => [l.id, l]));
       const lines: ClaimServiceLine[] = rows.map((r, i) => {

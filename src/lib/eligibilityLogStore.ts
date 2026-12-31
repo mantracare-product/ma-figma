@@ -28,6 +28,9 @@ export interface EligibilityLog {
   creditsUsed: number;
   checkedBy: string;
   checkedAt: string;
+  npiToSend?: "organization" | "provider";
+  npiSent?: string;
+  providerName?: string;
 }
 
 const storageKey = () =>
