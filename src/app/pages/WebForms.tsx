@@ -15,6 +15,7 @@ import ShareFormDrawer from "../components/webform/ShareFormDrawer";
 import { ShareClient, ShareLiteralRecipient, ShareChannel, ShareTarget, ShareTargetKind } from "../components/webform/shareTypes";
 import { useClientFields } from "../context/ClientFieldsContext";
 import { appendClientSubmission } from "../../data/submissionsStore";
+import { getActiveAbdmOrgId, resolveMappedAbdmRecordType } from "../../lib/abdm/recordTypesMapping";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import PageHeader from "../components/layout/PageHeader";
@@ -1229,6 +1230,8 @@ export default function WebForms() {
         submittedAt: today,
         status: "completed",
         fields: cleanFields,
+        submittedByRole: "staff",
+        abdmRecordType: resolveMappedAbdmRecordType(getActiveAbdmOrgId(), `form:${form.id}`),
       });
     }
 

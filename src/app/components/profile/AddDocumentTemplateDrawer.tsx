@@ -20,6 +20,15 @@ import {
 } from "../../../lib/documentTemplatesStore";
 import { AdminScopingRulesEditor } from "../../pages/admin/components/AdminScopingRulesEditor";
 import { AdminControlAccordion } from "../../pages/admin/components/AdminControlAccordion";
+import { useAbdm } from "../../../lib/abdm/useAbdm";
+import {
+  ABDM_RECORD_TYPES,
+  findOwnerRecordType,
+  getAbdmRecordTypeMapping,
+  saveAbdmRecordTypeMapping,
+  setTemplateAbdmRecordType,
+  type AbdmRecordType,
+} from "../../../lib/abdm/recordTypesMapping";
 import { isFieldMatchingOrg } from "../../context/FieldRegistryContext";
 import { CreateFieldModal } from "../help/FieldManager";
 import {
@@ -423,9 +432,12 @@ export default function AddDocumentTemplateDrawer({
 
   // Category state
   const [categories, setCategories] = useState<string[]>(getStoredTemplateCategories);
-  const [category, setCategory] = useState<string>("Prescription");
+  const [category, setCategory] = useState<string>("General");
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [categorySearchQuery, setCategorySearchQuery] = useState("");
+  const abdmState = useAbdm();
+  const [linkWithAbha, setLinkWithAbha] = useState(false);
+  const [abhaRecordType, setAbhaRecordType] = useState<AbdmRecordType>("Prescription");
 
   useEffect(() => {
     const handleCatUpdate = () => setCategories(getStoredTemplateCategories());
@@ -448,17 +460,25 @@ export default function AddDocumentTemplateDrawer({
           entities: r.entities || initialTemplate.entities || ["client", "process", "appointment", "invoice"],
         }));
         setScopingRules(rules);
+        const mapped = findOwnerRecordType(
+          getAbdmRecordTypeMapping(abdmState.orgId),
+          `doc:${initialTemplate.id}`
+        );
+        setLinkWithAbha(Boolean(mapped));
+        setAbhaRecordType(mapped || "Prescription");
       } else {
         setTemplateName("");
-        setCategory("Prescription");
+        setCategory("General");
         setTemplateText("");
         setFileName("");
         setRawDocxBase64(undefined);
         setFieldMappings([]);
         setScopingRules([]);
+        setLinkWithAbha(false);
+        setAbhaRecordType("Prescription");
       }
     }
-  }, [isOpen, initialTemplate]);
+  }, [isOpen, initialTemplate, abdmState.orgId]);
 
   // Webform selection state
   const [selectedWebFormId, setSelectedWebFormId] = useState<string>("");
@@ -799,11 +819,14 @@ export default function AddDocumentTemplateDrawer({
       return;
     }
 
+    const effectiveCategory =
+      abdmState.on && linkWithAbha ? abhaRecordType : category.trim() || "General";
+
     const extracted = extractTemplateFields(templateText);
     const newTemplate: DocumentTemplate = {
       id: initialTemplate?.id || `tpl-${Date.now()}`,
       name: templateName.trim(),
-      category: category.trim() || "General",
+      category: effectiveCategory,
       fileName: fileName || `${templateName.trim().toLowerCase().replace(/\s+/g, "_")}.docx`,
       templateText: templateText.trim(),
       extractedFields: extracted,
@@ -816,6 +839,15 @@ export default function AddDocumentTemplateDrawer({
     };
 
     saveDocumentTemplate(newTemplate);
+    if (abdmState.on) {
+      const currentMapping = getAbdmRecordTypeMapping(abdmState.orgId);
+      const nextMapping = setTemplateAbdmRecordType(
+        currentMapping,
+        `doc:${newTemplate.id}`,
+        linkWithAbha ? abhaRecordType : null
+      );
+      saveAbdmRecordTypeMapping(abdmState.orgId, nextMapping);
+    }
     toast.success(`Document Template "${newTemplate.name}" saved!`);
     if (onTemplateCreated) onTemplateCreated(newTemplate);
     onClose();
@@ -1560,6 +1592,69 @@ export default function AddDocumentTemplateDrawer({
             {/* Advance Settings Dropdown Content */}
             {settingsOpen && (
               <div className="p-4 space-y-3.5 border-t border-line bg-surface-subtle/50 animate-in fade-in-50 duration-150">
+                {abdmState.on && (
+                  <div className="border border-line rounded-xl bg-surface p-3.5 space-y-3 shadow-2xs">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          Link with ABHA
+                        </p>
+                        <p className="text-[11px] text-fg-muted">
+                          Map this template to an ABDM Health Information category (updates template category).
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={linkWithAbha}
+                        onClick={() => {
+                          const next = !linkWithAbha;
+                          setLinkWithAbha(next);
+                          if (next) {
+                            const matched = ABDM_RECORD_TYPES.find(
+                              (rt) => rt.toLowerCase() === category.trim().toLowerCase()
+                            );
+                            const nextRt = matched ?? abhaRecordType;
+                            setAbhaRecordType(nextRt);
+                            setCategory(nextRt);
+                          }
+                        }}
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                          linkWithAbha ? "bg-primary" : "bg-line-strong"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                            linkWithAbha ? "translate-x-4.5" : "translate-x-1"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {linkWithAbha && (
+                      <div className="space-y-1 pt-1 border-t border-line-subtle">
+                        <label className="block text-[11px] font-semibold text-fg-secondary">
+                          ABHA Category
+                        </label>
+                        <select
+                          value={abhaRecordType}
+                          onChange={(e) => {
+                            const rt = e.target.value as AbdmRecordType;
+                            setAbhaRecordType(rt);
+                            setCategory(rt);
+                          }}
+                          className="w-full h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-medium text-fg focus:outline-none focus:border-primary"
+                        >
+                          {ABDM_RECORD_TYPES.map((rt) => (
+                            <option key={rt} value={rt}>
+                              {rt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* ── Auto-Numbering Settings (Opens small drawer) ── */}
                 <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">

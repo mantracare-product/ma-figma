@@ -21,9 +21,12 @@ import { Switch } from "./ui/switch";
 import { toast } from "sonner";
 import MemberLocationScheduleTab from "./settings/MemberLocationScheduleTab";
 import SecurityTab from "./settings/SecurityTab";
+import MemberHprDrawer from "./abdm/MemberHprDrawer";
 import { getStoredTeamMembers, saveStoredTeamMembers, TeamMember } from "../../lib/teamStore";
 import { getStoredDepartments } from "../../lib/departmentStore";
 import { useAuth } from "../context/AuthContext";
+import { useOrganization } from "../context/OrganizationContext";
+import { useAbdm } from "../../lib/abdm/useAbdm";
 import {
   useFieldRegistry,
   FieldDefinition,
@@ -101,7 +104,7 @@ export interface TeamMemberDrawerProps {
     [key: string]: any;
   }) | null;
   zIndex?: number;
-  initialTab?: "personal-info" | "calendar" | "availability" | "days-off" | "services" | "security";
+  initialTab?: "personal-info" | "calendar" | "availability" | "days-off" | "services" | "security" | "hpr";
   onSave?: (updated?: any) => void;
 }
 
@@ -182,9 +185,28 @@ export function TeamMemberDrawer({
 }: TeamMemberDrawerProps) {
   // Current user & authentication context for permission gating
   const { user: currentUser } = useAuth();
+  const { activeOrganization } = useOrganization();
+  const { on: abdmHprEnabled } = useAbdm();
+  const [myHprDrawerOpen, setMyHprDrawerOpen] = useState(false);
+  const isOwnProfile =
+    Boolean(
+      currentUser?.id &&
+        member?.id &&
+        String(currentUser.id) === String(member.id)
+    ) ||
+    Boolean(
+      currentUser?.email &&
+        member?.email &&
+        currentUser.email.toLowerCase() === member.email.toLowerCase()
+    ) ||
+    Boolean(
+      currentUser?.name &&
+        member?.name &&
+        currentUser.name.toLowerCase() === member.name.toLowerCase()
+    );
 
   // Tab state
-  const [activeTab, setActiveTab] = useState<"personal-info" | "calendar" | "availability" | "days-off" | "services" | "security">(initialTab);
+  const [activeTab, setActiveTab] = useState<"personal-info" | "calendar" | "availability" | "days-off" | "services" | "security" | "hpr">(initialTab);
 
   // Actions dropdown state
   const [showActionsDropdown, setShowActionsDropdown] = useState(false);
@@ -310,6 +332,7 @@ export function TeamMemberDrawer({
       gender: "Male",
       dateOfBirth: "1990-01-15",
       role: member?.role || "Admin",
+      registrationNumber: member?.registrationNumber || "",
       department: memberDepts.join(", ") || member?.department || "Clinical Operations",
       departments: memberDepts.length > 0 ? memberDepts : ["Clinical Operations"],
       language: "English",
@@ -699,6 +722,7 @@ export function TeamMemberDrawer({
         email: member.email || "",
         phone: member.phone || "",
         role: member.role || prev.role || "Admin",
+        registrationNumber: member.registrationNumber || "",
         department: memberDepts.join(", ") || prev.department || "Clinical Operations",
         departments: memberDepts.length > 0 ? memberDepts : (prev as any).departments || ["Clinical Operations"],
       }));
@@ -885,6 +909,16 @@ export function TeamMemberDrawer({
                             ADMIN
                           </span>
                         )}
+                        {isOwnProfile && abdmHprEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => setMyHprDrawerOpen(true)}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-primary-200 bg-primary-50/60 hover:bg-primary-100/70 text-primary-fg-700 text-[11px] font-semibold cursor-pointer"
+                          >
+                            <Shield className="w-3 h-3 text-primary-fg-600" />
+                            <span>My HPR</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1012,6 +1046,18 @@ export function TeamMemberDrawer({
                     {/* 3. Quick Actions */}
                     <div className="p-4 space-y-2 bg-surface">
                       <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider mb-2">Quick Actions</p>
+
+                      {/* My HPR (signed-in user's own profile only, no ABDM settings access needed) */}
+                      {isOwnProfile && abdmHprEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => setMyHprDrawerOpen(true)}
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary-200 bg-primary-50/50 hover:bg-primary-100/60 text-primary-fg-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                        >
+                          <Shield className="w-3.5 h-3.5 text-primary-fg-600" />
+                          <span>My HPR</span>
+                        </button>
+                      )}
 
                       {/* Reset Password */}
                       <button
@@ -1141,6 +1187,25 @@ export function TeamMemberDrawer({
                             className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
                           />
                           <Phone className="w-4 h-4 text-fg-subtle" />
+                        </div>
+                      </div>
+
+                      {/* Professional registration number */}
+                      <div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <GripVertical className="w-3 h-3 text-fg-faint" />
+                          <label className="text-[11px] font-bold text-fg-tertiary-alt2 uppercase tracking-wider">
+                            PROFESSIONAL REGISTRATION NUMBER
+                          </label>
+                        </div>
+                        <div className="relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10 transition-all">
+                          <input
+                            type="text"
+                            value={personalInfo.registrationNumber}
+                            onChange={(e) => updatePersonalInfo({ registrationNumber: e.target.value })}
+                            placeholder="e.g. MCI-12345"
+                            className="flex-1 text-xs text-fg-soft-alt font-medium bg-transparent border-none outline-none"
+                          />
                         </div>
                       </div>
 
@@ -2395,6 +2460,7 @@ export function TeamMemberDrawer({
                     email: personalInfo.email,
                     phone: personalInfo.phone,
                     role: personalInfo.role,
+                    registrationNumber: personalInfo.registrationNumber.trim(),
                     department: userDepts.join(", ") || personalInfo.department,
                     departments: userDepts,
                     assignedDepartments: userDepts.map((d: string) => ({
@@ -2422,6 +2488,7 @@ export function TeamMemberDrawer({
                     email: personalInfo.email,
                     phone: personalInfo.phone,
                     role: personalInfo.role,
+                    registrationNumber: personalInfo.registrationNumber.trim(),
                     department: userDepts.join(", ") || personalInfo.department,
                     departments: userDepts,
                     assignedDepartments: userDepts.map((d: string) => ({
@@ -2521,6 +2588,17 @@ export function TeamMemberDrawer({
           />
         )}
       </Drawer>
+
+      {isOwnProfile && abdmHprEnabled && (
+        <MemberHprDrawer
+          isOpen={myHprDrawerOpen}
+          onClose={() => setMyHprDrawerOpen(false)}
+          orgId={activeOrganization?.id || ""}
+          initialMemberId={String(member?.id ?? "")}
+          selfOnly={true}
+          zIndex={zIndex + 20}
+        />
+      )}
     </>
   );
 }

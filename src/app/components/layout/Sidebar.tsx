@@ -62,6 +62,7 @@ import { useSidebar } from "../../context/SidebarContext";
 import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
+import { ListOrdered } from "lucide-react";
 import AddToSidebarModal from "./AddToSidebarModal";
 import { getWorkspaceFeatureGate, FeatureGateResult } from "../../../lib/featureGating";
 import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
@@ -509,7 +510,7 @@ export default function Sidebar() {
 
   // Dynamic sections mapped from config (Settings is now a dedicated single-page button above User Profile)
   const sections = React.useMemo(() => {
-    return config.sections
+    const mapped = config.sections
       .filter((sec) => sec.id !== "settings")
       .map((sec) => {
         const rawItems = sec.items.filter((item) => item.visible && item.id !== "settings-security");
@@ -529,6 +530,7 @@ export default function Sidebar() {
         };
       })
       .filter((sec) => sec.items.length > 0);
+    return mapped;
   }, [config]);
 
   // Collapsed mode items: all items marked visible AND featured (excluding settings)

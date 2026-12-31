@@ -193,6 +193,22 @@ export default function IntegrationLogo({
     );
   }
 
+  if (id === "abdm") {
+    return (
+      <div
+        className={`${boxSize} shrink-0 bg-surface border border-line flex items-center justify-center shadow-2xs ${className}`}
+      >
+        <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
+          <path d="M24 4L8 10.5V22c0 10.6 6.8 20.1 16 22.8 9.2-2.7 16-12.2 16-22.8V10.5L24 4z" fill="#0F766E" />
+          <path d="M24 8.5l12 4.8V22c0 8.2-5 15.6-12 18.1V8.5z" fill="#1D4ED8" opacity="0.85" />
+          <rect x="21.5" y="15" width="5" height="16" rx="1.5" fill="#FFFFFF" />
+          <rect x="16" y="20.5" width="16" height="5" rx="1.5" fill="#FFFFFF" />
+          <circle cx="24" cy="12" r="2.2" fill="#F97316" />
+        </svg>
+      </div>
+    );
+  }
+
   if (id === "imap") {
     return (
       <div

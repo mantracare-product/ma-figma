@@ -10,6 +10,7 @@ const HERO_CATEGORY_DESCRIPTIONS: Record<Exclude<MarketplaceCategoryId, "all">, 
   crm: "Leads, contacts and deals",
   marketing: "WhatsApp, Facebook, Instagram, SMS & Email",
   "ad-marketing": "Facebook, Instagram and Google Ads lead forms",
+  "medical-compliances": "National health registries and ABDM",
 };
 
 interface GettingStartedHeroProps {

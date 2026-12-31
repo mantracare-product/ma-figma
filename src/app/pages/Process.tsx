@@ -1290,7 +1290,12 @@ export default function Process() {
   const entityModes = useMemo(() => {
     return ENTITY_TABS.map((tab) => {
       const Icon = tab.icon;
-      const count = processes.filter((p) => (p.entityType || "client") === tab.id).length;
+      const count = processes.filter(
+        (p) =>
+          (p.entityType || "client") === tab.id &&
+          p.permissions?.canHide !== false &&
+          isProcessMatchingOrg(p, organization)
+      ).length;
       return {
         id: tab.id,
         label: tab.label,
@@ -1298,7 +1303,7 @@ export default function Process() {
         badge: (tab.id === "client" || tab.id === "appointment") && count > 1 ? count : undefined,
       };
     });
-  }, [processes]);
+  }, [processes, organization]);
 
   const handleEntityModeChange = (modeId: string) => {
     const nextEntity = modeId as EntityType;
@@ -3770,14 +3775,22 @@ export default function Process() {
               >
                 <span>{ENTITY_TABS.find((t) => t.id === selectedEntity)?.label || "Processes"}</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-primary-50 text-primary-fg-600 border border-primary-200">
-                  {processes.filter((p) => (p.entityType || "client") === selectedEntity).length}
+                  {clientVisibleProcesses.length}
                 </span>
                 <ChevronDown className={`w-3.5 h-3.5 text-fg-muted-alt transition-transform ${showEntityDropdown ? "rotate-180" : ""}`} />
               </button>
               {showEntityDropdown && (
                 <div className="absolute left-0 top-full mt-1 w-52 bg-surface border border-border rounded-xl shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                   {ENTITY_TABS.map((tab) => {
-                    const count = processes.filter((p) => (p.entityType || "client") === tab.id).length;
+                    const count =
+                      tab.id === selectedEntity
+                        ? clientVisibleProcesses.length
+                        : processes.filter(
+                            (p) =>
+                              (p.entityType || "client") === tab.id &&
+                              p.permissions?.canHide !== false &&
+                              isProcessMatchingOrg(p, organization)
+                          ).length;
                     const isSelected = selectedEntity === tab.id;
                     const Icon = tab.icon;
                     return (

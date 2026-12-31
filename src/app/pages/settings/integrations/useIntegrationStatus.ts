@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { isVideoProviderId, isVideoProviderConnected, VIDEO_MEETINGS_EVENT } from "../../../../lib/videoMeetingsStore";
 import { AD_LEAD_SOURCES_EVENT, getAdLeadStateForOrg } from "../../../../lib/adLeadSourcesStore";
+import { abdm } from "../../../../lib/abdm";
 import {
   INTEGRATIONS_REGISTRY,
   getStoredIntegrationConfig,
@@ -11,7 +12,7 @@ export interface IntegrationListItem {
   id: string;
   name: string;
   description: string;
-  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing";
+  category: "ehr" | "crm" | "telephony" | "video-meetings" | "mailbox" | "sms" | "marketing" | "ad-marketing" | "medical-compliances";
   connected: boolean;
   credentials?: Record<string, any>;
 }
@@ -19,13 +20,25 @@ export interface IntegrationListItem {
 export function useIntegrationStatus(integrations: IntegrationListItem[]) {
   const [revision, setRevision] = useState(0);
 
+  const [abdmConnected, setAbdmConnected] = useState(false);
+
   useEffect(() => {
-    const onUpdated = () => setRevision((r) => r + 1);
+    const checkAbdm = () => {
+      const orgId = localStorage.getItem("mantra_active_org_id_v1") || "demo";
+      abdm.getSettings(orgId).then((s) => setAbdmConnected(Boolean(s?.enabled))).catch(() => {});
+    };
+    checkAbdm();
+    const unsubAbdm = abdm.subscribe(checkAbdm);
+    const onUpdated = () => {
+      setRevision((r) => r + 1);
+      checkAbdm();
+    };
     window.addEventListener("mantra:integration_updated", onUpdated);
     window.addEventListener("storage", onUpdated);
     window.addEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
     window.addEventListener(AD_LEAD_SOURCES_EVENT, onUpdated);
     return () => {
+      unsubAbdm();
       window.removeEventListener(AD_LEAD_SOURCES_EVENT, onUpdated);
       window.removeEventListener(VIDEO_MEETINGS_EVENT, onUpdated);
       window.removeEventListener("mantra:integration_updated", onUpdated);
@@ -42,6 +55,10 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
     const hasGoogleConnected = (adState.googleAccounts || []).some((a) => a.status === "connected");
 
     for (const item of integrations) {
+      if (item.id === "abdm") {
+        map[item.id] = { connected: abdmConnected, storedConfig: null };
+        continue;
+      }
       if (item.id === "facebook-leads" || item.id === "instagram-leads") {
         const hasSource = adState.sources.some((s) => s.platform === "facebook" || s.platform === "instagram");
         map[item.id] = { connected: hasMetaConnected || hasSource, storedConfig: null };
@@ -76,7 +93,7 @@ export function useIntegrationStatus(integrations: IntegrationListItem[]) {
       }
     }
     return map;
-  }, [integrations, revision]);
+  }, [integrations, revision, abdmConnected]);
 
   return { statusMap, revision };
 }

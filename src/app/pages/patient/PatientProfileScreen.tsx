@@ -24,6 +24,10 @@ import {
 import { toast } from "sonner";
 import { Client, getStoredClients, saveStoredClients } from "../../../lib/clientsStore";
 import { useOrganization } from "../../context/OrganizationContext";
+import { useAbdm } from "../../../lib/abdm/useAbdm";
+import { useAbhaLink } from "../../components/abdm/AbhaSection";
+import PortalAbhaSection from "../../components/abdm/PortalAbhaSection";
+import { GENDER_LABEL } from "../../../lib/abdm";
 
 interface PortalContext {
   activeClient: Client;
@@ -39,6 +43,9 @@ export default function PatientProfileScreen() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<ProfileTab>("personal");
+  const abdmState = useAbdm();
+  // Name, gender and date of birth come from ABHA once linked, so the portal cannot edit them.
+  const abhaLink = useAbhaLink(abdmState.on, abdmState.orgId, activeClient?.id);
 
   // Form State initialized from activeClient
   const [formData, setFormData] = useState({
@@ -122,11 +129,11 @@ export default function PatientProfileScreen() {
       c.id === activeClient.id
         ? {
             ...c,
-            name: formData.name.trim(),
+            name: abhaLink ? c.name : formData.name.trim(),
             email: formData.email.trim(),
             phone: formData.phone.trim(),
-            gender: formData.gender,
-            birthDate: formData.birthDate,
+            gender: abhaLink ? c.gender : formData.gender,
+            birthDate: abhaLink ? c.birthDate : formData.birthDate,
             emergencyContactName: formData.emergencyContactName,
             emergencyContactPhone: formData.emergencyContactPhone,
             language: formData.language,
@@ -303,6 +310,8 @@ export default function PatientProfileScreen() {
             </button>
           </div>
 
+          {abdmState.on && <PortalAbhaSection orgId={abdmState.orgId} link={abhaLink} />}
+
           {/* Tab 1: Personal Details */}
           {activeTab === "personal" && (
             <form
@@ -316,6 +325,7 @@ export default function PatientProfileScreen() {
                   <input
                     type="text"
                     value={formData.name}
+                    readOnly={!!abhaLink}
                     onChange={(e) => handleInputChange("name", e.target.value)}
                     required
                     className="w-full pl-10 pr-4 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
@@ -360,7 +370,8 @@ export default function PatientProfileScreen() {
                     <Calendar className="w-4 h-4 text-fg-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="date"
-                      value={formData.birthDate}
+                      value={abhaLink ? abhaLink.profile.dateOfBirth : formData.birthDate}
+                      readOnly={!!abhaLink}
                       onChange={(e) => handleInputChange("birthDate", e.target.value)}
                       className="w-full pl-10 pr-4 py-2 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                     />
@@ -370,7 +381,8 @@ export default function PatientProfileScreen() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-fg-secondary">Gender</label>
                   <select
-                    value={formData.gender}
+                    value={abhaLink ? GENDER_LABEL[abhaLink.profile.gender] : formData.gender}
+                    disabled={!!abhaLink}
                     onChange={(e) => handleInputChange("gender", e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-surface-subtle border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer"
                   >

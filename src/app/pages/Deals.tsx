@@ -34,7 +34,7 @@ import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { getStagesForProcess } from "../components/ui/ProcessStageSelect";
-import { getStoredProcesses, Process, PROCESS_STORE_EVENT } from "../../lib/useProcessStore";
+import { getStoredProcesses, isProcessMatchingOrg, Process, PROCESS_STORE_EVENT } from "../../lib/useProcessStore";
 import RequiredFieldsModal from "../components/deals/RequiredFieldsModal";
 import { getStoredClients, saveStoredClients, CLIENTS_STORE_EVENT } from "../../lib/clientsStore";
 import { CHEVRON_PALETTE } from "../components/common/ChevronStageRibbon";
@@ -307,6 +307,38 @@ export default function Deals() {
   const navigate = useNavigate();
   const entityType = "deals";
   const entityLabel = "deals";
+  // Memoized O(1) client lookup maps (avoids parsing localStorage per table row)
+  const [clientsList, setClientsList] = useState<Client[]>(() => getStoredClients());
+  useEffect(() => {
+    const syncClients = () => {
+      try {
+        setClientsList(getStoredClients());
+      } catch {}
+    };
+    window.addEventListener(CLIENTS_STORE_EVENT, syncClients);
+    window.addEventListener("organizationChanged", syncClients);
+    window.addEventListener("mantra_organization_changed", syncClients);
+    return () => {
+      window.removeEventListener(CLIENTS_STORE_EVENT, syncClients);
+      window.removeEventListener("organizationChanged", syncClients);
+      window.removeEventListener("mantra_organization_changed", syncClients);
+    };
+  }, []);
+
+  const clientsById = useMemo(
+    () => new Map(clientsList.map((c) => [c.id, c])),
+    [clientsList]
+  );
+  const clientsByName = useMemo(
+    () => new Map(clientsList.map((c) => [(c.name || "").toLowerCase(), c])),
+    [clientsList]
+  );
+  const getClientIdByName = (name: string): string =>
+    clientsByName.get((name || "").toLowerCase())?.id ?? "CL-001";
+  const getClientObj = (clientId?: string, clientName?: string): Client | undefined =>
+    (clientId ? clientsById.get(clientId) : undefined) ??
+    (clientName ? clientsByName.get(clientName.toLowerCase()) : undefined);
+
   // Ensure all call logs have process field
   const [callLogs, setCallLogs] = useState<CallLog[]>(() => {
     return getStoredCallLogs().map(log => ({
@@ -353,6 +385,8 @@ export default function Deals() {
 
     return () => {
       window.removeEventListener(PROCESS_LOGS_STORE_EVENT, handler);
+      window.removeEventListener(CLIENTS_STORE_EVENT, handler);
+      window.removeEventListener("deals_updated", handler);
       window.removeEventListener("organizationChanged", handler);
       window.removeEventListener("mantra_organization_changed", handler);
       window.removeEventListener("storage", handler);
@@ -761,19 +795,19 @@ export default function Deals() {
     notes: false,
   });
 
-  // Processes belonging to the "Processes" (client) entity
+  // Processes belonging to the "Processes" (client) entity, filtered by active organization
   const clientProcesses = useMemo(() => {
-    return storedProcesses.filter((p) => !p.entityType || p.entityType === "client");
-  }, [storedProcesses]);
+    return storedProcesses.filter(
+      (p) =>
+        (!p.entityType || p.entityType === "client") &&
+        p.permissions?.canHide !== false &&
+        isProcessMatchingOrg(p, activeOrganization)
+    );
+  }, [storedProcesses, activeOrganization]);
 
   // Available processes dynamically populated from all processes built in this entity
   const availableProcesses = useMemo(() => {
-    const fromStore = clientProcesses.map((p) => p.name).filter(Boolean);
-    const defaults = [
-      "Client Intake",
-      "Client Reactivation"
-    ];
-    return Array.from(new Set([...fromStore, ...defaults]));
+    return Array.from(new Set(clientProcesses.map((p) => p.name).filter(Boolean)));
   }, [clientProcesses]);
 
   // Synchronize process filter with URL search params whenever location.search changes

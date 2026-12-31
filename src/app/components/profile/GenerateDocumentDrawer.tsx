@@ -17,6 +17,16 @@ import {
   saveClientDocument,
   getStoredClientDocuments,
 } from "../../../lib/clientDocumentsStore";
+import {
+  linkDocumentToAbha,
+  getAbdmLinkSimMode,
+  setAbdmLinkSimMode,
+  type AbdmLinkSimMode,
+} from "../../../lib/abdm/m2Linking";
+import { useAbdm } from "../../../lib/abdm/useAbdm";
+import { abdm } from "../../../lib/abdm";
+import { DEFAULT_ENTITY_PROCESSES } from "../../../lib/useProcessStore";
+import { appointmentService } from "../../../lib/appointmentService";
 import { loadClientSubmissions, ClientFormSubmission } from "../../../data/submissionsStore";
 import { getScribeSessions, ScribeSession } from "../../../lib/scribeSessionStore";
 import { generateClientPdf } from "../../../lib/pdfGenerator";
@@ -45,10 +55,12 @@ export interface GenerateDocumentDrawerProps {
   onDocumentGenerated?: (doc: StoredClientDocument) => void;
   entityType?: "client" | "process" | "appointment" | "invoice" | "claim";
   entityId?: string;
+  appointmentId?: string | number;
   invoiceData?: any;
   claimData?: any;
   previewDoc?: StoredClientDocument | null;
   isReadOnly?: boolean;
+  isExternalReadOnly?: boolean;
   onToggleStatus?: (docId: string) => void;
 }
 
@@ -422,10 +434,12 @@ export default function GenerateDocumentDrawer({
   onDocumentGenerated,
   entityType,
   entityId,
+  appointmentId,
   invoiceData,
   claimData,
   previewDoc = null,
   isReadOnly = false,
+  isExternalReadOnly = false,
   onToggleStatus,
 }: GenerateDocumentDrawerProps) {
   const [templates, setTemplates] = useState<DocumentTemplate[]>(getStoredDocumentTemplates);
@@ -446,6 +460,19 @@ export default function GenerateDocumentDrawer({
 
   // Loading state when generating document
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
+  const [devAbhaSimMode, setDevAbhaSimMode] = useState<AbdmLinkSimMode>(() => getAbdmLinkSimMode());
+  const abdmState = useAbdm();
+  const [linkedAbhaAddr, setLinkedAbhaAddr] = useState("");
+  useEffect(() => {
+    if (!abdmState.on || !client?.id) {
+      setLinkedAbhaAddr("");
+      return;
+    }
+    abdm.listLinks(abdmState.orgId).then((links) => {
+      const found = links.find((l) => String(l.patientId) === String(client.id));
+      setLinkedAbhaAddr(found?.preferredAddress || found?.addresses?.[0] || "");
+    }).catch(() => { });
+  }, [abdmState.on, abdmState.orgId, client?.id]);
   const [isSaving, setIsSaving] = useState(false);
 
   // Field Values Map (key -> editable value)
@@ -779,10 +806,32 @@ export default function GenerateDocumentDrawer({
         initialText = initialText.replace(new RegExp(`«\\s*${esc}\\s*»`, "gi"), v);
       });
 
+      const resolvedApptId =
+        appointmentId ?? (entityType === "appointment" ? entityId : undefined);
+      const appt = resolvedApptId
+        ? appointmentService.getAppointmentById(resolvedApptId)
+        : undefined;
+      const abhaEval = linkDocumentToAbha({
+        orgId: abdmState.orgId,
+        documentId: docId,
+        patientId: String(client.id),
+        hasAppointment: Boolean(appt),
+        appointmentId: appt ? String(appt.id) : undefined,
+        appointmentDate: appt?.date,
+        appointmentTime: appt?.time,
+        appointmentProcessId: appt ? (appt.processId || DEFAULT_ENTITY_PROCESSES.appointment.id) : undefined,
+        appointmentProcessName: (appt as any)?.processName,
+        templateKey: `doc:${tpl.id}`,
+        patientAbhaAddress: linkedAbhaAddr || (client as any).abhaAddress,
+        patientMobile: client.phone,
+        simMode: devAbhaSimMode,
+      });
+
       const newDoc: StoredClientDocument = {
         id: docId,
         clientId: client.id,
         invoiceId: entityType === "invoice" ? entityId : undefined,
+        appointmentId: appt ? String(appt.id) : undefined,
         entityId,
         entityType,
         name: `${baseName}.pdf`,
@@ -798,6 +847,14 @@ export default function GenerateDocumentDrawer({
         generatedContent: initialText,
         fieldValues: resolvedVals,
         rawDocxBase64: tpl.rawDocxBase64,
+        abdmEligible: abhaEval.abdmEligible,
+        abdmIneligibleReason: abhaEval.abdmIneligibleReason,
+        abdmRecordType: abhaEval.abdmRecordType,
+        abdmLinkStatus: abhaEval.abdmLinkStatus,
+        abdmLinkError: abhaEval.abdmLinkError,
+        abdmVisitId: abhaEval.abdmVisitId,
+        abdmVisitName: abhaEval.abdmVisitName,
+        abdmRecordUpdate: abhaEval.abdmRecordUpdate,
       };
 
       saveClientDocument(newDoc);
@@ -830,8 +887,8 @@ export default function GenerateDocumentDrawer({
           fieldValues[m.templateField] !== undefined
             ? fieldValues[m.templateField]
             : fieldValues[m.mappedFieldKey] !== undefined
-            ? fieldValues[m.mappedFieldKey]
-            : "";
+              ? fieldValues[m.mappedFieldKey]
+              : "";
         const escaped = m.templateField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         text = text.replace(new RegExp(`\\{\\{\\s*${escaped}\\s*\\}\\}`, "gi"), val);
         text = text.replace(new RegExp(`\\{\\s*${escaped}\\s*\\}`, "gi"), val);
@@ -965,10 +1022,32 @@ export default function GenerateDocumentDrawer({
         const pdfResult = await generateClientPdf(selectedTemplate, renderedText, client);
         const blobUrl = URL.createObjectURL(pdfResult.blob);
 
+        const resolvedApptId =
+          appointmentId ?? (entityType === "appointment" ? entityId : undefined);
+        const appt = resolvedApptId
+          ? appointmentService.getAppointmentById(resolvedApptId)
+          : undefined;
+        const abhaEval = linkDocumentToAbha({
+          orgId: abdmState.orgId,
+          documentId: docId,
+          patientId: String(client.id),
+          hasAppointment: Boolean(appt),
+          appointmentId: appt ? String(appt.id) : undefined,
+          appointmentDate: appt?.date,
+          appointmentTime: appt?.time,
+          appointmentProcessId: appt ? (appt.processId || DEFAULT_ENTITY_PROCESSES.appointment.id) : undefined,
+          appointmentProcessName: (appt as any)?.processName,
+          templateKey: `doc:${selectedTemplate.id}`,
+          patientAbhaAddress: linkedAbhaAddr || (client as any).abhaAddress,
+          patientMobile: client.phone,
+          simMode: devAbhaSimMode,
+        });
+
         const newDoc: StoredClientDocument = {
           id: docId,
           clientId: client.id,
           invoiceId: entityType === "invoice" ? entityId : undefined,
+          appointmentId: appt ? String(appt.id) : undefined,
           entityId,
           entityType,
           name: `${baseName}.pdf`,
@@ -986,6 +1065,14 @@ export default function GenerateDocumentDrawer({
           rawDocxBase64: selectedTemplate.rawDocxBase64,
           pdfBase64: pdfResult.base64,
           pdfBlobUrl: blobUrl,
+          abdmEligible: abhaEval.abdmEligible,
+          abdmIneligibleReason: abhaEval.abdmIneligibleReason,
+          abdmRecordType: abhaEval.abdmRecordType,
+          abdmLinkStatus: abhaEval.abdmLinkStatus,
+          abdmLinkError: abhaEval.abdmLinkError,
+          abdmVisitId: abhaEval.abdmVisitId,
+          abdmVisitName: abhaEval.abdmVisitName,
+          abdmRecordUpdate: abhaEval.abdmRecordUpdate,
         };
 
         saveClientDocument(newDoc);
@@ -1022,10 +1109,32 @@ export default function GenerateDocumentDrawer({
           downloadAsWordDoc(`${baseName}.docx`, renderedText);
         }
 
+        const resolvedApptId =
+          appointmentId ?? (entityType === "appointment" ? entityId : undefined);
+        const appt = resolvedApptId
+          ? appointmentService.getAppointmentById(resolvedApptId)
+          : undefined;
+        const abhaEval = linkDocumentToAbha({
+          orgId: abdmState.orgId,
+          documentId: docId,
+          patientId: String(client.id),
+          hasAppointment: Boolean(appt),
+          appointmentId: appt ? String(appt.id) : undefined,
+          appointmentDate: appt?.date,
+          appointmentTime: appt?.time,
+          appointmentProcessId: appt ? (appt.processId || DEFAULT_ENTITY_PROCESSES.appointment.id) : undefined,
+          appointmentProcessName: (appt as any)?.processName,
+          templateKey: `doc:${selectedTemplate.id}`,
+          patientAbhaAddress: linkedAbhaAddr || (client as any).abhaAddress,
+          patientMobile: client.phone,
+          simMode: devAbhaSimMode,
+        });
+
         const newDoc: StoredClientDocument = {
           id: docId,
           clientId: client.id,
           invoiceId: entityType === "invoice" ? entityId : undefined,
+          appointmentId: appt ? String(appt.id) : undefined,
           entityId,
           entityType,
           name: `${baseName}.docx`,
@@ -1041,6 +1150,14 @@ export default function GenerateDocumentDrawer({
           generatedContent: renderedText,
           fieldValues,
           rawDocxBase64: selectedTemplate.rawDocxBase64,
+          abdmEligible: abhaEval.abdmEligible,
+          abdmIneligibleReason: abhaEval.abdmIneligibleReason,
+          abdmRecordType: abhaEval.abdmRecordType,
+          abdmLinkStatus: abhaEval.abdmLinkStatus,
+          abdmLinkError: abhaEval.abdmLinkError,
+          abdmVisitId: abhaEval.abdmVisitId,
+          abdmVisitName: abhaEval.abdmVisitName,
+          abdmRecordUpdate: abhaEval.abdmRecordUpdate,
         };
 
         saveClientDocument(newDoc);
@@ -1196,8 +1313,8 @@ export default function GenerateDocumentDrawer({
           isReadOnly
             ? "Preview generated document, view field values, print or download as PDF / DOCX"
             : selectedTemplate
-            ? "Preview generated document, edit field values, print or download as PDF / DOCX"
-            : "Select a document template to populate with client data"
+              ? "Preview generated document, edit field values, print or download as PDF / DOCX"
+              : "Select a document template to populate with client data"
         }
         icon={<FileText className="w-5 h-5 text-fg-secondary" />}
         width={selectedTemplate ? "max-w-[94vw] lg:max-w-6xl" : "max-w-3xl"}
@@ -1214,101 +1331,134 @@ export default function GenerateDocumentDrawer({
                 >
                   Status: {previewDoc.status} (Click to toggle)
                 </button>
+              ) : import.meta.env.DEV ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-medium text-fg-muted">
+                    ABHA Sim <span className="font-mono">(&lt;/dev&gt;)</span>:
+                  </span>
+                  <select
+                    aria-label="ABHA simulation mode"
+                    value={devAbhaSimMode}
+                    onChange={(e) => {
+                      const next = e.target.value as AbdmLinkSimMode;
+                      setAbdmLinkSimMode(next);
+                      setDevAbhaSimMode(next);
+                    }}
+                    className="h-8 px-2 rounded-lg border border-dashed border-line bg-surface-subtle/50 text-xs font-medium text-fg focus:outline-none"
+                  >
+                    <option value="success">Link success</option>
+                    <option value="failure">Failure</option>
+                    <option value="no_confirmation">No confirmation (Waiting)</option>
+                  </select>
+                </div>
               ) : (
                 <div />
               )}
               <div className="flex items-center gap-3">
-                {/* Print Button */}
-                <button
-                  type="button"
-                  onClick={handlePrintDocument}
-                  className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                  disabled={isSaving}
-                >
-                  <Printer className="w-4 h-4 text-fg-tertiary" />
-                  <span>Print Document</span>
-                </button>
-
-                {/* Share Button */}
-                <button
-                  type="button"
-                  onClick={() => setShareDrawerOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                  disabled={isSaving}
-                >
-                  <Share2 className="w-4 h-4 text-primary-fg-600" />
-                  <span>Share</span>
-                </button>
-
-                {/* Download Dropdown (Download as PDF or DOCX) */}
-                <div className="relative">
+                {isExternalReadOnly ? (
                   <button
                     type="button"
-                    onClick={() => setDownloadDropdownOpen((v) => !v)}
-                    className="flex items-center gap-2 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                    onClick={onClose}
+                    className="px-4 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
-                    disabled={isSaving}
                   >
-                    {isSaving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin text-fg-on-emphasis-muted" />
-                        <span>Generating File...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4 text-fg-on-emphasis-muted" />
-                        <span>Download Document</span>
-                        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${downloadDropdownOpen ? "rotate-180" : ""}`} />
-                      </>
-                    )}
+                    Close
                   </button>
+                ) : (
+                  <>
+                    {/* Print Button */}
+                    <button
+                      type="button"
+                      onClick={handlePrintDocument}
+                      className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                      disabled={isSaving}
+                    >
+                      <Printer className="w-4 h-4 text-fg-tertiary" />
+                      <span>Print Document</span>
+                    </button>
 
-                  {/* Download Format Options Popover Dropdown */}
-                  {downloadDropdownOpen && (
-                    <>
-                      <div className="fixed inset-0 z-40" onClick={() => setDownloadDropdownOpen(false)} />
-                      <div
-                        className="absolute right-0 bottom-full mb-1.5 w-56 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                    {/* Share Button */}
+                    <button
+                      type="button"
+                      onClick={() => setShareDrawerOpen(true)}
+                      className="flex items-center gap-1.5 px-3.5 py-2 border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                      disabled={isSaving}
+                    >
+                      <Share2 className="w-4 h-4 text-primary-fg-600" />
+                      <span>Share</span>
+                    </button>
+
+                    {/* Download Dropdown (Download as PDF or DOCX) */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setDownloadDropdownOpen((v) => !v)}
+                        className="flex items-center gap-2 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
+                        disabled={isSaving}
                       >
-                        <span className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-2 py-1 block border-b border-line-subtle mb-1">
-                          SELECT DOWNLOAD FORMAT
-                        </span>
-                        <div className="space-y-0.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadFormat("pdf")}
-                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <FileText className="w-4 h-4 text-accent-rose-fg-600 shrink-0" />
-                              <div>
-                                <p className="text-xs font-bold text-fg group-hover:text-accent-rose-fg-600">Download as PDF</p>
-                                <p className="text-[10px] text-fg-subtle">Formatted Portable Document (.pdf)</p>
-                              </div>
-                            </div>
-                          </button>
+                        {isSaving ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin text-fg-on-emphasis-muted" />
+                            <span>Generating File...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="w-4 h-4 text-fg-on-emphasis-muted" />
+                            <span>Download Document</span>
+                            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${downloadDropdownOpen ? "rotate-180" : ""}`} />
+                          </>
+                        )}
+                      </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadFormat("docx")}
-                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
+                      {/* Download Format Options Popover Dropdown */}
+                      {downloadDropdownOpen && (
+                        <>
+                          <div className="fixed inset-0 z-40" onClick={() => setDownloadDropdownOpen(false)} />
+                          <div
+                            className="absolute right-0 bottom-full mb-1.5 w-56 bg-surface border border-line rounded-2xl shadow-2xl z-50 overflow-hidden p-1.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                            style={{ fontFamily: "Outfit, sans-serif" }}
                           >
-                            <div className="flex items-center gap-2.5">
-                              <FileSpreadsheet className="w-4 h-4 text-primary-fg-600 shrink-0" />
-                              <div>
-                                <p className="text-xs font-bold text-fg group-hover:text-primary-fg-600">Download as Word</p>
-                                <p className="text-[10px] text-fg-subtle">Editable Word Document (.docx)</p>
-                              </div>
+                            <span className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-2 py-1 block border-b border-line-subtle mb-1">
+                              SELECT DOWNLOAD FORMAT
+                            </span>
+                            <div className="space-y-0.5">
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadFormat("pdf")}
+                                className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <FileText className="w-4 h-4 text-accent-rose-fg-600 shrink-0" />
+                                  <div>
+                                    <p className="text-xs font-bold text-fg group-hover:text-accent-rose-fg-600">Download as PDF</p>
+                                    <p className="text-[10px] text-fg-subtle">Formatted Portable Document (.pdf)</p>
+                                  </div>
+                                </div>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadFormat("docx")}
+                                className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <FileSpreadsheet className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                                  <div>
+                                    <p className="text-xs font-bold text-fg group-hover:text-primary-fg-600">Download as Word</p>
+                                    <p className="text-[10px] text-fg-subtle">Editable Word Document (.docx)</p>
+                                  </div>
+                                </div>
+                              </button>
                             </div>
-                          </button>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           ) : undefined
@@ -1480,7 +1630,7 @@ export default function GenerateDocumentDrawer({
             /* STEP 2: SPLIT SCREEN (Left: Live Document Preview | Right: Filled Editable Fields) */
             <div className="grid grid-cols-12 gap-6 items-start">
               {/* LEFT PANEL: Document Preview Canvas */}
-              <div className="col-span-12 lg:col-span-7 xl:col-span-8 space-y-3 min-w-0">
+              <div className={isReadOnly && (!previewDoc?.templateId || isExternalReadOnly) ? "col-span-12 space-y-3 min-w-0" : "col-span-12 lg:col-span-7 xl:col-span-8 space-y-3 min-w-0"}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                     DOCUMENT PREVIEW
@@ -1548,9 +1698,8 @@ export default function GenerateDocumentDrawer({
 
                     {/* Scaled Authentic Word Document Canvas Container */}
                     <div
-                      className={`w-full flex justify-center overflow-visible ${
-                        isDocxRendered && selectedTemplate?.rawDocxBase64 ? "flex" : "hidden"
-                      }`}
+                      className={`w-full flex justify-center overflow-visible ${isDocxRendered && selectedTemplate?.rawDocxBase64 ? "flex" : "hidden"
+                        }`}
                       style={{
                         minHeight: `calc(1056px * ${previewScale})`,
                       }}
@@ -1700,332 +1849,333 @@ export default function GenerateDocumentDrawer({
               </div>
 
               {/* RIGHT PANEL: Extracted Filled Fields Editor (Sticky to top) */}
-              <div className="col-span-12 lg:col-span-5 xl:col-span-4 space-y-3 min-w-0 sticky top-0 self-start z-10">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {isReadOnly ? "DOCUMENT RECORD FIELDS" : `FILLED FIELDS & VALUES (${activePlaceholders.length})`}
-                  </span>
-                  {isReadOnly ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-muted text-fg-tertiary border border-line uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      Read-Only View
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSourceChange("current")}
-                      className="text-[11px] text-fg-muted hover:text-fg flex items-center gap-1 cursor-pointer font-medium"
-                      title="Reset to system profile defaults"
-                    >
-                      <RefreshCw className="w-3 h-3" />
-                      <span>Reset Defaults</span>
-                    </button>
-                  )}
-                </div>
-
-                {isReadOnly ? (
-                  <div className="p-3 bg-surface-subtle border border-line rounded-2xl flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5 text-fg-tertiary" />
-                      <span className="font-semibold text-fg-secondary truncate">Source: {previewDoc?.valueBy || "Document Record Data"}</span>
-                    </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong text-fg-secondary uppercase shrink-0">
-                      {previewDoc?.status || "Verified"}
-                    </span>
-                  </div>
-                ) : (
-                  /* DATA SOURCE SELECTOR (Conditional 2nd Dropdown & Minimal Clean UI with Info Icon) */
-                  <div className="p-3 bg-surface-subtle border border-line rounded-2xl space-y-2.5 shadow-2xs">
+              {!(isReadOnly && (!previewDoc?.templateId || isExternalReadOnly)) && (
+                <div className="col-span-12 lg:col-span-5 xl:col-span-4 space-y-3 min-w-0 sticky top-0 self-start z-10">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-fg-secondary" />
-                      <span className="text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        Auto-Fill From Source
-                      </span>
-                      <div className="group relative inline-flex items-center">
-                        <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
-                        <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
-                          Maps and populates template placeholders automatically.
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong/80 text-fg-soft uppercase tracking-wider"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      {selectedSourceInfo.badge}
+                    <span className="text-xs font-bold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {isReadOnly ? "DOCUMENT RECORD FIELDS" : `FILLED FIELDS & VALUES (${activePlaceholders.length})`}
                     </span>
+                    {isReadOnly ? (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-muted text-fg-tertiary border border-line uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        Read-Only View
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSourceChange("current")}
+                        className="text-[11px] text-fg-muted hover:text-fg flex items-center gap-1 cursor-pointer font-medium"
+                        title="Reset to system profile defaults"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Reset Defaults</span>
+                      </button>
+                    )}
                   </div>
 
-                  <div className="space-y-2.5">
-                    {/* STEP 1: Select Source Type Category (Custom Styled Popover) */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          SELECT SOURCE
-                        </label>
-                        <div className="group relative inline-flex items-center">
-                          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
-                          <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
-                            Choose category of data to pre-fill template placeholders.
-                          </div>
-                        </div>
+                  {isReadOnly ? (
+                    <div className="p-3 bg-surface-subtle border border-line rounded-2xl flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-3.5 h-3.5 text-fg-tertiary" />
+                        <span className="font-semibold text-fg-secondary truncate">Source: {previewDoc?.valueBy || "Document Record Data"}</span>
                       </div>
-
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSourceTypeDropdownOpen(!sourceTypeDropdownOpen);
-                            setRecordDropdownOpen(false);
-                          }}
-                          className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left"
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        >
-                          <span className="truncate">
-                            {selectedSourceType === "current" && "Current Profile Data"}
-                            {selectedSourceType === "webform" && `WebForm Responses (${webformSources.length})`}
-                            {selectedSourceType === "transcript" && `AI Scribe Transcripts (${transcriptSources.length})`}
-                          </span>
-                          <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${sourceTypeDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
-                        </button>
-
-                        {sourceTypeDropdownOpen && (
-                          <>
-                            <div className="fixed inset-0 z-40" onClick={() => setSourceTypeDropdownOpen(false)} />
-                            <div
-                              className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleSourceTypeChange("current");
-                                  setSourceTypeDropdownOpen(false);
-                                }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "current" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
-                                  }`}
-                              >
-                                <span>Current Profile Data</span>
-                                {selectedSourceType === "current" && <Check className="w-3.5 h-3.5 text-fg" />}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleSourceTypeChange("webform");
-                                  setSourceTypeDropdownOpen(false);
-                                }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "webform" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
-                                  }`}
-                              >
-                                <span>WebForm Responses ({webformSources.length})</span>
-                                {selectedSourceType === "webform" && <Check className="w-3.5 h-3.5 text-fg" />}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleSourceTypeChange("transcript");
-                                  setSourceTypeDropdownOpen(false);
-                                }}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "transcript" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
-                                  }`}
-                              >
-                                <span>AI Scribe Transcripts ({transcriptSources.length})</span>
-                                {selectedSourceType === "transcript" && <Check className="w-3.5 h-3.5 text-fg" />}
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong text-fg-secondary uppercase shrink-0">
+                        {previewDoc?.status || "Verified"}
+                      </span>
                     </div>
-
-                    {/* STEP 2: Select Specific Record (Custom Styled Popover ONLY for webform and transcript) */}
-                    {selectedSourceType !== "current" && (
-                      <div className="space-y-1 animate-in fade-in-50 duration-150">
+                  ) : (
+                    /* DATA SOURCE SELECTOR (Conditional 2nd Dropdown & Minimal Clean UI with Info Icon) */
+                    <div className="p-3 bg-surface-subtle border border-line rounded-2xl space-y-2.5 shadow-2xs">
+                      <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-                            SELECT RECORD
-                          </label>
+                          <Database className="w-3.5 h-3.5 text-fg-secondary" />
+                          <span className="text-xs font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            Auto-Fill From Source
+                          </span>
                           <div className="group relative inline-flex items-center">
                             <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
                             <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
-                              Select specific response or session record to extract data.
+                              Maps and populates template placeholders automatically.
                             </div>
                           </div>
                         </div>
-
-                        <div className="relative">
-                          {selectedSourceType === "webform" && (
-                            <>
-                              {webformSources.length === 0 ? (
-                                <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
-                                  No WebForm responses available
-                                </div>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setRecordDropdownOpen(!recordDropdownOpen);
-                                      setSourceTypeDropdownOpen(false);
-                                    }}
-                                    className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
-                                    style={{ fontFamily: "Outfit, sans-serif" }}
-                                  >
-                                    <span className="truncate">
-                                      {(() => {
-                                        const currentWf = webformSources.find((s) => `webform_${s.id}` === selectedSourceId);
-                                        return currentWf ? `WebForm Response #${currentWf.id} (${currentWf.submittedAt})` : "Select WebForm Response";
-                                      })()}
-                                    </span>
-                                    <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
-                                  </button>
-
-                                  {recordDropdownOpen && (
-                                    <>
-                                      <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
-                                      <div
-                                        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
-                                        style={{ fontFamily: "Outfit, sans-serif" }}
-                                      >
-                                        {webformSources.map((wf) => {
-                                          const isSelected = selectedSourceId === `webform_${wf.id}`;
-                                          return (
-                                            <button
-                                              key={`wf_${wf.id}`}
-                                              type="button"
-                                              onClick={() => {
-                                                handleSourceChange(`webform_${wf.id}`);
-                                                setRecordDropdownOpen(false);
-                                              }}
-                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
-                                                }`}
-                                            >
-                                              <span className="truncate">WebForm Response #{wf.id} ({wf.submittedAt})</span>
-                                              {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </>
-                                  )}
-                                </>
-                              )}
-                            </>
-                          )}
-
-                          {selectedSourceType === "transcript" && (
-                            <>
-                              {transcriptSources.length === 0 ? (
-                                <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
-                                  No AI Scribe transcripts available
-                                </div>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setRecordDropdownOpen(!recordDropdownOpen);
-                                      setSourceTypeDropdownOpen(false);
-                                    }}
-                                    className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
-                                    style={{ fontFamily: "Outfit, sans-serif" }}
-                                  >
-                                    <span className="truncate">
-                                      {(() => {
-                                        const currentTr = transcriptSources.find((s) => `transcript_${s.id}` === selectedSourceId);
-                                        return currentTr ? `Transcript #${currentTr.id} — ${currentTr.extractedData.diagnosis || "Clinical Note"}` : "Select Transcript";
-                                      })()}
-                                    </span>
-                                    <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
-                                  </button>
-
-                                  {recordDropdownOpen && (
-                                    <>
-                                      <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
-                                      <div
-                                        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
-                                        style={{ fontFamily: "Outfit, sans-serif" }}
-                                      >
-                                        {transcriptSources.map((tr) => {
-                                          const isSelected = selectedSourceId === `transcript_${tr.id}`;
-                                          return (
-                                            <button
-                                              key={`tr_${tr.id}`}
-                                              type="button"
-                                              onClick={() => {
-                                                handleSourceChange(`transcript_${tr.id}`);
-                                                setRecordDropdownOpen(false);
-                                              }}
-                                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
-                                                }`}
-                                            >
-                                              <span className="truncate">Transcript #{tr.id} — {tr.extractedData.diagnosis || "Clinical Note"}</span>
-                                              {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </>
-                                  )}
-                                </>
-                              )}
-                            </>
-                          )}
-                        </div>
+                        <span
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-surface-strong/80 text-fg-soft uppercase tracking-wider"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          {selectedSourceInfo.badge}
+                        </span>
                       </div>
+
+                      <div className="space-y-2.5">
+                        {/* STEP 1: Select Source Type Category (Custom Styled Popover) */}
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              SELECT SOURCE
+                            </label>
+                            <div className="group relative inline-flex items-center">
+                              <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
+                              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
+                                Choose category of data to pre-fill template placeholders.
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSourceTypeDropdownOpen(!sourceTypeDropdownOpen);
+                                setRecordDropdownOpen(false);
+                              }}
+                              className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left"
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                            >
+                              <span className="truncate">
+                                {selectedSourceType === "current" && "Current Profile Data"}
+                                {selectedSourceType === "webform" && `WebForm Responses (${webformSources.length})`}
+                                {selectedSourceType === "transcript" && `AI Scribe Transcripts (${transcriptSources.length})`}
+                              </span>
+                              <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${sourceTypeDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
+                            </button>
+
+                            {sourceTypeDropdownOpen && (
+                              <>
+                                <div className="fixed inset-0 z-40" onClick={() => setSourceTypeDropdownOpen(false)} />
+                                <div
+                                  className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                                  style={{ fontFamily: "Outfit, sans-serif" }}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSourceTypeChange("current");
+                                      setSourceTypeDropdownOpen(false);
+                                    }}
+                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "current" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
+                                      }`}
+                                  >
+                                    <span>Current Profile Data</span>
+                                    {selectedSourceType === "current" && <Check className="w-3.5 h-3.5 text-fg" />}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSourceTypeChange("webform");
+                                      setSourceTypeDropdownOpen(false);
+                                    }}
+                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "webform" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
+                                      }`}
+                                  >
+                                    <span>WebForm Responses ({webformSources.length})</span>
+                                    {selectedSourceType === "webform" && <Check className="w-3.5 h-3.5 text-fg" />}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSourceTypeChange("transcript");
+                                      setSourceTypeDropdownOpen(false);
+                                    }}
+                                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${selectedSourceType === "transcript" ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
+                                      }`}
+                                  >
+                                    <span>AI Scribe Transcripts ({transcriptSources.length})</span>
+                                    {selectedSourceType === "transcript" && <Check className="w-3.5 h-3.5 text-fg" />}
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* STEP 2: Select Specific Record (Custom Styled Popover ONLY for webform and transcript) */}
+                        {selectedSourceType !== "current" && (
+                          <div className="space-y-1 animate-in fade-in-50 duration-150">
+                            <div className="flex items-center gap-1.5">
+                              <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                SELECT RECORD
+                              </label>
+                              <div className="group relative inline-flex items-center">
+                                <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer" />
+                                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 hidden group-hover:block w-48 p-2 bg-emphasis text-fg-on-emphasis text-[10px] rounded-lg shadow-2xl z-[99999] pointer-events-none text-center font-outfit border border-emphasis-muted">
+                                  Select specific response or session record to extract data.
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="relative">
+                              {selectedSourceType === "webform" && (
+                                <>
+                                  {webformSources.length === 0 ? (
+                                    <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
+                                      No WebForm responses available
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setRecordDropdownOpen(!recordDropdownOpen);
+                                          setSourceTypeDropdownOpen(false);
+                                        }}
+                                        className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
+                                        style={{ fontFamily: "Outfit, sans-serif" }}
+                                      >
+                                        <span className="truncate">
+                                          {(() => {
+                                            const currentWf = webformSources.find((s) => `webform_${s.id}` === selectedSourceId);
+                                            return currentWf ? `WebForm Response #${currentWf.id} (${currentWf.submittedAt})` : "Select WebForm Response";
+                                          })()}
+                                        </span>
+                                        <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
+                                      </button>
+
+                                      {recordDropdownOpen && (
+                                        <>
+                                          <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
+                                          <div
+                                            className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                                            style={{ fontFamily: "Outfit, sans-serif" }}
+                                          >
+                                            {webformSources.map((wf) => {
+                                              const isSelected = selectedSourceId === `webform_${wf.id}`;
+                                              return (
+                                                <button
+                                                  key={`wf_${wf.id}`}
+                                                  type="button"
+                                                  onClick={() => {
+                                                    handleSourceChange(`webform_${wf.id}`);
+                                                    setRecordDropdownOpen(false);
+                                                  }}
+                                                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
+                                                    }`}
+                                                >
+                                                  <span className="truncate">WebForm Response #{wf.id} ({wf.submittedAt})</span>
+                                                  {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </>
+                                      )}
+                                    </>
+                                  )}
+                                </>
+                              )}
+
+                              {selectedSourceType === "transcript" && (
+                                <>
+                                  {transcriptSources.length === 0 ? (
+                                    <div className="w-full p-2.5 bg-surface-muted border border-line rounded-xl text-xs text-fg-subtle italic">
+                                      No AI Scribe transcripts available
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setRecordDropdownOpen(!recordDropdownOpen);
+                                          setSourceTypeDropdownOpen(false);
+                                        }}
+                                        className="w-full p-2.5 bg-surface border border-line hover:border-line-stronger rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-fg shadow-2xs hover:shadow-xs transition-all cursor-pointer text-left truncate"
+                                        style={{ fontFamily: "Outfit, sans-serif" }}
+                                      >
+                                        <span className="truncate">
+                                          {(() => {
+                                            const currentTr = transcriptSources.find((s) => `transcript_${s.id}` === selectedSourceId);
+                                            return currentTr ? `Transcript #${currentTr.id} — ${currentTr.extractedData.diagnosis || "Clinical Note"}` : "Select Transcript";
+                                          })()}
+                                        </span>
+                                        <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ${recordDropdownOpen ? "rotate-180 text-fg-secondary" : ""}`} />
+                                      </button>
+
+                                      {recordDropdownOpen && (
+                                        <>
+                                          <div className="fixed inset-0 z-40" onClick={() => setRecordDropdownOpen(false)} />
+                                          <div
+                                            className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1 max-h-60 overflow-y-auto space-y-0.5 animate-in fade-in-50 zoom-in-95 duration-100"
+                                            style={{ fontFamily: "Outfit, sans-serif" }}
+                                          >
+                                            {transcriptSources.map((tr) => {
+                                              const isSelected = selectedSourceId === `transcript_${tr.id}`;
+                                              return (
+                                                <button
+                                                  key={`tr_${tr.id}`}
+                                                  type="button"
+                                                  onClick={() => {
+                                                    handleSourceChange(`transcript_${tr.id}`);
+                                                    setRecordDropdownOpen(false);
+                                                  }}
+                                                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? "bg-surface-muted text-fg font-bold" : "hover:bg-surface-subtle text-fg-secondary"
+                                                    }`}
+                                                >
+                                                  <span className="truncate">Transcript #{tr.id} — {tr.extractedData.diagnosis || "Clinical Note"}</span>
+                                                  {isSelected && <Check className="w-3.5 h-3.5 text-fg shrink-0 ml-2" />}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </>
+                                      )}
+                                    </>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-4 bg-surface-subtle border border-line rounded-2xl space-y-3 max-h-[calc(100vh-360px)] overflow-y-auto">
+                    <p className="text-[11px] text-fg-muted leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {isReadOnly
+                        ? `The values below were recorded for this document. Displayed in non-editable form:`
+                        : `The placeholders below were pre-filled from ${selectedSourceId === "current" ? `${client.name}'s profile data` : selectedSourceId.startsWith("webform_") ? "WebForm submission response" : "AI Scribe transcript extraction"}. You can manually edit any field value:`
+                      }
+                    </p>
+
+                    {activePlaceholders.length === 0 ? (
+                      <div className="p-3 bg-surface border border-line rounded-xl text-xs text-fg-muted italic">
+                        No fillable placeholders detected in this template.
+                      </div>
+                    ) : (
+                      activePlaceholders.map((key) => {
+                        const displayLabel = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+                        const val = fieldValues[key] || "";
+
+                        return (
+                          <div key={key} className="space-y-1 bg-surface p-2.5 border border-line rounded-xl">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-[11px] font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                {displayLabel}
+                              </label>
+                              <span className="text-[10px] font-mono font-semibold text-fg-subtle">
+                                {"{"}{key}{"}"}
+                              </span>
+                            </div>
+                            <input
+                              type="text"
+                              value={val}
+                              readOnly={isReadOnly}
+                              disabled={isReadOnly}
+                              onChange={(e) => !isReadOnly && handleFieldValueChange(key, e.target.value)}
+                              className={`w-full px-2.5 py-1.5 border rounded-lg text-xs font-medium ${isReadOnly
+                                  ? "border-line bg-surface-subtle/70 text-fg-soft cursor-default select-all"
+                                  : "border-line bg-surface text-fg focus:outline-none focus:border-line-max"
+                                }`}
+                              style={{ fontFamily: "DM Sans, sans-serif" }}
+                            />
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                 </div>
               )}
-
-                <div className="p-4 bg-surface-subtle border border-line rounded-2xl space-y-3 max-h-[calc(100vh-360px)] overflow-y-auto">
-                  <p className="text-[11px] text-fg-muted leading-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {isReadOnly
-                      ? `The values below were recorded for this document. Displayed in non-editable form:`
-                      : `The placeholders below were pre-filled from ${selectedSourceId === "current" ? `${client.name}'s profile data` : selectedSourceId.startsWith("webform_") ? "WebForm submission response" : "AI Scribe transcript extraction"}. You can manually edit any field value:`
-                    }
-                  </p>
-
-                  {activePlaceholders.length === 0 ? (
-                    <div className="p-3 bg-surface border border-line rounded-xl text-xs text-fg-muted italic">
-                      No fillable placeholders detected in this template.
-                    </div>
-                  ) : (
-                    activePlaceholders.map((key) => {
-                      const displayLabel = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-                      const val = fieldValues[key] || "";
-
-                      return (
-                        <div key={key} className="space-y-1 bg-surface p-2.5 border border-line rounded-xl">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
-                              {displayLabel}
-                            </label>
-                            <span className="text-[10px] font-mono font-semibold text-fg-subtle">
-                              {"{"}{key}{"}"}
-                            </span>
-                          </div>
-                          <input
-                            type="text"
-                            value={val}
-                            readOnly={isReadOnly}
-                            disabled={isReadOnly}
-                            onChange={(e) => !isReadOnly && handleFieldValueChange(key, e.target.value)}
-                            className={`w-full px-2.5 py-1.5 border rounded-lg text-xs font-medium ${
-                              isReadOnly
-                                ? "border-line bg-surface-subtle/70 text-fg-soft cursor-default select-all"
-                                : "border-line bg-surface text-fg focus:outline-none focus:border-line-max"
-                            }`}
-                            style={{ fontFamily: "DM Sans, sans-serif" }}
-                          />
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
             </div>
           )}
         </div>
