@@ -61,6 +61,19 @@ const defaultOrganizations: Organization[] = [
     aiProvider: "LiveKit",
   },
   {
+    id: "therapy-care",
+    name: "Therapy Care",
+    industryCategory: "Healthcare",
+    industry: "Physical Therapy & Rehabilitation",
+    locations: ["Austin, TX", "Seattle, WA", "Boston, MA"],
+    country: "United States",
+    currency: "USD",
+    email: "hello@therapycare.us",
+    phone: "+1 (512) 555-0190",
+    status: "Active",
+    aiProvider: "LiveKit",
+  },
+  {
     id: "demo",
     name: "Demo Mantra Care",
     industryCategory: "Healthcare",
@@ -126,17 +139,85 @@ const defaultOrganizations: Organization[] = [
 ];
 
 export function OrganizationProvider({ children }: { children: ReactNode }) {
+  // Seed US-based locations for Therapy Care if not already present
+  try {
+    const tcLocKey = "mantra_org_locations_therapy-care";
+    if (typeof window !== "undefined" && !localStorage.getItem(tcLocKey)) {
+      localStorage.setItem(
+        tcLocKey,
+        JSON.stringify([
+          {
+            id: "tc-loc-1",
+            name: "Austin, TX",
+            address: "400 Congress Ave, Suite 210",
+            city: "Austin",
+            state: "TX",
+            zip: "78701",
+            country: "United States",
+            phone: "+1 (512) 555-0190",
+            email: "austin@therapycare.us",
+            timezone: "America/Chicago",
+            type: "clinic",
+            workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            openingHours: "08:00 - 18:00",
+          },
+          {
+            id: "tc-loc-2",
+            name: "Seattle, WA",
+            address: "1201 3rd Ave, Floor 4",
+            city: "Seattle",
+            state: "WA",
+            zip: "98101",
+            country: "United States",
+            phone: "+1 (206) 555-0142",
+            email: "seattle@therapycare.us",
+            timezone: "America/Los_Angeles",
+            type: "clinic",
+            workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            openingHours: "09:00 - 17:00",
+          },
+          {
+            id: "tc-loc-3",
+            name: "Boston, MA",
+            address: "200 Clarendon St, Suite 1200",
+            city: "Boston",
+            state: "MA",
+            zip: "02116",
+            country: "United States",
+            phone: "+1 (617) 555-0168",
+            email: "boston@therapycare.us",
+            timezone: "America/New_York",
+            type: "clinic",
+            workingDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            openingHours: "08:30 - 17:30",
+          },
+        ])
+      );
+    }
+  } catch {}
+
   const [organizations, setOrganizations] = useState<Organization[]>(() => {
     try {
       const saved = localStorage.getItem("mantra_organizations_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const hasDemo = parsed.some((o: any) => o.id === "demo" || o.name?.toLowerCase().includes("demo mantra"));
+          let next = parsed;
+          const hasDemo = next.some((o: any) => o.id === "demo" || o.name?.toLowerCase().includes("demo mantra"));
           if (!hasDemo) {
-            return [...parsed, ...defaultOrganizations];
+            next = [...next, ...defaultOrganizations];
           }
-          return parsed;
+          const hasTherapyCare = next.some(
+            (o: any) => o.id === "therapy-care" || o.name?.toLowerCase() === "therapy care"
+          );
+          if (!hasTherapyCare) {
+            const tc = defaultOrganizations.find((o) => o.id === "therapy-care");
+            if (tc) {
+              next = [...next, tc];
+              localStorage.setItem("mantra_organizations_v1", JSON.stringify(next));
+            }
+          }
+          return next;
         }
       }
 
@@ -167,6 +248,22 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
       return defaultOrganizations[0].id;
     }
   });
+
+  useEffect(() => {
+    const tc = defaultOrganizations.find((o) => o.id === "therapy-care");
+    if (!tc) return;
+    setOrganizations((prev) => {
+      const exists = prev.some(
+        (o) => o.id === "therapy-care" || o.name?.toLowerCase() === "therapy care"
+      );
+      if (exists) return prev;
+      const next = [...prev, tc];
+      try {
+        localStorage.setItem("mantra_organizations_v1", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const handleOrgChanged = (e?: any) => {

@@ -657,6 +657,76 @@ Issued By: MantraCare Scheduling Center`,
     createdAt: "2024-05-23 09:45",
     createdBy: "Front Desk",
   },
+  {
+    id: "tpl-cms-1500",
+    name: "CMS-1500 Health Insurance Claim Form",
+    category: "General",
+    fileName: "CMS_1500_Claim_Form.html",
+    templateText: `CMS-1500 HEALTH INSURANCE CLAIM FORM
+
+Claim Number: {claim_number}
+Payer: {payer_name} | Member ID: {member_id}
+Patient Name: {patient_name} | DOB: {patient_dob}
+Service Date: {service_date} | Place of Service: {place_of_service}
+Diagnosis (ICD-10): {icd_codes}
+Procedures (CPT): {cpt_codes}
+Rendering Provider: {provider_name} (NPI: {provider_npi})
+Total Charge: {total_charge}`,
+    htmlPreviewTemplate: `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><style>
+body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:24px;}
+.hdr{border-bottom:2px solid #b91c1c;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.hdr h1{font-size:16px;color:#b91c1c;margin:0;letter-spacing:.5px;}
+.box{border:1px solid #d1d5db;border-radius:6px;padding:10px 12px;margin-bottom:10px;}
+.lbl{font-size:10px;text-transform:uppercase;color:#6b7280;font-weight:700;margin-bottom:2px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+</style></head>
+<body>
+  <div class="hdr">
+    <h1>CMS-1500 HEALTH INSURANCE CLAIM FORM</h1>
+    <span>Claim #{claim_number}</span>
+  </div>
+  <div class="box grid">
+    <div><div class="lbl">1a. Insured's ID Number</div><div>{member_id}</div></div>
+    <div><div class="lbl">Payer Name</div><div>{payer_name}</div></div>
+    <div><div class="lbl">2. Patient's Name</div><div>{patient_name}</div></div>
+    <div><div class="lbl">3. Patient's Birth Date</div><div>{patient_dob}</div></div>
+  </div>
+  <div class="box grid">
+    <div><div class="lbl">21. Diagnosis (ICD-10)</div><div>{icd_codes}</div></div>
+    <div><div class="lbl">24A/D. Date &amp; CPT Procedures</div><div>{service_date} · {cpt_codes}</div></div>
+    <div><div class="lbl">24J. Rendering Provider</div><div>{provider_name} (NPI: {provider_npi})</div></div>
+    <div><div class="lbl">28. Total Charge</div><div><strong>{total_charge}</strong></div></div>
+  </div>
+</body>
+</html>`,
+    extractedFields: [
+      "claim_number",
+      "payer_name",
+      "member_id",
+      "patient_name",
+      "patient_dob",
+      "service_date",
+      "place_of_service",
+      "icd_codes",
+      "cpt_codes",
+      "provider_name",
+      "provider_npi",
+      "total_charge",
+    ],
+    fieldMappings: [
+      { templateField: "claim_number", mappedFieldKey: "claimNumber", label: "Claim Number" },
+      { templateField: "payer_name", mappedFieldKey: "payerName", label: "Payer Name" },
+      { templateField: "member_id", mappedFieldKey: "memberId", label: "Member ID" },
+      { templateField: "patient_name", mappedFieldKey: "patientName", label: "Patient Name" },
+      { templateField: "service_date", mappedFieldKey: "serviceDate", label: "Service Date" },
+      { templateField: "total_charge", mappedFieldKey: "totalCharge", label: "Total Charge" },
+    ],
+    entities: ["claim"],
+    createdAt: "2026-01-01 09:00",
+    createdBy: "Billing System",
+  },
 ];
 
 /** Helper to filter document templates against entity and admin scope rules */

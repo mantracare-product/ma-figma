@@ -1,5 +1,6 @@
 import {
   AVAILABLE_PLAN_MODULES,
+  DEMO_ENTERPRISE_PLAN_ID,
   getStoredPlans,
   getWorkspaceSubscription,
   isFreeTrialTier,
@@ -52,6 +53,9 @@ export function getWorkspaceFeatureGate(
 
   const effectiveWorkspaceId = workspaceId || "demo";
   const sub = getWorkspaceSubscription(effectiveWorkspaceId);
+  if (sub.planId === DEMO_ENTERPRISE_PLAN_ID) {
+    return { allowed: true };
+  }
   const plans = getStoredPlans();
 
   const activePlan =

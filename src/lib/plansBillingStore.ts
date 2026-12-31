@@ -1350,6 +1350,7 @@ export const INITIAL_WORKSPACE_SUBSCRIPTIONS: Record<string, WorkspaceSubscripti
 
 // ── DEMO WORKSPACE: permanent Enterprise plan with every module unlocked ──
 export const DEMO_WORKSPACE_ID = "demo";
+export const THERAPY_CARE_WORKSPACE_ID = "therapy-care";
 export const DEMO_ENTERPRISE_PLAN_ID = "plan-demo-enterprise-all-access";
 
 function buildDemoEnterprisePlan(): IndustryPlan {
@@ -1951,11 +1952,15 @@ export function getWorkspaceSubscription(workspaceId: string): WorkspaceSubscrip
   const subs = getStoredSubscriptions();
   let existing = subs[workspaceId];
 
-  // Demo workspace always runs on the all-access Enterprise plan
-  if (workspaceId === DEMO_WORKSPACE_ID && !ensuringDemoPlan && (!existing || existing.planId !== DEMO_ENTERPRISE_PLAN_ID || existing.status !== "Active")) {
+  // Demo & Therapy Care workspaces always run on the all-access Custom plan
+  if (
+    (workspaceId === DEMO_WORKSPACE_ID || workspaceId === THERAPY_CARE_WORKSPACE_ID) &&
+    !ensuringDemoPlan &&
+    (!existing || existing.planId !== DEMO_ENTERPRISE_PLAN_ID || existing.status !== "Active")
+  ) {
     ensuringDemoPlan = true;
     try {
-      return assignPlanToWorkspace(DEMO_WORKSPACE_ID, DEMO_ENTERPRISE_PLAN_ID, "yearly", "USD");
+      return assignPlanToWorkspace(workspaceId, DEMO_ENTERPRISE_PLAN_ID, "yearly", "USD");
     } finally {
       ensuringDemoPlan = false;
     }
@@ -2658,7 +2663,10 @@ export function assignPlanToWorkspace(
 ): WorkspaceSubscription {
   const plans = getStoredPlans();
   const existing = getWorkspaceSubscription(workspaceId);
-  const targetPlan = plans.find((p) => p.id === planId || p.name.toLowerCase() === planId.toLowerCase());
+  const targetPlan =
+    planId === DEMO_ENTERPRISE_PLAN_ID
+      ? buildDemoEnterprisePlan()
+      : plans.find((p) => p.id === planId || p.name.toLowerCase() === planId.toLowerCase());
   if (!targetPlan) {
     return existing;
   }

@@ -41,7 +41,17 @@ function resolveActiveOrgInfo(): { id: string; name: string } {
       }
     }
   } catch {}
-  return { id, name: id === "demo" ? "Demo Mantra Care" : id === "eye-mantra" ? "Eye Mantra New" : "" };
+  return {
+    id,
+    name:
+      id === "demo"
+        ? "Demo Mantra Care"
+        : id === "eye-mantra"
+        ? "Eye Mantra New"
+        : id === "therapy-care"
+        ? "Therapy Care"
+        : "",
+  };
 }
 
 function getOrgClientsStorageKey(orgId: string, orgName?: string): string {
@@ -59,12 +69,25 @@ export function getDefaultClientsForOrg(orgId: string, orgName?: string): Client
   if (orgId === "eye-mantra" || lowerName.includes("eye mantra")) {
     return canonicalClients.slice(20, 40).map((c) => ({ ...c, orgId: "eye-mantra" } as Client));
   }
+  if (orgId === "therapy-care" || lowerName.includes("therapy care")) {
+    const usCities = ["Austin, TX", "Seattle, WA", "Boston, MA"];
+    return canonicalClients.slice(20, 30).map((c, idx) => ({
+      ...c,
+      id: `TC-${String(idx + 1).padStart(3, "0")}`,
+      orgId: "therapy-care",
+      location: usCities[idx % usCities.length],
+    } as Client));
+  }
   return [];
 }
 
 function ensureOrgIsolationMigrated(): void {
   if (typeof window === "undefined") return;
   try {
+    if (!window.localStorage?.getItem("clients_therapy-care")) {
+      const tcDefaults = getDefaultClientsForOrg("therapy-care", "Therapy Care");
+      window.localStorage?.setItem("clients_therapy-care", JSON.stringify(tcDefaults));
+    }
     if (window.localStorage?.getItem("mantra_clients_org_isolated_v1")) return;
     const demoDefaults = getDefaultClientsForOrg("demo", "Demo Mantra Care");
     const eyeDefaults = getDefaultClientsForOrg("eye-mantra", "Eye Mantra New");
@@ -87,6 +110,12 @@ function ensureOrgIsolationMigrated(): void {
     const existingEye = window.localStorage?.getItem("clients_eye-mantra");
     if (!existingEye) {
       window.localStorage?.setItem("clients_eye-mantra", JSON.stringify(eyeDefaults));
+    }
+
+    const existingTc = window.localStorage?.getItem("clients_therapy-care");
+    if (!existingTc) {
+      const tcDefaults = getDefaultClientsForOrg("therapy-care", "Therapy Care");
+      window.localStorage?.setItem("clients_therapy-care", JSON.stringify(tcDefaults));
     }
 
     window.localStorage?.setItem("mantra_clients_org_isolated_v1", "1");

@@ -29,6 +29,18 @@ export const DEFAULT_DEMO_ORGANIZATIONS = [
     status: "Active" as const,
   },
   {
+    id: "therapy-care",
+    name: "Therapy Care",
+    industryCategory: "Healthcare",
+    industry: "Physical Therapy & Rehabilitation",
+    locations: ["Austin, TX", "Seattle, WA", "Boston, MA"],
+    country: "United States",
+    currency: "USD",
+    email: "hello@therapycare.us",
+    phone: "+1 (512) 555-0190",
+    status: "Active" as const,
+  },
+  {
     id: "1",
     name: "Heart Care Clinic",
     industryCategory: "Healthcare",

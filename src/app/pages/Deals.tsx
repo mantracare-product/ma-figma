@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Search, Filter, Download, Upload, Phone, FileText, Play, Calendar, StopCircle, Settings as SettingsIcon, Eye, ChevronLeft, ChevronRight, ChevronDown, ChevronsLeft, ChevronsRight, AlertCircle, AlertTriangle, X, Pause, TrendingUp, Clock, GitBranch, RefreshCw, Zap, Star, Headphones, User, CheckCircle2, Volume2, Users, Target, Award, Brain, Shield, MessageSquare, Sparkles, ThumbsUp, ThumbsDown, Info, List, LayoutGrid, MoreVertical, Trash2, Pencil, Building2, CalendarClock, Package, CheckCircle, Plus, Globe, Copy, Check } from "lucide-react";
 import { PiArrowSquareOutBold, PiArrowSquareInBold, PiPhoneIncoming, PiPhoneOutgoing } from "react-icons/pi";
@@ -19,14 +19,17 @@ import PageTopBar from "../components/layout/PageTopBar";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import { StageProgressBar } from "../components/StageProgressBar";
-import { TeamMemberDrawer } from "../components/TeamMemberDrawer";
 import { useFieldRegistry, resolveVisibility } from "../context/FieldRegistryContext";
 import { useOrganization } from "../context/OrganizationContext";
 import { SelectFieldsModal, CreateFieldModal } from "../components/help/FieldManager";
-import ProcessDetailDrawer, { ActivityLogEntry } from "../components/deals/ProcessDetailDrawer";
-import NewConsultationDrawer from "../components/scribe/NewConsultationDrawer";
 import { Mic } from "lucide-react";
-import CallDetailDrawer from "../components/telephony/CallDetailDrawer";
+import type { ActivityLogEntry } from "../components/deals/ProcessDetailDrawer";
+const TeamMemberDrawer = lazy(() =>
+  import("../components/TeamMemberDrawer").then((m) => ({ default: m.TeamMemberDrawer }))
+);
+const ProcessDetailDrawer = lazy(() => import("../components/deals/ProcessDetailDrawer"));
+const NewConsultationDrawer = lazy(() => import("../components/scribe/NewConsultationDrawer"));
+const CallDetailDrawer = lazy(() => import("../components/telephony/CallDetailDrawer"));
 import WorkflowGearDropdown from "../components/workflow/WorkflowGearDropdown";
 import { getActivityForProcess } from "../../lib/activityLog";
 import { getStoredCallLogs, saveCallLogs, PROCESS_LOGS_STORE_EVENT, updateProcessCallLogStage } from "../../lib/processLogsStore";
@@ -3307,32 +3310,40 @@ export default function Deals() {
       </div>
 
       {/* Call Details Drawer */}
-      <CallDetailDrawer
-        isOpen={showCallDetailsDrawer}
-        onClose={() => {
-          setShowCallDetailsDrawer(false);
-          setSelectedCallForDetails(null);
-        }}
-        call={selectedCallForDetails}
-        callLogs={callLogs}
-        onSelectCallId={(targetId) => {
-          const foundCall = callLogs.find((l) => l.id === targetId);
-          if (foundCall) {
-            setSelectedCallForDetails(foundCall);
-          }
-        }}
-      />
+      {showCallDetailsDrawer && (
+        <Suspense fallback={null}>
+          <CallDetailDrawer
+            isOpen={showCallDetailsDrawer}
+            onClose={() => {
+              setShowCallDetailsDrawer(false);
+              setSelectedCallForDetails(null);
+            }}
+            call={selectedCallForDetails}
+            callLogs={callLogs}
+            onSelectCallId={(targetId) => {
+              const foundCall = callLogs.find((l) => l.id === targetId);
+              if (foundCall) {
+                setSelectedCallForDetails(foundCall);
+              }
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Team Member Profile Drawer — z-index 99999 to ensure it appears above Process Viewer */}
-      <TeamMemberDrawer
-        isOpen={showTeamMemberDrawer}
-        onClose={() => {
-          setShowTeamMemberDrawer(false);
-          setSelectedTeamMember(null);
-        }}
-        member={selectedTeamMember}
-        zIndex={99999}
-      />
+      {showTeamMemberDrawer && (
+        <Suspense fallback={null}>
+          <TeamMemberDrawer
+            isOpen={showTeamMemberDrawer}
+            onClose={() => {
+              setShowTeamMemberDrawer(false);
+              setSelectedTeamMember(null);
+            }}
+            member={selectedTeamMember}
+            zIndex={99999}
+          />
+        </Suspense>
+      )}
 
       {/* Import Deals Drawer */}
       {showImportModal && (
@@ -3890,8 +3901,10 @@ export default function Deals() {
       )}
 
       {/* Process Detail Drawer */}
-      <ProcessDetailDrawer
-        isOpen={showViewDrawer && selectedLogForView !== null}
+      {showViewDrawer && selectedLogForView !== null && (
+        <Suspense fallback={null}>
+          <ProcessDetailDrawer
+            isOpen={showViewDrawer && selectedLogForView !== null}
         onClose={() => setShowViewDrawer(false)}
         log={selectedLogForView}
         client={selectedLogForView ? getClientObj(selectedLogForView.clientId, selectedLogForView.client) : undefined}
@@ -4166,6 +4179,8 @@ export default function Deals() {
           if (patch.selectedAddFields !== undefined) setSelectedAddFields(patch.selectedAddFields);
         }}
       />
+        </Suspense>
+      )}
 
       <RequiredFieldsModal
         isOpen={requiredFieldsModalState.isOpen}
@@ -4195,16 +4210,20 @@ export default function Deals() {
       />
 
       {/* Ambient AI Scribe Consultation Drawer */}
-      <NewConsultationDrawer
-        isOpen={showScribeModal}
-        onClose={() => setShowScribeModal(false)}
-        initialEntityType="client"
-        zIndex={600}
-        onSessionCreated={(session) => {
-          setShowScribeModal(false);
-          toast.success(`AI Scribe consultation saved for ${session.clientName || "Client"}!`);
-        }}
-      />
+      {showScribeModal && (
+        <Suspense fallback={null}>
+          <NewConsultationDrawer
+            isOpen={showScribeModal}
+            onClose={() => setShowScribeModal(false)}
+            initialEntityType="client"
+            zIndex={600}
+            onSessionCreated={(session) => {
+              setShowScribeModal(false);
+              toast.success(`AI Scribe consultation saved for ${session.clientName || "Client"}!`);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -69,7 +69,8 @@ import { fmtMoney as fmtUsdOrInr } from "../../../lib/regionMoney";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
-import ClaimDocumentsTab from "./ClaimDocumentsTab";
+import DocumentsTab from "../profile/DocumentsTab";
+import { getStoredClientDocuments, CLIENT_DOCUMENTS_EVENT } from "../../../lib/clientDocumentsStore";
 import {
   useFieldRegistry,
   FieldDefinition,
@@ -836,7 +837,18 @@ export default function ClaimDetailDrawer({
     window.location.href = `mailto:?subject=${subject}`;
     toast.info("Attach the downloaded file");
   };
-  const docCount = liveClaim.claimDocuments?.length || 0;
+  const [claimDocsCount, setClaimDocsCount] = useState(0);
+  useEffect(() => {
+    const refreshDocsCount = () => {
+      if (!liveClaim?.id) { setClaimDocsCount(0); return; }
+      const all = getStoredClientDocuments();
+      setClaimDocsCount(all.filter((d) => d.claimId === liveClaim.id).length);
+    };
+    refreshDocsCount();
+    window.addEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
+    return () => window.removeEventListener(CLIENT_DOCUMENTS_EVENT, refreshDocsCount);
+  }, [liveClaim?.id]);
+  const docCount = claimDocsCount || liveClaim.claimDocuments?.length || 0;
   const lockAll = !effectiveCreateMode && mantraManaged;
   const model = buildFormModel(liveClaim, (src) => { if (src === "contact" && effectiveClientId) window.open(`/clients/${effectiveClientId}`, "_blank"); });
   const rank = (id: string) => { const i = sectionOrder.indexOf(id); return i < 0 ? 999 : i; };
@@ -1173,9 +1185,20 @@ export default function ClaimDetailDrawer({
                   Save the claim to manage documents.
                 </div>
               ) : (
-                <>
-                  <ClaimDocumentsTab claim={liveClaim} readOnly={mantraManaged} />
-                </>
+                <DocumentsTab
+                  client={{
+                    id: effectiveClientId || "CL-001",
+                    name: liveClaim.patientName || "Patient",
+                    email: liveClaim.patientEmail || "",
+                    phone: liveClaim.patientPhone || "",
+                  }}
+                  processName="Claim"
+                  title="Claim Documents"
+                  entityType="claim"
+                  entityId={liveClaim.id}
+                  claimData={liveClaim}
+                  hideClientDefaultDocs={true}
+                />
               )}
             </div>
           )}

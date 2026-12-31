@@ -754,24 +754,6 @@ export default function Claims() {
                 );
               },
             },
-            {
-              id: "nextStep", header: "Next step", align: "left",
-              render: (claim) => {
-                const ns = nextStep(claim, stageOf(claim), amounts(claim), mantraManaged);
-                if (ns.text === "—") return <span className="text-fg-faint" data-testid="next-step">—</span>;
-                const tip = ns.missing.length ? `${ns.long}. Missing: ${ns.missing.join(", ")}` : ns.long;
-                return (
-                  <button type="button" title={tip} data-testid="next-step"
-                    onClick={() => { setDrawerTab(ns.tab); setSelectedClaimForDetail(claim); setIsCreateMode(false); setIsDetailDrawerOpen(true); }}
-                    className={`block max-w-[105px] truncate text-left text-[11px] font-semibold hover:underline cursor-pointer ${ns.done ? "text-fg-subtle" : ns.missing.length ? "text-warning-fg-700" : "text-fg-soft"}`}>
-                    {ns.text}
-                  </button>
-                );
-              },
-            },
-            { id: "totalCharge", header: "Claimed", align: "right", render: (claim) => <span className={num}>{claimMoney(claim, claim.totalCharge)}</span> },
-            { id: "approved", header: "Approved", align: "right", defaultVisible: !narrow, render: (claim) => { const a = amounts(claim).approved; return a ? <span className={num}>{claimMoney(claim, a)}</span> : dash; } },
-            { id: "received", header: "Received", align: "right", defaultVisible: !narrow, render: (claim) => { const r = (payByClaim.get(claim.id)?.length ? amounts(claim).received : claim.amountPaid) || 0; return r ? <span className={num}>{claimMoney(claim, r)}</span> : dash; } },
             { id: "age", header: "Age", align: "right", defaultVisible: false, render: (claim) => <span className={num} title="Days since created">{age(claim)}d</span> },
             {
               id: "invoice", header: "Invoice", align: "left", defaultVisible: false,
