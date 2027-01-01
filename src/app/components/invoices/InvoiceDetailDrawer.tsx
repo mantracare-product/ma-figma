@@ -52,6 +52,14 @@ import ActivitySidebarShell from "../activity/ActivitySidebarShell";
 import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/activityEngine";
 import { hasInvoiceAutomation } from "../../../lib/invoiceService";
 import { computeInvoiceTotals } from "../../../lib/invoiceWhoPays";
+import { FieldBindContext } from "../fields/FieldBindContext";
+import {
+  computeLineTotalsWithCoupon,
+  getClientCoupons,
+  getCouponStatus,
+  validateInvoiceCoupon,
+  type Coupon,
+} from "../../../lib/couponsStore";
 import { useClients } from "../../../lib/clientsStore";
 import { getStoredServices } from "../../../lib/servicesStore";
 import { MOCK_SERVICES } from "../../../lib/mockServicesData";
@@ -198,6 +206,9 @@ export default function InvoiceDetailDrawer({
   const [showScribeModal, setShowScribeModal] = useState(false);
   const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(null);
   const [draftInvoice, setDraftInvoice] = useState<ClientInvoice | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [couponDropdownOpen, setCouponDropdownOpen] = useState(false);
   const [requiredFieldsModalState, setRequiredFieldsModalState] = useState<{
     isOpen: boolean;
     targetStage: Stage | null;
@@ -687,6 +698,60 @@ export default function InvoiceDetailDrawer({
     });
   }, [liveInvoice?.id, isOpen, currentInvoiceStage?.name, availableCredit]);
 
+  const prevCouponContextRef = React.useRef<string>("");
+  useEffect(() => {
+    if (!isOpen || !liveInvoice) {
+      prevCouponContextRef.current = "";
+      return;
+    }
+    const sig = JSON.stringify({
+      id: liveInvoice.id,
+      clientId: effectiveClientId,
+      items: (liveInvoice.lineItems || []).map((l) => [l.serviceId, l.quantity, l.unitPrice, l.discountAmount, l.taxPercent]),
+    });
+    if (!prevCouponContextRef.current) {
+      prevCouponContextRef.current = sig;
+      return;
+    }
+    if (prevCouponContextRef.current === sig) return;
+    prevCouponContextRef.current = sig;
+    if (!liveInvoice.couponCode) return;
+
+    const orgId = activeOrganization?.id || "";
+    const items = liveInvoice.lineItems || [];
+    const res = validateInvoiceCoupon({
+      code: liveInvoice.couponCode,
+      organizationId: orgId,
+      clientId: effectiveClientId,
+      currency: liveInvoice.currency,
+      lineItems: items,
+      invoices,
+      editingInvoiceId: isSaved ? liveInvoice.id : undefined,
+    });
+    if (!res.valid) {
+      const base = computeLineTotalsWithCoupon(items, null);
+      const patch = {
+        couponCode: undefined,
+        couponDiscountAmount: 0,
+        subtotal: base.subtotal,
+        taxAmount: base.taxAmount,
+        total: base.total,
+      };
+      if (!isSaved) setDraftInvoice((p) => (p ? { ...p, ...patch } : p));
+      else updateInvoice(liveInvoice.id, patch);
+      toast.info(`Coupon ${liveInvoice.couponCode} removed: ${res.error || "No longer qualifies."}`);
+    } else {
+      const patch = {
+        couponDiscountAmount: res.discountAmount,
+        subtotal: res.subtotal,
+        taxAmount: res.taxAmount,
+        total: res.total,
+      };
+      if (!isSaved) setDraftInvoice((p) => (p ? { ...p, ...patch } : p));
+      else updateInvoice(liveInvoice.id, patch);
+    }
+  }, [isOpen, liveInvoice?.id, liveInvoice?.lineItems, effectiveClientId]);
+
   const handleFieldValueChange = (key: string, value: any) => {
     setFieldValues((prev) => {
       const next = { ...prev, [key]: value };
@@ -796,23 +861,44 @@ export default function InvoiceDetailDrawer({
           finalAddAmt = Math.round(itemsNetSum * (curAddPct / 100) * 100) / 100;
         }
 
-        const newLineItems: InvoiceLineItem[] = syncedRows.map((item: any, idx: number) => ({
-          id: item.id || `li-${Date.now()}-${idx}`,
-          source: "service" as const,
-          description: item.product_name || item.col_item_name || item.name || item.description || item.primaryValue || `Item ${idx + 1}`,
-          quantity: Number(item.quantity ?? item.col_quantity ?? 1) || 1,
-          unitPrice: Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? 0) || 0,
-          taxPercent: Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? 5) || 0,
-          discount: Number(item.discount) || 0,
-        })) as InvoiceLineItem[];
+        const catalog = getStoredServices();
+        const newLineItems: InvoiceLineItem[] = syncedRows.map((item: any, idx: number) => {
+          const desc = item.product_name || item.col_item_name || item.name || item.description || item.primaryValue || `Item ${idx + 1}`;
+          const matchedSvc = catalog.find(
+            (s) =>
+              (item.serviceId && String(s.id) === String(item.serviceId)) ||
+              (item.service_id && String(s.id) === String(item.service_id)) ||
+              s.name.toLowerCase() === String(desc).trim().toLowerCase()
+          );
+          return {
+            id: item.id || `li-${Date.now()}-${idx}`,
+            source: "service" as const,
+            serviceId: matchedSvc ? String(matchedSvc.id) : (item.serviceId ?? item.service_id),
+            description: desc,
+            quantity: Number(item.quantity ?? item.col_quantity ?? 1) || 1,
+            unitPrice: Number(item.unit_price ?? item.col_unit_price ?? item.unitPrice ?? item.price ?? 0) || 0,
+            taxPercent: Number(item.tax_rate ?? item.col_tax_rate ?? item.taxRate ?? item.taxPercent ?? 5) || 0,
+            discount: Number(item.discount) || 0,
+          };
+        }) as InvoiceLineItem[];
 
-        const calcSubtotal = Math.round(Math.max(0, itemsNetSum - finalAddAmt) * 100) / 100;
-        const calcTaxRounded = Math.round(calcTax * 100) / 100;
+        const activeCouponObj = liveInvoice?.couponCode
+          ? getClientCoupons(activeOrganization?.id || "").find(
+              (c) => c.code.toUpperCase() === liveInvoice.couponCode?.toUpperCase()
+            )
+          : undefined;
+        const couponTotals = activeCouponObj
+          ? computeLineTotalsWithCoupon(newLineItems, activeCouponObj)
+          : null;
+        const couponDisc = couponTotals ? couponTotals.discountAmount : 0;
+        const calcSubtotal = Math.round(Math.max(0, itemsNetSum - finalAddAmt - couponDisc) * 100) / 100;
+        const calcTaxRounded = couponTotals ? couponTotals.taxAmount : Math.round(calcTax * 100) / 100;
         const calcTotal = Math.round((calcSubtotal + calcTaxRounded) * 100) / 100;
         patch.lineItems = newLineItems;
         patch.subtotal = calcSubtotal;
         patch.taxAmount = calcTaxRounded;
         patch.discountAmount = finalAddAmt;
+        if (couponTotals) patch.couponDiscountAmount = couponDisc;
         patch.total = calcTotal;
 
         setFieldValues((prev) => ({
@@ -1783,6 +1869,211 @@ export default function InvoiceDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
+                  <FieldBindContext.Provider
+                    value={{
+                      visibility: {},
+                      bind: {},
+                      renderBeforeSubField: (subFieldId) => {
+                        if (subFieldId !== "discount_applied" || !liveInvoice) return null;
+                        const orgId = activeOrganization?.id || "";
+                        const items = liveInvoice.lineItems || [];
+                        const eligibleActiveCoupons = getClientCoupons(orgId).filter((c) => {
+                          if (getCouponStatus(c) !== "active") return false;
+                          const res = validateInvoiceCoupon({
+                            code: c.code,
+                            organizationId: orgId,
+                            clientId: effectiveClientId,
+                            currency: liveInvoice.currency,
+                            lineItems: items,
+                            invoices,
+                            editingInvoiceId: isSaved ? liveInvoice.id : undefined,
+                          });
+                          return res.valid;
+                        });
+                        const q = couponInput.trim().toLowerCase();
+                        const filteredCouponOpts = eligibleActiveCoupons.filter(
+                          (c) => !q || c.code.toLowerCase().includes(q)
+                        );
+
+                        const applyInvoiceCoupon = (rawCode: string) => {
+                          const res = validateInvoiceCoupon({
+                            code: rawCode,
+                            organizationId: orgId,
+                            clientId: effectiveClientId,
+                            currency: liveInvoice.currency,
+                            lineItems: items,
+                            invoices,
+                            editingInvoiceId: isSaved ? liveInvoice.id : undefined,
+                          });
+                          if (!res.valid || !res.coupon) {
+                            setCouponError(res.error || "Invalid coupon code.");
+                            return;
+                          }
+                          setCouponError("");
+                          setCouponInput("");
+                          setCouponDropdownOpen(false);
+                          const addDisc = Number(liveInvoice.discountAmount || 0);
+                          const nextSubtotal = Math.max(0, Math.round((res.subtotal - res.discountAmount - addDisc) * 100) / 100);
+                          const nextTotal = Math.max(0, Math.round((nextSubtotal + res.taxAmount) * 100) / 100);
+                          const patch = {
+                            couponCode: res.coupon.code,
+                            couponDiscountAmount: res.discountAmount,
+                            subtotal: nextSubtotal,
+                            taxAmount: res.taxAmount,
+                            total: nextTotal,
+                          };
+                          if (!isSaved) {
+                            setDraftInvoice((prev) => (prev ? { ...prev, ...patch } : prev));
+                          } else {
+                            updateInvoice(liveInvoice.id, patch);
+                          }
+                          setFieldValues((prev) => ({
+                            ...prev,
+                            subtotal: nextSubtotal,
+                            tax_amount: res.taxAmount,
+                            payable_amount: nextTotal,
+                            total_amount: fmtMoney(nextTotal),
+                            balance_due: fmtMoney(Math.max(0, nextTotal - (liveInvoice.amountPaid || 0))),
+                          }));
+                          toast.success(`Coupon ${res.coupon.code} applied`);
+                        };
+
+                        const removeInvoiceCoupon = () => {
+                          const base = computeLineTotalsWithCoupon(items, null);
+                          const addDisc = Number(liveInvoice.discountAmount || 0);
+                          const nextSubtotal = Math.max(0, Math.round((base.subtotal - addDisc) * 100) / 100);
+                          const nextTotal = Math.max(0, Math.round((nextSubtotal + base.taxAmount) * 100) / 100);
+                          const patch = {
+                            couponCode: undefined,
+                            couponDiscountAmount: 0,
+                            subtotal: nextSubtotal,
+                            taxAmount: base.taxAmount,
+                            total: nextTotal,
+                          };
+                          if (!isSaved) {
+                            setDraftInvoice((prev) => (prev ? { ...prev, ...patch } : prev));
+                          } else {
+                            updateInvoice(liveInvoice.id, patch);
+                          }
+                          setFieldValues((prev) => ({
+                            ...prev,
+                            subtotal: nextSubtotal,
+                            tax_amount: base.taxAmount,
+                            payable_amount: nextTotal,
+                            total_amount: fmtMoney(nextTotal),
+                            balance_due: fmtMoney(Math.max(0, nextTotal - (liveInvoice.amountPaid || 0))),
+                          }));
+                        };
+
+                        return (
+                          <div className="space-y-1 col-span-full">
+                            <label className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
+                              <span>Select Coupon</span>
+                            </label>
+
+                            <div className="relative">
+                              <div
+                                onClick={() => setCouponDropdownOpen((v) => !v)}
+                                className="min-h-[38px] w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer focus-within:border-primary-500"
+                              >
+                                {liveInvoice.couponCode && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-muted border border-line text-xs font-mono font-semibold text-fg">
+                                    <span>{liveInvoice.couponCode}</span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeInvoiceCoupon();
+                                      }}
+                                      className="text-fg-muted hover:text-fg cursor-pointer"
+                                      aria-label="Remove coupon"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                )}
+                                <input
+                                  type="text"
+                                  value={couponInput}
+                                  onFocus={() => setCouponDropdownOpen(true)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" && couponInput.trim()) {
+                                      e.preventDefault();
+                                      applyInvoiceCoupon(couponInput);
+                                    }
+                                  }}
+                                  onChange={(e) => {
+                                    setCouponInput(e.target.value.toUpperCase().replace(/\s+/g, ""));
+                                    setCouponDropdownOpen(true);
+                                    if (couponError) setCouponError("");
+                                  }}
+                                  placeholder={liveInvoice.couponCode ? "" : "Select coupon..."}
+                                  className="flex-1 min-w-[120px] bg-transparent text-xs font-mono uppercase text-fg outline-none placeholder:font-sans placeholder:normal-case placeholder:text-fg-subtle"
+                                />
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 text-fg-subtle shrink-0 transition-transform ${
+                                    couponDropdownOpen ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </div>
+
+                              {couponError && (
+                                <p className="mt-1 text-[11px] text-danger-fg-500">{couponError}</p>
+                              )}
+
+                              {couponDropdownOpen && (
+                                <div className="mt-1 rounded-lg border border-line bg-surface shadow-md max-h-40 overflow-y-auto divide-y divide-line-subtle z-20 relative">
+                                  {filteredCouponOpts.length === 0 ? (
+                                    <div className="px-3 py-2 text-xs text-fg-muted">
+                                      No eligible coupons available
+                                    </div>
+                                  ) : (
+                                    filteredCouponOpts.map((c) => {
+                                      const isSelected =
+                                        liveInvoice.couponCode?.toUpperCase() === c.code.toUpperCase();
+                                      return (
+                                        <button
+                                          key={c.id}
+                                          type="button"
+                                          onClick={() => {
+                                            if (isSelected) {
+                                              removeInvoiceCoupon();
+                                              setCouponDropdownOpen(false);
+                                            } else {
+                                              applyInvoiceCoupon(c.code);
+                                            }
+                                          }}
+                                          className="w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-surface-subtle text-left cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-2">
+                                            <span
+                                              className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${
+                                                isSelected
+                                                  ? "bg-primary-600 border-primary-600 text-white"
+                                                  : "border-line-strong bg-surface"
+                                              }`}
+                                            >
+                                              {isSelected && <Check className="w-2.5 h-2.5" />}
+                                            </span>
+                                            <span className="font-mono font-semibold text-fg">{c.code}</span>
+                                          </div>
+                                          <span className="text-fg-muted">
+                                            {c.type === "percent"
+                                              ? `${c.value}% off`
+                                              : `${c.currency || "USD"} ${c.value} off`}
+                                          </span>
+                                        </button>
+                                      );
+                                    })
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      },
+                    }}
+                  >
                   <DraggableOverviewSections
                     mode="invoice"
                     customFieldsModule="invoice"
@@ -1800,6 +2091,7 @@ export default function InvoiceDetailDrawer({
                     }}
                     columns={isActivityCollapsed ? 2 : 1}
                   />
+                  </FieldBindContext.Provider>
                 </motion.div>
 
                 {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}

@@ -23,7 +23,18 @@ export function invoiceView(inv: ClientInvoice) {
   const sub = lines.reduce((n, l) => n + l.qty * l.rate, 0);
   const total = inv.total ?? lines.reduce((n, l) => n + l.total, 0);
   const pays = whoPays({ ...inv, total }, []);
-  return { lines, subtotal: inv.subtotal ?? sub, discount: inv.discountAmount || 0, tax: inv.taxAmount || 0, total, paid: inv.amountPaid || 0, insurance: pays.insurance, patient: pays.patient };
+  return {
+    lines,
+    subtotal: inv.subtotal ?? sub,
+    discount: inv.discountAmount || 0,
+    couponCode: inv.couponCode,
+    couponDiscount: inv.couponDiscountAmount || 0,
+    tax: inv.taxAmount || 0,
+    total,
+    paid: inv.amountPaid || 0,
+    insurance: pays.insurance,
+    patient: pays.patient,
+  };
 }
 
 export const invoiceTitle = (inv: Pick<ClientInvoice, "clientName" | "invoiceNumber" | "id">) => `${inv.clientName || "Client"} · ${inv.invoiceNumber || inv.id}`;
@@ -43,7 +54,7 @@ export function buildInvoiceHtml(inv: ClientInvoice): string {
   <div><div class="m">Bill to</div><b>${esc(inv.clientName)}</b><br>${esc(inv.clientEmail || "")} ${esc(inv.clientPhone || "")}<br>${esc(inv.billingAddress || "")}</div>
   <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Tax</th><th class="r">Amount</th></tr></thead><tbody>
   ${v.lines.map((l) => `<tr><td>${esc(l.description)}</td><td class="r">${l.qty}</td><td class="r">${esc(invoiceMoney(l.rate))}</td><td class="r">${l.tax}%</td><td class="r">${esc(invoiceMoney(l.total))}</td></tr>`).join("") || `<tr><td colspan="5" class="m">No items yet</td></tr>`}
-  ${row("Subtotal", esc(invoiceMoney(v.subtotal)))}${v.discount ? row("Discount", "-" + esc(invoiceMoney(v.discount))) : ""}${v.tax ? row("Tax", esc(invoiceMoney(v.tax))) : ""}
+  ${row("Subtotal", esc(invoiceMoney(v.subtotal)))}${v.couponCode && v.couponDiscount ? row(`Coupon (${esc(v.couponCode)})`, "-" + esc(invoiceMoney(v.couponDiscount))) : ""}${v.discount ? row("Discount", "-" + esc(invoiceMoney(v.discount))) : ""}${v.tax ? row("Tax", esc(invoiceMoney(v.tax))) : ""}
   ${row("Total", esc(invoiceMoney(v.total)), true)}${v.insurance ? row("Insurance pays", esc(invoiceMoney(v.insurance))) + row("Patient pays", esc(invoiceMoney(v.patient))) : ""}
   ${v.paid ? row("Paid", esc(invoiceMoney(v.paid))) + row("Balance", esc(invoiceMoney(Math.max(0, v.total - v.paid))), true) : ""}
   </tbody></table>${inv.notes ? `<p class="m">${esc(inv.notes)}</p>` : ""}</body></html>`;
@@ -71,7 +82,7 @@ export function buildInvoicePdf(inv: ClientInvoice): jsPDF {
   });
   y += 10;
   const row = (a: string, b: string, bold = false) => { d.setFont("helvetica", bold ? "bold" : "normal").text(a, 150, y, { align: "right" }).text(b, R - 2, y, { align: "right" }); y += 6; };
-  row("Subtotal", m(v.subtotal)); if (v.discount) row("Discount", "-" + m(v.discount)); if (v.tax) row("Tax", m(v.tax));
+  row("Subtotal", m(v.subtotal)); if (v.couponCode && v.couponDiscount) row(`Coupon (${v.couponCode})`, "-" + m(v.couponDiscount)); if (v.discount) row("Discount", "-" + m(v.discount)); if (v.tax) row("Tax", m(v.tax));
   row("Total", m(v.total), true);
   if (v.insurance) { row("Insurance pays", m(v.insurance)); row("Patient pays", m(v.patient)); }
   if (v.paid) { row("Paid", m(v.paid)); row("Balance", m(Math.max(0, v.total - v.paid)), true); }

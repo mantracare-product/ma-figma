@@ -289,6 +289,7 @@ export const router = createBrowserRouter([
           { path: "web-forms/builder", element: <Navigate to="/web-forms" replace /> },
           { path: "web-forms/test", Component: WebFormsTest },
           { path: "web-forms/test/:formId", Component: WebFormsTest },
+          { path: "web-forms/:formId", Component: FormBuilder },
           { path: "organizations", Component: Organizations },
           { path: "users", Component: UserManagement },
           { path: "payments", Component: Payments },

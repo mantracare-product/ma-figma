@@ -187,10 +187,13 @@ export function InfoTooltip({ text, content, placement = "top", size = "sm" }: I
     <>
       <div
         ref={triggerRef}
+        tabIndex={0}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onFocus={handleMouseEnter}
+        onBlur={handleMouseLeave}
         onClick={handleClick}
-        className="inline-flex items-center justify-center cursor-pointer text-fg-subtle-alt hover:text-fg-tertiary-alt p-0.5 ml-1 transition-colors select-none"
+        className="inline-flex items-center justify-center cursor-pointer text-fg-subtle-alt hover:text-fg-tertiary-alt focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 rounded-full p-0.5 ml-1 transition-colors select-none"
       >
         <Info className={sizeClass} />
       </div>

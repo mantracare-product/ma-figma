@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { toast } from "sonner";
-import { FieldDef, Form, INITIAL_FORMS, getStoredForms, WEB_FORMS_EVENT } from "../../data/forms";
+import { FieldDef, Form, INITIAL_FORMS, getStoredForms, saveForm, WEB_FORMS_EVENT } from "../../data/forms";
 import { FlowStep, IntakeFlow, FormFlow, INITIAL_FLOWS, getStoredFlows, saveStoredFlows, FORM_FLOWS_EVENT } from "../../data/intakeFlows";
 import ClientProfile, { Client, initialClients } from "./ClientProfile";
 import ShareFormDrawer from "../components/webform/ShareFormDrawer";
@@ -22,7 +22,6 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
 import MetricCapsuleRow from "../components/ui/MetricCapsuleRow";
-import FormBuilderDrawer from "../components/form-builder/FormBuilderDrawer";
 import FormFlowDrawer from "../components/forms/FormFlowDrawer";
 import FormFlowCreateDrawer from "../components/forms/FormFlowCreateDrawer";
 import FormCreateDrawer from "../components/forms/FormCreateDrawer";
@@ -808,9 +807,6 @@ export default function WebForms() {
     const saved = sessionStorage.getItem("webForms");
     return saved ? JSON.parse(saved) : INITIAL_FORMS;
   });
-  // Form Builder Drawer State
-  const [isBuilderDrawerOpen, setIsBuilderDrawerOpen] = useState(false);
-  const [activeBuilderForm, setActiveBuilderForm] = useState<Form | null>(null);
 
   // Sync with storage changes
   useEffect(() => {
@@ -1299,8 +1295,7 @@ export default function WebForms() {
   };
 
   const handleEdit = (form: Form) => {
-    setActiveBuilderForm(form);
-    setIsBuilderDrawerOpen(true);
+    navigate(`/web-forms/${form.id}`);
   };
 
   // Drag handlers for flow steps
@@ -1382,6 +1377,7 @@ export default function WebForms() {
         createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
         lastUpdated: new Date().toISOString(),
       };
+      saveForm(newForm);
       setForms(prev => [...prev, newForm]);
       const updated = { ...activeFlow, steps: [...activeFlow.steps, { formId: newForm.id, required: addRequired }] };
       setActiveFlow(updated);
@@ -1390,8 +1386,7 @@ export default function WebForms() {
       setAddNewTitle("");
       setAddRequired(true);
       setAddConfirmOpen(false);
-      setActiveBuilderForm(newForm);
-      setIsBuilderDrawerOpen(true);
+      navigate(`/web-forms/${newForm.id}`, { state: { returnTo: { tab: "flows", flowId: activeFlow.id } } });
     }
   };
 
@@ -2314,14 +2309,13 @@ export default function WebForms() {
         availableForms={forms}
       />
 
-      {/* ─── Create Form Side Drawer ─── */}
+      {/* ─── Create Form Popup ─── */}
       <FormCreateDrawer
         isOpen={isCreateFormDrawerOpen}
         onClose={() => setIsCreateFormDrawerOpen(false)}
         onContinueToBuilder={(createdForm) => {
           setForms(getStoredForms());
-          setActiveBuilderForm(createdForm);
-          setIsBuilderDrawerOpen(true);
+          navigate(`/web-forms/${createdForm.id}`);
         }}
       />
 
@@ -2349,20 +2343,6 @@ export default function WebForms() {
         onClose={() => setDrawerFlow(null)}
         onEdit={fl => { setDrawerFlow(null); setActiveFlow(fl); }}
         onOpenPreview={fl => { setDrawerFlow(null); setActiveFlow(fl); setPreviewOpen(true); setPreviewStep(0); }}
-      />
-
-      {/* ─── Shared Form Builder Side Drawer ─── */}
-      <FormBuilderDrawer
-        isOpen={isBuilderDrawerOpen}
-        onClose={() => {
-          setIsBuilderDrawerOpen(false);
-          setActiveBuilderForm(null);
-        }}
-        initialForm={activeBuilderForm}
-        returnTo="/web-forms"
-        onSaveSuccess={(savedForm) => {
-          setForms(getStoredForms());
-        }}
       />
 
       {viewingClient && (

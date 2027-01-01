@@ -37,6 +37,8 @@ export interface ClientInvoice {
   discountType?: "amount" | "percent";
   discountValue?: number;
   discountAmount: number;
+  couponCode?: string;
+  couponDiscountAmount?: number;
   taxAmount: number;
   total: number;
   amountPaid: number;         // sum of all Payment records against this invoice

@@ -19,6 +19,8 @@ export interface FieldBindContextValue {
   options?: Record<string, Array<{ id: number; label: string; value: string }>>;
   /** Largest column count for groups (2 while the Activity panel is open). */
   maxColumns?: number;
+  /** Optional custom UI rendered right before a specific group sub-field (e.g. Select Coupon above Additional Discount). */
+  renderBeforeSubField?: (subFieldId: string) => React.ReactNode;
 }
 
 /** Only the claim drawer provides a value. Without a provider every field behaves as before. */

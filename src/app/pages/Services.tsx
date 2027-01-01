@@ -26,6 +26,16 @@ import {
   toggleServiceActive, onServicesChanged, EMPLOYEES, codeSystemOf, billToOf,
 } from "../../lib/servicesStore";
 import { useTeamMembers } from "../../lib/teamStore";
+import {
+  COUPONS_CHANGED_EVENT,
+  getClientCoupons,
+  getCouponStatus,
+  toggleCouponStatus,
+  type Coupon,
+} from "../../lib/couponsStore";
+import { canAdminRoleAction } from "../../lib/adminRolesStore";
+import { useAuth } from "../context/AuthContext";
+import CouponDrawer from "../components/coupons/CouponDrawer";
 import { useOrganization } from "../context/OrganizationContext";
 import {
   Room, getStoredRooms, syncServiceRooms
@@ -374,6 +384,35 @@ export default function Services() {
     }
   };
 
+  const { role } = useAuth();
+  const canEditCoupons = canAdminRoleAction(role, "services", "write");
+  const orgId = activeOrganization?.id || "";
+
+  const [activeTab, setActiveTab] = useState<"services" | "coupons">("services");
+  const [clientCoupons, setClientCoupons] = useState<Coupon[]>(() => getClientCoupons(orgId));
+  const [couponSearch, setCouponSearch] = useState("");
+  const [couponTypeFilter, setCouponTypeFilter] = useState<"all" | "flat" | "percent">("all");
+  const [couponStatusFilter, setCouponStatusFilter] = useState<"all" | "active" | "scheduled" | "expired" | "inactive">("all");
+  const [showCouponDrawer, setShowCouponDrawer] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+
+  useEffect(() => {
+    setClientCoupons(getClientCoupons(orgId));
+    const sync = () => setClientCoupons(getClientCoupons(orgId));
+    window.addEventListener(COUPONS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(COUPONS_CHANGED_EVENT, sync);
+  }, [orgId]);
+
+  const filteredCoupons = useMemo(() => {
+    const q = couponSearch.trim().toLowerCase();
+    return clientCoupons.filter((c) => {
+      if (q && !c.code.toLowerCase().includes(q)) return false;
+      if (couponTypeFilter !== "all" && c.type !== couponTypeFilter) return false;
+      if (couponStatusFilter !== "all" && getCouponStatus(c) !== couponStatusFilter) return false;
+      return true;
+    });
+  }, [clientCoupons, couponSearch, couponTypeFilter, couponStatusFilter]);
+
   const toggleSelectRow = (id: number) => {
     setSelectedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -403,9 +442,163 @@ export default function Services() {
           </div>
         </PageHeader>
 
+        {/* Tabs: Products & Services | Coupons inside PageTopBar */}
+        {activeTab === "coupons" ? (
+          <>
+            <PageTopBar
+              modes={[
+                { id: "services", label: "Products & Services" },
+                { id: "coupons", label: "Coupons", badge: clientCoupons.length },
+              ]}
+              activeMode={activeTab}
+              onModeChange={(id) => setActiveTab(id as "services" | "coupons")}
+              searchQuery={couponSearch}
+              onSearchChange={setCouponSearch}
+              searchPlaceholder="Search coupon code..."
+              secondaryActions={
+                <div className="flex items-center gap-2">
+                  <select
+                    value={couponTypeFilter}
+                    onChange={(e) => setCouponTypeFilter(e.target.value as any)}
+                    className="h-9 px-3 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary outline-none cursor-pointer"
+                  >
+                    <option value="all">All Types</option>
+                    <option value="percent">Percent</option>
+                    <option value="flat">Flat</option>
+                  </select>
+                  <select
+                    value={couponStatusFilter}
+                    onChange={(e) => setCouponStatusFilter(e.target.value as any)}
+                    className="h-9 px-3 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary outline-none cursor-pointer"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="expired">Expired</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+              }
+              primaryAction={
+                canEditCoupons
+                  ? {
+                      label: "Create Coupon",
+                      icon: <Plus className="w-3.5 h-3.5 stroke-[2.5]" />,
+                      onClick: () => {
+                        setEditingCoupon(null);
+                        setShowCouponDrawer(true);
+                      },
+                    }
+                  : undefined
+              }
+            />
+
+            <TableComponent<Coupon>
+              data={filteredCoupons}
+              getRowId={(c) => c.id}
+              enableSelection={false}
+              onRowClick={(c) => {
+                setEditingCoupon(c);
+                setShowCouponDrawer(true);
+              }}
+              emptyMessage="No coupons found. Create a coupon to offer discounts on invoices."
+              columns={[
+                {
+                  id: "code",
+                  header: "Code",
+                  render: (c) => <span className="font-mono font-semibold text-xs text-fg">{c.code}</span>,
+                },
+                {
+                  id: "type",
+                  header: "Type",
+                  render: (c) => <span className="text-xs capitalize text-fg-secondary">{c.type}</span>,
+                },
+                {
+                  id: "value",
+                  header: "Value",
+                  render: (c) => (
+                    <span className="text-xs font-semibold text-fg">
+                      {c.type === "percent" ? `${c.value}%` : `${c.currency || "USD"} ${c.value}`}
+                    </span>
+                  ),
+                },
+                {
+                  id: "duration",
+                  header: "Duration",
+                  render: (c) => <span className="text-xs capitalize text-fg-secondary">{c.duration}</span>,
+                },
+                {
+                  id: "effectiveFrom",
+                  header: "Effective From",
+                  render: (c) => <span className="text-xs text-fg-muted">{c.effectiveFrom || "—"}</span>,
+                },
+                {
+                  id: "effectiveTo",
+                  header: "Effective To",
+                  render: (c) => <span className="text-xs text-fg-muted">{c.effectiveTo || "No expiry"}</span>,
+                },
+                {
+                  id: "appliesTo",
+                  header: "Applies To",
+                  render: (c) => (
+                    <span className="text-xs text-fg-secondary">
+                      {c.serviceIds && c.serviceIds.length > 0
+                        ? `${c.serviceIds.length} selected`
+                        : "All products & services"}
+                    </span>
+                  ),
+                },
+                {
+                  id: "status",
+                  header: "Active",
+                  render: (c) => {
+                    const st = getCouponStatus(c);
+                    const isExpired = st === "expired";
+                    const isOn = !isExpired && c.isActive;
+                    const canToggle = canEditCoupons && !isExpired;
+                    return (
+                      <div
+                        className="flex items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                        title={isExpired ? `Expired on ${c.effectiveTo}` : undefined}
+                      >
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={isOn}
+                          disabled={!canToggle}
+                          onClick={() => {
+                            if (!canToggle) return;
+                            toggleCouponStatus(c.id);
+                            setClientCoupons(getClientCoupons(orgId));
+                          }}
+                          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                            !canToggle ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                          } ${isOn ? "bg-primary-600" : "bg-surface-strong-alt"}`}
+                        >
+                          <span
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                              isOn ? "translate-x-4.5" : "translate-x-1"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  },
+                },
+              ]}
+            />
+          </>
+        ) : (
+          <>
         {/* Action / Search Toolbar powered by PageTopBar */}
         <PageTopBar
-          isBottomPanelAttached={true}
+          modes={[
+            { id: "services", label: "Products & Services" },
+            { id: "coupons", label: "Coupons", badge: clientCoupons.length },
+          ]}
+          activeMode={activeTab}
+          onModeChange={(id) => setActiveTab(id as "services" | "coupons")}
           searchQuery={searchQuery}
           onSearchChange={(v) => {
             setSearchQuery(v);
@@ -682,7 +875,22 @@ export default function Services() {
             />
           );
         })()}
+          </>
+        )}
       </div>
+
+      <CouponDrawer
+        isOpen={showCouponDrawer}
+        onClose={() => {
+          setShowCouponDrawer(false);
+          setEditingCoupon(null);
+        }}
+        scope="client_service"
+        organizationId={orgId}
+        editingCoupon={editingCoupon}
+        canEdit={canEditCoupons}
+        onSaved={() => setClientCoupons(getClientCoupons(orgId))}
+      />
 
       <ServiceDrawer
         isOpen={showAddDrawer}

@@ -10,6 +10,16 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
+  COUPONS_CHANGED_EVENT,
+  getAdminCoupons,
+  getCouponStatus,
+  toggleCouponStatus,
+  type Coupon,
+} from "../../../lib/couponsStore";
+import { canAdminRoleAction } from "../../../lib/adminRolesStore";
+import { useAuth } from "../../context/AuthContext";
+import CouponDrawer from "../../components/coupons/CouponDrawer";
+import {
   CreditCard,
   Coins,
   Plus,
@@ -201,7 +211,7 @@ function getScopingSummary(scopingRules?: ScopingRule[], fallbackCategory?: stri
   return `${catPrefix}, ${indCount} ${indCount === 1 ? "industry" : "industries"}, ${locCount} ${locCount === 1 ? "country" : "countries"}`;
 }
 
-type AdminBillingTab = "plans" | "plan-categories" | "packed-pricing" | "credit-actions" | "credit-pricing" | "team-pricing";
+type AdminBillingTab = "plans" | "plan-categories" | "packed-pricing" | "credit-actions" | "credit-pricing" | "team-pricing" | "coupons";
 type PackedPricingMode = "team" | "credits";
 
 export default function AdminPlans() {
@@ -403,6 +413,134 @@ export default function AdminPlans() {
     const q = searchQuery.toLowerCase();
     return teamPacks.filter((p) => p.name.toLowerCase().includes(q) || String(p.members).includes(q));
   }, [teamPacks, searchQuery]);
+
+  const { role } = useAuth();
+  const canEditCoupons = canAdminRoleAction(role, "plans_billing", "write");
+
+  // ── COUPONS STATE ──
+  const [adminCoupons, setAdminCoupons] = useState<Coupon[]>(() => getAdminCoupons());
+  const [couponTypeFilter, setCouponTypeFilter] = useState<"all" | "flat" | "percent">("all");
+  const [couponStatusFilter, setCouponStatusFilter] = useState<"all" | "active" | "scheduled" | "expired" | "inactive">("all");
+  const [isCouponDrawerOpen, setIsCouponDrawerOpen] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+
+  useEffect(() => {
+    const syncCoupons = () => setAdminCoupons(getAdminCoupons());
+    window.addEventListener(COUPONS_CHANGED_EVENT, syncCoupons);
+    return () => window.removeEventListener(COUPONS_CHANGED_EVENT, syncCoupons);
+  }, []);
+
+  const filteredAdminCoupons = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return adminCoupons.filter((c) => {
+      if (q && !c.code.toLowerCase().includes(q)) return false;
+      if (couponTypeFilter !== "all" && c.type !== couponTypeFilter) return false;
+      if (couponStatusFilter !== "all" && getCouponStatus(c) !== couponStatusFilter) return false;
+      return true;
+    });
+  }, [adminCoupons, searchQuery, couponTypeFilter, couponStatusFilter]);
+
+  const couponColumns: TableColumn<Coupon>[] = useMemo(() => [
+    {
+      id: "code",
+      header: "Code",
+      render: (c) => (
+        <span className="font-mono font-semibold text-xs text-fg">{c.code}</span>
+      ),
+    },
+    {
+      id: "type",
+      header: "Type",
+      render: (c) => <span className="text-xs capitalize text-fg-secondary">{c.type}</span>,
+    },
+    {
+      id: "value",
+      header: "Value",
+      render: (c) => (
+        <span className="text-xs font-semibold text-fg">
+          {c.type === "percent" ? `${c.value}%` : `${c.currency || "USD"} ${c.value}`}
+        </span>
+      ),
+    },
+    {
+      id: "duration",
+      header: "Duration",
+      render: (c) => <span className="text-xs capitalize text-fg-secondary">{c.duration}</span>,
+    },
+    {
+      id: "effectiveFrom",
+      header: "Effective From",
+      render: (c) => <span className="text-xs text-fg-muted">{c.effectiveFrom || "—"}</span>,
+    },
+    {
+      id: "effectiveTo",
+      header: "Effective To",
+      render: (c) => <span className="text-xs text-fg-muted">{c.effectiveTo || "No expiry"}</span>,
+    },
+    {
+      id: "plans",
+      header: "Plans",
+      render: (c) => (
+        <span className="text-xs text-fg-secondary">
+          {c.planIds && c.planIds.length > 0 ? `${c.planIds.length} selected` : "All plans"}
+        </span>
+      ),
+    },
+    {
+      id: "countries",
+      header: "Countries",
+      render: (c) => (
+        <span className="text-xs text-fg-secondary">
+          {c.countries && c.countries.length > 0 ? c.countries.join(", ") : "All countries"}
+        </span>
+      ),
+    },
+    {
+      id: "isPublic",
+      header: "Public",
+      render: (c) => (
+        <span className="text-xs text-fg-secondary">{c.isPublic ? "Yes" : "No"}</span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Active",
+      render: (c) => {
+        const st = getCouponStatus(c);
+        const isExpired = st === "expired";
+        const isOn = !isExpired && c.isActive;
+        const canToggle = canEditCoupons && !isExpired;
+        return (
+          <div
+            className="flex items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
+            title={isExpired ? `Expired on ${c.effectiveTo}` : undefined}
+          >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isOn}
+              disabled={!canToggle}
+              onClick={() => {
+                if (!canToggle) return;
+                toggleCouponStatus(c.id);
+                setAdminCoupons(getAdminCoupons());
+              }}
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                !canToggle ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              } ${isOn ? "bg-primary-600" : "bg-surface-strong-alt"}`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  isOn ? "translate-x-4.5" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+        );
+      },
+    },
+  ], [canEditCoupons]);
 
   // Filtered Credit Actions
   const filteredCreditActions = useMemo(() => {
@@ -1791,6 +1929,7 @@ export default function AdminPlans() {
                   <option value="plans">Industry Plans</option>
                   <option value="packed-pricing">Packed Pricing</option>
                   <option value="credit-actions">Credit Actions</option>
+                  <option value="coupons">Coupon Codes</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -1904,6 +2043,38 @@ export default function AdminPlans() {
                 </div>
 
               </div>
+            ) : activeTab === "coupons" ? (
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <select
+                    value={couponTypeFilter}
+                    onChange={(e) => setCouponTypeFilter(e.target.value as any)}
+                    className="h-[36px] pl-3 pr-7 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt appearance-none"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="all">All Types</option>
+                    <option value="percent">Percent</option>
+                    <option value="flat">Flat</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+
+                <div className="relative">
+                  <select
+                    value={couponStatusFilter}
+                    onChange={(e) => setCouponStatusFilter(e.target.value as any)}
+                    className="h-[36px] pl-3 pr-7 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt appearance-none"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="expired">Expired</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
             ) : undefined
           }
           primaryAction={
@@ -1912,6 +2083,15 @@ export default function AdminPlans() {
                   label: "Create Industry Plan",
                   icon: <Plus className="w-3.5 h-3.5 stroke-[2.5]" />,
                   onClick: handleOpenCreatePlan,
+                }
+              : activeTab === "coupons" && canEditCoupons
+              ? {
+                  label: "Create Coupon",
+                  icon: <Plus className="w-3.5 h-3.5 stroke-[2.5]" />,
+                  onClick: () => {
+                    setEditingCoupon(null);
+                    setIsCouponDrawerOpen(true);
+                  },
                 }
               : activeTab === "plan-categories"
               ? {
@@ -2391,7 +2571,38 @@ export default function AdminPlans() {
             />
           </div>
         )}
+
+        {/* ── TAB 5: COUPON CODES ── */}
+        {activeTab === "coupons" && (
+          <div className="space-y-4">
+            <TableComponent<Coupon>
+              data={filteredAdminCoupons}
+              columns={couponColumns}
+              getRowId={(c) => c.id}
+              enableSelection={false}
+              defaultRowsPerPage={20}
+              onRowClick={(c) => {
+                setEditingCoupon(c);
+                setIsCouponDrawerOpen(true);
+              }}
+              emptyMessage="No coupon codes found."
+              tableId="admin-coupons-table"
+            />
+          </div>
+        )}
       </div>
+
+      <CouponDrawer
+        isOpen={isCouponDrawerOpen}
+        onClose={() => {
+          setIsCouponDrawerOpen(false);
+          setEditingCoupon(null);
+        }}
+        scope="admin_plan"
+        editingCoupon={editingCoupon}
+        canEdit={canEditCoupons}
+        onSaved={() => setAdminCoupons(getAdminCoupons())}
+      />
 
       {/* ── CREATE / EDIT PLAN DRAWER (DrawerShell matching Task / Client Detail Drawers) ── */}
       <DrawerShell

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useNavigate, useLocation, useParams, useBlocker, Link as RouterLink } from "react-router";
 import { createPortal } from "react-dom";
 import {
   Plus,
@@ -49,8 +49,12 @@ import {
   PenTool,
   CreditCard,
   Braces,
+  FileText,
+  Pencil,
 } from "lucide-react";
+import defaultMaLogo from "../../imports/ma_logo-1.png";
 import { Button } from "../components/ui/Button";
+import DrawerShell from "../components/ui/DrawerShell";
 import { toast } from "sonner";
 import FieldRenderer from "../components/form-builder/FieldRenderer";
 import FormSettings from "../components/form-builder/FormSettings";
@@ -70,7 +74,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { CreateFieldModal, SelectFieldsModal } from "../components/help/FieldManager";
-import { INITIAL_FORMS } from "../../data/forms";
+import { INITIAL_FORMS, getStoredForms } from "../../data/forms";
 
 interface FieldOption {
   id: number;
@@ -147,6 +151,7 @@ export default function FormBuilder({
 }: FormBuilderProps = {}): React.ReactElement | null {
   const navigate = useNavigate();
   const location = useLocation();
+  const { formId: routeFormId } = useParams<{ formId?: string }>();
   const { getAllFields, addCustomField } = useFieldRegistry();
   const { customFieldsClients } = useClientFields();
   const [variableModalTarget, setVariableModalTarget] = useState<
@@ -164,11 +169,21 @@ export default function FormBuilder({
   const systemFields = getAllFields("client").filter(f => f.source === "system");
   const template = location.state?.template as Template | undefined;
   const locationForm = location.state?.form as any;
-  const existingForm = propInitialForm !== undefined ? propInitialForm : locationForm;
+  const routeForm = useMemo(() => {
+    if (!routeFormId) return undefined;
+    return getStoredForms().find((f) => String(f.id) === String(routeFormId));
+  }, [routeFormId]);
+  const existingForm = propInitialForm !== undefined ? propInitialForm : (locationForm ?? routeForm);
+  const isFormNotFound = !isDrawer && Boolean(routeFormId) && !existingForm && !template;
   const returnTo = propReturnTo !== undefined ? propReturnTo : location.state?.returnTo;
 
   // Stable formId for new or existing forms
-  const [formId, setFormId] = useState<number>(() => Number(existingForm?.id ?? propFormId ?? Date.now()));
+  const [formId, setFormId] = useState<number>(() => Number(existingForm?.id ?? propFormId ?? routeFormId ?? Date.now()));
+  useEffect(() => {
+    if (existingForm?.id) {
+      setFormId(Number(existingForm.id));
+    }
+  }, [existingForm?.id]);
 
   const sidebarInputRef = useRef<HTMLInputElement>(null);
   const sidebarSelectRef = useRef<HTMLInputElement>(null);
@@ -188,6 +203,7 @@ export default function FormBuilder({
   const [backgroundTheme, setBackgroundTheme] = useState<"light" | "dark">("light");
   const [typography, setTypography] = useState("Open Sans (Friendly)");
   const [buttonColor, setButtonColor] = useState("#007AFF");
+  const [formLogo, setFormLogo] = useState("");
   const [customUrlSlug, setCustomUrlSlug] = useState("");
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
   const [showFieldSettings, setShowFieldSettings] = useState(false);
@@ -209,6 +225,79 @@ export default function FormBuilder({
   const [createContactIfMissing, setCreateContactIfMissing] = useState<boolean>(existingForm?.createContactIfMissing ?? false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [showFormSettingsDrawer, setShowFormSettingsDrawer] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"general" | "appearance" | "multiStep" | "confirmation">("general");
+  const [showPreviewDrawer, setShowPreviewDrawer] = useState(false);
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const savedSnapshotRef = useRef<string | null>(null);
+  const allowNavigationRef = useRef(false);
+
+  const currentSnapshot = useMemo(
+    () =>
+      JSON.stringify({
+        formTitle,
+        formDescription,
+        formFields,
+        submitButtonText,
+        enableMultiStep,
+        progressBar,
+        progressTracking,
+        prevButtonText,
+        nextButtonText,
+        backgroundTheme,
+        typography,
+        buttonColor,
+        formLogo,
+        customUrlSlug,
+        autoCreateClient,
+        autoCreateProcessId,
+        autoCreateStageId,
+        contactCategory,
+        createContactIfMissing,
+      }),
+    [
+      formTitle,
+      formDescription,
+      formFields,
+      submitButtonText,
+      enableMultiStep,
+      progressBar,
+      progressTracking,
+      prevButtonText,
+      nextButtonText,
+      backgroundTheme,
+      typography,
+      buttonColor,
+      formLogo,
+      customUrlSlug,
+      autoCreateClient,
+      autoCreateProcessId,
+      autoCreateStageId,
+      contactCategory,
+      createContactIfMissing,
+    ]
+  );
+
+  const hasUnsavedChanges =
+    !isFormNotFound && savedSnapshotRef.current !== null && savedSnapshotRef.current !== currentSnapshot;
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !isDrawer &&
+      hasUnsavedChanges &&
+      !allowNavigationRef.current &&
+      currentLocation.pathname !== nextLocation.pathname
+  );
+
+  useEffect(() => {
+    if (isDrawer || !hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDrawer, hasUnsavedChanges]);
 
   // Contact Settings: when "create contact if it doesn't exist" is on, the form always carries Name + Phone
   const handleCreateContactIfMissingChange = (val: boolean) => {
@@ -441,13 +530,13 @@ export default function FormBuilder({
   };
 
   useEffect(() => {
+    allowNavigationRef.current = false;
     if (template) {
-      setFormTitle(template.name);
-      setFormDescription(template.name === "Contact Form"
+      const nextTitle = template.name;
+      const nextDesc = template.name === "Contact Form"
         ? "We'd love to hear from you. Fill out the form below and we'll get back to you within 24 hours."
-        : template.description);
-      setSubmitButtonText(template.buttonText);
-
+        : template.description;
+      const nextBtn = template.buttonText;
       const defaultFields: FormField[] = template.fields.map((field, idx) => ({
         id: idx + 1,
         name: field,
@@ -456,13 +545,35 @@ export default function FormBuilder({
         required: true,
         essential: idx < 3,
       }));
-
+      setFormTitle(nextTitle);
+      setFormDescription(nextDesc);
+      setSubmitButtonText(nextBtn);
       setFormFields(defaultFields);
+      savedSnapshotRef.current = JSON.stringify({
+        formTitle: nextTitle,
+        formDescription: nextDesc,
+        formFields: defaultFields,
+        submitButtonText: nextBtn,
+        enableMultiStep,
+        progressBar,
+        progressTracking,
+        prevButtonText,
+        nextButtonText,
+        backgroundTheme,
+        typography,
+        buttonColor,
+        customUrlSlug,
+        autoCreateClient,
+        autoCreateProcessId,
+        autoCreateStageId,
+        contactCategory,
+        createContactIfMissing,
+      });
     } else if (existingForm) {
-      setFormTitle(existingForm.name);
-      setFormDescription(existingForm.description || "");
-      setSubmitButtonText(existingForm.submitButtonText || "Submit");
-      setFormFields((existingForm.fields || []).map((f: any, idx) => ({
+      const nextTitle = existingForm.name;
+      const nextDesc = existingForm.description || "";
+      const nextBtn = existingForm.submitButtonText || "Submit";
+      const mappedFields: FormField[] = (existingForm.fields || []).map((f: any, idx: number) => ({
         id: f.id ?? (idx + 1),
         name: f.name || f.label || "",
         type: f.type || "text",
@@ -477,18 +588,52 @@ export default function FormBuilder({
         module: f.module,
         sourceType: f.sourceType,
         sourceFieldKey: f.sourceFieldKey,
-      })));
-      // Restore autoCreateClient settings if editing
+      }));
+      const nextAutoCreate = existingForm.autoCreateClient !== undefined ? existingForm.autoCreateClient : autoCreateClient;
+      const nextProcessId = existingForm.autoCreateProcessId || autoCreateProcessId;
+      const nextStageId = existingForm.autoCreateStageId || autoCreateStageId;
+      const nextCategory = existingForm.contactCategory || contactCategory;
+      const nextCreateMissing = existingForm.createContactIfMissing !== undefined ? existingForm.createContactIfMissing : createContactIfMissing;
+
+      setFormTitle(nextTitle);
+      setFormDescription(nextDesc);
+      setSubmitButtonText(nextBtn);
+      setFormFields(mappedFields);
       if (existingForm.autoCreateClient !== undefined) setAutoCreateClient(existingForm.autoCreateClient);
       if (existingForm.autoCreateProcessId) setAutoCreateProcessId(existingForm.autoCreateProcessId);
       if (existingForm.autoCreateStageId) setAutoCreateStageId(existingForm.autoCreateStageId);
       if (existingForm.contactCategory) setContactCategory(existingForm.contactCategory);
       if (existingForm.createContactIfMissing !== undefined) setCreateContactIfMissing(existingForm.createContactIfMissing);
+      setFormLogo(existingForm.formLogo || "");
+
+      savedSnapshotRef.current = JSON.stringify({
+        formTitle: nextTitle,
+        formDescription: nextDesc,
+        formFields: mappedFields,
+        submitButtonText: nextBtn,
+        enableMultiStep,
+        progressBar,
+        progressTracking,
+        prevButtonText,
+        nextButtonText,
+        backgroundTheme,
+        typography,
+        buttonColor,
+        formLogo: existingForm.formLogo || "",
+        customUrlSlug,
+        autoCreateClient: nextAutoCreate,
+        autoCreateProcessId: nextProcessId,
+        autoCreateStageId: nextStageId,
+        contactCategory: nextCategory,
+        createContactIfMissing: nextCreateMissing,
+      });
     } else {
       setFormTitle("Untitled Form");
       setFormDescription("");
       setSubmitButtonText("Submit");
       setFormFields([]);
+      setFormLogo("");
+      savedSnapshotRef.current = null;
     }
   }, [existingForm?.id, isOpen]);
 
@@ -537,6 +682,7 @@ export default function FormBuilder({
         autoCreateStageId,
         createContactIfMissing,
         contactCategory: createContactIfMissing ? contactCategory : undefined,
+        formLogo: formLogo || undefined,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -552,6 +698,8 @@ export default function FormBuilder({
       localStorage.setItem("webForms", JSON.stringify(nextForms));
       window.dispatchEvent(new CustomEvent("ma_web_forms_updated", { detail: nextForms }));
 
+      savedSnapshotRef.current = currentSnapshot;
+      allowNavigationRef.current = true;
       toast.success("Form saved as draft");
       if (onSaveSuccess) onSaveSuccess(updatedForm);
       if (isDrawer) {
@@ -615,6 +763,7 @@ export default function FormBuilder({
         autoCreateStageId,
         createContactIfMissing,
         contactCategory: createContactIfMissing ? contactCategory : undefined,
+        formLogo: formLogo || undefined,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -630,6 +779,8 @@ export default function FormBuilder({
       localStorage.setItem("webForms", JSON.stringify(nextForms));
       window.dispatchEvent(new CustomEvent("ma_web_forms_updated", { detail: nextForms }));
 
+      savedSnapshotRef.current = currentSnapshot;
+      allowNavigationRef.current = true;
       toast.success("Form published successfully!");
       if (onSaveSuccess) onSaveSuccess(updatedForm);
       if (isDrawer) {
@@ -651,7 +802,9 @@ export default function FormBuilder({
     }
   };
 
-  const handleCancel = () => {
+  const performLeave = () => {
+    allowNavigationRef.current = true;
+    setShowUnsavedModal(false);
     if (isDrawer) {
       onClose?.();
       return;
@@ -666,6 +819,14 @@ export default function FormBuilder({
     } else {
       navigate(defaultReturn);
     }
+  };
+
+  const handleCancel = () => {
+    if (!isDrawer && hasUnsavedChanges) {
+      setShowUnsavedModal(true);
+      return;
+    }
+    performLeave();
   };
 
   const handleAddField = (fieldType: string, fieldName: string) => {
@@ -800,6 +961,37 @@ export default function FormBuilder({
     return null;
   }
 
+  if (isFormNotFound) {
+    const backHref = location.pathname.startsWith("/admin") ? "/admin/forms" : "/web-forms";
+    return (
+      <div className="h-full flex flex-col bg-surface-subtle select-none">
+        <PageHeader title="Form Builder" subtitle="Form not found" />
+        <div className="flex-1 flex items-center justify-center p-6">
+          <div className="w-full max-w-[440px] bg-surface border border-line rounded-2xl p-6 text-center shadow-xs space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-surface-muted border border-line mx-auto flex items-center justify-center text-fg-muted">
+              <FileText className="w-5 h-5" />
+            </div>
+            <h2 className="text-base font-semibold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              Form not found
+            </h2>
+            <p className="text-xs text-fg-muted">
+              This form may have been deleted or the link is invalid.
+            </p>
+            <div className="pt-2">
+              <RouterLink
+                to={backHref}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-[13px] font-medium transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Web Forms</span>
+              </RouterLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const contentJSX = (
     <div className="h-full flex flex-col bg-surface-subtle overflow-hidden select-none">
       {/* ── Topbar Portal: Mounts "Form Builder" directly into application PageHeader ── */}
@@ -810,264 +1002,126 @@ export default function FormBuilder({
         />
       )}
 
-      {/* ── Premium SaaS Header Bar (Single 72px row: Back + Title Block | Ring Progress + Actions) ── */}
-      <header className="shrink-0 bg-surface h-[72px] border-b border-line flex items-center">
-        <div className="w-full px-5 sm:px-6 h-full flex items-center justify-between gap-4">
-          {/* Left Side: 36px Circular Back Button + Title Block (20px gap) */}
-          <div className="flex items-center gap-5 min-w-0 max-w-[500px]">
-            {/* 36px Circular Back Button */}
+      {/* ── Header Bar (Transparent task-style header) ── */}
+      <header className="shrink-0 bg-transparent">
+        <div className="w-full px-5 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-4">
+          {/* Left Side: 36px Circular Back Button + Editable Title & Description with hover pencil */}
+          <div className="flex items-start gap-4 min-w-0 max-w-[560px]">
             <button
               type="button"
               onClick={handleCancel}
-              title="Back to Form Templates"
-              aria-label="Back to Form Templates"
-              className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:border-line-strong-alt focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:ring-offset-1 transition-all cursor-pointer shrink-0 shadow-2xs"
+              title="Back to Web Forms"
+              aria-label="Back to Web Forms"
+              className="mt-0.5 w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:border-line-strong-alt focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:ring-offset-1 transition-all cursor-pointer shrink-0 shadow-2xs"
             >
               <ArrowLeft className="w-4 h-4 text-fg-tertiary-alt2" strokeWidth={2} />
             </button>
 
-            {/* Title Block: Title (20px, 600, 28px line-height, #0F172A) + Description (13px, 400, 18px line-height, #64748B, 2px mt) */}
-            <div className="flex flex-col justify-center min-w-0 max-w-[480px]">
-              <input
-                type="text"
-                value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-                placeholder="Untitled Form"
-                title="Click to edit form title"
-                className="text-[20px] font-semibold leading-[28px] text-fg bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 truncate w-full transition-colors cursor-text"
-                style={{ fontFamily: 'DM Sans, sans-serif' }}
-              />
-              {formDescription ? (
+            <div className="flex flex-col justify-center min-w-0">
+              <div className="group/title relative flex items-center gap-1.5 min-w-0">
                 <input
                   type="text"
-                  value={formDescription}
-                  onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder="Add description..."
-                  title={formDescription}
-                  className="text-[13px] font-normal leading-[18px] text-fg-muted-alt2 bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-colors cursor-text placeholder:text-fg-subtle-alt4"
-                  style={{ fontFamily: 'Outfit, sans-serif' }}
+                  value={formTitle}
+                  onChange={(e) => setFormTitle(e.target.value)}
+                  placeholder="Untitled Form"
+                  title="Click to edit form title"
+                  className="text-[20px] font-semibold leading-[26px] text-fg bg-transparent hover:bg-surface/80 focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded-md px-1.5 -ml-1.5 py-0.5 truncate min-w-[140px] max-w-[380px] transition-colors cursor-text"
+                  style={{ fontFamily: 'DM Sans, sans-serif' }}
                 />
+                <Pencil className="w-3.5 h-3.5 text-fg-subtle-alt opacity-0 group-hover/title:opacity-100 transition-opacity shrink-0 pointer-events-none" />
+              </div>
+              {formDescription ? (
+                <div className="group/desc relative flex items-center gap-1.5 mt-1 min-w-0">
+                  <input
+                    type="text"
+                    value={formDescription}
+                    onChange={(e) => setFormDescription(e.target.value)}
+                    placeholder="Add description..."
+                    title={formDescription}
+                    className="text-[13px] font-normal leading-[18px] text-fg-muted-alt2 bg-transparent hover:bg-surface/80 focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded-md px-1.5 -ml-1.5 py-0.5 truncate w-full transition-colors cursor-text placeholder:text-fg-subtle-alt4"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
+                  />
+                  <Pencil className="w-3 h-3 text-fg-subtle-alt opacity-0 group-hover/desc:opacity-100 transition-opacity shrink-0 pointer-events-none" />
+                </div>
               ) : (
-                <div className="group/desc relative">
+                <div className="group/desc relative flex items-center gap-1.5 mt-1 min-w-0">
                   <input
                     type="text"
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="+ Add description..."
-                    className="text-[13px] font-normal leading-[18px] text-fg-subtle-alt4 opacity-0 group-hover/desc:opacity-100 focus:opacity-100 bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-opacity cursor-text"
+                    className="text-[13px] font-normal leading-[18px] text-fg-subtle-alt4 opacity-60 group-hover/desc:opacity-100 focus:opacity-100 bg-transparent hover:bg-surface/80 focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded-md px-1.5 -ml-1.5 py-0.5 truncate w-full transition-opacity cursor-text"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
+                  <Pencil className="w-3 h-3 text-fg-subtle-alt opacity-0 group-hover/desc:opacity-100 transition-opacity shrink-0 pointer-events-none" />
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right Side: Circular Ring Progress + Divider + Action Buttons */}
-          <div className="flex items-center gap-6 shrink-0">
-            {/* Circular Ring Progress with Jump Popover */}
-            <div className="relative" ref={progressPopoverRef}>
-              <button
-                type="button"
-                onClick={() => setIsProgressPopoverOpen(!isProgressPopoverOpen)}
-                role="progressbar"
-                aria-valuenow={activeStepIndex}
-                aria-valuemin={1}
-                aria-valuemax={2}
-                aria-label={`Form Builder progress: step ${activeStepIndex} of 2, ${currentTab === "build" ? "Build" : "Design & Preview"}`}
-                className="flex items-center gap-3 p-1 -m-1 rounded-lg hover:bg-surface-subtle transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-600-alt/40 group"
-              >
-                {/* 40px SVG Ring Progress */}
-                <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-                  <svg className="w-10 h-10 -rotate-90 transform" viewBox="0 0 40 40">
-                    <circle
-                      cx="20"
-                      cy="20"
-                      r="16"
-                      fill="none"
-                      stroke="#E2E8F0"
-                      strokeWidth="4"
-                    />
-                    <circle
-                      cx="20"
-                      cy="20"
-                      r="16"
-                      fill="none"
-                      stroke={activeStepIndex === 2 ? "#10B981" : "#2563EB"}
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeDasharray={100.53}
-                      strokeDashoffset={100.53 - (activeStepIndex / 2) * 100.53}
-                      style={{ transition: "stroke-dashoffset 300ms ease-out, stroke 300ms ease" }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    {activeStepIndex === 2 ? (
-                      <Check className="w-4 h-4 text-success-fg-500-alt stroke-[2.5]" />
-                    ) : (
-                      <span className="text-[11px] font-semibold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                        {activeStepIndex}/2
-                      </span>
-                    )}
-                  </div>
-                </div>
+          {/* Right Side: Preview, Form Settings, Save Draft, Publish/Save */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowPreviewDrawer(true)}
+              className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
+              style={{ fontFamily: 'DM Sans, sans-serif' }}
+            >
+              <Eye className="w-3.5 h-3.5 text-fg-tertiary-alt2" />
+              <span>Preview</span>
+            </button>
 
-                {/* Two lines of text next to ring */}
-                <div className="flex flex-col min-w-0 pr-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[13px] font-semibold text-fg leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                      {currentTab === "build" ? "Build" : "Design & Preview"}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt transition-colors" />
-                  </div>
-                  <span className="text-[12px] text-fg-muted-alt2 leading-tight mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    {currentTab === "build"
-                      ? "Next: Design & Preview"
-                      : "Ready to publish"}
-                  </span>
-                </div>
-              </button>
+            <button
+              type="button"
+              onClick={() => setShowFormSettingsDrawer(true)}
+              className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
+              style={{ fontFamily: 'DM Sans, sans-serif' }}
+            >
+              <SettingsIcon className="w-3.5 h-3.5 text-fg-tertiary-alt2" />
+              <span>Form Settings</span>
+            </button>
 
-              {/* Steps Jump Popover */}
-              {isProgressPopoverOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-surface border border-line rounded-[12px] shadow-lg p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg-muted-alt2 border-b border-line-subtle-alt mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    Step Navigation
-                  </div>
-                  <div className="space-y-1">
-                    {[
-                      { tab: "build", step: 1, title: "1. Build", desc: "Form fields and canvas" },
-                      { tab: "design", step: 2, title: "2. Design & Preview", desc: "Branding, theme & preview" },
-                    ].map((item) => {
-                      const isDone = activeStepIndex > item.step || (item.step === 2 && activeStepIndex === 2);
-                      const isCurrent = currentTab === item.tab;
-                      return (
-                        <button
-                          key={item.tab}
-                          type="button"
-                          onClick={() => {
-                            setCurrentTab(item.tab as "build" | "design");
-                            setIsProgressPopoverOpen(false);
-                          }}
-                          className={`w-full flex items-center gap-3 p-2 rounded-lg text-left transition-colors cursor-pointer ${
-                            isCurrent ? "bg-primary-50/70 text-primary-fg-900" : "hover:bg-surface-subtle text-fg"
-                          }`}
-                        >
-                          <div className="shrink-0">
-                            {isDone && !isCurrent ? (
-                              <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center">
-                                <Check className="w-3.5 h-3.5 text-success-fg-700 stroke-[2.5]" />
-                              </div>
-                            ) : isCurrent ? (
-                              <div className="w-6 h-6 rounded-full bg-primary-600-alt text-fg-on-emphasis flex items-center justify-center text-xs font-bold ring-2 ring-primary-200">
-                                {item.step === 2 ? <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" /> : item.step}
-                              </div>
-                            ) : (
-                              <div className="w-6 h-6 rounded-full border border-line-strong-alt bg-surface text-fg-subtle-alt flex items-center justify-center text-xs font-medium">
-                                {item.step}
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className={`text-[13px] font-semibold ${isCurrent ? "text-primary-fg-600-alt" : "text-fg"}`} style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                              {item.title}
-                            </p>
-                            <p className="text-[11px] text-fg-muted-alt2 truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                              {item.desc}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={isSaving}
+              className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ fontFamily: 'DM Sans, sans-serif' }}
+            >
+              {isSaving && (
+                <span className="w-3.5 h-3.5 border-2 border-emphasis border-t-transparent rounded-full animate-spin shrink-0" />
               )}
-            </div>
+              <span>Save Draft</span>
+            </button>
 
-            {/* Thin 1px vertical divider (24px tall, #E2E8F0) */}
-            <div className="h-6 w-px bg-surface-strong shrink-0" />
-
-            {/* Action Buttons: 8px gap, 36px tall, 8px radius, 13px font, weight 500 */}
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Cancel: Ghost button */}
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="h-9 px-3.5 rounded-lg text-fg-tertiary-alt2 hover:bg-surface-muted text-[13px] font-medium transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ fontFamily: 'DM Sans, sans-serif' }}
-              >
-                Cancel
-              </button>
-
-              {/* Back: Outline button on Design & Preview (Step 2) */}
-              {currentTab !== "build" && (
-                <button
-                  type="button"
-                  onClick={handleBackTab}
-                  className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ fontFamily: 'DM Sans, sans-serif' }}
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 text-fg" />
-                  <span>Back</span>
-                </button>
-              )}
-
-              {/* Save Draft: White, 1px #E2E8F0 border, #0F172A text */}
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={isSaving}
-                className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ fontFamily: 'DM Sans, sans-serif' }}
-              >
-                {isSaving && (
-                  <span className="w-3.5 h-3.5 border-2 border-emphasis border-t-transparent rounded-full animate-spin shrink-0" />
-                )}
-                <span>Save Draft</span>
-              </button>
-
-              {/* Primary Action Button: "Next" on Build (Step 1), "Publish Form" on Design & Preview (Step 2) */}
-              {currentTab === "build" ? (
-                <button
-                  type="button"
-                  onClick={handleNextTab}
-                  className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ fontFamily: 'DM Sans, sans-serif' }}
-                >
-                  <span>Next</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-fg-on-emphasis" />
-                </button>
+            <button
+              type="button"
+              onClick={handlePublishForm}
+              disabled={isPublishing}
+              className="h-9 px-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ fontFamily: 'DM Sans, sans-serif' }}
+            >
+              {isPublishing ? (
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
               ) : (
+                <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+              )}
+              <span>{existingForm?.status === "live" ? "Save Changes" : "Publish Form"}</span>
+            </button>
+
+            {isDrawer && (
+              <div className="flex items-center pl-2 border-l border-line shrink-0">
                 <button
                   type="button"
-                  onClick={handlePublishForm}
-                  disabled={isPublishing}
-                  className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ fontFamily: 'DM Sans, sans-serif' }}
+                  onClick={handleCancel}
+                  className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:text-fg transition-colors cursor-pointer shrink-0"
+                  title="Close Drawer"
+                  aria-label="Close Drawer"
                 >
-                  {isPublishing ? (
-                    <span className="w-3.5 h-3.5 border-2 border-line-surface border-t-transparent rounded-full animate-spin shrink-0" />
-                  ) : (
-                    <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
-                  )}
-                  <span>Publish Form</span>
+                  <X className="w-4 h-4" />
                 </button>
-              )}
-
-              {/* Drawer Controls (Close X) if in Drawer mode */}
-              {isDrawer && (
-                <div className="flex items-center pl-2 border-l border-line shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:text-fg transition-colors cursor-pointer shrink-0"
-                    title="Close Drawer"
-                    aria-label="Close Drawer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -1075,12 +1129,11 @@ export default function FormBuilder({
       {/* ── Main content area: strictly fixed-height, child panes scroll independently ── */}
       <main className="flex-1 min-h-0 overflow-hidden py-4">
         <div className="w-full px-5 sm:px-6 h-full flex flex-col min-h-0">
-          {/* ── TAB 1: BUILD ── */}
-          {currentTab === "build" && (
-            <div className="flex gap-4 h-full items-start">
-              {/* Left: Canvas Area (fills drawer width together with right panel with 16px gap) */}
-              <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1 space-y-3.5 pb-4">
-                {/* Top Page Bar: Page 1, Page 2... + Add Page Icon */}
+          <div className="flex gap-5 h-full items-start">
+            {/* Left: Centralized Canvas Area */}
+            <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-6">
+              <div className="max-w-[780px] mx-auto w-full space-y-3.5">
+                {/* Top Page Bar (outside form builder card): Page 1, Page 2... + Add Page Icon */}
                 <div className="flex items-center gap-1.5 flex-wrap bg-surface border border-line rounded-xl p-1.5 shadow-2xs">
                   {Array.from({ length: builderPageCount }).map((_, idx) => {
                     const isActive = activeBuilderPage === idx;
@@ -1135,12 +1188,14 @@ export default function FormBuilder({
                   </button>
                 </div>
 
-                {/* Form Fields Canvas Drop Zone */}
-                <div
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
-                  className={`space-y-2.5 min-h-[160px] p-3.5 border-2 border-dashed rounded-xl transition-colors bg-surface/60 ${
-                    draggedFieldType ? "border-primary-500 bg-primary-50/50" : "border-line-strong-alt hover:border-line-stronger-alt"
+                {/* Form Builder Card (canvas only) */}
+                <div className="bg-surface border border-line rounded-2xl p-4 sm:p-5 shadow-2xs">
+                  {/* Form Fields Canvas Drop Zone */}
+                  <div
+                    onDragOver={handleDragOver}
+                    onDrop={handleDrop}
+                    className={`space-y-2.5 min-h-[160px] p-3.5 border-2 border-dashed rounded-xl transition-colors bg-surface/60 ${
+                      draggedFieldType ? "border-primary-500 bg-primary-50/50" : "border-line-strong-alt hover:border-line-stronger-alt"
                   }`}
                 >
                   {formFields.filter((f) => (f.pageIndex ?? 0) === activeBuilderPage).length === 0 ? (
@@ -1180,9 +1235,10 @@ export default function FormBuilder({
                       />
                     ))
                   )}
+                  </div>
                 </div>
 
-                {/* Slim Page Action Button Text Row (Next on non-last pages, Submit on single/last page) */}
+                {/* Slim Page Action Button Text Row (outside form builder card) */}
                 {(() => {
                   const isMultiNonLast = builderPageCount > 1 && activeBuilderPage < builderPageCount - 1;
                   const activeBtnText = isMultiNonLast ? nextButtonText : submitButtonText;
@@ -1211,15 +1267,14 @@ export default function FormBuilder({
                     </div>
                   );
                 })()}
+                </div>
               </div>
 
-              {/* Right: Fixed-width (320px) sticky & scrolls independently */}
-              <div className={`w-[320px] shrink-0 sticky top-0 self-start max-h-[calc(100vh-104px)] bg-surface border border-line rounded-xl shadow-2xs flex flex-col ${
-                showFieldSettings && selectedField ? "h-[calc(100vh-104px)] overflow-hidden" : "h-auto overflow-y-auto"
-              }`}>
+              {/* Right: Fixed-width (320px) sticky & scrolls independently (equal height cap for both Add Field & Field Settings) */}
+              <div className="w-[320px] shrink-0 sticky top-0 self-start max-h-full bg-surface border border-line rounded-xl shadow-2xs flex flex-col overflow-hidden">
                 {showFieldSettings && selectedField ? (
                   /* Field Settings Panel */
-                  <div className="flex flex-col h-full">
+                  <div className="flex flex-col h-full max-h-full min-h-0">
                     {/* Pinned header with field name, type, and close button */}
                     <div className="shrink-0 p-3 border-b border-border bg-surface-subtle/70 flex items-center justify-between">
                       <div className="min-w-0 pr-2">
@@ -2756,7 +2811,7 @@ export default function FormBuilder({
                   </div>
                 ) : (
                   /* Nothing selected: Form Elements & Create form using existing fields */
-                  <div className="p-4 flex flex-col">
+                  <div className="p-4 flex flex-col flex-1 min-h-0 overflow-y-auto">
                     <div className="mb-3">
                       <h3 className="text-xs font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                         Form Elements
@@ -2826,26 +2881,109 @@ export default function FormBuilder({
                 )}
               </div>
             </div>
-          )}
+          </div>
+      </main>
 
-          {/* ── TAB 2: DESIGN & PREVIEW ── */}
-          {currentTab === "design" && (
-            <div className="flex gap-4 h-full min-h-0">
-              {/* Left: Live End-User Preview (~55-60%) */}
-              <div className="flex-1 min-w-0 h-full flex flex-col bg-surface-muted/70 border border-line rounded-xl shadow-2xs overflow-hidden">
-                <div className="shrink-0 p-3 px-4 bg-surface border-b border-line flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-fg-muted-alt" />
-                    <h3 className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wide" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                      Live End-User Preview
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 bg-accent-green-50 text-accent-green-fg-700 border border-accent-green-200/60 rounded-full font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-green-500 animate-pulse" />
-                    Real-time
-                  </span>
-                </div>
+      {/* ── Form Settings Drawer ── */}
+      <DrawerShell
+        isOpen={showFormSettingsDrawer}
+        onClose={() => setShowFormSettingsDrawer(false)}
+        title="Form Settings"
+        subtitle={formTitle || "Untitled Form"}
+        icon={<SettingsIcon className="w-4 h-4 text-primary-fg-600" />}
+        width="max-w-[520px]"
+        bodyClassName="p-5 overflow-y-auto"
+        tabs={
+          <div className="flex items-center gap-6 -mb-2.5">
+            {(
+              [
+                { id: "general", label: "General" },
+                { id: "appearance", label: "Appearance" },
+                { id: "multiStep", label: "Multi-Step" },
+                { id: "confirmation", label: "Confirmation" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSettingsTab(t.id)}
+                className={`py-2.5 text-[13px] transition-colors relative cursor-pointer focus:outline-none ${
+                  settingsTab === t.id
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
+                }`}
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                {t.label}
+                {settingsTab === t.id && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
+                )}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <FormSettings
+          activeTab={settingsTab}
+          hideTabs
+          formTitle={formTitle}
+          formDescription={formDescription}
+          onTitleChange={setFormTitle}
+          onDescriptionChange={setFormDescription}
+          onPreview={() => {
+            setShowFormSettingsDrawer(false);
+            setShowPreviewDrawer(true);
+          }}
+          onPublish={() => {
+            setShowFormSettingsDrawer(false);
+            handlePublishForm();
+          }}
+          autoCreateClient={autoCreateClient}
+          onAutoCreateClientChange={setAutoCreateClient}
+          autoCreateProcessId={autoCreateProcessId}
+          onAutoCreateProcessIdChange={setAutoCreateProcessId}
+          autoCreateStageId={autoCreateStageId}
+          onAutoCreateStageIdChange={setAutoCreateStageId}
+          createContactIfMissing={createContactIfMissing}
+          onCreateContactIfMissingChange={handleCreateContactIfMissingChange}
+          contactCategory={contactCategory}
+          onContactCategoryChange={setContactCategory}
+          customUrlSlug={customUrlSlug}
+          onCustomUrlSlugChange={setCustomUrlSlug}
+          backgroundTheme={backgroundTheme}
+          onBackgroundThemeChange={setBackgroundTheme}
+          typography={typography}
+          onTypographyChange={setTypography}
+          buttonColor={buttonColor}
+          onButtonColorChange={setButtonColor}
+          formLogo={formLogo}
+          onFormLogoChange={setFormLogo}
+          submitButtonText={submitButtonText}
+          onSubmitButtonTextChange={setSubmitButtonText}
+          enableMultiStep={enableMultiStep}
+          onEnableMultiStepChange={setEnableMultiStep}
+          progressBar={progressBar}
+          onProgressBarChange={setProgressBar}
+          progressTracking={progressTracking}
+          onProgressTrackingChange={setProgressTracking}
+          prevButtonText={prevButtonText}
+          onPrevButtonTextChange={setPrevButtonText}
+          nextButtonText={nextButtonText}
+          onNextButtonTextChange={setNextButtonText}
+        />
+      </DrawerShell>
 
+      {/* ── Live End-User Preview Drawer ── */}
+      <DrawerShell
+        isOpen={showPreviewDrawer}
+        onClose={() => setShowPreviewDrawer(false)}
+        title="Form Preview"
+        subtitle={formTitle || "Untitled Form"}
+        icon={<Eye className="w-4 h-4 text-primary-fg-600" />}
+        width="max-w-[720px]"
+        bodyClassName="p-0 overflow-hidden flex flex-col"
+      >
+        <div className="flex-1 min-h-0 flex flex-col bg-surface-muted/70 overflow-hidden">
                 <div
                   className={`flex-1 min-h-0 overflow-y-auto p-6 flex justify-center items-start transition-colors ${
                     backgroundTheme === "dark" ? "bg-[#090d16]" : "bg-surface-muted/70"
@@ -2897,6 +3035,13 @@ export default function FormBuilder({
                     }`}
                   >
                     <div className="border-b border-line pb-3.5">
+                      <div className="mb-3">
+                        <img
+                          src={formLogo || defaultMaLogo}
+                          alt="Form Logo"
+                          className="h-8 w-auto max-w-[180px] object-contain"
+                        />
+                      </div>
                       <h2
                         className="text-xl font-bold mb-1 text-fg"
                         style={{
@@ -3150,55 +3295,10 @@ export default function FormBuilder({
                         );
                       })()}
                     </div>
-                  </div>
                 </div>
               </div>
-
-              {/* Right: Settings Pane (40-45%, min-w-[420px]) */}
-              <div className="w-[42%] min-w-[420px] max-w-[480px] shrink-0 h-full">
-                <FormSettings
-                  formTitle={formTitle}
-                  formDescription={formDescription}
-                  onTitleChange={setFormTitle}
-                  onDescriptionChange={setFormDescription}
-                  onPreview={() => toast.info("Live preview updated")}
-                  onPublish={handlePublishForm}
-                  autoCreateClient={autoCreateClient}
-                  onAutoCreateClientChange={setAutoCreateClient}
-                  autoCreateProcessId={autoCreateProcessId}
-                  onAutoCreateProcessIdChange={setAutoCreateProcessId}
-                  autoCreateStageId={autoCreateStageId}
-                  onAutoCreateStageIdChange={setAutoCreateStageId}
-                  createContactIfMissing={createContactIfMissing}
-                  onCreateContactIfMissingChange={handleCreateContactIfMissingChange}
-                  contactCategory={contactCategory}
-                  onContactCategoryChange={setContactCategory}
-                  customUrlSlug={customUrlSlug}
-                  onCustomUrlSlugChange={setCustomUrlSlug}
-                  backgroundTheme={backgroundTheme}
-                  onBackgroundThemeChange={setBackgroundTheme}
-                  typography={typography}
-                  onTypographyChange={setTypography}
-                  buttonColor={buttonColor}
-                  onButtonColorChange={setButtonColor}
-                  submitButtonText={submitButtonText}
-                  onSubmitButtonTextChange={setSubmitButtonText}
-                  enableMultiStep={enableMultiStep}
-                  onEnableMultiStepChange={setEnableMultiStep}
-                  progressBar={progressBar}
-                  onProgressBarChange={setProgressBar}
-                  progressTracking={progressTracking}
-                  onProgressTrackingChange={setProgressTracking}
-                  prevButtonText={prevButtonText}
-                  onPrevButtonTextChange={setPrevButtonText}
-                  nextButtonText={nextButtonText}
-                  onNextButtonTextChange={setNextButtonText}
-                />
-              </div>
-            </div>
-          )}
         </div>
-      </main>
+      </DrawerShell>
 
       {showSelectFieldModal && (
         <SelectFieldsModal
@@ -3226,11 +3326,8 @@ export default function FormBuilder({
       <DocumentSelectFieldsModal
         isOpen={Boolean(variableModalTarget)}
         onClose={() => setVariableModalTarget(null)}
-        singleSelect={true}
-        onApply={(keys) => {
-          const picked = keys[0];
-          if (!picked || !selectedField || !variableModalTarget) return;
-          const token = `{{${picked}}}`;
+        onInsert={(token) => {
+          if (!token || !selectedField || !variableModalTarget) return;
           if (variableModalTarget.kind === "option") {
             const newOptions = selectedField.options?.map((o) =>
               o.id === variableModalTarget.optionId
@@ -3258,6 +3355,58 @@ export default function FormBuilder({
           setVariableModalTarget(null);
         }}
       />
+
+      {(showUnsavedModal || blocker.state === "blocked") && (
+        <div
+          className="fixed inset-0 z-[700] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="fixed inset-0 bg-scrim/45 backdrop-blur-xs"
+            onClick={() => {
+              setShowUnsavedModal(false);
+              if (blocker.state === "blocked") blocker.reset();
+            }}
+          />
+          <div className="relative w-full max-w-[420px] bg-surface rounded-2xl border border-line shadow-2xl p-5 z-10 space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-base font-semibold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                Unsaved changes
+              </h3>
+              <p className="text-xs text-fg-muted">
+                You have unsaved changes on this form. If you leave now, your changes will be lost.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShowUnsavedModal(false);
+                  if (blocker.state === "blocked") blocker.reset();
+                }}
+              >
+                Stay
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  if (blocker.state === "blocked") {
+                    allowNavigationRef.current = true;
+                    blocker.proceed();
+                  } else {
+                    performLeave();
+                  }
+                }}
+              >
+                Leave without saving
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     
     </div>
   );

@@ -3020,7 +3020,9 @@ export function FieldInputRenderer({
               (child as any).subFields.length > 0;
             const spanFull = isNestedTable || isNestedGroup || (child as any).fullWidth === true || child.id === "discount_applied" || child.inputType === "textarea" || /address/i.test(child.name);
             return (
-              <div key={child.id} className={`space-y-1 ${spanFull ? "col-span-full" : ""}`}>
+              <React.Fragment key={child.id}>
+                {bindCtx?.renderBeforeSubField?.(child.id)}
+                <div className={`space-y-1 ${spanFull ? "col-span-full" : ""}`}>
                 <label className="flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-fg-tertiary">
                   <span>{child.name} {(child.required || child.requiredAt) && <span className="text-danger-fg-500">*</span>}</span>
                   {bi?.label && (
@@ -3105,6 +3107,7 @@ export function FieldInputRenderer({
                   />
                 )}
               </div>
+              </React.Fragment>
             );
           })}
         </div>

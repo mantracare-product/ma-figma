@@ -43,6 +43,13 @@ import {
   canCancel as canCancelLifecycle,
 } from "../../../lib/planLifecycle";
 import {
+  getAdminCoupons,
+  getCouponStatus,
+  recordPlanCouponRedemption,
+  validatePlanCoupon,
+  type Coupon,
+} from "../../../lib/couponsStore";
+import {
   IndustryPlan,
   CreditPackage,
   TeamMemberPack,
@@ -330,6 +337,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     plan: IndustryPlan;
     pricing: typeof DEFAULT_COUNTRY_PRICING[number];
   } | null>(null);
+  const [planCouponInput, setPlanCouponInput] = useState("");
+  const [planCouponError, setPlanCouponError] = useState("");
+  const [appliedPlanCoupon, setAppliedPlanCoupon] = useState<{
+    coupon: Coupon;
+    discountAmount: number;
+    finalPrice: number;
+  } | null>(null);
   const [drawerPhase, setDrawerPhase] = useState<"form" | "processing" | "verified">("form");
   const processingTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -402,6 +416,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       plan,
       pricing: pricingOverride || plan.countryPricing?.[0] || DEFAULT_COUNTRY_PRICING[0],
     });
+    setPlanCouponInput("");
+    setPlanCouponError("");
+    setAppliedPlanCoupon(null);
   };
 
   const handleConfirmSubscribePayment = (e: React.FormEvent) => {
@@ -466,13 +483,17 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
         }
 
         try {
-          const amount = currentCycle === "yearly" ? pricing.yearlyPrice : pricing.monthlyPrice;
+          const baseAmount = currentCycle === "yearly" ? pricing.yearlyPrice : pricing.monthlyPrice;
+          const amount = appliedPlanCoupon ? appliedPlanCoupon.finalPrice : baseAmount;
           recordWorkspaceTransaction(orgId, {
             category: "Plan",
-            description: `${plan.name} (${currentCycle === "yearly" ? "Yearly" : "Monthly"})`,
+            description: `${plan.name} (${currentCycle === "yearly" ? "Yearly" : "Monthly"})${appliedPlanCoupon ? ` · Coupon ${appliedPlanCoupon.coupon.code}` : ""}`,
             amount: `${pricing.currencySymbol}${(amount ?? 0).toLocaleString()}`,
             status: "Paid",
           });
+          if (appliedPlanCoupon) {
+            recordPlanCouponRedemption(orgId, appliedPlanCoupon.coupon.code);
+          }
         } catch (txErr) {
           console.warn("Could not record transaction", txErr);
         }
@@ -1487,6 +1508,140 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
             ) : (
               <form id="subscribe-payment-form" onSubmit={handleConfirmSubscribePayment} className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Coupon Section */}
+                {(() => {
+                  const basePrice =
+                    billingCycle === "yearly"
+                      ? subscribeTarget.pricing.yearlyPrice
+                      : subscribeTarget.pricing.monthlyPrice;
+                  const publicCoupons = getAdminCoupons().filter((c) => {
+                    if (!c.isPublic || getCouponStatus(c) !== "active") return false;
+                    if (c.planIds && c.planIds.length > 0 && !c.planIds.includes(subscribeTarget.plan.id)) return false;
+                    if (c.countries && c.countries.length > 0 && subscribeTarget.pricing.country && !c.countries.includes(subscribeTarget.pricing.country)) return false;
+                    if (c.type === "flat" && c.currency && c.currency.toUpperCase() !== subscribeTarget.pricing.currency.toUpperCase()) return false;
+                    return true;
+                  });
+                  const applyCode = (rawCode: string) => {
+                    if (!activeOrganization?.id) return;
+                    const res = validatePlanCoupon({
+                      code: rawCode,
+                      planId: subscribeTarget.plan.id,
+                      price: basePrice,
+                      country: subscribeTarget.pricing.country,
+                      currency: subscribeTarget.pricing.currency,
+                      organizationId: activeOrganization.id,
+                    });
+                    if (!res.valid || !res.coupon) {
+                      setPlanCouponError(res.error || "Invalid coupon code.");
+                      setAppliedPlanCoupon(null);
+                      return;
+                    }
+                    setPlanCouponError("");
+                    setPlanCouponInput(res.coupon.code);
+                    setAppliedPlanCoupon({
+                      coupon: res.coupon,
+                      discountAmount: res.discountAmount,
+                      finalPrice: res.finalPrice,
+                    });
+                  };
+                  return (
+                    <div className="rounded-xl border border-line bg-surface-subtle p-4 space-y-3">
+                      <div className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
+                        Coupon Code
+                      </div>
+                      {appliedPlanCoupon ? (
+                        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+                          <div>
+                            <span className="font-mono font-bold text-emerald-800">{appliedPlanCoupon.coupon.code}</span>
+                            <span className="ml-2 text-emerald-700">
+                              {appliedPlanCoupon.coupon.duration === "once"
+                                ? "First billing cycle only"
+                                : "Every renewal"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAppliedPlanCoupon(null);
+                              setPlanCouponInput("");
+                              setPlanCouponError("");
+                            }}
+                            className="font-semibold text-emerald-800 hover:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={planCouponInput}
+                              onChange={(e) => {
+                                setPlanCouponInput(e.target.value.toUpperCase().replace(/\s+/g, ""));
+                                if (planCouponError) setPlanCouponError("");
+                              }}
+                              placeholder="Enter coupon code"
+                              className="flex-1 h-9 px-3 rounded-lg border border-line bg-surface text-xs font-mono uppercase text-fg outline-none focus:border-primary-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => applyCode(planCouponInput)}
+                              className="h-9 px-3.5 rounded-lg bg-emphasis text-fg-on-emphasis text-xs font-semibold cursor-pointer hover:bg-emphasis-soft-alt3"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                          {planCouponError && (
+                            <p className="text-[11px] text-danger-fg-500">{planCouponError}</p>
+                          )}
+                          {publicCoupons.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              <span className="text-[11px] text-fg-muted">Available:</span>
+                              {publicCoupons.map((c) => (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => applyCode(c.code)}
+                                  className="px-2 py-0.5 rounded-md border border-primary-200 bg-primary-50 text-primary-fg-700 font-mono text-[11px] font-semibold hover:bg-primary-100 cursor-pointer"
+                                >
+                                  {c.code}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="pt-2 border-t border-line space-y-1 text-xs">
+                        <div className="flex justify-between text-fg-muted">
+                          <span>Original price</span>
+                          <span>
+                            {subscribeTarget.pricing.currencySymbol}
+                            {basePrice.toLocaleString()}
+                          </span>
+                        </div>
+                        {appliedPlanCoupon && (
+                          <div className="flex justify-between text-emerald-700 font-medium">
+                            <span>Discount ({appliedPlanCoupon.coupon.code})</span>
+                            <span>
+                              -{subscribeTarget.pricing.currencySymbol}
+                              {appliedPlanCoupon.discountAmount.toLocaleString()}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between font-bold text-fg pt-1">
+                          <span>Final price</span>
+                          <span>
+                            {subscribeTarget.pricing.currencySymbol}
+                            {(appliedPlanCoupon ? appliedPlanCoupon.finalPrice : basePrice).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Payment Method Section */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -1696,9 +1851,11 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <Lock className="w-3.5 h-3.5 text-fg-faint" />
                   <span>
                     Pay {subscribeTarget.pricing.currencySymbol}
-                    {(billingCycle === "yearly"
-                      ? subscribeTarget.pricing.yearlyPrice
-                      : subscribeTarget.pricing.monthlyPrice
+                    {(appliedPlanCoupon
+                      ? appliedPlanCoupon.finalPrice
+                      : billingCycle === "yearly"
+                        ? subscribeTarget.pricing.yearlyPrice
+                        : subscribeTarget.pricing.monthlyPrice
                     ).toLocaleString()}{" "}
                     &amp; Upgrade
                   </span>

@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { InfoTooltip } from "../help/InfoTooltip";
 import ProcessStageSelect from "../ui/ProcessStageSelect";
 import { useContactCategories } from "../../../lib/contactCategoriesStore";
+import defaultMaLogo from "../../../imports/ma_logo-1.png";
 import {
   Select,
   SelectContent,
@@ -36,6 +37,8 @@ export interface FormSettingsProps {
   onTypographyChange?: (val: string) => void;
   buttonColor?: string;
   onButtonColorChange?: (val: string) => void;
+  formLogo?: string;
+  onFormLogoChange?: (val: string) => void;
   submitButtonText?: string;
   onSubmitButtonTextChange?: (val: string) => void;
   enableMultiStep?: boolean;
@@ -48,6 +51,105 @@ export interface FormSettingsProps {
   onPrevButtonTextChange?: (val: string) => void;
   nextButtonText?: string;
   onNextButtonTextChange?: (val: string) => void;
+  activeTab?: "general" | "appearance" | "multiStep" | "confirmation";
+  hideTabs?: boolean;
+}
+
+// Helper component for Section Card (defined at module scope so inputs never remount on re-render)
+function SectionCard({
+  title,
+  info,
+  statusPill,
+  children,
+}: {
+  id: string;
+  title: string;
+  info?: string;
+  statusPill?: { label: string; isOn: boolean };
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border border-line rounded-[12px] bg-surface shadow-2xs overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-line bg-surface-subtle/60">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className="text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt2"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {title}
+          </span>
+          {info && <InfoTooltip text={info} />}
+        </div>
+        {statusPill && (
+          <span
+            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
+              statusPill.isOn
+                ? "bg-success-50 text-success-fg-600-alt border-success-200-alt"
+                : "bg-surface-muted text-fg-muted-alt2 border-line"
+            }`}
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {statusPill.label}
+          </span>
+        )}
+      </div>
+      <div className="p-4 space-y-3">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Helper component for Toggle Sub-Card
+function ToggleSubCard({
+  label,
+  desc,
+  info,
+  isOn,
+  onToggle,
+}: {
+  label: string;
+  desc?: string;
+  info?: string;
+  isOn: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs flex items-center justify-between gap-3">
+      <div className="space-y-0.5 pr-2">
+        <div className="flex items-center gap-1.5">
+          <label
+            className="text-[13px] font-medium text-fg"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {label}
+          </label>
+          {info && <InfoTooltip text={info} />}
+        </div>
+        {desc && (
+          <p
+            className="text-[12px] text-fg-muted-alt2 leading-normal"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {desc}
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={onToggle}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 cursor-pointer ${
+          isOn ? "bg-primary-600-alt" : "bg-surface-strong-alt"
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
+            isOn ? "translate-x-6" : "translate-x-1"
+          }`}
+        />
+      </button>
+    </div>
+  );
 }
 
 export default function FormSettings({
@@ -73,6 +175,8 @@ export default function FormSettings({
   onTypographyChange,
   buttonColor = "#007AFF",
   onButtonColorChange,
+  formLogo = "",
+  onFormLogoChange,
   submitButtonText = "Submit",
   onSubmitButtonTextChange,
   enableMultiStep: propEnableMultiStep,
@@ -85,11 +189,15 @@ export default function FormSettings({
   onPrevButtonTextChange,
   nextButtonText: propNextButtonText,
   onNextButtonTextChange,
+  activeTab: controlledActiveTab,
+  hideTabs = false,
 }: FormSettingsProps) {
   const contactCategories = useContactCategories();
 
   // Tabs: General, Appearance, Multi-Step, Confirmation
-  const [activeTab, setActiveTab] = useState<"general" | "appearance" | "multiStep" | "confirmation">("general");
+  const [internalActiveTab, setInternalActiveTab] = useState<"general" | "appearance" | "multiStep" | "confirmation">("general");
+  const activeTab = controlledActiveTab ?? internalActiveTab;
+  const setActiveTab = setInternalActiveTab;
 
   // Collapsible section cards state: first section of each tab is open by default
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -142,6 +250,7 @@ export default function FormSettings({
   const [submissionBehavior, setSubmissionBehavior] = useState("Show Message");
   const [successMessage, setSuccessMessage] = useState("Thank you! Your submission has been received.");
   const [redirectUrl, setRedirectUrl] = useState("");
+  const [redirectPage, setRedirectPage] = useState("/patient/status");
   const [showSummary, setShowSummary] = useState(true);
   const [successAnimation, setSuccessAnimation] = useState(true);
 
@@ -152,145 +261,36 @@ export default function FormSettings({
     { id: "confirmation", label: "Confirmation" },
   ];
 
-  // Helper component for Section Card
-  const SectionCard = ({
-    id,
-    title,
-    info,
-    statusPill,
-    children,
-  }: {
-    id: string;
-    title: string;
-    info?: string;
-    statusPill?: { label: string; isOn: boolean };
-    children: React.ReactNode;
-  }) => {
-    const isExpanded = Boolean(expandedSections[id]);
-    return (
-      <div className="border border-line rounded-[12px] bg-surface shadow-2xs overflow-hidden transition-all">
-        <button
-          type="button"
-          onClick={() => toggleSection(id)}
-          className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="text-[14px] font-semibold text-fg"
-              style={{ fontFamily: "DM Sans, sans-serif" }}
-            >
-              {title}
-            </span>
-            {info && <InfoTooltip text={info} />}
-          </div>
-          <div className="flex items-center gap-2.5 shrink-0">
-            {statusPill && (
-              <span
-                className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                  statusPill.isOn
-                    ? "bg-success-50 text-success-fg-600-alt border-success-200-alt"
-                    : "bg-surface-muted text-fg-muted-alt2 border-line"
-                }`}
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                {statusPill.label}
-              </span>
-            )}
-            <ChevronDown
-              className={`w-4 h-4 text-fg-muted-alt2 transition-transform duration-200 ${
-                isExpanded ? "rotate-180" : ""
-              }`}
-            />
-          </div>
-        </button>
-
-        {isExpanded && (
-          <div className="p-4 pt-3 border-t border-line bg-surface-subtle/40 space-y-3">
-            {children}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // Helper component for Toggle Sub-Card
-  const ToggleSubCard = ({
-    label,
-    desc,
-    info,
-    isOn,
-    onToggle,
-  }: {
-    label: string;
-    desc?: string;
-    info?: string;
-    isOn: boolean;
-    onToggle: () => void;
-  }) => (
-    <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs flex items-center justify-between gap-3">
-      <div className="space-y-0.5 pr-2">
-        <div className="flex items-center gap-1.5">
-          <label
-            className="text-[13px] font-medium text-fg"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            {label}
-          </label>
-          {info && <InfoTooltip text={info} />}
-        </div>
-        {desc && (
-          <p
-            className="text-[12px] text-fg-muted-alt2 leading-normal"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            {desc}
-          </p>
-        )}
-      </div>
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 cursor-pointer ${
-          isOn ? "bg-primary-600-alt" : "bg-surface-strong-alt"
-        }`}
-      >
-        <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
-            isOn ? "translate-x-6" : "translate-x-1"
-          }`}
-        />
-      </button>
-    </div>
-  );
-
   return (
-    <div className="flex flex-col h-full bg-surface border border-line rounded-xl shadow-2xs overflow-hidden">
+    <div className={hideTabs ? "flex flex-col" : "flex flex-col h-full bg-surface border border-line rounded-xl shadow-2xs overflow-hidden"}>
       {/* 2. SETTINGS TABS (General, Appearance, Multi-Step, Confirmation) */}
-      <div className="shrink-0 p-2.5 border-b border-line bg-surface-subtle/70">
-        <div className="grid grid-cols-4 gap-1 bg-surface-muted/90 p-1 rounded-lg border border-line">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center justify-center py-1.5 px-2.5 rounded-md text-[12px] transition-all cursor-pointer truncate ${
-                  isActive
-                    ? "bg-surface text-fg font-semibold shadow-2xs border border-line"
-                    : "bg-transparent text-fg-muted-alt2 font-medium hover:text-fg hover:bg-surface/50"
-                }`}
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
+      {!hideTabs && (
+        <div className="shrink-0 p-2.5 border-b border-line bg-surface-subtle/70">
+          <div className="grid grid-cols-4 gap-1 bg-surface-muted/90 p-1 rounded-lg border border-line">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center justify-center py-1.5 px-2.5 rounded-md text-[12px] transition-all cursor-pointer truncate ${
+                    isActive
+                      ? "bg-surface text-fg font-semibold shadow-2xs border border-line"
+                      : "bg-transparent text-fg-muted-alt2 font-medium hover:text-fg hover:bg-surface/50"
+                  }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 3. SETTINGS CONTENT PANE */}
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4">
+      <div className={hideTabs ? "space-y-3" : "flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4"}>
         {/* ── GENERAL TAB ── */}
         {activeTab === "general" && (
           <div className="space-y-3">
@@ -548,6 +548,56 @@ export default function FormSettings({
               title="Theme & Colors"
               info="Select base theme and primary brand color"
             >
+              {/* Form Logo */}
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-2.5">
+                <label
+                  className="block text-[13px] font-medium text-fg"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Form Logo
+                </label>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="h-11 px-3 rounded-lg border border-line bg-surface-subtle flex items-center justify-center overflow-hidden">
+                    <img
+                      src={formLogo || defaultMaLogo}
+                      alt="Form Logo"
+                      className="h-7 w-auto max-w-[140px] object-contain"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="h-8 px-3 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg inline-flex items-center cursor-pointer transition-colors">
+                      <span>Change Logo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === "string") {
+                              onFormLogoChange?.(reader.result);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {formLogo && (
+                      <button
+                        type="button"
+                        onClick={() => onFormLogoChange?.("")}
+                        className="h-8 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-medium text-fg-muted cursor-pointer transition-colors"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               {/* Theme Selector */}
               <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-2">
                 <label
@@ -831,6 +881,7 @@ export default function FormSettings({
                   <SelectContent className="z-[700]">
                     <SelectItem value="Show Message">Show Message</SelectItem>
                     <SelectItem value="Redirect to URL">Redirect to URL</SelectItem>
+                    <SelectItem value="Redirect to Page">Redirect to Page</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -853,7 +904,7 @@ export default function FormSettings({
                 </div>
               )}
 
-              {/* Redirect URL (only when redirecting) */}
+              {/* Redirect URL (only when redirecting to URL) */}
               {submissionBehavior === "Redirect to URL" && (
               <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
@@ -871,6 +922,36 @@ export default function FormSettings({
                   style={{ fontFamily: "monospace" }}
                 />
               </div>
+              )}
+
+              {/* Redirect Page (Client Portal Pages) */}
+              {submissionBehavior === "Redirect to Page" && (
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
+                  <label
+                    className="block text-[13px] font-medium text-fg"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Client Portal Page
+                  </label>
+                  <Select value={redirectPage} onValueChange={setRedirectPage}>
+                    <SelectTrigger className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg bg-surface shadow-2xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="z-[700]">
+                      <SelectItem value="/patient/status">Dashboard / Status</SelectItem>
+                      <SelectItem value="/patient/book">Book Appointment</SelectItem>
+                      <SelectItem value="/patient/tasks">My Tasks</SelectItem>
+                      <SelectItem value="/patient/documents">Documents & Records</SelectItem>
+                      <SelectItem value="/patient/forms">Forms & Questionnaires</SelectItem>
+                      <SelectItem value="/patient/profile">My Profile</SelectItem>
+                      <SelectItem value="/patient/bill">Bills & Invoices</SelectItem>
+                      <SelectItem value="/patient/pay">Make a Payment</SelectItem>
+                      <SelectItem value="/patient/resources">Resources</SelectItem>
+                      <SelectItem value="/patient/messages">Messages</SelectItem>
+                      <SelectItem value="/patient/care-bot">Care Bot</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               )}
             </SectionCard>
 

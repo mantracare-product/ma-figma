@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, FileText, ArrowRight, Layers, Shield, Sparkles, Check, Building2 } from "lucide-react";
 import { Form, FormPermissions, ScopingRule, saveForm } from "../../../data/forms";
 import { AdminScopingRulesEditor } from "../../pages/admin/components/AdminScopingRulesEditor";
@@ -50,6 +50,21 @@ export default function FormCreateDrawer({
 
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setName("");
+    setDescription("");
+    setError("");
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const toggleRole = (roleId: string) => {
@@ -90,15 +105,23 @@ export default function FormCreateDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end overflow-hidden select-none">
-      {/* Backdrop */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-form-modal-title"
+    >
+      {/* Dimmed Backdrop */}
       <div
-        className="fixed inset-0 bg-scrim/40 backdrop-blur-xs transition-opacity duration-300"
+        className="fixed inset-0 bg-scrim/45 backdrop-blur-xs transition-opacity duration-200"
         onClick={onClose}
       />
 
-      {/* Slide-out Drawer */}
-      <div data-drawer-panel className="relative w-full max-w-[560px] bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-line">
+      {/* Centered Popup (~520px) */}
+      <div
+        data-modal-panel
+        className="relative w-full max-w-[520px] bg-surface rounded-2xl shadow-2xl flex flex-col z-10 animate-in fade-in zoom-in-95 duration-200 border border-line overflow-hidden max-h-[90vh]"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-line-subtle bg-surface shrink-0">
           <div className="flex items-center gap-3">
@@ -107,7 +130,11 @@ export default function FormCreateDrawer({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-fg leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h2
+                  id="create-form-modal-title"
+                  className="text-base font-bold text-fg leading-tight"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
                   {isAdmin ? "Create Form Template" : "Create New Form"}
                 </h2>
                 <span className="px-2 py-0.5 text-[10px] font-semibold bg-primary-50 text-primary-fg-700 rounded-md border border-primary-100" style={{ fontFamily: "JetBrains Mono, monospace" }}>
@@ -121,7 +148,9 @@ export default function FormCreateDrawer({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close"
             className="w-8 h-8 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
