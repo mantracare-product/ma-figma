@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ShieldCheck, Eye, RotateCw, AlertTriangle } from "lucide-react";
+import { ShieldCheck, Eye, RotateCw, AlertTriangle, CheckCircle2, XCircle, ShieldAlert, X } from "lucide-react";
+import { runEligibilityCheck } from "../../../lib/eligibilityRunner";
+import { useOrganization } from "../../context/OrganizationContext";
+import { useAuth } from "../../context/AuthContext";
+import { getCredits } from "../../../lib/claimCredits";
 import DrawerShell from "../ui/DrawerShell";
+import DrawerTabBar from "../ui/DrawerTabBar";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import PageTopBar from "../layout/PageTopBar";
@@ -207,6 +212,13 @@ export default function ClientPayerDrawer({
     initialTab: "general" | "rates";
     initialName?: string;
   }>({ open: false, payer: null, initialTab: "rates" });
+  const { activeOrganization, updateOrganization } = useOrganization();
+  const { user } = useAuth();
+  const [inlineVerifyOpen, setInlineVerifyOpen] = useState(false);
+  const [inlineServiceDate, setInlineServiceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [inlineDob, setInlineDob] = useState("");
+  const [inlineBusy, setInlineBusy] = useState(false);
+  const [inlineResultLog, setInlineResultLog] = useState<EligibilityLog | null>(null);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -495,32 +507,17 @@ export default function ClientPayerDrawer({
         zIndex={zIndex}
         bodyClassName="p-5 sm:p-6 space-y-5"
         tabs={
-          <div className="flex items-center gap-6 -mb-2.5">
-            {(
-              [
-                { id: "general", label: "General" },
-                ...(region !== "IN" ? [{ id: "rates" as const, label: "Rates" }] : []),
-                { id: "logs", label: `Eligibility logs (${logs.length})` },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`py-2.5 text-[13px] transition-colors relative cursor-pointer focus:outline-none ${
-                  tab === t.id
-                    ? "text-brand-fg font-semibold"
-                    : "text-fg-subtle hover:text-fg-secondary font-medium"
-                }`}
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                {t.label}
-                {tab === t.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
-                )}
-              </button>
-            ))}
-          </div>
+          <DrawerTabBar
+            drawerId="client-payer-drawer"
+            className="flex items-center gap-6 -mb-2.5"
+            activeTab={tab}
+            onTabChange={(id) => setTab(id as any)}
+            tabs={[
+              { id: "general", label: "General" },
+              ...(region !== "IN" ? [{ id: "rates", label: "Rates" }] : []),
+              { id: "logs", label: "Eligibility", count: logs.length },
+            ]}
+          />
         }
         footer={
           tab === "logs" || tab === "rates" ? (
@@ -625,11 +622,259 @@ export default function ClientPayerDrawer({
               searchQuery={logSearch}
               onSearchChange={setLogSearch}
               searchPlaceholder="Search eligibility logs..."
+              primaryAction={{
+                label: "Verify eligibility",
+                icon: <ShieldCheck className="w-3.5 h-3.5" />,
+                onClick: () => {
+                  setInlineResultLog(null);
+                  setInlineDob(
+                    String(
+                      client?.dob ||
+                        client?.dateOfBirth ||
+                        client?.date_of_birth ||
+                        ""
+                    )
+                  );
+                  setInlineVerifyOpen((v) => !v);
+                },
+              }}
             />
-            {logs.length === 0 ? (
+
+            {/* Inline full-width Verify / Result dropdown section */}
+            {(inlineVerifyOpen || inlineResultLog) && (
+              <div className="w-full rounded-xl border border-line bg-surface p-4 shadow-xs space-y-3">
+                {inlineResultLog ? (
+                  (() => {
+                    const res = inlineResultLog.result || {};
+                    const st = inlineResultLog.status;
+                    const logReg = inlineResultLog.region;
+                    const heroMap: Record<string, { bg: string; border: string; icon: JSX.Element; title: string }> = {
+                      active: {
+                        bg: "bg-emerald-50/70",
+                        border: "border-emerald-200",
+                        icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />,
+                        title: "Coverage is Active",
+                      },
+                      inactive: {
+                        bg: "bg-rose-50/70",
+                        border: "border-rose-200",
+                        icon: <XCircle className="w-4 h-4 text-rose-600 shrink-0" />,
+                        title: "Coverage is Inactive",
+                      },
+                      not_found: {
+                        bg: "bg-amber-50/70",
+                        border: "border-amber-200",
+                        icon: <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />,
+                        title: "Member Not Found",
+                      },
+                      could_not_check: {
+                        bg: "bg-slate-50",
+                        border: "border-slate-200",
+                        icon: <AlertTriangle className="w-4 h-4 text-slate-600 shrink-0" />,
+                        title: "Could Not Check Eligibility",
+                      },
+                    };
+                    const hero = heroMap[st] || heroMap.could_not_check;
+                    const metrics: Array<{ label: string; value: string }> = [];
+                    if (logReg === "US") {
+                      if (res.copay_amount !== undefined && res.copay_amount !== "") metrics.push({ label: "Copay", value: `$${Number(res.copay_amount).toLocaleString("en-US")}` });
+                      if (res.coinsurance_percent !== undefined && res.coinsurance_percent !== "") metrics.push({ label: "Coinsurance %", value: `${res.coinsurance_percent}%` });
+                      if (res.deductible_total !== undefined && res.deductible_total !== "") metrics.push({ label: "Deductible", value: `$${Number(res.deductible_total).toLocaleString("en-US")}` });
+                      if (res.deductible_remaining !== undefined && res.deductible_remaining !== "") metrics.push({ label: "Deductible left", value: `$${Number(res.deductible_remaining).toLocaleString("en-US")}` });
+                      if (res.oop_max !== undefined && res.oop_max !== "") metrics.push({ label: "OOP Max", value: `$${Number(res.oop_max).toLocaleString("en-US")}` });
+                      if (res.oop_left !== undefined && res.oop_left !== "") metrics.push({ label: "OOP Left", value: `$${Number(res.oop_left).toLocaleString("en-US")}` });
+                    } else {
+                      if (res.cashless_available) metrics.push({ label: "Cashless", value: String(res.cashless_available) });
+                      if (res.sum_insured !== undefined && res.sum_insured !== "") metrics.push({ label: "Sum insured", value: `₹${Number(res.sum_insured).toLocaleString("en-IN")}` });
+                      if (res.cover_remaining !== undefined && res.cover_remaining !== "") metrics.push({ label: "Cover left", value: `₹${Number(res.cover_remaining).toLocaleString("en-IN")}` });
+                      if (res.policy_copay_percent !== undefined && res.policy_copay_percent !== "") metrics.push({ label: "Co-pay %", value: `${res.policy_copay_percent}%` });
+                      if (res.room_limit) metrics.push({ label: "Room rent limit", value: String(res.room_limit) });
+                      if (res.waiting_period) metrics.push({ label: "Waiting period", value: String(res.waiting_period) });
+                    }
+                    return (
+                      <div className="space-y-3">
+                        <div className={`flex items-start justify-between gap-3 rounded-lg border ${hero.border} ${hero.bg} p-3`}>
+                          <div className="flex items-start gap-2.5">
+                            <div className="mt-0.5">{hero.icon}</div>
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-semibold text-fg">{hero.title}</span>
+                                <EligibilityResultBadge status={st} />
+                              </div>
+                              <p className="text-[11px] text-fg-muted mt-0.5">
+                                {inlineResultLog.id} · Service date {fmtDate(inlineResultLog.serviceDate)} · {inlineResultLog.checkedBy}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInlineResultLog(null);
+                              setInlineVerifyOpen(false);
+                            }}
+                            className="p-1 text-fg-muted hover:text-fg cursor-pointer"
+                            aria-label="Close result"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        {res.failure_reason && (
+                          <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-fg">
+                            <span className="font-semibold">Reason: </span>
+                            {String(res.failure_reason)}
+                          </div>
+                        )}
+
+                        {metrics.length > 0 && (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            {metrics.map((m) => (
+                              <div key={m.label} className="rounded-lg border border-line-subtle bg-surface-subtle px-3 py-2">
+                                <div className="text-[10px] font-medium uppercase tracking-wide text-fg-muted">{m.label}</div>
+                                <div className="text-xs font-semibold text-fg mt-0.5">{m.value}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-line-subtle text-[11px] text-fg-muted">
+                          <span>This is what the payer reported on this date. It is not a promise to pay.</span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setInlineResultLog(null);
+                              setInlineVerifyOpen(true);
+                            }}
+                          >
+                            <RotateCw className="w-3 h-3" />
+                            Check again
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-fg">Verify eligibility for {policy.insurerName}</span>
+                      <button
+                        type="button"
+                        onClick={() => setInlineVerifyOpen(false)}
+                        className="p-1 text-fg-muted hover:text-fg cursor-pointer"
+                        aria-label="Close"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                          {region === "IN" ? "Admission Date" : "Service Date"}
+                        </label>
+                        <input
+                          type="date"
+                          value={inlineServiceDate}
+                          onChange={(e) => setInlineServiceDate(e.target.value)}
+                          className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-primary-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wide text-fg-muted mb-1">
+                          Patient Date of Birth
+                        </label>
+                        <input
+                          type="date"
+                          value={inlineDob}
+                          onChange={(e) => setInlineDob(e.target.value)}
+                          className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-primary-500"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="outline" size="sm" onClick={() => setInlineVerifyOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={inlineBusy}
+                        onClick={() => {
+                          if (!inlineDob) {
+                            toast.error("Patient date of birth is required");
+                            return;
+                          }
+                          if (getCredits() < 5) {
+                            toast.error(`Not enough credits (${getCredits()} left). 5 credits required.`);
+                            return;
+                          }
+                          setInlineBusy(true);
+                          const res = runEligibilityCheck({
+                            clientId,
+                            clientInsuranceId: policy.id,
+                            region,
+                            method: "mantra",
+                            serviceDate: inlineServiceDate || new Date().toISOString().slice(0, 10),
+                            checkedBy: user?.name || "Staff",
+                            request: {
+                              elg_client: clientId,
+                              elg_payer: policy.id,
+                              elg_patient_name: client?.name || "",
+                              elg_patient_dob: inlineDob,
+                              elg_payer_name: policy.insurerName,
+                              elg_payer_id: policy.payerId || "",
+                              elg_covers: coversOf(policy),
+                              elg_member_id: policy.memberId || policy.policyNo || "",
+                              elg_policy_no: policy.policyNo || "",
+                              elg_relationship: policy.relation || "Self",
+                              elg_subscriber_name: policy.holderName || client?.name || "",
+                              elg_subscriber_dob: policy.subscriberDob || inlineDob,
+                              service_date: inlineServiceDate,
+                              admission_date: inlineServiceDate,
+                              service_type: "98",
+                              treatment_type: "Planned admission",
+                            },
+                            orgNpi: (activeOrganization as any)?.npi,
+                            saveOrgNpi: (npi) => activeOrganization?.id && updateOrganization(activeOrganization.id, { npi } as any),
+                          });
+                          setInlineBusy(false);
+                          if (res.ok === false) {
+                            toast.error(res.error);
+                            return;
+                          }
+                          setInlineVerifyOpen(false);
+                          setInlineResultLog(res.log);
+                          setTick((v) => v + 1);
+                          toast.success(
+                            res.creditsUsed > 0
+                              ? `Eligibility saved. ${res.creditsUsed} credits used, ${res.balance} left.`
+                              : "Eligibility saved."
+                          );
+                        }}
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {inlineBusy ? "Verifying..." : "Verify eligibility · 5"}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {logs.length === 0 && !inlineVerifyOpen && !inlineResultLog ? (
               <div className="py-12 text-center space-y-3">
                 <p className="text-sm text-fg-muted">No eligibility checks yet</p>
-                <Button variant="outline" size="sm" onClick={handleVerifyFromExisting}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setInlineResultLog(null);
+                    setInlineDob(
+                      String(client?.dob || client?.dateOfBirth || client?.date_of_birth || "")
+                    );
+                    setInlineVerifyOpen(true);
+                  }}
+                >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Verify eligibility
                 </Button>
@@ -640,21 +885,29 @@ export default function ClientPayerDrawer({
                 columns={logColumns}
                 getRowId={(l) => l.id}
                 defaultRowsPerPage={10}
-                onRowClick={(l) =>
-                  onVerifyEligibility({ clientId, clientInsuranceId: policy.id, logId: l.id })
-                }
+                onRowClick={(l) => {
+                  setInlineVerifyOpen(false);
+                  setInlineResultLog(l);
+                }}
                 rowActions={[
                   {
                     label: "View",
                     icon: <Eye className="w-3.5 h-3.5" />,
-                    onClick: (l) =>
-                      onVerifyEligibility({ clientId, clientInsuranceId: policy.id, logId: l.id }),
+                    onClick: (l) => {
+                      setInlineVerifyOpen(false);
+                      setInlineResultLog(l);
+                    },
                   },
                   {
                     label: "Check again",
                     icon: <RotateCw className="w-3.5 h-3.5" />,
-                    onClick: () =>
-                      onVerifyEligibility({ clientId, clientInsuranceId: policy.id }),
+                    onClick: () => {
+                      setInlineResultLog(null);
+                      setInlineDob(
+                        String(client?.dob || client?.dateOfBirth || client?.date_of_birth || "")
+                      );
+                      setInlineVerifyOpen(true);
+                    },
                   },
                 ]}
                 emptyMessage="No eligibility logs match your search."

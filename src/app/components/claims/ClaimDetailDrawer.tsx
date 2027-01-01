@@ -73,6 +73,8 @@ import { getEncountersForClient } from "../../../lib/encountersStore";
 import { CLOSURE_REASONS } from "../../../lib/claimStageRules";
 import { encountersOfAppointment, policyChoices } from "../../../lib/claimBindSources";
 import { getEncounter, getEncountersForAppointment, getEncounterProcess } from "../../../lib/encountersStore";
+import { getLinkedServicesForClientOrEncounters } from "../../../lib/processServicesStore";
+import DrawerTabBar from "../ui/DrawerTabBar";
 import InvoicePaymentsTab from "../invoices/InvoicePaymentsTab";
 import { fmtMoney as fmtUsdOrInr } from "../../../lib/regionMoney";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
@@ -1170,10 +1172,27 @@ export default function ClaimDetailDrawer({
   const pickClient = (cid: string) => {
     const c = clients.find((x) => String(x.id) === String(cid));
     if (!c) return;
+    const linkedSvcs =
+      !liveClaim.lines || liveClaim.lines.length === 0
+        ? getLinkedServicesForClientOrEncounters(c.id, liveClaim.encounterIds)
+        : [];
+    const mappedLines = linkedSvcs.map((s, i) => ({
+      id: `ln-svc-${s.id}-${i}`,
+      serviceId: String(s.id),
+      cptCode: s.cptCode || "",
+      description: s.name,
+      units: s.defaultUnits || 1,
+      chargeAmount: Number(s.price || 0),
+    }));
+    const nextTotal =
+      mappedLines.length > 0
+        ? mappedLines.reduce((sum, l) => sum + l.chargeAmount * l.units, 0)
+        : liveClaim.totalCharge;
     patchClaim({
       patientId: c.id, clientId: c.id, patientName: c.name, patientPhone: c.phone || "",
       appointmentId: undefined, appointmentTitle: undefined, invoiceId: undefined, invoiceNumber: undefined, encounterIds: undefined,
       insuranceId: undefined, secondaryInsuranceId: undefined,
+      ...(mappedLines.length > 0 ? { lines: mappedLines, totalCharge: nextTotal } : {}),
     });
     // Choose the patient's primary payer by default
     const pol = policyChoices({ ...liveClaim, clientId: c.id, patientId: c.id } as Claim)[0];
@@ -1277,49 +1296,16 @@ export default function ClaimDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Navigation Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-surface-subtle-alt border-b border-line-subtle px-7 flex items-center justify-between">
-          <div className="flex items-center gap-7">
-            <button
-              type="button"
-              onClick={() => setActiveTab("overview")}
-              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "overview"
-                ? "text-brand-fg font-semibold"
-                : "text-fg-subtle hover:text-fg-secondary font-medium"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              Overview
-              {activeTab === "overview" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("payments")}
-              data-testid="tab-payments"
-              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "payments"
-                ? "text-brand-fg font-semibold"
-                : "text-fg-subtle hover:text-fg-secondary font-medium"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              Payments{!effectiveCreateMode && ` (${payments.length})`}
-              {activeTab === "payments" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("documents")}
-              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "documents"
-                ? "text-brand-fg font-semibold"
-                : "text-fg-subtle hover:text-fg-secondary font-medium"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              Documents{!effectiveCreateMode && ` (${docCount})`}
-              {activeTab === "documents" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
-            </button>
-          </div>
-
-        </div>
+        <DrawerTabBar
+          drawerId="claim-detail-drawer"
+          activeTab={activeTab}
+          onTabChange={(id) => setActiveTab(id as any)}
+          tabs={[
+            { id: "overview", label: "Overview" },
+            { id: "payments", label: "Payments", count: !effectiveCreateMode ? payments.length : undefined },
+            { id: "documents", label: "Documents", count: !effectiveCreateMode ? docCount : undefined },
+          ]}
+        />
 
         {/* ── Scrollable Body Area ── */}
         <div ref={bodyRef} className="flex-1 overflow-y-auto bg-surface-subtle/50">

@@ -33,15 +33,35 @@ interface Props {
   client: any;
   /** Opens the create-claim drawer with this patient filled in. */
   onNewClaim: () => void;
+  externalMode?: "payers" | "claims";
+  externalSearch?: string;
+  hideTopBar?: boolean;
+  addPayerTrigger?: number;
 }
 
-export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Props) {
-  const [mode, setMode] = useState<"payers" | "claims">("payers");
-  const [search, setSearch] = useState("");
+export default function ClientInsuranceTab({
+  clientId,
+  client,
+  onNewClaim,
+  externalMode,
+  externalSearch,
+  hideTopBar,
+  addPayerTrigger,
+}: Props) {
+  const [internalMode, setMode] = useState<"payers" | "claims">("payers");
+  const mode = externalMode ?? internalMode;
+  const [internalSearch, setSearch] = useState("");
+  const search = externalSearch ?? internalSearch;
   const [version, setVersion] = useState(0);
   const [drawer, setDrawer] = useState<{ policy: ClientInsurance | null } | null>(null);
   const [elgDrawer, setElgDrawer] = useState<{ clientId: string; clientInsuranceId?: string; logId?: string } | null>(null);
   const [openClaim, setOpenClaim] = useState<Claim | null>(null);
+
+  useEffect(() => {
+    if (addPayerTrigger && addPayerTrigger > 0) {
+      setDrawer({ policy: null });
+    }
+  }, [addPayerTrigger]);
 
   useEffect(() => {
     const h = () => setVersion((v) => v + 1);
@@ -148,17 +168,6 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
       searchQuery={search}
       onSearchChange={setSearch}
       searchPlaceholder={mode === "payers" ? "Search payers..." : "Search claims..."}
-      secondaryActions={
-        <button
-          type="button"
-          onClick={() => openVerifyDrawer()}
-          data-testid="verify-eligibility-contact-topbar"
-          className="inline-flex h-[36px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer"
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Verify eligibility</span>
-        </button>
-      }
       primaryAction={
         mode === "payers"
           ? { label: "Add Payer", icon: <Plus className="w-3.5 h-3.5" />, onClick: () => openDrawer(null), className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis" }
@@ -169,7 +178,7 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
 
   return (
     <div className="space-y-4" data-testid="client-insurance-tab">
-      {tabBar}
+      {!hideTopBar && tabBar}
 
       {mode === "payers" ? (
         <TableComponent
@@ -179,7 +188,6 @@ export default function ClientInsuranceTab({ clientId, client, onNewClaim }: Pro
           onRowClick={(p) => openDrawer(p)}
           rowActions={[
             { label: "Edit", icon: <Pencil className="w-3.5 h-3.5" />, onClick: (p) => openDrawer(p) },
-            { label: "Verify eligibility", icon: <ShieldCheck className="w-3.5 h-3.5" />, onClick: (p) => openVerifyDrawer(p), hidden: (p) => statusOf(p) === "archived" },
             { label: "Archive", icon: <Archive className="w-3.5 h-3.5" />, onClick: (p) => { saveClientInsurance({ ...p, status: "archived" }); toast.success("Payer archived"); }, hidden: (p) => statusOf(p) === "archived" },
           ]}
           emptyMessage="No payers yet. Add the patient's insurance to bill it."

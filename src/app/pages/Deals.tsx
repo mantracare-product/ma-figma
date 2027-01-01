@@ -698,7 +698,7 @@ export default function Deals() {
   const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
   const [showViewDrawer, setShowViewDrawer] = useState(false);
   const [selectedLogForView, setSelectedLogForView] = useState<CallLog | null>(null);
-  const [viewDrawerTab, setViewDrawerTab] = useState<"general" | "activity" | "history" | "documents">("general");
+  const [viewDrawerTab, setViewDrawerTab] = useState<"general" | "activity" | "history" | "documents" | "services">("general");
   const [historyFilter, setHistoryFilter] = useState("");
   const [editingField, setEditingField] = useState<string | null>(null);
   const [editedValues, setEditedValues] = useState<{ [key: string]: string }>({});
@@ -1937,7 +1937,7 @@ export default function Deals() {
         <TableActivityCell
           clientId={log.clientId}
           processId={log.process}
-          defaultAssignee={log.responsiblePerson}
+          defaultAssignee={getClientObj(log.clientId, log.client)?.responsible}
           onOpenActivity={() => {
             setSelectedLogForView(log);
             setViewDrawerTab("activity");

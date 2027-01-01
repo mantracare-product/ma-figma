@@ -2,6 +2,18 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { appointmentService } from "../../../lib/appointmentService";
 import { getEncounters } from "../../../lib/encountersStore";
+import DrawerTabBar from "../ui/DrawerTabBar";
+import PageTopBar from "../layout/PageTopBar";
+import { TableComponent } from "../ui/TableComponent";
+import { Modal } from "../ui/Modal";
+import { Button } from "../ui/Button";
+import { getCurrencySymbol, getStoredServices, type Service } from "../../../lib/servicesStore";
+import {
+  getLinkedServiceIdsForProcess,
+  getLinkedServicesForProcess,
+  PROCESS_SERVICES_CHANGED_EVENT,
+  setLinkedServicesForProcess,
+} from "../../../lib/processServicesStore";
 import { motion, AnimatePresence } from "motion/react";
 import {
   X,
@@ -74,7 +86,6 @@ import { useOrganization } from "../../context/OrganizationContext";
 import { getStoredProcesses, Process, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
 import { getStagesForProcess } from "../ui/ProcessStageSelect";
 import DocumentsTab from "../profile/DocumentsTab";
-import { TableComponent } from "../ui/TableComponent";
 import { ChevronStageRibbon, ChevronStage, CHEVRON_PALETTE } from "../common/ChevronStageRibbon";
 import { getStoredClientDocuments } from "../../../lib/clientDocumentsStore";
 import {
@@ -201,8 +212,8 @@ export interface ProcessDetailDrawerProps {
   log: CallLog | null;
   client: Client | undefined; // mockClients[log.clientId], resolved by parent
 
-  activeTab: "general" | "activity" | "history" | "documents";
-  onTabChange: (tab: "general" | "activity" | "history" | "documents") => void;
+  activeTab: "general" | "activity" | "history" | "documents" | "services";
+  onTabChange: (tab: "general" | "activity" | "history" | "documents" | "services") => void;
 
   activity?: ActivityLogEntry[];
   onOpenActivity?: (entry: ActivityLogEntry) => void;
@@ -280,6 +291,33 @@ export default function ProcessDetailDrawer({
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
 
   const clientId = client?.id || log?.clientId || "";
+  const [svcSearch, setSvcSearch] = useState("");
+  const [svcTick, setSvcTick] = useState(0);
+  const [linkSvcOpen, setLinkSvcOpen] = useState(false);
+  const [linkSvcSearch, setLinkSvcSearch] = useState("");
+  const [draftSvcIds, setDraftSvcIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const sync = () => setSvcTick((v) => v + 1);
+    window.addEventListener(PROCESS_SERVICES_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(PROCESS_SERVICES_CHANGED_EVENT, sync);
+  }, []);
+
+  const linkedServices = useMemo<Service[]>(() => {
+    if (!log?.id) return [];
+    return getLinkedServicesForProcess(String(log.id));
+  }, [log?.id, svcTick]);
+
+  const filteredLinkedServices = useMemo(() => {
+    const q = svcSearch.trim().toLowerCase();
+    if (!q) return linkedServices;
+    return linkedServices.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        (s.cptCode || "").toLowerCase().includes(q) ||
+        (s.category || "").toLowerCase().includes(q)
+    );
+  }, [linkedServices, svcSearch]);
   const clientName = client?.name || log?.client || "—";
 
   // Quick activity composer state in General tab
@@ -1182,48 +1220,181 @@ export default function ProcessDetailDrawer({
             />
           </div>
 
-          {/* 4. Clean SaaS Tabs Bar (Overview, History, Documents) */}
-          <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
-            {(["general", "history", "documents"] as const).map((tab) => {
-              const isSelected = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  onClick={() => onTabChange(tab as any)}
-                  className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
-                    isSelected
-                      ? "text-brand-fg font-semibold"
-                      : "text-fg-subtle hover:text-fg-secondary font-medium"
-                  }`}
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  {tab === "general"
-                    ? "Overview"
-                    : tab === "history"
-                    ? "History"
-                    : "Documents"}
-
-                  {tab === "documents" && docCount > 0 && (
-                    <span
-                      className={`text-[11px] font-semibold ${
-                        isSelected ? "text-brand-fg" : "text-fg-subtle"
-                      }`}
-                    >
-                      ({docCount})
-                    </span>
-                  )}
-
-                  {/* Active Indicator Underline */}
-                  {isSelected && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-600 rounded-full" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {/* 4. Clean SaaS Tabs Bar (Overview, Products & Services, History, Documents) */}
+          <DrawerTabBar
+            drawerId="process-detail-drawer"
+            activeTab={activeTab}
+            onTabChange={(id) => onTabChange(id as any)}
+            tabs={[
+              { id: "general", label: "Overview" },
+              { id: "services", label: "Products & Services", count: linkedServices.length },
+              { id: "history", label: "History" },
+              { id: "documents", label: "Documents", count: docCount },
+            ]}
+          />
 
           {/* 5. Scrollable Tab Content */}
           <div className="flex-1 overflow-y-auto bg-surface-subtle">
+            {/* ─────────────────────────────────────────────────────────────
+                TAB: PRODUCTS & SERVICES (same table + topbar, no coupons)
+               ───────────────────────────────────────────────────────────── */}
+            {activeTab === "services" && log && (
+              <div className="p-6 space-y-4">
+                <PageTopBar
+                  searchQuery={svcSearch}
+                  onSearchChange={setSvcSearch}
+                  searchPlaceholder="Search product/services..."
+                  primaryAction={{
+                    label: "Add Product / Service",
+                    icon: <Plus className="w-3.5 h-3.5" />,
+                    onClick: () => {
+                      setDraftSvcIds(getLinkedServiceIdsForProcess(String(log.id)));
+                      setLinkSvcSearch("");
+                      setLinkSvcOpen(true);
+                    },
+                  }}
+                />
+                <TableComponent<Service>
+                  data={filteredLinkedServices}
+                  getRowId={(s) => s.id}
+                  enableSelection={false}
+                  emptyMessage="No products or services linked yet."
+                  columns={[
+                    {
+                      id: "name",
+                      header: "Name",
+                      render: (s) => <span className="text-xs font-semibold text-fg">{s.name}</span>,
+                    },
+                    {
+                      id: "code",
+                      header: "Code",
+                      render: (s) => <span className="font-mono text-xs text-fg-muted">{s.cptCode || "—"}</span>,
+                    },
+                    {
+                      id: "category",
+                      header: "Category",
+                      render: (s) => <span className="text-xs text-fg-secondary">{s.category || "General"}</span>,
+                    },
+                    {
+                      id: "duration",
+                      header: "Duration",
+                      render: (s) => <span className="text-xs text-fg-muted">{s.duration ? `${s.duration} min` : "—"}</span>,
+                    },
+                    {
+                      id: "price",
+                      header: "Price",
+                      render: (s) => (
+                        <span className="text-xs font-semibold text-fg">
+                          {getCurrencySymbol(s.currency)}
+                          {Number(s.price || 0).toFixed(2)}
+                        </span>
+                      ),
+                    },
+                  ]}
+                  rowActions={[
+                    {
+                      label: "Remove",
+                      icon: <Trash2 className="w-3.5 h-3.5" />,
+                      isDanger: true,
+                      onClick: (s) => {
+                        const next = getLinkedServiceIdsForProcess(String(log.id)).filter(
+                          (id) => id !== String(s.id)
+                        );
+                        setLinkedServicesForProcess(String(log.id), next, clientId);
+                        toast.success(`Removed "${s.name}"`);
+                      },
+                    },
+                  ]}
+                />
+
+                <Modal
+                  isOpen={linkSvcOpen}
+                  onClose={() => setLinkSvcOpen(false)}
+                  title="Link Products & Services"
+                  footer={
+                    <div className="flex items-center justify-end gap-2">
+                      <Button variant="outline" onClick={() => setLinkSvcOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onClick={() => {
+                          setLinkedServicesForProcess(String(log.id), draftSvcIds, clientId);
+                          setLinkSvcOpen(false);
+                          toast.success("Products & services updated");
+                        }}
+                      >
+                        Save
+                      </Button>
+                    </div>
+                  }
+                >
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={linkSvcSearch}
+                      onChange={(e) => setLinkSvcSearch(e.target.value)}
+                      placeholder="Search products & services..."
+                      className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-primary-500"
+                    />
+                    <div className="max-h-72 overflow-y-auto space-y-1.5">
+                      {getStoredServices()
+                        .filter((s) => {
+                          const q = linkSvcSearch.trim().toLowerCase();
+                          return (
+                            !q ||
+                            s.name.toLowerCase().includes(q) ||
+                            (s.cptCode || "").toLowerCase().includes(q) ||
+                            (s.category || "").toLowerCase().includes(q)
+                          );
+                        })
+                        .map((s) => {
+                          const checked = draftSvcIds.includes(String(s.id));
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() =>
+                                setDraftSvcIds((prev) =>
+                                  prev.includes(String(s.id))
+                                    ? prev.filter((x) => x !== String(s.id))
+                                    : [...prev, String(s.id)]
+                                )
+                              }
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left cursor-pointer ${
+                                checked
+                                  ? "border-primary-300 bg-primary-50/70"
+                                  : "border-line bg-surface hover:bg-surface-subtle"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                                    checked ? "bg-primary-600 border-primary-600 text-white" : "border-line-strong"
+                                  }`}
+                                >
+                                  {checked && <Check className="w-3 h-3" />}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-fg truncate">{s.name}</div>
+                                  <div className="text-[11px] text-fg-muted truncate">
+                                    {[s.cptCode, s.category || "General"].filter(Boolean).join(" · ")}
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="text-xs font-semibold text-fg shrink-0">
+                                {getCurrencySymbol(s.currency)}
+                                {Number(s.price || 0).toFixed(2)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                </Modal>
+              </div>
+            )}
+
             {/* ─────────────────────────────────────────────────────────────
                 TAB 1: GENERAL (Animated Collapsible Activity Shutter)
                ───────────────────────────────────────────────────────────── */}

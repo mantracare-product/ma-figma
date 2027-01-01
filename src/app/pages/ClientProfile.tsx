@@ -69,6 +69,8 @@ import ContactTasksTab from "../components/profile/ContactTasksTab";
 import { ClientClaimsCard } from "../components/claims/ClaimsLinks";
 import ClientInsuranceTab from "../components/client/ClientInsuranceTab";
 import CreateClaimDrawer from "../components/claims/CreateClaimDrawer";
+import { getPoliciesForClient, CLIENT_INSURANCE_CHANGED_EVENT } from "../../lib/clientInsuranceStore";
+import { getStoredClaims, CLAIMS_CHANGED_EVENT } from "../../lib/claimsStore";
 import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import { CHEVRON_PALETTE } from "../components/common/ChevronStageRibbon";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
@@ -1263,7 +1265,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
     }
   };
 
-  const { getInvoicesByClient, updateInvoiceStatus, deleteInvoice, voidInvoice, simulatePayment } = useInvoices();
+  const { payments: allContextPayments, getInvoicesByClient, updateInvoiceStatus, deleteInvoice, voidInvoice, simulatePayment } = useInvoices();
   const [selectedDealProcessFilter, setSelectedDealProcessFilter] = useState<string>("All Processes");
   const [showDealProcessesDropdown, setShowDealProcessesDropdown] = useState<boolean>(false);
   const [hoveredDealStageSegment, setHoveredDealStageSegment] = useState<{ logId: string; segIdx: number } | null>(null);
@@ -1286,7 +1288,20 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
   // All state variables verbatim from Clients.tsx drawer
   const [insuranceClaimOpen, setInsuranceClaimOpen] = useState(false);
-  const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "processes" | "activity" | "forms" | "appointments" | "session-notes" | "insurance" | "invoices" | "documents" | "products" | "calls" | "tasks">("overview");
+  const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "processes" | "activity" | "forms" | "appointments" | "session-notes" | "billing" | "documents" | "products" | "calls" | "tasks">("overview");
+  const [billingMode, setBillingMode] = useState<"invoices" | "claims" | "payments" | "payers">("invoices");
+  const [billingSearchQuery, setBillingSearchQuery] = useState("");
+  const [addPayerTrigger, setAddPayerTrigger] = useState(0);
+  const [billingStoreTick, setBillingStoreTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setBillingStoreTick((t) => t + 1);
+    window.addEventListener(CLIENT_INSURANCE_CHANGED_EVENT, bump);
+    window.addEventListener(CLAIMS_CHANGED_EVENT, bump);
+    return () => {
+      window.removeEventListener(CLIENT_INSURANCE_CHANGED_EVENT, bump);
+      window.removeEventListener(CLAIMS_CHANGED_EVENT, bump);
+    };
+  }, []);
   const getInitialActivityCollapseCfg = () => {
     try {
       const raw = localStorage.getItem("ma_activity_collapsible_config");
@@ -1974,7 +1989,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
   const [showProcessDetailDrawer, setShowProcessDetailDrawer] = useState(false);
   const [selectedProcessLog, setSelectedProcessLog] = useState<CallLog | null>(null);
-  const [processDetailTab, setProcessDetailTab] = useState<"general" | "activity" | "history" | "documents">("general");
+  const [processDetailTab, setProcessDetailTab] = useState<"general" | "activity" | "history" | "documents" | "services">("general");
   const [drawerVisibleFields, setDrawerVisibleFields] = useState<string[]>([
     "currentStage",
     "status",
@@ -3032,8 +3047,7 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
                 { id: "forms" as const, label: "Forms" },
                 { id: "appointments" as const, label: "Appointments" },
                 { id: "session-notes" as const, label: "Notes" },
-                ...(["lead", "supplier", "vendor"].includes((clientContactType || "").trim().toLowerCase()) ? [] : [{ id: "insurance" as const, label: "Insurance" }]),
-                { id: "invoices" as const, label: "Invoices" },
+                { id: "billing" as const, label: "Billing" },
                 { id: "tasks" as const, label: "Tasks" },
                 { id: "calls" as const, label: "Calls" },
                 { id: "documents" as const, label: "Documents" },
@@ -4262,9 +4276,63 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             );
           })()}
 
-          {/* ── Invoices Tab ── */}
-          {activeProfileTab === "invoices" && (() => {
+          {/* ── Billing Tab (Invoices, Claims, Payments, Payers) ── */}
+          {activeProfileTab === "billing" && (() => {
+            const isNonPatientContact = ["lead", "supplier", "vendor"].includes((clientContactType || "").trim().toLowerCase());
+            const showInsuranceModes = !isNonPatientContact && !isNewClient;
+            const effectiveBillingMode: "invoices" | "claims" | "payments" | "payers" =
+              !showInsuranceModes && (billingMode === "claims" || billingMode === "payers")
+                ? "invoices"
+                : billingMode;
+
             const allClientInvoices = getInvoicesByClient(client.id);
+            const clientPoliciesCount = showInsuranceModes
+              ? getPoliciesForClient(String(client.id)).length
+              : 0;
+            const clientClaimsCount = showInsuranceModes
+              ? getStoredClaims().filter((c) =>
+                  c.clientId ? String(c.clientId) === String(client.id) : String(c.patientId) === String(client.id)
+                ).length
+              : 0;
+
+            const clientInvoiceIds = new Set(allClientInvoices.map((inv) => inv.id));
+            const clientPaymentRows = (allContextPayments || [])
+              .filter((p: any) => !p.paymentEntityId && (String(p.clientId) === String(client.id) || (p.invoiceId && clientInvoiceIds.has(p.invoiceId))))
+              .map((p: any, idx: number) => {
+                const matchedInv = allClientInvoices.find((inv) => inv.id === p.invoiceId);
+                const shortId = /^pay_\d+$/.test(String(p.id)) ? String(p.id) : `pay_${idx + 1}`;
+                const amt = Number(p.amount) || 0;
+                const isRefundRow = amt < 0 || String(p.paymentType || "").toLowerCase() === "refund";
+                const isUnlinkedRow = !isRefundRow && (!p.invoiceId || p.invoiceId === "UNLINKED" || Boolean(p.isUnlinked));
+                const entityTypeLabel = isRefundRow ? "Refund" : isUnlinkedRow ? "Deposit" : "Invoice";
+                const date =
+                  p.date ||
+                  (p.paidAt ? String(p.paidAt).slice(0, 10) : "") ||
+                  (p.createdAt ? String(p.createdAt).slice(0, 10) : "") ||
+                  "—";
+                const refId =
+                  entityTypeLabel === "Refund"
+                    ? p.reference || "—"
+                    : matchedInv?.invoiceNumber || (p.invoiceId && p.invoiceId !== "UNLINKED" ? p.invoiceId : "Unlinked");
+                return {
+                  ...p,
+                  shortId,
+                  amt,
+                  isRefundRow,
+                  entityTypeLabel,
+                  date,
+                  refId,
+                  matchedInv,
+                };
+              });
+
+            const paymentSearchLower = billingSearchQuery.toLowerCase().trim();
+            const filteredPaymentRows = clientPaymentRows.filter((row: any) => {
+              if (!paymentSearchLower) return true;
+              return `${row.shortId} ${row.refId} ${row.method || ""} ${row.paymentType || ""} ${row.entityTypeLabel}`
+                .toLowerCase()
+                .includes(paymentSearchLower);
+            });
 
             const filteredInvoices = allClientInvoices.filter((inv) => {
               const searchLower = invoiceSearchQuery.toLowerCase().trim();
@@ -4281,6 +4349,91 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
 
               return matchesSearch && matchesStatus;
             });
+
+            const paymentColumns: TableColumn<any>[] = [
+              {
+                id: "paymentId",
+                header: "Payment ID",
+                align: "left",
+                render: (row) => (
+                  <span className="font-mono font-bold text-xs text-fg-secondary">{row.shortId}</span>
+                ),
+              },
+              {
+                id: "date",
+                header: "Date",
+                align: "left",
+                render: (row) => (
+                  <span className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {row.date}
+                  </span>
+                ),
+              },
+              {
+                id: "type",
+                header: "Type",
+                align: "left",
+                render: (row) => (
+                  <span className="inline-flex rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-bold text-fg-secondary">
+                    {row.entityTypeLabel}
+                  </span>
+                ),
+              },
+              {
+                id: "reference",
+                header: "Reference",
+                align: "left",
+                render: (row) =>
+                  row.matchedInv ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedInvoiceForDrawer(row.matchedInv);
+                        setIsInvoiceDrawerOpen(true);
+                      }}
+                      className="font-mono text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
+                    >
+                      {row.refId}
+                    </button>
+                  ) : (
+                    <span className="font-mono text-xs text-fg-secondary">{row.refId}</span>
+                  ),
+              },
+              {
+                id: "method",
+                header: "Method",
+                align: "left",
+                render: (row) => (
+                  <span className="text-xs text-fg-secondary">{row.method || "—"}</span>
+                ),
+              },
+              {
+                id: "paymentType",
+                header: "Payment Type",
+                align: "left",
+                render: (row) => (
+                  <span className="text-xs text-fg-secondary">{row.paymentType || "Self-Pay"}</span>
+                ),
+              },
+              {
+                id: "amount",
+                header: "Amount",
+                align: "right",
+                render: (row) => {
+                  const absVal = Math.abs(row.amt);
+                  return (
+                    <span
+                      className={`text-xs font-semibold font-mono tabular-nums ${
+                        row.isRefundRow ? "text-rose-600" : "text-fg"
+                      }`}
+                    >
+                      {row.isRefundRow ? `-$${absVal.toFixed(2)}` : `$${absVal.toFixed(2)}`}
+                    </span>
+                  );
+                },
+              },
+            ];
 
             const invoiceColumns: TableColumn<ClientInvoice>[] = [
               {
@@ -4437,130 +4590,210 @@ export default function ClientProfile({ clientIdProp, initialCategoryProp, onClo
             return (
               <div className="space-y-4">
                 <UnlinkedBanner clientId={client.id} clientName={client.name} card />
-                {/* PageTopBar matching Invoices.tsx exactly */}
+                {/* PageTopBar for Billing (Invoices, Claims, Payments, Payers) */}
                 <PageTopBar
-                  searchQuery={invoiceSearchQuery}
-                  onSearchChange={setInvoiceSearchQuery}
-                  searchPlaceholder="Search invoices..."
-                  filterPresets={[
-                    {
-                      id: "all",
-                      label: "All Invoices",
-                      count: allClientInvoices.length,
-                      isActive: invoiceStatusFilter === "all" && !invoiceSearchQuery,
-                      onClick: () => {
-                        setInvoiceStatusFilter("all");
-                        setInvoiceSearchQuery("");
-                      },
-                    },
-                    {
-                      id: "paid",
-                      label: "Paid Invoices",
-                      count: allClientInvoices.filter((i) => i.status === "paid").length,
-                      isActive: invoiceStatusFilter === "paid",
-                      onClick: () => setInvoiceStatusFilter("paid"),
-                    },
-                    {
-                      id: "overdue",
-                      label: "Overdue Invoices",
-                      count: allClientInvoices.filter((i) => i.status === "overdue").length,
-                      isActive: invoiceStatusFilter === "overdue",
-                      onClick: () => setInvoiceStatusFilter("overdue"),
-                    },
-                    {
-                      id: "draft",
-                      label: "Draft Invoices",
-                      count: allClientInvoices.filter((i) => i.status === "draft").length,
-                      isActive: invoiceStatusFilter === "draft",
-                      onClick: () => setInvoiceStatusFilter("draft"),
-                    },
+                  modes={[
+                    { id: "invoices", label: "Invoices", badge: allClientInvoices.length },
+                    ...(showInsuranceModes ? [{ id: "claims", label: "Claims", badge: clientClaimsCount }] : []),
+                    { id: "payments", label: "Payments", badge: clientPaymentRows.length },
+                    ...(showInsuranceModes ? [{ id: "payers", label: "Payers", badge: clientPoliciesCount }] : []),
                   ]}
-                  secondaryActions={
-                    <button
-                      type="button"
-                      onClick={() => setIsRecordPaymentOpen(true)}
-                      className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                      title="Add payment"
-                    >
-                      <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
-                      <span>Add payment</span>
-                    </button>
-                  }
-                  primaryAction={{
-                    label: "Create Invoice",
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: () => {
-                      if (!hasInvoiceAutomation(selectedDealProcessFilter)) {
-                        toast.error("Please build an automation first before creating invoices. Navigate to Automation to configure workflow rules.");
-                        return;
-                      }
-                      setIsCreateInvoiceDrawerOpen(true);
-                    },
-                    className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
+                  activeMode={effectiveBillingMode}
+                  onModeChange={(m) => {
+                    setBillingMode(m as "invoices" | "claims" | "payments" | "payers");
+                    setBillingSearchQuery("");
                   }}
+                  searchQuery={effectiveBillingMode === "invoices" ? invoiceSearchQuery : billingSearchQuery}
+                  onSearchChange={(q) =>
+                    effectiveBillingMode === "invoices"
+                      ? setInvoiceSearchQuery(q)
+                      : setBillingSearchQuery(q)
+                  }
+                  searchPlaceholder={
+                    effectiveBillingMode === "invoices"
+                      ? "Search invoices..."
+                      : effectiveBillingMode === "claims"
+                      ? "Search claims..."
+                      : effectiveBillingMode === "payments"
+                      ? "Search payments..."
+                      : "Search payers..."
+                  }
+                  filterPresets={
+                    effectiveBillingMode === "invoices"
+                      ? [
+                          {
+                            id: "all",
+                            label: "All Invoices",
+                            count: allClientInvoices.length,
+                            isActive: invoiceStatusFilter === "all" && !invoiceSearchQuery,
+                            onClick: () => {
+                              setInvoiceStatusFilter("all");
+                              setInvoiceSearchQuery("");
+                            },
+                          },
+                          {
+                            id: "paid",
+                            label: "Paid Invoices",
+                            count: allClientInvoices.filter((i) => i.status === "paid").length,
+                            isActive: invoiceStatusFilter === "paid",
+                            onClick: () => setInvoiceStatusFilter("paid"),
+                          },
+                          {
+                            id: "overdue",
+                            label: "Overdue Invoices",
+                            count: allClientInvoices.filter((i) => i.status === "overdue").length,
+                            isActive: invoiceStatusFilter === "overdue",
+                            onClick: () => setInvoiceStatusFilter("overdue"),
+                          },
+                          {
+                            id: "draft",
+                            label: "Draft Invoices",
+                            count: allClientInvoices.filter((i) => i.status === "draft").length,
+                            isActive: invoiceStatusFilter === "draft",
+                            onClick: () => setInvoiceStatusFilter("draft"),
+                          },
+                        ]
+                      : undefined
+                  }
+                  secondaryActions={
+                    effectiveBillingMode === "invoices" ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsRecordPaymentOpen(true)}
+                        className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                        title="Add payment"
+                      >
+                        <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
+                        <span>Add payment</span>
+                      </button>
+                    ) : undefined
+                  }
+                  primaryAction={
+                    effectiveBillingMode === "invoices"
+                      ? {
+                          label: "Create Invoice",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: () => {
+                            if (!hasInvoiceAutomation(selectedDealProcessFilter)) {
+                              toast.error("Please build an automation first before creating invoices. Navigate to Automation to configure workflow rules.");
+                              return;
+                            }
+                            setIsCreateInvoiceDrawerOpen(true);
+                          },
+                          className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
+                        }
+                      : effectiveBillingMode === "claims"
+                      ? {
+                          label: "New Claim",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: () => setInsuranceClaimOpen(true),
+                          className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
+                        }
+                      : effectiveBillingMode === "payments"
+                      ? {
+                          label: "Add Payment",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: () => setIsRecordPaymentOpen(true),
+                          className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
+                        }
+                      : {
+                          label: "Add Payer",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: () => setAddPayerTrigger((v) => v + 1),
+                          className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
+                        }
+                  }
                 />
 
-                {/* TableComponent matching Invoices.tsx exactly */}
-                <TableComponent
-                  columns={invoiceColumns}
-                  data={filteredInvoices}
-                  getRowId={(inv) => inv.id}
-                  onRowClick={(inv) => {
-                    setSelectedInvoiceForDrawer(inv);
-                    setIsInvoiceDrawerOpen(true);
-                  }}
-                  rowActions={[
-                    {
-                      label: "Add Payment",
-                      icon: <CreditCard className="w-3.5 h-3.5 text-success-fg-600" />,
-                      onClick: (inv) => {
-                        if (inv.status !== "paid" && inv.status !== "void") {
+                {effectiveBillingMode === "invoices" && (
+                  <TableComponent
+                    columns={invoiceColumns}
+                    data={filteredInvoices}
+                    getRowId={(inv) => inv.id}
+                    onRowClick={(inv) => {
+                      setSelectedInvoiceForDrawer(inv);
+                      setIsInvoiceDrawerOpen(true);
+                    }}
+                    rowActions={[
+                      {
+                        label: "Add Payment",
+                        icon: <CreditCard className="w-3.5 h-3.5 text-success-fg-600" />,
+                        onClick: (inv) => {
+                          if (inv.status !== "paid" && inv.status !== "void") {
+                            setSelectedInvoiceForDrawer(inv);
+                            setIsRecordPaymentOpen(true);
+                          } else {
+                            toast.error("Invoice is already paid or void");
+                          }
+                        },
+                      },
+                      {
+                        label: "View Invoice",
+                        icon: <Eye className="w-3.5 h-3.5 text-primary-fg-600" />,
+                        onClick: (inv) => {
                           setSelectedInvoiceForDrawer(inv);
-                          setIsRecordPaymentOpen(true);
-                        } else {
-                          toast.error("Invoice is already paid or void");
-                        }
+                          setIsInvoiceDrawerOpen(true);
+                        },
                       },
-                    },
-                    {
-                      label: "View Invoice",
-                      icon: <Eye className="w-3.5 h-3.5 text-primary-fg-600" />,
-                      onClick: (inv) => {
-                        setSelectedInvoiceForDrawer(inv);
+                      {
+                        label: "Delete / Void",
+                        icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
+                        isDanger: true,
+                        onClick: (inv) => {
+                          if (inv.status === "draft") {
+                            deleteInvoice(inv.id);
+                            toast.success(`Draft invoice ${inv.id} deleted`);
+                          } else {
+                            voidInvoice(inv.id);
+                            toast.success(`Invoice ${inv.id} voided`);
+                          }
+                        },
+                      },
+                    ]}
+                    emptyMessage={allClientInvoices.length === 0 ? "No invoices found for this client." : "No invoices match your filter."}
+                  />
+                )}
+
+                {effectiveBillingMode === "payments" && (
+                  <TableComponent
+                    columns={paymentColumns}
+                    data={filteredPaymentRows}
+                    getRowId={(row) => String(row.id || row.shortId)}
+                    onRowClick={(row) => {
+                      if (row.matchedInv) {
+                        setSelectedInvoiceForDrawer(row.matchedInv);
                         setIsInvoiceDrawerOpen(true);
-                      },
-                    },
-                    {
-                      label: "Delete / Void",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
-                      isDanger: true,
-                      onClick: (inv) => {
-                        if (inv.status === "draft") {
-                          deleteInvoice(inv.id);
-                          toast.success(`Draft invoice ${inv.id} deleted`);
-                        } else {
-                          voidInvoice(inv.id);
-                          toast.success(`Invoice ${inv.id} voided`);
-                        }
-                      },
-                    },
-                  ]}
-                  emptyMessage={allClientInvoices.length === 0 ? "No invoices found for this client." : "No invoices match your filter."}
-                />
+                      }
+                    }}
+                    emptyMessage={clientPaymentRows.length === 0 ? "No payments recorded for this client yet." : "No payments match your search."}
+                  />
+                )}
+
+                {(effectiveBillingMode === "claims" || effectiveBillingMode === "payers") && showInsuranceModes && (
+                  <>
+                    <ClientInsuranceTab
+                      clientId={String(client.id)}
+                      client={client}
+                      onNewClaim={() => setInsuranceClaimOpen(true)}
+                      externalMode={effectiveBillingMode}
+                      externalSearch={billingSearchQuery}
+                      hideTopBar
+                      addPayerTrigger={addPayerTrigger}
+                    />
+                    {insuranceClaimOpen && (
+                      <CreateClaimDrawer
+                        isOpen
+                        onClose={() => setInsuranceClaimOpen(false)}
+                        initialClientId={String(client.id)}
+                        onClaimCreated={() => setInsuranceClaimOpen(false)}
+                      />
+                    )}
+                  </>
+                )}
               </div>
             );
           })()}
-
-          {/* ── Documents Tab ── */}
-          {activeProfileTab === "insurance" && !isNewClient && (
-            <>
-              <ClientInsuranceTab clientId={String(client.id)} client={client} onNewClaim={() => setInsuranceClaimOpen(true)} />
-              {insuranceClaimOpen && (
-                <CreateClaimDrawer isOpen onClose={() => setInsuranceClaimOpen(false)} initialClientId={String(client.id)} onClaimCreated={() => setInsuranceClaimOpen(false)} />
-              )}
-            </>
-          )}
 
           {activeProfileTab === "calls" && <ClientCallsTab clientId={String(client.id)} clientName={client.name} />}
 

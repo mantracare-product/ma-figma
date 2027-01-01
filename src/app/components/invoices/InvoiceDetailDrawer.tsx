@@ -53,6 +53,7 @@ import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/a
 import { hasInvoiceAutomation } from "../../../lib/invoiceService";
 import { computeInvoiceTotals } from "../../../lib/invoiceWhoPays";
 import { FieldBindContext } from "../fields/FieldBindContext";
+import DrawerTabBar from "../ui/DrawerTabBar";
 import {
   computeLineTotalsWithCoupon,
   getClientCoupons,
@@ -1817,42 +1818,17 @@ export default function InvoiceDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
-          {(
-            [
-              { id: "overview", label: "Overview", icon: <FileText className="w-3.5 h-3.5" /> },
-              { id: "claims", label: "Claims", icon: <Shield className="w-3.5 h-3.5" />, count: displayClaims.length },
-              { id: "documents", label: "Documents", icon: <FileCheck className="w-3.5 h-3.5" />, count: displayDocsCount },
-              { id: "payments", label: "Payments", icon: <Wallet className="w-3.5 h-3.5" />, count: displayPayments.length },
-            ] as const
-          ).map((tab) => {
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
-                  isSelected
-                    ? "text-brand-fg font-semibold"
-                    : "text-fg-subtle hover:text-fg-secondary font-medium"
-                }`}
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <span>{tab.label}</span>
-                {isSaved && typeof (tab as any).count === "number" && (
-                  <span
-                    className={`text-[11px] font-semibold ${
-                      isSelected ? "text-brand-fg" : "text-fg-subtle"
-                    }`}
-                  >
-                    ({(tab as any).count})
-                  </span>
-                )}
-                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
-              </button>
-            );
-          })}
-        </div>
+        <DrawerTabBar
+          drawerId="invoice-detail-drawer"
+          activeTab={activeTab}
+          onTabChange={(id) => setActiveTab(id as any)}
+          tabs={[
+            { id: "overview", label: "Overview" },
+            { id: "claims", label: "Claims", count: isSaved ? displayClaims.length : undefined },
+            { id: "documents", label: "Documents", count: isSaved ? displayDocsCount : undefined },
+            { id: "payments", label: "Payments", count: isSaved ? displayPayments.length : undefined },
+          ]}
+        />
 
         {/* ── Scrollable Tab Body ── */}
         <div className="flex-1 overflow-y-auto bg-surface-subtle">
