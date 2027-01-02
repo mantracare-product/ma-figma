@@ -531,20 +531,20 @@ export default function Resources() {
           {subPages.length > 0 && currentPg ? (
             <div className="space-y-5">
               {/* Premium Page Header Card */}
-              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs space-y-2">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
-                    {currentPg.title || `Page ${safePageIdx + 1}`}
-                  </h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary shrink-0">
-                    {inAppPageItem.category || "General"}
-                  </span>
-                </div>
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs flex flex-col gap-3">
+                <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
+                  {currentPg.title || `Page ${safePageIdx + 1}`}
+                </h1>
                 {currentPg.description && (
                   <p className="m-0 text-sm text-fg-muted leading-relaxed">
                     {currentPg.description}
                   </p>
                 )}
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary shrink-0">
+                    {inAppPageItem.category || "General"}
+                  </span>
+                </div>
               </div>
 
               <div className="space-y-5">
@@ -633,54 +633,52 @@ export default function Resources() {
             </div>
           ) : inAppPageItem.type === "page" && inAppPageItem.page ? (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs space-y-2">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
-                    {inAppPageItem.title}
-                  </h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary shrink-0">
-                    {inAppPageItem.category || "General"}
-                  </span>
-                </div>
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs flex flex-col gap-3">
+                <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
+                  {inAppPageItem.title}
+                </h1>
                 {inAppPageItem.description && (
                   <p className="m-0 text-sm text-fg-muted leading-relaxed">
                     {inAppPageItem.description}
                   </p>
                 )}
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary shrink-0">
+                    {inAppPageItem.category || "General"}
+                  </span>
+                </div>
               </div>
               <PageSectionsView page={inAppPageItem.page} onNavigate={(u) => navigate(u)} />
             </div>
           ) : (
             <div className="space-y-5">
               {/* Premium Header Card for Video / Image / File / Link */}
-              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs space-y-2">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
-                    {inAppPageItem.title}
-                  </h1>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary">
-                      {inAppPageItem.category || "General"}
-                    </span>
-                    {inAppPageItem.url && inAppPageItem.type !== "url" && (
-                      <a
-                        href={inAppPageItem.url}
-                        download={inAppPageItem.fileName || inAppPageItem.title}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="h-7 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg inline-flex items-center gap-1.5"
-                      >
-                        <Download className="w-3 h-3" />
-                        <span>Download</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
+              <div className="rounded-2xl border border-line bg-surface p-6 shadow-2xs flex flex-col gap-3">
+                <h1 className="m-0 text-2xl font-bold text-fg tracking-tight leading-snug">
+                  {inAppPageItem.title}
+                </h1>
                 {inAppPageItem.description && (
                   <p className="m-0 text-sm text-fg-muted leading-relaxed">
                     {inAppPageItem.description}
                   </p>
                 )}
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-muted border border-line text-fg-secondary">
+                    {inAppPageItem.category || "General"}
+                  </span>
+                  {inAppPageItem.url && inAppPageItem.type !== "url" && (
+                    <a
+                      href={inAppPageItem.url}
+                      download={inAppPageItem.fileName || inAppPageItem.title}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-7 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg inline-flex items-center gap-1.5"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>Download</span>
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Main Content Card */}
@@ -1044,7 +1042,12 @@ export default function Resources() {
             />
           )}
 
-          <AudiencePicker value={audience} onChange={setAudience} />
+          <AudiencePicker
+            value={audience}
+            onChange={setAudience}
+            isAdmin={isAdmin}
+            scopingRules={isAdmin ? adminScopingRules : undefined}
+          />
 
           {/* Card 3: Type & Category */}
           <div className="border border-line rounded-lg bg-surface p-4">

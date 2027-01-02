@@ -2,6 +2,8 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import { Check, ChevronDown, Users, X } from "lucide-react";
 import { getStoredClients } from "../../../lib/clientsStore";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
+import { DEFAULT_ROLES } from "../settings/RolesPermissionsDrawer";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 import type { ResourceAudience, ResourceAudienceMode } from "../../../lib/resourcesStore";
 import { TaskAssigneePicker, type AssigneePickerMode } from "../tasks/TaskAssigneePicker";
 
@@ -22,16 +24,42 @@ const CONTACT_CATEGORIES = ["Client", "Lead", "Supplier", "Vendor"];
 export default function AudiencePicker({
   value,
   onChange,
+  isAdmin = false,
+  scopingRules,
 }: {
   value: ResourceAudience;
   onChange: (a: ResourceAudience) => void;
+  isAdmin?: boolean;
+  scopingRules?: ScopingRule[];
 }) {
-  const teamMembers = useMemo(() => getStoredTeamMembers().filter((m) => m.status !== false), []);
-  const clients = useMemo(() => getStoredClients(), []);
+  const teamMembers = useMemo(() => (isAdmin ? [] : getStoredTeamMembers().filter((m) => m.status !== false)), [isAdmin]);
+  const clients = useMemo(() => (isAdmin ? [] : getStoredClients()), [isAdmin]);
+
+  const availableRoles = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; description?: string }>();
+    DEFAULT_ROLES.forEach((r) => {
+      map.set(r.name, { id: r.id, name: r.name, description: r.description });
+    });
+    try {
+      const raw = localStorage.getItem("mantra_roles_v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((r: any) => {
+            if (r?.name) map.set(r.name, { id: r.id || r.name, name: r.name, description: r.description });
+          });
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return Array.from(map.values());
+  }, []);
 
   const [modeOpen, setModeOpen] = useState(false);
   const [teamPickerOpen, setTeamPickerOpen] = useState(false);
   const [teamPickerMode, setTeamPickerMode] = useState<AssigneePickerMode>("user");
+  const [roleQuery, setRoleQuery] = useState("");
   const [catPickerOpen, setCatPickerOpen] = useState(false);
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
   const [clientQuery, setClientQuery] = useState("");
@@ -56,8 +84,22 @@ export default function AudiencePicker({
 
   const selectedUserIds = value.teamUserIds || [];
   const selectedDepartments = value.teamDepartments || [];
+  const selectedRoles = value.teamRoles || [];
   const selectedCategories = value.clientCategories || [];
   const selectedClientIds = value.clientIds || [];
+
+  const filteredRoles = useMemo(() => {
+    const q = roleQuery.trim().toLowerCase();
+    if (!q) return availableRoles;
+    return availableRoles.filter((r) => r.name.toLowerCase().includes(q));
+  }, [availableRoles, roleQuery]);
+
+  const toggleRole = (roleName: string) => {
+    const next = selectedRoles.includes(roleName)
+      ? selectedRoles.filter((r) => r !== roleName)
+      : [...selectedRoles, roleName];
+    onChange({ ...value, teamRoles: next, teamUserIds: undefined, teamDepartments: undefined });
+  };
 
   const availableCategories = useMemo(() => {
     const set = new Set<string>(CONTACT_CATEGORIES);
@@ -144,10 +186,12 @@ export default function AudiencePicker({
         </div>
       </div>
 
-      {/* Team Members Picker (Users | Department) */}
+      {/* Team Members Picker (Admin: All Users / Roles; Client: Users | Department) */}
       {showTeam && (
         <div className="space-y-2 relative">
-          <label className="text-xs font-medium text-fg-secondary block">Choose users</label>
+          <label className="text-xs font-medium text-fg-secondary block">
+            {isAdmin ? "Choose roles" : "Choose users"}
+          </label>
           <button
             type="button"
             onClick={() => {
@@ -160,20 +204,78 @@ export default function AudiencePicker({
           >
             <span className="inline-flex items-center gap-2 truncate">
               <Users className="w-4 h-4 text-fg-muted shrink-0" />
-              <span className={selectedUserIds.length > 0 || selectedDepartments.length > 0 ? "text-fg font-medium" : "text-fg-muted"}>
-                {selectedDepartments.length > 0 && selectedUserIds.length > 0
-                  ? `${selectedDepartments.length} dept, ${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"}`
-                  : selectedDepartments.length > 0
-                  ? selectedDepartments.join(", ")
-                  : selectedUserIds.length > 0
-                  ? `${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"} selected`
-                  : "All Team Members"}
-              </span>
+              {isAdmin ? (
+                <span className={selectedRoles.length > 0 ? "text-fg font-medium" : "text-fg-muted"}>
+                  {selectedRoles.length > 0 ? selectedRoles.join(", ") : "All Users"}
+                </span>
+              ) : (
+                <span className={selectedUserIds.length > 0 || selectedDepartments.length > 0 ? "text-fg font-medium" : "text-fg-muted"}>
+                  {selectedDepartments.length > 0 && selectedUserIds.length > 0
+                    ? `${selectedDepartments.length} dept, ${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"}`
+                    : selectedDepartments.length > 0
+                    ? selectedDepartments.join(", ")
+                    : selectedUserIds.length > 0
+                    ? `${selectedUserIds.length} user${selectedUserIds.length === 1 ? "" : "s"} selected`
+                    : "All Team Members"}
+                </span>
+              )}
             </span>
             <ChevronDown className={`w-4 h-4 text-fg-muted transition-transform ${teamPickerOpen ? "rotate-180" : ""}`} />
           </button>
 
-          {teamPickerOpen && (
+          {teamPickerOpen && isAdmin && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-xl shadow-xl p-2 z-50 space-y-1.5">
+              <input
+                type="text"
+                value={roleQuery}
+                onChange={(e) => setRoleQuery(e.target.value)}
+                placeholder="Search roles..."
+                className="w-full h-8 px-2.5 rounded-lg border border-line text-xs text-fg bg-surface-subtle/50 focus:outline-none focus:border-primary"
+              />
+              {scopingRules && scopingRules.length > 0 && (
+                <div className="px-2 py-1 text-[10px] font-medium text-fg-muted bg-surface-subtle rounded-md">
+                  Roles for selected scope
+                </div>
+              )}
+              <div className="max-h-48 overflow-y-auto space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange({ ...value, teamRoles: [], teamUserIds: undefined, teamDepartments: undefined });
+                    setTeamPickerOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                    selectedRoles.length === 0
+                      ? "bg-primary-50 text-brand-fg font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
+                  }`}
+                >
+                  <span>All Users</span>
+                  {selectedRoles.length === 0 && <Check className="w-3.5 h-3.5" />}
+                </button>
+                {filteredRoles.map((role) => {
+                  const checked = selectedRoles.includes(role.name);
+                  return (
+                    <button
+                      key={role.id}
+                      type="button"
+                      onClick={() => toggleRole(role.name)}
+                      className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                        checked
+                          ? "bg-primary-50 text-brand-fg font-semibold"
+                          : "text-fg-secondary hover:bg-surface-subtle"
+                      }`}
+                    >
+                      <span>{role.name}</span>
+                      {checked && <Check className="w-3.5 h-3.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {teamPickerOpen && !isAdmin && (
             <div className="absolute left-0 top-full mt-1.5 z-50">
               <TaskAssigneePicker
                 mode={teamPickerMode}
@@ -201,7 +303,28 @@ export default function AudiencePicker({
             </div>
           )}
 
-          {(selectedDepartments.length > 0 || selectedUserIds.length > 0) && (
+          {isAdmin && selectedRoles.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {selectedRoles.map((roleName) => (
+                <button
+                  key={`role-${roleName}`}
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...value,
+                      teamRoles: selectedRoles.filter((r) => r !== roleName),
+                    })
+                  }
+                  className="h-7 px-2.5 rounded-full border border-primary-200 bg-primary-50/70 text-brand-fg text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:bg-primary-100/70"
+                >
+                  <span>{roleName}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!isAdmin && (selectedDepartments.length > 0 || selectedUserIds.length > 0) && (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {selectedDepartments.map((dept) => (
                 <button
@@ -287,7 +410,8 @@ export default function AudiencePicker({
             )}
           </div>
 
-          {/* Contacts Multi-Select */}
+          {/* Contacts Multi-Select (client workspace only, not admin templates) */}
+          {!isAdmin && (
           <div className="space-y-1.5 relative">
             <label className="text-xs font-medium text-fg-secondary block">Select contacts</label>
             <button
@@ -367,6 +491,7 @@ export default function AudiencePicker({
               </div>
             )}
           </div>
+          )}
         </div>
       )}
     </div>
