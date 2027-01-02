@@ -8,6 +8,7 @@ import {
   ScopingRule,
 } from "./useProcessStore";
 import type { WorkflowStep } from "../app/types/workflow";
+import { checkPaymentStageGate } from "./paymentGate";
 export type {
   Automation,
   AutomationStep,
@@ -608,6 +609,19 @@ export function undoStageMove(moveId: string): boolean {
   const moves = getStoredStageMoves();
   const move = moves.find((m) => m.id === moveId);
   if (!move || move.reverted) return false;
+
+  if (move.fromStageId && move.toStageId) {
+    const gate = checkPaymentStageGate({
+      recordType: (move.recordType === "deal" ? "client" : move.recordType) as any,
+      recordId: String(move.recordId),
+      processId: move.processId,
+      fromStageId: move.toStageId,
+      toStageId: move.fromStageId,
+    });
+    if (!gate.allowed) {
+      return false;
+    }
+  }
 
   // Mark move as reverted
   move.reverted = true;

@@ -2,6 +2,7 @@ import { isFreshWorkspace } from "./onboardingWorkspace";
 import { appendActivity } from "./activityEngine";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, type Process, type Stage } from "./useProcessStore";
 import { canChangeEncounterAppointment, getAbhaVisitForAppointment } from "./abdm/m2Linking";
+import { checkPaymentStageGate, capturePaymentStageSnapshot } from "./paymentGate";
 
 /**
  * Encounters: one step of a visit (doctor, optical, pharmacy). One appointment can have several.
@@ -379,6 +380,16 @@ export function signEncounter(id: string, by: string): StoreResult {
   return mutate(id, (e, proc) => {
     const ph = phaseOf(e, proc);
     if (ph !== "checked_in" && ph !== "in_progress") return fail("Only an open encounter can be signed");
+    const signedTarget = stageFor("signed", proc);
+    const reviewTarget = stageFor("code_review", proc);
+    const gate = checkPaymentStageGate({
+      recordType: "encounter",
+      recordId: e.id,
+      processId: proc.id,
+      fromStageId: e.stageId,
+      toStageId: (reviewTarget ?? signedTarget)?.id,
+    });
+    if (!gate.allowed) return fail(gate.message || "Payment required before leaving Payment stage.");
     const problems = validateForSignOff(e);
     if (problems.length) return fail(problems.map((p) => p.message).join("; "));
     const at = new Date().toISOString();
@@ -395,6 +406,15 @@ export function signEncounter(id: string, by: string): StoreResult {
 export function markCodesReviewed(id: string, by: string): StoreResult {
   const r = mutate(id, (e, proc) => {
     if (phaseOf(e, proc) !== "code_review") return fail("Codes can be reviewed after the encounter is signed");
+    const readyTarget = stageFor("ready_to_bill", proc);
+    const gate = checkPaymentStageGate({
+      recordType: "encounter",
+      recordId: e.id,
+      processId: proc.id,
+      fromStageId: e.stageId,
+      toStageId: readyTarget?.id,
+    });
+    if (!gate.allowed) return fail(gate.message || "Payment required before leaving Payment stage.");
     const problems = validateForSignOff(e);
     if (problems.length) return fail(problems.map((p) => p.message).join("; "));
     e.codeReview = { by, at: new Date().toISOString() };
@@ -443,6 +463,19 @@ export function moveEncounterStage(id: string, stageId: string): StoreResult {
     if (["signed", "code_review", "ready_to_bill"].includes(target)) return fail("Use Sign & Lock and Mark codes reviewed to move forward");
     if (["signed", "code_review", "ready_to_bill"].includes(from)) return fail("A signed encounter cannot go back");
     if (from === "cancelled") return fail("This encounter is cancelled");
+    const gate = checkPaymentStageGate({
+      recordType: "encounter",
+      recordId: e.id,
+      processId: proc.id,
+      fromStageId: e.stageId,
+      toStageId: to.id,
+      targetStageCategory: to.stageCategory,
+      targetStageName: to.name,
+    });
+    if (!gate.allowed) return fail(gate.message || "Payment required before leaving Payment stage.");
+    if (to.stageCategory === "payment") {
+      capturePaymentStageSnapshot("encounter", e.id, to.id);
+    }
     e.stageId = to.id;
     return { ok: true, value: e };
   });

@@ -204,6 +204,41 @@ export function recordAppointmentPayment(
     if (pay.status === "paid") return { ok: false, error: "Already paid in full." };
     next = { ...pay, balanceDue: 0, status: "paid", paidAt: now, receiptId, advanceMethod: pay.advanceMethod ?? method };
   }
+  const payAmount = kind === "advance" ? pay.advanceAmount : pay.balanceDue;
+  if (payAmount > 0) {
+    let inv = invoiceService.getInvoices().find(
+      (i) =>
+        i.status !== "void" &&
+        ((apt.invoiceId && i.id === apt.invoiceId) || (i.appointmentId && String(i.appointmentId) === String(apt.id)))
+    );
+    if (!inv) {
+      const created = invoiceService.createInvoiceFromAppointment(
+        apt,
+        [{
+          id: `li-apt-${apt.id}`,
+          source: "service",
+          description: apt.title || "Appointment Service",
+          quantity: 1,
+          unitPrice: pay.totalAmount || payAmount,
+          taxPercent: 0,
+        }],
+        { createdBy: "system" }
+      );
+      inv = created.invoice;
+      appointmentService.updateAppointment(apt.id, { invoiceId: inv.id });
+    }
+    const bal = Math.max(0, Number((inv.total - (inv.amountPaid || 0)).toFixed(2)));
+    const recordAmt = Math.min(payAmount, bal);
+    if (recordAmt > 0) {
+      invoiceService.recordPayment(inv.id, recordAmt, method, `Appointment ${kind} payment`, {
+        appointmentId: String(apt.id),
+        processId: apt.processId,
+        stageId: apt.currentStageId,
+        recordId: String(apt.id),
+        recordType: "appointment",
+      });
+    }
+  }
   const updated = appointmentService.updateAppointment(apt.id, { payment: next });
   return updated ? { ok: true, receiptId, appointment: updated } : { ok: false, error: "Could not save the payment." };
 }

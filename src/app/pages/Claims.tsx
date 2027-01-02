@@ -23,6 +23,8 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import ClaimsPayersTab, { usePayerRows, type PayerRow } from "../components/claims/ClaimsPayersTab";
 import PayerDrawer from "../components/claims/PayerDrawer";
+import PaymentGateModal from "../components/payments/PaymentGateModal";
+import { checkPaymentStageGate, capturePaymentStageSnapshot, type PaymentGateCheckResult } from "../../lib/paymentGate";
 import EligibilityDrawer from "../components/eligibility/EligibilityDrawer";
 import { ORG_PAYERS_EVENT } from "../../lib/orgPayersStore";
 import { Tooltip } from "../components/ui/Tooltip";
@@ -259,7 +261,35 @@ export default function Claims() {
     refreshClaims();
   };
 
+  const [claimGateState, setClaimGateState] = useState<{
+    isOpen: boolean;
+    check: PaymentGateCheckResult | null;
+    target?: Claim;
+    stageId?: string;
+    stageName?: string;
+    extraValues?: Record<string, any>;
+  }>({ isOpen: false, check: null });
+
   const executeStageChange = (target: Claim, stageId: string, stageName?: string, extraValues?: Record<string, any>) => {
+    const gateBase = getStoredClaims().find((c) => c.id === target.id) ?? target;
+    const gateStageObj = wfOf(gateBase).stages.find((s) => s.id === stageId);
+    const gateStageName = stageName || gateStageObj?.name || stageId;
+    const gate = checkPaymentStageGate({
+      recordType: "claim",
+      recordId: gateBase.id,
+      processId: gateBase.workflowId,
+      fromStageId: gateBase.currentStageId,
+      toStageId: stageId,
+      targetStageCategory: (gateStageObj as any)?.stageCategory,
+      targetStageName: gateStageName,
+    });
+    if (!gate.allowed) {
+      setClaimGateState({ isOpen: true, check: gate, target: gateBase, stageId, stageName: gateStageName, extraValues });
+      return;
+    }
+    if ((gateStageObj as any)?.stageCategory === "payment") {
+      capturePaymentStageSnapshot("claim", gateBase.id, stageId);
+    }
     if (extraValues && Object.keys(extraValues).length > 0) {
       // Files and amounts go onto the claim itself; only plain values are kept as free-form field values
       commitFieldValues(target.id, extraValues);
@@ -774,7 +804,7 @@ export default function Claims() {
               render: (claim) => {
                 const label = isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses))
                   ? "Mantra"
-                  : claim.renderingProviderName || claim.renderingProvider || (claim as any).responsible || claim.billingProviderName || "—";
+                  : claim.renderingProviderName || (claim as any).renderingProvider || (claim as any).responsible || claim.billingProviderName || "—";
                 return <span className="whitespace-nowrap text-xs text-fg-secondary">{label}</span>;
               },
             },
@@ -926,6 +956,20 @@ export default function Claims() {
           providerId={elgDrawer?.providerId}
           onClose={() => setElgDrawer(null)}
           onSaved={() => refreshClaims()}
+        />
+        <PaymentGateModal
+          isOpen={claimGateState.isOpen}
+          check={claimGateState.check}
+          recordType="claim"
+          recordId={claimGateState.target?.id || ""}
+          onClose={() => setClaimGateState({ isOpen: false, check: null })}
+          onResolved={() => {
+            const { target, stageId, stageName, extraValues } = claimGateState;
+            setClaimGateState({ isOpen: false, check: null });
+            if (target && stageId) {
+              executeStageChange(target, stageId, stageName, extraValues);
+            }
+          }}
         />
       </div>
     </div>

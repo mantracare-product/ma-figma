@@ -9,6 +9,7 @@
 import { useState, useEffect } from "react";
 import { initialClients as canonicalClients, type Client } from "../data/canonicalClients";
 import { getStoredProcesses, DEMO_PATIENT_PORTAL_PROCESS_ID } from "./useProcessStore";
+import { checkPaymentStageGate, capturePaymentStageSnapshot } from "./paymentGate";
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 
 export type { Client };
@@ -258,6 +259,21 @@ export function moveClientToStage(
 
   const client = currentClients[index];
 
+  // Enforce shared Payment stage gate before moving client out of a Payment stage
+  const currentStageName = client.stage;
+  const gate = checkPaymentStageGate({
+    recordType: "client",
+    recordId: client.id,
+    processId: processIdOrName,
+    fromStageId: currentStageName,
+    toStageId: targetStageIdOrName,
+    targetStageName: targetStageIdOrName,
+  });
+  if (!gate.allowed) {
+    console.warn(`[clientsStore] moveClientToStage blocked by Payment gate: ${gate.message}`);
+    return null;
+  }
+
   // Dynamically resolve target process and stage name
   let targetProcessName = "Patient Encounter";
   let targetStageName = targetStageIdOrName;
@@ -302,6 +318,15 @@ export function moveClientToStage(
     stage: targetStageName,
     processes: existingProcesses,
   };
+  const destGate = checkPaymentStageGate({
+    recordType: "client",
+    recordId: client.id,
+    processId: processIdOrName,
+    fromStageId: targetStageName,
+  });
+  if (destGate.fromStage?.stageCategory === "payment") {
+    capturePaymentStageSnapshot("client", client.id, destGate.fromStage.id);
+  }
 
   currentClients[index] = updatedClient;
   saveStoredClients(currentClients);

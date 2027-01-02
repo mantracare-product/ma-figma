@@ -28,6 +28,8 @@ import RecordPaymentModal from "../components/invoices/RecordPaymentModal";
 import PaymentSettingsDrawer from "../components/invoices/PaymentSettingsDrawer";
 import PaymentDetailDrawer from "../components/invoices/PaymentDetailDrawer";
 import TestPaymentPopup from "../components/payments/TestPaymentPopup";
+import PaymentGateModal from "../components/payments/PaymentGateModal";
+import { checkPaymentStageGate, type PaymentGateCheckResult } from "../../lib/paymentGate";
 import { StagePill } from "../components/common/StagePill";
 import { getInvoiceCategoryBreakdown } from "../../lib/invoiceBalance";
 import {
@@ -134,6 +136,12 @@ export default function Invoices() {
   const [isPaymentSettingsOpen, setIsPaymentSettingsOpen] = useState(false);
   const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<any | null>(null);
   const [paymentStageFilter, setPaymentStageFilter] = useState<string>("all");
+  const [invoiceGateState, setInvoiceGateState] = useState<{
+    isOpen: boolean;
+    check: PaymentGateCheckResult | null;
+    inv?: ClientInvoice;
+    stage?: any;
+  }>({ isOpen: false, check: null });
   const [selectedPaymentWorkflowId, setSelectedPaymentWorkflowId] = useState<string>("");
   // Payments made from a generated payment link (workflow entities)
   const [paymentEntityTick, setPaymentEntityTick] = useState(0);
@@ -424,8 +432,26 @@ export default function Invoices() {
         localStorage.setItem(storedKey, JSON.stringify({ ...existing, ...extraValues }));
       } catch {}
     }
-    invoiceService.moveToStage(inv.id, stage.id, { type: "manual", ruleName: `Stage changed to ${stage.name}` });
-    toast.success(`Invoice moved to ${stage.name} ✓`);
+    const gate = checkPaymentStageGate({
+      recordType: "invoice",
+      recordId: inv.id,
+      processId: inv.processId,
+      fromStageId: inv.currentStageId,
+      toStageId: stage.id,
+      targetStageCategory: stage.stageCategory,
+      targetStageName: stage.name,
+      isCancel: stage.systemCategory === "void",
+    });
+    if (!gate.allowed) {
+      setInvoiceGateState({ isOpen: true, check: gate, inv, stage });
+      return;
+    }
+    try {
+      invoiceService.moveToStage(inv.id, stage.id, { type: "manual", ruleName: `Stage changed to ${stage.name}` });
+      toast.success(`Invoice moved to ${stage.name} ✓`);
+    } catch (err: any) {
+      toast.error(err?.message || "Cannot move invoice to this stage.");
+    }
   };
 
   const handleUpdateInvoiceStatus = (invoiceId: string, newStatusOrStageId: InvoiceStatus | string) => {
@@ -1321,6 +1347,24 @@ export default function Invoices() {
                 ),
             },
             {
+              id: "linkedRecord",
+              header: "Linked Record",
+              render: (row) => {
+                const parts: string[] = [];
+                if (row.appointmentId) parts.push(`Appt #${row.appointmentId}`);
+                if (row.processId) parts.push(row.processId);
+                if (row.stageId) parts.push(row.stageId);
+                if (row.recordId && String(row.recordId) !== String(row.appointmentId)) parts.push(`Rec ${row.recordId}`);
+                return parts.length > 0 ? (
+                  <span className="text-xs font-mono text-fg-secondary truncate max-w-[180px] inline-block" title={parts.join(" · ")}>
+                    {parts.join(" · ")}
+                  </span>
+                ) : (
+                  <span className="text-xs text-fg-muted">—</span>
+                );
+              },
+            },
+            {
               id: "amount",
               header: "Amount",
               align: "right",
@@ -1971,6 +2015,21 @@ export default function Invoices() {
             );
           }
           setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
+        }}
+      />
+
+      <PaymentGateModal
+        isOpen={invoiceGateState.isOpen}
+        check={invoiceGateState.check}
+        recordType="invoice"
+        recordId={invoiceGateState.inv?.id || ""}
+        onClose={() => setInvoiceGateState({ isOpen: false, check: null })}
+        onResolved={() => {
+          const { inv, stage } = invoiceGateState;
+          setInvoiceGateState({ isOpen: false, check: null });
+          if (inv && stage) {
+            executeInvoiceMoveToStage(inv, stage);
+          }
         }}
       />
 

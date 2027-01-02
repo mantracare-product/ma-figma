@@ -24,6 +24,13 @@ import { findRoomForAppointment } from "./roomsStore";
 import { getStoredServices } from "./servicesStore";
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { handleAppointmentCancelledForClaims } from "./claimLifecycle";
+import {
+  checkPaymentStageGate,
+  capturePaymentStageSnapshot,
+  createAppointmentHold,
+  hasActiveAppointmentHoldConflict,
+  releaseExpiredAppointmentHolds,
+} from "./paymentGate";
 
 export function hasAppointmentAutomation(processId?: string): boolean {
   try {
@@ -342,7 +349,33 @@ export function getAppointmentPaymentLockState(
     return { isLocked: false, isPaid: false, hasUnpaidInvoice: false, amountDue: 0, currency };
   }
 
-  // Advance payment record (set by the shared booking flow) is authoritative when present.
+  // Single source of truth: derive payment lock & advance status from linkedInvoice whenever present.
+  if (linkedInvoice) {
+    const pay = apt.payment;
+    const isWaivedOrLater = apt.paymentRequirement === "waived" || apt.paymentRequirement === "bill_after_visit";
+    if (isWaivedOrLater) {
+      return { isLocked: false, isPaid: isInvoiceSettled, hasUnpaidInvoice: false, amountDue: 0, currency, invoice: linkedInvoice };
+    }
+    const advanceTarget = pay?.advanceEnabled ? Math.min(linkedInvoice.total, pay.advanceAmount || linkedInvoice.total) : linkedInvoice.total;
+    const paidOnInvoice = Number(linkedInvoice.amountPaid || 0);
+    const advanceOutstanding = !isInvoiceSettled && paidOnInvoice + 0.01 < advanceTarget;
+    const isOnlineApt = apt.type === "Video" || apt.type === "Online" || Boolean(apt.meetingLink);
+    const shouldLock = Boolean(
+      !isInvoiceSettled &&
+        (pay?.gateJoinLink ||
+          apt.paymentRequirement === "require_before_join" ||
+          (isOnlineApt && balanceRemaining > 0.01))
+    );
+    return {
+      isLocked: shouldLock && advanceOutstanding,
+      isPaid: isInvoiceSettled,
+      hasUnpaidInvoice,
+      amountDue: pay?.advanceEnabled && advanceOutstanding ? Math.max(0, Number((advanceTarget - paidOnInvoice).toFixed(2))) : balanceRemaining,
+      currency: linkedInvoice.currency || currency,
+      invoice: linkedInvoice,
+    };
+  }
+
   if (apt.payment) {
     const pay = apt.payment;
     const advanceOutstanding = pay.advanceEnabled && !pay.advancePaidAt && pay.status !== "paid";
@@ -857,6 +890,19 @@ class AppointmentService {
     }
 
     const all = this.getAppointments();
+    releaseExpiredAppointmentHolds();
+    if (
+      payload.source !== "csv_import" &&
+      payload.employeeId &&
+      hasActiveAppointmentHoldConflict({
+        staffId: payload.employeeId,
+        date: payload.date,
+        time: payload.time,
+        duration: payload.duration,
+      })
+    ) {
+      throw new Error("This slot is currently held pending payment for another booking.");
+    }
     const nextId = all.length > 0 ? Math.max(...all.map((a) => Number(a.id) || 0)) + 1 : 101;
 
     // Check if an automation rule with condition triggers matches this booking
@@ -904,13 +950,22 @@ class AppointmentService {
     }
 
     const proc = targetProcess || this.getAppointmentProcess();
+    const paymentStage =
+      payload.source !== "csv_import" &&
+      payload.paymentRequirement !== "waived" &&
+      payload.paymentRequirement !== "bill_after_visit" &&
+      !options?.markPaidNow
+        ? proc.stages.find((s) => s.stageCategory === "payment")
+        : undefined;
     const initialStage =
+      paymentStage ||
       targetStage ||
       (payload.stageId ? this.findStageById(payload.stageId, proc.id) : undefined) ||
       proc.stages.find((s) => s.isInitial || s.stagePosition === "initial") ||
       proc.stages[0];
     const initialStageId = initialStage?.id || "";
     const initialStageName = initialStage?.name || "";
+    const startsInPaymentStage = initialStage?.stageCategory === "payment";
 
     let resolvedClientId = payload.clientId;
     if (!resolvedClientId) {
@@ -1113,12 +1168,29 @@ class AppointmentService {
       }
     }
 
-    // 3. Emit appointment.booked event via eventBus (triggers automations for stage move / invoicing / documents)
-    eventBus.emit("appointment.booked", "appointment", String(newAppointment.id), {
-      ...newAppointment,
-      invoiceId: createdInvoiceId || newAppointment.invoiceId,
-      source: payload.source || "screen",
-    });
+    // 3. If starting in a Payment stage, capture snapshot, hold slot, and defer appointment.booked until paid
+    if (startsInPaymentStage && initialStage) {
+      capturePaymentStageSnapshot("appointment", String(newAppointment.id), initialStage.id);
+      const hold = createAppointmentHold({
+        appointmentId: String(newAppointment.id),
+        staffId: payload.employeeId,
+        date: payload.date,
+        time: payload.time,
+        duration: payload.duration || 30,
+        holdMinutes: initialStage.paymentConfig?.holdMinutes ?? 30,
+      });
+      this.updateAppointment(newAppointment.id, {
+        deferredBookedEvent: true as any,
+        holdExpiresAt: hold.expiresAt as any,
+      } as any);
+    } else {
+      // Emit appointment.booked event via eventBus (triggers automations for stage move / invoicing / documents)
+      eventBus.emit("appointment.booked", "appointment", String(newAppointment.id), {
+        ...newAppointment,
+        invoiceId: createdInvoiceId || newAppointment.invoiceId,
+        source: payload.source || "screen",
+      });
+    }
 
     // 4. Confirmation notification signal
     const confirmationSent = true;
@@ -1240,13 +1312,13 @@ class AppointmentService {
       // non-blocking claim cancellation sync
     }
 
-    // If there is an unpaid linked invoice, void it
+    // Protect paid/partial invoices: move paid amount to client credit once while keeping status; void unpaid invoices.
     if (existing.invoiceId) {
-      invoiceService.voidInvoice(existing.invoiceId);
+      invoiceService.handleCancelForInvoice(existing.invoiceId, reason);
     } else {
-      const linked = invoiceService.getInvoices().find((i) => String(i.appointmentId) === String(id));
-      if (linked && linked.status !== "paid") {
-        invoiceService.voidInvoice(linked.id);
+      const linked = invoiceService.getInvoices().find((i) => String(i.appointmentId) === String(id) && i.status !== "void");
+      if (linked) {
+        invoiceService.handleCancelForInvoice(linked.id, reason);
       }
     }
 
@@ -1457,6 +1529,24 @@ class AppointmentService {
     const targetStage = this.findStageById(stageId, cause?.processId);
     if (!targetStage) throw new Error(`[AppointmentService] Stage ${stageId} not found.`);
 
+    const gate = checkPaymentStageGate({
+      recordType: "appointment",
+      recordId: String(id),
+      processId: existing.processId,
+      fromStageId: existing.currentStageId,
+      toStageId: targetStage.id,
+      targetStageCategory: targetStage.stageCategory,
+      targetStageName: targetStage.name,
+      isCancel: targetStage.systemCategory === "cancelled",
+      paymentRequirement: existing.paymentRequirement,
+    });
+    if (!gate.allowed) {
+      throw new Error(gate.message || "Payment required before leaving Payment stage.");
+    }
+    if (targetStage.stageCategory === "payment") {
+      capturePaymentStageSnapshot("appointment", String(id), targetStage.id);
+    }
+
     const previousStageId = existing.currentStageId;
     const allProcs = getStoredProcesses().filter((p) => p.entityType === "appointment");
     let targetProcess = cause?.processId
@@ -1534,7 +1624,31 @@ class AppointmentService {
     const idx = all.findIndex((a) => String(a.id) === String(id));
     if (idx === -1) return undefined;
 
-    const updated = { ...all[idx], ...patch, updatedAt: new Date().toISOString() };
+    const existing = all[idx];
+    const stageChanged = Boolean(patch.currentStageId && patch.currentStageId !== existing.currentStageId);
+    const statusChanged = Boolean(patch.status && patch.status !== existing.status);
+    if (stageChanged || (statusChanged && patch.status !== "cancelled" && patch.status !== "no-show")) {
+      const gate = checkPaymentStageGate({
+        recordType: "appointment",
+        recordId: String(id),
+        processId: patch.processId || existing.processId,
+        fromStageId: existing.currentStageId,
+        toStageId: patch.currentStageId,
+        isCancel: patch.status === "cancelled",
+        paymentRequirement: patch.paymentRequirement ?? existing.paymentRequirement,
+      });
+      if (!gate.allowed) {
+        throw new Error(gate.message || "Payment required before leaving Payment stage.");
+      }
+      if (patch.currentStageId) {
+        const nextSt = this.findStageById(patch.currentStageId, patch.processId || existing.processId);
+        if (nextSt?.stageCategory === "payment") {
+          capturePaymentStageSnapshot("appointment", String(id), nextSt.id);
+        }
+      }
+    }
+
+    const updated = { ...existing, ...patch, updatedAt: new Date().toISOString() };
     all[idx] = updated;
     this.saveAppointments(all);
     return updated;

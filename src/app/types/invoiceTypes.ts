@@ -15,6 +15,8 @@ export interface InvoiceLineItem {
   encounterId?: string;
   encounterLineId?: string;
   claimId?: string;
+  /** Tracks how much of this line item has already been paid (direct or deposit allocation). */
+  paidAmount?: number;
 }
 
 export interface ClientInvoice {
@@ -42,6 +44,9 @@ export interface ClientInvoice {
   taxAmount: number;
   total: number;
   amountPaid: number;         // sum of all Payment records against this invoice
+  /** Amount moved to client credit on cancel/void so the same money is not shown as both paid and available credit. */
+  creditTransferredAmount?: number;
+  creditTransferredAt?: string;
   paymentType?: "self_pay" | "insurance" | "write_off";
   invoiceCategory?: "deposit" | "refund";
   createdAt: string;
@@ -117,6 +122,14 @@ export interface Payment {
   /** Set on each part when one payment is split across records. */
   parentPaymentId?: string;
   linkedAt?: string;
+  /** Unique idempotency key per payment attempt (allows two genuine equal payments, rejects duplicate attempts). */
+  paymentAttemptId?: string;
+  /** Linked appointment / process / stage / record IDs for payments (including Payment stage gate payments). */
+  appointmentId?: string;
+  processId?: string;
+  stageId?: string;
+  recordId?: string;
+  recordType?: string;
   /** Per-line breakdown of an insurance payment (US claims). */
   lines?: Array<{ claimLineId: string; billed: number; allowed: number; writeOff: number; patientShare: number; paid: number }>;
 }

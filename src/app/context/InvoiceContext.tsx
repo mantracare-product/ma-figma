@@ -558,14 +558,30 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (raw) currentStored = migratePayments(JSON.parse(raw));
     } catch {}
     const baseList = currentStored.length > 0 ? currentStored : payments;
+    const seenAttempts = new Set(baseList.map((p) => p.paymentAttemptId).filter(Boolean));
+    const filteredList = paymentDataList.filter((p) => {
+      if (p.paymentAttemptId && seenAttempts.has(p.paymentAttemptId)) {
+        return false;
+      }
+      if (p.invoiceId && p.invoiceId !== "UNLINKED") {
+        const inv = invoices.find((i) => i.id === p.invoiceId);
+        if (!inv || inv.status === "void") return false;
+        const bal = Math.max(0, Number((inv.total - (inv.amountPaid || 0)).toFixed(2)));
+        if (Number(p.amount) > bal + 0.01) return false;
+      }
+      return true;
+    });
+    if (filteredList.length === 0) return;
+
     const maxPayNum = baseList.reduce((max, p) => {
       const m = /^pay_(\d+)$/.exec(String(p.id));
       return m ? Math.max(max, parseInt(m[1], 10)) : max;
     }, baseList.length);
 
-    const createdPayments: Payment[] = paymentDataList.map((p, idx) => ({
+    const createdPayments: Payment[] = filteredList.map((p, idx) => ({
       ...p,
       id: `pay_${maxPayNum + idx + 1}`,
+      paymentAttemptId: p.paymentAttemptId || `att_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       createdAt: now,
     }));
 
@@ -704,7 +720,10 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         p.allocations.forEach((alloc: any) => {
           if (alloc.invoiceId && Number(alloc.amount) > 0) {
             try {
-              invoiceService.recordPayment(alloc.invoiceId, Number(alloc.amount), p.method, p.note, p);
+              invoiceService.recordPayment(alloc.invoiceId, Number(alloc.amount), p.method, p.note, {
+                ...p,
+                skipPaymentInsert: true,
+              });
             } catch (err) {
               console.warn("[InvoiceContext] Error forwarding allocated payment to invoiceService:", err);
             }
@@ -712,7 +731,10 @@ export const InvoiceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         });
       } else if (p.invoiceId && p.invoiceId !== "UNLINKED") {
         try {
-          invoiceService.recordPayment(p.invoiceId, p.amount, p.method, p.note, p);
+          invoiceService.recordPayment(p.invoiceId, p.amount, p.method, p.note, {
+            ...p,
+            skipPaymentInsert: true,
+          });
         } catch (err) {
           console.warn("[InvoiceContext] Error forwarding payment to invoiceService:", err);
         }

@@ -17,6 +17,7 @@ import { regionOf } from "./regionMoney";
 import { getOrgPayers } from "./orgPayersStore";
 import { isFreshWorkspace } from "./onboardingWorkspace";
 import { invoiceService } from "./invoiceService";
+import { checkPaymentStageGate } from "./paymentGate";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses } from "./useProcessStore";
 import type { ClientInvoice, InvoiceLineItem } from "../app/types/invoiceTypes";
 
@@ -63,6 +64,20 @@ export function applyInvoiceStage(inv: ClientInvoice): ClientInvoice {
   if (!cat) return inv;
   const stage = invoiceProcess().stages.find((s) => s.systemCategory === cat);
   if (!stage) return inv;
+  if (inv.currentStageId && stage.id !== inv.currentStageId) {
+    const gate = checkPaymentStageGate({
+      recordType: "invoice",
+      recordId: inv.id,
+      processId: inv.processId,
+      fromStageId: inv.currentStageId,
+      toStageId: stage.id,
+      targetStageCategory: stage.stageCategory,
+      targetStageName: stage.name,
+    });
+    if (!gate.allowed && (inv.amountPaid || 0) + 0.009 < (gate.requiredAmount || inv.total)) {
+      return { ...inv, status: cat === "paid" ? "paid" : "partial" };
+    }
+  }
   const paid = cat === "paid";
   return {
     ...inv,

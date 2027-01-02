@@ -25,6 +25,7 @@ import { getInvoiceCategoryBreakdown } from "../../../lib/invoiceBalance";
 import { autoGeneratePaymentReceiptDocument, openHtmlPreviewWindow } from "../../../lib/receiptTemplatesStore";
 import { getStoredClientDocuments, CLIENT_DOCUMENTS_EVENT } from "../../../lib/clientDocumentsStore";
 import { getStoredProcesses, PROCESS_STORE_EVENT } from "../../../lib/useProcessStore";
+import { appointmentService } from "../../../lib/appointmentService";
 import {
   PAYMENT_ENTITIES_EVENT,
   getPaymentWorkflows,
@@ -166,6 +167,10 @@ export interface PaymentDetailDrawerProps {
   preSelectedInvoiceId?: string | null;
   preSelectedClaimId?: string | null;
   preSelectedRefundPaymentId?: string | null;
+  preSelectedAppointmentId?: string | null;
+  preSelectedProcessId?: string | null;
+  preSelectedStageId?: string | null;
+  preSelectedRecordId?: string | null;
   defaultFrom?: "patient" | "insurer";
 }
 
@@ -180,6 +185,10 @@ export default function PaymentDetailDrawer({
   preSelectedInvoiceId,
   preSelectedClaimId,
   preSelectedRefundPaymentId,
+  preSelectedAppointmentId,
+  preSelectedProcessId,
+  preSelectedStageId,
+  preSelectedRecordId,
   defaultFrom,
 }: PaymentDetailDrawerProps) {
   const isCreate = !payment;
@@ -188,6 +197,18 @@ export default function PaymentDetailDrawer({
   const { invoices, payments: allContextPayments, recordPayment, updateInvoice } = useInvoices();
   const { clients } = useClients();
   const [tab, setTab] = useState<"overview" | "documents">("overview");
+  const [linkedAppointmentId, setLinkedAppointmentId] = useState<string>(
+    () => (payment?.appointmentId ? String(payment.appointmentId) : preSelectedAppointmentId ? String(preSelectedAppointmentId) : "")
+  );
+  const [linkedProcessId, setLinkedProcessId] = useState<string>(
+    () => (payment?.processId ? String(payment.processId) : preSelectedProcessId ? String(preSelectedProcessId) : "")
+  );
+  const [linkedStageId, setLinkedStageId] = useState<string>(
+    () => (payment?.stageId ? String(payment.stageId) : preSelectedStageId ? String(preSelectedStageId) : "")
+  );
+  const [linkedRecordId] = useState<string>(
+    () => (payment?.recordId ? String(payment.recordId) : preSelectedRecordId ? String(preSelectedRecordId) : "")
+  );
   const [paymentDocs, setPaymentDocs] = useState<ReturnType<typeof getStoredClientDocuments>>([]);
 
   useEffect(() => {
@@ -418,6 +439,10 @@ export default function PaymentDetailDrawer({
       paymentType: form.type, reference: form.reference.trim() || undefined,
       ...(form.type === "Insurance" && form.insurer ? { insurancePayer: form.insurer, insurerName: form.insurer } : {}),
       ...(preSelectedClaimId ? { claimId: preSelectedClaimId } : {}),
+      ...(linkedAppointmentId ? { appointmentId: linkedAppointmentId } : {}),
+      ...(linkedProcessId ? { processId: linkedProcessId } : {}),
+      ...(linkedStageId ? { stageId: linkedStageId } : {}),
+      ...(linkedRecordId || linkedAppointmentId ? { recordId: linkedRecordId || linkedAppointmentId } : {}),
     };
     const entries = !isRefundType
       ? selectedApplyIds
@@ -1074,6 +1099,111 @@ export default function PaymentDetailDrawer({
           onToggle={toggleApplyInvoice}
           onRemove={(id) => setApplyRows((prev) => prev.filter((r) => r.invoiceId !== id))}
         />
+
+        {(() => {
+          const clientAppts = appointmentService
+            .getAppointments()
+            .filter((a) => !form.clientId || String(a.clientId) === String(form.clientId));
+          const apptOptions: BookingSelectOption[] = clientAppts.map((a) => ({
+            value: String(a.id),
+            label: `${a.title || "Appointment"} (#${a.id})`,
+            meta: `${a.date}${a.time ? ` · ${a.time}` : ""}`,
+          }));
+          const selectedClientObj = clients.find((c: any) => String(c.id) === String(form.clientId));
+          const clientProcNames = new Set((selectedClientObj?.processes || []).map((n: string) => n.toLowerCase()));
+          const allProcs = getStoredProcesses().filter(
+            (p) =>
+              p.entityType !== "payment" &&
+              (clientProcNames.size === 0 ||
+                clientProcNames.has((p.name || "").toLowerCase()) ||
+                p.entityType === "appointment" ||
+                p.id === linkedProcessId)
+          );
+          const procOptions: BookingSelectOption[] = allProcs.map((p) => ({
+            value: p.id,
+            label: p.name,
+            meta: p.entityType,
+          }));
+          const chosenProc = allProcs.find((p) => p.id === linkedProcessId);
+          const stageOptions: BookingSelectOption[] = (chosenProc?.stages || []).map((s) => ({
+            value: s.id,
+            label: s.name,
+          }));
+
+          return (
+            <div className="space-y-3">
+              <div className={gridCls}>
+                <Row label="Linked Appointment" htmlFor="pay-linked-appt">
+                  <BookingSelect
+                    id="pay-linked-appt"
+                    value={linkedAppointmentId}
+                    disabled={ro}
+                    placeholder="Select appointment..."
+                    options={apptOptions}
+                    onChange={(apptId) => {
+                      setLinkedAppointmentId(apptId);
+                      const apt = clientAppts.find((a) => String(a.id) === String(apptId));
+                      if (apt) {
+                        if (apt.processId) setLinkedProcessId(apt.processId);
+                        if (apt.currentStageId) setLinkedStageId(apt.currentStageId);
+                        const linkedInv = openClientInvoices.find(
+                          (i) =>
+                            (apt.invoiceId && i.id === apt.invoiceId) ||
+                            (i.appointmentId && String(i.appointmentId) === String(apt.id))
+                        );
+                        if (linkedInv && !selectedApplyIds.includes(linkedInv.id)) {
+                          toggleApplyInvoice(linkedInv.id);
+                        }
+                      }
+                    }}
+                  />
+                </Row>
+
+                <Row label="Linked Process" htmlFor="pay-linked-proc">
+                  <BookingSelect
+                    id="pay-linked-proc"
+                    value={linkedProcessId}
+                    disabled={ro}
+                    placeholder="Select process..."
+                    options={procOptions}
+                    onChange={(pid) => {
+                      setLinkedProcessId(pid);
+                      const p = allProcs.find((x) => x.id === pid);
+                      setLinkedStageId(p?.stages?.[0]?.id || "");
+                    }}
+                  />
+                </Row>
+              </div>
+
+              {(linkedProcessId || linkedStageId || linkedRecordId) && (
+                <div className={gridCls}>
+                  {linkedProcessId && (
+                    <Row label="Linked Stage" htmlFor="pay-linked-stage">
+                      <BookingSelect
+                        id="pay-linked-stage"
+                        value={linkedStageId}
+                        disabled={ro}
+                        placeholder="Select stage..."
+                        options={stageOptions}
+                        onChange={setLinkedStageId}
+                      />
+                    </Row>
+                  )}
+                  {(linkedRecordId || linkedAppointmentId) && (
+                    <Row label="Record ID" htmlFor="pay-record-id">
+                      <input
+                        id="pay-record-id"
+                        readOnly
+                        className={`${inputCls} bg-surface-muted font-mono text-xs`}
+                        value={linkedRecordId || linkedAppointmentId}
+                      />
+                    </Row>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {existingAllocations.length === 0 && activeApplyRows.length === 1 && !manageApplyGroup && (() => {
           const singleRow = activeApplyRows[0];

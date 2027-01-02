@@ -105,6 +105,13 @@ export interface StagePortalReceptionSettings {
   images?: Array<{ id: string; title: string; url: string }>;
 }
 
+export interface StagePaymentConfig {
+  amountMode: "full" | "percent" | "fixed";
+  amountValue?: number;
+  /** Appointment booking only: slot hold duration in minutes (default 30). */
+  holdMinutes?: number;
+}
+
 export interface Stage {
   id: string;
   /** Longer name for tooltips when `name` is short to fit a ribbon */
@@ -135,7 +142,8 @@ export interface Stage {
   isFinal?: boolean;
   isFinalStage?: boolean;
   stagePosition?: "initial" | "intermediate" | "final" | null;
-  stageCategory?: "in_progress" | "success" | "lost";
+  stageCategory?: "in_progress" | "success" | "lost" | "payment";
+  paymentConfig?: StagePaymentConfig;
   intentTrigger?: string; // "interested" | "not_interested" | "call_back" | "needs_info" | "disqualified" | "custom"
   intentLabel?: string;
   intentDescription?: string;

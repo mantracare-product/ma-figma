@@ -22,6 +22,8 @@ import { DataExportModal } from "../components/common/DataExportModal";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import PremiumSelect from "../components/ui/PremiumSelect";
+import StagePaymentSettingsCard, { type StageCategoryOption } from "../components/process/StagePaymentSettingsCard";
+import type { StagePaymentConfig } from "../../lib/useProcessStore";
 import { useDrag, useDrop } from "react-dnd";
 import FlowBuilderTab from "../components/process/FlowBuilderTab";
 import FlowBuilderDrawer from "../components/process/FlowBuilderDrawer";
@@ -97,7 +99,8 @@ export interface Stage {
   isInitial?: boolean;
   isFinal?: boolean;
   isFinalStage?: boolean;
-  stageCategory?: "in_progress" | "success" | "lost";
+  stageCategory?: "in_progress" | "success" | "lost" | "payment";
+  paymentConfig?: StagePaymentConfig;
   stagePosition?: "initial" | "intermediate" | "final" | null;
   intentTrigger?: string; // "interested" | "not_interested" | "call_back" | "needs_info" | "disqualified" | "custom"
   intentLabel?: string;
@@ -784,6 +787,14 @@ function renderStageOutcomeTag(stage: Stage): React.ReactNode {
       isLostExplicit ||
       (!isSuccess && (stage.isFinalStage || stage.isFinal));
 
+    if (stage.stageCategory === "payment") {
+      return (
+        <span className="px-1.5 py-0.2 rounded-full text-[8.5px] font-semibold tracking-wide bg-warning-50 text-warning-fg-600 border border-warning-200/60 shrink-0">
+          Payment
+        </span>
+      );
+    }
+
     if (isSuccess) {
       return (
         <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-success-50 text-success-fg-600 border border-success-200/60 shrink-0">
@@ -1217,7 +1228,8 @@ export default function Process() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showEntityDropdown, setShowEntityDropdown] = useState(false);
   const entityDropdownRef = useRef<HTMLDivElement>(null);
-  const [newStageCategory, setNewStageCategory] = useState<"in_progress" | "success" | "lost">("in_progress");
+  const [newStageCategory, setNewStageCategory] = useState<StageCategoryOption>("in_progress");
+  const [newStagePaymentConfig, setNewStagePaymentConfig] = useState<StagePaymentConfig>({ amountMode: "full", holdMinutes: 30 });
   const [showExportModal, setShowExportModal] = useState(false);
 
   useEffect(() => {
@@ -2775,6 +2787,8 @@ export default function Process() {
     systemCategory?: string;
     isSystemCategoryRequired?: boolean;
     isFinalStage?: boolean;
+    stageCategory?: StageCategoryOption;
+    paymentConfig?: StagePaymentConfig;
     nextProcessTransitions?: ProcessTransitionTarget[];
   } | null>(null);
   const [showTransitionModal, setShowTransitionModal] = useState(false);
@@ -3248,6 +3262,8 @@ export default function Process() {
                   ...s,
                   name: editingStage.name,
                   color: editingStage.color,
+                  stageCategory: editingStage.stageCategory || s.stageCategory || "in_progress",
+                  paymentConfig: (editingStage.stageCategory || s.stageCategory) === "payment" ? (editingStage.paymentConfig || s.paymentConfig || { amountMode: "full", holdMinutes: 30 }) : undefined,
                   isFinalStage: editingStage.isFinalStage,
                   isFinal: editingStage.isFinalStage,
                   stagePosition: editingStage.isFinalStage ? "final" : (s.stagePosition === "initial" ? "initial" : "intermediate"),
@@ -3533,7 +3549,7 @@ export default function Process() {
       return;
     }
 
-    const targetCategory: "in_progress" | "success" | "lost" =
+    const targetCategory: StageCategoryOption =
       newStageCategory || (newStageOutcome === "lost" ? "lost" : "in_progress");
 
     const isLost = targetCategory === "lost";
@@ -3548,6 +3564,7 @@ export default function Process() {
       status: "active",
       callTriggerSettings: getDefaultCallTriggerSettings(),
       stageCategory: targetCategory,
+      paymentConfig: targetCategory === "payment" ? { ...newStagePaymentConfig } : undefined,
       isFinalStage: isLost,
       isFinal: isLost,
       stagePosition: isLost ? "final" : isSuccess ? "final" : (newStagePosition === "initial" ? "initial" : "intermediate"),
@@ -4136,7 +4153,7 @@ export default function Process() {
                         const hasExplicitCategories = allStages.some((s) => s.stageCategory !== undefined);
 
                         const inProgressStages = allStages.filter((s, idx) => {
-                          if (s.stageCategory === "in_progress") return true;
+                          if (s.stageCategory === "in_progress" || s.stageCategory === "payment") return true;
                           if (s.stageCategory === "success" || s.stageCategory === "lost") return false;
                           if (s.isFinalStage || s.isFinal) return false;
                           const nonFinal = allStages.filter((x) => !x.isFinalStage && !x.isFinal);
@@ -4148,7 +4165,7 @@ export default function Process() {
 
                         const rawSuccessStages = allStages.filter((s) => {
                           if (s.stageCategory === "success") return true;
-                          if (s.stageCategory === "in_progress" || s.stageCategory === "lost") return false;
+                          if (s.stageCategory === "in_progress" || s.stageCategory === "payment" || s.stageCategory === "lost") return false;
                           const nameLower = (s.name || "").toLowerCase().trim();
                           if (
                             nameLower.includes("won") ||
@@ -4171,7 +4188,7 @@ export default function Process() {
                         const successStages = rawSuccessStages;
                         const lostStages = allStages.filter((s) => {
                           if (s.stageCategory === "lost") return true;
-                          if (s.stageCategory === "in_progress" || s.stageCategory === "success") return false;
+                          if (s.stageCategory === "in_progress" || s.stageCategory === "payment" || s.stageCategory === "success") return false;
                           if (successStages.some((ws) => ws.id === s.id)) return false;
                           const nameLower = (s.name || "").toLowerCase().trim();
                           if (
@@ -4398,6 +4415,25 @@ export default function Process() {
                                       <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                                     </label>
                                   </div>
+
+                                  {stage.stageCategory === "payment" &&
+                                    String(selectedProcessData.entityType || "").toLowerCase() !== "payment" && (
+                                      <StagePaymentSettingsCard
+                                        entityType={selectedProcessData.entityType}
+                                        stageCategory="payment"
+                                        onStageCategoryChange={() => {}}
+                                        paymentConfig={stage.paymentConfig}
+                                        onPaymentConfigChange={(cfg) =>
+                                          handleUpdateProcess({
+                                            stages: selectedProcessData.stages.map((s) =>
+                                              s.id === stage.id ? { ...s, paymentConfig: cfg } : s
+                                            ),
+                                          })
+                                        }
+                                        showCategorySelect={false}
+                                        showPaymentSettings={true}
+                                      />
+                                    )}
                                 </div>
                               )}
                             </div>
@@ -4452,6 +4488,11 @@ export default function Process() {
                         <span className="text-xs px-2.5 py-1 rounded-md font-semibold" style={{ backgroundColor: `${stage.color || '#3B82F6'}15`, color: stage.color || '#3B82F6', fontFamily: 'Outfit, sans-serif' }}>
                           {stage.name}
                         </span>
+                        {stage.stageCategory === "payment" && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warning-50 text-warning-fg-600 border border-warning-200/60 shrink-0">
+                            Payment
+                          </span>
+                        )}
                       </div>
 
                       {/* Right Corner: Add Automation (in automations tab) + Stage Delete */}
@@ -4653,6 +4694,24 @@ export default function Process() {
                               )}
                             </div>
 
+                            {stage.stageCategory === "payment" &&
+                              String(selectedProcessData.entityType || "").toLowerCase() !== "payment" && (
+                                <StagePaymentSettingsCard
+                                  entityType={selectedProcessData.entityType}
+                                  stageCategory="payment"
+                                  onStageCategoryChange={() => {}}
+                                  paymentConfig={stage.paymentConfig}
+                                  onPaymentConfigChange={(cfg) =>
+                                    handleUpdateProcess({
+                                      stages: selectedProcessData.stages.map((s) =>
+                                        s.id === stage.id ? { ...s, paymentConfig: cfg } : s
+                                      ),
+                                    })
+                                  }
+                                  showCategorySelect={false}
+                                  showPaymentSettings={true}
+                                />
+                              )}
 
                             </div>
 
@@ -5094,39 +5153,29 @@ export default function Process() {
               />
             </div>
 
-            {/* Stage Category: In Progress / Success / Lost */}
-            <div>
-              <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
-                Stage Category <span className="text-danger-fg-500">*</span>
-              </label>
-              <PremiumSelect
-                ariaLabel="Stage Category"
-                value={newStageCategory || (newStageOutcome === "lost" ? "lost" : "in_progress")}
-                options={[
-                  { value: "in_progress", label: "In Progress" },
-                  { value: "success", label: "Success" },
-                  { value: "lost", label: "Lost" },
-                ]}
-                onChange={(val) => {
-                  const category = val as "in_progress" | "success" | "lost";
-                  setNewStageCategory(category);
-                  setNewStageOutcome(category === "lost" ? "lost" : "won");
-                  setNewStagePosition(category === "in_progress" ? "sequential" : "final");
-                  // The category decides where the stage goes, so drop any "add after this stage" position
-                  setInsertAfterStageId(null);
-                  // Match the colour to the category, unless the user picked a different colour themselves
-                  const categoryDefaults = [STAGE_PRESET_COLORS[0], "#EF4444", "#10B981"].map((c) => c.toLowerCase());
-                  setNewStage((prev) =>
-                    !prev.color || categoryDefaults.includes(prev.color.toLowerCase())
-                      ? {
-                        ...prev,
-                        color: category === "lost" ? "#EF4444" : category === "success" ? "#10B981" : STAGE_PRESET_COLORS[0],
-                      }
-                      : prev
-                  );
-                }}
-              />
-            </div>
+            {/* Stage Category: In Progress / Success / Lost / Payment */}
+            <StagePaymentSettingsCard
+              entityType={selectedProcessData?.entityType}
+              stageCategory={(newStageCategory || (newStageOutcome === "lost" ? "lost" : "in_progress")) as StageCategoryOption}
+              onStageCategoryChange={(category) => {
+                setNewStageCategory(category);
+                setNewStageOutcome(category === "lost" ? "lost" : "won");
+                setNewStagePosition(category === "in_progress" || category === "payment" ? "sequential" : "final");
+                setInsertAfterStageId(null);
+                const categoryDefaults = [STAGE_PRESET_COLORS[0], "#EF4444", "#10B981", "#F59E0B"].map((c) => c.toLowerCase());
+                setNewStage((prev) =>
+                  !prev.color || categoryDefaults.includes(prev.color.toLowerCase())
+                    ? {
+                      ...prev,
+                      color: category === "lost" ? "#EF4444" : category === "success" ? "#10B981" : category === "payment" ? "#F59E0B" : STAGE_PRESET_COLORS[0],
+                    }
+                    : prev
+                );
+              }}
+              paymentConfig={newStagePaymentConfig}
+              onPaymentConfigChange={setNewStagePaymentConfig}
+              showPaymentSettings={false}
+            />
 
 
 
@@ -5392,6 +5441,19 @@ export default function Process() {
             </div>
 
 
+
+            <StagePaymentSettingsCard
+              entityType={selectedProcessData?.entityType}
+              stageCategory={(editingStage?.stageCategory || (editingStage?.isFinalStage ? "lost" : "in_progress")) as StageCategoryOption}
+              onStageCategoryChange={(cat) =>
+                setEditingStage(editingStage ? { ...editingStage, stageCategory: cat, isFinalStage: cat === "lost" || cat === "success" } : null)
+              }
+              paymentConfig={editingStage?.paymentConfig}
+              onPaymentConfigChange={(cfg) =>
+                setEditingStage(editingStage ? { ...editingStage, paymentConfig: cfg } : null)
+              }
+              showPaymentSettings={false}
+            />
 
             <div>
               <label className="block text-sm font-medium mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>

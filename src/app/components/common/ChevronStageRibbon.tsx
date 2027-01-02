@@ -33,7 +33,7 @@ export interface ChevronStage {
   isFinalStage?: boolean;
   isFinal?: boolean;
   systemCategory?: string;
-  stageCategory?: "in_progress" | "success" | "lost";
+  stageCategory?: "in_progress" | "success" | "lost" | "payment";
   stagePosition?: "initial" | "intermediate" | "final";
   status?: string;
 }

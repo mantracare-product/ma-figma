@@ -15,6 +15,7 @@ import { getStoredServices } from '../../../lib/servicesStore';
 import { getStoredTeamMembers } from '../../../lib/teamStore';
 import { appointmentService } from '../../../lib/appointmentService';
 import { invoiceService } from '../../../lib/invoiceService';
+import { checkPaymentStageGate } from '../../../lib/paymentGate';
 import { eventBus } from '../../../lib/eventBus';
 import { getStoredRooms, findRoomForAppointment, Room } from '../../../lib/roomsStore';
 import type {
@@ -1510,6 +1511,8 @@ export class MockMaClient implements IMaClient {
             time: validTime.replace(/ AM| PM/i, ''),
             duration: chosenService?.duration || 30,
             status: 'arrived',
+            paymentDue: true,
+            paymentStatus: 'payment due',
             notes: payload.reason || 'Walk-in Registration via AI Receptionist',
             source: 'ai_receptionist',
             roomName: dynamicRoomName,
@@ -1645,7 +1648,19 @@ export class MockMaClient implements IMaClient {
 
   async completeStage(journeyId: string, stageId: string, _data?: any): Promise<Journey> {
     const journeys = this.getStorage<Record<string, Journey>>(STORAGE_KEYS.JOURNEYS, {});
-    const journey: Journey = journeys[journeyId] || {
+    const existingJourney = journeys[journeyId];
+    if (existingJourney?.currentStageId && existingJourney.currentStageId !== stageId) {
+      const gate = checkPaymentStageGate({
+        recordType: 'client',
+        recordId: String(existingJourney.clientId || journeyId),
+        fromStageId: existingJourney.currentStageId,
+        toStageId: stageId,
+      });
+      if (!gate.allowed) {
+        throw new Error(gate.message || 'Payment required before leaving Payment stage.');
+      }
+    }
+    const journey: Journey = existingJourney || {
       id: journeyId,
       orgId: DEFAULT_ORG_ID,
       clientId: 'pat_1',

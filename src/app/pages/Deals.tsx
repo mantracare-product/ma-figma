@@ -35,6 +35,8 @@ import { getActivityForProcess } from "../../lib/activityLog";
 import { getStoredCallLogs, saveCallLogs, PROCESS_LOGS_STORE_EVENT, updateProcessCallLogStage } from "../../lib/processLogsStore";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib/processFieldValidation";
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
+import PaymentGateModal from "../components/payments/PaymentGateModal";
+import { checkPaymentStageGate, capturePaymentStageSnapshot, releaseExpiredAppointmentHolds, type PaymentGateCheckResult } from "../../lib/paymentGate";
 import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { getStagesForProcess } from "../components/ui/ProcessStageSelect";
 import { getStoredProcesses, isProcessMatchingOrg, Process, PROCESS_STORE_EVENT } from "../../lib/useProcessStore";
@@ -1744,7 +1746,79 @@ export default function Deals() {
     }
   };
 
+  const [dealGateState, setDealGateState] = useState<{
+    isOpen: boolean;
+    check: PaymentGateCheckResult | null;
+    log?: CallLog;
+    stageName?: string;
+  }>({ isOpen: false, check: null });
+
+  useEffect(() => {
+    releaseExpiredAppointmentHolds();
+  }, []);
+
+  const completeStageMove = (log: CallLog, stageName: string) => {
+    const oldStage = log.currentStage;
+    const updatedLog = { ...log, currentStage: stageName };
+    setCallLogs((prev) => prev.map((l) => (l.id === log.id ? updatedLog : l)));
+    saveCallLogs(getStoredCallLogs().map((l) => (l.id === log.id ? updatedLog : l)));
+    updateProcessCallLogStage(log.clientId, log.process, stageName);
+    try {
+      const allClients = getStoredClients();
+      const targetIdx = allClients.findIndex(c => c.id === log.clientId || c.name.toLowerCase() === log.client.toLowerCase());
+      if (targetIdx >= 0) {
+        allClients[targetIdx] = {
+          ...allClients[targetIdx],
+          stage: stageName,
+          processes: Array.from(new Set([log.process, ...(allClients[targetIdx].processes || [])]))
+        };
+        saveStoredClients([...allClients]);
+      }
+    } catch {}
+    setDeals((prev) =>
+      prev.map((d) => (d.clientName === log.client ? { ...d, stage: `${log.process}: ${stageName}` } : d))
+    );
+    if (selectedLogForView && selectedLogForView.id === log.id) {
+      setSelectedLogForView(updatedLog);
+      setDrawerStageIdx(getDealStageIndex(stageName, log.process));
+    }
+    triggerStageMoveAutomation({
+      clientId: log.clientId,
+      clientName: log.client,
+      processName: log.process,
+      fromStageName: oldStage,
+      toStageName: stageName,
+    });
+    toast.success(`Stage moved to ${stageName} ✓`);
+  };
+
+  const checkAndCompleteStageMove = (log: CallLog, stageName: string) => {
+    const gate = checkPaymentStageGate({
+      recordType: "client",
+      recordId: String(log.clientId || log.id),
+      processId: (log as any)?.processId || log.process,
+      fromStageId: log.currentStage,
+      toStageId: stageName,
+      targetStageName: stageName,
+    });
+    if (!gate.allowed) {
+      setDealGateState({ isOpen: true, check: gate, log, stageName });
+      return;
+    }
+    const destGate = checkPaymentStageGate({
+      recordType: "client",
+      recordId: String(log.clientId || log.id),
+      processId: (log as any)?.processId || log.process,
+      fromStageId: stageName,
+    });
+    if (destGate.fromStage?.stageCategory === "payment") {
+      capturePaymentStageSnapshot("client", String(log.clientId || log.id), destGate.fromStage.id);
+    }
+    completeStageMove(log, stageName);
+  };
+
   const handleUpdateLogStage = (log: CallLog, stageName: string) => {
+    if (log.currentStage === stageName) return;
     const clientObj = getClientObj(log.clientId, log.client);
     const currentValues = {
       client_name: log.client,
@@ -1773,74 +1847,20 @@ export default function Deals() {
         missingFields: missing,
         initialValues: currentValues,
         onConfirm: (filledValues) => {
-          const oldStage = log.currentStage;
-          const updatedLog = { ...log, ...filledValues, currentStage: stageName };
-          setCallLogs((prev) => prev.map((l) => (l.id === log.id ? updatedLog : l)));
-          saveCallLogs(getStoredCallLogs().map((l) => (l.id === log.id ? updatedLog : l)));
-          updateProcessCallLogStage(log.clientId, log.process, stageName);
-          try {
-            const allClients = getStoredClients();
-            const targetIdx = allClients.findIndex(c => c.id === log.clientId || c.name.toLowerCase() === log.client.toLowerCase());
-            if (targetIdx >= 0) {
-              allClients[targetIdx] = {
-                ...allClients[targetIdx],
-                stage: stageName,
-                processes: Array.from(new Set([log.process, ...(allClients[targetIdx].processes || [])]))
-              };
-              saveStoredClients([...allClients]);
-            }
-          } catch {}
-          setDeals((prev) =>
-            prev.map((d) => (d.clientName === log.client ? { ...d, stage: `${log.process}: ${stageName}` } : d))
-          );
+          const updatedLogWithFields = { ...log, ...filledValues };
+          setCallLogs((prev) => prev.map((l) => (l.id === log.id ? updatedLogWithFields : l)));
+          saveCallLogs(getStoredCallLogs().map((l) => (l.id === log.id ? updatedLogWithFields : l)));
           if (selectedLogForView && selectedLogForView.id === log.id) {
-            setSelectedLogForView(updatedLog);
+            setSelectedLogForView(updatedLogWithFields);
           }
-          triggerStageMoveAutomation({
-            clientId: log.clientId,
-            clientName: log.client,
-            processName: log.process,
-            fromStageName: oldStage,
-            toStageName: stageName,
-          });
           setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
-          toast.success(`Stage moved to ${stageName} with required fields saved ✓`);
+          checkAndCompleteStageMove(updatedLogWithFields, stageName);
         },
       });
       return;
     }
 
-    const oldStage = log.currentStage;
-    const updatedLog = { ...log, currentStage: stageName };
-    setCallLogs((prev) => prev.map((l) => (l.id === log.id ? updatedLog : l)));
-    saveCallLogs(getStoredCallLogs().map((l) => (l.id === log.id ? updatedLog : l)));
-    updateProcessCallLogStage(log.clientId, log.process, stageName);
-    try {
-      const allClients = getStoredClients();
-      const targetIdx = allClients.findIndex(c => c.id === log.clientId || c.name.toLowerCase() === log.client.toLowerCase());
-      if (targetIdx >= 0) {
-        allClients[targetIdx] = {
-          ...allClients[targetIdx],
-          stage: stageName,
-          processes: Array.from(new Set([log.process, ...(allClients[targetIdx].processes || [])]))
-        };
-        saveStoredClients([...allClients]);
-      }
-    } catch {}
-    setDeals((prev) =>
-      prev.map((d) => (d.clientName === log.client ? { ...d, stage: `${log.process}: ${stageName}` } : d))
-    );
-    if (selectedLogForView && selectedLogForView.id === log.id) {
-      setSelectedLogForView(updatedLog);
-    }
-    triggerStageMoveAutomation({
-      clientId: log.clientId,
-      clientName: log.client,
-      processName: log.process,
-      fromStageName: oldStage,
-      toStageName: stageName,
-    });
-    toast.success(`Stage moved to ${stageName} ✓`);
+    checkAndCompleteStageMove(log, stageName);
   };
 
   const dealColumns: TableColumn<CallLog>[] = [
@@ -2853,111 +2873,28 @@ export default function Deals() {
                           const procName = stage.category || targetDeal.stage.split(":")[0]?.trim() || "Client Intake";
                           const stageClean = stage.label || stage.fullLabel.split(":")[1]?.trim() || stage.fullLabel;
                           const clientId = getClientIdByName(targetDeal.clientName);
-                          const clientObj = getClientObj(clientId, targetDeal.clientName);
                           const matchingLog = callLogs.find((l) => l.client === targetDeal.clientName && l.process === procName);
-                          const currentValues = {
-                            client_name: targetDeal.clientName,
-                            phone: clientObj?.phone || "9667283405",
-                            email: clientObj?.email || "anshul@mantracare.com",
-                            ...(clientObj || {}),
-                            ...(matchingLog || {}),
-                          };
-                          const procFields = getFieldsForOrg("process", activeOrganization, (matchingLog as any)?.processId || procName);
-                          const missing = getMissingRequiredProcessFields({
-                            processId: (matchingLog as any)?.processId,
-                            processName: procName,
-                            currentStageName: stageClean,
-                            allFields: procFields,
-                            fieldValues: currentValues,
-                          });
-
-                          if (missing.length > 0) {
-                            setRequiredFieldsModalState({
-                              isOpen: true,
-                              clientName: targetDeal.clientName,
-                              clientId: clientId,
-                              processName: procName,
-                              processId: (matchingLog as any)?.processId,
-                              targetStageName: stageClean,
-                              missingFields: missing,
-                              initialValues: currentValues,
-                              onConfirm: (filledValues) => {
-                                setDeals((prev) =>
-                                  prev.map((d) =>
-                                    d.id === draggedDealId ? { ...d, stage: stage.fullLabel } : d
-                                  )
-                                );
-                                if (matchingLog) {
-                                  const updatedLog = { ...matchingLog, ...filledValues, currentStage: stageClean };
-                                  setCallLogs((prev) => prev.map((l) => (l.id === matchingLog.id ? updatedLog : l)));
-                                  saveCallLogs(getStoredCallLogs().map((l) => (l.id === matchingLog.id ? updatedLog : l)));
-                                  if (selectedLogForView && selectedLogForView.id === matchingLog.id) {
-                                    setSelectedLogForView(updatedLog);
-                                  }
-                                }
-                                updateProcessCallLogStage(clientId, procName, stageClean);
-                                try {
-                                  const allClients = getStoredClients();
-                                  const targetIdx = allClients.findIndex(c => c.id === clientId || c.name.toLowerCase() === targetDeal.clientName.toLowerCase());
-                                  if (targetIdx >= 0) {
-                                    allClients[targetIdx] = {
-                                      ...allClients[targetIdx],
-                                      stage: stageClean,
-                                      processes: Array.from(new Set([procName, ...(allClients[targetIdx].processes || [])]))
-                                    };
-                                    saveStoredClients([...allClients]);
-                                  }
-                                } catch {}
-                                triggerStageMoveAutomation({
-                                  clientId,
-                                  clientName: targetDeal.clientName,
-                                  processName: procName,
-                                  fromStageName: targetDeal.stage.split(":")[1]?.trim() || targetDeal.stage,
-                                  toStageName: stageClean,
-                                });
-                                setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
-                                toast.success(`Deal moved to ${stage.fullLabel} with required fields saved ✓`);
-                              },
-                            });
+                          if (matchingLog) {
+                            handleUpdateLogStage(matchingLog, stageClean);
                             setDraggedDealId(null);
                             return;
                           }
-
-                          // No missing fields -> update directly
-                          setDeals((prev) =>
-                            prev.map((d) =>
-                              d.id === draggedDealId ? { ...d, stage: stage.fullLabel } : d
-                            )
-                          );
-                          updateProcessCallLogStage(clientId, procName, stageClean);
-                          try {
-                            const allClients = getStoredClients();
-                            const targetIdx = allClients.findIndex(c => c.id === clientId || c.name.toLowerCase() === targetDeal.clientName.toLowerCase());
-                            if (targetIdx >= 0) {
-                              allClients[targetIdx] = {
-                                ...allClients[targetIdx],
-                                stage: stageClean,
-                                processes: Array.from(new Set([procName, ...(allClients[targetIdx].processes || [])]))
-                              };
-                              saveStoredClients([...allClients]);
-                            }
-                          } catch {}
-                          if (matchingLog) {
-                            const updatedLog = { ...matchingLog, currentStage: stageClean };
-                            setCallLogs((prev) => prev.map((l) => (l.id === matchingLog.id ? updatedLog : l)));
-                            saveCallLogs(getStoredCallLogs().map((l) => (l.id === matchingLog.id ? updatedLog : l)));
-                            if (selectedLogForView && selectedLogForView.id === matchingLog.id) {
-                              setSelectedLogForView(updatedLog);
-                            }
-                          }
-                          triggerStageMoveAutomation({
+                          const currentStageName = targetDeal.stage.split(":")[1]?.trim() || targetDeal.stage;
+                          const syntheticLog: CallLog = {
+                            id: targetDeal.id,
                             clientId,
-                            clientName: targetDeal.clientName,
-                            processName: procName,
-                            fromStageName: targetDeal.stage.split(":")[1]?.trim() || targetDeal.stage,
-                            toStageName: stageClean,
-                          });
-                          toast.success(`Deal moved to ${stage.fullLabel} ✓`);
+                            client: targetDeal.clientName,
+                            process: procName,
+                            currentStage: currentStageName,
+                            dateTime: "",
+                            callType: "AI Outbound",
+                            duration: "0:00",
+                            outcome: "Pending",
+                            notes: "",
+                            priority: "Medium",
+                            aiScore: 0,
+                          };
+                          handleUpdateLogStage(syntheticLog, stageClean);
                         }
                         setDraggedDealId(null);
                       }
@@ -4075,26 +4012,7 @@ export default function Deals() {
         onStageChange={(idx) => {
           if (!selectedLogForView) return;
           const newStage = getDealStageFromIndex(idx, selectedLogForView.process);
-          const oldStage = selectedLogForView.currentStage;
-          setDrawerStageIdx(idx);
-          toast.success(`Stage updated to ${newStage} ✓`);
-          const updatedLog = { ...selectedLogForView, currentStage: newStage };
-          setSelectedLogForView(updatedLog);
-          setCallLogs((prev) =>
-            prev.map((l) => (l.id === selectedLogForView.id ? updatedLog : l))
-          );
-          saveCallLogs(getStoredCallLogs().map((l) => (l.id === selectedLogForView.id ? updatedLog : l)));
-          updateProcessCallLogStage(selectedLogForView.clientId, selectedLogForView.process, newStage);
-          setDeals((allDeals) =>
-            allDeals.map((d) => (d.clientName === selectedLogForView.client ? { ...d, stage: `${selectedLogForView.process}: ${newStage}` } : d))
-          );
-          triggerStageMoveAutomation({
-            clientId: selectedLogForView.clientId,
-            clientName: selectedLogForView.client,
-            processName: selectedLogForView.process,
-            fromStageName: oldStage,
-            toStageName: newStage,
-          });
+          handleUpdateLogStage(selectedLogForView, newStage);
         }}
         visibleFieldKeys={drawerVisibleFields}
         onVisibleFieldKeysChange={(keys) => {
@@ -4224,6 +4142,21 @@ export default function Deals() {
           />
         </Suspense>
       )}
+
+      <PaymentGateModal
+        isOpen={dealGateState.isOpen}
+        check={dealGateState.check}
+        recordType="client"
+        recordId={String(dealGateState.log?.clientId || dealGateState.log?.id || "")}
+        onClose={() => setDealGateState({ isOpen: false, check: null })}
+        onResolved={() => {
+          const { log, stageName } = dealGateState;
+          setDealGateState({ isOpen: false, check: null });
+          if (log && stageName) {
+            checkAndCompleteStageMove(log, stageName);
+          }
+        }}
+      />
     </div>
   );
 }

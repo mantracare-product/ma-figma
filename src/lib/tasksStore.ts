@@ -20,6 +20,7 @@ import { addActivityEntry } from "./activityLog";
 import { eventBus } from "./eventBus";
 import { getPendingRequiredForms } from "./taskFormsStore";
 import { toast } from "sonner";
+import { checkPaymentStageGate, capturePaymentStageSnapshot } from "./paymentGate";
 
 /** Returns the reason a task cannot be completed yet, or null. Shared by every completion path. */
 export function getCompletionBlockReason(task: Pick<TaskEntity, "id" | "attachedForms" | "studioItems">): string | null {
@@ -1684,6 +1685,24 @@ export function useTasks() {
 
   const updateTaskStage = useCallback((id: string, stageName: string, stageId?: string) => {
     const current = getStoredTasks();
+    const targetTask = current.find((t) => t.id === id);
+    if (targetTask) {
+      const gate = checkPaymentStageGate({
+        recordType: "task",
+        recordId: id,
+        processId: (targetTask as any).processId,
+        fromStageId: targetTask.stageId || targetTask.stageName,
+        toStageId: stageId || stageName,
+        targetStageName: stageName,
+      });
+      if (!gate.allowed) {
+        toast.error(gate.message || "Payment required before leaving Payment stage.");
+        return;
+      }
+      if (stageId) {
+        capturePaymentStageSnapshot("task", id, stageId);
+      }
+    }
     const normalized = stageName.toLowerCase();
     let nextStatus: TaskStatus = "in_progress";
     if (normalized.includes("completed") || normalized.includes("won")) {

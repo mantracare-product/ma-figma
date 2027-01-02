@@ -26,6 +26,7 @@ import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
 import { getStoredClaims } from "./claimsStore";
 import { migrateInvoices } from "./claimInvoiceMigration";
 import { fmtMoney } from "./regionMoney";
+import { checkPaymentStageGate, capturePaymentStageSnapshot } from "./paymentGate";
 
 export interface CreateInvoiceOptions {
   appointmentId?: string;
@@ -40,7 +41,38 @@ export interface CreateInvoiceOptions {
 
 const INVOICES_STORAGE_KEY = "mantra_invoices_v1";
 const PAYMENTS_STORAGE_KEY = "mantra_payments_v1";
+const CLIENT_CREDITS_STORAGE_KEY = "mantra_client_credits_v1";
 const INVOICES_CHANGE_EVENT = "mantra_invoices_changed";
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+
+export function lineItemGrossTotal(item: InvoiceLineItem): number {
+  const sub = Math.max(0, (Number(item.unitPrice) || 0) * (Number(item.quantity) || 1) - (Number(item.discountAmount) || 0));
+  const taxPct = item.taxPercent !== undefined ? Number(item.taxPercent) : 0;
+  return round2(sub + (sub * taxPct) / 100);
+}
+
+/**
+ * Distributes a payment delta across invoice line items so per-item paidAmount
+ * stays accurate (including part payments from deposits) and nothing is charged twice.
+ */
+export function allocatePaymentToLineItems(lineItems: InvoiceLineItem[], paymentDelta: number): InvoiceLineItem[] {
+  let remaining = round2(paymentDelta);
+  if (remaining <= 0 || !Array.isArray(lineItems) || lineItems.length === 0) return lineItems;
+  return lineItems.map((item) => {
+    if (remaining <= 0) return item;
+    const itemTotal = lineItemGrossTotal(item);
+    const alreadyPaid = round2(item.paidAmount || 0);
+    const itemDue = Math.max(0, round2(itemTotal - alreadyPaid));
+    if (itemDue <= 0) return item;
+    const apply = Math.min(remaining, itemDue);
+    remaining = round2(remaining - apply);
+    return {
+      ...item,
+      paidAmount: round2(alreadyPaid + apply),
+    };
+  });
+}
 
 export const SAMPLE_CLIENT_NAMES = new Set([
   "james wilson",
@@ -763,11 +795,17 @@ class InvoiceService {
     amount: number,
     method: string = "card_on_file",
     note?: string,
-    /** Extra payment fields (id, claimId, utr, tds, payer type, …). Kept as given so they survive a reload. */
-    extra?: Partial<Payment>
+    /** Extra payment fields (id, paymentAttemptId, claimId, utr, tds, payer type, …). */
+    extra?: Partial<Payment> & { skipPaymentInsert?: boolean }
   ): { invoice: ClientInvoice; payment: Payment } | null {
+    const cleanAmount = round2(amount);
+    if (!(cleanAmount > 0)) {
+      console.warn(`[InvoiceService] Rejected non-positive payment amount (${amount}) for ${invoiceId}`);
+      return null;
+    }
+
     const all = this.getInvoices();
-    let existing = all.find(
+    const existing = all.find(
       (i) =>
         i.id === invoiceId ||
         i.id.toLowerCase() === invoiceId.toLowerCase() ||
@@ -776,47 +814,42 @@ class InvoiceService {
     );
 
     if (!existing) {
-      // Auto-create minimal persistent invoice so payment is reliably recorded in MantraAssist
-      const proc = this.getInvoiceProcess();
-      const paidStage = this.findStageById("paid");
-      const fallbackInv: ClientInvoice = {
-        id: invoiceId,
-        invoiceNumber: invoiceId,
-        clientId: "CL-001",
-        clientName: "Patient",
-        total: amount,
-        subtotal: amount,
-        discountAmount: 0,
-        taxAmount: 0,
-        amountPaid: amount,
-        status: "paid",
-        currentStageId: paidStage?.id || "",
-        statusLabel: paidStage?.name || "Paid",
-        paidAt: new Date().toISOString(),
-        currency: "$",
-        createdBy: "System",
-        lineItems: [
-          {
-            id: `li-${Date.now()}`,
-            description: "Clinical Consultation & Care Services",
-            quantity: 1,
-            unitPrice: amount,
-            source: "service",
-          },
-        ],
-        createdAt: new Date().toISOString(),
-        dueDate: new Date().toISOString().split("T")[0],
-      };
-      existing = fallbackInv;
-      this.saveInvoices([fallbackInv, ...all]);
+      console.warn(`[InvoiceService] Rejected payment for unknown invoice: ${invoiceId}`);
+      return null;
     }
 
-    const newAmountPaid = parseFloat(((existing.amountPaid || 0) + amount).toFixed(2));
-    const isFullyPaid = newAmountPaid >= existing.total;
+    if (existing.status === "void" || existing.currentStageId === "inv-7") {
+      console.warn(`[InvoiceService] Rejected payment on void invoice: ${existing.id}`);
+      return null;
+    }
+
+    // Idempotency check using unique paymentAttemptId (allows two genuine equal payments with distinct IDs)
+    const attemptId = extra?.paymentAttemptId;
+    if (attemptId && !extra?.skipPaymentInsert) {
+      try {
+        const rawPmts = localStorage.getItem(PAYMENTS_STORAGE_KEY);
+        const pmts: Payment[] = rawPmts ? JSON.parse(rawPmts) : [];
+        if (pmts.some((p) => p.paymentAttemptId && p.paymentAttemptId === attemptId)) {
+          console.warn(`[InvoiceService] Rejected duplicate paymentAttemptId: ${attemptId}`);
+          return null;
+        }
+      } catch {}
+    }
+
+    const balanceDue = Math.max(0, round2(existing.total - (existing.amountPaid || 0)));
+    if (cleanAmount > balanceDue + 0.01) {
+      console.warn(`[InvoiceService] Rejected payment (${cleanAmount}) exceeding balance due (${balanceDue}) on ${existing.id}`);
+      return null;
+    }
+
+    const newAmountPaid = round2((existing.amountPaid || 0) + cleanAmount);
+    const isFullyPaid = newAmountPaid >= round2(existing.total) - 0.01;
+    const nextLineItems = allocatePaymentToLineItems(existing.lineItems || [], cleanAmount);
 
     const updated: ClientInvoice = {
       ...existing,
-      amountPaid: newAmountPaid,
+      lineItems: nextLineItems,
+      amountPaid: Math.min(existing.total, newAmountPaid),
       status: isFullyPaid ? "paid" : "partial",
       paidAt: isFullyPaid ? new Date().toISOString() : existing.paidAt,
     };
@@ -829,16 +862,17 @@ class InvoiceService {
       }
     }
 
-    this.saveInvoices(this.getInvoices().map((i) => (i.id === existing!.id ? updated : i)));
+    this.saveInvoices(this.getInvoices().map((i) => (i.id === existing.id ? updated : i)));
 
     const receiptNum = `REC-${invoiceId.replace("INV-CL-", "").replace(/[^0-9]/g, "").slice(-5) || "1001"}-${Math.floor(Math.random() * 90 + 10)}`;
     const paymentDateStr = new Date().toISOString().split("T")[0];
+    const generatedAttemptId = attemptId || `att_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     const payment: Payment = {
       id: `pmt-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       invoiceId: existing.id,
       clientId: existing.clientId,
-      amount,
+      amount: cleanAmount,
       method: method as any,
       paymentType: "self_pay",
       paymentDate: paymentDateStr,
@@ -849,19 +883,22 @@ class InvoiceService {
       receiptFileName: `Receipt_${existing.id}.pdf`,
       createdAt: new Date().toISOString(),
       status: "completed",
-      ...(extra ? { ...extra, invoiceId: existing.id } : {}),
+      paymentAttemptId: generatedAttemptId,
+      ...(extra ? { ...extra, invoiceId: existing.id, paymentAttemptId: generatedAttemptId } : {}),
     } as any;
 
-    // Save payment record to payments storage
-    try {
-      const rawPmts = localStorage.getItem(PAYMENTS_STORAGE_KEY);
-      const pmts: Payment[] = rawPmts ? JSON.parse(rawPmts) : [];
-      localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([payment, ...pmts.filter((x) => x.id !== payment.id)]));
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("mantra_payments_changed"));
-        window.dispatchEvent(new Event("storage"));
-      }
-    } catch {}
+    // Save payment record to payments storage (unless already inserted by InvoiceContext)
+    if (!extra?.skipPaymentInsert) {
+      try {
+        const rawPmts = localStorage.getItem(PAYMENTS_STORAGE_KEY);
+        const pmts: Payment[] = rawPmts ? JSON.parse(rawPmts) : [];
+        localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([payment, ...pmts.filter((x) => x.id !== payment.id)]));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("mantra_payments_changed"));
+          window.dispatchEvent(new Event("storage"));
+        }
+      } catch {}
+    }
 
     if (isFullyPaid) {
       eventBus.emit("invoice.paid", "invoice", invoiceId, { ...updated, payment });
@@ -877,8 +914,8 @@ class InvoiceService {
       status: "success",
       refId: invoiceId,
       details: {
-        primary: `Payment of ${fmtMoney(amount)} received for ${invoiceId}`,
-        secondary: `Total balance: ${fmtMoney((existing.total - newAmountPaid))} remaining`,
+        primary: `Payment of ${fmtMoney(cleanAmount)} received for ${invoiceId}`,
+        secondary: `Total balance: ${fmtMoney(Math.max(0, existing.total - newAmountPaid))} remaining`,
       },
     });
 
@@ -939,23 +976,72 @@ class InvoiceService {
   }
 
   /**
-   * Void an invoice
+   * On cancel: never void a paid or partial invoice.
+   * Keep status as "paid" or "partial", record creditTransferredAmount once,
+   * add to client credit once, and show statusLabel "Moved to credit".
+   * Unpaid invoices (amountPaid <= 0) are voided normally.
    */
-  public voidInvoice(invoiceId: string): ClientInvoice | null {
+  public handleCancelForInvoice(invoiceId: string, reason?: string): ClientInvoice | null {
     const all = this.getInvoices();
     const existing = all.find((i) => i.id === invoiceId);
     if (!existing) return null;
+    if (existing.status === "void") return existing;
 
+    const paid = round2(existing.amountPaid || 0);
+    if (paid <= 0) {
+      const updated: ClientInvoice = {
+        ...existing,
+        status: "void",
+      };
+      this.saveInvoices(all.map((i) => (i.id === invoiceId ? updated : i)));
+      eventBus.emit("invoice.voided", "invoice", invoiceId, updated);
+      return updated;
+    }
+
+    const alreadyTransferred = round2(existing.creditTransferredAmount || 0);
+    const toTransfer = Math.max(0, round2(paid - alreadyTransferred));
+    if (toTransfer > 0 && existing.clientId) {
+      try {
+        const rawCredits = localStorage.getItem(CLIENT_CREDITS_STORAGE_KEY);
+        const credits: Record<string, number> = rawCredits ? JSON.parse(rawCredits) : {};
+        credits[existing.clientId] = round2((credits[existing.clientId] || 0) + toTransfer);
+        localStorage.setItem(CLIENT_CREDITS_STORAGE_KEY, JSON.stringify(credits));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("storage"));
+        }
+      } catch {}
+      addActivityEntry({
+        clientId: existing.clientId,
+        processId: "billing",
+        processName: "Billing & Invoicing",
+        type: "field_update",
+        status: "success",
+        refId: existing.id,
+        details: {
+          primary: `Moved ${fmtMoney(toTransfer)} from Invoice ${existing.id} to client credit`,
+          secondary: reason ? `Reason: ${reason}` : "Cancelled paid/partial invoice credited once",
+        },
+      });
+    }
+
+    const keptStatus: InvoiceStatus = paid >= round2(existing.total) - 0.01 ? "paid" : "partial";
     const updated: ClientInvoice = {
       ...existing,
-      status: "void",
+      status: keptStatus,
+      statusLabel: "Moved to credit",
+      creditTransferredAmount: round2(alreadyTransferred + toTransfer),
+      creditTransferredAt: existing.creditTransferredAt || new Date().toISOString(),
     };
 
     this.saveInvoices(all.map((i) => (i.id === invoiceId ? updated : i)));
-
-    eventBus.emit("invoice.voided", "invoice", invoiceId, updated);
-
     return updated;
+  }
+
+  /**
+   * Void an invoice (protects paid/partial invoices by moving paid amount to client credit once)
+   */
+  public voidInvoice(invoiceId: string): ClientInvoice | null {
+    return this.handleCancelForInvoice(invoiceId, "Voided");
   }
 
   /**
@@ -969,6 +1055,23 @@ class InvoiceService {
     const targetStage = this.findStageById(stageId);
     if (!targetStage) throw new Error(`[InvoiceService] Stage ${stageId} not found.`);
 
+    const gate = checkPaymentStageGate({
+      recordType: "invoice",
+      recordId: existing.id,
+      processId: existing.processId,
+      fromStageId: existing.currentStageId,
+      toStageId: targetStage.id,
+      targetStageCategory: targetStage.stageCategory,
+      targetStageName: targetStage.name,
+      isCancel: targetStage.systemCategory === "void",
+    });
+    if (!gate.allowed) {
+      throw new Error(gate.message || "Payment required before leaving Payment stage.");
+    }
+    if (targetStage.stageCategory === "payment") {
+      capturePaymentStageSnapshot("invoice", existing.id, targetStage.id);
+    }
+
     const previousStageId = existing.currentStageId;
     const proc = this.getInvoiceProcess();
 
@@ -979,6 +1082,30 @@ class InvoiceService {
     else if (targetStage.systemCategory === "partially_paid") computedStatus = "partial";
     else if (targetStage.systemCategory === "overdue") computedStatus = "overdue";
     else if (targetStage.systemCategory === "void") computedStatus = "void";
+
+    // Safety: never allow an invoice to become Paid without verified payment covering total
+    if (computedStatus === "paid") {
+      const hasPaidBalance = round2(existing.amountPaid || 0) >= round2(existing.total) - 0.01;
+      let hasPaymentRecord = false;
+      try {
+        const rawPmts = localStorage.getItem(PAYMENTS_STORAGE_KEY);
+        const pmts: Payment[] = rawPmts ? JSON.parse(rawPmts) : [];
+        hasPaymentRecord = pmts.some(
+          (p) =>
+            p.invoiceId === existing.id ||
+            (Array.isArray((p as any).allocations) && (p as any).allocations.some((a: any) => a.invoiceId === existing.id))
+        );
+      } catch {}
+      if (!hasPaidBalance || (existing.total > 0 && !hasPaymentRecord)) {
+        throw new Error(`[InvoiceService] Cannot move invoice ${invoiceId} to Paid stage without a payment record covering the total.`);
+      }
+    }
+
+    // Safety: never void a paid/partial invoice via stage move
+    if (computedStatus === "void" && round2(existing.amountPaid || 0) > 0) {
+      const transferred = this.handleCancelForInvoice(invoiceId, cause?.ruleName || "Moved to Void stage");
+      if (transferred) return transferred;
+    }
 
     const updated: ClientInvoice = {
       ...existing,

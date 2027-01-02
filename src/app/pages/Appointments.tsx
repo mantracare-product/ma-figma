@@ -3,6 +3,8 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
 import { CustomSideDrawer } from "../components/ui/drawer";
+import PaymentGateModal from "../components/payments/PaymentGateModal";
+import { checkPaymentStageGate, capturePaymentStageSnapshot, releaseExpiredAppointmentHolds, type PaymentGateCheckResult } from "../../lib/paymentGate";
 import { toast } from "sonner";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
@@ -306,11 +308,41 @@ export default function Appointments() {
     initialValues: {},
   });
 
+  const [paymentGateState, setPaymentGateState] = useState<{
+    isOpen: boolean;
+    check: PaymentGateCheckResult | null;
+    apt?: Appointment;
+    targetStage?: Stage;
+    additionalValues?: Record<string, any>;
+  }>({ isOpen: false, check: null });
+
+  useEffect(() => {
+    releaseExpiredAppointmentHolds();
+  }, []);
+
   const executeQuickStageChange = (
     apt: Appointment,
     targetStage: Stage,
     additionalValues?: Record<string, any>
   ) => {
+    const gate = checkPaymentStageGate({
+      recordType: "appointment",
+      recordId: String(apt.id),
+      processId: apt.processId || appointmentProcess.id,
+      fromStageId: apt.currentStageId,
+      toStageId: targetStage.id,
+      targetStageCategory: targetStage.stageCategory,
+      targetStageName: targetStage.name,
+      isCancel: targetStage.systemCategory === "cancelled",
+      paymentRequirement: apt.paymentRequirement,
+    });
+    if (!gate.allowed) {
+      setPaymentGateState({ isOpen: true, check: gate, apt, targetStage, additionalValues });
+      return;
+    }
+    if (targetStage.stageCategory === "payment") {
+      capturePaymentStageSnapshot("appointment", String(apt.id), targetStage.id);
+    }
     let newStatus: Appointment["status"] = apt.status;
     if (targetStage.systemCategory === "completed") newStatus = "completed";
     else if (targetStage.systemCategory === "cancelled") newStatus = "cancelled";
@@ -2242,6 +2274,21 @@ export default function Appointments() {
             );
           }
           setRequiredFieldsModalState((p) => ({ ...p, isOpen: false }));
+        }}
+      />
+
+      <PaymentGateModal
+        isOpen={paymentGateState.isOpen}
+        check={paymentGateState.check}
+        recordType="appointment"
+        recordId={String(paymentGateState.apt?.id || "")}
+        onClose={() => setPaymentGateState({ isOpen: false, check: null })}
+        onResolved={() => {
+          const { apt, targetStage, additionalValues } = paymentGateState;
+          setPaymentGateState({ isOpen: false, check: null });
+          if (apt && targetStage) {
+            executeQuickStageChange(apt, targetStage, additionalValues);
+          }
         }}
       />
     </div>

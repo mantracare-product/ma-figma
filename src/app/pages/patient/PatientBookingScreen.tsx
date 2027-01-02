@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useOutletContext, useNavigate } from "react-router";
+import { releaseExpiredAppointmentHolds } from "../../../lib/paymentGate";
 import {
   Calendar,
   Clock,
@@ -94,6 +95,7 @@ export default function PatientBookingScreen() {
   const [invoices, setInvoices] = useState<ClientInvoice[]>(() => invoiceService.getInvoices());
 
   useEffect(() => {
+    releaseExpiredAppointmentHolds();
     return invoiceService.subscribe(setInvoices);
   }, []);
 

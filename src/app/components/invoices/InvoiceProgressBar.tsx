@@ -12,7 +12,7 @@ export interface InvoiceStageItem {
   isFinal?: boolean;
   isFinalStage?: boolean;
   stagePosition?: "initial" | "intermediate" | "final" | null;
-  stageCategory?: "in_progress" | "success" | "lost";
+  stageCategory?: "in_progress" | "success" | "lost" | "payment";
 }
 
 interface InvoiceProgressBarProps {

@@ -2,7 +2,8 @@ import type { ClientInvoice, Payment } from "../app/types/invoiceTypes";
 import { isFreshWorkspace } from "./onboardingWorkspace";
 import { migratePayments, isUnlinkedPayment } from "./claimInvoiceMigration";
 import { getStoredProcesses } from "./useProcessStore";
-import { invoiceService } from "./invoiceService";
+import { invoiceService, allocatePaymentToLineItems } from "./invoiceService";
+import { checkPaymentStageGate } from "./paymentGate";
 import { getPaymentWorkflows, resolveAutoPaymentStage, setRecordedPaymentStage } from "./paymentWorkflow";
 
 /**
@@ -45,13 +46,44 @@ const setPaid = (inv: ClientInvoice, delta: number): ClientInvoice => {
     ? invWf?.stages.find((s) => /partial|payment\s*recorded/i.test(s.name.trim()))
     : invWf?.stages.find((s) => /sent|awaiting|draft/i.test(s.name.trim()));
   const nextStatus = full ? "paid" : paid > 0 ? "partial" : (inv.status === "paid" || inv.status === "partial" ? "sent" : inv.status);
-  return {
+  let nextLineItems = inv.lineItems || [];
+  if (delta > 0) {
+    nextLineItems = allocatePaymentToLineItems(nextLineItems, delta);
+  } else if (delta < 0) {
+    nextLineItems = allocatePaymentToLineItems(
+      nextLineItems.map((li) => ({ ...li, paidAmount: 0 })),
+      paid
+    );
+  }
+  const updatedDraft: ClientInvoice = {
     ...inv,
+    lineItems: nextLineItems,
     amountPaid: paid,
     status: nextStatus,
     ...(targetStage ? { currentStageId: targetStage.id, statusLabel: targetStage.name } : { statusLabel: full ? "Paid" : paid > 0 ? "Partial payment" : inv.statusLabel }),
     paidAt: full ? inv.paidAt || new Date().toISOString() : undefined,
   } as ClientInvoice;
+
+  // Path 13 gate: linking/unlinking may move an invoice out of a Payment stage only if the required amount is covered.
+  if (inv.currentStageId && targetStage && targetStage.id !== inv.currentStageId) {
+    const gate = checkPaymentStageGate({
+      recordType: "invoice",
+      recordId: inv.id,
+      processId: inv.processId,
+      fromStageId: inv.currentStageId,
+      toStageId: targetStage.id,
+      targetStageCategory: targetStage.stageCategory,
+      targetStageName: targetStage.name,
+    });
+    if (!gate.allowed && paid + 0.009 < (gate.requiredAmount || inv.total)) {
+      return {
+        ...updatedDraft,
+        currentStageId: inv.currentStageId,
+        statusLabel: inv.statusLabel,
+      };
+    }
+  }
+  return updatedDraft;
 };
 
 export const getPaymentUnallocatedBalance = (p: Payment): number => {
