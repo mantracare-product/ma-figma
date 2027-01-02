@@ -5,6 +5,7 @@ import MainLayout from "./components/layout/MainLayout";
 import AdminLayout from "./components/layout/AdminLayout";
 import SettingsGuard from "./components/auth/SettingsGuard";
 import Login from "./pages/auth/Login";
+import Deals from "./pages/Deals";
 import PageContentLoader from "./components/layout/PageContentLoader";
 
 /** Public deep link: /integrations?category=video-meetings&provider=zoom&drawer=config */
@@ -37,7 +38,6 @@ const Clients = withLazy(() => import("./pages/Clients"));
 const ClientProfile = withLazy(() => import("./pages/ClientProfile"));
 const CallLogs = withLazy(() => import("./pages/CallLogs"));
 const CallDetails = withLazy(() => import("./pages/CallDetails"));
-const Deals = withLazy(() => import("./pages/Deals"));
 const Process = withLazy(() => import("./pages/Process"));
 const Tasks = withLazy(() => import("./pages/Tasks"));
 const TaskDetailPage = withLazy(() => import("./pages/TaskDetailPage"));
