@@ -1060,7 +1060,7 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
   const tabs: { id: AbdmDrawerTab; label: string }[] = [
     { id: "general", label: "General" },
     { id: "facilities", label: `Facilities (${facilityRows.length})` },
-    ...(on && isIndiaOrg
+    ...(isIndiaOrg
       ? [
           { id: "hprs" as const, label: "HPRs" },
           { id: "records_shared" as const, label: "Records Shared" },
@@ -1312,19 +1312,19 @@ export default function AbdmConfigDrawer({ isOpen, onClose }: AbdmConfigDrawerPr
           </div>
         )}
 
-        {activeTab === "hprs" && on && isIndiaOrg && (
+        {activeTab === "hprs" && isIndiaOrg && (
           <div>
             <AbdmHprSection orgId={orgId} />
           </div>
         )}
 
-        {activeTab === "records_shared" && on && isIndiaOrg && (
+        {activeTab === "records_shared" && isIndiaOrg && (
           <div>
             <AbdmRecordsSharedSection orgId={orgId} />
           </div>
         )}
 
-        {activeTab === "who_can_request" && on && isIndiaOrg && (
+        {activeTab === "who_can_request" && isIndiaOrg && (
           <div>
             <AbdmWhoCanRequestSection orgId={orgId} onDirtyChange={setWhoCanRequestDirty} />
           </div>
