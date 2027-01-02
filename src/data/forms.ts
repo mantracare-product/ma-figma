@@ -20,6 +20,65 @@ export type FormPermissions = {
   canShare?: boolean;
 };
 
+export type FormRecordMode = "add_new" | "update_or_add";
+export type FormCheckBy = "phone_or_email" | "phone_only" | "email_only";
+export type FormSubmissionBehavior =
+  | "Redirect to URL"
+  | "Redirect to Page"
+  | "Redirect to Webform";
+
+export type FormFieldMapping = {
+  id: string;
+  targetField: string;
+  sourceField: string;
+};
+
+export type FormConfirmationChannelConfig = {
+  enabled: boolean;
+  message: string;
+  fromEmail?: string;
+  fromAccountId?: string;
+  templateId?: string;
+};
+
+export type FormConfirmationChannels = {
+  whatsapp: FormConfirmationChannelConfig;
+  email: FormConfirmationChannelConfig;
+  sms: FormConfirmationChannelConfig;
+};
+
+export type PostSubmitWorkflowHeader = {
+  id: string;
+  key: string;
+  value: string;
+};
+
+export type PostSubmitWorkflowBodyRow = {
+  id: string;
+  key: string;
+  valueType: "field" | "text";
+  value: string;
+};
+
+export type PostSubmitWorkflowCondition = {
+  enabled: boolean;
+  field: string;
+  operator: "is" | "is_not";
+  value: string;
+};
+
+export type PostSubmitWorkflowStep = {
+  id: string;
+  name: string;
+  url: string;
+  method: "POST" | "GET" | "PUT" | "PATCH" | "DELETE";
+  format: "json" | "form_data";
+  headers: PostSubmitWorkflowHeader[];
+  bodyMode: "all_fields" | "select_fields";
+  bodyRows: PostSubmitWorkflowBodyRow[];
+  condition?: PostSubmitWorkflowCondition;
+};
+
 export type Form = {
   id: number;
   name: string;
@@ -38,6 +97,20 @@ export type Form = {
   createContactIfMissing?: boolean; // Contact Settings: create contact if it does not exist
   autoCreateProcessId?: string;
   autoCreateStageId?: string;
+  recordMode?: FormRecordMode;
+  checkBy?: FormCheckBy;
+  useOrgLogo?: boolean;
+  submissionBehavior?: FormSubmissionBehavior;
+  showConfirmationMessage?: boolean;
+  successMessage?: string;
+  redirectUrl?: string;
+  redirectPage?: string;
+  redirectWebformId?: string;
+  redirectFieldMappings?: FormFieldMapping[];
+  confirmationChannels?: FormConfirmationChannels;
+  postSubmitWorkflows?: PostSubmitWorkflowStep[];
+  basicWebhookUrl?: string;
+  webhookUrl?: string;
 
   // Admin Scope & Role Permissions
   category?: string;

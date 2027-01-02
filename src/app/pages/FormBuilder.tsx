@@ -74,7 +74,18 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { CreateFieldModal, SelectFieldsModal } from "../components/help/FieldManager";
-import { INITIAL_FORMS, getStoredForms } from "../../data/forms";
+import {
+  INITIAL_FORMS,
+  getStoredForms,
+  type FormRecordMode,
+  type FormCheckBy,
+  type FormSubmissionBehavior,
+  type FormFieldMapping,
+  type FormConfirmationChannels,
+  type PostSubmitWorkflowStep,
+} from "../../data/forms";
+import { useOrganization } from "../context/OrganizationContext";
+import { AVAILABLE_CONNECTED_ACCOUNTS } from "../../lib/emailAgentStore";
 
 interface FieldOption {
   id: number;
@@ -223,6 +234,60 @@ export default function FormBuilder({
   const [autoCreateStageId, setAutoCreateStageId] = useState(existingForm?.autoCreateStageId ?? "");
   const [contactCategory, setContactCategory] = useState<string>(existingForm?.contactCategory ?? "");
   const [createContactIfMissing, setCreateContactIfMissing] = useState<boolean>(existingForm?.createContactIfMissing ?? false);
+  const { activeOrganization } = useOrganization();
+  const [recordMode, setRecordMode] = useState<FormRecordMode>(existingForm?.recordMode ?? "add_new");
+  const [checkBy, setCheckBy] = useState<FormCheckBy>(existingForm?.checkBy ?? "phone_or_email");
+  const [useOrgLogo, setUseOrgLogo] = useState<boolean>(existingForm?.useOrgLogo ?? false);
+  const [submissionBehavior, setSubmissionBehavior] = useState<FormSubmissionBehavior>(
+    (existingForm?.submissionBehavior as string) === "Show Message" || !existingForm?.submissionBehavior
+      ? "Redirect to Page"
+      : existingForm.submissionBehavior
+  );
+  const [showConfirmationMessage, setShowConfirmationMessage] = useState<boolean>(
+    existingForm?.showConfirmationMessage ?? false
+  );
+  const [successMessage, setSuccessMessage] = useState<string>(
+    existingForm?.successMessage ?? "Thank you! Your submission has been received."
+  );
+  const [redirectUrl, setRedirectUrl] = useState<string>(existingForm?.redirectUrl ?? "");
+  const [redirectPage, setRedirectPage] = useState<string>(existingForm?.redirectPage ?? "/patient/status");
+  const [redirectWebformId, setRedirectWebformId] = useState<string>(existingForm?.redirectWebformId ?? "");
+  const [redirectFieldMappings, setRedirectFieldMappings] = useState<FormFieldMapping[]>(
+    existingForm?.redirectFieldMappings ?? []
+  );
+  const defaultFromEmail = AVAILABLE_CONNECTED_ACCOUNTS.find((a) => a.email !== "all")?.email || "";
+  const [confirmationChannels, setConfirmationChannels] = useState<FormConfirmationChannels>(
+    existingForm?.confirmationChannels ?? {
+      whatsapp: { enabled: false, message: "Hi, thank you for submitting the form!" },
+      email: { enabled: false, message: "Thank you for your submission. We have received your details.", fromEmail: defaultFromEmail },
+      sms: { enabled: false, message: "Thanks for submitting your form!" },
+    }
+  );
+  const migrateLegacyWorkflows = (formObj: any): PostSubmitWorkflowStep[] => {
+    if (Array.isArray(formObj?.postSubmitWorkflows) && formObj.postSubmitWorkflows.length > 0) {
+      return formObj.postSubmitWorkflows;
+    }
+    const legacyUrl = formObj?.basicWebhookUrl || formObj?.webhookUrl;
+    if (legacyUrl && String(legacyUrl).trim()) {
+      return [
+        {
+          id: "wf_legacy_1",
+          name: "Webhook Step 1",
+          url: String(legacyUrl).trim(),
+          method: "POST",
+          format: "json",
+          headers: [],
+          bodyMode: "all_fields",
+          bodyRows: [],
+          condition: { enabled: false, field: "", operator: "is", value: "" },
+        },
+      ];
+    }
+    return [];
+  };
+  const [postSubmitWorkflows, setPostSubmitWorkflows] = useState<PostSubmitWorkflowStep[]>(() =>
+    migrateLegacyWorkflows(existingForm)
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [showFormSettingsDrawer, setShowFormSettingsDrawer] = useState(false);
@@ -254,6 +319,18 @@ export default function FormBuilder({
         autoCreateStageId,
         contactCategory,
         createContactIfMissing,
+        recordMode,
+        checkBy,
+        useOrgLogo,
+        submissionBehavior,
+        showConfirmationMessage,
+        successMessage,
+        redirectUrl,
+        redirectPage,
+        redirectWebformId,
+        redirectFieldMappings,
+        confirmationChannels,
+        postSubmitWorkflows,
       }),
     [
       formTitle,
@@ -275,6 +352,18 @@ export default function FormBuilder({
       autoCreateStageId,
       contactCategory,
       createContactIfMissing,
+      recordMode,
+      checkBy,
+      useOrgLogo,
+      submissionBehavior,
+      showConfirmationMessage,
+      successMessage,
+      redirectUrl,
+      redirectPage,
+      redirectWebformId,
+      redirectFieldMappings,
+      confirmationChannels,
+      postSubmitWorkflows,
     ]
   );
 
@@ -320,6 +409,78 @@ export default function FormBuilder({
           id: stamp + 1, name: "Phone", label: "Phone", type: "tel", placeholder: "Phone number",
           required: true, essential: true, validation: "phone", module: "client" as any, sourceType: "system", sourceFieldKey: "phone",
         } as FormField);
+      }
+      return next;
+    });
+  };
+
+  // Confirmation channels: toggling a channel on adds its default field if missing
+  const handleConfirmationChannelsChange = (nextChannels: FormConfirmationChannels) => {
+    setConfirmationChannels(nextChannels);
+    setFormFields((prev) => {
+      const next = [...prev];
+      const stamp = Date.now();
+      if (nextChannels.whatsapp.enabled) {
+        const hasWa = next.some(
+          (f) => f.sourceFieldKey === "whatsapp_number" || /whatsapp/i.test(f.label || f.name || "")
+        );
+        if (!hasWa) {
+          next.push({
+            id: stamp + 1,
+            name: "WhatsApp Number",
+            label: "WhatsApp Number",
+            type: "tel",
+            placeholder: "+1 (555) 000-0000",
+            required: false,
+            essential: true,
+            validation: "phone",
+            module: "client" as any,
+            sourceType: "system",
+            sourceFieldKey: "whatsapp_number",
+          } as FormField);
+        }
+      }
+      if (nextChannels.email.enabled) {
+        const hasEmail = next.some(
+          (f) => f.sourceFieldKey === "email" || f.type === "email" || /^email$/i.test(f.label || f.name || "")
+        );
+        if (!hasEmail) {
+          next.push({
+            id: stamp + 2,
+            name: "Email",
+            label: "Email",
+            type: "email",
+            placeholder: "you@company.com",
+            required: false,
+            essential: true,
+            module: "client" as any,
+            sourceType: "system",
+            sourceFieldKey: "email",
+          } as FormField);
+        }
+      }
+      if (nextChannels.sms.enabled) {
+        const hasPhone = next.some(
+          (f) =>
+            f.sourceFieldKey === "phone" ||
+            (f.type === "tel" && !/whatsapp/i.test(f.label || f.name || "")) ||
+            /^phone(\s*number)?$/i.test(f.label || f.name || "")
+        );
+        if (!hasPhone) {
+          next.push({
+            id: stamp + 3,
+            name: "Phone",
+            label: "Phone",
+            type: "tel",
+            placeholder: "+1 (555) 000-0000",
+            required: false,
+            essential: true,
+            validation: "phone",
+            module: "client" as any,
+            sourceType: "system",
+            sourceFieldKey: "phone",
+          } as FormField);
+        }
       }
       return next;
     });
@@ -605,6 +766,22 @@ export default function FormBuilder({
       if (existingForm.contactCategory) setContactCategory(existingForm.contactCategory);
       if (existingForm.createContactIfMissing !== undefined) setCreateContactIfMissing(existingForm.createContactIfMissing);
       setFormLogo(existingForm.formLogo || "");
+      setRecordMode(existingForm.recordMode ?? "add_new");
+      setCheckBy(existingForm.checkBy ?? "phone_or_email");
+      setUseOrgLogo(existingForm.useOrgLogo ?? false);
+      setSubmissionBehavior(
+        (existingForm.submissionBehavior as string) === "Show Message" || !existingForm.submissionBehavior
+          ? "Redirect to Page"
+          : existingForm.submissionBehavior
+      );
+      setShowConfirmationMessage(existingForm.showConfirmationMessage ?? false);
+      setSuccessMessage(existingForm.successMessage ?? "Thank you! Your submission has been received.");
+      setRedirectUrl(existingForm.redirectUrl ?? "");
+      setRedirectPage(existingForm.redirectPage ?? "/patient/status");
+      setRedirectWebformId(existingForm.redirectWebformId ?? "");
+      setRedirectFieldMappings(existingForm.redirectFieldMappings ?? []);
+      if (existingForm.confirmationChannels) setConfirmationChannels(existingForm.confirmationChannels);
+      setPostSubmitWorkflows(migrateLegacyWorkflows(existingForm));
 
       savedSnapshotRef.current = JSON.stringify({
         formTitle: nextTitle,
@@ -683,6 +860,18 @@ export default function FormBuilder({
         createContactIfMissing,
         contactCategory: createContactIfMissing ? contactCategory : undefined,
         formLogo: formLogo || undefined,
+        recordMode,
+        checkBy,
+        useOrgLogo,
+        submissionBehavior,
+        showConfirmationMessage,
+        successMessage,
+        redirectUrl,
+        redirectPage,
+        redirectWebformId,
+        redirectFieldMappings,
+        confirmationChannels,
+        postSubmitWorkflows,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -764,6 +953,18 @@ export default function FormBuilder({
         createContactIfMissing,
         contactCategory: createContactIfMissing ? contactCategory : undefined,
         formLogo: formLogo || undefined,
+        recordMode,
+        checkBy,
+        useOrgLogo,
+        submissionBehavior,
+        showConfirmationMessage,
+        successMessage,
+        redirectUrl,
+        redirectPage,
+        redirectWebformId,
+        redirectFieldMappings,
+        confirmationChannels,
+        postSubmitWorkflows,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -894,6 +1095,34 @@ export default function FormBuilder({
   };
 
   const handleDeleteField = (fieldId: number) => {
+    const target = formFields.find((f) => f.id === fieldId);
+    if (target) {
+      const label = (target.label || target.name || "").trim();
+      const isWaDefault =
+        confirmationChannels.whatsapp.enabled &&
+        (target.sourceFieldKey === "whatsapp_number" || /whatsapp/i.test(label));
+      const isEmailDefault =
+        confirmationChannels.email.enabled &&
+        (target.sourceFieldKey === "email" || target.type === "email" || /^email$/i.test(label));
+      const isSmsDefault =
+        confirmationChannels.sms.enabled &&
+        (target.sourceFieldKey === "phone" ||
+          (target.type === "tel" && !/whatsapp/i.test(label)) ||
+          /^phone(\s*number)?$/i.test(label));
+
+      if (isWaDefault) {
+        toast.error("Cannot delete WhatsApp Number while WhatsApp confirmation message is enabled.");
+        return;
+      }
+      if (isEmailDefault) {
+        toast.error("Cannot delete Email while Email confirmation message is enabled.");
+        return;
+      }
+      if (isSmsDefault) {
+        toast.error("Cannot delete Phone while SMS confirmation message is enabled.");
+        return;
+      }
+    }
     setFormFields(formFields.filter(f => f.id !== fieldId));
     setSelectedField(null);
     setShowFieldSettings(false);
@@ -2900,7 +3129,7 @@ export default function FormBuilder({
                 { id: "general", label: "General" },
                 { id: "appearance", label: "Appearance" },
                 { id: "multiStep", label: "Multi-Step" },
-                { id: "confirmation", label: "Confirmation" },
+                { id: "confirmation", label: "Submission" },
               ] as const
             ).map((t) => (
               <button
@@ -2970,6 +3199,32 @@ export default function FormBuilder({
           onPrevButtonTextChange={setPrevButtonText}
           nextButtonText={nextButtonText}
           onNextButtonTextChange={setNextButtonText}
+          currentFormId={formId}
+          formFields={formFields}
+          recordMode={recordMode}
+          onRecordModeChange={setRecordMode}
+          checkBy={checkBy}
+          onCheckByChange={setCheckBy}
+          useOrgLogo={useOrgLogo}
+          onUseOrgLogoChange={setUseOrgLogo}
+          submissionBehavior={submissionBehavior}
+          onSubmissionBehaviorChange={setSubmissionBehavior}
+          showConfirmationMessage={showConfirmationMessage}
+          onShowConfirmationMessageChange={setShowConfirmationMessage}
+          successMessage={successMessage}
+          onSuccessMessageChange={setSuccessMessage}
+          redirectUrl={redirectUrl}
+          onRedirectUrlChange={setRedirectUrl}
+          redirectPage={redirectPage}
+          onRedirectPageChange={setRedirectPage}
+          redirectWebformId={redirectWebformId}
+          onRedirectWebformIdChange={setRedirectWebformId}
+          redirectFieldMappings={redirectFieldMappings}
+          onRedirectFieldMappingsChange={setRedirectFieldMappings}
+          confirmationChannels={confirmationChannels}
+          onConfirmationChannelsChange={handleConfirmationChannelsChange}
+          postSubmitWorkflows={postSubmitWorkflows}
+          onPostSubmitWorkflowsChange={setPostSubmitWorkflows}
         />
       </DrawerShell>
 
@@ -3037,7 +3292,7 @@ export default function FormBuilder({
                     <div className="border-b border-line pb-3.5">
                       <div className="mb-3">
                         <img
-                          src={formLogo || defaultMaLogo}
+                          src={(useOrgLogo && activeOrganization?.logo) ? activeOrganization.logo : defaultMaLogo}
                           alt="Form Logo"
                           className="h-8 w-auto max-w-[180px] object-contain"
                         />

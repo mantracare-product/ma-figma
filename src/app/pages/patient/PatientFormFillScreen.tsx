@@ -60,12 +60,27 @@ export default function PatientFormFillScreen() {
     return allForms.find((f) => f.id === numId) || null;
   }, [allForms, formId]);
 
-  // 2. Initialize form responses with prefilled patient data
+  // 2. Initialize form responses with prefilled patient data + any redirect prefill params
   const [formData, setFormData] = useState<Record<string, string>>(() => {
     if (!targetForm) return {};
     const initial: Record<string, string> = {};
+    let prefillMap: Record<string, string> = {};
+    try {
+      const rawPrefill = searchParams.get("prefill");
+      if (rawPrefill) prefillMap = JSON.parse(rawPrefill);
+    } catch {
+      prefillMap = {};
+    }
 
     targetForm.fields.forEach((field) => {
+      const directPrefill =
+        (field.sourceFieldKey && prefillMap[field.sourceFieldKey]) ||
+        prefillMap[field.label] ||
+        searchParams.get(field.sourceFieldKey || field.label);
+      if (directPrefill) {
+        initial[field.label] = String(directPrefill);
+        return;
+      }
       const lbl = field.label.toLowerCase();
       if ((lbl.includes("full name") || lbl === "name" || lbl.includes("patient name")) && activeClient?.name) {
         initial[field.label] = activeClient.name;
@@ -231,7 +246,44 @@ export default function PatientFormFillScreen() {
       window.dispatchEvent(new Event("clientFormSubmissions_updated"));
       window.dispatchEvent(new Event("storage"));
 
-      toast.success(`${targetForm.name} completed successfully!`);
+      toast.success(
+        targetForm.showConfirmationMessage && targetForm.successMessage
+          ? targetForm.successMessage
+          : `${targetForm.name} completed successfully!`
+      );
+
+      // Build mapped prefill payload for Page or Webform redirects
+      const buildPrefillQuery = () => {
+        const mappings = targetForm.redirectFieldMappings || [];
+        if (mappings.length === 0) return "";
+        const payload: Record<string, string> = {};
+        mappings.forEach((m) => {
+          if (!m.targetField || !m.sourceField) return;
+          const matchingField = targetForm.fields.find(
+            (f) => f.sourceFieldKey === m.sourceField || f.label === m.sourceField
+          );
+          const val = matchingField ? formData[matchingField.label] : formData[m.sourceField];
+          if (val !== undefined && val !== "") {
+            payload[m.targetField] = String(val);
+          }
+        });
+        if (Object.keys(payload).length === 0) return "";
+        return `?prefill=${encodeURIComponent(JSON.stringify(payload))}`;
+      };
+
+      if (targetForm.submissionBehavior === "Redirect to URL" && targetForm.redirectUrl) {
+        window.location.assign(targetForm.redirectUrl);
+        return;
+      }
+      if (targetForm.submissionBehavior === "Redirect to Page" && targetForm.redirectPage) {
+        navigate(`${targetForm.redirectPage}${buildPrefillQuery()}`);
+        return;
+      }
+      if (targetForm.submissionBehavior === "Redirect to Webform" && targetForm.redirectWebformId) {
+        navigate(`/patient/forms/${targetForm.redirectWebformId}${buildPrefillQuery()}`);
+        return;
+      }
+
       navigate(taskId ? `/patient/tasks/${taskId}` : "/patient/forms");
     } catch (err) {
       console.error("Failed to submit form:", err);
